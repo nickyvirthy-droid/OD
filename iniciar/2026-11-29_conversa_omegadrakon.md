@@ -315,3 +315,48 @@ passou a escrever em processo; o venv do acervo ficou só para o gerador.
 **Provas:** TCON escrito e lido num MP3 real; 9 testes de escrita real com o
 `.venv`; gate **6004 passed / 23 skipped / 0 failed**; restart verde MainPID
 **741891**, `/health ok · up · 34 checks`; quarentena intacta em 30.
+
+---
+
+## §7 — Retomada "leia iniciar" + continuidade do Freebuff (13:1x), autor OpenCode (MiMo)
+
+**Pedido do dono:** *"leia iniciar"*, seguido de *"quem estava trabalhando em OD
+era o freebuff"*.
+
+### Estado medido na entrada (`date -Is` = 2026-11-29T12:55/12:57)
+
+`HEAD == origin/master == 2d83882`, `1.47.0+2085`; `od-core` active MainPID
+**741891** (desde 12:16), `/health → ok=true · up · 34 checks`; quarentena
+**30** (5 duplicada, 23 parecida, 2 sem original, 0 qualidade); TODO **23
+abertos / 148 fechados**.
+
+### Achado: árvore suja com trabalho do Freebuff
+
+Dois arquivos alterados às **12:46** e sem registro em `iniciar/`:
+`site/radio-pro.html` e `tests/test_radio_quarentena.py`. É o próximo item da
+sequência (regra 27): **"Confirmar o lote faixa a faixa na tela"**. Pelo
+informe do dono, a autoria é do **Freebuff (Buffy)** — que saiu antes de fechar
+— e não "origem desconhecida"; registrado assim e **continuado de onde ele
+parou** (regra 24), sem reverter nada.
+
+O que ele deixou pronto: painel `#qtLoteRecusadas` (nome, motivo em português,
+destino e botão **✎ Corrigir** para cada recusada), `qtPintaRecusadas()` nos dois
+caminhos da resposta, `qtIrParaFaixa(id)` que sai do filtro ativo se preciso,
+`linha.dataset.id` e o teste `test_pagina_lista_as_recusadas_do_lote`.
+
+### Validação e fechamento
+
+- `test_radio_quarentena.py` **105 passed**; focados (`+ test_api` +
+  `test_radio_curadoria`) **367 passed**; **gate completo 6050 passed / 16
+  skipped / 0 failed** (290 s); `node --check` **rc=0**.
+- Prova viva sem tocar no acervo: `POST …/aprovar-lote` com id inexistente →
+  **400 `nenhuma_aprovada`** com `recusadas[{id, motivo}]`; quarentena seguiu em
+  **30**; a página servida contém o painel.
+- **Sem restart e sem bump** (`1.47.0+2085`): só mudou HTML estático.
+- Registros: `docs/CHANGELOG.md`, TODO §4 (fechado), `iniciar/session.json`,
+  `iniciar/ATRIBUICOES.md` e `txt.txt` + Telegram.
+
+### Próximo da sequência
+
+`§4`: **(1) Ordenar a quarentena por tamanho** → (2) mostrar o aquecimento no
+check `latencia` → (3) botão do atualizador do acervo no painel.

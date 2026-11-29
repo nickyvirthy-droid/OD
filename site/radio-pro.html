@@ -159,6 +159,9 @@
         <!-- Filtro por motivo (ordem do dono, 29/11): escolher por onde
              começar. Os números vêm do servidor e somam a quarentena toda. -->
         <div id="qtFiltros" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+        <!-- Recusadas do último lote (ordem do dono, 29/11): o confirm() só
+             mostrava a contagem; aqui ficam nome, motivo e o atalho ✎. -->
+        <div id="qtLoteRecusadas" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--line,#333);border-radius:10px;font-size:.85rem;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
           <button id="qtBulk" class="btn" type="button" style="display:none;">✎ Corrigir o cantor das “Desconhecido”</button>
         </div>
@@ -764,6 +767,86 @@
 
   function qtStatus(t) { texto("qtStatus", t || ""); }
 
+  var qtMotivosRecusa = {
+    artista_obrigatorio: "sem artista",
+    titulo_obrigatorio: "sem título",
+    ja_existe: "já existe no acervo",
+    faixa_nao_encontrada: "sumiu do disco",
+    falha_mover: "não deu para mover"
+  };
+
+  // Lista o que o lote recusou, com o motivo em português e um ✎ que abre o
+  // editor da faixa (que continua na quarentena). Fica na tela até o próximo
+  // lote substituí-la; a lista de faixas recarregada já mostra o estado atual.
+  function qtPintaRecusadas(recusadas) {
+    var alvo = $("qtLoteRecusadas");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    recusadas = recusadas || [];
+    if (!recusadas.length) { alvo.style.display = "none"; return; }
+    var titulo = document.createElement("div");
+    titulo.style.cssText = "font-weight:600;margin-bottom:6px;";
+    titulo.textContent = "Ficaram na quarentena (" + recusadas.length + "):";
+    alvo.appendChild(titulo);
+    recusadas.forEach(function (r) {
+      var linha = document.createElement("div");
+      linha.style.cssText = "display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line,#333)";
+      var info = document.createElement("div");
+      info.style.cssText = "flex:1;min-width:0";
+      var nome = document.createElement("div");
+      nome.textContent = r.nome || r.id || "(faixa)";
+      var det = document.createElement("div");
+      det.style.cssText = "color:var(--muted);font-size:.78rem";
+      det.textContent = (qtMotivosRecusa[r.motivo] || r.motivo || "recusada") +
+        (r.destino ? " · destino: " + r.destino : "");
+      info.appendChild(nome);
+      info.appendChild(det);
+      var ed = document.createElement("button");
+      ed.className = "btn";
+      ed.type = "button";
+      ed.textContent = "✎ Corrigir";
+      ed.title = "Abrir o editor de artista/título desta faixa";
+      ed.style.cssText = "padding:2px 8px;font-size:.78rem;flex:0 0 auto";
+      ed.addEventListener("click", function () { qtIrParaFaixa(r.id); });
+      linha.appendChild(info);
+      linha.appendChild(ed);
+      alvo.appendChild(linha);
+    });
+    alvo.style.display = "block";
+  }
+
+  // Atalho do painel: acha a faixa na lista atual e abre o editor. Se o filtro
+  // ativo a esconde, volta para "Todas" e tenta de novo (uma carga só).
+  function qtIrParaFaixa(id) {
+    var achaNaTela = function () {
+      var alvo = $("qtFaixas");
+      if (!alvo) return null;
+      for (var i = 0; i < alvo.children.length; i++) {
+        if (alvo.children[i].dataset && alvo.children[i].dataset.id === id)
+          return alvo.children[i];
+      }
+      return null;
+    };
+    var abre = function () {
+      var linha = achaNaTela();
+      var faixa = null;
+      (qtFaixasAtuais || []).forEach(function (f) { if (f.id === id) faixa = f; });
+      if (!linha || !faixa) {
+        qtStatus("Essa faixa não está na lista agora (filtro ou lista truncada).");
+        return;
+      }
+      linha.scrollIntoView({ block: "center" });
+      qtEditor(faixa, linha);
+      qtStatus("Corrigindo " + (faixa.artista ? faixa.artista + " — " : "") +
+               faixa.titulo + " · depois use ✓ para aprovar.");
+    };
+    var visivel = false;
+    (qtFaixasAtuais || []).forEach(function (f) { if (f.id === id) visivel = true; });
+    if (visivel) { abre(); return; }
+    if (qtFiltro) { qtFiltro = ""; qtCarrega().then(abre); return; }
+    abre();
+  }
+
   function qtTocar(f, botao) {
     var player = $("qtPlayer");
     if (!player) return;
@@ -798,6 +881,7 @@
     }
     faixas.forEach(function (f) {
       var linha = document.createElement("div");
+      linha.dataset.id = f.id;
       linha.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line,#333)";
       var info = document.createElement("div");
       info.style.cssText = "flex:1;min-width:0";
@@ -968,6 +1052,7 @@
                 : " (destino já existe ou faixa sumiu).")
             : "Nenhuma faixa pôde ser aprovada agora.");
           qtCarrega();
+          qtPintaRecusadas(d.recusadas);
           return;
         }
         var recusadas = (d.recusadas || []).length;
@@ -984,6 +1069,7 @@
             (semArtista ? " (" + semArtista + " sem artista)" : "") : "") +
           (d.sync ? " · acervo sincronizado" : " · sync pendente"));
         qtCarrega();
+        qtPintaRecusadas(d.recusadas);
       })
       .catch(function () { qtStatus("Falha de rede — tente de novo."); });
   }

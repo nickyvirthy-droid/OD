@@ -815,6 +815,16 @@ class TestAprovarLote:
         assert "qtAprovarLote" in pagina
         assert "Aprovar as \"" in pagina
 
+    def test_pagina_lista_as_recusadas_do_lote(self) -> None:
+        """O confirm() só mostrava a contagem; a tela lista o que ficou."""
+        pagina = (Path(__file__).resolve().parent.parent
+                  / "site" / "radio-pro.html").read_text(encoding="utf-8")
+        assert 'id="qtLoteRecusadas"' in pagina
+        assert "qtPintaRecusadas(d.recusadas)" in pagina
+        assert "qtIrParaFaixa" in pagina
+        assert "linha.dataset.id = f.id" in pagina
+        assert "artista_obrigatorio: \"sem artista\"" in pagina
+
 
 # ---------------------------------------------------------------------------
 #  Vinheta (fora do acervo, na playlist da estação)

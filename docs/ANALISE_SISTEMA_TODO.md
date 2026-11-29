@@ -731,9 +731,18 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       não ganha mais um controle por linha. `test_radio_quarentena.py` **100
       passed / 4 skipped** (contrato no gate) e **9 testes de escrita real**
       rodando com o `.venv` (mutagen).
-- [ ] **Confirmar o lote faixa a faixa na tela** (sugestão de 29/11) — o
-      confirm() mostra só a contagem; listar as recusadas depois do retorno
-      (com atalho para o ✎) evita procurar na lista quem ficou para trás.
+- [x] **Confirmar o lote faixa a faixa na tela** (sugestão de 29/11) —
+      **FEITO 29/11:** o `confirm()` mostra a contagem e, depois do retorno, a
+      tela lista o que ficou: painel `#qtLoteRecusadas` com nome, motivo em
+      português, destino quando houver e botão **✎ Corrigir** que abre o editor
+      da própria faixa (`qtIrParaFaixa`, que sai do filtro ativo se preciso).
+      Chamado nos dois caminhos (sucesso e `nenhuma_aprovada`). Autoria:
+      **Freebuff (Buffy)** (código de 12:46 na árvore), validado, registrado e
+      publicado pela sessão seguinte. Provas: `test_radio_quarentena` **105**,
+      focados **367**, gate completo **6050 passed / 16 skipped / 0 failed**;
+      `node --check` rc=0; prova viva: lote com id inexistente → 400
+      `nenhuma_aprovada` listando `recusadas`, quarentena intacta em 30.
+      Sem restart, sem bump.
 - [ ] **Ordenar a quarentena por tamanho** (sugestão de 29/11) — quando o
       objetivo for liberar disco, ver primeiro as maiores (MB) ajuda a
       decidir o que apagar.

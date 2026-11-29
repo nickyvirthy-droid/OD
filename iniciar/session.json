@@ -1,4 +1,17 @@
 {
+  "recusadas_do_lote_na_tela_2026_11_29": {
+    "pedido": "Dono (29/11 12:5x): 'leia iniciar' + informacao de atribuicao: 'quem estava trabalhando em OD era o freebuff'. Retomada do checkpoint; a arvore estava suja com trabalho parcial do Freebuff (Buffy) de 12:46, sem registro em iniciar/ (ele saiu antes de fechar).",
+    "achado": "site/radio-pro.html + tests/test_radio_quarentena.py alterados as 12:46 = item seguinte da sequencia do TODO §4, 'Confirmar o lote faixa a faixa na tela'. Registrado com a autoria certa (Freebuff (Buffy)), nao como origem desconhecida, e continuado da onde parou (regra 24).",
+    "conteudo_encontrado": "Painel #qtLoteRecusadas com nome/motivo/destino de cada recusada e botao '✎ Corrigir'; qtPintaRecusadas() nos dois caminhos (sucesso e nenhuma_aprovada); qtIrParaFaixa(id) sai do filtro ativo se preciso e recarrega uma vez; linha.dataset.id = f.id; motivos traduzidos (artista_obrigatorio, titulo_obrigatorio, ja_existe, faixa_nao_encontrada, falha_mover).",
+    "validacao_nesta_sessao": "tests/test_radio_quarentena.py 105 passed (104 antigos + 1 novo do painel), test_api 215 (156 rotas), test_radio_curadoria 53 -> focados 367 passed. Gate COMPLETO 6050 passed / 16 skipped / 0 failed (290.60 s). node --check do JS rc=0.",
+    "prova_viva": "POST /api/radio/quarentena/aprovar-lote com id inexistente -> 400 nenhuma_aprovada com recusadas[{id, motivo}] (nada movido); GET /api/radio/quarentena -> 30 faixas (5 duplicada, 23 parecida, 2 sem_original, 0 qualidade); /site/radio-pro.html servida contem qtLoteRecusadas/qtPintaRecusadas/qtIrParaFaixa (7 ocorrencias).",
+    "servico": "SEM RESTART (so HTML estatico lido do disco) e sem bump: 1.47.0+2085. od-core MainPID 741891, /health ok=true status=up, 34 checks, nenhum fora de up.",
+    "arquivos": "Modificados: site/radio-pro.html, tests/test_radio_quarentena.py (Freebuff), docs/CHANGELOG.md, docs/ANALISE_SISTEMA_TODO.md (§4 fechado; agora 23 abertos / 148 fechados), iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2026-11-29_conversa_omegadrakon.md, txt.txt.",
+    "proxima_sequencia": "TODO §4 na ordem: (1) Ordenar a quarentena por tamanho (bytes/mb ja vem na listagem, LIMITE_FAIXAS=500 -> ordenacao da pagina sem mexer na API); (2) Mostrar o aquecimento no check latencia; (3) Rodar o atualizador do acervo pelo painel.",
+    "autor": "Implementacao: Freebuff (Buffy). Validacao, registro, publicacao e continuacao: OpenCode (MiMo).",
+    "transcricao": "iniciar/2026-11-29_conversa_omegadrakon.md (§7)",
+    "updated_at": "2026-11-29T13:10:00-03:00"
+  },
   "quarentena_filtro_motivo_2026_11_29": {
     "pedido": "Dono (29/11 ~09:45): 'Implemente o filtro por motivo na quarentena do /radio-pro' (sugestao que estava no backlog).",
     "feito": "integrations/radio_quarentena.py: MOTIVOS/MOTIVOS_ORDEM + _chave_motivo(); listar_quarentena(motivo='') devolve motivos (contagem de todos), filtro, total (quarentena inteira), total_filtrado e faixas filtradas; motivo desconhecido -> ok=False error=motivo_invalido com validos. Chaves derivadas do que o pipeline fez: duplicada (revisar/duplicadas), parecida (revisar solta COM original no acervo), sem_original (revisar solta sem parecida), qualidade (reprovadas). Ordem proposital: duplicada vence parecida; qualidade nao vira sem_original.",
@@ -7498,10 +7511,10 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T11:05:00-03:00",
-  "topic": "OmegaDrakon: quarentena com filtro por motivo e aprovacao em lote (um sync por lote) no /radio-pro; sonda de IO com aquecimento.",
-  "next": "O dono usar o lote para as 23 parecidas (escolhendo o genero) e seguir decidindo as 30 restantes; bump/APK quando quiser.",
-  "last_turn": "2026-11-29T12:05:00-03:00 — aprovacao da quarentena grava o genero no TCON (decisao do dono); gate 6004/23/0, restart verde MainPID 741891; premissa do mutagen corrigida.",
+  "updated_at": "2026-11-29T13:10:00-03:00",
+  "topic": "OmegaDrakon: sequência do TODO §4 da quarentena (filtro, lote, TCON, recusadas na tela) — implementação de Freebuff (Buffy), fechamento/validação desta sessão.",
+  "next": "Próximo item da sequência: Ordenar a quarentena por tamanho (§4); depois mostrar o aquecimento no check latencia e o botão do atualizador do acervo no painel. O dono segue decidindo as 30 faixas.",
+  "last_turn": "2026-11-29T13:10:00-03:00 — recusadas do lote na tela (Freebuff fez, OpenCode validou/publicou): gate 6050/16/0, sem restart, sem bump; atribuição corrigida por ordem do dono.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

@@ -12,6 +12,37 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Recusadas do lote aparecem na tela, com ✎ para cada uma (2026-11-29, sem bump)
+
+Item do TODO §4 "Confirmar o lote faixa a faixa na tela": o `confirm()` só
+mostrava a contagem e, depois do retorno, era preciso procurar na lista quem
+ficou para trás.
+
+- **Implementação:** `site/radio-pro.html` — painel `#qtLoteRecusadas` com uma
+  linha por faixa recusada (nome, motivo em português e destino quando houver)
+  e um botão **✎ Corrigir** que abre o editor daquela faixa; `qtPintaRecusadas()`
+  é chamada nos dois caminhos (sucesso e `nenhuma_aprovada`) e a lista fica até
+  o próximo lote. `qtIrParaFaixa(id)` acha a faixa na lista atual e, se o filtro
+  ativo a esconder, volta para "Todas" e recarrega uma vez antes de abrir o
+  editor; as linhas ganharam `dataset.id` para isso. Motivos traduzidos:
+  `artista_obrigatorio`, `titulo_obrigatorio`, `ja_existe`,
+  `faixa_nao_encontrada`, `falha_mover`.
+- **Autoria:** implementação do **Freebuff (Buffy)** (12:46, deixada na árvore
+  sem registro por ter saído antes de fechar); validação, registro e publicação
+  nesta sessão (OpenCode / MiMo), continuando da onde ele parou — regra 24.
+- **Provas:** `tests/test_radio_quarentena.py` **105 passed** (caso novo do
+  painel), `test_api` **215** (156 rotas), `test_radio_curadoria` **53** →
+  focados **367 passed**; gate completo **6050 passed / 16 skipped / 0
+  failed** (290 s). `node --check` do JS **rc=0**. Prova viva sem tocar no
+  acervo: `POST /api/radio/quarentena/aprovar-lote` com id inexistente → **400
+  `nenhuma_aprovada`** listando `recusadas[{id, motivo}]`, quarentena intacta em
+  **30** faixas, e `/site/radio-pro.html` servida contendo
+  `qtLoteRecusadas`/`qtPintaRecusadas`/`qtIrParaFaixa`.
+- **Sem restart e sem bump (`1.47.0+2085`):** só mudou HTML estático lido do
+  disco a cada requisição; o binário em execução não foi trocado.
+
+---
+
 ## Aprovação grava o gênero no TCON (2026-11-29, sem bump)
 
 Decisão do dono sobre o item "gênero por faixa dentro do lote": **um gênero por

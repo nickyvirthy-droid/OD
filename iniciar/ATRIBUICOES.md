@@ -9,6 +9,48 @@
 
 ---
 
+## 29/11/2026 — Recusadas do lote na tela, com ✎ para cada uma (continuidade)
+
+**Autoria:** implementação do **Freebuff (Buffy)** (`site/radio-pro.html` +
+`tests/test_radio_quarentena.py`, gravados às **12:46** e deixados na árvore sem
+registro — o dono informou quem estava trabalhando). Continuação, validação,
+registro e publicação por **OpenCode (MiMo)** nesta sessão (regra 24: trabalho
+parcial de outra IA não se reverte, continua dali).
+
+### Modificados
+
+- `site/radio-pro.html` — painel `#qtLoteRecusadas` (uma linha por faixa
+  recusada: nome, motivo em português, destino quando houver, botão **✎
+  Corrigir**); `qtPintaRecusadas()` chamada no sucesso **e** no
+  `nenhuma_aprovada`; `qtIrParaFaixa(id)` acha a faixa e, se o filtro ativo a
+  esconder, volta para "Todas" e recarrega uma vez; `linha.dataset.id = f.id`;
+  tradução dos 5 motivos de recusa.
+- `tests/test_radio_quarentena.py` — `test_pagina_lista_as_recusadas_do_lote`
+  (5 asserções sobre o painel, o atalho e o `dataset.id`).
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (§4: item fechado com
+  prova), `iniciar/session.json`, `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-11-29_conversa_omegadrakon.md`, `txt.txt`.
+
+### Intenção e estado
+
+- **Intenção:** fechar o item da sequência (regra 27) "Confirmar o lote faixa a
+  faixa na tela" — o `confirm()` só mostrava a contagem e depois era preciso
+  caçar na lista quem ficou para trás.
+- **Pronto/validado:** `test_radio_quarentena` **105 passed**; focados (`+
+  test_api` + `test_radio_curadoria`) **367 passed**; gate completo **6050
+  passed / 16 skipped / 0 failed** (290 s); `node --check` **rc=0**. Prova viva
+  sem tocar no acervo: lote com id inexistente → **400 `nenhuma_aprovada`** com
+  `recusadas[{id, motivo}]`, quarentena intacta em **30**, página servida com o
+  painel.
+- **Pela metade:** nada — o lote do Freebuff estava completo em código e teste;
+  faltava só validar, registrar e publicar.
+- **Estado do serviço:** **sem restart** (só HTML estático) e **sem bump**
+  (`1.47.0+2085`); `od-core` MainPID **741891** seguiu no ar, `/health ok=true ·
+  up · 34 checks`.
+- **Próximo passo da sequência:** *Ordenar a quarentena por tamanho* (§4).
+
+---
+
 ## 29/11/2026 — Aprovar em lote as faixas de um filtro da quarentena
 
 **Autor:** Freebuff (Buffy) — pedido do dono (*"Permita aprovar em lote as
