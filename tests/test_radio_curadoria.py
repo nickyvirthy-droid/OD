@@ -503,6 +503,7 @@ class TestPaginaERotas:
         from integrations.api import server
 
         caminhos = {"/api/radio/musicas", "/api/radio/musicas/excluir",
+                    "/api/radio/musicas/curiosidade",
                     "/api/radio/musicas/bloqueadas",
                     "/api/radio/musicas/excecoes",
                     "/api/radio/musicas/decisao"}
@@ -521,6 +522,8 @@ class TestPaginaERotas:
         html = pagina.read_text(encoding="utf-8")
         assert "/api/radio/musicas" in html
         assert "/api/radio/musicas/excluir" in html
+        assert "/api/radio/musicas/curiosidade" in html
+        assert "crCuriosidade" in html
         assert "/api/radio/musicas/bloqueadas" in html
         assert "/api/radio/musicas/excecoes" in html
         assert "/api/radio/musicas/decisao" in html
@@ -535,3 +538,141 @@ class TestPaginaERotas:
                       "dec-lista", "/api/radio/musicas/decisao",
                       "/api/radio/musicas"):
             assert marca in html, marca
+
+
+# ---------------------------------------------------------------------------
+#  Curiosidade da faixa (ordem do dono, 29/11): reescrever ou apagar — e, se
+#  apagar, o gerador do pipeline cria outra. Tag TIT3 e acervo.db andam juntos.
+# ---------------------------------------------------------------------------
+
+class TestCuriosidadeNaBiblioteca:
+    @pytest.fixture()
+    def acervo(self, tmp_path, monkeypatch):
+        banco = _acervo(tmp_path / "acervo.db", [
+            ("acervo/Rock/Raul - Metamorfose.mp3", "Raul Seixas", "Metamorfose"),
+        ])
+        faixa = tmp_path / "acervo/Rock/Raul - Metamorfose.mp3"
+        faixa.parent.mkdir(parents=True)
+        faixa.write_bytes(b"mp3")
+        escritas: list[tuple[str, str]] = []
+        monkeypatch.setattr(rc, "BASE_MUSICAS", tmp_path)
+        monkeypatch.setattr(
+            rc, "_escrever_tit3",
+            lambda alvo, texto: escritas.append((Path(alvo).name, texto)) or True)
+        return {"banco": banco, "faixa": faixa, "escritas": escritas}
+
+    def _no_banco(self, banco: Path) -> str:
+        conn = sqlite3.connect(str(banco))
+        try:
+            return conn.execute(
+                "SELECT curiosidade FROM musicas").fetchone()[0] or ""
+        finally:
+            conn.close()
+
+    def test_reescreve_tag_e_banco(self, acervo) -> None:
+        r = rc.definir_curiosidade(
+            "acervo/Rock/Raul - Metamorfose.mp3", "  Texto   novo  ",
+            banco=acervo["banco"])
+        assert r["ok"] is True and r["curiosidade"] == "Texto novo"
+        assert acervo["escritas"] == [("Raul - Metamorfose.mp3", "Texto novo")]
+        assert self._no_banco(acervo["banco"]) == "Texto novo"
+
+    def test_recusa_vazio_e_longo(self, acervo) -> None:
+        vazio = rc.definir_curiosidade(
+            "acervo/Rock/Raul - Metamorfose.mp3", "   ", banco=acervo["banco"])
+        assert vazio == {"ok": False, "motivo": "curiosidade_vazia"}
+        longo = rc.definir_curiosidade(
+            "acervo/Rock/Raul - Metamorfose.mp3", "x" * (rc.CURIOSIDADE_MAX + 1),
+            banco=acervo["banco"])
+        assert longo["motivo"] == "curiosidade_longa"
+        assert acervo["escritas"] == []      # nada foi gravado
+
+    def test_apagar_pede_outra_ao_gerador(self, acervo, monkeypatch) -> None:
+        monkeypatch.setattr(rc, "_gerar_curiosidade",
+                            lambda alvo, **kw: {"curiosidade": "Outra história.",
+                                                "modo": "gemini"})
+        r = rc.apagar_curiosidade(
+            "acervo/Rock/Raul - Metamorfose.mp3", banco=acervo["banco"])
+        assert r["ok"] is True and r["gerou"] is True
+        assert r["curiosidade"] == "Outra história." and r["modo"] == "gemini"
+        # a tag foi apagada antes de o gerador escrever a nova
+        assert acervo["escritas"] == [("Raul - Metamorfose.mp3", "")]
+        assert self._no_banco(acervo["banco"]) == "Outra história."
+
+    def test_apagar_sem_gerador_nao_mente(self, acervo, monkeypatch) -> None:
+        monkeypatch.setattr(rc, "_gerar_curiosidade", lambda alvo, **kw: None)
+        r = rc.apagar_curiosidade(
+            "acervo/Rock/Raul - Metamorfose.mp3", banco=acervo["banco"])
+        assert r["ok"] is True and r["gerou"] is False
+        assert r["geracao_falhou"] is True
+        assert self._no_banco(acervo["banco"]) == ""
+
+    def test_placeholder_do_fallback_nao_conta_como_gerada(self, acervo,
+                                                           monkeypatch) -> None:
+        monkeypatch.setattr(
+            rc, "_gerar_curiosidade",
+            lambda alvo, **kw: {"curiosidade": "curiosidade pendente",
+                                "modo": "fallback"})
+        r = rc.apagar_curiosidade(
+            "acervo/Rock/Raul - Metamorfose.mp3", banco=acervo["banco"])
+        assert r["gerou"] is False and r["placeholder"] is True
+        assert r["geracao_falhou"] is False
+
+    def test_faixa_fora_do_acervo_e_recusada(self, acervo) -> None:
+        r = rc.definir_curiosidade("acervo/Nada.mp3", "texto",
+                                   banco=acervo["banco"])
+        assert r == {"ok": False, "motivo": "musica_nao_encontrada"}
+
+
+class TestCuriosidadePelaAPI:
+    @pytest.fixture()
+    def faixa(self, tmp_path, monkeypatch):
+        alvo = tmp_path / "acervo/Rock/Annita - Envolver.mp3"
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        alvo.write_bytes(b"mp3")
+        monkeypatch.setattr(rc, "_escrever_tit3", lambda _a, _t: True)
+        return alvo
+
+    def _curiosidade_no_catalogo(self, port: int, titulo: str) -> str:
+        _status, d = _request(port, "GET", "/api/radio/musicas",
+                              api_key="chave-dono")
+        return [m for m in d["musicas"] if m["titulo"] == titulo][0]["curiosidade"]
+
+    def test_reescreve_e_o_catalogo_mostra(self, servidor, faixa) -> None:
+        status, d = _request(
+            servidor.bound_port, "POST", "/api/radio/musicas/curiosidade",
+            api_key="chave-dono",
+            body={"caminho": "acervo/Rock/Annita - Envolver.mp3",
+                  "texto": "Curiosidade escrita pelo dono."})
+        assert status == 200 and d["ok"] is True
+        assert d["curiosidade"] == "Curiosidade escrita pelo dono."
+        assert self._curiosidade_no_catalogo(
+            servidor.bound_port, "Envolver") == "Curiosidade escrita pelo dono."
+
+    def test_texto_vazio_apaga_e_gera(self, servidor, faixa, monkeypatch) -> None:
+        monkeypatch.setattr(rc, "_gerar_curiosidade",
+                            lambda _a, **kw: {"curiosidade": "Gerada de novo.",
+                                              "modo": "fallback"})
+        status, d = _request(
+            servidor.bound_port, "POST", "/api/radio/musicas/curiosidade",
+            api_key="chave-dono",
+            body={"caminho": "acervo/Rock/Annita - Envolver.mp3",
+                  "texto": ""})
+        assert status == 200 and d["gerou"] is True
+        assert self._curiosidade_no_catalogo(
+            servidor.bound_port, "Envolver") == "Gerada de novo."
+
+    def test_texto_ausente_400(self, servidor, faixa) -> None:
+        status, d = _request(
+            servidor.bound_port, "POST", "/api/radio/musicas/curiosidade",
+            api_key="chave-dono",
+            body={"caminho": "acervo/Rock/Annita - Envolver.mp3"})
+        assert status == 400 and d["error"] == "texto_obrigatorio"
+
+    def test_conta_comum_403(self, servidor, faixa) -> None:
+        status, _d = _request(
+            servidor.bound_port, "POST", "/api/radio/musicas/curiosidade",
+            api_key="chave-comum",
+            body={"caminho": "acervo/Rock/Annita - Envolver.mp3",
+                  "texto": "x"})
+        assert status == 403

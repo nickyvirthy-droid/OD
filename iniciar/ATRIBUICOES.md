@@ -4044,3 +4044,14 @@ aquece as letras. Zerou a dívida de 141 “curiosidade pendente” — 503 faix
 sem curiosidade e 0 sem gênero. `test_atualizar_acervo.py` **15**.
 Pedido do dono da curiosidade editável/apagável (apagar ⇒ gera outra) foi para
 o TODO §9.
+
+### 29/11/2026 — Curiosidade da música editável (autor: Freebuff/Buffy)
+
+`integrations/radio_cantores.py`: `definir_curiosidade()` e
+`apagar_curiosidade()` (apaga e pede outra ao gerador do pipeline no mesmo
+passo), gravando `TIT3` (no venv do acervo, onde há mutagen) e a coluna
+`curiosidade` do `acervo.db`. `POST /api/radio/musicas/curiosidade` (157 rotas,
+gate do dono) e botão `✎ Curiosidade` na curadoria do `/radio-pro`.
+`catalogo_musicas` passou a devolver `curiosidade` com fallback de SELECT para
+banco antigo. `test_radio_curadoria.py` **53**; gate **6000/20/0**; restart
+MainPID **711528**. Registrada a regra 27 (sequência primeiro, novidade no fim).

@@ -841,6 +841,245 @@ def excluir_musica_do_acervo(
     }
 
 
+# ---------------------------------------------------------------------------
+#  Curiosidade da faixa (ordem do dono, 29/11): reescrever ou apagar, e o
+#  gerador (o MESMO do pipeline: `enriquecer_pendentes_em_lotes`) cria outra.
+#  O texto mora em dois lugares e os dois são atualizados juntos: a tag TIT3 do
+#  MP3 (que o pipeline/AzuraCast leem) e a coluna `curiosidade` do acervo.db
+#  (que o `/radio-pro` e a locução leem). mutagen não existe no venv do
+#  od-core — por isso a tag é escrita no venv do acervo, como o sync já faz.
+# ---------------------------------------------------------------------------
+
+CURIOSIDADE_MAX = 400
+
+_ESCREVER_TIT3 = r"""
+import os
+from mutagen.id3 import ID3, TIT3
+
+caminho = os.environ["OD_TIT3_PATH"]
+texto = os.environ.get("OD_TIT3_TEXTO", "")
+try:
+    tags = ID3(caminho)
+except Exception:
+    tags = ID3()
+if texto:
+    tags.setall("TIT3", [TIT3(encoding=3, text=[texto])])
+else:
+    tags.delall("TIT3")
+tags.save(caminho)
+"""
+
+_GERAR_CURIOSIDADE = r"""
+import json, os
+from pathlib import Path
+from mutagen.id3 import ID3
+import musica
+
+chave = os.environ.get("GEMINI_API_KEY", "").strip() or (musica.API_KEY or "")
+if chave:
+    musica.API_KEY = chave
+arq = Path(os.environ["OD_GERAR_PATH"])
+tags = ID3(arq)
+linha = (f"{arq} | {str(tags.get('TPE1', ['N/A'])[0])} | "
+         f"{str(tags.get('TIT2', ['N/A'])[0])} | "
+         f"{str(tags.get('TDRC', ['0000'])[0])}")
+if chave:
+    musica.enriquecer_pendentes_em_lotes([linha])
+    modo = "gemini"
+else:
+    musica.enriquecer_fallback(arq)
+    modo = "fallback"
+texto = str(ID3(arq).get("TIT3", [""])[0]).strip()
+print("RESULTADO:" + json.dumps({"modo": modo, "curiosidade": texto},
+                               ensure_ascii=False))
+"""
+
+
+def _alvo_no_acervo(relativo: str) -> Optional[Path]:
+    """Caminho absoluto da faixa, só se existir DENTRO do acervo."""
+    relativo = (relativo or "").strip()
+    if not relativo:
+        return None
+    alvo = (BASE_MUSICAS / relativo).resolve()
+    try:
+        alvo.relative_to(BASE_MUSICAS.resolve())
+    except ValueError:
+        return None
+    return alvo if alvo.is_file() else None
+
+
+def _faixa_do_acervo(
+    identificador: str, banco: Path
+) -> Optional[tuple[str, str, str, str]]:
+    """(caminho, artista, título, curiosidade) do acervo.db, como no excluir."""
+    conn = sqlite3.connect(str(banco))
+    try:
+        cur = conn.cursor()
+        sql = ("SELECT caminho, artista, titulo, curiosidade FROM musicas"
+               " WHERE caminho = ? OR caminho LIKE ?")
+        linha = cur.execute(sql, (identificador, f"%{identificador}%")).fetchone()
+        if not linha and " - " in identificador:
+            art, tit = identificador.split(" - ", 1)
+            linha = cur.execute(
+                "SELECT caminho, artista, titulo, curiosidade FROM musicas"
+                " WHERE artista LIKE ? AND titulo LIKE ?",
+                (f"%{art.strip()}%", f"%{tit.strip()}%"),
+            ).fetchone()
+    finally:
+        conn.close()
+    if not linha:
+        return None
+    return (str(linha[0]), str(linha[1] or ""), str(linha[2] or ""),
+            str(linha[3] or ""))
+
+
+def _escrever_tit3(alvo: Path, texto: str, *, timeout: int = 60) -> bool:
+    """Grava (ou remove, com texto vazio) o TIT3 no venv do acervo."""
+    if not MUSICA_PYTHON.exists():
+        log.warn("venv do acervo ausente; TIT3 nao gravado",
+                 python=str(MUSICA_PYTHON))
+        return False
+    ambiente = dict(os.environ)
+    ambiente["OD_TIT3_PATH"] = str(alvo)
+    ambiente["OD_TIT3_TEXTO"] = texto
+    try:
+        proc = subprocess.run([str(MUSICA_PYTHON), "-c", _ESCREVER_TIT3],
+                              cwd=str(BASE_MUSICAS), capture_output=True,
+                              text=True, timeout=timeout, env=ambiente)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        log.warn("gravar TIT3 falhou", error=type(exc).__name__)
+        return False
+    if proc.returncode != 0:
+        log.warn("gravar TIT3 saiu com erro", codigo=proc.returncode,
+                 stderr=(proc.stderr or "")[-200:])
+        return False
+    return True
+
+
+def _gerar_curiosidade(alvo: Path, *, timeout: int = 180
+                       ) -> Optional[dict[str, str]]:
+    """Pede uma curiosidade nova ao gerador do pipeline (Gemini ou fallback)."""
+    if not MUSICA_PYTHON.exists():
+        return None
+    ambiente = dict(os.environ)
+    ambiente["OD_GERAR_PATH"] = str(alvo)
+    try:
+        proc = subprocess.run([str(MUSICA_PYTHON), "-c", _GERAR_CURIOSIDADE],
+                              cwd=str(BASE_MUSICAS), capture_output=True,
+                              text=True, timeout=timeout, env=ambiente)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        log.warn("gerar curiosidade falhou", error=type(exc).__name__)
+        return None
+    for linha in (proc.stdout or "").splitlines():
+        if not linha.startswith("RESULTADO:"):
+            continue
+        try:
+            dados = json.loads(linha[len("RESULTADO:"):])
+        except ValueError:
+            return None
+        if isinstance(dados, dict):
+            return {"curiosidade": str(dados.get("curiosidade") or "").strip(),
+                    "modo": str(dados.get("modo") or "")}
+    log.warn("gerar curiosidade sem RESULTADO", codigo=proc.returncode,
+             stderr=(proc.stderr or "")[-200:])
+    return None
+
+
+def _gravar_curiosidade(banco: Path, caminho_rel: str, texto: str) -> bool:
+    conn = sqlite3.connect(str(banco))
+    try:
+        cur = conn.cursor()
+        cur.execute(
+            "UPDATE musicas SET curiosidade = ?, atualizado_em = ?"
+            " WHERE caminho = ?",
+            (texto, datetime.now().strftime("%Y-%m-%dT%H:%M:%S"), caminho_rel))
+        if cur.rowcount <= 0:
+            return False
+        conn.commit()
+        return True
+    finally:
+        conn.close()
+
+
+def definir_curiosidade(identificador: str, texto: str, *,
+                        banco: Optional[Path] = None) -> dict[str, Any]:
+    """Reescreve a curiosidade de UMA faixa (TIT3 + acervo.db).
+
+    Ordem do dono (29/11): "poder apagar ou reescrever a curiosidade".
+    Texto vazio é recusado aqui de propósito — apagar é `apagar_curiosidade`,
+    que ainda pergunta ao gerador uma nova (senão a faixa ficaria sem nada,
+    que é exatamente a dívida que o pipeline tenta cobrir).
+    """
+    banco = Path(banco or (BASE_MUSICAS / "acervo.db"))
+    if not banco.exists():
+        return {"ok": False, "motivo": "banco_acervo_inexistente"}
+    texto = " ".join(str(texto or "").split())
+    if not texto:
+        return {"ok": False, "motivo": "curiosidade_vazia"}
+    if len(texto) > CURIOSIDADE_MAX:
+        return {"ok": False, "motivo": "curiosidade_longa",
+                "limite": CURIOSIDADE_MAX}
+    linha = _faixa_do_acervo(identificador, banco)
+    if linha is None:
+        return {"ok": False, "motivo": "musica_nao_encontrada"}
+    caminho_rel, artista, titulo, _atual = linha
+    alvo = _alvo_no_acervo(caminho_rel)
+    if alvo is None:
+        return {"ok": False, "motivo": "arquivo_ausente"}
+    if not _escrever_tit3(alvo, texto):
+        return {"ok": False, "motivo": "falha_tag"}
+    if not _gravar_curiosidade(banco, caminho_rel, texto):
+        return {"ok": False, "motivo": "falha_banco"}
+    log.info("curiosidade reescrita pelo dono", artista=artista,
+             titulo=titulo, caminho=caminho_rel)
+    return {"ok": True, "caminho": caminho_rel, "artista": artista,
+            "titulo": titulo, "curiosidade": texto}
+
+
+def apagar_curiosidade(identificador: str, *, gerar: bool = True,
+                       banco: Optional[Path] = None) -> dict[str, Any]:
+    """Apaga a curiosidade de UMA faixa e (padrão) pede outra ao gerador.
+
+    A ordem do dono é explícita: "se apagar, o sistema gera outra". A remoção
+    vale mesmo que a geração falhe (tag e banco ficam vazios, honestos); nesse
+    caso o retorno diz `geracao_falhou=True` em vez de esconder.
+    """
+    banco = Path(banco or (BASE_MUSICAS / "acervo.db"))
+    if not banco.exists():
+        return {"ok": False, "motivo": "banco_acervo_inexistente"}
+    linha = _faixa_do_acervo(identificador, banco)
+    if linha is None:
+        return {"ok": False, "motivo": "musica_nao_encontrada"}
+    caminho_rel, artista, titulo, _atual = linha
+    alvo = _alvo_no_acervo(caminho_rel)
+    if alvo is None:
+        return {"ok": False, "motivo": "arquivo_ausente"}
+    if not _escrever_tit3(alvo, ""):
+        return {"ok": False, "motivo": "falha_tag"}
+    _gravar_curiosidade(banco, caminho_rel, "")
+
+    novo, modo, falhou = "", "", False
+    if gerar:
+        gerado = _gerar_curiosidade(alvo)
+        if gerado is None:
+            falhou = True
+        else:
+            novo = gerado["curiosidade"]
+            modo = gerado["modo"]
+            _gravar_curiosidade(banco, caminho_rel, novo)
+    # O fallback do pipeline escreve "curiosidade pendente": é dívida, não
+    # conteúdo (a própria leitura do /radio-pro descarta). Então isso NÃO conta
+    # como "gerou outra" — dizer o contrário seria esconder a falha do Gemini.
+    placeholder = "pendente" in novo.lower()
+    gerou = bool(novo) and not placeholder
+    log.info("curiosidade apagada pelo dono", artista=artista, titulo=titulo,
+             caminho=caminho_rel, gerou=gerou, modo=modo or "-")
+    return {"ok": True, "caminho": caminho_rel, "artista": artista,
+            "titulo": titulo, "curiosidade": novo, "gerou": gerou,
+            "placeholder": placeholder, "modo": modo,
+            "geracao_falhou": falhou}
+
+
 def resumo_diario(
     *,
     registro: Optional[Path] = None,

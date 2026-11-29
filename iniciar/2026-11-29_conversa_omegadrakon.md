@@ -255,3 +255,34 @@ para o dono decidir se quer as caixas fechadas): import/export de catálogo
 unitário gerado e staging existem **só como biblioteca** em
 `tools/supply_depot.py` (sem rota/painel); "Hybrid search nativo" foi entregue
 pelo I2 em 25/11. As demais seguem abertas de verdade.
+
+---
+
+## 11:40 — CURIOSIDADE DA MÚSICA: REESCREVER OU APAGAR (1º DA LISTA)
+
+**Pedido:** *"vamos para o primeiro da lista. qual é?"* — o primeiro era a
+ordem de 29/11: **apagar ou reescrever a curiosidade de uma faixa; se apagar, o
+sistema gera outra**. No meio do turno veio a ordem de processo: *"toda vez que
+termina uma implementação, você sugere mais três… preciso que siga uma sequência
+e as novidades vai colocando no final"* → virou a **regra 27**.
+
+**Entregue:** `integrations/radio_cantores.py` com `definir_curiosidade()` e
+`apagar_curiosidade()` — esta última apaga a tag/banco e chama
+`enriquecer_pendentes_em_lotes` (o gerador do pipeline) no venv do acervo, onde
+existe mutagen; o venv do od-core não tem. Tudo que é recusado (faixa
+desconhecida, fora do acervo, arquivo ausente, texto >400) é recusado **sem
+gravar nada**. O placeholder "curiosidade pendente" não conta como gerada.
+
+**API:** `POST /api/radio/musicas/curiosidade` (gate do dono, 157 rotas); o
+catálogo passou a devolver `curiosidade` e ganhou fallback de SELECT para
+`acervo.db` antigo — sem isso o catálogo inteiro esvaziava com uma coluna
+faltando (achado do teste, corrigido na causa).
+
+**Página:** botão `✎ Curiosidade` na curadoria do `/radio-pro`; abre com o texto
+atual, vazio apaga e pede outra ao gerador (com confirmação).
+
+**Provas:** tag e geração testadas numa **cópia em `/tmp`** (round-trip do TIT3
+conferido; nada do acervo editado), catálogo real devolve 118 caracteres,
+4 códigos de erro conferidos na API viva. `test_radio_curadoria.py` **53
+passed**, focados **445**, gate **6000 / 20 skipped / 0 failed**; restart verde
+MainPID **711528**. Sem bump (`1.47.0+2085`).

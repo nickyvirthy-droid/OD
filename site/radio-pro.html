@@ -449,13 +449,24 @@
         nome.textContent += "  ⏳ cantor bloqueado (toca 1× e espera sua decisão)";
         nome.style.color = "#e0a526";
       }
+      var acoes = document.createElement("div");
+      acoes.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end";
+      // Curiosidade (ordem do dono, 29/11): reescrever ou apagar e pedir outra.
+      var cur = document.createElement("button");
+      cur.className = "btn";
+      cur.type = "button";
+      cur.textContent = m.curiosidade ? "✎ Curiosidade" : "＋ Curiosidade";
+      cur.title = m.curiosidade || "Esta faixa está sem curiosidade";
+      cur.addEventListener("click", function () { crCuriosidade(m); });
       var b = document.createElement("button");
       b.className = "btn";
       b.type = "button";
       b.textContent = "🚫 Excluir";
       b.addEventListener("click", function () { crExcluir(m); });
+      acoes.appendChild(cur);
+      acoes.appendChild(b);
       linha.appendChild(nome);
-      linha.appendChild(b);
+      linha.appendChild(acoes);
       alvo.appendChild(linha);
     });
     crPilulas("crBloqueadas", d && d.bloqueadas, "Desbloquear",
@@ -1059,6 +1070,49 @@
         crStatus("✕ \"" + nome + "\" excluída" +
           (res.d.sync ? " e sincronizada com o AzuraCast."
                       : " (o sync do AzuraCast falhou; a exclusão local valeu)."));
+      })
+      .catch(function () { crStatus("Falha de rede — tente de novo."); });
+  }
+
+  function crCuriosidade(m) {
+    var nome = (m.artista ? m.artista + " — " : "") + (m.titulo || "");
+    var atual = (m.curiosidade || "").trim();
+    var novo = window.prompt("Curiosidade de " + nome + ":\n\n" +
+      "Deixe vazio para apagar e pedir outra ao gerador.", atual);
+    if (novo === null) return;                 // cancelou
+    novo = novo.trim();
+    if (novo === atual) { crStatus("Nada mudou."); return; }
+    if (!novo && !window.confirm("Apagar a curiosidade de " + nome +
+        " e pedir outra ao gerador? Pode levar até um minuto.")) return;
+    crStatus(novo ? "Gravando a curiosidade…"
+      : "Apagando e pedindo outra ao gerador… (pode levar ~1 min)");
+    fetch("/api/radio/musicas/curiosidade", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ caminho: m.caminho, texto: novo })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.status !== 200 || !res.d.ok) {
+          var motivos = {
+            musica_nao_encontrada: "Essa música não está mais no acervo.",
+            curiosidade_longa: "Texto longo demais (máx. " + (res.d.limite || 400) + " caracteres).",
+            falha_tag: "Não consegui gravar na tag do MP3.",
+            arquivo_ausente: "O arquivo dessa música não existe mais no disco."
+          };
+          crStatus(motivos[res.d.motivo] || "Não deu para salvar a curiosidade agora.");
+          return;
+        }
+        if (novo) {
+          crStatus("✓ Curiosidade gravada.");
+        } else if (res.d.gerou) {
+          crStatus("✓ Apagada e outra foi gerada (" +
+            (res.d.modo === "gemini" ? "Gemini" : "fallback") + ").");
+        } else {
+          crStatus("Curiosidade apagada, mas o gerador não respondeu agora — a faixa ficou sem.");
+        }
+        crCarrega((($("crBusca") || {}).value || ""));
+        carrega((($("busca") || {}).value || ""));
       })
       .catch(function () { crStatus("Falha de rede — tente de novo."); });
   }

@@ -1887,16 +1887,26 @@ dono. O que já existe e o que falta está em cada item.
       (renomeia e grava TPE1/TIT2) e 🗑 apaga com `confirmar=true`; lote para
       os "Desconhecido". A Maçã foi apagada e 11 faixas viraram Raul Seixas a
       pedido; quarentena em 37 (34 + 3).
-- [ ] **Apagar ou trocar a curiosidade da música (29/11).** Ordem do dono:
-      poder **apagar ou reescrever** a curiosidade de uma faixa; **se apagar, o
-      sistema gera outra**. Hoje a curiosidade é o `TIT3` do MP3 (e a coluna
-      `curiosidade` do `acervo.db`), escrita pelo enriquecimento do pipeline —
-      não há edição pela tela. Escopo: ✎ no `/radio-pro` (ou no card da
-      quarentena/acervo) para editar o texto, 🗑 para apagar e disparar o
-      gerador de novo na hora (reusa `enriquecer_pendentes_em_lotes`, que já
-      trata "curiosidade pendente" como falta — ver
-      `tools/atualizar_acervo.py`); gravar em `TIT3` + `acervo.db` e publicar.
-      Decidir se a geração é imediata ou entra na fila do atualizador.
+- [x] **Apagar ou trocar a curiosidade da música (29/11).** — **FEITO 29/11.**
+      `integrations/radio_cantores.py`: `definir_curiosidade()` reescreve e
+      `apagar_curiosidade()` apaga e **pede outra ao gerador na hora** (reusa
+      `enriquecer_pendentes_em_lotes`, o mesmo do pipeline; sem Gemini cai no
+      `enriquecer_fallback`). Grava os dois lugares juntos: tag `TIT3` (escrita
+      no venv do acervo, onde vive o mutagen — o venv do od-core não tem) e a
+      coluna `curiosidade` do `acervo.db`. Texto normalizado, teto de 400
+      caracteres; faixa fora do acervo/arquivo sumido é recusada sem tocar em
+      nada. Placeholder "curiosidade pendente" **não** conta como gerada
+      (`gerou=false`, `placeholder=true`) — não se esconde a falha do Gemini.
+      Rota `POST /api/radio/musicas/curiosidade` (gate do dono, 157 rotas; 400
+      `caminho_obrigatorio`/`texto_obrigatorio`, 404 `musica_nao_encontrada`) e
+      no `/radio-pro` o botão `✎ Curiosidade` (ou `＋` quando não há): o campo
+      abre com o texto atual, texto novo reescreve, **vazio apaga e pede outra**
+      com confirmação. Prova viva: catálogo real devolve `curiosidade` (118
+      caracteres na 1ª faixa), os 4 códigos de erro conferidos na API,
+      `_escrever_tit3` e a geração provados numa **cópia** em `/tmp` (nada do
+      acervo editado). `test_radio_curadoria.py` **53 testes**, focados 445;
+      gate completo **6000 passed / 20 skipped / 0 failed**; restart verde
+      MainPID **711528**. Sem bump (`1.47.0+2085`).
 - [ ] **Religar quando a energia volta.** O vigia desliga com segurança, mas
       ninguém religa. Escopo de software: o desligamento é da máquina — quem
       liga é a BIOS (restore on AC power loss). Plano: conferir/ajustar

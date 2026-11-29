@@ -162,8 +162,9 @@ class TestAPIRoutes:
         Cloud API, 21/11) + /api/ping e /api/public/inventario (sondas
         públicas, 21/11) + comparador de modelos lado a lado
         (/admin/comparador/*, fila item 5, 26/11) + pré-escuta da
-        quarentena (/api/radio/quarentena e .../audio, 28/11)."""
-        assert len(ROUTES) == 156
+        quarentena (/api/radio/quarentena e .../audio, 28/11) +
+        curiosidade da faixa (/api/radio/musicas/curiosidade, 29/11)."""
+        assert len(ROUTES) == 157
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -205,6 +206,7 @@ class TestAPIRoutes:
             # exceções de cantores — gate do dono no handler.
             ("GET", "/api/radio/musicas"),
             ("POST", "/api/radio/musicas/excluir"),
+            ("POST", "/api/radio/musicas/curiosidade"),
             ("POST", "/api/radio/musicas/bloqueadas"),
             ("DELETE", "/api/radio/musicas/bloqueadas"),
             ("POST", "/api/radio/musicas/excecoes"),
@@ -460,6 +462,7 @@ class TestAPIRoutes:
             # Curadoria do acervo (17/11): gate do dono no handler.
             ("GET", "/api/radio/musicas"),
             ("POST", "/api/radio/musicas/excluir"),
+            ("POST", "/api/radio/musicas/curiosidade"),
             ("POST", "/api/radio/musicas/bloqueadas"),
             ("DELETE", "/api/radio/musicas/bloqueadas"),
             ("POST", "/api/radio/musicas/excecoes"),

@@ -200,6 +200,7 @@ AUTH_EXEMPT_PATHS = frozenset(
      # gate (sessão do dono + papel admin) é do handler, no dispatch não
      # há header (a página /radio-pro opera por cookie).
      "/api/radio/musicas", "/api/radio/musicas/excluir",
+     "/api/radio/musicas/curiosidade",
      "/api/radio/musicas/bloqueadas", "/api/radio/musicas/excecoes",
      "/api/radio/musicas/decisao",
      # Pré-escuta da quarentena (28/11): mesma régua — gate no handler e o
@@ -439,6 +440,10 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # manda X-API-Key. Todas em AUTH_EXEMPT_PATHS pelo mesmo motivo.
     ("GET", "/api/radio/musicas", "api_radio_musicas", False),
     ("POST", "/api/radio/musicas/excluir", "api_radio_musicas_excluir", False),
+    # Curiosidade da faixa (ordem do dono, 29/11): reescrever, ou apagar e
+    # pedir outra. Mesmo gate do resto da curadoria (dono/admin no handler).
+    ("POST", "/api/radio/musicas/curiosidade",
+     "api_radio_musicas_curiosidade", False),
     ("POST", "/api/radio/musicas/bloqueadas",
      "api_radio_musicas_bloqueadas_add", False),
     ("DELETE", "/api/radio/musicas/bloqueadas",
@@ -6923,6 +6928,42 @@ class APIHandler(BaseHTTPRequestHandler):
             self._json(status, resultado)
             return
         self._json(200, {**resultado, **self._listas_de_curadoria()})
+
+    def api_radio_musicas_curiosidade(self) -> None:
+        """POST /api/radio/musicas/curiosidade — reescreve ou apaga (dono).
+
+        Body: {"caminho": "acervo/...", "texto": "..."}. `texto` preenchido
+        reescreve; `texto` vazio é ORDEM de apagar e o sistema gera outra
+        (ordem do dono, 29/11: "se apagar, o sistema gera outra"). Grava a
+        tag TIT3 e a coluna `curiosidade` do acervo.db no mesmo passo. A
+        geração roda no venv do acervo e pode levar até ~1 min.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import radio_cantores
+
+        corpo = self._read_json() or {}
+        identificador = str(corpo.get("caminho")
+                            or corpo.get("identificador") or "").strip()
+        if not identificador:
+            self._json(400, {"ok": False, "error": "caminho_obrigatorio"})
+            return
+        if "texto" not in corpo:
+            self._json(400, {"ok": False, "error": "texto_obrigatorio"})
+            return
+        texto = str(corpo.get("texto") or "")
+        if texto.strip():
+            resultado = radio_cantores.definir_curiosidade(identificador, texto)
+        else:
+            resultado = radio_cantores.apagar_curiosidade(identificador)
+        if not resultado.get("ok"):
+            motivo = str(resultado.get("motivo") or "falha")
+            status = {"musica_nao_encontrada": 404,
+                      "banco_acervo_inexistente": 503,
+                      "falha_tag": 503}.get(motivo, 400)
+            self._json(status, resultado)
+            return
+        self._json(200, resultado)
 
     def api_radio_musicas_bloqueadas_add(self) -> None:
         """POST /api/radio/musicas/bloqueadas — bloqueia uma faixa (dono).

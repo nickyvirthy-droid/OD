@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Curiosidade da música: reescrever ou apagar (2026-11-29, sem bump)
+
+Ordem do dono (29/11): poder **apagar ou reescrever** a curiosidade de uma
+faixa — e, **se apagar, o sistema gera outra**. É o primeiro item da lista
+que ele mandou seguir em sequência (regra 27).
+
+- **Biblioteca (`integrations/radio_cantores.py`):** `definir_curiosidade()`
+  reescreve e `apagar_curiosidade()` apaga e **pede outra na hora** ao gerador
+  do pipeline (`enriquecer_pendentes_em_lotes`; sem Gemini, o
+  `enriquecer_fallback`). Os dois lugares andam juntos: tag `TIT3` do MP3 e a
+  coluna `curiosidade` do `acervo.db`. A tag é escrita no **venv do acervo**
+  (o venv do od-core não tem mutagen) — mesma tática do sync existente.
+- **Honestidade:** o placeholder "curiosidade pendente" do fallback **não**
+  conta como gerada (`gerou=false`, `placeholder=true`); texto normalizado e
+  teto de 400 caracteres; caminho fora do acervo, arquivo sumido ou faixa
+  desconhecida são recusados **sem gravar nada**.
+- **API:** `POST /api/radio/musicas/curiosidade` (`{"caminho","texto"}`), no
+  gate do dono. `texto` preenchido reescreve; `texto` vazio é ordem de apagar
+  e gerar outra. 400 `caminho_obrigatorio`/`texto_obrigatorio`, 404
+  `musica_nao_encontrada`. Rotas **157**; catálogo (`GET /api/radio/musicas`)
+  passa a devolver `curiosidade` — com fallback de SELECT para `acervo.db`
+  antigo sem a coluna, que antes esvaziaria o catálogo inteiro.
+- **Página (`site/radio-pro.html`):** botão `✎ Curiosidade` (ou `＋` quando a
+  faixa não tem) na linha da curadoria; abre já com o texto atual, texto novo
+  grava, **vazio** apaga e pede outra (com confirmação e aviso de que leva ~1
+  min). Depois da ação, catálogo e "tocando agora" são recarregados.
+- **Provas:** escrita de `TIT3` e geração testadas numa **cópia em `/tmp`**
+  (round-trip do texto conferido; nada do acervo do dono foi alterado);
+  catálogo real devolve a curiosidade (118 caracteres na 1ª faixa); os 4
+  códigos de erro conferidos na API viva. `test_radio_curadoria.py` **53
+  testes**, focados **445**; gate completo **6000 passed / 20 skipped / 0
+  failed** (266 s); `od-core` MainPID **711528**, `NRestarts=0`, `/health`
+  `ok=true · up · 34 checks`, journal `-p err` **0**. Sem bump
+  (`1.47.0+2085` — nada no app).
+
 ## Aprovar em lote as faixas de um filtro (2026-11-29, sem bump)
 
 Pedido do dono (29/11): com o filtro por motivo pronto, aprovar **várias**

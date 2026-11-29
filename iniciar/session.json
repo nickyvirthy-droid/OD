@@ -7132,15 +7132,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 3871243,
-      "commit": "bfe8277",
-      "branch": "master",
-      "iniciado_em": "2026-11-21T03:53:53-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 3899954,
       "commit": "6d1a636",
       "branch": "master",
@@ -7400,6 +7391,15 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 711528,
+      "commit": "2abdc37",
+      "branch": "master",
+      "iniciado_em": "2026-11-29T11:49:46-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7501,7 +7501,7 @@
   "updated_at": "2026-11-29T11:05:00-03:00",
   "topic": "OmegaDrakon: quarentena com filtro por motivo e aprovacao em lote (um sync por lote) no /radio-pro; sonda de IO com aquecimento.",
   "next": "O dono usar o lote para as 23 parecidas (escolhendo o genero) e seguir decidindo as 30 restantes; bump/APK quando quiser.",
-  "last_turn": "2026-11-29T11:11:00-03:00 — levantamento do que falta (TODO + caderno FlatNotes); corrigida a contagem da quarentena no TODO (38 -> 30, remedida na API).",
+  "last_turn": "2026-11-29T11:40:00-03:00 — curiosidade da musica: reescrever/apagar com geracao imediata (157 rotas), 6000 testes verdes, restart verde MainPID 711528; regra 27 registrada.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",
@@ -7515,5 +7515,19 @@
     "correcao": "docs/ANALISE_SISTEMA_TODO.md §4: a quarentena estava registrada como 38 arquivos com 25 'Ao Vivo'; remedido na API em 29/11 = 30 faixas (23 parecidas, 5 duplicadas, 2 sem original, 0 qualidade). Linha corrigida (regra 25).",
     "estado": "Nenhuma mudanca de codigo/servico; quarentena intacta em 30 faixas.",
     "autor": "Freebuff (Buffy)"
+  },
+  "curiosidade_editar_apagar_2026_11_29": {
+    "pedido": "Dono (29/11): \"vamos para o primeiro da lista. qual é?\" — o primeiro era a ordem de apagar ou reescrever a curiosidade da musica; se apagar, o sistema gera outra. No meio do turno: \"toda vez que termina uma implementacao, voce sugere mais tres... preciso que siga uma sequencia e as novidades vai colocando no final\".",
+    "biblioteca": "integrations/radio_cantores.py: definir_curiosidade() reescreve e apagar_curiosidade() apaga e pede outra na hora. Grava TIT3 (venv do acervo, onde ha mutagen) + coluna curiosidade do acervo.db. Texto normalizado, teto CURIOSIDADE_MAX=400. Recusa faixa desconhecida, fora do acervo e arquivo ausente sem gravar nada. Placeholder 'curiosidade pendente' nao conta como gerada (gerou=false, placeholder=true).",
+    "api": "POST /api/radio/musicas/curiosidade com {caminho, texto}; texto vazio = apagar+gerar. 400 caminho_obrigatorio/texto_obrigatorio, 404 musica_nao_encontrada. ROUTES 156->157 e AUTH_EXEMPT_PATHS. catalogo_musicas (radio_pro.py) passou a devolver curiosidade, com fallback de SELECT para acervo.db antigo sem a coluna (antes o catalogo inteiro sumia).",
+    "pagina": "site/radio-pro.html: botao '✎ Curiosidade' (ou '＋' sem texto) na curadoria; prompt abre com o texto atual; vazio apaga e pede outra com confirmacao; recarrega catalogo e 'tocando agora'. JS validado com node --check.",
+    "provas": "_escrever_tit3 e _gerar_curiosidade provados numa COPIA em /tmp (round-trip do TIT3 conferido; gerador usou fallback porque o shell nao tinha GEMINI_API_KEY, e o od-core tem a chave). Catalogo real devolve curiosidade (118 chars). API viva: 400 sem caminho, 400 sem texto, 404 inexistente, 401 sem chave. Copia apagada.",
+    "testes": "test_radio_curadoria.py 53 passed (7 novos: reescreve tag+banco, recusa vazio/longo, apagar gera, gerador mudo nao mente, placeholder nao conta, fora do acervo, API 200/200-gerando/400/403). Focados 445 passed. Gate completo 6000 passed / 20 skipped / 0 failed (266 s).",
+    "restart": "systemctl --user restart od-core com gate verde: MainPID 711528, NRestarts=0, /health ok=true up 34 checks, journal -p err 0.",
+    "regra_nova": "iniciar/RULES.md ganhou a regra 27 - 'Sequencia primeiro, novidade no fim': seguir a lista combinada e anotar ideia nova no fim do backlog, sem abrir novas frentes ao fim de cada entrega.",
+    "sem_bump": "1.47.0+2085 (nada no app).",
+    "autor": "Freebuff (Buffy)",
+    "transcricao": "iniciar/2026-11-29_conversa_omegadrakon.md (S5)",
+    "updated_at": "2026-11-29T11:40:00-03:00"
   }
 }

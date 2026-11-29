@@ -291,19 +291,30 @@ def catalogo_musicas(
     except sqlite3.Error as exc:
         log.warn("acervo.db inacessível para o catálogo", error=str(exc))
         return []
+    # `curiosidade` entrou no SELECT em 29/11 (edição pelo dono). Um acervo.db
+    # antigo — ou o banco de mentira de um teste — não pode esvaziar o
+    # catálogo por causa da coluna: sem ela, o campo volta vazio.
+    colunas = "caminho, artista, titulo, genero, curiosidade"
     try:
-        sql = ("SELECT caminho, artista, titulo, genero FROM musicas"
-               " ORDER BY artista COLLATE NOCASE, titulo COLLATE NOCASE"
-               " LIMIT ?")
-        parametros: tuple[Any, ...] = (limite,)
-        if termo:
-            alvo = f"%{termo.lower()}%"
-            sql = ("SELECT caminho, artista, titulo, genero FROM musicas"
-                   " WHERE lower(artista) LIKE ? OR lower(titulo) LIKE ?"
+        for tentativa in (0, 1):
+            sql = (f"SELECT {colunas} FROM musicas"
                    " ORDER BY artista COLLATE NOCASE, titulo COLLATE NOCASE"
                    " LIMIT ?")
-            parametros = (alvo, alvo, limite)
-        linhas = conn.execute(sql, parametros).fetchall()
+            parametros: tuple[Any, ...] = (limite,)
+            if termo:
+                alvo = f"%{termo.lower()}%"
+                sql = (f"SELECT {colunas} FROM musicas"
+                       " WHERE lower(artista) LIKE ? OR lower(titulo) LIKE ?"
+                       " ORDER BY artista COLLATE NOCASE, titulo COLLATE NOCASE"
+                       " LIMIT ?")
+                parametros = (alvo, alvo, limite)
+            try:
+                linhas = conn.execute(sql, parametros).fetchall()
+                break
+            except sqlite3.OperationalError:
+                if tentativa:
+                    raise
+                colunas = "caminho, artista, titulo, genero, '' AS curiosidade"
     except sqlite3.Error as exc:
         log.warn("consulta do catálogo falhou", error=str(exc))
         return []
@@ -311,8 +322,8 @@ def catalogo_musicas(
         conn.close()
     return [
         {"caminho": str(c), "artista": str(a or ""), "titulo": str(t or ""),
-         "genero": str(g or "")}
-        for c, a, t, g in linhas
+         "genero": str(g or ""), "curiosidade": str(k or "")}
+        for c, a, t, g, k in linhas
     ]
 
 
