@@ -705,6 +705,12 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `it-tools` (2,1) e `cyberchef` (2,0); dados e imagens ficam, subida por
       `compose start <serviço>`. Efeito colateral conhecido: as 3 actions
       `flatnotes_*` passam a responder `flatnotes_indisponivel`.
+- [ ] **Filtro por motivo na quarentena** (sugestão de 29/11) — a lista hoje
+      mistura revisar/duplicadas/reprovadas; separar por motivo deixa o dono
+      escolher por onde começar as 30 restantes.
+- [ ] **Rodar o atualizador do acervo pelo painel** (sugestão de 29/11) —
+      `tools/atualizar_acervo.py` só roda por linha de comando; um botão no
+      `/admin` com o resultado do último ciclo evita abrir terminal.
 - [ ] **`/health` degraded por uma única amostra da sonda de IO** (achado 29/11,
       na retomada "leia iniciar") — `/health` respondia `ok=false`,
       `status=degraded`, com **um único** item fora de `up`: `latencia`
