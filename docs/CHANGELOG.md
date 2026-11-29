@@ -35,6 +35,10 @@ O `/health` aparecia `ok=false · degraded` com **um único** item fora de `up`:
 - **Testes:** `tests/test_io_monitor.py` — **19 passed** (6 casos novos na
   classe `TestAquecimento`, incluindo o de que `aquecimento=0` mantém o
   comportamento antigo e o de que o p95 fresco não degrada).
+- **Confirmado no ciclo de produção** (`od-io-probe.timer`, 09:20:38): `site`
+  aquecimento **28,61 ms** descartado; `health` aquecimento **32,31 ms**
+  descartado, 5 amostras com p95 **15,12 ms** — e `GET /health → ok=true · up`
+  com `latencia` = `up` (`p50=14,38ms p95=15,12ms`).
 
 ## Quarentena com decisões e as 2 falhas do RAG (2026-11-29, sem bump)
 

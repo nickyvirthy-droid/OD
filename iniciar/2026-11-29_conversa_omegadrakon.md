@@ -120,6 +120,11 @@ Rodando os mesmos comandos da unit:
 Sem restart (o check `latencia` lê o JSON a cada chamada) e sem bump:
 `1.47.0+2085`.
 
+**Confirmado no ciclo de produção** (`od-io-probe.timer`, 09:20:38): `site`
+aquecimento **28,61 ms** descartado; `health` aquecimento **32,31 ms**
+descartado, 5 amostras com p95 **15,12 ms**; `GET /health → ok=true · up`, 34
+checks, `latencia` = `up` (`p50=14,38ms p95=15,12ms`).
+
 ### Regra nova (ordem do dono)
 
 `iniciar/RULES.md` — **regra 25, "Erro encontrado é erro corrigido"**: medir a

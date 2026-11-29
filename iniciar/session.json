@@ -7,6 +7,7 @@
     "testes": "tests/test_io_monitor.py 19 passed (classe TestAquecimento: descarte da 1a amostra, aquecimento 0 mantem o antigo, mais de uma descartada, CLI com padrao 1 e com 0, e o p95 fresco nao degrada).",
     "regra_nova": "iniciar/RULES.md ganhou a regra 25 - 'Erro encontrado e erro corrigido' (29/11): medir a causa, corrigir a causa, validar com prova, registrar (CHANGELOG/TODO/iniciar/Telegram) e publicar; decisao/compra/credencial, arquivo do dono e estado externo continuam exigindo ordem (regra 7), e nunca se corrige enfraquecendo teste.",
     "sem_restart": "Nenhum restart necessario: o check latencia le o JSON a cada /health e o binario em execucao nao mudou para este efeito. Versao segue 1.47.0+2085 (sem bump: nada no app).",
+    "confirmado_em_producao": "Ciclo do od-io-probe.timer de 09:20:38 ja rodou o codigo novo: site aquecimento 28,61 ms descartado; health aquecimento 32,31 ms descartado, 5 amostras p95 15,12 ms; GET /health ok=true · up · 34 checks, latencia up (p50=14,38 p95=15,12).",
     "autor": "Freebuff (Buffy)",
     "transcricao": "iniciar/2026-11-29_conversa_omegadrakon.md (S3)",
     "updated_at": "2026-11-29T09:30:00-03:00"
