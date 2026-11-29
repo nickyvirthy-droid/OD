@@ -705,6 +705,12 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `it-tools` (2,1) e `cyberchef` (2,0); dados e imagens ficam, subida por
       `compose start <serviço>`. Efeito colateral conhecido: as 3 actions
       `flatnotes_*` passam a responder `flatnotes_indisponivel`.
+- [ ] **Aprovar em lote as faixas filtradas** (sugestão de 29/11) — hoje o ✓
+      é uma por vez; com o filtro por motivo, selecionar várias e aprovar de
+      uma vez encurta a triagem das 23 "parecidas".
+- [ ] **Ordenar a quarentena por tamanho** (sugestão de 29/11) — quando o
+      objetivo for liberar disco, ver primeiro as maiores (MB) ajuda a
+      decidir o que apagar.
 - [ ] **Mostrar o aquecimento no check `latencia`** (sugestão de 29/11) — o
       `/health` hoje diz só o p95; exibir quantas amostras foram descartadas e
       qual foi o valor deixa visível qual parte do número é artefato de medição.
