@@ -705,6 +705,9 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `it-tools` (2,1) e `cyberchef` (2,0); dados e imagens ficam, subida por
       `compose start <serviço>`. Efeito colateral conhecido: as 3 actions
       `flatnotes_*` passam a responder `flatnotes_indisponivel`.
+- [ ] **Mostrar o aquecimento no check `latencia`** (sugestão de 29/11) — o
+      `/health` hoje diz só o p95; exibir quantas amostras foram descartadas e
+      qual foi o valor deixa visível qual parte do número é artefato de medição.
 - [ ] **Filtro por motivo na quarentena** (sugestão de 29/11) — a lista hoje
       mistura revisar/duplicadas/reprovadas; separar por motivo deixa o dono
       escolher por onde começar as 30 restantes.
