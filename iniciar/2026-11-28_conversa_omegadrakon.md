@@ -787,3 +787,48 @@ Antes: *"Conserte as 2 falhas antigas de calibração do RAG"*.
 - Estado final: **37 faixas** (34 em `revisar/`, 3 em `reprovadas/`),
   **0 "Desconhecido"**. O medley continua na quarentena (é diferente das
   originais, como o dono disse) agora mostrando as 3 originais que ele cita.
+
+## §20 — Ouvir o acervo e aprovar (29/11 ~05:20)
+
+**Dono:** *"preciso ouvir a do acervo para comparar. Como faço para aprovar a
+musica e ela entrar no acervo?"* + *"Adicione na quarentena um botão para mover
+a faixa aprovada para o acervo já com o nome corrigido"* + *"mostre o pareamento
+das 6 faixas que ficaram sem original"*.
+
+### 1. Ouvir a versão do acervo
+
+- `GET /api/radio/quarentena/acervo-audio?caminho=acervo/...` — streaming com
+  Range (206), **só** para caminho registrado no `acervo.db` **e** dentro de
+  `acervo/`; qualquer outra coisa dá 404.
+- Na tela, cada parecida ganhou **“▶ acervo”**. Provado ao vivo:
+  `acervo/Outros/Raul Seixas - Al Capone.mp3` → **206**, `audio/mpeg`,
+  `bytes 0-1023/3860188`.
+
+### 2. Aprovar (entra no acervo de verdade)
+
+- Botão **✓** na faixa → escolhe o gênero (select com as pastas de
+  `acervo/`) → `POST /api/radio/quarentena/aprovar {"id", "genero"}`.
+- O que a aprovação faz é o **mesmo caminho do pipeline**: move para
+  `acervo/<gênero>/Artista - Título.mp3` e roda
+  `radio_cantores._ressincronizar()` → `indexar_acervo()` +
+  `exportar_playlists_m3u()` + `publicar_azuracast()` no venv do acervo
+  (`/home/alex/dados/musicas/venv/bin/python`, existe). Sem uma segunda
+  implementação de índice/playlist.
+- Usa o **nome atual** do arquivo: ✎ primeiro se estiver errado. Sem artista →
+  **400** (`artista_obrigatorio`); destino existente → **409** (`ja_existe`),
+  nada é sobrescrito; sync que falha **não desfaz** a mudança (`sync=false`).
+- `test_radio_quarentena.py` agora **67 testes**; `test_api` exige **154
+  rotas**. `od-core` reiniciado.
+
+### 3. As 6 faixas sem original no acervo (medido)
+
+1. `revisar/Raul Seixas - Quero Mais (feat. Wanderléa)` — 4,4 MB
+2. `revisar/Raul Seixas - Você` — 4,3 MB
+3. `revisar/duplicadas/Raul Seixas - Desconhecido` — 5,3 MB
+4. `reprovadas/Raul Seixas - Be Bop a Lulla` — 0,6 MB
+5. `reprovadas/Raul Seixas - Caminho II` — 1,3 MB
+6. `reprovadas/Raul Seixas - Introdução: Good Rockin' Tonight` — 1,2 MB
+
+As 3 primeiras não têm título igual/parecido no acervo (as duas primeiras têm
+título comum curto — a contenção de título comum foi recusada de propósito); as
+3 de `reprovadas/` falharam por qualidade, não por duplicata.

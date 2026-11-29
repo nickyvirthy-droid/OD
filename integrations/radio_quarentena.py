@@ -403,3 +403,110 @@ def apagar_faixa(identificador: str, base: Optional[Path] = None) -> dict[str, A
     log.info("quarentena apagada pelo dono", arquivo=alvo.name,
              bytes=tamanho)
     return {"ok": True, "id": identificador, "bytes": tamanho}
+
+
+# ---------------------------------------------------------------------------
+#  Ouvir a versão do acervo e APROVAR para o acervo
+# ---------------------------------------------------------------------------
+
+GENERO_PADRAO = "Outros"
+
+
+def generos_do_acervo(base: Optional[Path] = None) -> list[str]:
+    """Pastas de gênero que já existem em `acervo/` (para o seletor da tela)."""
+    raiz = Path(base) if base is not None else base_musicas()
+    pasta = raiz / "acervo"
+    if not pasta.is_dir():
+        return [GENERO_PADRAO]
+    generos = sorted(p.name for p in pasta.iterdir() if p.is_dir())
+    return generos or [GENERO_PADRAO]
+
+
+def caminho_do_acervo(caminho: str, base: Optional[Path] = None) -> Optional[Path]:
+    """Caminho de uma faixa DO ACERVO, se ela está no `acervo.db`.
+
+    A lista do pareamento só mostra faixas do banco; conferir de novo aqui
+    significa que esta rota nunca serve um arquivo que o banco não conhece.
+    """
+    texto = str(caminho or "").strip()
+    if not texto or len(texto) > 400:
+        return None
+    raiz = (Path(base) if base is not None else base_musicas()).resolve()
+    puro = PurePosixPath(texto)
+    if puro.is_absolute() or ".." in puro.parts:
+        return None
+    if puro.parts[:1] != ("acervo",):
+        return None
+    if puro.suffix.lower() not in AUDIO_EXTS:
+        return None
+    banco = raiz / "acervo.db"
+    if not banco.is_file():
+        return None
+    try:
+        conn = sqlite3.connect(f"file:{banco}?mode=ro", uri=True, timeout=5)
+        try:
+            achou = conn.execute(
+                "SELECT 1 FROM musicas WHERE caminho = ?", (texto,)
+            ).fetchone()
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return None
+    if not achou:
+        return None
+    alvo = (raiz / puro).resolve()
+    if not alvo.is_relative_to(raiz / "acervo") or not alvo.is_file():
+        return None
+    return alvo
+
+
+def aprovar_faixa(identificador: str, genero: str = "",
+                  base: Optional[Path] = None,
+                  ressincronizar: Optional[Any] = None) -> dict[str, Any]:
+    """Move a faixa aprovada para `acervo/<gênero>/` e roda o sync oficial.
+
+    O que "entrar no acervo" significa aqui é o que o pipeline faz: arquivo em
+    `acervo/<gênero>/Artista - Título.mp3`, indexado no `acervo.db`, nas
+    playlists `.m3u` e sincronizado com o AzuraCast — por isso o sync é o
+    MESMO (`radio_cantores._ressincronizar`), não uma segunda implementação.
+
+    Só aprova faixa com artista definido: sem artista o banco/playlist não
+    identificam a música (o caso "Desconhecido" precisa do ✎ antes). Destino
+    já existente não é sobrescrito (`ja_existe`).
+    """
+    alvo = resolver_faixa(identificador, base)
+    if alvo is None:
+        return {"ok": False, "motivo": "faixa_nao_encontrada"}
+    artista, titulo = separar_nome(alvo.stem)
+    if not _nome_seguro(artista) or _normalizar(artista) in SEM_ARTISTA:
+        return {"ok": False, "motivo": "artista_obrigatorio"}
+    if not _nome_seguro(titulo):
+        return {"ok": False, "motivo": "titulo_obrigatorio"}
+    raiz = (Path(base) if base is not None else base_musicas()).resolve()
+    pasta_genero = raiz / "acervo" / (_nome_seguro(genero) or GENERO_PADRAO)
+    destino = pasta_genero / f"{_nome_seguro(artista)} - {_nome_seguro(titulo)}.mp3"
+    if destino.exists():
+        return {"ok": False, "motivo": "ja_existe",
+                "destino": destino.resolve().relative_to(raiz).as_posix()}
+    try:
+        pasta_genero.mkdir(parents=True, exist_ok=True)
+        alvo.rename(destino)
+    except OSError as exc:
+        log.warn("aprovar faixa falhou", arquivo=alvo.name, error=str(exc))
+        return {"ok": False, "motivo": "falha_mover"}
+
+    if ressincronizar is None:
+        from integrations.radio_cantores import _ressincronizar
+        ressincronizar = _ressincronizar
+    sincronizado = False
+    try:
+        sincronizado = bool(ressincronizar())
+    except Exception as exc:              # o arquivo já está no lugar certo
+        log.warn("sync após aprovação falhou", error=type(exc).__name__)
+
+    caminho_rel = destino.resolve().relative_to(raiz).as_posix()
+    log.info("faixa aprovada para o acervo", artista=artista, titulo=titulo,
+             caminho=caminho_rel, sync=sincronizado)
+    return {"ok": True, "caminho": caminho_rel, "artista": artista,
+            "titulo": titulo, "genero": pasta_genero.name,
+            "sync": sincronizado}

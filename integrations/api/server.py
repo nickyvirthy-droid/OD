@@ -206,6 +206,8 @@ AUTH_EXEMPT_PATHS = frozenset(
      # áudio sai por <audio src>, que também não manda header.
      "/api/radio/quarentena", "/api/radio/quarentena/audio",
      "/api/radio/quarentena/editar", "/api/radio/quarentena/apagar",
+     "/api/radio/quarentena/acervo-audio",
+     "/api/radio/quarentena/aprovar",
      # /f/*: o gate é o cookie od_sessao + papel admin no handler
      # (APIHandler.ferramentas) — o dispatch não exige header.
      ROTA_FERRAMENTAS,
@@ -462,6 +464,12 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
      "api_radio_quarentena_editar", False),
     ("POST", "/api/radio/quarentena/apagar",
      "api_radio_quarentena_apagar", False),
+    # Ouvir a versão que já está no acervo (para comparar antes de decidir) e
+    # aprovar a faixa da quarentena (entra em acervo/<gênero> + sync).
+    ("GET", "/api/radio/quarentena/acervo-audio",
+     "api_radio_quarentena_acervo_audio", False),
+    ("POST", "/api/radio/quarentena/aprovar",
+     "api_radio_quarentena_aprovar", False),
     # Registro Mestre: consulta pública de autenticidade de peças — o ID
     # vem GRAVADO na peça; público sem credencial (mesma natureza de
     # /app/version, v. AUTH_EXEMPT_PATHS). /registry (lista) alimenta a
@@ -7020,7 +7028,9 @@ class APIHandler(BaseHTTPRequestHandler):
             return
         from integrations import radio_quarentena
 
-        self._json(200, radio_quarentena.listar_quarentena())
+        dados = radio_quarentena.listar_quarentena()
+        dados["generos"] = radio_quarentena.generos_do_acervo()
+        self._json(200, dados)
 
     def api_radio_quarentena_audio(self) -> None:
         """GET /api/radio/quarentena/audio?id=revisar/... — toca a faixa (dono).
@@ -7104,6 +7114,52 @@ class APIHandler(BaseHTTPRequestHandler):
         resultado = radio_quarentena.apagar_faixa(str(corpo.get("id") or ""))
         if not resultado.get("ok"):
             self._json(404, resultado)
+            return
+        self._json(200, resultado)
+
+    def api_radio_quarentena_acervo_audio(self) -> None:
+        """GET /api/radio/quarentena/acervo-audio?caminho=acervo/... — (dono).
+
+        Toca a versão que JÁ está no acervo, para o dono comparar antes de
+        decidir. Só serve caminho registrado no `acervo.db` (além da trava de
+        caminho) — nada de arquivo fora do acervo.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import radio_quarentena
+
+        query = parse_qs(urlsplit(self.path).query)
+        caminho = (query.get("caminho") or [""])[0]
+        alvo = radio_quarentena.caminho_do_acervo(caminho)
+        if alvo is None:
+            self._json(404, {"ok": False, "error": "faixa_nao_encontrada"})
+            return
+        try:
+            self._serve_audio(alvo)
+        except OSError:
+            self._json(404, {"ok": False, "error": "faixa_nao_encontrada"})
+
+    def api_radio_quarentena_aprovar(self) -> None:
+        """POST /api/radio/quarentena/aprovar — a faixa entra no acervo (dono).
+
+        Body: {"id": "revisar/x.mp3", "genero": "Rock"}. Move para
+        `acervo/<gênero>/Artista - Título.mp3` e roda o sync do pipeline
+        (banco + m3u + AzuraCast). Usa o nome ATUAL do arquivo: corrija com
+        `editar` antes se estiver errado. Faixa sem artista é recusada.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import radio_quarentena
+
+        corpo = self._read_json() or {}
+        resultado = radio_quarentena.aprovar_faixa(
+            str(corpo.get("id") or ""), str(corpo.get("genero") or ""))
+        if not resultado.get("ok"):
+            status = {"ja_existe": 409,
+                      "artista_obrigatorio": 400,
+                      "titulo_obrigatorio": 400}.get(
+                          str(resultado.get("motivo")), 404)
+            self._json(status, resultado)
             return
         self._json(200, resultado)
 

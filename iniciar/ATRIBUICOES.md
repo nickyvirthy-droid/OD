@@ -3831,3 +3831,12 @@ Quarentena: 38 → 37, zero "Desconhecido".
 
 **Estado:** gate completo **5967 passed / 16 skipped / 0 failed**; `od-core`
 reiniciado e rotas ativas.
+
+### 29/11/2026 — Ouvir o acervo e aprovar
+
+`GET .../quarentena/acervo-audio` (streaming só do que está no `acervo.db`) e
+`POST .../quarentena/aprovar` (move para `acervo/<gênero>/` com o nome atual e
+roda o sync do pipeline: índice + m3u + AzuraCast). Botões “▶ acervo” e “✓” na
+tela, com select de gênero. `test_radio_quarentena.py` **67**; `test_api`
+**154 rotas**. `od-core` reiniciado. As 6 faixas sem original foram listadas no
+§20 da transcrição.

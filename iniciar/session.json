@@ -7316,6 +7316,15 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 298045,
+      "commit": "63e3d56",
+      "branch": "master",
+      "iniciado_em": "2026-11-29T05:22:16-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7388,8 +7397,16 @@
     "acoes_no_acervo_do_dono": "A Maca (revisar/Desconhecido - A Maca (Bonus Track).mp3, 4.830.381 bytes) APAGADA a pedido. 11 faixas 'Desconhecido' renomeadas para 'Raul Seixas - ...' com tags gravadas. Quarentena: 38 -> 37 (revisar 34, reprovadas 3), 0 Desconhecido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T04:55:00-03:00",
-  "topic": "OmegaDrakon: decisoes na quarentena (pareamento com o acervo, corrigir cantor/titulo, apagar) e as 2 falhas do RAG consertadas com regra medida.",
-  "next": "Pareamento para as 6 faixas sem original; decisao das restantes de revisar/ (ouvir e apagar/corrigir); bump/APK quando o dono quiser.",
-  "last_turn": "2026-11-29T04:55:00-03:00 — RAG verde (5967 passed) e quarentena com decisoes; A Maca apagada e 11 faixas viraram Raul Seixas."
+  "quarentena_ouvir_acervo_e_aprovar_2026_11_29": {
+    "pedido": "Dono: ouvir a versao do acervo para comparar e aprovar a faixa para ela entrar no acervo (botao movendo com o nome corrigido); listar as 6 sem original.",
+    "ouvir": "GET /api/radio/quarentena/acervo-audio?caminho=acervo/... (Range/206; so caminho do acervo.db dentro de acervo/; 404 fora). Botao 'acervo' em cada parecida. Provado: acervo/Outros/Raul Seixas - Al Capone.mp3 -> 206 audio/mpeg.",
+    "aprovar": "POST /api/radio/quarentena/aprovar {id, genero}: move para acervo/<genero>/Artista - Titulo.mp3 e roda radio_cantores._ressincronizar (indexar + m3u + Azuracast no venv do acervo, que existe). Usa o nome atual (corrigir antes com editar); sem artista 400, destino existente 409, sync que falha nao desfaz. Select de genero na tela (generos vem na listagem).",
+    "testes": "tests/test_radio_quarentena.py 67 testes; test_api 154 rotas. od-core reiniciado.",
+    "sem_original": "6 faixas: Quero Mais (feat. Wanderlea), Voce, Desconhecido (duplicadas), Be Bop a Lulla, Caminho II, Introducao: Good Rockin' Tonight.",
+    "autor": "Freebuff (Buffy)"
+  },
+  "updated_at": "2026-11-29T05:20:00-03:00",
+  "topic": "OmegaDrakon: quarentena completa (ouvir versao do acervo, aprovar com sync do pipeline, corrigir, apagar) e RAG verde.",
+  "next": "O dono decidir as 37 restantes (ouvir o par e aprovar/apagar); pareamento das 6 sem original; bump/APK quando quiser.",
+  "last_turn": "2026-11-29T05:20:00-03:00 — ouvir acervo (206) e aprovar (move + sync do pipeline) entregues; 67 testes; 6 sem original listadas."
 }

@@ -39,6 +39,15 @@ Duas frentes fechadas com medição:
   (4.830.381 bytes, duplicata a 95 %) e **11 faixas "Desconhecido"** renomeadas
   para Raul Seixas com tags. Quarentena: **38 → 37** (34 + 3), zero
   "Desconhecido".
+- **Ouvir o acervo e aprovar.** `GET /api/radio/quarentena/acervo-audio` serve
+  a versão que já está no acervo (Range/206), somente caminho registrado no
+  `acervo.db`; na tela cada parecida ganhou **“▶ acervo”**. **✓** aprova:
+  `POST /api/radio/quarentena/aprovar` move para `acervo/<gênero>/Artista -
+  Título.mp3` e roda o **mesmo sync do pipeline**
+  (`radio_cantores._ressincronizar` → índice + `.m3u` + AzuraCast no venv do
+  acervo). Sem artista → 400; destino existente → 409; sync que falha não
+  desfaz a mudança. `test_radio_quarentena.py` — **67**; `test_api` — **154
+  rotas**.
 
 ## Pré-escuta da quarentena e prova dos suplentes (2026-11-28, sem bump)
 

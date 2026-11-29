@@ -481,3 +481,119 @@ class TestContencaoRara:
         indice = [{"caminho": "x.mp3", "artista": "Raul Seixas", "titulo": "Gita"}]
         achados = rq.parecidos_no_acervo("Desconhecido", "I Am (Gita)", indice)
         assert achados and achados[0]["titulo"] == "Gita"
+
+
+# ---------------------------------------------------------------------------
+#  Ouvir o acervo e aprovar para o acervo
+# ---------------------------------------------------------------------------
+
+class TestAcervoAudio:
+    def test_so_serve_o_que_esta_no_banco(self, quarentena: Path) -> None:
+        _acervo_db(quarentena, [("acervo/Rock/Raul Seixas - Gita.mp3",
+                                 "Raul Seixas", "Gita")])
+        alvo = _mp3(quarentena / "acervo" / "Rock" / "Raul Seixas - Gita.mp3")
+        assert rq.caminho_do_acervo("acervo/Rock/Raul Seixas - Gita.mp3") == alvo.resolve()
+        assert rq.caminho_do_acervo("acervo/Rock/nao-registrada.mp3") is None
+
+    def test_fora_do_acervo_recusa(self, quarentena: Path) -> None:
+        _acervo_db(quarentena, [])
+        assert rq.caminho_do_acervo("../acervo.db") is None
+        assert rq.caminho_do_acervo("revisar/Desconhecido - Você.mp3") is None
+
+    def test_generos_do_acervo(self, quarentena: Path) -> None:
+        (quarentena / "acervo" / "Rock").mkdir(parents=True)
+        (quarentena / "acervo" / "MPB").mkdir(parents=True)
+        assert rq.generos_do_acervo() == ["MPB", "Rock"]
+
+
+class TestAprovar:
+    def test_move_e_sincroniza(self, quarentena: Path) -> None:
+        chamou = []
+        r = rq.aprovar_faixa("revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",
+                             "Rock", ressincronizar=lambda: chamou.append(True) or True)
+        assert r["ok"] and r["caminho"] == \
+            "acervo/Rock/Raul Seixas - Água Viva (Ao Vivo).mp3"
+        assert r["sync"] is True and chamou == [True]
+        assert (quarentena / r["caminho"]).is_file()
+        assert not (quarentena / "revisar" / "Raul Seixas - Água Viva (Ao Vivo).mp3").exists()
+
+    def test_genero_padrao_outros(self, quarentena: Path) -> None:
+        r = rq.aprovar_faixa("revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",
+                             ressincronizar=lambda: True)
+        assert r["genero"] == "Outros"
+
+    def test_sem_artista_recusa(self, quarentena: Path) -> None:
+        _mp3(quarentena / "revisar" / "Desconhecido - Sem Cantor.mp3")
+        r = rq.aprovar_faixa("revisar/Desconhecido - Sem Cantor.mp3",
+                             ressincronizar=lambda: True)
+        assert r == {"ok": False, "motivo": "artista_obrigatorio"}
+
+    def test_destino_existente_nao_sobrescreve(self, quarentena: Path) -> None:
+        _mp3(quarentena / "acervo" / "Rock" / "Raul Seixas - Água Viva (Ao Vivo).mp3")
+        r = rq.aprovar_faixa("revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",
+                             "Rock", ressincronizar=lambda: True)
+        assert r["motivo"] == "ja_existe"
+        assert (quarentena / "revisar" / "Raul Seixas - Água Viva (Ao Vivo).mp3").is_file()
+
+    def test_sync_que_falha_nao_desfaz(self, quarentena: Path) -> None:
+        def quebrado() -> bool:
+            raise RuntimeError("azuracast fora")
+
+        r = rq.aprovar_faixa("revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",
+                             "Rock", ressincronizar=quebrado)
+        assert r["ok"] is True and r["sync"] is False
+        assert (quarentena / r["caminho"]).is_file()
+
+    def test_travessia_recusa(self, quarentena: Path) -> None:
+        assert rq.aprovar_faixa("../acervo.db", ressincronizar=lambda: True)[
+            "motivo"] == "faixa_nao_encontrada"
+
+
+class TestRotasAcervo:
+    def test_acervo_audio_200_e_range(self, servidor, quarentena: Path) -> None:
+        _acervo_db(quarentena, [("acervo/Rock/Raul Seixas - Gita.mp3",
+                                 "Raul Seixas", "Gita")])
+        _mp3(quarentena / "acervo" / "Rock" / "Raul Seixas - Gita.mp3", 4096)
+        status, corpo, headers = _request(
+            servidor.bound_port,
+            "/api/radio/quarentena/acervo-audio?caminho=acervo/Rock/Raul%20Seixas%20-%20Gita.mp3",
+            "chave-dono")
+        assert status == 200 and len(corpo) == 4096
+        assert headers.get("Content-Type") == "audio/mpeg"
+
+    def test_acervo_audio_fora_do_banco_404(self, servidor) -> None:
+        status, _, _ = _request(
+            servidor.bound_port,
+            "/api/radio/quarentena/acervo-audio?caminho=acervo/Rock/x.mp3",
+            "chave-dono")
+        assert status == 404
+
+    def test_aprovar_rota(self, servidor, quarentena: Path, monkeypatch) -> None:
+        from integrations import radio_cantores
+
+        monkeypatch.setattr(radio_cantores, "_ressincronizar", lambda: True)
+        dados = json.dumps({"id": "revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",
+                            "genero": "Rock"}).encode()
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{servidor.bound_port}/api/radio/quarentena/aprovar",
+            data=dados, method="POST")
+        req.add_header("Content-Type", "application/json")
+        req.add_header("X-API-Key", "chave-dono")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            d = json.loads(resp.read())
+        assert resp.status == 200 and d["ok"] and d["sync"] is True
+        assert (quarentena / d["caminho"]).is_file()
+
+    def test_aprovar_sem_artista_400(self, servidor, quarentena: Path) -> None:
+        _mp3(quarentena / "revisar" / "Desconhecido - Sem Cantor.mp3")
+        dados = json.dumps({"id": "revisar/Desconhecido - Sem Cantor.mp3"}).encode()
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{servidor.bound_port}/api/radio/quarentena/aprovar",
+            data=dados, method="POST")
+        req.add_header("Content-Type", "application/json")
+        req.add_header("X-API-Key", "chave-dono")
+        try:
+            urllib.request.urlopen(req, timeout=10)
+            assert False, "deveria dar 400"
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 400

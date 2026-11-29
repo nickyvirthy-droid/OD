@@ -542,6 +542,79 @@
   // --- Pré-escuta da quarentena (só o dono; o servidor decide) ----------
   var qtAtual = null;
   var qtFaixasAtuais = [];
+  var qtGeneros = [];
+
+  function qtTocarAcervo(p) {
+    var player = $("qtPlayer");
+    if (!player) return;
+    player.style.display = "block";
+    player.src = "/api/radio/quarentena/acervo-audio?caminho=" +
+      encodeURIComponent(p.caminho);
+    player.play().catch(function () {});
+    if (qtAtual) qtAtual.textContent = "▶ Ouvir";
+    qtAtual = null;
+    qtStatus("Tocando DO ACERVO: " +
+      (p.artista ? p.artista + " — " : "") + p.titulo);
+  }
+
+  function qtAprovarBox(f, linha) {
+    var box = document.createElement("div");
+    box.style.cssText = "padding:8px 0;border-bottom:1px solid var(--line,#333)";
+    var aviso = document.createElement("div");
+    aviso.style.cssText = "color:var(--muted);font-size:.8rem";
+    aviso.textContent = "Entra no acervo como \"" + f.nome +
+      "\" (corrija com ✎ antes se precisar).";
+    var sel = document.createElement("select");
+    sel.style.cssText = "margin-top:8px;padding:8px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;";
+    var generos = qtGeneros.length ? qtGeneros : ["Outros"];
+    generos.forEach(function (g) {
+      var op = document.createElement("option");
+      op.value = g; op.textContent = g;
+      sel.appendChild(op);
+    });
+    if (generos.indexOf("Outros") >= 0) sel.value = "Outros";
+    var ok = document.createElement("button");
+    ok.className = "btn btn-primary"; ok.type = "button";
+    ok.textContent = "✓ Aprovar para o acervo";
+    ok.style.margin = "8px 0 0 8px";
+    ok.addEventListener("click", function () { qtAprovar(f, sel.value); });
+    var nao = document.createElement("button");
+    nao.className = "btn"; nao.type = "button";
+    nao.textContent = "Cancelar";
+    nao.style.margin = "8px 0 0 8px";
+    nao.addEventListener("click", function () { qtCarrega(); });
+    box.appendChild(aviso);
+    box.appendChild(sel);
+    box.appendChild(ok);
+    box.appendChild(nao);
+    linha.replaceWith(box);
+  }
+
+  function qtAprovar(f, genero) {
+    qtStatus("Aprovando e sincronizando…");
+    fetch("/api/radio/quarentena/aprovar", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: f.id, genero: genero })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        var d = res.d;
+        if (d.ok) {
+          qtStatus("✓ \"" + d.titulo + "\" entrou em acervo/" + d.genero +
+            (d.sync ? " e sincronizou com a rádio" :
+                      " (o sync falhou; o próximo indexa)"));
+          qtCarrega();
+        } else if (d.motivo === "ja_existe") {
+          qtStatus("Já existe no acervo: " + (d.destino || ""));
+        } else if (d.motivo === "artista_obrigatorio") {
+          qtStatus("Corrija o artista com ✎ antes de aprovar.");
+        } else {
+          qtStatus("Não deu para aprovar agora.");
+        }
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
 
   function qtEhDesconhecido(f) {
     var art = (f.artista || "").trim().toLowerCase();
@@ -697,7 +770,15 @@
             : (p.razao >= 0.95 ? "No acervo (esta versão): "
                                : "Parecida no acervo: ")) +
           (p.artista ? p.artista + " — " : "") + p.titulo +
-          " (" + Math.round(p.razao * 100) + "%)";
+          " (" + Math.round(p.razao * 100) + "%) ";
+        var ouvir = document.createElement("button");
+        ouvir.className = "btn";
+        ouvir.type = "button";
+        ouvir.textContent = "▶ acervo";
+        ouvir.title = "Ouvir a versão do acervo";
+        ouvir.style.cssText = "padding:2px 8px;font-size:.74rem;margin-left:6px";
+        ouvir.addEventListener("click", function () { qtTocarAcervo(p); });
+        par.appendChild(ouvir);
         info.appendChild(par);
       });
       if (!(f.parece || []).length) {
@@ -719,6 +800,12 @@
       ed.textContent = "✎";
       ed.title = "Corrigir artista/título";
       ed.addEventListener("click", function () { qtEditor(f, linha); });
+      var aprovar = document.createElement("button");
+      aprovar.className = "btn";
+      aprovar.type = "button";
+      aprovar.textContent = "✓";
+      aprovar.title = "Aprovar: entra no acervo (com o nome atual)";
+      aprovar.addEventListener("click", function () { qtAprovarBox(f, linha); });
       var apagar = document.createElement("button");
       apagar.className = "btn";
       apagar.type = "button";
@@ -726,6 +813,7 @@
       apagar.title = "Apagar esta faixa (irreversível)";
       apagar.addEventListener("click", function () { qtApagar(f); });
       acoes.appendChild(b);
+      acoes.appendChild(aprovar);
       acoes.appendChild(ed);
       acoes.appendChild(apagar);
       linha.appendChild(info);
@@ -745,6 +833,7 @@
         }
         return r.json().then(function (d) {
           if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || "falhou");
+          qtGeneros = d.generos || [];
           qtPinta(d);
           var total = d.total || 0;
           qtStatus(total
