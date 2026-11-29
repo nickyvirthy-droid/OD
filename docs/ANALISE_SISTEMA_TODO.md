@@ -757,9 +757,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       verde (MainPID 821454, `/health up 34 checks`, journal 0): 11,1 · 10,2 ·
       7,8 · 6,7 MB, `bytes` decrescente, `parecida&ordenar` 23 de 30, `xyz` →
       400. Sem bump.
-- [ ] **Mostrar o aquecimento no check `latencia`** (sugestão de 29/11) — o
-      `/health` hoje diz só o p95; exibir quantas amostras foram descartadas e
-      qual foi o valor deixa visível qual parte do número é artefato de medição.
+- [x] **Mostrar o aquecimento no check `latencia`** (sugestão de 29/11) —
+      **FEITO 29/11:** o detalhe passou a ser `p50=… p95=… alvos=… idade=…
+      · aquecimento N descartada(s), pior X,Xms (<alvo>)`, no `up` **e** no
+      degradado “p95 acima” (onde a amostra fria do probe aparecia como
+      lentidão). Números lidos do que a sonda já grava
+      (`serie.aquecimento`/`aquecimento_ms`); JSON antigo sem o campo diz
+      `0 descartada(s)`. Antes: `p50=12.25ms p95=14.91ms alvos=2 idade=54s`
+      (sem nenhuma menção); depois: `… · aquecimento 2 descartada(s), pior
+      52.8ms (health)`. `test_io_monitor` **24** (4 novos), gate completo
+      **6063 passed / 16 skipped / 0 failed**; restart verde MainPID 851365,
+      `/health up 34 checks`, journal 0. Sem bump.
 - [x] **Filtro por motivo na quarentena** — **FEITO 29/11** (pedido do dono).
       `GET /api/radio/quarentena?motivo=` com chave derivada do que o pipeline
       fez (`duplicada`, `parecida`, `sem_original`, `qualidade`), contagem de

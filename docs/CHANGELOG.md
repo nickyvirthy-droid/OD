@@ -12,6 +12,33 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## `/health` mostra o aquecimento descartado no check `latencia` (2026-11-29, sem bump)
+
+Item do TODO §4 (sugestão de 29/11): *"o `/health` hoje diz só o p95; exibir
+quantas amostras foram descartadas e qual foi o valor deixa visível qual parte
+do número é artefato de medição"*.
+
+- **Onde:** `runtime/launcher.py::check_latencia` — o detalhe passou a incluir
+  `· aquecimento N descartada(s), pior X,Xms (<alvo>)`, **tanto no `up` quanto
+  no degradado “p95 acima”**, que é justamente onde a amostra fria do probe
+  aparecia como lentidão do sistema. Os números vêm do que a sonda já grava
+  (`serie.aquecimento` + `serie.aquecimento_ms`, campo criado em 29/11 no
+  `io_probe.py`) — nada de nova medição. JSON gravado por sonda antiga (sem o
+  campo) também diz o número: **0 descartada(s)**.
+- **Provas:** `tests/test_io_monitor.py` **24 passed** (4 novos: contagem, zero
+  explícito, soma entre alvos com o pior nomeado e presença no degradado);
+  **gate completo 6063 passed / 16 skipped / 0 failed** (261 s).
+- **Antes × depois no mesmo sistema:**
+  - antes (processo antigo): `p50=12.25ms p95=14.91ms alvos=2 idade=54s`;
+  - depois: `p50=6.25ms p95=7.09ms alvos=2 idade=21s · aquecimento 2
+    descartada(s), pior 52.8ms (health)` (JSON real: `site 1 [28.52]`,
+    `health 1 [52.65]`).
+- **Restart verde (regra 7.3):** MainPID **851365**, `NRestarts=0`,
+  `/health ok=true · up · 34 checks`, `transitorios=[]`, journal `-p err` **0**.
+- **Sem bump (`1.47.0+2085`):** nada no app.
+
+---
+
 ## Ordenar a quarentena por tamanho (2026-11-29, sem bump)
 
 Item do TODO §4: *"quando o objetivo for liberar disco, ver primeiro as maiores

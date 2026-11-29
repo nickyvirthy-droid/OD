@@ -1,4 +1,17 @@
 {
+  "aquecimento_visivel_no_health_2026_11_29": {
+    "pedido": "Sequencia do TODO §4 (regra 27): 'Mostrar o aquecimento no check latencia' — o /health dizia so o p95 e uma amostra fria do probe parecia lentidao do sistema.",
+    "feito": "runtime/launcher.py check_latencia(): varre serie.aquecimento + serie.aquecimento_ms de cada alvo e acrescenta '· aquecimento N descartada(s), pior X,Xms (<alvo>)' ao detalhe up e ao degradado 'p95 acima' (que e onde o artefato aparecia). JSON gravado por sonda antiga (sem o campo) diz '0 descartada(s)'. Nenhuma medicao nova: e o que a sonda ja grava desde o --aquecimento de 29/11 de manha.",
+    "testes": "tests/test_io_monitor.py 24 passed (4 novos: contagem, zero explicito, soma entre alvos com o pior nomeado, presenca no degradado). Gate COMPLETO 6063 passed / 16 skipped / 0 failed (261 s).",
+    "antes_depois": "ANTES (processo antigo): 'p50=12.25ms p95=14.91ms alvos=2 idade=54s'. DEPOIS: 'p50=6.25ms p95=7.09ms alvos=2 idade=21s · aquecimento 2 descartada(s), pior 52.8ms (health)'. JSON real: site 1 [28.52], health 1 [52.65].",
+    "restart_verde": "systemctl --user restart od-core (regra 7.3): MainPID 851365, NRestarts=0, GET /health -> ok=true status=up 34 checks transitorios=[], journal -p err 0.",
+    "arquivos": "runtime/launcher.py, tests/test_io_monitor.py, docs/CHANGELOG.md, docs/ANALISE_SISTEMA_TODO.md (§4; agora 21 abertos / 150 fechados), iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2026-11-29_conversa_omegadrakon.md, txt.txt.",
+    "sem_bump": "1.47.0+2085 (nada no app).",
+    "proxima_sequencia": "§4: Rodar o atualizador do acervo pelo painel (tools/atualizar_acervo.py ainda so por linha de comando). Depois vem o backlog: link do Homebox no site, enxugar prompt com medicao, aviso de retorno de energia, reranker neural.",
+    "autor": "OpenCode (MiMo)",
+    "transcricao": "iniciar/2026-11-29_conversa_omegadrakon.md (§9)",
+    "updated_at": "2026-11-29T13:52:00-03:00"
+  },
   "ordenacao_por_tamanho_2026_11_29": {
     "pedido": "Sequencia do TODO §4 (regra 27): 'Ordenar a quarentena por tamanho' — 'quando o objetivo for liberar disco, ver primeiro as maiores (MB) ajuda a decidir o que apagar'.",
     "recomendacao_dada": "Colocar a ordenacao NO SERVIDOR (?ordenar=tamanho), nao so na tela: convive com ?motivo=, sobrevive a recarga e continua certa se a lista passar do teto (LIMITE_FAIXAS=500); a pagina so pinta os chips.",
@@ -7159,15 +7172,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 3958891,
-      "commit": "13313d4",
-      "branch": "master",
-      "iniciado_em": "2026-11-21T05:11:20-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 3986249,
       "commit": "1db5e6a",
       "branch": "master",
@@ -7427,6 +7431,15 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 851365,
+      "commit": "5d7251a",
+      "branch": "master",
+      "iniciado_em": "2026-11-29T13:48:58-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7525,10 +7538,10 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T13:40:00-03:00",
-  "topic": "OmegaDrakon: sequência do TODO §4 da quarentena (filtro, lote, TCON, recusadas na tela, ordenação por tamanho).",
-  "next": "Próximo item da sequência: Mostrar o aquecimento no check latencia (§4); depois o botão do atualizador do acervo no painel. O dono segue decidindo as 30 faixas da quarentena.",
-  "last_turn": "2026-11-29T13:40:00-03:00 — ordenar a quarentena por tamanho (?ordenar=tamanho no servidor): gate 6059/16/0, restart verde MainPID 821454, prova viva 11,1→6,7 MB e 400 em chave inválida; sem bump.",
+  "updated_at": "2026-11-29T13:52:00-03:00",
+  "topic": "OmegaDrakon: sequência do TODO §4 (filtro, lote, TCON, recusadas na tela, ordenação por tamanho, aquecimento visível no /health).",
+  "next": "Próximo item da sequência: Rodar o atualizador do acervo pelo painel (§4). O dono segue decidindo as 30 faixas da quarentena.",
+  "last_turn": "2026-11-29T13:52:00-03:00 — aquecimento visível no check latencia: gate 6063/16/0, restart verde MainPID 851365, antes 'p50=12.25ms p95=14.91ms alvos=2 idade=54s' → depois '… · aquecimento 2 descartada(s), pior 52.8ms (health)'; sem bump.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

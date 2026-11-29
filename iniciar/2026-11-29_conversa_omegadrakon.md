@@ -403,3 +403,42 @@ lista “ordenada” sem estar.
 
 `§4`: **(2) mostrar o aquecimento no check `latencia`** → (3) botão do
 atualizador do acervo no painel.
+
+---
+
+## §9 — Aquecimento visível no check `latencia` (13:4x–13:52), autor OpenCode (MiMo)
+
+**Pedido:** seguir a sequência (regra 27) — item *"Mostrar o aquecimento no
+check `latencia`"*.
+
+### O que muda
+
+O `/health` dizia só o p50/p95 e uma amostra fria do próprio probe (a mesma
+que causou o `degraded` às 09:05) aparecia como lentidão do sistema, sem como
+separar artefato de medição de problema real.
+
+`runtime/launcher.py::check_latencia` passou a acrescentar ao detalhe
+`· aquecimento N descartada(s), pior X,Xms (<alvo>)` — **no `up` e no
+degradado “p95 acima”**. Os números vêm do que a sonda **já grava**
+(`serie.aquecimento`, `serie.aquecimento_ms`, criados no `--aquecimento` de
+29/11 de manhã): nenhuma medição nova. JSON gravado por sonda antiga (sem o
+campo) também responde: `0 descartada(s)`.
+
+### Provas
+
+- `tests/test_io_monitor.py` **24 passed** (4 novos: contagem, zero explícito,
+  soma entre alvos com o pior nomeado e presença no degradado).
+- **Gate completo 6063 passed / 16 skipped / 0 failed** (261 s).
+- **Antes × depois, mesmo sistema:**
+  - antes: `p50=12.25ms p95=14.91ms alvos=2 idade=54s`;
+  - depois: `p50=6.25ms p95=7.09ms alvos=2 idade=21s · aquecimento 2
+    descartada(s), pior 52.8ms (health)` (JSON real: site 1 [28,52], health 1
+    [52,65]).
+- **Restart verde (regra 7.3):** MainPID **851365**, `NRestarts=0`,
+  `/health ok=true · up · 34 checks`, `transitorios=[]`, journal `-p err`
+  **0**. Sem bump (`1.47.0+2085`).
+
+### Próximo da sequência
+
+`§4`: **(3) rodar o atualizador do acervo pelo painel**
+(`tools/atualizar_acervo.py` ainda é só linha de comando).

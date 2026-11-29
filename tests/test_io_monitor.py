@@ -205,6 +205,52 @@ class TestCheckLatencia:
         r = check_latencia(None)
         assert r["ok"] is False and "sem alvos" in r["detail"]
 
+    # --- aquecimento visível no check (sugestão de 29/11) ------------------
+
+    @staticmethod
+    def _gravar_com_aquecimento(caminho: Path, rotulo: str, p50: float,
+                                p95: float, descartadas: int,
+                                ms: list[float]) -> None:
+        io_probe.gravar_resultado(
+            caminho, rotulo, f"http://127.0.0.1:8000/{rotulo}/",
+            {"n": 5, "p50_ms": p50, "p95_ms": p95, "max_ms": p95,
+             "codigos": {200: 5}, "aquecimento": descartadas,
+             "aquecimento_ms": ms},
+            {},
+        )
+
+    def test_diz_quantas_amostras_foram_descartadas(self, arquivo: Path) -> None:
+        self._gravar_com_aquecimento(arquivo, "health", 12.81, 13.48, 1,
+                                     [50.71])
+        r = check_latencia(None)
+        assert r["ok"] is True
+        assert "aquecimento 1 descartada(s)" in r["detail"]
+        assert "pior 50.7ms (health)" in r["detail"]
+
+    def test_sem_aquecimento_diz_zero(self, arquivo: Path) -> None:
+        """JSON de sonda antiga (sem o campo) também diz o número: 0."""
+        _gravar(arquivo, "site", 1.25, 3.5)
+        r = check_latencia(None)
+        assert "aquecimento 0 descartada(s)" in r["detail"]
+
+    def test_soma_os_alvos_e_aponta_o_pior(self, arquivo: Path) -> None:
+        self._gravar_com_aquecimento(arquivo, "site", 1.0, 2.0, 1, [29.81])
+        self._gravar_com_aquecimento(arquivo, "health", 12.0, 14.0, 2,
+                                     [32.31, 50.71])
+        r = check_latencia(None)
+        assert "aquecimento 3 descartada(s)" in r["detail"]
+        assert "pior 50.7ms (health)" in r["detail"]
+
+    def test_aquecimento_aparece_tambem_no_degraded(self, arquivo: Path,
+                                                    monkeypatch) -> None:
+        """No p95 acima do limite é justamente ali que o artefato importa."""
+        monkeypatch.setenv("OD_IO_MONITOR_P95_MS", "10")
+        self._gravar_com_aquecimento(arquivo, "health", 12.0, 1914.4, 1,
+                                     [1914.4])
+        r = check_latencia(None)
+        assert r["ok"] is False and "p95 acima" in r["detail"]
+        assert "aquecimento 1 descartada(s)" in r["detail"]
+
     def test_registrado_no_build_health(self) -> None:
         from runtime.launcher import build_health
 

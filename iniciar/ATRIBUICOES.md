@@ -9,6 +9,44 @@
 
 ---
 
+## 29/11/2026 — `/health` mostra o aquecimento descartado no check `latencia`
+
+**Autor:** OpenCode (MiMo) — item da sequência do TODO §4 (regra 27).
+
+### Modificados
+
+- `runtime/launcher.py` — `check_latencia()`: varre `serie.aquecimento` +
+  `serie.aquecimento_ms` de cada alvo e acrescenta
+  `· aquecimento N descartada(s), pior X,Xms (<alvo>)` ao detalhe **up** e ao
+  degradado “p95 acima”; JSON sem o campo (sonda antiga) responde
+  `aquecimento 0 descartada(s)`. Nenhuma medição nova — só o que a sonda já
+  grava desde 29/11.
+- `tests/test_io_monitor.py` — `TestCheckLatencia` ganhou 4 casos
+  (`_gravar_com_aquecimento` + contagem, zero explícito, soma entre alvos com
+  o pior nomeado, presença no degradado) → **24 passed**.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (§4 fechado),
+  `iniciar/session.json`, `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-11-29_conversa_omegadrakon.md`, `txt.txt`.
+
+### Intenção e estado
+
+- **Intenção:** o `/health` dizia só o p95 — uma amostra fria do próprio probe
+  parecia lentidão do sistema e não dava para separar artefato de medição de
+  problema real (o bug do `degraded` de 09:05).
+- **Pronto/validado:** `test_io_monitor` **24 passed** (4 novos), **gate
+  completo 6063 passed / 16 skipped / 0 failed** (261 s).
+- **Antes × depois (mesmo sistema):** antes `p50=12.25ms p95=14.91ms alvos=2
+  idade=54s` (sem menção nenhuma); depois `p50=6.25ms p95=7.09ms alvos=2
+  idade=21s · aquecimento 2 descartada(s), pior 52.8ms (health)` (JSON real:
+  site 1 [28,52] · health 1 [52,65]).
+- **Restart verde (regra 7.3):** MainPID **851365**, `NRestarts=0`,
+  `/health ok=true · up · 34 checks`, `transitorios=[]`, journal `-p err` **0**.
+- **Pela metade:** nada. **Sem bump** (`1.47.0+2085`, nada no app).
+- **Próximo passo da sequência:** *Rodar o atualizador do acervo pelo painel*
+  (§4) — `tools/atualizar_acervo.py` ainda é só linha de comando.
+
+---
+
 ## 29/11/2026 — Ordenar a quarentena por tamanho (`?ordenar=tamanho`)
 
 **Autor:** OpenCode (MiMo) — item da sequência do TODO §4 (regra 27),

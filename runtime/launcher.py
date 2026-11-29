@@ -1652,9 +1652,38 @@ def check_latencia(mon: Any) -> dict[str, Any]:
         if p95 > pior_p95:
             pior_p95, pior_p50 = p95, p50
         piores.append(f"{nome} p95={p95:.1f}ms")
+    # Aquecimento descartado pela sonda (29/11): o `/health` dizia só o p95 e
+    # uma amostra fria do probe podia parecer lentidão do sistema. Mostrar
+    # quantas saíram da conta e qual foi a pior deixa visível qual parte do
+    # número é artefato de medição — e "0 descartada(s)" também informa.
+    aq_total = 0
+    aq_pior = 0.0
+    aq_pior_nome = ""
+    for nome, alvo in alvos.items():
+        serie = (alvo or {}).get("serie") or {}
+        try:
+            n_aq = int(serie.get("aquecimento") or 0)
+        except (TypeError, ValueError):
+            n_aq = 0
+        if n_aq <= 0:
+            continue
+        aq_total += n_aq
+        valores = serie.get("aquecimento_ms") or []
+        if not isinstance(valores, list):
+            continue
+        for bruto in valores:
+            try:
+                ms = float(bruto)
+            except (TypeError, ValueError):
+                continue
+            if ms > aq_pior:
+                aq_pior, aq_pior_nome = ms, nome
+    aq_txt = f"aquecimento {aq_total} descartada(s)"
+    if aq_total:
+        aq_txt += f", pior {aq_pior:.1f}ms ({aq_pior_nome})"
     resumo = (
         f"p50={pior_p50:.2f}ms p95={pior_p95:.2f}ms "
-        f"alvos={len(alvos)} idade={int(idade)}s"
+        f"alvos={len(alvos)} idade={int(idade)}s · {aq_txt}"
     )
     if idade > idade_max:
         return {
@@ -1666,7 +1695,8 @@ def check_latencia(mon: Any) -> dict[str, Any]:
         return {
             "ok": False,
             "status": "degraded",
-            "detail": f"p95 acima de {p95_limite:.0f}ms — {'; '.join(piores)}",
+            "detail": (f"p95 acima de {p95_limite:.0f}ms — {'; '.join(piores)}"
+                       f" · {aq_txt}"),
         }
     return {"ok": True, "status": "up", "detail": resumo}
 
