@@ -232,3 +232,26 @@ aqui para não parecer falha da entrega.
 Testes: `tests/test_radio_quarentena.py` **96 passed** (12 novos),
 `tests/test_api.py` **215 passed** (156 rotas) e gate completo **5990 passed /
 20 skipped / 0 failed** (267 s). Sem bump (`1.47.0+2085`).
+
+---
+
+## 11:11 — O DONO PEDE O MAPA DO QUE FALTA (TODO + CADERNO)
+
+**Pedido verbatim:** *"o que falta. liste tambem do caderno"*.
+
+**Leitura feita na fonte (nada de memória):** `docs/ANALISE_SISTEMA_TODO.md`
+(arquivo + backlog de sugestões do §4) e as **11 notas do FlatNotes** lidas pela
+API (`GET /api/notes/{título}`, leitura pura, `auth_type: none` no container de
+hoje). Contagem de caixas por nota: TODO 3 **17 abertas**, TODO 5 **2**, TODO 6
+**12** (é o checklist de release, não pendência), TODO 1/1b/2/4/7 zeradas.
+
+**Estado da quarentena remedido na API:** **30 faixas** — 23 parecidas, 5
+duplicadas, 2 sem original, 0 de qualidade. O TODO dizia 38 com 25 "Ao Vivo";
+linha corrigida (§4, regra 25). Nada foi movido.
+
+**Itens do caderno que o código já desmente** (achado do levantamento, anotado
+para o dono decidir se quer as caixas fechadas): import/export de catálogo
+**tem rota** (`GET/POST /admin/ferramentas/import`); Ed25519, templates, teste
+unitário gerado e staging existem **só como biblioteca** em
+`tools/supply_depot.py` (sem rota/painel); "Hybrid search nativo" foi entregue
+pelo I2 em 25/11. As demais seguem abertas de verdade.

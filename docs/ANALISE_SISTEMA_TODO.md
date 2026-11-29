@@ -977,17 +977,19 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       **0 duplicata exata** (sha256 de todas as 502), `.m3u` regerados e
       **AzuraCast 504 = 502 faixas + 2 locuções** (`/api/station/nicky/files`).
       Raul Seixas: **1 → 141 faixas** no acervo. Sobra só a pilha de
-      quarentena do pipeline (38 arquivos em `revisar/`+`reprovadas/`,
-      **nenhum idêntico ao acervo**): 25 gravações "Ao Vivo" que o dedupe
-      endurecido marcou como parecidas com a versão de estúdio, 4 cópias
-      exatas antigas em `revisar/duplicadas/`, 6 reprovadas por qualidade/
-      duração e 3 ambíguas — por desenho o pipeline não apaga nem adivinha,
-      então isso é decisão do dono (checkbox abaixo).
-- [ ] **Dono decide a quarentena do acervo (38 arquivos)** — `revisar/`:
-      aceitar como faixa própria as 25 "Ao Vivo" do Raul (são gravações
+      quarentena do pipeline (número e composição **remedidos na API em
+      29/11**: **30 faixas** = 23 parecidas, 5 cópias exatas, 2 sem original,
+      0 por qualidade/duração — a contagem caiu porque o dono apagou a Maçã e
+      aprovou 11 do Raul; o retrato antigo de 38 com 25 "Ao Vivo" ficou
+      desatualizado). Por desenho o pipeline não apaga nem adivinha, então o
+      que sobra é decisão do dono (checkbox abaixo).
+- [ ] **Dono decide a quarentena do acervo (30 faixas)** — `revisar/`:
+      aceitar como faixa própria as "Ao Vivo" do Raul (são gravações
       distintas, hoje fora da rádio) ou manter fora; `revisar/duplicadas/`:
-      4 cópias exatas que o pipeline manda o dono limpar; `reprovadas/`:
-      6 arquivos <60 s ou bitrate baixo. Nada é apagado sem ordem.
+      as cópias exatas que o pipeline manda o dono limpar; `reprovadas/`:
+      os arquivos <60 s ou de bitrate baixo. Nada é apagado sem ordem. O
+      `/radio-pro` já permite ouvir, ✎ corrigir, 🗑 apagar, filtrar por
+      motivo e **aprovar em lote** as filtradas.
 - [x] **Auto-registro de restart do `od-core`** — **FEITO 21/11:**
       `core/registro_restart.py` roda no boot do modo `all` e acrescenta uma
       entrada em `iniciar/session.json` (chave `restarts_od_core`, últimos
