@@ -116,6 +116,12 @@ Rodando os mesmos comandos da unit:
   `latencia` = `up` (`p50=12,81ms p95=13,48ms alvos=2`).
 - `tests/test_io_monitor.py` → **19 passed** (6 casos novos em
   `TestAquecimento`).
+- **Gate completo (1ª rodada):** **6005 passed / 16 skipped / 2 failed** —
+  `TestMainDaSonda` contava exatamente `--series + --concurrentes` chamadas e
+  não sabia da amostra de aquecimento. Corrigido o teste (não o código): conta
+  3 e 6 chamadas e confere `aquecimento == 1` e a linha
+  `aquecimento 1 descartada(s)` na saída humana.
+- **Gate completo (final):** **6007 passed / 16 skipped / 0 failed** (271 s).
 
 Sem restart (o check `latencia` lê o JSON a cada chamada) e sem bump:
 `1.47.0+2085`.
@@ -132,3 +138,11 @@ causa, corrigir a causa, validar com prova, registrar (CHANGELOG, TODO,
 `iniciar/`, Telegram) e publicar. Continuam exigindo ordem explícita: o que
 depende de decisão/compra/credencial do dono, arquivo dele e estado
 externo/serviço. E nunca se "corrige" enfraquecendo teste ou escondendo falha.
+
+Segunda ordem no mesmo turno — **regra 26, "Autonomia no que não precisa de
+supervisor"**: *"o que pode ser atualizado sem a necessidade do supervisor pode
+ser implementado, só avise o que foi feito"*. Sem dependência externa,
+implementa-se e avisa-se; só compra/credencial/conta, decisão de produto ou
+identidade do dono, arquivo dele fora do repositório, estado externo
+(deploy/restart não verde, containers, serviço de terceiro), exposição à
+internet e reescrita em massa de arquivo rastreado continuam pedindo ordem.

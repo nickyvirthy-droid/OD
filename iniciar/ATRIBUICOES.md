@@ -23,7 +23,16 @@ não for regra agora passa a ser"*).
   executadas e **descartadas** da medição, e as latências descartadas ficam no
   JSON (`aquecimento`, `aquecimento_ms`); `--aquecimento 0` mantém o antigo.
 - `tests/test_io_monitor.py` — classe `TestAquecimento` (6 casos novos).
-- `iniciar/RULES.md` — **regra 25: "Erro encontrado é erro corrigido"**.
+- `tests/test_tools_diversos_cobertura.py` — `TestMainDaSonda` atualizado: o
+  gate completo acusou as 2 falhas, que esperavam exatamente
+  `--series + --concurrentes` chamadas; passaram a contar a amostra de
+  aquecimento (3 e 6) e a conferir `aquecimento == 1` e a linha
+  `aquecimento 1 descartada(s)`. Gate final: **6007 passed / 16 skipped /
+  0 failed**.
+- `iniciar/RULES.md` — **regra 25: "Erro encontrado é erro corrigido"** e
+  **regra 26: autonomia no que não precisa de supervisor** (segunda ordem do
+  dono no mesmo turno: *"o que pode ser atualizado sem a necessidade do
+  supervisor pode ser implementado, só avise o que foi feito"*).
 - `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (checkbox do achado
   **fechado** com a evidência), `iniciar/session.json`,
   `iniciar/2026-11-29_conversa_omegadrakon.md` (§3), `iniciar/ATRIBUICOES.md`

@@ -307,7 +307,8 @@ class TestMainDaSonda:
         dados = json.loads(capsys.readouterr().out)
         assert dados["serie"]["n"] == 2
         assert dados["concorrente"] == {}  # --concurrentes 0 desliga
-        assert len(chamadas) == 2
+        assert dados["serie"]["aquecimento"] == 1  # padrão descarta a 1ª
+        assert len(chamadas) == 3  # 1 de aquecimento + 2 da série
         assert {c["api_key"] for c in chamadas} == {"segredo-do-dono"}
         gravado = json.loads(destino.read_text(encoding="utf-8"))
         assert gravado["versao"] == 1
@@ -333,7 +334,8 @@ class TestMainDaSonda:
         assert "GET http://127.0.0.1:9/health" in saida
         assert "série" in saida and "p50=" in saida
         assert "concorrente" in saida and "req/s" in saida
-        assert len(chamadas) == 5  # 1 série + 4 concorrentes
+        assert "aquecimento 1 descartada(s)" in saida
+        assert len(chamadas) == 6  # 1 de aquecimento + 1 série + 4 concorrentes
         assert {c["api_key"] for c in chamadas} == {"chave-direta"}
 
     def test_grava_com_rotulo_explicito_e_preserva_o_alvo_anterior(
