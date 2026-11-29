@@ -28,7 +28,11 @@ Arquiteto: Alex Projeti
 
 from __future__ import annotations
 
+import difflib
 import os
+import re
+import sqlite3
+import unicodedata
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 from typing import Any, Optional
@@ -66,6 +70,113 @@ def _motivo(pasta: str, subpasta: str) -> str:
         return "cópia exata de uma faixa que já está no acervo"
     return ("o dedupe achou parecida com uma versão do acervo — pode ser "
             "gravação diferente (ao vivo, outra tiragem)")
+
+
+# --- Pareamento com o acervo (a "versão que já está lá") -------------------
+# Mesma régua do dedupe do pipeline (".od_sandbox/musica-v17/musica.py"):
+# normaliza, tira parênteses/qualificadores ("Ao Vivo", "Clipe Oficial") para
+# comparar o NÚCLEO do título e aceita igualdade, containment ou razão ≥ 0.85
+# — sempre com o mesmo artista (salvo "Desconhecido"/vazio de um dos lados).
+_QUALIFICADORES = re.compile(
+    r"\b(ao vivo|live|acustico|acoustic|official|oficial|video|clipe|lirica|"
+    r"letra|remix|remasterizado|remaster|cover|versao|version|feat|ft|dvd|cd|"
+    r"single|ep)\b"
+)
+RAZAO_PARECIDO = 0.85
+LIMITE_PARECIDOS = 3
+# Contenção só vale para título RARO no acervo: "Você" está contido em
+# "Acredite em Você", "Boa Sorte pra Você"… e o dono veria 3 "originais"
+# falsas (medido em 29/11). Já "Gita" e "Al Capone" aparecem em 1 título
+# cada e são justamente a pista certa ("I Am (Gita)", medley do Al Capone).
+LIMITE_DF_CONTENCAO = 3   # aparece em 3+ títulos do acervo = comum demais
+SEM_ARTISTA = {"", "desconhecido", "unknown", "artista desconhecido"}
+
+
+def _normalizar(texto: str) -> str:
+    """Minúsculo, sem acento e sem pontuação — a chave do dedupe."""
+    t = unicodedata.normalize("NFKD", texto or "")
+    t = "".join(c for c in t if not unicodedata.combining(c))
+    t = re.sub(r"[^\w\s]", " ", t.lower())
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _nucleo(titulo: str) -> str:
+    """Título sem parênteses/colchetes nem sufixos de versão."""
+    t = re.sub(r"\([^)]*\)|\[[^\]]*\]|\{[^}]*\}", " ", _normalizar(titulo))
+    return re.sub(r"\s+", " ", _QUALIFICADORES.sub(" ", t)).strip()
+
+
+def indice_do_acervo(base: Optional[Path] = None) -> list[dict[str, str]]:
+    """Faixas do acervo (caminho, artista, título) lidas do `acervo.db`.
+
+    Leitura pura: o banco é aberto em modo somente-leitura. Banco ausente ou
+    esquema antigo devolve lista vazia — a pré-escuta continua funcionando,
+    só sem o pareamento.
+    """
+    raiz = Path(base) if base is not None else base_musicas()
+    banco = raiz / "acervo.db"
+    if not banco.is_file():
+        return []
+    try:
+        conn = sqlite3.connect(f"file:{banco}?mode=ro", uri=True, timeout=5)
+    except sqlite3.Error as exc:
+        log.warn("acervo.db inacessível para o pareamento", error=str(exc))
+        return []
+    try:
+        cur = conn.execute(
+            "SELECT caminho, artista, titulo FROM musicas")
+        return [{"caminho": str(c or ""), "artista": str(a or ""),
+                 "titulo": str(t or "")} for c, a, t in cur]
+    except sqlite3.Error as exc:
+        log.warn("acervo.db sem a tabela esperada", error=str(exc))
+        return []
+    finally:
+        conn.close()
+
+
+def parecidos_no_acervo(artista: str, titulo: str,
+                        indice: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Faixas do acervo que o dedupe provavelmente apontou como a original.
+
+    Devolve as até `LIMITE_PARECIDOS` melhores com `razao` (0..1) — igual =
+    1.0, containment = 0.95. Lista vazia = nada parecido (pode ser faixa que
+    entrou em `reprovadas/` por qualidade, sem original no acervo).
+    """
+    chave_art = _normalizar(artista)
+    nucleo = _nucleo(titulo)
+    if not nucleo:
+        return []
+    nucleos = [(item, _nucleo(item.get("titulo") or "")) for item in indice]
+
+    def _df(texto: str) -> int:
+        """Em quantos títulos do acervo esse núcleo aparece (contido)."""
+        return sum(1 for _i, n in nucleos if n and texto in n)
+
+    achados: list[dict[str, Any]] = []
+    for item, nucleo_item in nucleos:
+        art = _normalizar(item.get("artista") or "")
+        if not nucleo_item:
+            continue
+        if (chave_art not in SEM_ARTISTA and art not in SEM_ARTISTA
+                and chave_art != art):
+            continue
+        if nucleo == nucleo_item:
+            razao = 1.0
+        elif nucleo in nucleo_item:
+            if _df(nucleo) >= LIMITE_DF_CONTENCAO:
+                continue
+            razao = 0.95
+        elif nucleo_item in nucleo:
+            if _df(nucleo_item) >= LIMITE_DF_CONTENCAO:
+                continue
+            razao = 0.95
+        else:
+            razao = difflib.SequenceMatcher(None, nucleo, nucleo_item).ratio()
+            if razao < RAZAO_PARECIDO:
+                continue
+        achados.append({**item, "razao": round(razao, 3)})
+    achados.sort(key=lambda i: (-i["razao"], i["titulo"].lower()))
+    return achados[:LIMITE_PARECIDOS]
 
 
 def separar_nome(nome: str) -> tuple[str, str]:
@@ -110,6 +221,9 @@ def listar_quarentena(base: Optional[Path] = None) -> dict[str, Any]:
     motivo, sem derrubar a página.
     """
     raiz = Path(base) if base is not None else base_musicas()
+    # Pareamento com o acervo (pedido do dono, 29/11: "as duas deveriam
+    # estar na lista, a original que ele diz estar no acervo e a bloqueada").
+    indice = indice_do_acervo(raiz)
     faixas: list[dict[str, Any]] = []
     pastas: list[dict[str, Any]] = []
     for pasta in PASTAS:
@@ -125,6 +239,8 @@ def listar_quarentena(base: Optional[Path] = None) -> dict[str, Any]:
                 subpasta = relativo.parts[0] if len(relativo.parts) > 1 else ""
                 item = _faixa(caminho, pasta, raiz, subpasta)
                 if item:
+                    item["parece"] = parecidos_no_acervo(
+                        item["artista"], item["titulo"], indice)
                     faixas.append(item)
                     existentes += 1
                     if len(faixas) >= LIMITE_FAIXAS:
@@ -172,3 +288,118 @@ def resolver_faixa(identificador: str, base: Optional[Path] = None) -> Optional[
     if not alvo.is_relative_to(permitida) or not alvo.is_file():
         return None
     return alvo
+
+
+# ---------------------------------------------------------------------------
+#  Corrigir (renomear/tags) e apagar faixas — ações do DONO
+# ---------------------------------------------------------------------------
+# A pré-escuta nasceu só-leitura; em 29/11 o dono pediu as correções ("mudar o
+# cantor, o nome da música se estiver errado, apagar se realmente não quero").
+# Continuam sendo ações dele: cada chamada vale para UMA faixa identificada, e
+# apagar exige `confirmar=True` explícito no corpo.
+
+_INVALIDOS_NOME = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
+
+
+def _nome_seguro(texto: str, limite: int = 160) -> str:
+    """Trecho de nome de arquivo: sem separador, sem caractere de controle."""
+    limpo = _INVALIDOS_NOME.sub(" ", str(texto or ""))
+    limpo = re.sub(r"\s+", " ", limpo).strip(" .-_")
+    return limpo[:limite].strip()
+
+
+def _gravar_tags(caminho: Path, artista: str, titulo: str) -> bool:
+    """Atualiza TPE1/TIT2 do MP3 (o pipeline prefere as TAGS ao nome).
+
+    Best-effort: sem mutagen ou em arquivo sem suporte, devolve False — o
+    rename já valeu e o chamador informa que só o nome mudou.
+    """
+    try:
+        from mutagen.id3 import ID3, TIT2, TPE1
+        from mutagen.mp3 import MP3
+    except Exception:                 # pragma: no cover — dependência ausente
+        return False
+    try:
+        if not caminho.suffix.lower() == ".mp3":
+            return False
+        MP3(caminho)                    # valida o cabeçalho antes de escrever
+        try:
+            tags = ID3(caminho)
+        except Exception:               # arquivo sem ID3: cria um
+            tags = ID3()
+        if artista:
+            tags.setall("TPE1", [TPE1(encoding=3, text=[artista])])
+        if titulo:
+            tags.setall("TIT2", [TIT2(encoding=3, text=[titulo])])
+        tags.save(caminho, v2_version=3)
+        return True
+    except Exception as exc:
+        log.warn("tags não atualizadas", arquivo=caminho.name,
+                 error=type(exc).__name__)
+        return False
+
+
+def renomear_faixa(identificador: str, artista: str = "", titulo: str = "",
+                   base: Optional[Path] = None) -> dict[str, Any]:
+    """Corrige artista/título de UMA faixa da quarentena (arquivo + tags).
+
+    O nome segue o padrão do pipeline (`Artista - Título.mp3`), então o que o
+    dono corrige aqui é o que o pipeline passa a enxergar. Não move de pasta
+    nem para o acervo: só renomeia no lugar. Destino já existente não é
+    sobrescrito (`ja_existe`).
+    """
+    alvo = resolver_faixa(identificador, base)
+    if alvo is None:
+        return {"ok": False, "motivo": "faixa_nao_encontrada"}
+    if not _nome_seguro(artista) and not _nome_seguro(titulo):
+        return {"ok": False, "motivo": "nada_a_corrigir"}
+    # Campo omitido mantém o valor atual (corrigir só o cantor não apaga o
+    # título, e vice-versa).
+    atual_artista, atual_titulo = separar_nome(alvo.stem)
+    novo_artista = _nome_seguro(artista) or _nome_seguro(atual_artista)
+    novo_titulo = _nome_seguro(titulo) or _nome_seguro(atual_titulo)
+    stem = f"{novo_artista} - {novo_titulo}" if novo_artista else novo_titulo
+    if not stem:
+        return {"ok": False, "motivo": "nada_a_corrigir"}
+    destino = alvo.with_name(f"{stem}{alvo.suffix.lower()}")
+    if destino == alvo:
+        tags = _gravar_tags(alvo, novo_artista, novo_titulo)
+        return {"ok": True, "id": identificador, "antigo": identificador,
+                "novo": identificador, "renomeado": False, "tags": tags}
+    if destino.exists():
+        return {"ok": False, "motivo": "ja_existe",
+                "destino": destino.name}
+    try:
+        alvo.rename(destino)
+    except OSError as exc:
+        log.warn("rename da quarentena falhou", arquivo=alvo.name,
+                 error=str(exc))
+        return {"ok": False, "motivo": "falha_rename"}
+    tags = _gravar_tags(destino, novo_artista, novo_titulo)
+    raiz = (Path(base) if base is not None else base_musicas()).resolve()
+    novo_id = destino.resolve().relative_to(raiz).as_posix()
+    log.info("quarentena corrigida", de=alvo.name, para=destino.name,
+             tags=tags)
+    return {"ok": True, "id": novo_id, "antigo": identificador,
+            "novo": novo_id, "renomeado": True, "tags": tags}
+
+
+def apagar_faixa(identificador: str, base: Optional[Path] = None) -> dict[str, Any]:
+    """Apaga UMA faixa da quarentena (ação irreversível do dono).
+
+    Só apaga o que `resolver_faixa` aceita (dentro de `revisar/` ou
+    `reprovadas/`); o handler exige `confirmar=true` para chegar aqui.
+    """
+    alvo = resolver_faixa(identificador, base)
+    if alvo is None:
+        return {"ok": False, "motivo": "faixa_nao_encontrada"}
+    try:
+        tamanho = alvo.stat().st_size
+        alvo.unlink()
+    except OSError as exc:
+        log.warn("apagar da quarentena falhou", arquivo=alvo.name,
+                 error=str(exc))
+        return {"ok": False, "motivo": "falha_apagar"}
+    log.info("quarentena apagada pelo dono", arquivo=alvo.name,
+             bytes=tamanho)
+    return {"ok": True, "id": identificador, "bytes": tamanho}

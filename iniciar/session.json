@@ -7307,6 +7307,15 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 286625,
+      "commit": "d2bcbba",
+      "branch": "master",
+      "iniciado_em": "2026-11-29T05:11:49-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7372,8 +7381,15 @@
     "nao_visto": "Nao abri navegador: confirmacao pela API que a pagina consome + HTML servido. Versao segue 1.47.0+2085 (sem bump).",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T04:20:00-03:00",
-  "topic": "OmegaDrakon: pre-escuta da quarentena ATIVA no /radio-pro (38 faixas, API 200, Range 206) e sonda horaria dos suplentes; radio ligada.",
-  "next": "Aprovar/reprovar ouvindo (se o dono pedir), link do Homebox no /site, enxugar prompt com medicao, aviso de retorno de energia.",
-  "last_turn": "2026-11-29T04:20:00-03:00 — od-core reiniciado (health up, 34 checks ok) e pre-escuta provada: 38 faixas, audio 206, card no HTML; sem bump."
+  "quarentena_decisoes_e_rag_2026_11_29": {
+    "pedido": "Dono: consertar as 2 falhas antigas do RAG; na quarentena, mostrar tambem a original do acervo, corrigir cantor/titulo e apagar; triagem: A Maca apagar, pot-pourri do Al Capone e diferente, 'Desconhecido' e Raul Seixas.",
+    "rag": "Causa medida: (a) trecho da nossa transcricao citando a pergunta (ov 1.0) - higiene do texto novo; (b) chunk que casava so 'grande' (ov .271/cos .458). Regra medida: com UM termo em comum, exige ov>=0.36 ou cos>=0.47 (FRACAO_TERMO_UNICO/COSSENO_TERMO_UNICO). Grid 11x12 denso+hibrido = 72 celulas validas (8+8+6). Gate completo 5967 passed, 0 failed.",
+    "quarentena": "Listagem traz 'parece' (ate 3 do acervo, regua do dedupe; contencao so para titulo raro, LIMITE_DF_CONTENCAO=3). POST /api/radio/quarentena/editar (renomeia no padrao + grava TPE1/TIT2 com mutagen; lote so de artista) e POST .../apagar (confirmar=true). mutagen adicionado ao requirements. tests/test_radio_quarentena.py 54 testes; test_api 152 rotas.",
+    "acoes_no_acervo_do_dono": "A Maca (revisar/Desconhecido - A Maca (Bonus Track).mp3, 4.830.381 bytes) APAGADA a pedido. 11 faixas 'Desconhecido' renomeadas para 'Raul Seixas - ...' com tags gravadas. Quarentena: 38 -> 37 (revisar 34, reprovadas 3), 0 Desconhecido.",
+    "autor": "Freebuff (Buffy)"
+  },
+  "updated_at": "2026-11-29T04:55:00-03:00",
+  "topic": "OmegaDrakon: decisoes na quarentena (pareamento com o acervo, corrigir cantor/titulo, apagar) e as 2 falhas do RAG consertadas com regra medida.",
+  "next": "Pareamento para as 6 faixas sem original; decisao das restantes de revisar/ (ouvir e apagar/corrigir); bump/APK quando o dono quiser.",
+  "last_turn": "2026-11-29T04:55:00-03:00 — RAG verde (5967 passed) e quarentena com decisoes; A Maca apagada e 11 faixas viraram Raul Seixas."
 }

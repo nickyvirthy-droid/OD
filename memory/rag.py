@@ -204,6 +204,21 @@ PISO_OVERLAP = 0.036     # overlap-IDF mínimo (ov=0 nunca injeta; teto 0.071:
 # Registro Mestre 0.628, identidade visual 0.565). O piso denso fica
 # intocado: candidato que já veio do denso não usa este piso.
 PISO_SCORE_LEXICAL = 0.47
+# Termo ÚNICO de overlap (medido 29/11/2026). O overlap-IDF soma o peso dos
+# termos em comum, então UM adjetivo comum já carrega a cota e passa o piso
+# com cosseno medíocre: "previsão do tempo em campo grande" casava só
+# "grande" (ov 0.271, cos 0.458, comb 0.420) num chunk de TODO list e
+# entrava no prompt como se fosse resposta — o gate 8/8 reprovou por isso.
+# Regra medida: com UM único termo em comum, o trecho só entra se aquele
+# termo carregar ≥36 % do peso da pergunta (ov ≥ 0.36) OU se o cosseno for
+# alto (≥ 0.47). Grid 29/11 (11 frações × 12 cossenos, denso e híbrido,
+# corpus de 4616 chunks): 72 células válidas com 8/8 rel + 8/8 irr + 6/6
+# parafrases; o falso positivo fica em ov 0.271/cos 0.458 e o acerto mais
+# fraco de termo único em cos 0.505 — o centro escolhido tem margem de
+# +0.09 no overlap e +0.035 no cosseno. Mexeu no corpus? Recalibrar com
+# medição, nunca afrouxar no escuro.
+FRACAO_TERMO_UNICO = 0.36
+COSSENO_TERMO_UNICO = 0.47
 # oversample: o reranker reordena depois do floor. Era 12; a prova de fogo
 # no serviço (2026-10-14) mostrou o chunk certo do doc na posição 15 da
 # busca — fora do pool — com 0 trechos no prompt. 24 cobria o alvo medido.
@@ -904,8 +919,19 @@ class RAGPipeline:
                     # o modelo inventar por cima.
                     resultado.descartados_floor += 1
                     continue
-                overlap = sum(self._idf(t) for t in (qt & dt)) / soma_idf
+                em_comum = qt & dt
+                overlap = sum(self._idf(t) for t in em_comum) / soma_idf
                 combinado_score = combinado(float(cand.score), overlap)
+                # Um único termo em comum é evidência fraca: só vale se ele
+                # carregar a pergunta (ov alto) ou se o cosseno for forte
+                # (FRACAO_TERMO_UNICO / COSSENO_TERMO_UNICO).
+                if (
+                    len(em_comum) == 1
+                    and overlap < FRACAO_TERMO_UNICO
+                    and float(cand.score) < COSSENO_TERMO_UNICO
+                ):
+                    resultado.descartados_floor += 1
+                    continue
                 piso_score = (
                     self._min_score_lexical
                     if cand.doc_id in lexicais_adicionados

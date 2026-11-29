@@ -63,3 +63,8 @@ opentelemetry-exporter-otlp-proto-http>=1.27
 #    aviso "Failed to load Query Router model". Import TARDIO, fora do
 #    caminho crítico do od-core.
 scikit-learn>=1.5
+
+# mutagen — leitura/escrita de tags ID3 na pré-escuta da quarentena
+# (corrigir artista/título também no arquivo, não só no nome: o pipeline
+# prefere as tags ao nome). Sem ela o rename continua, as tags não.
+mutagen>=1.47

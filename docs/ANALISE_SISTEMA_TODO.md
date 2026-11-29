@@ -1832,8 +1832,11 @@ dono. O que já existe e o que falta está em cada item.
       caminho absoluto dão 404. Medido no acervo real: **38 faixas** (35 em
       `revisar/`, 3 em `reprovadas/`). Nada é movido/apagado: aprovar ou
       reprovar continua sendo ordem do dono. `tests/test_radio_quarentena.py`
-      (28 testes). Ativa no próximo restart do `od-core` (as rotas entram com
-      o binário novo).
+      (28 testes). **29/11:** ativa no ar e agora com as decisões — mostra até 3
+      parecidas do acervo ao lado (régua do dedupe), ✎ corrige artista/título
+      (renomeia e grava TPE1/TIT2) e 🗑 apaga com `confirmar=true`; lote para
+      os "Desconhecido". A Maçã foi apagada e 11 faixas viraram Raul Seixas a
+      pedido; quarentena em 37 (34 + 3).
 - [ ] **Religar quando a energia volta.** O vigia desliga com segurança, mas
       ninguém religa. Escopo de software: o desligamento é da máquina — quem
       liga é a BIOS (restore on AC power loss). Plano: conferir/ajustar

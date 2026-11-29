@@ -12,6 +12,34 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Quarentena com decisões e as 2 falhas do RAG (2026-11-29, sem bump)
+
+Duas frentes fechadas com medição:
+
+- **RAG: as 2 falhas antigas do gate.** A pergunta de clima voltava a passar
+  por (a) uma transcrição NOSSA citando a pergunta palavra por palavra
+  (overlap 1,0) e (b) um chunk que casava só o adjetivo "grande"
+  (ov 0,271 / cos 0,458 / comb 0,420). (a) saiu com higiene do texto novo
+  (mesma receita de 20/10); (b) virou **regra medida**: com **um único** termo
+  em comum, o trecho só entra se ele carregar **≥36 %** do peso da pergunta
+  **ou** se o cosseno for **≥0,47** (`FRACAO_TERMO_UNICO` /
+  `COSSENO_TERMO_UNICO`, `memory/rag.py`). Grid 11 × 12 em denso **e** híbrido
+  (4616 chunks): **72 células válidas** com 8/8 relevantes + 8/8 irrelevantes
+  + 6/6 parafrases. Gate completo: **5967 passed / 16 skipped / 0 failed**.
+- **Quarentena: ver as duas e decidir.** Cada faixa mostra até 3 parecidas no
+  acervo (`Artista — Título (95 %)`) pela mesma régua do dedupe (núcleo do
+  título + `SequenceMatcher` ≥0,85, mesmo artista); contenção só conta para
+  título **raro** (`LIMITE_DF_CONTENCAO`) — "Você" deixou de casar com
+  "Acredite em Você". **✎ Corrigir** renomeia no padrão do pipeline e grava
+  **TPE1/TIT2** (mutagen em `requirements.txt`; lote só de artista para os
+  "Desconhecido"); **🗑 Apagar** exige `confirmar=true` e confirmação no
+  navegador. Rotas `POST /api/radio/quarentena/editar` e `.../apagar` (gate do
+  dono; `test_api` = **152 rotas**). `tests/test_radio_quarentena.py` — **54**.
+- **Ações a pedido no acervo do dono:** "A Maçã (Bonus Track)" apagada
+  (4.830.381 bytes, duplicata a 95 %) e **11 faixas "Desconhecido"** renomeadas
+  para Raul Seixas com tags. Quarentena: **38 → 37** (34 + 3), zero
+  "Desconhecido".
+
 ## Pré-escuta da quarentena e prova dos suplentes (2026-11-28, sem bump)
 
 Duas pendências de código do TODO fechadas, ambas com prova:

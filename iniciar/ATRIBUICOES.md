@@ -3812,3 +3812,22 @@ lista as 38 faixas"*. `od-core` reiniciado (health em ~6 s, 34 checks `up`);
 **206**; `/radio-pro` anônimo → 302 (gate intacto); journal sem erros.
 Confirmado pela API que a página consome — **não** aberto em navegador. Versão
 segue 1.47.0+2085 (sem bump).
+
+### 29/11/2026 — Quarentena com decisões + RAG calibrado
+
+**Autor:** Freebuff (Buffy) — ordem do dono (parear com o acervo, corrigir
+cantor/título, apagar) e *"conserte as 2 falhas antigas de calibração do RAG"*.
+
+**Criados/alterados:** `integrations/radio_quarentena.py` (`indice_do_acervo`,
+`parecidos_no_acervo`, `renomear_faixa`, `apagar_faixa`, `_gravar_tags`),
+`integrations/api/server.py` (rotas `editar`/`apagar`), `site/radio-pro.html`
+(pareamento + ✎/🗑 + bulk), `memory/rag.py` (regra do termo único),
+`tests/test_radio_quarentena.py` (54), `tests/test_api.py` (152 rotas),
+`requirements.txt` (mutagen).
+
+**Ações no acervo do dono:** A Maçã apagada (4.830.381 bytes) e 11 faixas
+"Desconhecido" renomeadas para Raul Seixas com tags — via API, a pedido.
+Quarentena: 38 → 37, zero "Desconhecido".
+
+**Estado:** gate completo **5967 passed / 16 skipped / 0 failed**; `od-core`
+reiniciado e rotas ativas.

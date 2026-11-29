@@ -739,6 +739,15 @@ class TestCalibracaoCorpusReal:
     26ª (gate falhou). TOP_K_CANDIDATOS 24 → 32 (ver memory/rag.py); grid
     refeito: ms 0.394..0.403 × mo 0.001..0.060 = 600 células válidas com
     8/8 rel. + 8/8 irr. + 6/6 parafrases, piso vigente dentro da região.
+
+    Correção 2026-11-29 (regra medida, piso intocado): a pergunta de clima
+    do gate voltou a passar — parte por auto-referência (transcrição nossa
+    citando a pergunta, overlap 1.0) e parte por UM termo comum ("grande",
+    ov 0.271/cos 0.458). A citação literal saiu dos nossos registros e o
+    pipeline ganhou a regra do termo único (`FRACAO_TERMO_UNICO`/
+    `COSSENO_TERMO_UNICO`): ov ≥ 0.36 ou cosseno ≥ 0.47 quando só UM termo
+    casa. Grid de 29/11 (11 × 12, denso e híbrido, 4616 chunks): 72 células
+    válidas com 8/8 + 8/8 + 6/6.
     """
 
     @pytest.mark.parametrize("pergunta", RELEVANTES)
@@ -822,12 +831,14 @@ class TestCalibracaoHibrida:
     A recalibração (`tools/recalibrar_piso_hibrido.py`, 4104 chunks) mostrou
     que nenhum par (score, overlap) do piso denso separa as irrelevantes: os
     trechos falsos são as NOSSAS transcrições que citam a pergunta do gate
-    ("previsão do tempo", "basquete"), com overlap-IDF saturado e comb
+    ("clima", "basquete"), com overlap-IDF saturado e comb
     (0,439/0,447) acima do relevante mais fraco (0,410). O piso próprio do
     candidato só-lexical (0,47 = 0,447 + margem 0,023) mantém o gate nos
     dois modos e deixa entrar os resgates reais (eval 0,636, Registro
-    Mestre 0,628). Falhou = o corpus ou a fórmula mudou → recalibrar com
-    medição, nunca afrouxar no escuro.
+    Mestre 0,628). Em 29/11 a regra do termo único (`FRACAO_TERMO_UNICO`/
+    `COSSENO_TERMO_UNICO`) entrou também aqui: candidato denso com um só
+    termo em comum e cosseno fraco deixa de passar. Falhou = o corpus ou a
+    fórmula mudou → recalibrar com medição, nunca afrouxar no escuro.
     """
 
     @pytest.mark.parametrize("pergunta", RELEVANTES)

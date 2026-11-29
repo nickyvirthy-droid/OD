@@ -156,6 +156,9 @@
           acervo nem na programação: mover ou apagar continua sendo ordem sua.
         </p>
         <div id="qtStatus" style="color:var(--muted);font-size:.85rem;margin-top:8px;">— carregando… —</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button id="qtBulk" class="btn" type="button" style="display:none;">✎ Corrigir o cantor das “Desconhecido”</button>
+        </div>
         <audio id="qtPlayer" controls preload="none" style="width:100%;margin-top:10px;display:none;"></audio>
         <div id="qtFaixas" style="margin-top:10px;max-height:320px;overflow:auto;font-size:.9rem;"></div>
       </div>
@@ -538,6 +541,104 @@
 
   // --- Pré-escuta da quarentena (só o dono; o servidor decide) ----------
   var qtAtual = null;
+  var qtFaixasAtuais = [];
+
+  function qtEhDesconhecido(f) {
+    var art = (f.artista || "").trim().toLowerCase();
+    return !art || art === "desconhecido" || art === "unknown" ||
+      art === "artista desconhecido";
+  }
+
+  function qtCorrigirDesconhecidos() {
+    var ids = qtFaixasAtuais.filter(qtEhDesconhecido).map(function (f) { return f.id; });
+    if (!ids.length) return;
+    var cantor = window.prompt("Cantor das " + ids.length +
+      " faixa(s) sem artista:", "Raul Seixas");
+    if (!cantor || !cantor.trim()) return;
+    qtStatus("Corrigindo " + ids.length + " faixa(s)…");
+    fetch("/api/radio/quarentena/editar", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: ids, artista: cantor.trim() })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        qtStatus(res.d.ok
+          ? "✓ " + res.d.corrigidas + " faixa(s) agora sob “" + cantor.trim() + "”"
+          : "Não deu para corrigir agora.");
+        qtCarrega();
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
+
+  function qtSalvar(f, campoArt, campoTit) {
+    var artista = ((campoArt || {}).value || "").trim();
+    var titulo = ((campoTit || {}).value || "").trim();
+    if (!artista && !titulo) { qtStatus("Preencha artista ou título."); return; }
+    qtStatus("Salvando…");
+    fetch("/api/radio/quarentena/editar", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: f.id, artista: artista, titulo: titulo })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.d.ok) {
+          qtStatus("✓ corrigida: " + res.d.novo.split("/").pop() +
+            (res.d.tags ? " (nome e tags)" : " (só o nome — tags não gravadas)"));
+          qtCarrega();
+        } else if (res.d.motivo === "ja_existe") {
+          qtStatus("Já existe uma faixa com esse nome.");
+        } else {
+          qtStatus("Não deu para corrigir agora.");
+        }
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
+
+  function qtApagar(f) {
+    var nome = (f.artista ? f.artista + " — " : "") + f.titulo;
+    if (!window.confirm("APAGAR \"" + nome + "\"?\n\n" +
+        "O arquivo sai do disco agora e NÃO volta. Se quiser só corrigir o " +
+        "nome, use ✎. Se quiser guardar, cancele.")) return;
+    qtStatus("Apagando…");
+    fetch("/api/radio/quarentena/apagar", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: f.id, confirmar: true })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        qtStatus(res.d.ok ? "✕ apagada: " + nome : "Não deu para apagar agora.");
+        if (res.d.ok) qtCarrega();
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
+
+  function qtEditor(f, linha) {
+    var box = document.createElement("div");
+    box.style.cssText = "padding:8px 0;border-bottom:1px solid var(--line,#333)";
+    var a = document.createElement("input");
+    a.value = f.artista || ""; a.placeholder = "Artista";
+    a.style.cssText = "width:46%;min-width:140px;padding:8px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;";
+    var t = document.createElement("input");
+    t.value = f.titulo || ""; t.placeholder = "Título";
+    t.style.cssText = "width:46%;min-width:140px;padding:8px;margin-left:6px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;";
+    var salvar = document.createElement("button");
+    salvar.className = "btn btn-primary"; salvar.type = "button";
+    salvar.textContent = "Salvar";
+    salvar.style.marginTop = "8px";
+    salvar.addEventListener("click", function () { qtSalvar(f, a, t); });
+    var cancelar = document.createElement("button");
+    cancelar.className = "btn"; cancelar.type = "button";
+    cancelar.textContent = "Cancelar";
+    cancelar.style.margin = "8px 0 0 8px";
+    cancelar.addEventListener("click", function () { qtCarrega(); });
+    box.appendChild(a); box.appendChild(t);
+    box.appendChild(document.createElement("div")).appendChild(salvar);
+    box.lastChild.appendChild(cancelar);
+    linha.replaceWith(box);
+  }
 
   function qtStatus(t) { texto("qtStatus", t || ""); }
 
@@ -559,6 +660,13 @@
     if (!alvo) return;
     alvo.innerHTML = "";
     var faixas = (d && d.faixas) || [];
+    qtFaixasAtuais = faixas;
+    var bulk = $("qtBulk");
+    if (bulk) {
+      var semArtista = faixas.filter(qtEhDesconhecido).length;
+      bulk.style.display = semArtista ? "" : "none";
+      bulk.textContent = "✎ Corrigir o cantor das “Desconhecido” (" + semArtista + ")";
+    }
     if (!faixas.length) {
       var vazio = document.createElement("div");
       vazio.style.color = "var(--muted)";
@@ -580,13 +688,48 @@
         f.modificado + " · " + f.motivo;
       info.appendChild(nome);
       info.appendChild(det);
+      // A "outra" da comparação: o que o dedupe apontou como original.
+      (f.parece || []).forEach(function (p) {
+        var par = document.createElement("div");
+        par.style.cssText = "color:#9fd3a8;font-size:.78rem;margin-top:2px";
+        par.title = p.caminho;
+        par.textContent = (p.razao >= 1 ? "No acervo (igual): "
+            : (p.razao >= 0.95 ? "No acervo (esta versão): "
+                               : "Parecida no acervo: ")) +
+          (p.artista ? p.artista + " — " : "") + p.titulo +
+          " (" + Math.round(p.razao * 100) + "%)";
+        info.appendChild(par);
+      });
+      if (!(f.parece || []).length) {
+        var semPar = document.createElement("div");
+        semPar.style.cssText = "color:var(--muted);font-size:.78rem;margin-top:2px";
+        semPar.textContent = "Sem parecida identificada no acervo";
+        info.appendChild(semPar);
+      }
+      var acoes = document.createElement("div");
+      acoes.style.cssText = "display:flex;gap:6px;flex:0 0 auto;align-items:center";
       var b = document.createElement("button");
       b.className = "btn";
       b.type = "button";
       b.textContent = "▶ Ouvir";
       b.addEventListener("click", function () { qtTocar(f, b); });
+      var ed = document.createElement("button");
+      ed.className = "btn";
+      ed.type = "button";
+      ed.textContent = "✎";
+      ed.title = "Corrigir artista/título";
+      ed.addEventListener("click", function () { qtEditor(f, linha); });
+      var apagar = document.createElement("button");
+      apagar.className = "btn";
+      apagar.type = "button";
+      apagar.textContent = "🗑";
+      apagar.title = "Apagar esta faixa (irreversível)";
+      apagar.addEventListener("click", function () { qtApagar(f); });
+      acoes.appendChild(b);
+      acoes.appendChild(ed);
+      acoes.appendChild(apagar);
       linha.appendChild(info);
-      linha.appendChild(b);
+      linha.appendChild(acoes);
       alvo.appendChild(linha);
     });
   }
@@ -734,6 +877,7 @@
     if ($("crExcAdd")) $("crExcAdd").addEventListener("click", function () {
       crAdd("/api/radio/musicas/excecoes", "crExcArtista", "crExcTitulo");
     });
+    if ($("qtBulk")) $("qtBulk").addEventListener("click", qtCorrigirDesconhecidos);
     carrega("");
     // A curadoria NÃO entra no polling: só o dono carrega, e só uma vez
     // por abertura/ a cada ação (evita uma chamada admin de 15 em 15 s).

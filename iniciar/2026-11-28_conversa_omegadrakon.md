@@ -699,8 +699,8 @@ saiu do plano. Checkbox do TODO fechado com a decisão + a medição.
 - Gate focado: **497 passed** (`test_api`, `test_radio_*`,
   `test_sonda_suplentes`, `test_systemd_units`).
 - Gate completo: **5939 passed / 16 skipped / 2 failed** — as **2 falhas
-  pré-existentes** de `test_rag` (calibração: "previsão do tempo em campo
-  grande" não é bloqueada), já registradas em 26/11 e não tocadas aqui.
+  pré-existentes** de `test_rag` (a pergunta de clima do gate não era
+  bloqueada), já registradas em 26/11 e não tocadas aqui.
 - `test_api` passou a exigir **150 rotas** (as duas novas; públicas no
   dispatch, gate do dono no handler).
 - **Sem restart**: o timer já está ativo, mas as rotas dependem do binário novo
@@ -731,3 +731,59 @@ as 38 faixas"*. **Autor:** Freebuff (Buffy).
   decisão" ao abrir `/radio-pro`.
 - Versão segue **1.47.0+2085** (o restart não bumpou; o bump e o APK continuam
   sendo passo separado).
+
+## §19 — Decisões na quarentena + calibração do RAG (29/11 ~04:50)
+
+**Dono:** *"a quarentena fala que achou parecida com uma versão do acervo... as
+duas deveriam estar na lista, a original que ele diz estar no acervo e a
+bloqueada. ja consigo ouvir a musica, agora preciso realizar as correções como
+mudar o cantor, nome da musica se estiver errado, apagar se realmente não
+quero"* + triagem: *"A Maçã é duplicata, desejo apagar; o pot-pourri de Al
+Capone é diferente; muitas estão como desconhecido e é o Raul Seixas"*.
+Antes: *"Conserte as 2 falhas antigas de calibração do RAG"*.
+
+### 1. RAG: as 2 falhas antigas (causa medida)
+
+- A pergunta de clima do gate voltou a passar por **dois** motivos: (a) um
+  trecho da **nossa própria transcrição** citando a pergunta palavra por
+  palavra (overlap **1,0**); (b) um chunk de TODO list que casava só o adjetivo
+  **"grande"** (ov 0,271 / cos 0,458 / comb 0,420). A higiene do texto novo
+  resolveu (a) — mesma receita de 20/10; (b) é estrutural: **um termo comum
+  não é evidência**.
+- Regra nova, **medida**: com **um único** termo em comum, o trecho só entra se
+  aquele termo carregar **≥36 %** do peso da pergunta **ou** se o cosseno for
+  **≥0,47** (`FRACAO_TERMO_UNICO` / `COSSENO_TERMO_UNICO` em `memory/rag.py`).
+  Grid 11 × 12 em denso **e** híbrido (4616 chunks): **72 células válidas**
+  com 8/8 relevantes + 8/8 irrelevantes + 6/6 parafrases; falso positivo em
+  ov 0,271/cos 0,458 e acerto mais fraco de termo único em cos 0,505 → margem
+  +0,09 no overlap e +0,035 no cosseno.
+- **Gate completo verde: 5967 passed, 16 skipped, 0 failed.**
+
+### 2. Quarentena: as duas na tela, e as decisões
+
+- Cada faixa agora mostra **a parecida no acervo** (até 3): `Artista — Título
+  (95 %)`, com a régua do dedupe (núcleo do título + `SequenceMatcher` ≥0,85,
+  mesmo artista). Contenção só vale para título **raro** no acervo
+  (`LIMITE_DF_CONTENCAO`): "Você" casava com "Acredite em Você"/"Boa Sorte pra
+  Você" — 3 "originais" falsas; "Gita" e "Al Capone" aparecem 1× cada e são a
+  pista certa.
+- **✎ Corrigir**: edita artista/título, renomeia no padrão
+  `Artista - Título.mp3` **e grava TPE1/TIT2** (mutagen entrou no
+  `requirements.txt`; o pipeline prefere as tags ao nome). Campo omitido
+  mantém o atual.
+- **🗑 Apagar**: exige `confirmar=true` no corpo e confirmação no navegador.
+- **Bulk**: botão "Corrigir o cantor das 'Desconhecido'" (lote só de artista).
+- Rotas novas: `POST /api/radio/quarentena/editar` e `.../apagar` (gate do
+  dono); `test_api` agora exige **152 rotas**.
+
+### 3. A triagem que o dono pediu (executada via API)
+
+- **A Maçã apagada**: `revisar/Desconhecido - A Maçã (Bonus Track).mp3`
+  (4.830.381 bytes) — era duplicata da "A Maçã" do acervo (95 %).
+- **11 faixas "Desconhecido" → Raul Seixas** (nome **e** tags): medley do Al
+  Capone, I Am (Gita), Quero Mais, Você, As Minas do Rei Salomão,
+  Desconhecido, Metamorfose Ambulante (duplicada), Paranóia, Be Bop a Lulla,
+  Caminho II, Introdução: Good Rockin' Tonight.
+- Estado final: **37 faixas** (34 em `revisar/`, 3 em `reprovadas/`),
+  **0 "Desconhecido"**. O medley continua na quarentena (é diferente das
+  originais, como o dono disse) agora mostrando as 3 originais que ele cita.

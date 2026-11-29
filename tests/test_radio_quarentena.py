@@ -266,3 +266,218 @@ class TestLigacaoDaPagina:
         assert 'id="qtFaixas"' in pagina
         assert "/api/radio/quarentena/audio?id=" in pagina
         assert "qtCarrega()" in pagina
+
+
+# ---------------------------------------------------------------------------
+#  Pareamento com o acervo (a "outra" da comparação)
+# ---------------------------------------------------------------------------
+
+def _acervo_db(base: Path, musicas: list[tuple[str, str, str]]) -> Path:
+    import sqlite3
+    conn = sqlite3.connect(str(base / "acervo.db"))
+    conn.execute("CREATE TABLE musicas (caminho TEXT PRIMARY KEY, artista TEXT,"
+                 " titulo TEXT)")
+    conn.executemany("INSERT INTO musicas VALUES (?, ?, ?)", musicas)
+    conn.commit()
+    conn.close()
+    return base / "acervo.db"
+
+
+class TestParecidos:
+    def test_nucleo_ignora_ao_vivo(self, tmp_path: Path) -> None:
+        indice = [{"caminho": "acervo/Rock/Raul - Água Viva.mp3",
+                   "artista": "Raul Seixas", "titulo": "Água Viva"}]
+        achados = rq.parecidos_no_acervo("Raul Seixas", "Água Viva (Ao Vivo)", indice)
+        assert achados and achados[0]["razao"] == 1.0
+
+    def test_artista_diferente_nao_casa(self) -> None:
+        indice = [{"caminho": "x.mp3", "artista": "Outro", "titulo": "Água Viva"}]
+        assert rq.parecidos_no_acervo("Raul Seixas", "Água Viva", indice) == []
+
+    def test_desconhecido_casa_com_qualquer_cantor(self) -> None:
+        indice = [{"caminho": "x.mp3", "artista": "Raul Seixas", "titulo": "Gita"}]
+        achados = rq.parecidos_no_acervo("Desconhecido", "Gita", indice)
+        assert achados and achados[0]["artista"] == "Raul Seixas"
+
+    def test_titulo_parecido_pela_razao(self) -> None:
+        indice = [{"caminho": "x.mp3", "artista": "Raul Seixas",
+                   "titulo": "As Aventuras de Raul Seixas"}]
+        achados = rq.parecidos_no_acervo(
+            "Raul Seixas", "As Aventuras de Raul Seixas na Cidade de Thor", indice)
+        assert achados and achados[0]["razao"] >= 0.85
+
+    def test_indice_do_banco_e_lista_traz_parece(self, quarentena: Path) -> None:
+        _acervo_db(quarentena, [
+            ("acervo/Rock/Raul Seixas - Água Viva.mp3", "Raul Seixas", "Água Viva"),
+            ("acervo/Rock/Raul Seixas - Gita.mp3", "Raul Seixas", "Gita"),
+        ])
+        d = rq.listar_quarentena()
+        agua = next(f for f in d["faixas"] if "Água Viva" in f["titulo"])
+        assert agua["parece"] and agua["parece"][0]["titulo"] == "Água Viva"
+        gita = next(f for f in d["faixas"] if f["subpasta"] == "duplicadas")
+        assert gita["parece"] and gita["parece"][0]["razao"] == 1.0
+
+    def test_sem_banco_nao_quebra(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena()
+        assert all(f["parece"] == [] for f in d["faixas"])
+
+
+# ---------------------------------------------------------------------------
+#  Corrigir e apagar (ações do dono)
+# ---------------------------------------------------------------------------
+
+class TestRenomear:
+    def test_so_o_cantor_mantem_o_titulo(self, quarentena: Path) -> None:
+        r = rq.renomear_faixa("revisar/Desconhecido - Você.mp3",
+                              artista="Raul Seixas")
+        assert r["ok"] and r["renomeado"]
+        assert r["novo"] == "revisar/Raul Seixas - Você.mp3"
+        assert (quarentena / r["novo"]).is_file()
+        assert not (quarentena / "revisar" / "Desconhecido - Você.mp3").exists()
+
+    def test_corrige_titulo_e_cantor(self, quarentena: Path) -> None:
+        r = rq.renomear_faixa("revisar/Desconhecido - Você.mp3",
+                              artista="Raul Seixas", titulo="Você (Ao Vivo)")
+        assert r["novo"] == "revisar/Raul Seixas - Você (Ao Vivo).mp3"
+
+    def test_sanitiza_separador_no_nome(self, quarentena: Path) -> None:
+        r = rq.renomear_faixa("revisar/Desconhecido - Você.mp3",
+                              artista="AC/DC", titulo="A/B")
+        assert r["ok"] and "/" not in r["novo"].split("/")[-1]
+
+    def test_destino_existente_nao_sobrescreve(self, quarentena: Path) -> None:
+        r = rq.renomear_faixa("revisar/Desconhecido - Você.mp3",
+                              artista="Raul Seixas", titulo="Água Viva (Ao Vivo)")
+        assert r == {"ok": False, "motivo": "ja_existe",
+                     "destino": "Raul Seixas - Água Viva (Ao Vivo).mp3"}
+
+    def test_nada_a_corrigir(self, quarentena: Path) -> None:
+        assert rq.renomear_faixa("revisar/Desconhecido - Você.mp3") == {
+            "ok": False, "motivo": "nada_a_corrigir"}
+
+    def test_caminho_invalido(self, quarentena: Path) -> None:
+        assert rq.renomear_faixa("revisar/../acervo.db",
+                                 artista="X")["motivo"] == "faixa_nao_encontrada"
+
+    def test_tags_em_mp3_real_sao_gravadas(self, quarentena: Path) -> None:
+        """MP3 válido de verdade: o TPE1/TIT2 acompanham a correção."""
+        try:
+            from mutagen.id3 import ID3
+        except Exception:               # pragma: no cover
+            pytest.skip("mutagen ausente")
+        import subprocess
+        alvo = quarentena / "revisar" / "Desconhecido - Tags.mp3"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+             "sine=frequency=440:duration=0.3", "-b:a", "64k", "-y", str(alvo)],
+            check=True)
+        r = rq.renomear_faixa("revisar/Desconhecido - Tags.mp3",
+                              artista="Raul Seixas", titulo="Tags")
+        assert r["ok"] and r["tags"] is True
+        novo = quarentena / r["novo"]
+        assert str(ID3(novo)["TPE1"].text[0]) == "Raul Seixas"
+
+
+class TestApagar:
+    def test_apaga_o_arquivo(self, quarentena: Path) -> None:
+        r = rq.apagar_faixa("reprovadas/Desconhecido - Caminho II.mp3")
+        assert r["ok"] and r["bytes"] == 512
+        assert not (quarentena / "reprovadas" / "Desconhecido - Caminho II.mp3").exists()
+
+    def test_travessia_de_caminho_recusa(self, quarentena: Path) -> None:
+        assert rq.apagar_faixa("../acervo.db")["ok"] is False
+
+    def test_inexistente(self, quarentena: Path) -> None:
+        assert rq.apagar_faixa("revisar/nada.mp3")["motivo"] == "faixa_nao_encontrada"
+
+
+class TestRotasDeDecisao:
+    def _post(self, port: int, rota: str, corpo: dict, api_key: str = "chave-dono"):
+        dados = json.dumps(corpo).encode()
+        req = urllib.request.Request(f"http://127.0.0.1:{port}{rota}",
+                                     data=dados, method="POST")
+        req.add_header("Content-Type", "application/json")
+        if api_key:
+            req.add_header("X-API-Key", api_key)
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return resp.status, json.loads(resp.read().decode() or "{}")
+        except urllib.error.HTTPError as exc:
+            return exc.code, json.loads(exc.read().decode() or "{}")
+
+    def test_editar_uma(self, servidor, quarentena: Path) -> None:
+        status, d = self._post(servidor.bound_port,
+                               "/api/radio/quarentena/editar",
+                               {"id": "revisar/Desconhecido - Você.mp3",
+                                "artista": "Raul Seixas"})
+        assert status == 200 and d["ok"] is True and d["corrigidas"] == 1
+        assert (quarentena / "revisar" / "Raul Seixas - Você.mp3").is_file()
+
+    def test_editar_em_lote(self, servidor, quarentena: Path) -> None:
+        status, d = self._post(servidor.bound_port,
+                               "/api/radio/quarentena/editar",
+                               {"ids": ["revisar/Desconhecido - Você.mp3",
+                                        "reprovas/nao-existe.mp3",
+                                        "reprovadas/Desconhecido - Caminho II.mp3"],
+                                "artista": "Raul Seixas"})
+        assert status == 200 and d["corrigidas"] == 2 and len(d["falhas"]) == 1
+
+    def test_editar_sem_campos_400(self, servidor) -> None:
+        status, d = self._post(servidor.bound_port,
+                               "/api/radio/quarentena/editar",
+                               {"id": "revisar/Desconhecido - Você.mp3"})
+        assert status == 400 and d["error"] == "nada_a_corrigir"
+
+    def test_editar_lote_exige_artista(self, servidor) -> None:
+        status, d = self._post(servidor.bound_port,
+                               "/api/radio/quarentena/editar",
+                               {"ids": ["a.mp3", "b.mp3"], "titulo": "X"})
+        assert status == 400 and d["error"] == "artista_obrigatorio_em_lote"
+
+    def test_apagar_exige_confirmacao(self, servidor, quarentena: Path) -> None:
+        status, d = self._post(servidor.bound_port,
+                               "/api/radio/quarentena/apagar",
+                               {"id": "reprovas/Desconhecido - Caminho II.mp3"})
+        assert status == 400 and d["error"] == "confirmacao_obrigatoria"
+        assert (quarentena / "reprovadas" / "Desconhecido - Caminho II.mp3").is_file()
+
+    def test_apagar_com_confirmacao(self, servidor, quarentena: Path) -> None:
+        status, d = self._post(servidor.bound_port,
+                               "/api/radio/quarentena/apagar",
+                               {"id": "reprovadas/Desconhecido - Caminho II.mp3",
+                                "confirmar": True})
+        assert status == 200 and d["ok"] is True
+        assert not (quarentena / "reprovadas" / "Desconhecido - Caminho II.mp3").exists()
+
+    def test_apagar_travessia_404(self, servidor) -> None:
+        status, d = self._post(servidor.bound_port,
+                               "/api/radio/quarentena/apagar",
+                               {"id": "../acervo.db", "confirmar": True})
+        assert status == 404 and d["motivo"] == "faixa_nao_encontrada"
+
+    def test_conta_comum_403(self, servidor) -> None:
+        status, _ = self._post(servidor.bound_port,
+                               "/api/radio/quarentena/apagar",
+                               {"id": "reprovadas/Desconhecido - Caminho II.mp3",
+                                "confirmar": True}, api_key="chave-comum")
+        assert status == 403
+
+
+class TestContencaoRara:
+    """Contenção de título comum não é parecença (medido 29/11)."""
+
+    def test_titulo_comum_contido_nao_casa(self) -> None:
+        indice = [
+            {"caminho": "a.mp3", "artista": "Amanda Loyola",
+             "titulo": "Acredite em Você"},
+            {"caminho": "b.mp3", "artista": "Victor e Leo",
+             "titulo": "Boa Sorte pra Você"},
+            {"caminho": "c.mp3", "artista": "Rayne", "titulo": "Ele Não Desiste de Você"},
+        ]
+        # "Você" aparece contido em 3 títulos: comum demais para valer como par
+        assert rq.parecidos_no_acervo("Desconhecido", "Você", indice) == []
+
+    def test_titulo_raro_contido_casa(self) -> None:
+        indice = [{"caminho": "x.mp3", "artista": "Raul Seixas", "titulo": "Gita"}]
+        achados = rq.parecidos_no_acervo("Desconhecido", "I Am (Gita)", indice)
+        assert achados and achados[0]["titulo"] == "Gita"

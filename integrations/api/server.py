@@ -205,6 +205,7 @@ AUTH_EXEMPT_PATHS = frozenset(
      # Pré-escuta da quarentena (28/11): mesma régua — gate no handler e o
      # áudio sai por <audio src>, que também não manda header.
      "/api/radio/quarentena", "/api/radio/quarentena/audio",
+     "/api/radio/quarentena/editar", "/api/radio/quarentena/apagar",
      # /f/*: o gate é o cookie od_sessao + papel admin no handler
      # (APIHandler.ferramentas) — o dispatch não exige header.
      ROTA_FERRAMENTAS,
@@ -454,6 +455,13 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     ("GET", "/api/radio/quarentena", "api_radio_quarentena", False),
     ("GET", "/api/radio/quarentena/audio",
      "api_radio_quarentena_audio", False),
+    # Correções da quarentena (ordem do dono, 29/11): mudar cantor/título e
+    # apagar a faixa que ele não quer. Mesmo gate do dono; apagar exige
+    # `confirmar: true` no corpo.
+    ("POST", "/api/radio/quarentena/editar",
+     "api_radio_quarentena_editar", False),
+    ("POST", "/api/radio/quarentena/apagar",
+     "api_radio_quarentena_apagar", False),
     # Registro Mestre: consulta pública de autenticidade de peças — o ID
     # vem GRAVADO na peça; público sem credencial (mesma natureza de
     # /app/version, v. AUTH_EXEMPT_PATHS). /registry (lista) alimenta a
@@ -7036,6 +7044,68 @@ class APIHandler(BaseHTTPRequestHandler):
             self._serve_audio(alvo)
         except OSError:                   # sumiu entre o resolve e o open
             self._json(404, {"ok": False, "error": "faixa_nao_encontrada"})
+
+    def api_radio_quarentena_editar(self) -> None:
+        """POST /api/radio/quarentena/editar — corrige artista/título (dono).
+
+        Body: {"id": "revisar/x.mp3", "artista": "...", "titulo": "..."} ou
+        {"ids": [..], "artista": "..."} para corrigir o CANTOR de várias de
+        uma vez (caso dos "Desconhecido", que são do Raul Seixas). Campo
+        omitido mantém o atual. Renomeia o arquivo no padrão do pipeline e
+        atualiza TPE1/TIT2 quando o arquivo é MP3 com mutagen disponível.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import radio_quarentena
+
+        corpo = self._read_json() or {}
+        artista = str(corpo.get("artista") or "")
+        titulo = str(corpo.get("titulo") or "")
+        ids = corpo.get("ids")
+        if not isinstance(ids, list):
+            ids = [corpo.get("id") or ""]
+        ids = [str(i) for i in ids if str(i).strip()][:200]
+        if not ids:
+            self._json(400, {"ok": False, "error": "id_obrigatorio"})
+            return
+        if not artista.strip() and not titulo.strip():
+            self._json(400, {"ok": False, "error": "nada_a_corrigir"})
+            return
+        if len(ids) > 1 and not artista.strip():
+            self._json(400, {"ok": False,
+                             "error": "artista_obrigatorio_em_lote"})
+            return
+        resultados = [radio_quarentena.renomear_faixa(
+            identificador, artista=artista, titulo=titulo)
+            for identificador in ids]
+        ok = sum(1 for r in resultados if r.get("ok"))
+        self._json(200 if ok else 404, {
+            "ok": bool(ok),
+            "corrigidas": ok,
+            "falhas": [r for r in resultados if not r.get("ok")],
+            "resultados": resultados,
+        })
+
+    def api_radio_quarentena_apagar(self) -> None:
+        """POST /api/radio/quarentena/apagar — apaga UMA faixa (dono).
+
+        Body: {"id": "revisar/x.mp3", "confirmar": true}. Sem `confirmar`
+        verdadeiro a rota recusa (400): apagar é irreversível e não pode
+        acontecer por engano de um clique só.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import radio_quarentena
+
+        corpo = self._read_json() or {}
+        if corpo.get("confirmar") is not True:
+            self._json(400, {"ok": False, "error": "confirmacao_obrigatoria"})
+            return
+        resultado = radio_quarentena.apagar_faixa(str(corpo.get("id") or ""))
+        if not resultado.get("ok"):
+            self._json(404, resultado)
+            return
+        self._json(200, resultado)
 
     def registry_list(self) -> None:
         """GET /registry — lista PÚBLICA das peças (loja do site).
