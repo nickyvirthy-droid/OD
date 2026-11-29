@@ -3803,3 +3803,12 @@ turno: *"rádio ligada, deixe como está"*.
 `/radio-pro` passa a mostrar a quarentena no próximo restart do `od-core`
 (exige ordem: gate tem 2 falhas pré-existentes). Aprovar/reprovar ouvindo ainda
 não existe de propósito (mover o acervo é decisão do dono).
+
+### 29/11/2026 — Restart e prova
+
+Ordem do dono: *"Reinicie o od-core e confirme no /radio-pro que a quarentena
+lista as 38 faixas"*. `od-core` reiniciado (health em ~6 s, 34 checks `up`);
+`GET /api/radio/quarentena` → **200 / total=38** (35 + 3); áudio com Range →
+**206**; `/radio-pro` anônimo → 302 (gate intacto); journal sem erros.
+Confirmado pela API que a página consome — **não** aberto em navegador. Versão
+segue 1.47.0+2085 (sem bump).

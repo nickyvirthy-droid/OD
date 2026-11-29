@@ -2771,7 +2771,6 @@
     "sem_mudanca": "Regras vivas (SSH/HTTP/Controle) mantidas por escolha do dono — hoje inertes sob CGNAT, sao o mapa se um dia houver IP publico. UPnP mantido (Tailscale precisa para NAT traversal).",
     "transcricao": "iniciar/2026-10-21_conversa_omegadrakon.md (§3)"
   },
-  "updated_at": "2026-11-28T22:50:00-03:00",
   "auditoria_pendencias_2026_10_20": {
     "pedido": "Dono (~01:45 de 20/10): 'analise melhor porque acho que essas pendencias ja foram resolvidas, pelo menos a maior parte' — refaz a lista de pendencias contra a FONTE VIVA, nao contra os registros.",
     "vereditos": {
@@ -3875,7 +3874,6 @@
       "agents": "profiles (7 perfis Plêiade) + nicky_virthy identity/soul"
     }
   },
-  "topic": "OmegaDrakon: pre-escuta da quarentena no /radio-pro (38 faixas, so leitura) e sonda horaria dos suplentes com falha alta; radio decidida como ligada.",
   "estado_2026_09_19": {
     "git": "HEAD com alterações no working tree (app/ + iniciar/)",
     "od_core": "active desde 2026-09-18 05:55:15 (PID 413665, NRestarts=0). :8000 e :8001 escutando.",
@@ -4863,7 +4861,6 @@
     "estado": "PRONTO AGUARDANDO O DONO — duas rotas sem copiar nada: (A) scp tools/google_oauth_helper.py para o PC + python3 google_oauth_helper.py (captura e manda por SSH); (B) ssh -L 8766:127.0.0.1:8766 + abrir /site/google_auth.html e clicar (eu subo o capturador no servidor). Depois que o código chegar: runtime.google_auth --code → --check → restart od-core → prova viva → bump MINOR 1.18.0.",
     "transcricao": "iniciar/2026-10-03_conversa_omegadrakon.md (§5)"
   },
-  "last_turn": "2026-11-28T22:50:00-03:00 — entregues pre-escuta da quarentena (28 testes) e sonda dos suplentes (28 testes, timer ativo); gate completo 5939/16/2 pre-existentes; sem restart.",
   "cache_historico_2026_09_24_fechamento": {
     "pedido": "Confirmação do dono em 2026-09-25 14:30: as conversas do usuário teste aparecem no site.",
     "estado": "FECHADO — 2ee947b provado servidor (6/6) e confirmado visualmente pelo dono. Nada pendente no ponto."
@@ -6492,7 +6489,6 @@
     "transcricao": "iniciar/2026-11-10_conversa_omegadrakon.md (§28)",
     "updated_at": "2026-11-10T23:28:49.739802-03:00"
   },
-  "next": "Reiniciar o od-core quando o dono autorizar (ativa a pre-escuta). Depois: link do Homebox no /site, enxugar prompt com medicao, aviso de retorno de energia.",
   "retomada_leitura_iniciar_2026_11_14_turno4": {
     "pedido": "Dono: 'leia iniciar' na pasta engine, depois indicou a pasta OmegaDrakon ('estou trabalhando em outra pasta...') e digitou 'OmegaDdrakon'.",
     "acao": "Localizada pasta /home/alex/OmegaDrakon; lidos iniciar/README.md, RULES.md, session.json, transcrição 2026-11-14 (§1–§21).",
@@ -7302,6 +7298,15 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 224905,
+      "commit": "4ad9093",
+      "branch": "master",
+      "iniciado_em": "2026-11-29T04:15:46-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7360,5 +7365,15 @@
     "txt": "txt.txt atualizado com a explicação do erro de digitação e como reconhecer pelo chat.",
     "sem_bump": "1.46.1+2084 mantido (sem necessidade de deploy de APK novo).",
     "updated_at": "2026-11-23T06:20:00-03:00"
-  }
+  },
+  "restart_e_prova_2026_11_29": {
+    "pedido": "Dono: 'Reinicie o od-core e confirme no /radio-pro que a quarentena lista as 38 faixas'.",
+    "feito": "systemctl --user restart od-core (rc 0, /health em ~6 s). /health ok=True status=up uptime_s=95, 34 checks em 'up' (inclui units_instaladas), transitorios=[]. GET /api/radio/quarentena -> 200 total=38 (revisar 35, reprovadas 3). Audio Range -> 206 audio/mpeg bytes 0-1023/4830381. /site/radio-pro.html com o card; anonimo em /radio-pro -> 302 /chat. Journal sem erros.",
+    "nao_visto": "Nao abri navegador: confirmacao pela API que a pagina consome + HTML servido. Versao segue 1.47.0+2085 (sem bump).",
+    "autor": "Freebuff (Buffy)"
+  },
+  "updated_at": "2026-11-29T04:20:00-03:00",
+  "topic": "OmegaDrakon: pre-escuta da quarentena ATIVA no /radio-pro (38 faixas, API 200, Range 206) e sonda horaria dos suplentes; radio ligada.",
+  "next": "Aprovar/reprovar ouvindo (se o dono pedir), link do Homebox no /site, enxugar prompt com medicao, aviso de retorno de energia.",
+  "last_turn": "2026-11-29T04:20:00-03:00 — od-core reiniciado (health up, 34 checks ok) e pre-escuta provada: 38 faixas, audio 206, card no HTML; sem bump."
 }

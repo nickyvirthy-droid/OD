@@ -706,3 +706,28 @@ saiu do plano. Checkbox do TODO fechado com a decisão + a medição.
 - **Sem restart**: o timer já está ativo, mas as rotas dependem do binário novo
   → `/radio-pro` passa a mostrar a quarentena no próximo restart do `od-core`
   (regra 7.3 pede gate verde; com 2 falhas pré-existentes, fica para ordem).
+
+## §18 — Restart do `od-core` e prova da pré-escuta (29/11 ~04:16)
+
+**Dono:** *"Reinicie o od-core e confirme no /radio-pro que a quarentena lista
+as 38 faixas"*. **Autor:** Freebuff (Buffy).
+
+- `systemctl --user restart od-core.service` → rc 0; `/health` respondeu em
+  **~6 s** (antes: `Up 2 days`, PID 932556).
+- `/health` **ok=True, status=up, uptime_s=95**, **34 checks em `up`**
+  (`units_instaladas` incluído — a `od-suplentes` está entre as instaladas),
+  `transitorios=[]`. O primeiro `GET /health` sem header devolveu 401
+  (`unauthorized`): é o gate, não degradação.
+- **`GET /api/radio/quarentena` → 200, `ok=True`, `total=38`**
+  (`revisar` 35, `reprovadas` 3), com motivo por faixa.
+- **Áudio com Range** na 1ª faixa: **206**, `audio/mpeg`,
+  `Content-Range: bytes 0-1023/4830381`, 1024 bytes.
+- Página servida em `/site/radio-pro.html` contém o card
+  (3 ocorrências de `qtPlayer`/"Quarentena — ouça antes de decidir"); anônimo
+  em `/radio-pro` → **302** para `/chat?next=/radio-pro` (gate intacto).
+- Journal pós-restart: nenhum `error`/`traceback`/`exception`.
+- **Não visto no navegador**: a confirmação é pela API que a página consome +
+  HTML servido. O dono logado deve ver o card com "38 faixa(s) esperando
+  decisão" ao abrir `/radio-pro`.
+- Versão segue **1.47.0+2085** (o restart não bumpou; o bump e o APK continuam
+  sendo passo separado).
