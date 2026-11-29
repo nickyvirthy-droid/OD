@@ -547,6 +547,7 @@
   var qtFaixasAtuais = [];
   var qtGeneros = [];
   var qtFiltro = "";          // "" = todas; senão chave de motivo do servidor
+  var qtLoteGenero = "";      // gênero escolhido para a aprovação em lote
 
   function qtTocarAcervo(p) {
     var player = $("qtPlayer");
@@ -887,6 +888,84 @@
       });
       alvo.appendChild(b);
     });
+    // Aprovação em lote (ordem do dono, 29/11): só dentro de um filtro, para
+    // o clique nunca significar "aprovar tudo". O gênero vale para o lote.
+    var mostrando = (d.total_filtrado !== undefined ? d.total_filtrado : total);
+    if (!qtFiltro || !mostrando) return;
+    var barra = document.createElement("span");
+    barra.style.cssText = "display:inline-flex;gap:6px;align-items:center;margin-left:8px";
+    var sel = document.createElement("select");
+    sel.style.cssText = "padding:4px 8px;font-size:.78rem;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;";
+    var generos = (qtGeneros || []).slice();
+    if (!generos.length) generos = ["Outros"];
+    if (generos.indexOf(qtLoteGenero) < 0) {
+      qtLoteGenero = generos.indexOf("Outros") >= 0 ? "Outros" : generos[0];
+    }
+    generos.forEach(function (g) {
+      var o = document.createElement("option");
+      o.value = g; o.textContent = g;
+      if (g === qtLoteGenero) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", function () { qtLoteGenero = sel.value; });
+    var aprovarTudo = document.createElement("button");
+    aprovarTudo.className = "btn btn-primary";
+    aprovarTudo.type = "button";
+    aprovarTudo.style.cssText = "padding:4px 10px;font-size:.78rem;";
+    aprovarTudo.textContent = "✓ Aprovar as " + mostrando + " filtradas";
+    aprovarTudo.title = "Move para acervo/<gênero> as faixas desta lista que têm artista; as demais são recusadas, não apagadas";
+    aprovarTudo.addEventListener("click", function () {
+      qtAprovarLote(qtFaixasAtuais.map(function (f) { return f.id; }),
+                    qtLoteGenero);
+    });
+    barra.appendChild(sel);
+    barra.appendChild(aprovarTudo);
+    alvo.appendChild(barra);
+  }
+
+  function qtAprovarLote(ids, genero) {
+    if (!ids || !ids.length) return;
+    if (!window.confirm("Aprovar " + ids.length + " faixa(s) para o acervo, " +
+        "no gênero " + genero + "?\n\n" +
+        "Só entram as que já têm artista; as sem artista são recusadas e " +
+        "ficam na quarentena para o ✎. O mesmo sync do pipeline roda uma vez."))
+      return;
+    qtStatus("Aprovando " + ids.length + " faixa(s)…");
+    fetch("/api/radio/quarentena/aprovar-lote", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: ids, genero: genero })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        var d = res.d || {};
+        if (!d.ok) {
+          if (d.motivo === "lote_grande_demais") {
+            qtStatus("Lote grande demais (máx. " + d.limite + ") — filtre mais.");
+            return;
+          }
+          var semArt = (d.recusadas || []).filter(function (r) {
+            return r.motivo === "artista_obrigatorio";
+          }).length;
+          qtStatus(d.motivo === "nenhuma_aprovada"
+            ? "Nenhuma faixa entrou" + (semArt
+                ? " — " + semArt + " sem artista precisam do ✎ antes."
+                : " (destino já existe ou faixa sumiu).")
+            : "Nenhuma faixa pôde ser aprovada agora.");
+          qtCarrega();
+          return;
+        }
+        var recusadas = (d.recusadas || []).length;
+        var semArtista = (d.recusadas || []).filter(function (r) {
+          return r.motivo === "artista_obrigatorio";
+        }).length;
+        qtStatus("✓ " + d.movidas + " aprovada(s) em " + genero +
+          (recusadas ? " · " + recusadas + " recusada(s)" +
+            (semArtista ? " (" + semArtista + " sem artista)" : "") : "") +
+          (d.sync ? " · acervo sincronizado" : " · sync pendente"));
+        qtCarrega();
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
   }
 
   function qtCarrega() {

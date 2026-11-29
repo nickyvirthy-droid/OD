@@ -7382,6 +7382,24 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 636249,
+      "commit": "513c7de",
+      "branch": "master",
+      "iniciado_em": "2026-11-29T10:44:39-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 639488,
+      "commit": "513c7de",
+      "branch": "master",
+      "iniciado_em": "2026-11-29T10:46:43-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7470,10 +7488,20 @@
     "uso_do_dono": "Journal: 05:30 aprovou medley Al Capone; 05:32 apagou Thor (Ao Vivo); 05:34 aprovou Be Bop a Lula (Ao Vivo); 05:38 apagou Blue Moon (Ao Vivo).",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T09:55:00-03:00",
-  "topic": "OmegaDrakon: quarentena com filtro por motivo no /radio-pro (5 duplicadas, 23 parecidas, 2 sem original) e sonda de IO com aquecimento.",
-  "next": "O dono seguir decidindo as 30 restantes usando os chips de filtro; bump/APK quando quiser.",
-  "last_turn": "2026-11-29T09:55:00-03:00 — filtro por motivo entregue na API e na pagina, gate 6020 passed e restart verde (MainPID 581572).",
+  "quarentena_aprovar_em_lote_2026_11_29": {
+    "pedido": "Dono: 'Permita aprovar em lote as faixas de um filtro da quarentena'.",
+    "biblioteca": "integrations/radio_quarentena.py: _mover_para_acervo (movimentacao sem sync) + _sincronizar_acervo + aprovar_faixas(ids, genero). Um sync por LOTE (o _ressincronizar reindexa o acervo inteiro). Recusa por faixa nao derruba as outras: retorno separa aprovadas/recusadas com id e motivo; ids repetidos contam uma vez; LIMITE_LOTE=200; sem aprovadas nao roda sync. aprovar_faixa mantem o contrato antigo (id/nome sao campos do lote).",
+    "api": "POST /api/radio/quarentena/aprovar-lote {ids, genero} -> 200 com movidas/aprovadas/recusadas/sync; 400 nada_selecionado, lote_grande_demais, nenhuma_aprovada (corpo com ok=false E recusadas). AUTH_EXEMPT_PATHS + ROUTES: 156 rotas.",
+    "pagina": "site/radio-pro.html: dentro de filtro ativo, select de genero + botao 'Aprovar as N filtradas' (so com filtro: o clique nunca aprova tudo), confirm com contagem, status com aprovadas/recusadas/sem artista e recarrega.",
+    "prova_viva": "Restart MainPID 639488, NRestarts=0, /health ok=true up 34 checks (mqtt degraded so nos primeiros segundos do boot), journal -p err 0. POST ids=[] -> 400 nada_selecionado; id inexistente -> 400 nenhuma_aprovada + faixa_nao_encontrada; quarentena real seguiu 30 faixas (nada do dono foi movido). Pagina servida contem aprovar-lote.",
+    "testes": "tests/test_radio_quarentena.py 96 passed (12 novos), tests/test_api.py 215 passed (156 rotas), gate completo 5990 passed / 20 skipped / 0 failed (267 s). Sem bump: 1.47.0+2085.",
+    "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
+    "autor": "Freebuff (Buffy)"
+  },
+  "updated_at": "2026-11-29T11:05:00-03:00",
+  "topic": "OmegaDrakon: quarentena com filtro por motivo e aprovacao em lote (um sync por lote) no /radio-pro; sonda de IO com aquecimento.",
+  "next": "O dono usar o lote para as 23 parecidas (escolhendo o genero) e seguir decidindo as 30 restantes; bump/APK quando quiser.",
+  "last_turn": "2026-11-29T11:05:00-03:00 — aprovacao em lote entregue na API e na pagina, gate 5990 passed e restart verde (MainPID 639488).",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

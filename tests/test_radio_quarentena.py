@@ -256,8 +256,10 @@ class TestLigacaoDaPagina:
         caminhos = {(r.method, r.path) for r in server.ROUTES}
         assert ("GET", "/api/radio/quarentena") in caminhos
         assert ("GET", "/api/radio/quarentena/audio") in caminhos
+        assert ("POST", "/api/radio/quarentena/aprovar-lote") in caminhos
         assert "/api/radio/quarentena" in server.AUTH_EXEMPT_PATHS
         assert "/api/radio/quarentena/audio" in server.AUTH_EXEMPT_PATHS
+        assert "/api/radio/quarentena/aprovar-lote" in server.AUTH_EXEMPT_PATHS
 
     def test_pagina_tem_a_secao(self) -> None:
         pagina = (Path(__file__).resolve().parent.parent
@@ -688,6 +690,129 @@ class TestRotasAcervo:
             assert False, "deveria dar 400"
         except urllib.error.HTTPError as exc:
             assert exc.code == 400
+
+
+def _post(port: int, path: str, corpo: dict, api_key: str = "chave-dono"):
+    """POST JSON cru; devolve (status, dicionário) — 4xx não levanta."""
+    req = urllib.request.Request(
+        f"http://127.0.0.1:{port}{path}",
+        data=json.dumps(corpo).encode(), method="POST")
+    req.add_header("Content-Type", "application/json")
+    if api_key:
+        req.add_header("X-API-Key", api_key)
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            return resp.status, json.loads(resp.read())
+    except urllib.error.HTTPError as exc:
+        return exc.code, json.loads(exc.read() or b"{}")
+
+
+class TestAprovarLote:
+    """Aprovação em lote (ordem do dono, 29/11): um sync, recusa por faixa."""
+
+    def test_aprova_varias_com_um_unico_sync(self, quarentena: Path) -> None:
+        chamadas: list[int] = []
+        r = rq.aprovar_faixas(
+            ["revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",
+             "revisar/duplicadas/Raul Seixas - Gita.mp3"],
+            "Rock", ressincronizar=lambda: chamadas.append(1) or True)
+        assert r["ok"] is True and r["movidas"] == 2 and r["total"] == 2
+        assert len(chamadas) == 1 and r["sync"] is True
+        assert (quarentena / "acervo" / "Rock" /
+                "Raul Seixas - Água Viva (Ao Vivo).mp3").is_file()
+        assert (quarentena / "acervo" / "Rock" /
+                "Raul Seixas - Gita.mp3").is_file()
+
+    def test_recusa_de_uma_nao_derruba_as_outras(self, quarentena: Path) -> None:
+        r = rq.aprovar_faixas(
+            ["revisar/Desconhecido - Você.mp3",
+             "revisar/Raul Seixas - Água Viva (Ao Vivo).mp3"],
+            "Rock", ressincronizar=lambda: True)
+        assert r["movidas"] == 1 and len(r["recusadas"]) == 1
+        assert r["recusadas"][0]["motivo"] == "artista_obrigatorio"
+        assert r["recusadas"][0]["id"] == "revisar/Desconhecido - Você.mp3"
+        # a recusada continua na quarentena, intacta
+        assert (quarentena / "revisar" / "Desconhecido - Você.mp3").is_file()
+
+    def test_id_repetido_conta_uma_vez(self, quarentena: Path) -> None:
+        alvo = "revisar/Raul Seixas - Água Viva (Ao Vivo).mp3"
+        r = rq.aprovar_faixas([alvo, alvo, f" {alvo} "], "Rock",
+                              ressincronizar=lambda: True)
+        assert r["total"] == 1 and r["movidas"] == 1
+
+    def test_nada_selecionado(self, quarentena: Path) -> None:
+        assert rq.aprovar_faixas([], "Rock")["motivo"] == "nada_selecionado"
+        assert rq.aprovar_faixas(None, "Rock")["motivo"] == "nada_selecionado"
+
+    def test_lote_acima_do_teto_recusa(self, quarentena: Path) -> None:
+        ids = [f"revisar/x{i}.mp3" for i in range(rq.LIMITE_LOTE + 1)]
+        r = rq.aprovar_faixas(ids, "Rock")
+        assert r["ok"] is False and r["motivo"] == "lote_grande_demais"
+        assert r["limite"] == rq.LIMITE_LOTE
+
+    def test_destino_existente_recusa_uma_e_move_a_outra(
+        self, quarentena: Path
+    ) -> None:
+        _mp3(quarentena / "acervo" / "Rock" / "Raul Seixas - Gita.mp3", 999)
+        original = (quarentena / "acervo" / "Rock" /
+                    "Raul Seixas - Gita.mp3").read_bytes()
+        r = rq.aprovar_faixas(
+            ["revisar/duplicadas/Raul Seixas - Gita.mp3",
+             "revisar/Raul Seixas - Água Viva (Ao Vivo).mp3"],
+            "Rock", ressincronizar=lambda: True)
+        assert r["movidas"] == 1
+        assert r["recusadas"][0]["motivo"] == "ja_existe"
+        assert (quarentena / "acervo" / "Rock" /
+                "Raul Seixas - Gita.mp3").read_bytes() == original
+        assert (quarentena / "revisar" / "duplicadas" /
+                "Raul Seixas - Gita.mp3").is_file()
+
+    def test_sem_aprovadas_nao_roda_sync(self, quarentena: Path) -> None:
+        chamadas: list[int] = []
+        r = rq.aprovar_faixas(
+            ["revisar/Desconhecido - Você.mp3"], "Rock",
+            ressincronizar=lambda: chamadas.append(1) or True)
+        assert r["ok"] is True and r["movidas"] == 0 and r["sync"] is False
+        assert chamadas == []
+
+    def test_rota_lote_200(self, servidor, quarentena: Path, monkeypatch) -> None:
+        from integrations import radio_cantores
+
+        monkeypatch.setattr(radio_cantores, "_ressincronizar", lambda: True)
+        status, d = _post(servidor.bound_port,
+                          "/api/radio/quarentena/aprovar-lote",
+                          {"ids": ["revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",
+                                    "revisar/duplicadas/Raul Seixas - Gita.mp3"],
+                           "genero": "Rock"})
+        assert status == 200 and d["ok"] and d["movidas"] == 2
+        assert d["sync"] is True
+        assert (quarentena / d["aprovadas"][0]["caminho"]).is_file()
+
+    def test_rota_lote_vazio_400(self, servidor) -> None:
+        status, d = _post(servidor.bound_port,
+                          "/api/radio/quarentena/aprovar-lote", {"ids": []})
+        assert status == 400 and d["motivo"] == "nada_selecionado"
+
+    def test_rota_lote_tudo_recusado_400(self, servidor, quarentena: Path) -> None:
+        status, d = _post(servidor.bound_port,
+                          "/api/radio/quarentena/aprovar-lote",
+                          {"ids": ["revisar/Desconhecido - Você.mp3"]})
+        assert status == 400 and d["movidas"] == 0
+        assert d["ok"] is False and d["motivo"] == "nenhuma_aprovada"
+        assert d["recusadas"][0]["motivo"] == "artista_obrigatorio"
+
+    def test_rota_lote_conta_comum_403(self, servidor) -> None:
+        status, _d = _post(servidor.bound_port,
+                           "/api/radio/quarentena/aprovar-lote",
+                           {"ids": ["revisar/x.mp3"]}, api_key="chave-comum")
+        assert status == 403
+
+    def test_pagina_tem_o_botao_do_lote(self) -> None:
+        pagina = (Path(__file__).resolve().parent.parent
+                  / "site" / "radio-pro.html").read_text(encoding="utf-8")
+        assert "/api/radio/quarentena/aprovar-lote" in pagina
+        assert "qtAprovarLote" in pagina
+        assert "Aprovar as \"" in pagina
 
 
 # ---------------------------------------------------------------------------

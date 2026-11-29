@@ -516,6 +516,56 @@ def caminho_do_acervo(caminho: str, base: Optional[Path] = None) -> Optional[Pat
     return alvo
 
 
+def _mover_para_acervo(identificador: str, genero: str,
+                       raiz: Path) -> dict[str, Any]:
+    """Move UMA faixa para `acervo/<gênero>/` (sem sync — quem chama decide).
+
+    Separado do sync porque o lote (29/11) move N faixas e roda o pipeline
+    UMA vez: `_ressincronizar` reindexa o acervo inteiro e chama o AzuraCast,
+    então chamar por faixa seria N vezes o mesmo trabalho.
+    """
+    alvo = resolver_faixa(identificador, raiz)
+    if alvo is None:
+        return {"ok": False, "id": identificador, "motivo": "faixa_nao_encontrada"}
+    artista, titulo = separar_nome(alvo.stem)
+    if not _nome_seguro(artista) or _normalizar(artista) in SEM_ARTISTA:
+        return {"ok": False, "id": identificador, "motivo": "artista_obrigatorio",
+                "nome": alvo.stem}
+    if not _nome_seguro(titulo):
+        return {"ok": False, "id": identificador, "motivo": "titulo_obrigatorio",
+                "nome": alvo.stem}
+    pasta_genero = raiz / "acervo" / (_nome_seguro(genero) or GENERO_PADRAO)
+    destino = pasta_genero / f"{_nome_seguro(artista)} - {_nome_seguro(titulo)}.mp3"
+    if destino.exists():
+        return {"ok": False, "id": identificador, "motivo": "ja_existe",
+                "destino": destino.resolve().relative_to(raiz).as_posix()}
+    try:
+        pasta_genero.mkdir(parents=True, exist_ok=True)
+        alvo.rename(destino)
+    except OSError as exc:
+        log.warn("aprovar faixa falhou", arquivo=alvo.name, error=str(exc))
+        return {"ok": False, "id": identificador, "motivo": "falha_mover"}
+    return {"ok": True, "id": identificador, "caminho":
+            destino.resolve().relative_to(raiz).as_posix(), "artista": artista,
+            "titulo": titulo, "genero": pasta_genero.name}
+
+
+def _sincronizar_acervo(ressincronizar: Optional[Any] = None) -> bool:
+    """Roda o sync oficial do pipeline (banco + m3u + AzuraCast).
+
+    Falha do sync não desfaz a movimentação: o arquivo já está no lugar certo
+    e o próximo sync o pega. Devolve o que conseguiu, sem levantar.
+    """
+    if ressincronizar is None:
+        from integrations.radio_cantores import _ressincronizar
+        ressincronizar = _ressincronizar
+    try:
+        return bool(ressincronizar())
+    except Exception as exc:
+        log.warn("sync após aprovação falhou", error=type(exc).__name__)
+        return False
+
+
 def aprovar_faixa(identificador: str, genero: str = "",
                   base: Optional[Path] = None,
                   ressincronizar: Optional[Any] = None) -> dict[str, Any]:
@@ -530,41 +580,58 @@ def aprovar_faixa(identificador: str, genero: str = "",
     identificam a música (o caso "Desconhecido" precisa do ✎ antes). Destino
     já existente não é sobrescrito (`ja_existe`).
     """
-    alvo = resolver_faixa(identificador, base)
-    if alvo is None:
-        return {"ok": False, "motivo": "faixa_nao_encontrada"}
-    artista, titulo = separar_nome(alvo.stem)
-    if not _nome_seguro(artista) or _normalizar(artista) in SEM_ARTISTA:
-        return {"ok": False, "motivo": "artista_obrigatorio"}
-    if not _nome_seguro(titulo):
-        return {"ok": False, "motivo": "titulo_obrigatorio"}
     raiz = (Path(base) if base is not None else base_musicas()).resolve()
-    pasta_genero = raiz / "acervo" / (_nome_seguro(genero) or GENERO_PADRAO)
-    destino = pasta_genero / f"{_nome_seguro(artista)} - {_nome_seguro(titulo)}.mp3"
-    if destino.exists():
-        return {"ok": False, "motivo": "ja_existe",
-                "destino": destino.resolve().relative_to(raiz).as_posix()}
-    try:
-        pasta_genero.mkdir(parents=True, exist_ok=True)
-        alvo.rename(destino)
-    except OSError as exc:
-        log.warn("aprovar faixa falhou", arquivo=alvo.name, error=str(exc))
-        return {"ok": False, "motivo": "falha_mover"}
+    resultado = _mover_para_acervo(identificador, genero, raiz)
+    # O contrato da aprovação individual não mudou com o lote: `id`/`nome`
+    # são campos do lote (para dizer QUAL faixa foi recusada) e não saem aqui.
+    limpo = {k: v for k, v in resultado.items() if k not in ("id", "nome")}
+    if not resultado.get("ok"):
+        return limpo
+    sincronizado = _sincronizar_acervo(ressincronizar)
+    log.info("faixa aprovada para o acervo", artista=resultado["artista"],
+             titulo=resultado["titulo"], caminho=resultado["caminho"],
+             sync=sincronizado)
+    return {**limpo, "sync": sincronizado}
 
-    if ressincronizar is None:
-        from integrations.radio_cantores import _ressincronizar
-        ressincronizar = _ressincronizar
-    sincronizado = False
-    try:
-        sincronizado = bool(ressincronizar())
-    except Exception as exc:              # o arquivo já está no lugar certo
-        log.warn("sync após aprovação falhou", error=type(exc).__name__)
 
-    caminho_rel = destino.resolve().relative_to(raiz).as_posix()
-    log.info("faixa aprovada para o acervo", artista=artista, titulo=titulo,
-             caminho=caminho_rel, sync=sincronizado)
-    return {"ok": True, "caminho": caminho_rel, "artista": artista,
-            "titulo": titulo, "genero": pasta_genero.name,
+# Teto do lote: a quarentena é de dezenas; um número grande demais aqui seria
+# erro de chamada (ou abuso), não triagem.
+LIMITE_LOTE = 200
+
+
+def aprovar_faixas(identificadores: Any, genero: str = "",
+                   base: Optional[Path] = None,
+                   ressincronizar: Optional[Any] = None) -> dict[str, Any]:
+    """Aprova VÁRIAS faixas de uma vez, com um único sync no fim (29/11).
+
+    Cada faixa é decidida sozinha — sem artista, destino existente ou caminho
+    inválido **não** derruba as outras: o retorno separa `aprovadas` de
+    `recusadas` (com o motivo de cada uma), para a página dizer exatamente o
+    que entrou e o que precisa de ✎ antes. O pipeline reindexa/sincroniza uma
+    vez só, depois de mover todas.
+    """
+    raiz = (Path(base) if base is not None else base_musicas()).resolve()
+    vistos: list[str] = []
+    for identificador in list(identificadores or []):
+        texto = str(identificador or "").strip()
+        if texto and texto not in vistos:
+            vistos.append(texto)
+    if not vistos:
+        return {"ok": False, "motivo": "nada_selecionado"}
+    if len(vistos) > LIMITE_LOTE:
+        return {"ok": False, "motivo": "lote_grande_demais",
+                "limite": LIMITE_LOTE, "recebidas": len(vistos)}
+    aprovadas: list[dict[str, Any]] = []
+    recusadas: list[dict[str, Any]] = []
+    for identificador in vistos:
+        resultado = _mover_para_acervo(identificador, genero, raiz)
+        (aprovadas if resultado.get("ok") else recusadas).append(resultado)
+    sincronizado = _sincronizar_acervo(ressincronizar) if aprovadas else False
+    if aprovadas:
+        log.info("faixas aprovadas em lote", aprovadas=len(aprovadas),
+                 recusadas=len(recusadas), sync=sincronizado)
+    return {"ok": True, "total": len(vistos), "movidas": len(aprovadas),
+            "aprovadas": aprovadas, "recusadas": recusadas,
             "sync": sincronizado}
 
 

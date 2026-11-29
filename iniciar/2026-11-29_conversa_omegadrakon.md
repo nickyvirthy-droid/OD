@@ -187,3 +187,48 @@ implementa-se e avisa-se; só compra/credencial/conta, decisão de produto ou
 identidade do dono, arquivo dele fora do repositório, estado externo
 (deploy/restart não verde, containers, serviço de terceiro), exposição à
 internet e reescrita em massa de arquivo rastreado continuam pedindo ordem.
+
+## 11:0x — Aprovar em lote as faixas de um filtro (pedido do dono)
+
+Dono: *"Permita aprovar em lote as faixas de um filtro da quarentena"*. É a
+sugestão que estava aberta no TODO §4 desde o filtro por motivo.
+
+### O que foi feito
+
+- **Um sync por lote, não por faixa.** `integrations/radio_quarentena.py`
+  separou `_mover_para_acervo()` (resolve, valida, move) de
+  `_sincronizar_acervo()` (o `_ressincronizar` do pipeline), porque o sync
+  reindexa o acervo **inteiro** e chama o AzuraCast: 23 faixas = 23
+  reindexações antes, 1 agora. `aprovar_faixa()` continua com o mesmo
+  contrato de retorno; `aprovar_faixas()` é a porta do lote.
+- **Recusa isolada.** Cada faixa passa pelas mesmas regras do ✓ individual
+  (nome atual, artista obrigatório, destino não sobrescrito). Faixa sem
+  artista **fica** na quarentena e vem em `recusadas` com `id` + `motivo`;
+  as outras entram. IDs repetidos contam uma vez, teto de 200
+  (`LIMITE_LOTE`), e sem nenhuma aprovada o sync nem roda.
+- **API:** `POST /api/radio/quarentena/aprovar-lote` `{ids, genero}` → 200 com
+  `movidas`/`aprovadas`/`recusadas`/`sync`; **400** em `nada_selecionado`,
+  `lote_grande_demais` e `nenhuma_aprovada` (nesse caso o corpo traz
+  `ok=false` **e** as `recusadas`, para a tela dizer o porquê). 156 rotas.
+- **Página:** com filtro ativo aparece um select de gênero + botão
+  "✓ Aprovar as N filtradas" na linha dos chips. Só **com filtro** — o clique
+  nunca significa "aprovar a quarentena toda" —, com confirmação mostrando a
+  contagem, e o retorno informa quantas entraram, quantas foram recusadas e
+  quantas dessas precisam do ✎.
+
+### Prova viva (após restart)
+
+| Chamada | Resultado |
+|---|---|
+| `POST` `{"ids": []}` | **400** `nada_selecionado` |
+| `POST` id inexistente | **400** `nenhuma_aprovada` + `faixa_nao_encontrada` |
+| `GET /api/radio/quarentena` | **30** faixas (nada do dono foi movido) |
+
+`od-core` MainPID **639488**, `NRestarts=0`, `/health` `ok=true · up · 34
+checks`, journal `-p err` **0**. O `mqtt` apareceu `degraded` nos primeiros
+segundos do boot (broker ainda subindo) e voltou a `up` em ~25 s — registrado
+aqui para não parecer falha da entrega.
+
+Testes: `tests/test_radio_quarentena.py` **96 passed** (12 novos),
+`tests/test_api.py` **215 passed** (156 rotas) e gate completo **5990 passed /
+20 skipped / 0 failed** (267 s). Sem bump (`1.47.0+2085`).

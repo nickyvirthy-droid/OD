@@ -12,6 +12,47 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Aprovar em lote as faixas de um filtro (2026-11-29, sem bump)
+
+Pedido do dono (29/11): com o filtro por motivo pronto, aprovar **várias**
+faixas de uma vez em vez de um ✓ por faixa.
+
+- **Biblioteca:** `integrations/radio_quarentena.py` separou a movimentação
+  (`_mover_para_acervo`) do sync (`_sincronizar_acervo`) e ganhou
+  `aprovar_faixas(ids, genero)`. A separação é o ponto: `_ressincronizar`
+  reindexa o acervo **inteiro** e chama o AzuraCast, então um lote de 23
+  parecidas roda o pipeline **uma vez**, não 23.
+- **Uma recusa não derruba o lote:** cada faixa passa pelas mesmas regras do ✓
+  individual (nome atual, artista obrigatório, destino não sobrescrito) e o
+  retorno discrimina `aprovadas` × `recusadas` (com `id` e `motivo`). Sem
+  artista a faixa **fica** na quarentena para o ✎ — nada é apagado. IDs
+  repetidos contam uma vez; lote acima de `LIMITE_LOTE` (200) recusa inteiro;
+  sem nenhuma aprovada o sync não roda.
+- **Contrato do ✓ individual preservado:** `aprovar_faixa` continua devolvendo
+  exatamente o que devolvia (os campos `id`/`nome` são do lote).
+- **API:** `POST /api/radio/quarentena/aprovar-lote` `{"ids": [...],
+  "genero": "Rock"}` → 200 com `movidas`/`aprovadas`/`recusadas`/`sync`;
+  400 em `nada_selecionado`, `lote_grande_demais` ou `nenhuma_aprovada`
+  (aí o corpo traz `ok=false` **e** as `recusadas`, para a página dizer o
+  porquê). 156 rotas no total.
+- **Página:** dentro de um filtro ativo, o `/radio-pro` mostra um select de
+  gênero + botão "✓ Aprovar as N filtradas". Só aparece **com filtro** — o
+  clique nunca significa "aprovar a quarentena toda" —, pede confirmação com
+  a contagem e, no retorno, informa quantas entraram, quantas foram recusadas
+  e quantas dessas precisam de artista.
+- **Prova viva (29/11 10:4x, após restart):** `od-core` MainPID **639488**
+  (`NRestarts=0`, `/health ok=true · up · 34 checks`, journal `-p err` **0**;
+  o `mqtt` ficou `degraded` só nos primeiros segundos do boot e voltou a `up`).
+  `POST` com `ids=[]` → **400** `nada_selecionado`; com id inexistente →
+  **400** `nenhuma_aprovada` + `recusadas[0].motivo=faixa_nao_encontrada`;
+  quarentena real seguiu **30** faixas (nenhuma faixa do dono foi movida no
+  teste). A página servida já traz `aprovar-lote`.
+- **Testes:** `tests/test_radio_quarentena.py` **96 passed** (12 novos:
+  vários movidos com 1 sync, recusa isolada, id repetido, vazio, teto, destino
+  existente, sync que não roda sem aprovadas, rota 200/400/403 e botão na
+  página), `tests/test_api.py` **215 passed** (rotas **156**) e gate completo
+  **5990 passed / 20 skipped / 0 failed** (267 s). Sem bump (`1.47.0+2085`).
+
 ## Filtro por motivo na quarentena do /radio-pro (2026-11-29, sem bump)
 
 Pedido do dono (29/11): escolher **por onde começar** as 30 faixas restantes.

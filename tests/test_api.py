@@ -163,7 +163,7 @@ class TestAPIRoutes:
         públicas, 21/11) + comparador de modelos lado a lado
         (/admin/comparador/*, fila item 5, 26/11) + pré-escuta da
         quarentena (/api/radio/quarentena e .../audio, 28/11)."""
-        assert len(ROUTES) == 155
+        assert len(ROUTES) == 156
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -190,6 +190,8 @@ class TestAPIRoutes:
             ("POST", "/api/radio/quarentena/apagar"),
             ("GET", "/api/radio/quarentena/acervo-audio"),
             ("POST", "/api/radio/quarentena/aprovar"),
+            # Aprovação em lote (29/11): uma sync só para as faixas do filtro.
+            ("POST", "/api/radio/quarentena/aprovar-lote"),
             ("POST", "/api/radio/quarentena/vinheta"),
             # Cantores indesejados (05/11): leitura e escrita só do dono.
             ("GET", "/api/radio/cantores"),
@@ -470,6 +472,8 @@ class TestAPIRoutes:
             ("POST", "/api/radio/quarentena/apagar"),
             ("GET", "/api/radio/quarentena/acervo-audio"),
             ("POST", "/api/radio/quarentena/aprovar"),
+            # Aprovação em lote (29/11): uma sync só para as faixas do filtro.
+            ("POST", "/api/radio/quarentena/aprovar-lote"),
             ("POST", "/api/radio/quarentena/vinheta"),
             ("GET", "/registry"),  # lista pública da loja (Etapa 4)
             ("GET", "/registry/collections"),  # ciclos NV (16/10)

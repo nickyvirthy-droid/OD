@@ -705,9 +705,25 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `it-tools` (2,1) e `cyberchef` (2,0); dados e imagens ficam, subida por
       `compose start <serviço>`. Efeito colateral conhecido: as 3 actions
       `flatnotes_*` passam a responder `flatnotes_indisponivel`.
-- [ ] **Aprovar em lote as faixas filtradas** (sugestão de 29/11) — hoje o ✓
-      é uma por vez; com o filtro por motivo, selecionar várias e aprovar de
-      uma vez encurta a triagem das 23 "parecidas".
+- [x] **Aprovar em lote as faixas filtradas** — **FEITO 29/11** (pedido do
+      dono). `aprovar_faixas()` na biblioteca move N faixas com **um** sync do
+      pipeline (o `_ressincronizar` reindexa o acervo inteiro — antes seria um
+      por faixa), recusa por faixa sem derrubar as outras e devolve
+      `aprovadas`/`recusadas` com motivo. `POST`
+      `/api/radio/quarentena/aprovar-lote` (400 `nada_selecionado`,
+      `lote_grande_demais`, `nenhuma_aprovada`) e, na página, select de gênero
+      + "✓ Aprovar as N filtradas" **só com filtro ativo** (o clique nunca
+      aprova a quarentena inteira). Prova viva: lote vazio → 400, id
+      inexistente → 400 sem mover nada, quarentena intacta em 30.
+      `tests/test_radio_quarentena.py` **96 passed**, `test_api` **215** (156
+      rotas), gate completo **5990 / 20 skipped / 0 failed**; restart verde
+      MainPID 639488.
+- [ ] **Gênero por faixa dentro do lote** (sugestão de 29/11) — hoje o lote
+      usa um gênero só; um pot-pourri que é MPB junto de 20 rocks vira MPB em
+      lote separado (ou o filtro mais fino resolve).
+- [ ] **Confirmar o lote faixa a faixa na tela** (sugestão de 29/11) — o
+      confirm() mostra só a contagem; listar as recusadas depois do retorno
+      (com atalho para o ✎) evita procurar na lista quem ficou para trás.
 - [ ] **Ordenar a quarentena por tamanho** (sugestão de 29/11) — quando o
       objetivo for liberar disco, ver primeiro as maiores (MB) ajuda a
       decidir o que apagar.

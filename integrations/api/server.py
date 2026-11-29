@@ -207,7 +207,8 @@ AUTH_EXEMPT_PATHS = frozenset(
      "/api/radio/quarentena", "/api/radio/quarentena/audio",
      "/api/radio/quarentena/editar", "/api/radio/quarentena/apagar",
      "/api/radio/quarentena/acervo-audio",
-     "/api/radio/quarentena/aprovar", "/api/radio/quarentena/vinheta",
+     "/api/radio/quarentena/aprovar", "/api/radio/quarentena/aprovar-lote",
+     "/api/radio/quarentena/vinheta",
      # /f/*: o gate é o cookie od_sessao + papel admin no handler
      # (APIHandler.ferramentas) — o dispatch não exige header.
      ROTA_FERRAMENTAS,
@@ -470,6 +471,10 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
      "api_radio_quarentena_acervo_audio", False),
     ("POST", "/api/radio/quarentena/aprovar",
      "api_radio_quarentena_aprovar", False),
+    # Aprovar em lote (ordem do dono, 29/11): as faixas de um filtro entram
+    # de uma vez, com UM sync no fim; recusa por faixa não derruba as outras.
+    ("POST", "/api/radio/quarentena/aprovar-lote",
+     "api_radio_quarentena_aprovar_lote", False),
     # Vinheta (ordem do dono, 29/11): as faixas curtas vão para `vinhetas/` e
     # para a playlist `vinhetas` da estação, fora do acervo de música.
     ("POST", "/api/radio/quarentena/vinheta",
@@ -7176,6 +7181,37 @@ class APIHandler(BaseHTTPRequestHandler):
                       "titulo_obrigatorio": 400}.get(
                           str(resultado.get("motivo")), 404)
             self._json(status, resultado)
+            return
+        self._json(200, resultado)
+
+    def api_radio_quarentena_aprovar_lote(self) -> None:
+        """POST /api/radio/quarentena/aprovar-lote — várias faixas (dono).
+
+        Body: {"ids": ["revisar/a.mp3", ...], "genero": "Rock"}. Cada faixa
+        passa pelas MESMAS regras da aprovação individual (nome atual, artista
+        obrigatório, destino não sobrescrito); a recusa de uma não afeta as
+        outras e vem discriminada em `recusadas`. O sync do pipeline roda uma
+        vez só, depois de mover todas.
+
+        200 quando ao menos uma entrada; 400 se nada foi selecionado, lote
+        acima do teto ou nenhuma faixa pôde ser movida.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import radio_quarentena
+
+        corpo = self._read_json() or {}
+        resultado = radio_quarentena.aprovar_faixas(
+            corpo.get("ids") or [], str(corpo.get("genero") or ""))
+        if not resultado.get("ok"):
+            self._json(400, resultado)
+            return
+        if not resultado.get("movidas"):
+            # Nada entrou: 400 E `ok=false` (o corpo segue listando `recusadas`
+            # para a página dizer por quê) — corpo e status contam a mesma
+            # história.
+            self._json(400, {**resultado, "ok": False,
+                             "motivo": "nenhuma_aprovada"})
             return
         self._json(200, resultado)
 

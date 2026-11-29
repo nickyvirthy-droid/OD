@@ -9,6 +9,42 @@
 
 ---
 
+## 29/11/2026 — Aprovar em lote as faixas de um filtro da quarentena
+
+**Autor:** Freebuff (Buffy) — pedido do dono (*"Permita aprovar em lote as
+faixas de um filtro da quarentena"*).
+
+### Modificados
+
+- `integrations/radio_quarentena.py` — `_mover_para_acervo()` (movimentação
+  sem sync), `_sincronizar_acervo()` e `aprovar_faixas(ids, genero)`: um sync
+  por **lote** (o `_ressincronizar` reindexa o acervo inteiro), recusa por
+  faixa sem derrubar as outras, `LIMITE_LOTE = 200` e `aprovar_faixa` com o
+  contrato antigo preservado.
+- `integrations/api/server.py` — `POST
+  /api/radio/quarentena/aprovar-lote` (200 com `movidas`/`aprovadas`/
+  `recusadas`/`sync`; 400 em `nada_selecionado`, `lote_grande_demais` e
+  `nenhuma_aprovada`); rota pública no dispatch com gate do dono no handler.
+  156 rotas.
+- `site/radio-pro.html` — select de gênero + botão "✓ Aprovar as N filtradas"
+  dentro de filtro ativo, `qtAprovarLote()`, confirmação com contagem e status
+  com aprovadas/recusadas/sem artista.
+- `tests/test_radio_quarentena.py` — `TestAprovarLote` (12 casos) e rota no
+  espelho de rotas; `tests/test_api.py` — 156 rotas no espelho e no flag de
+  auth.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (§4: item fechado + 2
+  sugestões novas), `iniciar/session.json`, transcrição do dia, `txt.txt`.
+
+### Estado
+
+Verde: `test_radio_quarentena.py` **96 passed**, `test_api.py` **215 passed**,
+gate completo **5990 passed / 20 skipped / 0 failed**. Restart verde
+(MainPID **639488**, `/health up 34 checks`, journal `-p err` 0) e prova viva
+pela API real: lote vazio → 400, id inexistente → 400 sem mover nada,
+quarentena intacta em **30** faixas. Sem bump (`1.47.0+2085`).
+
+---
+
 ## 29/11/2026 — Filtro por motivo na quarentena do /radio-pro
 
 **Autor:** Freebuff (Buffy) — pedido do dono (*"Implemente o filtro por motivo
