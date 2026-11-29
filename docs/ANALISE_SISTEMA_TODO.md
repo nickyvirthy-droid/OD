@@ -705,6 +705,18 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `it-tools` (2,1) e `cyberchef` (2,0); dados e imagens ficam, subida por
       `compose start <serviço>`. Efeito colateral conhecido: as 3 actions
       `flatnotes_*` passam a responder `flatnotes_indisponivel`.
+- [ ] **`/health` degraded por uma única amostra da sonda de IO** (achado 29/11,
+      na retomada "leia iniciar") — `/health` respondia `ok=false`,
+      `status=degraded`, com **um único** item fora de `up`: `latencia`
+      ("health p95=1914,4 ms"). Causa medida: o alvo `health` é gravado com
+      `--series 5` em `systemd/od-io-probe.service`, então **p95 ≈ máximo** e
+      uma amostra decide o veredito; os 1914 ms são a **primeira** amostra
+      logo depois da rajada de 20 concorrentes do próprio probe no mesmo
+      servidor stdlib (11 chamadas manuais em seguida: **4–27 ms**). O que a
+      correção resolve: agregado de saúde que hoje mente para baixo. Opções
+      medidas a decidir: subir `--series` do alvo `health` (p95 deixa de ser o
+      máximo), rodar o alvo `health` **antes** do `site` ou descartar a
+      primeira amostra (aquecimento) na sonda.
 - [x] **Prova periódica dos suplentes** — **FEITO 28/11:**
       `tools/monitor/sonda_suplentes.py` prova o `llama-server` (`/v1/models`
       com modelo carregado; `--gerar` faz 1 token — 19 s a frio) e o `kiwix`

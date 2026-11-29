@@ -1,0 +1,80 @@
+# Conversa OmegaDrakon — 29/11/2026
+
+> Transcrição do dia (regra 4 de `iniciar/RULES.md`). O estado operacional
+> canônico continua em `iniciar/session.json`; aqui fica o relato do que foi
+> dito, decidido e entregue em cada turno.
+
+---
+
+## §1 — Lote herdado da madrugada/manhã (04:15–06:20), autor Freebuff (Buffy)
+
+Registrado nos checkpoints de `session.json`; resumo para o dia não nascer
+órfão:
+
+| Hora | Entrega | Commit |
+|---|---|---|
+| 04:15 | Pré-escuta da quarentena no `/radio-pro` provada ao vivo (38 faixas) e sonda horária dos suplentes | `4ad9093`, `d2bcbba` |
+| 05:16 | Decisões na quarentena (editar/renomear, apagar) e piso do RAG corrigido (2 falhas antigas; regra medida de termo único) | `63e3d56` |
+| 05:24 | Ouvir a versão do acervo e aprovar faixa (move para `acervo/<gênero>/` e ressincroniza) | `610a8c2` |
+| 05:42 | Três faixas curtas viram vinheta (playlist `vinhetas`, fora do `acervo.db`) + 2 bugs de sync corrigidos | `8bc8a79` |
+| 06:15 | `tools/atualizar_acervo.py`: reclassifica e completa; 503 faixas, 0 sem gênero ou curiosidade | `352c868` |
+
+Estado ao fim do lote: `HEAD == origin/master == 352c868`, árvore limpa,
+`od-core` reiniciado às 05:34:22 (MainPID 311529), quarentena 31.
+
+---
+
+## §2 — Retomada "leia iniciar" (09:05), autor Freebuff (Buffy)
+
+**Pedido do dono:** *"leia iniciar"*.
+
+### O que foi lido
+
+`iniciar/RULES.md`, `iniciar/README.md`, `iniciar/ATRIBUICOES.md`, o topo e o
+fim de `iniciar/session.json` (checkpoints de 28/11 22:30 e de 29/11 até 06:20),
+`txt.txt` (5 recados de 29/11) e os últimos commits.
+
+### Estado medido (`date -Is` = 2026-11-29T09:05:42-03:00)
+
+- **Código:** `HEAD == origin/master == 352c868`, árvore limpa, `1.47.0+2085`.
+- **Serviço:** `od-core` **active**, MainPID **311529**, desde 29/11 05:34:22,
+  `NRestarts=0`; `journal -p err` **0** linhas em 3 h.
+- **Quarentena:** `GET /api/radio/quarentena` → **30** (era 31 às 06:20) — o
+  dono seguiu decidindo pelo painel.
+- **TODO:** **21 abertos / 142 fechados**.
+- **Timers:** `od-io-probe` última 09:05:34 (success), próxima 09:10:34;
+  `od-suplentes` última 08:44:23, próxima 09:44:23.
+
+### Achado — `/health` dizia `degraded` sem lentidão real
+
+`GET /health` devolvia `ok=false`, `status=degraded`, 34 checks,
+`transitorios=[]`. O **único** item fora de `up` era `latencia`:
+`p95 acima de 250ms — site p95=10.6ms; health p95=1914.4ms`.
+
+Causa **medida**, não suposta:
+
+1. `systemd/od-io-probe.service` grava o alvo `health` com `--series 5` — com
+   cinco amostras o p95 é praticamente o **máximo**, então uma amostra decide
+   o veredito do agregado.
+2. A amostra de 1914 ms é a **primeira** do ciclo, logo depois da rajada de 20
+   requisições concorrentes do próprio probe (`--rotulo site --concurrentes 20
+   --threads 8`) contra o mesmo servidor stdlib.
+3. Medição manual no mesmo instante: **11 chamadas entre 4 e 27 ms**
+   (`/site/index.html` em ~1 ms).
+
+Conclusão: o sistema está saudável; a métrica é que é frágil. Virou checkbox
+aberto no §4 do `docs/ANALISE_SISTEMA_TODO.md`, com as três opções de correção
+(a decidir): subir `--series` do alvo `health`, rodar `health` antes de `site`
+ou descartar a primeira amostra de aquecimento.
+
+### O que foi feito
+
+Somente leitura (`git`, `systemctl`, `curl`, `journalctl`,
+`data/io_monitor.json`) e registro: `session.json`, esta transcrição,
+`ATRIBUICOES.md`, checkbox no TODO e `txt.txt`. **Nenhum** restart, bump,
+container parado ou arquivo do dono tocado.
+
+### Próximo passo
+
+O dono continuar a triagem das **30** restantes da quarentena; decidir se
+corrige a sonda de latência (item novo do TODO §4).

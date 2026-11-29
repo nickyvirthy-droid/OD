@@ -9,6 +9,73 @@
 
 ---
 
+## 29/11/2026 — Retomada "leia iniciar": estado medido e o `degraded` do `/health`
+
+**Autor:** Freebuff (Buffy) — pedido do dono (*"leia iniciar"*).
+
+### Criados
+
+- `iniciar/2026-11-29_conversa_omegadrakon.md` — transcrição do dia (§1 lote
+  herdado, §2 esta retomada).
+
+### Modificados
+
+- `iniciar/session.json` — checkpoint `retomada_leitura_iniciar_2026_11_29`
+  (topo), mais `topic`/`next`/`last_turn`/`updated_at`.
+- `docs/ANALISE_SISTEMA_TODO.md` — checkbox novo no §4 (latência do `/health`
+  decidida por amostra única).
+- `iniciar/ATRIBUICOES.md` (esta entrada) e `txt.txt`.
+
+### Intenção e estado
+
+- **Intenção:** cumprir as regras 3 e 4 (ler antes de assumir contexto e
+  registrar a troca) e explicar o `degraded` que o `/health` mostrava.
+- **Medido (`date -Is` = 2026-11-29T09:05:42-03:00):** `HEAD == origin/master
+  == 352c868`, árvore limpa; `1.47.0+2085`; `od-core` active MainPID **311529**
+  desde 05:34:22, `NRestarts=0`, journal `-p err` **0** em 3 h; quarentena
+  **30** (era 31 às 06:20); TODO **21 abertos / 142 fechados**;
+  `od-io-probe` última 09:05:34, `od-suplentes` última 08:44:23.
+- **Achado:** `/health` `ok=false · degraded` com **um único** item fora de
+  `up` — `latencia` (`health p95=1914,4 ms`). Causa: o alvo `health` é gravado
+  com `--series 5` (p95 ≈ máximo) e a amostra lenta é a **primeira** após a
+  rajada de 20 concorrentes do próprio probe; 11 chamadas manuais seguidas
+  deram **4–27 ms**. Não é lentidão do sistema.
+- **Estado:** só leitura e registro; sem restart, sem bump, nenhum container
+  parado e nenhum arquivo do dono tocado.
+- **Pela metade / próximo passo:** o dono continua a triagem das 30 da
+  quarentena e decide se corrige a sonda (item novo do TODO §4).
+
+---
+
+## 29/11/2026 — Lote da madrugada/manhã (04:15–06:20), consolidado
+
+**Autor:** Freebuff (Buffy) — pedidos do dono no `txt.txt` (reinício e prova da
+pré-escuta, decisões na quarentena, piso do RAG, ouvir/aconselhar o acervo,
+vinhetas, atualizador do acervo).
+
+### Criados/modificados (por commit)
+
+- `d2bcbba`/`4ad9093` — registro do restart e prova da pré-escuta; entrega da
+  pré-escuta da quarentena e sonda horária dos suplentes.
+- `63e3d56` — decisões na quarentena (editar/renomear/apagar) e piso do RAG
+  corrigido (regra medida de termo único).
+- `610a8c2` — ouvir a versão do acervo e aprovar faixa (move para
+  `acervo/<gênero>/` e ressincroniza).
+- `8bc8a79` — faixas curtas viram vinheta (playlist `vinhetas`, fora do
+  `acervo.db`); 2 bugs de sync corrigidos.
+- `352c868` — `tools/atualizar_acervo.py` (reclassifica e completa; 503
+  faixas sem dívida de gênero/curiosidade).
+
+### Intenção e estado
+
+- **Intenção:** deixar o dia registrado no livro-caixa; os detalhes por lote
+  estão nos checkpoints `*_2026_11_29` de `iniciar/session.json` e nos recados
+  de 29/11 do `txt.txt`.
+- **Estado:** tudo commitado e publicado; `1.47.0+2085`; `od-core` reiniciado
+  às 05:34:22 (MainPID 311529).
+
+---
+
 ## 28/11/2026 — Pendências de código: RAG, crédito do OpenAI e UPS
 
 **Autor:** Freebuff (Buffy) — pedido do dono (*"realize o máximo de

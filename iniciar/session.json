@@ -1,4 +1,16 @@
 {
+  "retomada_leitura_iniciar_2026_11_29": {
+    "pedido": "Dono (29/11 09:05): 'leia iniciar'.",
+    "estado_medido": "date -Is = 2026-11-29T09:05:42-03:00. HEAD == origin/master == 352c868 ('Adicionar atualizador do acervo'), arvore limpa; 1.47.0+2085; od-core active MainPID 311529 desde 29/11 05:34:22, NRestarts=0; journal -p err 0 linhas em 3 h; txt.txt com 1928 B (5 recados de 29/11, ultimo 06:20).",
+    "health": "GET /health (X-API-Key) -> ok=false, status=degraded, 34 checks, transitorios=[]. Unico item fora de 'up': latencia ('p95 acima de 250ms - site p95=10.6ms; health p95=1914.4ms'). Causa medida: data/io_monitor.json grava o alvo health com --series 5 (systemd/od-io-probe.service), logo p95 ~= maximo, e a amostra de 1914 ms e a primeira depois da rajada de 20 concorrentes do proprio probe no mesmo servidor stdlib. Medicao manual agora: 11 chamadas entre 4 e 27 ms.",
+    "quarentena": "GET /api/radio/quarentena -> total 30 (era 31 no checkpoint de 06:20): o dono seguiu decidindo pelo painel.",
+    "todo": "docs/ANALISE_SISTEMA_TODO.md: 21 abertos / 142 fechados.",
+    "timers": "od-io-probe.timer: ultima 09:05:34, proxima 09:10:34 (Result=success, ExecMainStatus=0). od-suplentes.timer: ultima 08:44:23, proxima 09:44:23.",
+    "registro": "Checkbox novo no §4 do TODO (latencia degradada por amostra unica). Transcricao do dia criada (iniciar/2026-11-29_conversa_omegadrakon.md §2); ATRIBUICOES com o lote consolidado de 29/11 e esta entrada.",
+    "nada_executado": "Somente leitura (git, systemctl, curl, journalctl, data/io_monitor.json). Nenhum restart, nenhum bump, nenhum container parado e nenhum arquivo do dono tocado.",
+    "autor": "Freebuff (Buffy)",
+    "updated_at": "2026-11-29T09:08:00-03:00"
+  },
   "pre_escuta_e_sonda_suplentes_2026_11_28": {
     "pedido": "Dono (28/11 ~22:30): 'Implemente a pre-escuta das faixas em quarentena no /radio-pro' + 'Implemente a prova periodica dos suplentes (llama-server e kiwix) com falha alta' + decisao no meio: 'radio ligada, deixe como esta'.",
     "pre_escuta": "integrations/radio_quarentena.py (novo, so leitura: lista revisar/ + reprovadas/ com motivo e resolver_faixa com resolve()+is_relative_to()); rotas GET /api/radio/quarentena e /api/radio/quarentena/audio?id= (gate _exige_admin_do_acervo, audio com Range e no-store) em AUTH_EXEMPT_PATHS; card 'Quarentena - ouca antes de decidir' em site/radio-pro.html. Medido no acervo real: 38 faixas (35 revisar, 3 reprovadas). Travessia (revisar/../acervo.db, /etc/passwd, acervo/, .txt) => 404. Nada movido/apagado: veredito continua ordem do dono. tests/test_radio_quarentena.py: 28 testes.",
@@ -7422,10 +7434,10 @@
     "uso_do_dono": "Journal: 05:30 aprovou medley Al Capone; 05:32 apagou Thor (Ao Vivo); 05:34 aprovou Be Bop a Lula (Ao Vivo); 05:38 apagou Blue Moon (Ao Vivo).",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T06:20:00-03:00",
-  "topic": "OmegaDrakon: vinhetas (as tres curtas na playlist da estacao, fora do acervo) e quarentena em uso pelo dono.",
-  "next": "O dono seguir decidindo as 31 restantes; republicar vinheta se a estacao cair; bump/APK quando quiser.",
-  "last_turn": "2026-11-29T06:20:00-03:00 — atualizador do acervo entrou (503 faixas sem divida de curiosidade/genero) e o pedido da curiosidade editavel foi para o TODO.",
+  "updated_at": "2026-11-29T09:08:00-03:00",
+  "topic": "OmegaDrakon: retomada por 'leia iniciar' — quarentena em uso pelo dono (30 restantes) e /health 'degraded' so pela metrica de latencia.",
+  "next": "O dono seguir decidindo as 30 restantes da quarentena; decidir se corrige o p95 da sonda de IO (amostra unica de 1914 ms derruba o agregado); bump/APK quando quiser.",
+  "last_turn": "2026-11-29T09:08:00-03:00 — leitura de iniciar sem mudanca de codigo: HEAD publicado, servico no ar, quarentena 30 e o 'degraded' do /health explicado (amostra unica da sonda, nao lentidao real).",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",
