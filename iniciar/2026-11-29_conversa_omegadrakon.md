@@ -78,3 +78,52 @@ container parado ou arquivo do dono tocado.
 
 O dono continuar a triagem das **30** restantes da quarentena; decidir se
 corrige a sonda de latência (item novo do TODO §4).
+
+---
+
+## §3 — Sonda de IO com aquecimento (09:2x), autor Freebuff (Buffy)
+
+**Pedidos do dono:** *"Corrija a sonda de IO para o `/health` parar de ficar
+degraded por uma única amostra de aquecimento"* e, durante o trabalho:
+*"toda vez que encontrar um erro corrija. se isso não for regra agora passa a
+ser"*.
+
+### Causa medida
+
+O timer roda o alvo `site` (20 concorrentes, 8 threads) **antes** do `health` no
+mesmo serviço e no mesmo `ThreadingHTTPServer`. A **primeira** chamada ao
+`/health` seguinte paga a fila daquela rajada; com `--series 5` o p95 é
+praticamente o máximo, então aquela amostra fria decidia o veredito do
+agregado — 1914,4 ms contra 4–27 ms nas seguintes.
+
+### Correção
+
+`tools/monitor/io_probe.py`: `serie()` ganhou `aquecimento` e o CLI
+`--aquecimento N` (**padrão 1**). As requisições de aquecimento são executadas
+e **descartadas** da medição; as latências descartadas ficam no JSON
+(`aquecimento`, `aquecimento_ms`), para a quantidade ser verificável e não
+suposta. `--aquecimento 0` restaura o comportamento antigo.
+
+### Prova viva
+
+Rodando os mesmos comandos da unit:
+
+- `site`: série n=20 p50 1,02 ms / p95 1,18 ms; aquecimento descartado 29,34 ms;
+  concorrente 20 → p95 13,6 ms, 816,8 req/s.
+- `health`: aquecimento descartado **50,71 ms**; série n=5 p50 **12,81 ms** /
+  p95 **13,48 ms**.
+- `GET /health` → **`ok=true · status=up`, 34 checks**, `transitorios=[]` e
+  `latencia` = `up` (`p50=12,81ms p95=13,48ms alvos=2`).
+- `tests/test_io_monitor.py` → **19 passed** (6 casos novos em
+  `TestAquecimento`).
+
+Sem restart (o check `latencia` lê o JSON a cada chamada) e sem bump:
+`1.47.0+2085`.
+
+### Regra nova (ordem do dono)
+
+`iniciar/RULES.md` — **regra 25, "Erro encontrado é erro corrigido"**: medir a
+causa, corrigir a causa, validar com prova, registrar (CHANGELOG, TODO,
+`iniciar/`, Telegram) e publicar. Continuam exigindo ordem explícita: o que
+depende de decisão/compra/credencial do dono, arquivo dele e estado
+externo/serviço. E nunca se "corrige" enfraquecendo teste ou escondendo falha.

@@ -72,6 +72,76 @@ class TestGravacao:
         assert not list(arquivo.parent.glob("*.tmp"))
 
 
+class TestAquecimento:
+    """A primeira amostra depois de uma rajada não representa a latência.
+
+    Causa medida em 29/11: o timer roda o alvo `site` (20 concorrentes) antes
+    do `health`; com `--series 5` o p95 é praticamente o máximo, então a única
+    amostra fria (1914 ms contra 4–27 ms) deixava o `/health` em `degraded`.
+    """
+
+    @staticmethod
+    def _falso(monkeypatch, lenta_ms: float = 1900.0, normal_ms: float = 12.0):
+        chamadas: list[str] = []
+
+        def fake(url: str, api_key: str, timeout: float):
+            chamadas.append(url)
+            return (lenta_ms if len(chamadas) == 1 else normal_ms), 200, True
+
+        monkeypatch.setattr(io_probe, "_uma_requisicao", fake)
+        return chamadas
+
+    def test_descarta_a_primeira_amostra(self, monkeypatch) -> None:
+        chamadas = self._falso(monkeypatch)
+        r = io_probe.serie("http://127.0.0.1:8000/health", "", 5, 5.0, 0.0, 1)
+        assert r["n"] == 5
+        assert r["p95_ms"] == 12.0 and r["max_ms"] == 12.0
+        assert r["aquecimento"] == 1 and r["aquecimento_ms"] == [1900.0]
+        assert len(chamadas) == 6
+
+    def test_sem_aquecimento_mantem_o_comportamento_antigo(self, monkeypatch) -> None:
+        chamadas = self._falso(monkeypatch)
+        r = io_probe.serie("http://127.0.0.1:8000/health", "", 5, 5.0, 0.0, 0)
+        assert r["n"] == 5 and r["p95_ms"] == 1900.0
+        assert "aquecimento" not in r
+        assert len(chamadas) == 5
+
+    def test_mais_de_uma_amostra_descartada(self, monkeypatch) -> None:
+        self._falso(monkeypatch)
+        r = io_probe.serie("http://127.0.0.1:8000/health", "", 3, 5.0, 0.0, 2)
+        assert r["aquecimento"] == 2 and len(r["aquecimento_ms"]) == 2
+        assert r["n"] == 3
+
+    def test_cli_usa_aquecimento_1_por_padrao(self, monkeypatch, capsys) -> None:
+        chamadas = self._falso(monkeypatch)
+        assert io_probe.main(["--series", "3", "--concurrentes", "0", "--json"]) == 0
+        dados = json.loads(capsys.readouterr().out)
+        assert dados["serie"]["aquecimento"] == 1
+        assert dados["serie"]["p95_ms"] == 12.0
+        assert len(chamadas) == 4
+
+    def test_cli_aquecimento_zero_desliga(self, monkeypatch, capsys) -> None:
+        chamadas = self._falso(monkeypatch)
+        assert io_probe.main(
+            ["--series", "3", "--concurrentes", "0", "--aquecimento", "0", "--json"]
+        ) == 0
+        assert len(chamadas) == 3
+
+    def test_health_fica_ok_com_a_amostra_fria_descartada(
+        self, arquivo: Path, monkeypatch
+    ) -> None:
+        self._falso(monkeypatch)
+        serie_res = io_probe.serie(
+            "http://127.0.0.1:8000/health", "", 5, 5.0, 0.0, 1
+        )
+        io_probe.gravar_resultado(
+            arquivo, "health", "http://127.0.0.1:8000/health", serie_res, {}
+        )
+        r = check_latencia(None)
+        assert r["ok"] is True, r["detail"]
+        assert "p95=12.00ms" in r["detail"]
+
+
 class TestCheckLatencia:
     def test_sem_sonda_ainda_e_ok(self, arquivo: Path) -> None:
         r = check_latencia(None)

@@ -87,8 +87,31 @@ def _uma_requisicao(url: str, api_key: str, timeout: float) -> tuple[float, int,
 
 
 def serie(
-    url: str, api_key: str, n: int, timeout: float, intervalo: float = 0.0
+    url: str,
+    api_key: str,
+    n: int,
+    timeout: float,
+    intervalo: float = 0.0,
+    aquecimento: int = 0,
 ) -> dict:
+    """Mede `n` requisições em série, descartando `aquecimento` antes delas.
+
+    O descarte existe por causa medida em 29/11: quando o timer roda os dois
+    alvos no mesmo serviço, o `site` faz uma rajada de 20 conexões concorrentes
+    e a **primeira** chamada ao `/health` seguinte paga a fila do servidor
+    stdlib (1914 ms medidos, contra 4–27 ms nas seguintes). Com `--series 5`
+    o p95 é praticamente o máximo, então aquela única amostra fria deixava o
+    agregado do `/health` em `degraded` sem nenhuma lentidão real.
+
+    As latências descartadas ficam no resultado (`aquecimento_ms`) para que a
+    decisão de quantas descartar seja verificável, não suposta.
+    """
+    descartadas: list[float] = []
+    for _ in range(max(0, aquecimento)):
+        ms, _codigo, _saudavel = _uma_requisicao(url, api_key, timeout)
+        descartadas.append(round(ms, 2))
+        if intervalo > 0:
+            time.sleep(intervalo)
     lat: list[float] = []
     codigos: dict[int, int] = {}
     for _ in range(n):
@@ -97,7 +120,11 @@ def serie(
         codigos[codigo] = codigos.get(codigo, 0) + 1
         if intervalo > 0:
             time.sleep(intervalo)
-    return _resumo(lat, codigos)
+    resumo = _resumo(lat, codigos)
+    if descartadas:
+        resumo["aquecimento"] = len(descartadas)
+        resumo["aquecimento_ms"] = descartadas
+    return resumo
 
 
 def concorrente(url: str, api_key: str, n: int, threads: int, timeout: float) -> dict:
@@ -202,6 +229,14 @@ def main(argv: list[str] | None = None) -> int:
         "--intervalo", type=float, default=0.0,
         help="segundos entre requisições da série (respeita o rate limit de 30/min)",
     )
+    p.add_argument(
+        "--aquecimento", type=int, default=1,
+        help=(
+            "requisições descartadas antes da série (padrão 1): a primeira "
+            "chamada depois de uma rajada paga a fila do servidor e não "
+            "representa a latência; 0 desliga"
+        ),
+    )
     p.add_argument("--concurrentes", type=int, default=100, help="requisições concorrentes")
     p.add_argument("--threads", type=int, default=8)
     p.add_argument("--timeout", type=float, default=30.0)
@@ -211,7 +246,9 @@ def main(argv: list[str] | None = None) -> int:
     api_key = args.api_key or (
         _chave_api_de_arquivo(args.api_key_file) if args.api_key_file else ""
     )
-    serie_res = serie(args.url, api_key, args.series, args.timeout, args.intervalo)
+    serie_res = serie(
+        args.url, api_key, args.series, args.timeout, args.intervalo, args.aquecimento
+    )
     conc_res = concorrente(
         args.url, api_key, args.concurrentes, args.threads, args.timeout
     ) if args.concurrentes > 0 else {}
@@ -234,6 +271,8 @@ def main(argv: list[str] | None = None) -> int:
     s, c, l = resultado["serie"], resultado["concorrente"], resultado["custo_loop"]
     print(f"GET {args.url}")
     print(f"  série       n={s['n']:<4} p50={s['p50_ms']:>7} ms  p95={s['p95_ms']:>7} ms  max={s['max_ms']:>7} ms  {s['codigos']}")
+    if s.get("aquecimento"):
+        print(f"  aquecimento {s['aquecimento']} descartada(s): {s.get('aquecimento_ms')}")
     if c:
         print(f"  concorrente n={c['n']:<4} p50={c['p50_ms']:>7} ms  p95={c['p95_ms']:>7} ms  max={c['max_ms']:>7} ms  {c['rps']} req/s  {c['codigos']}")
     else:

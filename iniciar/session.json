@@ -1,4 +1,16 @@
 {
+  "sonda_io_aquecimento_e_regra_2026_11_29": {
+    "pedido": "Dono (29/11 09:2x): 'Corrija a sonda de IO para o /health parar de ficar degraded por uma unica amostra de aquecimento' + no meio do trabalho: 'toda vez que encontrar um erro corrija. se isso nao for regra agora passa a ser'.",
+    "causa": "O timer roda o alvo site (20 concorrentes, 8 threads) antes do health no mesmo servico e no mesmo ThreadingHTTPServer; a PRIMEIRA chamada ao /health seguinte paga a fila daquela rajada. Com --series 5 o p95 e praticamente o maximo, entao aquela unica amostra fria decidia o veredito do agregado (1914,4 ms contra 4-27 ms nas seguintes).",
+    "correcao": "tools/monitor/io_probe.py: parametro aquecimento em serie() e flag --aquecimento (padrao 1). As requisicoes de aquecimento sao executadas e descartadas da medicao, e as latencias descartadas ficam no JSON (aquecimento, aquecimento_ms) para a escolha ser verificavel; --aquecimento 0 restaura o comportamento antigo. Aplicado tambem a execucao manual (mesmos comandos da unit).",
+    "prova_viva": "Apos a rajada de site, o aquecimento do health custou 50,71 ms e as 5 amostras medidas deram p50 12,81 / p95 13,48 ms. data/io_monitor.json regravado pelos dois alvos e GET /health -> ok=true, status=up, 34 checks, transitorios=[]; check latencia = up ('p50=12,81ms p95=13,48ms alvos=2').",
+    "testes": "tests/test_io_monitor.py 19 passed (classe TestAquecimento: descarte da 1a amostra, aquecimento 0 mantem o antigo, mais de uma descartada, CLI com padrao 1 e com 0, e o p95 fresco nao degrada).",
+    "regra_nova": "iniciar/RULES.md ganhou a regra 25 - 'Erro encontrado e erro corrigido' (29/11): medir a causa, corrigir a causa, validar com prova, registrar (CHANGELOG/TODO/iniciar/Telegram) e publicar; decisao/compra/credencial, arquivo do dono e estado externo continuam exigindo ordem (regra 7), e nunca se corrige enfraquecendo teste.",
+    "sem_restart": "Nenhum restart necessario: o check latencia le o JSON a cada /health e o binario em execucao nao mudou para este efeito. Versao segue 1.47.0+2085 (sem bump: nada no app).",
+    "autor": "Freebuff (Buffy)",
+    "transcricao": "iniciar/2026-11-29_conversa_omegadrakon.md (S3)",
+    "updated_at": "2026-11-29T09:30:00-03:00"
+  },
   "retomada_leitura_iniciar_2026_11_29": {
     "pedido": "Dono (29/11 09:05): 'leia iniciar'.",
     "estado_medido": "date -Is = 2026-11-29T09:05:42-03:00. HEAD == origin/master == 352c868 ('Adicionar atualizador do acervo'), arvore limpa; 1.47.0+2085; od-core active MainPID 311529 desde 29/11 05:34:22, NRestarts=0; journal -p err 0 linhas em 3 h; txt.txt com 1928 B (5 recados de 29/11, ultimo 06:20).",
@@ -7434,10 +7446,10 @@
     "uso_do_dono": "Journal: 05:30 aprovou medley Al Capone; 05:32 apagou Thor (Ao Vivo); 05:34 aprovou Be Bop a Lula (Ao Vivo); 05:38 apagou Blue Moon (Ao Vivo).",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T09:08:00-03:00",
-  "topic": "OmegaDrakon: retomada por 'leia iniciar' — quarentena em uso pelo dono (30 restantes) e /health 'degraded' so pela metrica de latencia.",
-  "next": "O dono seguir decidindo as 30 restantes da quarentena; decidir se corrige o p95 da sonda de IO (amostra unica de 1914 ms derruba o agregado); bump/APK quando quiser.",
-  "last_turn": "2026-11-29T09:08:00-03:00 — leitura de iniciar sem mudanca de codigo: HEAD publicado, servico no ar, quarentena 30 e o 'degraded' do /health explicado (amostra unica da sonda, nao lentidao real).",
+  "updated_at": "2026-11-29T09:30:00-03:00",
+  "topic": "OmegaDrakon: sonda de IO com aquecimento (o /health deixa de mentir) e a regra 25 'erro encontrado e erro corrigido'.",
+  "next": "O dono seguir decidindo as 30 restantes da quarentena; bump/APK quando quiser. Monitorar o proximo ciclo do od-io-probe para confirmar o aquecimento em producao.",
+  "last_turn": "2026-11-29T09:30:00-03:00 — sonda de IO descarta a amostra de aquecimento (--aquecimento 1); /health de volta a ok=true com latencia 13,48 ms; regra 25 criada a pedido do dono.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

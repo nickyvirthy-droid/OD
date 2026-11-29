@@ -9,6 +9,45 @@
 
 ---
 
+## 29/11/2026 — Sonda de IO: aquecimento descartado e regra 25 criada
+
+**Autor:** Freebuff (Buffy) — pedido do dono (*"Corrija a sonda de IO para o
+`/health` parar de ficar degraded por uma única amostra de aquecimento"*) e, no
+meio do trabalho, ordem nova (*"toda vez que encontrar um erro corrija. se isso
+não for regra agora passa a ser"*).
+
+### Modificados
+
+- `tools/monitor/io_probe.py` — `serie()` ganhou `aquecimento` e o CLI
+  `--aquecimento N` (padrão **1**): as requisições de aquecimento são
+  executadas e **descartadas** da medição, e as latências descartadas ficam no
+  JSON (`aquecimento`, `aquecimento_ms`); `--aquecimento 0` mantém o antigo.
+- `tests/test_io_monitor.py` — classe `TestAquecimento` (6 casos novos).
+- `iniciar/RULES.md` — **regra 25: "Erro encontrado é erro corrigido"**.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (checkbox do achado
+  **fechado** com a evidência), `iniciar/session.json`,
+  `iniciar/2026-11-29_conversa_omegadrakon.md` (§3), `iniciar/ATRIBUICOES.md`
+  (esta entrada) e `txt.txt`.
+
+### Intenção e estado
+
+- **Intenção:** parar de perder saúde por artefato de medição — o `/health`
+  dizia `degraded` por uma amostra fria (1914,4 ms) quando a latência real era
+  4–27 ms.
+- **Causa medida:** o alvo `site` (20 concorrentes) roda antes do `health` no
+  mesmo serviço e no mesmo `ThreadingHTTPServer`; a primeira chamada seguinte
+  paga a fila da rajada, e com `--series 5` o p95 é praticamente o máximo.
+- **Pronto/validado:** após o `site`, o aquecimento do `health` custou
+  **50,71 ms**, as 5 amostras deram p50 **12,81 ms** / p95 **13,48 ms** e
+  `GET /health` voltou a **`ok=true · up` (34 checks)** com `latencia` = `up`.
+  `tests/test_io_monitor.py` **19 passed**.
+- **Estado:** concluído; **sem restart** (o check lê o JSON a cada chamada) e
+  sem bump (`1.47.0+2085`, nada no app).
+- **Próximo passo:** conferir no próximo ciclo do `od-io-probe` (a cada 5 min)
+  que o aquecimento aparece no JSON de produção.
+
+---
+
 ## 29/11/2026 — Retomada "leia iniciar": estado medido e o `degraded` do `/health`
 
 **Autor:** Freebuff (Buffy) — pedido do dono (*"leia iniciar"*).

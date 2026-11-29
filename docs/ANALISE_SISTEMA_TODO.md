@@ -711,18 +711,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 - [ ] **Rodar o atualizador do acervo pelo painel** (sugestão de 29/11) —
       `tools/atualizar_acervo.py` só roda por linha de comando; um botão no
       `/admin` com o resultado do último ciclo evita abrir terminal.
-- [ ] **`/health` degraded por uma única amostra da sonda de IO** (achado 29/11,
-      na retomada "leia iniciar") — `/health` respondia `ok=false`,
-      `status=degraded`, com **um único** item fora de `up`: `latencia`
-      ("health p95=1914,4 ms"). Causa medida: o alvo `health` é gravado com
-      `--series 5` em `systemd/od-io-probe.service`, então **p95 ≈ máximo** e
-      uma amostra decide o veredito; os 1914 ms são a **primeira** amostra
-      logo depois da rajada de 20 concorrentes do próprio probe no mesmo
-      servidor stdlib (11 chamadas manuais em seguida: **4–27 ms**). O que a
-      correção resolve: agregado de saúde que hoje mente para baixo. Opções
-      medidas a decidir: subir `--series` do alvo `health` (p95 deixa de ser o
-      máximo), rodar o alvo `health` **antes** do `site` ou descartar a
-      primeira amostra (aquecimento) na sonda.
+- [x] **`/health` degraded por uma única amostra da sonda de IO** (achado 29/11,
+      na retomada "leia iniciar") — **CORRIGIDO 29/11.** Causa medida: o alvo
+      `health` é gravado com `--series 5` (p95 ≈ máximo) e a primeira amostra
+      depois da rajada de 20 concorrentes do próprio probe pagava a fila do
+      servidor stdlib (1914,4 ms). Correção: `tools/monitor/io_probe.py` com
+      `--aquecimento` (padrão **1**) — as requisições de aquecimento são
+      executadas e descartadas da medição, com as latências registradas em
+      `aquecimento_ms`; `--aquecimento 0` mantém o comportamento antigo.
+      Prova viva: aquecimento do `health` em **50,71 ms**, 5 amostras com p95
+      **13,48 ms**, e `GET /health → ok=true · up · 34 checks`.
+      `tests/test_io_monitor.py` **19 passed** (6 novos).
 - [x] **Prova periódica dos suplentes** — **FEITO 28/11:**
       `tools/monitor/sonda_suplentes.py` prova o `llama-server` (`/v1/models`
       com modelo carregado; `--gerar` faz 1 token — 19 s a frio) e o `kiwix`

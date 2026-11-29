@@ -12,6 +12,30 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Sonda de IO descarta a amostra de aquecimento (2026-11-29, sem bump)
+
+O `/health` aparecia `ok=false · degraded` com **um único** item fora de `up`:
+`latencia` (`health p95=1914,4 ms`). Não era lentidão do sistema.
+
+- **Causa medida:** o timer roda o alvo `site` (20 requisições concorrentes, 8
+  threads) **antes** do `health` no mesmo serviço, contra o mesmo
+  `ThreadingHTTPServer`; a **primeira** chamada ao `/health` seguinte paga a
+  fila daquela rajada. Com `--series 5`, o p95 é praticamente o **máximo**, de
+  modo que aquela única amostra fria decidia o veredito do agregado.
+- **Correção:** `tools/monitor/io_probe.py` ganhou `--aquecimento N` (padrão
+  **1**) em `serie()`: as requisições de aquecimento são executadas e
+  **descartadas** da medição, e as latências descartadas ficam registradas no
+  JSON (`aquecimento`, `aquecimento_ms`) para a escolha ser verificável.
+  `--aquecimento 0` restaura o comportamento antigo.
+- **Prova viva (29/11 09:2x):** após a rajada de `site`, o aquecimento do
+  `health` custou **50,71 ms** e as 5 amostras medidas ficaram p95 **13,48 ms**
+  (p50 12,81). O JSON regravado pelos dois alvos devolveu
+  `GET /health → ok=true · status=up · 34 checks`, `latencia` = `up` com
+  `p50=12,81ms p95=13,48ms alvos=2`.
+- **Testes:** `tests/test_io_monitor.py` — **19 passed** (6 casos novos na
+  classe `TestAquecimento`, incluindo o de que `aquecimento=0` mantém o
+  comportamento antigo e o de que o p95 fresco não degrada).
+
 ## Quarentena com decisões e as 2 falhas do RAG (2026-11-29, sem bump)
 
 Duas frentes fechadas com medição:
