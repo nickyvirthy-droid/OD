@@ -1,0 +1,25 @@
+[Unit]
+Description=Omega Drakon - Prova dos suplentes (llama-server local e kiwix)
+Documentation=https://github.com/OmegaDrakon
+# Suplente é o que funciona quando o resto falta: a sonda não depende do
+# od-core de pé (ela fala direto com as portas locais) e roda mesmo se ele
+# estiver caído — é justamente aí que a prova importa.
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/alex/OmegaDrakon
+# Telegram do dono (aviso só na transição ok↔falha, ver sonda_suplentes.py).
+EnvironmentFile=-/home/alex/OmegaDrakon/.env
+ExecStart=/home/alex/OmegaDrakon/.venv/bin/python tools/monitor/sonda_suplentes.py
+# Llama em CPU pode demorar se estiver ocupado; kiwix responde rápido.
+TimeoutStartSec=120
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=od-suplentes
+
+# Segurança (mesmo desenho do od-io-probe): sem privilégio novo, só a pasta
+# de estado é escrita.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/alex/OmegaDrakon/data

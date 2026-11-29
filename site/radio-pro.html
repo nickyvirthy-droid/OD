@@ -144,6 +144,21 @@
           <div id="crExcecoes" style="margin-top:8px;font-size:.88rem;">—</div>
         </div>
       </div>
+
+      <!-- Pré-escuta da quarentena (ordem do dono, 28/11): decidir ouvindo.
+           Tocar aqui NÃO põe nada no acervo nem na rádio — só serve o áudio
+           de revisar/ e reprovadas/ para o veredito do dono. -->
+      <div id="qtBloco" style="margin-top:22px;border-top:1px solid var(--line,#333);padding-top:18px;">
+        <h3 style="font-size:.95rem;">Quarentena — ouça antes de decidir</h3>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:4px;">
+          O pipeline deixou estas faixas fora do acervo por conta própria
+          (dedupe, duplicata exata, qualidade). Ouvir aqui não coloca nada no
+          acervo nem na programação: mover ou apagar continua sendo ordem sua.
+        </p>
+        <div id="qtStatus" style="color:var(--muted);font-size:.85rem;margin-top:8px;">— carregando… —</div>
+        <audio id="qtPlayer" controls preload="none" style="width:100%;margin-top:10px;display:none;"></audio>
+        <div id="qtFaixas" style="margin-top:10px;max-height:320px;overflow:auto;font-size:.9rem;"></div>
+      </div>
     </div>
 
   </div>
@@ -521,6 +536,87 @@
       .catch(function () { crStatus("Falha de rede — tente de novo."); });
   }
 
+  // --- Pré-escuta da quarentena (só o dono; o servidor decide) ----------
+  var qtAtual = null;
+
+  function qtStatus(t) { texto("qtStatus", t || ""); }
+
+  function qtTocar(f, botao) {
+    var player = $("qtPlayer");
+    if (!player) return;
+    player.style.display = "block";
+    player.src = "/api/radio/quarentena/audio?id=" + encodeURIComponent(f.id);
+    player.play().catch(function () { /* o clique já conta como gesto */ });
+    if (qtAtual) qtAtual.textContent = "▶ Ouvir";
+    qtAtual = botao;
+    botao.textContent = "⏸ tocando";
+    qtStatus("Tocando: " + (f.artista ? f.artista + " — " : "") + f.titulo +
+             " · " + f.motivo);
+  }
+
+  function qtPinta(d) {
+    var alvo = $("qtFaixas");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    var faixas = (d && d.faixas) || [];
+    if (!faixas.length) {
+      var vazio = document.createElement("div");
+      vazio.style.color = "var(--muted)";
+      vazio.textContent = "— nada na quarentena —";
+      alvo.appendChild(vazio);
+      return;
+    }
+    faixas.forEach(function (f) {
+      var linha = document.createElement("div");
+      linha.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line,#333)";
+      var info = document.createElement("div");
+      info.style.cssText = "flex:1;min-width:0";
+      var nome = document.createElement("div");
+      nome.textContent = (f.artista ? f.artista + " — " : "") + f.titulo;
+      var det = document.createElement("div");
+      det.style.cssText = "color:var(--muted);font-size:.78rem";
+      det.textContent = (f.pasta_rotulo || f.pasta) +
+        (f.subpasta ? " / " + f.subpasta : "") + " · " + f.mb + " MB · " +
+        f.modificado + " · " + f.motivo;
+      info.appendChild(nome);
+      info.appendChild(det);
+      var b = document.createElement("button");
+      b.className = "btn";
+      b.type = "button";
+      b.textContent = "▶ Ouvir";
+      b.addEventListener("click", function () { qtTocar(f, b); });
+      linha.appendChild(info);
+      linha.appendChild(b);
+      alvo.appendChild(linha);
+    });
+  }
+
+  function qtCarrega() {
+    return fetch("/api/radio/quarentena", {
+      credentials: "same-origin", headers: { "Accept": "application/json" } })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) {
+          var card = $("curadoriaCard");
+          if (card) card.style.display = "none";
+          return null;
+        }
+        return r.json().then(function (d) {
+          if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || "falhou");
+          qtPinta(d);
+          var total = d.total || 0;
+          qtStatus(total
+            ? total + " faixa(s) esperando decisão" +
+              (d.truncado ? " (lista truncada em " + d.limite + ")" : "")
+            : "— nada na quarentena —");
+          return d;
+        });
+      })
+      .catch(function (e) {
+        qtStatus("Não consegui carregar a quarentena agora.");
+        console.warn("quarentena:", e);
+      });
+  }
+
   function crCarrega(termo) {
     var url = "/api/radio/musicas" + (termo ? "?q=" + encodeURIComponent(termo) : "");
     return fetch(url, { credentials: "same-origin",
@@ -642,6 +738,7 @@
     // A curadoria NÃO entra no polling: só o dono carrega, e só uma vez
     // por abertura/ a cada ação (evita uma chamada admin de 15 em 15 s).
     crCarrega("");
+    qtCarrega();
     setInterval(function () { carrega(($("busca") || {}).value || ""); }, 15000);
   });
 })();

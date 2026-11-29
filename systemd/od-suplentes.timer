@@ -1,0 +1,13 @@
+[Unit]
+Description=Timer da prova dos suplentes (1 h; suplente parado não fica invisível)
+Requires=od-suplentes.service
+
+[Timer]
+# 10 min após o boot (dá tempo de os containers/llama subirem) e a cada hora.
+OnBootSec=10min
+OnUnitActiveSec=1h
+AccuracySec=1min
+Unit=od-suplentes.service
+
+[Install]
+WantedBy=timers.target

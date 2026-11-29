@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Pré-escuta da quarentena e prova dos suplentes (2026-11-28, sem bump)
+
+Duas pendências de código do TODO fechadas, ambas com prova:
+
+- **Pré-escuta da quarentena no `/radio-pro`** — a curadoria das 38 faixas de
+  `revisar/` + `reprovadas/` era feita **às cegas**. Agora o dono ouve antes de
+  decidir: card "Quarentena — ouça antes de decidir" na área do ouvinte (só
+  para o dono), `GET /api/radio/quarentena` (lista com motivo por faixa:
+  dedupe, duplicata exata, qualidade) e `GET /api/radio/quarentena/audio?id=`
+  (streaming com **Range**, o `<audio>` do navegador pede pedaços).
+  `integrations/radio_quarentena.py` só **lê**: o identificador é sempre
+  relativo, extensão de áudio, `resolve()` + `is_relative_to()` —
+  `revisar/../acervo.db` e caminho absoluto devolvem 404. Nada é movido,
+  aprovado ou apagado por esta entrega. Medido no acervo real: **38 faixas**
+  (35 em `revisar/`, 3 em `reprovadas/`).
+  `tests/test_radio_quarentena.py` — **28 testes** (listagem, motivos, travessia
+  de caminho, gate 401/403, áudio inteiro, 206 com `Content-Range`, 404).
+- **Prova periódica dos suplentes** — `llama-server` (o "sem internet") e
+  `kiwix` (acervo offline) estavam confiados no `Up 2 days`. Agora
+  `tools/monitor/sonda_suplentes.py` prova: **llama** = `/v1/models` com modelo
+  carregado (`--gerar` faz 1 token de verdade; medido **19 s** a frio em CPU,
+  por isso não é o padrão) e **kiwix** = `/catalog/v2/entries` com **ZIM no
+  catálogo** (servidor de pé sem acervo montado reprova). Sai com **código 1**
+  e avisa no Telegram **só na transição** (ok→falha, falha→ok), com estado em
+  `data/suplentes_state.json`. Unit `od-suplentes.service`/`.timer` instalada
+  (1 h): `Result=success`, `ExecMainStatus=0`, journal com
+  `✓ llama: modelo carregado … (2 ms)` e `✓ kiwix: 14 ZIM no catálogo (2 ms)`.
+  `tests/test_sonda_suplentes.py` — **28 testes** (porta fechada, HTTP de erro,
+  catálogo vazio, geração vazia, transições, código de saída, estado corrompido).
+
+Gate focado: **497 passed** (`test_api`, `test_radio_*`, `test_sonda_suplentes`,
+`test_systemd_units`). `test_api` passou a exigir **150 rotas** (as duas novas,
+ambas públicas no dispatch com gate do dono no handler). Sem bump: as rotas
+entram quando o `od-core` reiniciar; o timer já está ativo.
+
 ## Fechamento de pendências de código: RAG, crédito do OpenAI e UPS (2026-11-28, sem bump)
 
 Três itens do TODO que estavam abertos por falta de código (ou de prova) foram

@@ -683,7 +683,11 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > As 3 sugestões mostradas ao fim de cada turno são efêmeras: só a clicada vira
 > pedido, as outras desaparecem do cliente. A partir de 10/11/2026, toda
 > sugestão não escolhida é anotada aqui para não perder a melhoria.
-- [ ] **Rádio: ficar ligada (recomendado) ou porteiro dormir/acordar?**
+- [x] **Rádio: ficar ligada ou porteiro dormir/acordar?** — **DECIDIDO
+      28/11 pelo dono: "rádio ligada, deixe como está"**. Nada foi mexido
+      (nem bitrate), e o "porteiro" sai do plano: a medição mostrou uso real
+      em 15 de 22 dias e custo de 4,5 CPU-h/dia. O texto abaixo fica como
+      registro da análise.
       (pergunta do dono 28/11, **premissa revista na mesma noite com medição**) —
       custo real: **4,5 CPU-h/dia** (~17 % de 1 núcleo, **4,3 % dos 4 núcleos**),
       **355,8 MiB**, e o log do Icecast mostra **15 de 22 dias com sessões**
@@ -701,9 +705,14 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `it-tools` (2,1) e `cyberchef` (2,0); dados e imagens ficam, subida por
       `compose start <serviço>`. Efeito colateral conhecido: as 3 actions
       `flatnotes_*` passam a responder `flatnotes_indisponivel`.
-- [ ] **Prova periódica dos suplentes** (sugestão de 28/11) — `llama-server`
-      (0 chamadas em 48 h) e `kiwix` não provam que ainda sobem: um teste/timer
-      que consulta e falha alto, em vez de confiar em `Up 2 days`.
+- [x] **Prova periódica dos suplentes** — **FEITO 28/11:**
+      `tools/monitor/sonda_suplentes.py` prova o `llama-server` (`/v1/models`
+      com modelo carregado; `--gerar` faz 1 token — 19 s a frio) e o `kiwix`
+      (`/catalog/v2/entries` com ZIM no catálogo, não só a porta aberta); sai
+      com código 1 e avisa no Telegram só na transição, com estado em
+      `data/suplentes_state.json`. Unit `od-suplentes.service`/`.timer` (1 h)
+      instalada e provada: `ExecMainStatus=0`, `✓ llama (2 ms)`,
+      `✓ kiwix: 14 ZIM (2 ms)`. `tests/test_sonda_suplentes.py` (28 testes).
 - [x] **`versionCode` divergente no APK arm64 da 1.45.1** (achado 28/11, na
       deduplicação dos APKs) — **RESOLVIDO 28/11.** Causa medida: 4082 = 2082 +
       1000×ABI (arm64 = 2); o arm64 foi gerado 05:18:39 e o completo 05:20:18,
@@ -1814,10 +1823,17 @@ dono. O que já existe e o que falta está em cada item.
       `127.0.0.1:8470` / LAN `192.168.0.205:8470` e o site não tem link.
       Escopo: rota/atalho no `/site` (ou proxy autenticado) — decidir se é
       link direto na LAN ou túnel, já que o Funnel não expõe 8470.
-- [ ] **Ouvir a música antes de decidir o que fazer com ela.** O acervo tem
-      `revisar/` + `reprovadas/` (38 arquivos) e a curadoria decide às cegas.
-      Escopo: pré-escuta no `/radio-pro` (streaming da faixa em quarentena,
-      sem entrar na programação) para o dono aprovar/reprovar ouvindo.
+- [x] **Ouvir a música antes de decidir o que fazer com ela.** — **FEITO
+      28/11:** pré-escuta no `/radio-pro` (card "Quarentena — ouça antes de
+      decidir", só para o dono): `GET /api/radio/quarentena` lista as faixas
+      com o motivo de cada uma e `.../audio?id=` serve o MP3 com Range.
+      `integrations/radio_quarentena.py` só lê — identificador relativo,
+      extensão de áudio e `resolve()` + `is_relative_to()`; `revisar/../…` e
+      caminho absoluto dão 404. Medido no acervo real: **38 faixas** (35 em
+      `revisar/`, 3 em `reprovadas/`). Nada é movido/apagado: aprovar ou
+      reprovar continua sendo ordem do dono. `tests/test_radio_quarentena.py`
+      (28 testes). Ativa no próximo restart do `od-core` (as rotas entram com
+      o binário novo).
 - [ ] **Religar quando a energia volta.** O vigia desliga com segurança, mas
       ninguém religa. Escopo de software: o desligamento é da máquina — quem
       liga é a BIOS (restore on AC power loss). Plano: conferir/ajustar

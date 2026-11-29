@@ -1,4 +1,13 @@
 {
+  "pre_escuta_e_sonda_suplentes_2026_11_28": {
+    "pedido": "Dono (28/11 ~22:30): 'Implemente a pre-escuta das faixas em quarentena no /radio-pro' + 'Implemente a prova periodica dos suplentes (llama-server e kiwix) com falha alta' + decisao no meio: 'radio ligada, deixe como esta'.",
+    "pre_escuta": "integrations/radio_quarentena.py (novo, so leitura: lista revisar/ + reprovadas/ com motivo e resolver_faixa com resolve()+is_relative_to()); rotas GET /api/radio/quarentena e /api/radio/quarentena/audio?id= (gate _exige_admin_do_acervo, audio com Range e no-store) em AUTH_EXEMPT_PATHS; card 'Quarentena - ouca antes de decidir' em site/radio-pro.html. Medido no acervo real: 38 faixas (35 revisar, 3 reprovadas). Travessia (revisar/../acervo.db, /etc/passwd, acervo/, .txt) => 404. Nada movido/apagado: veredito continua ordem do dono. tests/test_radio_quarentena.py: 28 testes.",
+    "suplentes": "tools/monitor/sonda_suplentes.py (novo): llama = /v1/models com modelo carregado (--gerar faz 1 token, 19 s a frio, fora do padrao); kiwix = /catalog/v2/entries com ZIM no catalogo (servidor sem acervo reprova). Falha alta: exit 1 + journal + Telegram so na transicao, estado em data/suplentes_state.json. Unit systemd/od-suplentes.service+.timer (1 h) instalada e provada: Result=success, ExecMainStatus=0, journal 'llama (2 ms)' e 'kiwix 14 ZIM (2 ms)'. tests/test_sonda_suplentes.py: 28 testes.",
+    "radio_decidida": "Dono: 'radio ligada, deixe como esta'. Nada tocado (nem bitrate); porteiro saiu do plano. Checkbox do TODO fechado com a decisao.",
+    "validacao": "Gate focado 497 passed (test_api, test_radio_*, test_sonda_suplentes, test_systemd_units). Gate completo 5939 passed / 16 skipped / 2 failed - as 2 falhas PRE-EXISTENTES de test_rag (calibracao 'previsao do tempo em campo grande'), ja registradas em 26/11. test_api agora exige 150 rotas.",
+    "pendente": "SEM RESTART: as rotas da pre-escuta entram quando o od-core reiniciar (regra 7.3 pede gate verde e ha 2 falhas pre-existentes). O timer dos suplentes JA esta ativo e provado.",
+    "autor": "Freebuff (Buffy)"
+  },
   "radio_custo_medido_e_todo_2026_11_28": {
     "pedido": "Dono (28/11 ~22:00): 'vamos analisar melhor isso, depois decido. se desligar e religar a radio consumir os mesmos recursos, deixar ligado seria a melhor opcao. Vamos voltar ao caderno e ver o que mais temos no TODO que pode ser feito agora' + aviso: 'ainda estamos em desenvolvimento, logo tem poucos usuarios'.",
     "custo_radio_medido": "Container: 10,22 CPU-s em 60s = 17,0% de 1 nucleo = 4,3% dos 4 nucleos (cgroup cpu.stat). Por processo: liquidsoap 8,85%, valkey 0,50, centrifugo 0,45, icecast 0,30, mariadb 0,25, php 0,20 (soma 10,75%). Acumulado 12,66 CPU-h em 2,8 dias = ~4,5 CPU-h/dia. RAM 355,8 MiB de 7,66 GiB. Maquina busy 10,1% / idle 89,9%. Energia NAO medida (intel-rapl exige root, sudo -n indisponivel).",
@@ -2762,7 +2771,7 @@
     "sem_mudanca": "Regras vivas (SSH/HTTP/Controle) mantidas por escolha do dono — hoje inertes sob CGNAT, sao o mapa se um dia houver IP publico. UPnP mantido (Tailscale precisa para NAT traversal).",
     "transcricao": "iniciar/2026-10-21_conversa_omegadrakon.md (§3)"
   },
-  "updated_at": "2026-11-28T22:15:00-03:00",
+  "updated_at": "2026-11-28T22:50:00-03:00",
   "auditoria_pendencias_2026_10_20": {
     "pedido": "Dono (~01:45 de 20/10): 'analise melhor porque acho que essas pendencias ja foram resolvidas, pelo menos a maior parte' — refaz a lista de pendencias contra a FONTE VIVA, nao contra os registros.",
     "vereditos": {
@@ -3866,7 +3875,7 @@
       "agents": "profiles (7 perfis Plêiade) + nicky_virthy identity/soul"
     }
   },
-  "topic": "OmegaDrakon: radio medida (4,5 CPU-h/dia, usada em 15 de 22 dias) -> recomendacao de deixar ligada; mapa do TODO em A (codigo agora) / B (decisao) / C (compra).",
+  "topic": "OmegaDrakon: pre-escuta da quarentena no /radio-pro (38 faixas, so leitura) e sonda horaria dos suplentes com falha alta; radio decidida como ligada.",
   "estado_2026_09_19": {
     "git": "HEAD com alterações no working tree (app/ + iniciar/)",
     "od_core": "active desde 2026-09-18 05:55:15 (PID 413665, NRestarts=0). :8000 e :8001 escutando.",
@@ -4854,7 +4863,7 @@
     "estado": "PRONTO AGUARDANDO O DONO — duas rotas sem copiar nada: (A) scp tools/google_oauth_helper.py para o PC + python3 google_oauth_helper.py (captura e manda por SSH); (B) ssh -L 8766:127.0.0.1:8766 + abrir /site/google_auth.html e clicar (eu subo o capturador no servidor). Depois que o código chegar: runtime.google_auth --code → --check → restart od-core → prova viva → bump MINOR 1.18.0.",
     "transcricao": "iniciar/2026-10-03_conversa_omegadrakon.md (§5)"
   },
-  "last_turn": "2026-11-28T22:15:00-03:00 — medicao de custo da radio + uso real no log do Icecast; recomendacao revista (ligada); TODO classificado em A/B/C. Nada executado.",
+  "last_turn": "2026-11-28T22:50:00-03:00 — entregues pre-escuta da quarentena (28 testes) e sonda dos suplentes (28 testes, timer ativo); gate completo 5939/16/2 pre-existentes; sem restart.",
   "cache_historico_2026_09_24_fechamento": {
     "pedido": "Confirmação do dono em 2026-09-25 14:30: as conversas do usuário teste aparecem no site.",
     "estado": "FECHADO — 2ee947b provado servidor (6/6) e confirmado visualmente pelo dono. Nada pendente no ponto."
@@ -6483,7 +6492,7 @@
     "transcricao": "iniciar/2026-11-10_conversa_omegadrakon.md (§28)",
     "updated_at": "2026-11-10T23:28:49.739802-03:00"
   },
-  "next": "Dono escolhe por onde comecar entre: pre-escuta no /radio-pro, Homebox no site, enxugar prompt com medicao, prova dos suplentes, aviso de retorno de energia.",
+  "next": "Reiniciar o od-core quando o dono autorizar (ativa a pre-escuta). Depois: link do Homebox no /site, enxugar prompt com medicao, aviso de retorno de energia.",
   "retomada_leitura_iniciar_2026_11_14_turno4": {
     "pedido": "Dono: 'leia iniciar' na pasta engine, depois indicou a pasta OmegaDrakon ('estou trabalhando em outra pasta...') e digitou 'OmegaDdrakon'.",
     "acao": "Localizada pasta /home/alex/OmegaDrakon; lidos iniciar/README.md, RULES.md, session.json, transcrição 2026-11-14 (§1–§21).",

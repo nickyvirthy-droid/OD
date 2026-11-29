@@ -161,8 +161,9 @@ class TestAPIRoutes:
         (GET/POST /admin/vigia*, 19/11) + /webhook/meta (WhatsApp
         Cloud API, 21/11) + /api/ping e /api/public/inventario (sondas
         públicas, 21/11) + comparador de modelos lado a lado
-        (/admin/comparador/*, fila item 5, 26/11)."""
-        assert len(ROUTES) == 148
+        (/admin/comparador/*, fila item 5, 26/11) + pré-escuta da
+        quarentena (/api/radio/quarentena e .../audio, 28/11)."""
+        assert len(ROUTES) == 150
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -182,6 +183,9 @@ class TestAPIRoutes:
             ("GET", "/api/radio/pro/dados"),
             ("GET", "/api/radio/pro/traducao"),
             ("POST", "/api/radio/pro/pedido"),
+            # Pré-escuta da quarentena (28/11): gate do dono no handler.
+            ("GET", "/api/radio/quarentena"),
+            ("GET", "/api/radio/quarentena/audio"),
             # Cantores indesejados (05/11): leitura e escrita só do dono.
             ("GET", "/api/radio/cantores"),
             # Streaming SSE do chat web (I5, 10/11): exige API Key.
@@ -454,6 +458,9 @@ class TestAPIRoutes:
             ("POST", "/api/radio/musicas/excecoes"),
             ("DELETE", "/api/radio/musicas/excecoes"),
             ("POST", "/api/radio/musicas/decisao"),
+            # Pré-escuta da quarentena (28/11): gate do dono no handler.
+            ("GET", "/api/radio/quarentena"),
+            ("GET", "/api/radio/quarentena/audio"),
             ("GET", "/registry"),  # lista pública da loja (Etapa 4)
             ("GET", "/registry/collections"),  # ciclos NV (16/10)
             ("GET", "/registry/{codigo}"),

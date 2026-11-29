@@ -3763,3 +3763,43 @@ root) — declarado como limite, não estimado.
 **Pela metade / próximo passo:** o dono escolher o item A do TODO (pré-escuta no
 `/radio-pro`, Homebox no site, enxugar prompt, prova dos suplentes, aviso de
 retorno de energia).
+
+## 28/11/2026 — Pré-escuta da quarentena + prova dos suplentes
+
+**Autor:** Freebuff (Buffy) — ordem do dono (*"Implemente a pré-escuta das
+faixas em quarentena no /radio-pro"* e *"Implemente a prova periódica dos
+suplentes (llama-server e kiwix) com falha alta"*), com a decisão no meio do
+turno: *"rádio ligada, deixe como está"*.
+
+### Criados
+
+- `integrations/radio_quarentena.py` — listagem da quarentena + `resolver_faixa`
+  com trava de caminho (só leitura).
+- `tools/monitor/sonda_suplentes.py` — laudo dos suplentes, código de saída 1 e
+  alerta na transição.
+- `systemd/od-suplentes.service`, `systemd/od-suplentes.timer` — prova horária.
+- `tests/test_radio_quarentena.py` (28), `tests/test_sonda_suplentes.py` (28).
+
+### Modificados
+
+- `integrations/api/server.py` — rotas `GET /api/radio/quarentena` e
+  `.../audio`, handler `_serve_audio` com Range, entradas em
+  `AUTH_EXEMPT_PATHS`.
+- `site/radio-pro.html` — card "Quarentena — ouça antes de decidir" + JS
+  (`qtTocar`/`qtPinta`/`qtCarrega`).
+- `tests/test_api.py` — 150 rotas e as duas novas nos conjuntos públicos.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (3 checkboxes fechados:
+  pré-escuta, suplentes e a decisão da rádio), `iniciar/session.json`,
+  `iniciar/2026-11-28_conversa_omegadrakon.md` (§17), `txt.txt`.
+
+### Intenção e estado
+
+**Pronto e validado:** gate focado **497 passed**; gate completo
+**5939 passed / 16 skipped / 2 failed** (as 2 falhas pré-existentes de
+`test_rag`). Acervo real listado: **38 faixas**. Timer instalado e rodado:
+`Result=success`, `✓ llama (2 ms)`, `✓ kiwix: 14 ZIM (2 ms)`.
+
+**Pela metade / próximo passo:** as rotas só existem no binário novo — o
+`/radio-pro` passa a mostrar a quarentena no próximo restart do `od-core`
+(exige ordem: gate tem 2 falhas pré-existentes). Aprovar/reprovar ouvindo ainda
+não existe de propósito (mover o acervo é decisão do dono).

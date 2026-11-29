@@ -649,3 +649,60 @@ alertas, VRAM no comparador (sem GPU).
 
 **C) compra/físico/credencial:** nobreak com USB, 2º nó, backup off-site, reteste
 7B, PIN do Bluetooth, foto→Homebox (visão), inventário Fase Nicky, WhatsApp Meta.
+
+## §17 — Pré-escuta da quarentena e prova dos suplentes (28/11 ~22:45)
+
+**Dono:** *"Implemente a pré-escuta das faixas em quarentena no /radio-pro"* +
+*"Implemente a prova periódica dos suplentes (llama-server e kiwix) com falha
+alta"* + decisão no meio do caminho: *"rádio ligada, deixe como está"*.
+**Autor:** Freebuff (Buffy).
+
+### 1. Pré-escuta no `/radio-pro` (destrava os 38 arquivos)
+
+| Peça | O que faz |
+|---|---|
+| `integrations/radio_quarentena.py` (novo) | Lista `revisar/` + `reprovadas/` com motivo por faixa e `resolver_faixa()` com trava de caminho |
+| `GET /api/radio/quarentena` | Lista (gate `_exige_admin_do_acervo`: sessão do dono + papel admin) |
+| `GET /api/radio/quarentena/audio?id=` | MP3 com **Range** (`<audio>` pede pedaços), `no-store` |
+| `site/radio-pro.html` | Card "Quarentena — ouça antes de decidir" no bloco do dono, com contagem, motivo e player |
+
+- Só **lê**: não move, não aprova, não apaga. O veredito continua sendo ordem
+  do dono (regra 7).
+- Travessia testada: `revisar/../acervo.db`, `/etc/passwd`,
+  `acervo/...` e `.txt` → **404**.
+- Medido no acervo real: **38 faixas** (35 em `revisar/`, 3 em `reprovadas/`).
+- `tests/test_radio_quarentena.py`: **28 testes** (listagem, motivos, ordem,
+  travessia, gate 401/403, áudio inteiro, 206 com `Content-Range`, 404,
+  página e roteador).
+
+### 2. Prova periódica dos suplentes
+
+- `tools/monitor/sonda_suplentes.py` (novo): **llama** = `/v1/models` com
+  modelo carregado (`--gerar` faz 1 token — medido **19 s** a frio, por isso
+  fica fora do padrão); **kiwix** = `/catalog/v2/entries` com ZIM no catálogo
+  (servidor sem acervo montado reprova).
+- **Falha alta**: código de saída 1 + `log`/journal + Telegram **só na
+  transição** (ok→falha, falha→ok), estado em `data/suplentes_state.json`.
+- `systemd/od-suplentes.service` + `.timer` (1 h) — instalados e provados:
+  `Result=success`, `ExecMainStatus=0`, journal
+  `✓ llama: modelo carregado … (2 ms)` / `✓ kiwix: 14 ZIM no catálogo (2 ms)`,
+  próximo disparo em 1 h (`list-timers`).
+- `tests/test_sonda_suplentes.py`: **28 testes**.
+
+### 3. Rádio: decisão registrada
+
+**"Rádio ligada, deixe como está"** — nada tocado (nem bitrate); o "porteiro"
+saiu do plano. Checkbox do TODO fechado com a decisão + a medição.
+
+### 4. Validação e o que falta
+
+- Gate focado: **497 passed** (`test_api`, `test_radio_*`,
+  `test_sonda_suplentes`, `test_systemd_units`).
+- Gate completo: **5939 passed / 16 skipped / 2 failed** — as **2 falhas
+  pré-existentes** de `test_rag` (calibração: "previsão do tempo em campo
+  grande" não é bloqueada), já registradas em 26/11 e não tocadas aqui.
+- `test_api` passou a exigir **150 rotas** (as duas novas; públicas no
+  dispatch, gate do dono no handler).
+- **Sem restart**: o timer já está ativo, mas as rotas dependem do binário novo
+  → `/radio-pro` passa a mostrar a quarentena no próximo restart do `od-core`
+  (regra 7.3 pede gate verde; com 2 falhas pré-existentes, fica para ordem).

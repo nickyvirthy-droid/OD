@@ -202,6 +202,9 @@ AUTH_EXEMPT_PATHS = frozenset(
      "/api/radio/musicas", "/api/radio/musicas/excluir",
      "/api/radio/musicas/bloqueadas", "/api/radio/musicas/excecoes",
      "/api/radio/musicas/decisao",
+     # Pré-escuta da quarentena (28/11): mesma régua — gate no handler e o
+     # áudio sai por <audio src>, que também não manda header.
+     "/api/radio/quarentena", "/api/radio/quarentena/audio",
      # /f/*: o gate é o cookie od_sessao + papel admin no handler
      # (APIHandler.ferramentas) — o dispatch não exige header.
      ROTA_FERRAMENTAS,
@@ -444,6 +447,13 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # cantor/música bloqueada ou apagá-la agora.
     ("POST", "/api/radio/musicas/decisao",
      "api_radio_musicas_decisao", False),
+    # Pré-escuta da quarentena (ordem do dono, 28/11): ouvir antes de decidir
+    # as faixas de `revisar/` + `reprovadas/`. Mesmo gate da curadoria
+    # (sessão do dono + papel admin, no handler) — o navegador manda cookie,
+    # não header, então as duas entram em AUTH_EXEMPT_PATHS.
+    ("GET", "/api/radio/quarentena", "api_radio_quarentena", False),
+    ("GET", "/api/radio/quarentena/audio",
+     "api_radio_quarentena_audio", False),
     # Registro Mestre: consulta pública de autenticidade de peças — o ID
     # vem GRAVADO na peça; público sem credencial (mesma natureza de
     # /app/version, v. AUTH_EXEMPT_PATHS). /registry (lista) alimenta a
@@ -6171,6 +6181,55 @@ class APIHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(encoded)
 
+    def _serve_audio(self, target: Path) -> None:
+        """Serve um arquivo de áudio com Range (pré-escuta da quarentena).
+
+        Mesma lógica do `_serve_site_file`, sem `Content-Disposition`: aqui
+        o navegador TOCA o arquivo, não baixa. `no-store` porque a faixa
+        pode sair da quarentena entre uma escuta e outra — cache enganaria.
+        """
+        ctype = mimetypes.guess_type(target.name)[0] or "audio/mpeg"
+        size = target.stat().st_size
+        start, end, status = 0, size - 1, 200
+        range_header = self.headers.get("Range")
+        if range_header:
+            match = re.fullmatch(r"bytes=(\d*)-(\d*)", range_header.strip())
+            if match and (match.group(1) or match.group(2)):
+                raw_start, raw_end = match.group(1), match.group(2)
+                if raw_start == "":           # sufixo: bytes=-N
+                    start = max(0, size - int(raw_end))
+                else:
+                    start = int(raw_start)
+                    end = int(raw_end) if raw_end else size - 1
+                if start >= size or start > end:
+                    self.send_response(416)
+                    self._send_cors()
+                    self.send_header("Content-Range", f"bytes */{size}")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                end = min(end, size - 1)
+                status = 206
+        length = end - start + 1
+        self.send_response(status)
+        self._send_cors()
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(length))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Cache-Control", "no-store")
+        if status == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        with target.open("rb") as fh:
+            fh.seek(start)
+            remaining = length
+            while remaining > 0:
+                chunk = fh.read(min(256 * 1024, remaining))
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+                remaining -= len(chunk)
+
     def _raw(self, status: int, body: bytes, content_type: str,
              cache: str = "no-store") -> None:
         """Resposta binária bruta (foto da peça e afins)."""
@@ -6940,6 +6999,43 @@ class APIHandler(BaseHTTPRequestHandler):
             self._json(status, resultado)
             return
         self._json(200, {**resultado, **self._listas_de_curadoria()})
+
+    def api_radio_quarentena(self) -> None:
+        """GET /api/radio/quarentena — as faixas esperando decisão (dono).
+
+        Ordem do dono (28/11): decidir ouvindo. Lista o que está em
+        `revisar/` e `reprovadas/` com o motivo de cada uma (dedupe,
+        duplicata exata, qualidade) para a página tocar antes do veredito.
+        Aqui é só leitura: aprovar/mover/apagar continua sendo decisão dele.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import radio_quarentena
+
+        self._json(200, radio_quarentena.listar_quarentena())
+
+    def api_radio_quarentena_audio(self) -> None:
+        """GET /api/radio/quarentena/audio?id=revisar/... — toca a faixa (dono).
+
+        O caminho vem de `resolver_faixa`, que só aceita `revisar/` ou
+        `reprovadas/` com extensão de áudio e nunca escapa da pasta
+        (`resolve()` + `is_relative_to()`). Range é obrigatório na prática:
+        o `<audio>` do navegador pede pedaços e recomeça do meio.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import radio_quarentena
+
+        query = parse_qs(urlsplit(self.path).query)
+        identificador = (query.get("id") or [""])[0]
+        alvo = radio_quarentena.resolver_faixa(identificador)
+        if alvo is None:
+            self._json(404, {"ok": False, "error": "faixa_nao_encontrada"})
+            return
+        try:
+            self._serve_audio(alvo)
+        except OSError:                   # sumiu entre o resolve e o open
+            self._json(404, {"ok": False, "error": "faixa_nao_encontrada"})
 
     def registry_list(self) -> None:
         """GET /registry — lista PÚBLICA das peças (loja do site).
