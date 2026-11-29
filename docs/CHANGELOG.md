@@ -12,6 +12,39 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Ordenar a quarentena por tamanho (2026-11-29, sem bump)
+
+Item do TODO §4: *"quando o objetivo for liberar disco, ver primeiro as maiores
+(MB) ajuda a decidir o que apagar"*.
+
+- **Onde ficou a lógica — no servidor, não só na tela (recomendação dada ao
+  dono):** `?ordenar=tamanho` em `GET /api/radio/quarentena`. Assim a ordem
+  convive com `?motivo=`, sobrevive a recarga e continua correta se a lista
+  um dia passar do teto (`LIMITE_FAIXAS = 500`); a página só pinta os chips.
+  Chave desconhecida responde **400** com `validos` — parâmetro ignorado em
+  silêncio mostraria a lista “ordenada” sem estar (mesma régua do filtro).
+- **Biblioteca:** `ORDENS` (`""` → “Padrão”, `tamanho` → “Maior primeiro”),
+  validação de `ordenar`, ordenação por `(-bytes, nome)` (o desempate é o nome,
+  para dois bytes iguais não “pular” entre rodadas) e resposta com `ordenar` +
+  `ordens`. A ordenação vale sobre a lista já filtrada.
+- **Página:** `#qtOrdens` com os chips vindo do servidor, `qtPintaOrdens()`,
+  estado `qtOrdenar` que **não se apaga** ao trocar de motivo, e o status passa
+  a dizer “· maior primeiro”.
+- **Provas:** `test_radio_quarentena.py` **114 passed** (9 novos: ordem
+  padrão, tamanho decrescente, empate, ordenação sobre o filtro, chave inválida,
+  chaves da resposta, 3 rotas e a página); `test_api` **215**; focados **329**
+  em 17 s; **gate completo 6059 passed / 16 skipped / 0 failed** (270 s);
+  `node --check` **rc=0**.
+- **Prova viva (restart verde, regra 7.3):** `od-core` MainPID **821454**,
+  `NRestarts=0`, `/health ok=true · up · 34 checks`, journal `-p err` **0**.
+  Padrão → 30 faixas em ordem de pasta/nome (top 3: 3,4 / 6,7 / 10,2 MB);
+  `?ordenar=tamanho` → 11,1 · 10,2 · 7,8 · 6,7 · 6,7 MB e `bytes` decrescente
+  `True`; `?motivo=parecida&ordenar=tamanho` → 23 de 30; `?ordenar=xyz` →
+  **400 `ordenar_invalido`**; página servida com os controles.
+- **Sem bump (`1.47.0+2085`):** nada no app.
+
+---
+
 ## Recusadas do lote aparecem na tela, com ✎ para cada uma (2026-11-29, sem bump)
 
 Item do TODO §4 "Confirmar o lote faixa a faixa na tela": o `confirm()` só

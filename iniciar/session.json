@@ -1,4 +1,18 @@
 {
+  "ordenacao_por_tamanho_2026_11_29": {
+    "pedido": "Sequencia do TODO §4 (regra 27): 'Ordenar a quarentena por tamanho' — 'quando o objetivo for liberar disco, ver primeiro as maiores (MB) ajuda a decidir o que apagar'.",
+    "recomendacao_dada": "Colocar a ordenacao NO SERVIDOR (?ordenar=tamanho), nao so na tela: convive com ?motivo=, sobrevive a recarga e continua certa se a lista passar do teto (LIMITE_FAIXAS=500); a pagina so pinta os chips.",
+    "feito": "integrations/radio_quarentena.py: ORDENS ('' padrao, 'tamanho' maior primeiro), validacao de ordenar (400 ordenar_invalido + validos, mesma regua do filtro), sort por (-bytes, nome) sobre a lista ja filtrada e resposta com ordenar + ordens. integrations/api/server.py le ?ordenar= no GET /api/radio/quarentena (sem rota nova). site/radio-pro.html: var qtOrdenar, #qtOrdens, qtPintaOrdens(d) com rotulos do servidor, qtCarrega montando ?motivo= + ?ordenar= e status '· maior primeiro'; o estado nao se apaga ao trocar de motivo.",
+    "testes": "tests/test_radio_quarentena.py 114 passed (9 novos: TestOrdenacao 5 + TestRotasDaOrdenacao 4). Focados (test_radio_quarentena + test_api) 329 passed em 17 s. Gate COMPLETO 6059 passed / 16 skipped / 0 failed (270 s). node --check do JS rc=0.",
+    "restart_verde": "systemctl --user restart od-core (regra 7.3): MainPID 821454, NRestarts=0, ActiveState=active, GET /health -> ok=true status=up 34 checks transitorios=[], journal -p err 0 nos ultimos 3 min.",
+    "prova_viva": "Padrao: 30 faixas em ordem de pasta/nome (top3 3,4/6,7/10,2 MB). ?ordenar=tamanho: 11,1 · 10,2 · 7,8 · 6,7 · 6,7 MB e bytes decrescente True. ?motivo=parecida&ordenar=tamanho -> 23 de 30. ?ordenar=xyz -> 400 ordenar_invalido com validos=[tamanho]. Pagina servida com qtOrdens/qtPintaOrdens/qtOrdenar (9 ocorrencias). Quarentena intacta em 30.",
+    "arquivos": "integrations/radio_quarentena.py, integrations/api/server.py, site/radio-pro.html, tests/test_radio_quarentena.py, docs/CHANGELOG.md, docs/ANALISE_SISTEMA_TODO.md, iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2026-11-29_conversa_omegadrakon.md, txt.txt.",
+    "sem_bump": "1.47.0+2085 (nada no app).",
+    "proxima_sequencia": "§4 (2) Mostrar o aquecimento no check latencia -> (3) botao do atualizador do acervo no painel.",
+    "autor": "OpenCode (MiMo)",
+    "transcricao": "iniciar/2026-11-29_conversa_omegadrakon.md (§8)",
+    "updated_at": "2026-11-29T13:40:00-03:00"
+  },
   "recusadas_do_lote_na_tela_2026_11_29": {
     "pedido": "Dono (29/11 12:5x): 'leia iniciar' + informacao de atribuicao: 'quem estava trabalhando em OD era o freebuff'. Retomada do checkpoint; a arvore estava suja com trabalho parcial do Freebuff (Buffy) de 12:46, sem registro em iniciar/ (ele saiu antes de fechar).",
     "achado": "site/radio-pro.html + tests/test_radio_quarentena.py alterados as 12:46 = item seguinte da sequencia do TODO §4, 'Confirmar o lote faixa a faixa na tela'. Registrado com a autoria certa (Freebuff (Buffy)), nao como origem desconhecida, e continuado da onde parou (regra 24).",
@@ -7145,15 +7159,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 3929357,
-      "commit": "4bccd76",
-      "branch": "master",
-      "iniciado_em": "2026-11-21T04:44:13-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 3958891,
       "commit": "13313d4",
       "branch": "master",
@@ -7413,6 +7418,15 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 821454,
+      "commit": "b34a8c6",
+      "branch": "master",
+      "iniciado_em": "2026-11-29T13:23:35-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7511,10 +7525,10 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T13:10:00-03:00",
-  "topic": "OmegaDrakon: sequência do TODO §4 da quarentena (filtro, lote, TCON, recusadas na tela) — implementação de Freebuff (Buffy), fechamento/validação desta sessão.",
-  "next": "Próximo item da sequência: Ordenar a quarentena por tamanho (§4); depois mostrar o aquecimento no check latencia e o botão do atualizador do acervo no painel. O dono segue decidindo as 30 faixas.",
-  "last_turn": "2026-11-29T13:10:00-03:00 — recusadas do lote na tela (Freebuff fez, OpenCode validou/publicou): gate 6050/16/0, sem restart, sem bump; atribuição corrigida por ordem do dono.",
+  "updated_at": "2026-11-29T13:40:00-03:00",
+  "topic": "OmegaDrakon: sequência do TODO §4 da quarentena (filtro, lote, TCON, recusadas na tela, ordenação por tamanho).",
+  "next": "Próximo item da sequência: Mostrar o aquecimento no check latencia (§4); depois o botão do atualizador do acervo no painel. O dono segue decidindo as 30 faixas da quarentena.",
+  "last_turn": "2026-11-29T13:40:00-03:00 — ordenar a quarentena por tamanho (?ordenar=tamanho no servidor): gate 6059/16/0, restart verde MainPID 821454, prova viva 11,1→6,7 MB e 400 em chave inválida; sem bump.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

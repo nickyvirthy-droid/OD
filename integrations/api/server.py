@@ -7078,6 +7078,8 @@ class APIHandler(BaseHTTPRequestHandler):
         ou `qualidade`; a resposta traz a contagem de todos os motivos para os
         chips da página e `total` da quarentena inteira. Motivo desconhecido
         responde 400 — filtro ignorado em silêncio mostraria lista errada.
+        `?ordenar=tamanho` (29/11) põe as maiores primeiro para liberar disco;
+        chave desconhecida também responde 400.
         """
         if not self._exige_admin_do_acervo():
             return
@@ -7087,7 +7089,9 @@ class APIHandler(BaseHTTPRequestHandler):
 
         query = parse_qs(urlsplit(self.path).query)
         motivo = (query.get("motivo") or [""])[0]
-        dados = radio_quarentena.listar_quarentena(motivo=motivo)
+        ordenar = (query.get("ordenar") or [""])[0]
+        dados = radio_quarentena.listar_quarentena(motivo=motivo,
+                                                   ordenar=ordenar)
         if not dados.get("ok"):
             self._json(400, dados)
             return

@@ -60,6 +60,13 @@ MOTIVOS = {
 }
 MOTIVOS_ORDEM = tuple(MOTIVOS)
 
+# Ordenação da lista (sugestão de 29/11: "quando o objetivo for liberar disco,
+# ver primeiro as maiores ajuda a decidir o que apagar"). Mesma régua do
+# filtro: chave conhecida na página, chave desconhecida recusa em vez de
+# ignorar em silêncio (lista pareceria ordenada sem estar).
+ORDENS = {"": "Padrão", "tamanho": "Maior primeiro"}
+ORDENS_ORDEM = tuple(ORDENS)
+
 # O pipeline produz MP3; os outros formatos entram na lista para o dia em que
 # ele passar a aceitar outra coisa — o player do navegador toca todos.
 AUDIO_EXTS = (".mp3", ".m4a", ".flac", ".ogg")
@@ -244,7 +251,8 @@ def _faixa(caminho: Path, pasta: str, base: Path, subpasta: str = "") -> dict[st
 
 
 def listar_quarentena(base: Optional[Path] = None,
-                      motivo: str = "") -> dict[str, Any]:
+                      motivo: str = "",
+                      ordenar: str = "") -> dict[str, Any]:
     """Lista as faixas em `revisar/` e `reprovadas/`, opcionalmente por motivo.
 
     Devolve `{"ok": True, "total": n, "faixas": [...], "pastas": [...],
@@ -255,15 +263,24 @@ def listar_quarentena(base: Optional[Path] = None,
     contagem de cada motivo também é sempre a total — o chip precisa do
     número real mesmo estando dentro de outro filtro.
 
+    `ordenar` (29/11) vale sobre a lista já filtrada: `""` mantém a ordem
+    por pasta/nome (como o pipeline entrega) e `tamanho` põe as **maiores
+    primeiro** (bytes decrescentes) — liberar disco é decidir o que apagar
+    começando pelos MB.
+
     Pasta ausente não é erro (o pipeline pode não ter criado ainda): a
-    resposta diz o que existe. Motivo desconhecido é `ok=False` (o handler
-    responde 400) — filtro silenciosamente ignorado mostraria lista errada
-    sem ninguém perceber.
+    resposta diz o que existe. Motivo ou ordenação desconhecida são
+    `ok=False` (o handler responde 400) — parâmetro ignorado em silêncio
+    mostraria lista errada sem ninguém perceber.
     """
     filtro = str(motivo or "").strip()
     if filtro and filtro not in MOTIVOS:
         return {"ok": False, "error": "motivo_invalido",
                 "validos": list(MOTIVOS_ORDEM)}
+    ordem = str(ordenar or "").strip()
+    if ordem not in ORDENS:
+        return {"ok": False, "error": "ordenar_invalido",
+                "validos": [c for c in ORDENS_ORDEM if c]}
     raiz = Path(base) if base is not None else base_musicas()
     # Pareamento com o acervo (pedido do dono, 29/11: "as duas deveriam
     # estar na lista, a original que ele diz estar no acervo e a bloqueada").
@@ -296,9 +313,14 @@ def listar_quarentena(base: Optional[Path] = None,
                        "existe": diretorio.is_dir(), "total": existentes})
         if len(faixas) >= LIMITE_FAIXAS:
             break
-    faixas.sort(key=lambda f: (
-        PASTAS.index(f["pasta"]) if f["pasta"] in PASTAS else 99,
-        f["subpasta"], f["nome"].lower()))
+    if ordem == "tamanho":
+        # Maior primeiro; o desempate é o nome para a lista não "pular" entre
+        # rodadas (bytes iguais acontecem em faixas do mesmo encode).
+        faixas.sort(key=lambda f: (-f.get("bytes", 0), f["nome"].lower()))
+    else:
+        faixas.sort(key=lambda f: (
+            PASTAS.index(f["pasta"]) if f["pasta"] in PASTAS else 99,
+            f["subpasta"], f["nome"].lower()))
     contagem = {chave: 0 for chave in MOTIVOS_ORDEM}
     for faixa in faixas:
         contagem[faixa["motivo_chave"]] = (
@@ -313,6 +335,8 @@ def listar_quarentena(base: Optional[Path] = None,
         "motivos": [{"chave": c, "rotulo": MOTIVOS[c], "total": contagem[c]}
                     for c in MOTIVOS_ORDEM],
         "filtro": filtro,
+        "ordenar": ordem,
+        "ordens": [{"chave": c, "rotulo": ORDENS[c]} for c in ORDENS_ORDEM],
         "total_filtrado": len(exibidas),
         "faixas": exibidas,
     }

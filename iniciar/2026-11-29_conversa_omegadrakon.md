@@ -360,3 +360,46 @@ caminhos da resposta, `qtIrParaFaixa(id)` que sai do filtro ativo se preciso,
 
 `§4`: **(1) Ordenar a quarentena por tamanho** → (2) mostrar o aquecimento no
 check `latencia` → (3) botão do atualizador do acervo no painel.
+
+---
+
+## §8 — Ordenar a quarentena por tamanho (13:4x), autor OpenCode (MiMo)
+
+Segui a sequência (regra 27): **“Ordenar a quarentena por tamanho”**.
+
+### Recomendação dada ao dono antes de implementar
+
+Colocar a ordenação **no servidor** (`?ordenar=tamanho`), não só na tela: ela
+convive com `?motivo=`, sobrevive a recarga e continua certa se a lista um dia
+passar do teto (`LIMITE_FAIXAS = 500`); a página só pinta os chips. Chave
+desconhecida **recusa em 400** — parâmetro ignorado em silêncio mostraria a
+lista “ordenada” sem estar.
+
+### O que foi feito
+
+- `radio_quarentena.py`: `ORDENS` (`""` → “Padrão”, `tamanho` → “Maior
+  primeiro”), validação de `ordenar`, sort por `(-bytes, nome)` sobre a lista já
+  filtrada e resposta com `ordenar` + `ordens`.
+- `server.py`: `GET /api/radio/quarentena` lê `?ordenar=` (sem rota nova).
+- `radio-pro.html`: `var qtOrdenar`, `#qtOrdens`, `qtPintaOrdens(d)` com
+  rótulos do servidor, `qtCarrega()` montando `?motivo=` + `?ordenar=` e status
+  “· maior primeiro”; o estado **não se apaga** ao trocar de motivo.
+
+### Provas
+
+- `test_radio_quarentena.py` **114 passed** (9 novos), `test_api` **215**,
+  focados **329**; **gate completo 6059 passed / 16 skipped / 0 failed** (270 s);
+  `node --check` **rc=0**.
+- **Restart verde (regra 7.3):** MainPID **821454**, `NRestarts=0`,
+  `/health ok=true · up · 34 checks`, `transitorios=[]`, journal `-p err` **0**.
+- **Ao vivo no acervo:** padrão 30 faixas em ordem de pasta/nome (top3 3,4 /
+  6,7 / 10,2 MB) → `?ordenar=tamanho` **11,1 · 10,2 · 7,8 · 6,7 · 6,7 MB** com
+  `bytes` decrescente `True`; `?motivo=parecida&ordenar=tamanho` → **23 de 30**;
+  `?ordenar=xyz` → **400 `ordenar_invalido`** com `validos=[tamanho]`; página
+  servida com os controles. Quarentena intacta em **30**. Sem bump
+  (`1.47.0+2085`).
+
+### Próximo da sequência
+
+`§4`: **(2) mostrar o aquecimento no check `latencia`** → (3) botão do
+atualizador do acervo no painel.

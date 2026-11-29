@@ -362,6 +362,91 @@ class TestRotasDoFiltro:
         assert '"/api/radio/quarentena" +' in pagina
 
 
+class TestOrdenacao:
+    """`?ordenar=tamanho` — liberar disco é começar pelas maiores (29/11)."""
+
+    def test_padrao_continua_por_pasta_e_nome(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena()
+        assert d["ordenar"] == ""
+        assert [f["id"] for f in d["faixas"]] == [
+            "revisar/Desconhecido - Você.mp3",
+            "revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",
+            "revisar/duplicadas/Raul Seixas - Gita.mp3",
+            "reprovadas/Desconhecido - Caminho II.mp3",
+        ]
+
+    def test_tamanho_poe_as_maiores_primeiro(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena(ordenar="tamanho")
+        assert d["ok"] is True and d["ordenar"] == "tamanho"
+        ids = [f["id"] for f in d["faixas"]]
+        assert ids == [
+            "revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",   # 2048
+            "revisar/Desconhecido - Você.mp3",                  # 1024
+            "revisar/duplicadas/Raul Seixas - Gita.mp3",        # 1024 (empate)
+            "reprovadas/Desconhecido - Caminho II.mp3",         # 512
+        ]
+        bytes_ = [f["bytes"] for f in d["faixas"]]
+        assert bytes_ == sorted(bytes_, reverse=True)
+
+    def test_ordenacao_vale_sobre_o_filtro(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena(motivo="sem_original", ordenar="tamanho")
+        # sem acervo.db, "Água Viva" e "Você" são as sem_original (2048/1024)
+        assert d["total"] == 4 and d["total_filtrado"] == 2
+        assert [f["id"] for f in d["faixas"]] == [
+            "revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",
+            "revisar/Desconhecido - Você.mp3",
+        ]
+
+    def test_ordenar_desconhecido_recusa(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena(ordenar="data")
+        assert d["ok"] is False and d["error"] == "ordenar_invalido"
+        assert d["validos"] == ["tamanho"]     # "" é o padrão, não é escolha
+
+    def test_resposta_traz_as_chaves_para_a_pagina(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena(ordenar="tamanho")
+        assert d["ordenar"] == "tamanho"
+        assert [o["chave"] for o in d["ordens"]] == ["", "tamanho"]
+        assert {o["chave"]: o["rotulo"] for o in d["ordens"]}["tamanho"] == \
+            "Maior primeiro"
+
+
+class TestRotasDaOrdenacao:
+    def test_rota_ordena_por_tamanho(self, servidor) -> None:
+        status, corpo, _h = _request(
+            servidor.bound_port, "/api/radio/quarentena?ordenar=tamanho",
+            "chave-dono")
+        dados = json.loads(corpo)
+        assert status == 200 and dados["ordenar"] == "tamanho"
+        bytes_ = [f["bytes"] for f in dados["faixas"]]
+        assert bytes_ == sorted(bytes_, reverse=True)
+
+    def test_rota_ordenar_invalido_400(self, servidor) -> None:
+        status, corpo, _h = _request(
+            servidor.bound_port, "/api/radio/quarentena?ordenar=qualquer",
+            "chave-dono")
+        assert status == 400
+        assert json.loads(corpo)["error"] == "ordenar_invalido"
+
+    def test_rota_filtro_e_ordenacao_juntos(self, servidor) -> None:
+        status, corpo, _h = _request(
+            servidor.bound_port,
+            "/api/radio/quarentena?motivo=sem_original&ordenar=tamanho",
+            "chave-dono")
+        dados = json.loads(corpo)
+        assert status == 200 and dados["filtro"] == "sem_original"
+        assert dados["ordenar"] == "tamanho" and len(dados["faixas"]) == 2
+        assert dados["total"] == 4
+
+    def test_pagina_tem_os_controles_de_ordem(self) -> None:
+        pagina = (Path(__file__).resolve().parent.parent
+                  / "site" / "radio-pro.html").read_text(encoding="utf-8")
+        assert 'id="qtOrdens"' in pagina
+        assert "qtPintaOrdens" in pagina
+        assert 'qtOrdenar = ""' in pagina
+        assert '"ordenar=" + encodeURIComponent(qtOrdenar)' in pagina
+        assert "Maior primeiro" not in pagina  # o rótulo vem do servidor
+
+
 # ---------------------------------------------------------------------------
 #  Pareamento com o acervo (a "outra" da comparação)
 # ---------------------------------------------------------------------------

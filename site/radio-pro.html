@@ -159,6 +159,10 @@
         <!-- Filtro por motivo (ordem do dono, 29/11): escolher por onde
              começar. Os números vêm do servidor e somam a quarentena toda. -->
         <div id="qtFiltros" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+        <!-- Ordenação (sugestão de 29/11): liberar disco é começar pelas
+             maiores. Mesma régua dos chips: a chave vai para o servidor
+             junto com ?motivo= e as duas convivem. -->
+        <div id="qtOrdens" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"></div>
         <!-- Recusadas do último lote (ordem do dono, 29/11): o confirm() só
              mostrava a contagem; aqui ficam nome, motivo e o atalho ✎. -->
         <div id="qtLoteRecusadas" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--line,#333);border-radius:10px;font-size:.85rem;"></div>
@@ -561,6 +565,7 @@
   var qtFaixasAtuais = [];
   var qtGeneros = [];
   var qtFiltro = "";          // "" = todas; senão chave de motivo do servidor
+  var qtOrdenar = "";         // "" = padrão; "tamanho" = maiores primeiro
   var qtLoteGenero = "";      // gênero escolhido para a aprovação em lote
 
   function qtTocarAcervo(p) {
@@ -962,6 +967,31 @@
     });
   }
 
+  // Ordenação da lista (sugestão de 29/11: "ver primeiro as maiores" para
+  // liberar disco). As chaves vêm do servidor — mesma régua dos chips de
+  // motivo — e o estado é estável: trocar de motivo não desliga a ordem.
+  function qtPintaOrdens(d) {
+    var alvo = $("qtOrdens");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    (d.ordens || []).forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn" + (qtOrdenar === (o.chave || "") ? " btn-primary" : "");
+      b.style.cssText = "padding:4px 10px;font-size:.78rem;";
+      b.textContent = "⇅ " + o.rotulo;
+      b.title = o.chave === "tamanho"
+        ? "Mostrar as maiores faixas primeiro (liberar disco)"
+        : "Voltar à ordem do pipeline (pasta e nome)";
+      b.addEventListener("click", function () {
+        if (qtOrdenar === (o.chave || "")) return;
+        qtOrdenar = o.chave || "";
+        qtCarrega();
+      });
+      alvo.appendChild(b);
+    });
+  }
+
   // Chips do filtro por motivo. "Todas" sempre presente; os motivos só
   // aparecem com contagem > 0 (chip zerado é ruído). Clicar refaz a lista no
   // servidor (?motivo=), para o filtro valer também fora da tela.
@@ -1075,8 +1105,11 @@
   }
 
   function qtCarrega() {
+    var params = [];
+    if (qtFiltro) params.push("motivo=" + encodeURIComponent(qtFiltro));
+    if (qtOrdenar) params.push("ordenar=" + encodeURIComponent(qtOrdenar));
     var url = "/api/radio/quarentena" +
-      (qtFiltro ? "?motivo=" + encodeURIComponent(qtFiltro) : "");
+      (params.length ? "?" + params.join("&") : "");
     return fetch(url, {
       credentials: "same-origin", headers: { "Accept": "application/json" } })
       .then(function (r) {
@@ -1089,10 +1122,12 @@
           if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || "falhou");
           qtGeneros = d.generos || [];
           qtPintaFiltros(d);
+          qtPintaOrdens(d);
           qtPinta(d);
           var total = d.total || 0;
           var mostrando = (d.total_filtrado !== undefined
             ? d.total_filtrado : total);
+          var ordem = (d.ordenar === "tamanho" ? " · maior primeiro" : "");
           if (!total) {
             qtStatus("— nada na quarentena —");
           } else if (d.filtro) {
@@ -1101,9 +1136,9 @@
               if (m.chave === d.filtro) rotulo = m.rotulo;
             });
             qtStatus(mostrando + " de " + total + " faixa(s) · filtro: " +
-              rotulo + (mostrando ? "" : " (nenhuma neste motivo)"));
+              rotulo + ordem + (mostrando ? "" : " (nenhuma neste motivo)"));
           } else {
-            qtStatus(total + " faixa(s) esperando decisão" +
+            qtStatus(total + " faixa(s) esperando decisão" + ordem +
               (d.truncado ? " (lista truncada em " + d.limite + ")" : ""));
           }
           return d;

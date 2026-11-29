@@ -9,6 +9,49 @@
 
 ---
 
+## 29/11/2026 — Ordenar a quarentena por tamanho (`?ordenar=tamanho`)
+
+**Autor:** OpenCode (MiMo) — item da sequência do TODO §4 (regra 27),
+continuando direto do fechamento das recusadas.
+
+### Criados/Modificados
+
+- `integrations/radio_quarentena.py` — `ORDENS`/`ORDENS_ORDEM`
+  (`""` = Padrão, `tamanho` = Maior primeiro), validação de `ordenar`
+  (`ordenar_invalido` + `validos`), ordenação por `(-bytes, nome)` sobre a
+  lista já filtrada e resposta com `ordenar` + `ordens`.
+- `integrations/api/server.py` — `GET /api/radio/quarentena` lê
+  `?ordenar=` e repassa (400 em chave desconhecida). Nenhuma rota nova.
+- `site/radio-pro.html` — `var qtOrdenar`, `#qtOrdens`,
+  `qtPintaOrdens(d)` com rótulos do servidor, `qtCarrega()` montando
+  `?motivo=` + `?ordenar=` e status com “· maior primeiro”.
+- `tests/test_radio_quarentena.py` — `TestOrdenacao` (5 casos de biblioteca) +
+  `TestRotasDaOrdenacao` (3 rotas + 1 página) = **9 testes novos**.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (§4 fechado),
+  `iniciar/session.json`, `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-11-29_conversa_omegadrakon.md`, `txt.txt`.
+
+### Intenção e estado
+
+- **Intenção:** o dono quer liberar disco decidindo o que apagar; a lista
+  saía em ordem de pasta/nome e as maiores (11,1 / 10,2 MB) ficavam no meio.
+- **Pronto/validado:** `test_radio_quarentena` **114 passed**, `test_api`
+  **215** (156 rotas), focados **329**; **gate completo 6059 passed / 16
+  skipped / 0 failed** (270 s); `node --check` **rc=0**.
+- **Restart verde (regra 7.3):** MainPID **821454**, `NRestarts=0`,
+  `/health ok=true · up · 34 checks`, `transitorios=[]`, journal `-p err` **0**.
+  Prova viva: padrão top 3 = 3,4 / 6,7 / 10,2 MB → `?ordenar=tamanho` = 11,1 ·
+  10,2 · 7,8 · 6,7 · 6,7 MB com `bytes` decrescente; `?motivo=parecida&ordenar`
+  → 23 de 30; `?ordenar=xyz` → **400 `ordenar_invalido`**; quarentena intacta
+  em **30**; página servida com `qtOrdens`.
+- **Pela metade:** nada.
+- **Estado do serviço:** restart executado; **sem bump** (`1.47.0+2085`, nada
+  no app).
+- **Próximo passo da sequência:** *Mostrar o aquecimento no check `latencia`*
+  (§4).
+
+---
+
 ## 29/11/2026 — Recusadas do lote na tela, com ✎ para cada uma (continuidade)
 
 **Autoria:** implementação do **Freebuff (Buffy)** (`site/radio-pro.html` +

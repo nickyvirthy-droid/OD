@@ -743,9 +743,20 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `node --check` rc=0; prova viva: lote com id inexistente → 400
       `nenhuma_aprovada` listando `recusadas`, quarentena intacta em 30.
       Sem restart, sem bump.
-- [ ] **Ordenar a quarentena por tamanho** (sugestão de 29/11) — quando o
-      objetivo for liberar disco, ver primeiro as maiores (MB) ajuda a
-      decidir o que apagar.
+- [x] **Ordenar a quarentena por tamanho** (sugestão de 29/11) — **FEITO
+      29/11:** `?ordenar=tamanho` em `GET /api/radio/quarentena`, com a ordem
+      **no servidor** para conviver com `?motivo=`, sobreviver a recarga e
+      continuar certa se a lista passar do teto (500). `ORDENS` no
+      `radio_quarentena.py` (Padrão / Maior primeiro), ordenação por
+      `(-bytes, nome)`, resposta com `ordenar` + `ordens` e **400
+      `ordenar_invalido`** em chave desconhecida (mesma régua do filtro). Na
+      página: chips `#qtOrdens` com rótulos do servidor, `qtOrdenar` que não se
+      apaga ao trocar de motivo e status “· maior primeiro”. Provas:
+      `test_radio_quarentena` **114** (9 novos), focados **329**, gate
+      completo **6059 passed / 16 skipped / 0 failed**; prova viva com restart
+      verde (MainPID 821454, `/health up 34 checks`, journal 0): 11,1 · 10,2 ·
+      7,8 · 6,7 MB, `bytes` decrescente, `parecida&ordenar` 23 de 30, `xyz` →
+      400. Sem bump.
 - [ ] **Mostrar o aquecimento no check `latencia`** (sugestão de 29/11) — o
       `/health` hoje diz só o p95; exibir quantas amostras foram descartadas e
       qual foi o valor deixa visível qual parte do número é artefato de medição.
