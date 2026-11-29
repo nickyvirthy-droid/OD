@@ -1,4 +1,14 @@
 {
+  "radio_custo_medido_e_todo_2026_11_28": {
+    "pedido": "Dono (28/11 ~22:00): 'vamos analisar melhor isso, depois decido. se desligar e religar a radio consumir os mesmos recursos, deixar ligado seria a melhor opcao. Vamos voltar ao caderno e ver o que mais temos no TODO que pode ser feito agora' + aviso: 'ainda estamos em desenvolvimento, logo tem poucos usuarios'.",
+    "custo_radio_medido": "Container: 10,22 CPU-s em 60s = 17,0% de 1 nucleo = 4,3% dos 4 nucleos (cgroup cpu.stat). Por processo: liquidsoap 8,85%, valkey 0,50, centrifugo 0,45, icecast 0,30, mariadb 0,25, php 0,20 (soma 10,75%). Acumulado 12,66 CPU-h em 2,8 dias = ~4,5 CPU-h/dia. RAM 355,8 MiB de 7,66 GiB. Maquina busy 10,1% / idle 89,9%. Energia NAO medida (intel-rapl exige root, sudo -n indisponivel).",
+    "custo_ligar_desligar": "Um boot de container custa dezenas de CPU-s; um dia tocando custa ~16.200 CPU-s -> 3 ordens de grandeza. A hipotese 'ligar/religar custa o mesmo' nao se sustenta; o preco de desligar e indisponibilidade. Partida fria nao medida porque medir exigiria reiniciar a estacao.",
+    "uso_real_radio": "Log do Icecast 27/10->28/11: 8.650 MB servidos, 15 de 22 dias com sessao. 172.20.0.1 (servidor como cliente: painel/chat/radio-pro via tailnet, Edge Windows + Lavf/ffmpeg) 373 sessoes/8,39 GB; 192.168.0.111 (celular LAN) 5 sessoes/259 MB (~2,7h); .205/.250 testes. listen=0 e o estado normal entre sessoes de radio pessoal.",
+    "recomendacao": "Deixar a radio LIGADA. Se o objetivo for CPU, o caminho barato e 192 -> 128 kbps (configuracao). Checkbox do TODO reescrito: nao mais 'porteiro' como plano, e sim decisao ligada x porteiro com a premissa medida.",
+    "todo_mapa": "22 abertos. A) so codigo/medicao: (1) pre-escuta da faixa em quarentena no /radio-pro (destrava os 38 arquivos de revisar/); (2) link/atalho do Homebox no /site; (3) enxugar prompt com medicao antes/depois; (4) prova periodica dos suplentes (llama-server, kiwix); (5) aviso de retorno de energia (software); (6) reranker neural (existe, desligado; risco/beneficio incerto). B) decisao do dono: app por papel, I1 semantic cache, quarentena dos 38, connection pools, OTel/Grafana, VRAM no comparador. C) compra/fisico/credencial: nobreak USB, 2o no, backup off-site, reteste 7B, PIN Bluetooth, foto->Homebox, inventario Fase Nicky, WhatsApp Meta.",
+    "nada_executado": "Nada parado, ligado ou reiniciado; so leitura (cgroup, /proc, docker logs/inspect, logs do Icecast).",
+    "autor": "Freebuff (Buffy)"
+  },
   "radio_acorda_sozinha_e_estacionar_2026_11_28": {
     "pedido": "Dono (28/11 ~19:45): 'se desligar a rádio quando aparecer um ouvinte ela volta na hora e quando ficar zero ouvintes volta a dormir? O que seria estacionar ferramentas e quais são elas?'",
     "resposta_radio": "NÃO existe acordar-ao-ouvinte nativo. Icecast/Azuracast não têm fila de espera: o ouvinte conecta num mount que precisa já existir; com os containers parados a :8600 recusa. Medido: nowplaying is_online=true com listeners.current=0 e liquidsoap codificando a 8,7% de CPU (docker stats do container: 11,56% / 355,8 MiB). Para o comportamento pedido seria preciso um PORTEIRO sempre no ar (clique sobe o Azuracast, espera o mount, redireciona) + timer que para após N min com 0 ouvintes. Custos: partida fria no 1º ouvinte (estimativa 30-90s, não medida) e perda do link direto (:8600 em VLC/carro deixa de acordar qualquer coisa).",
@@ -2752,7 +2762,7 @@
     "sem_mudanca": "Regras vivas (SSH/HTTP/Controle) mantidas por escolha do dono — hoje inertes sob CGNAT, sao o mapa se um dia houver IP publico. UPnP mantido (Tailscale precisa para NAT traversal).",
     "transcricao": "iniciar/2026-10-21_conversa_omegadrakon.md (§3)"
   },
-  "updated_at": "2026-11-28T19:50:00-03:00",
+  "updated_at": "2026-11-28T22:15:00-03:00",
   "auditoria_pendencias_2026_10_20": {
     "pedido": "Dono (~01:45 de 20/10): 'analise melhor porque acho que essas pendencias ja foram resolvidas, pelo menos a maior parte' — refaz a lista de pendencias contra a FONTE VIVA, nao contra os registros.",
     "vereditos": {
@@ -3856,7 +3866,7 @@
       "agents": "profiles (7 perfis Plêiade) + nicky_virthy identity/soul"
     }
   },
-  "topic": "OmegaDrakon: pendências do TODO fechadas até onde o código permite; agora a decisão de uso (rádio dormente x porteiro; estacionar ~415 MiB de ferramentas ociosas).",
+  "topic": "OmegaDrakon: radio medida (4,5 CPU-h/dia, usada em 15 de 22 dias) -> recomendacao de deixar ligada; mapa do TODO em A (codigo agora) / B (decisao) / C (compra).",
   "estado_2026_09_19": {
     "git": "HEAD com alterações no working tree (app/ + iniciar/)",
     "od_core": "active desde 2026-09-18 05:55:15 (PID 413665, NRestarts=0). :8000 e :8001 escutando.",
@@ -4844,7 +4854,7 @@
     "estado": "PRONTO AGUARDANDO O DONO — duas rotas sem copiar nada: (A) scp tools/google_oauth_helper.py para o PC + python3 google_oauth_helper.py (captura e manda por SSH); (B) ssh -L 8766:127.0.0.1:8766 + abrir /site/google_auth.html e clicar (eu subo o capturador no servidor). Depois que o código chegar: runtime.google_auth --code → --check → restart od-core → prova viva → bump MINOR 1.18.0.",
     "transcricao": "iniciar/2026-10-03_conversa_omegadrakon.md (§5)"
   },
-  "last_turn": "2026-11-28T19:50:00-03:00 — respondido que rádio não acorda sozinha (não há fila no Icecast) e que estacionar = stop reversível documentado; 3 checkboxes no TODO, nada executado.",
+  "last_turn": "2026-11-28T22:15:00-03:00 — medicao de custo da radio + uso real no log do Icecast; recomendacao revista (ligada); TODO classificado em A/B/C. Nada executado.",
   "cache_historico_2026_09_24_fechamento": {
     "pedido": "Confirmação do dono em 2026-09-25 14:30: as conversas do usuário teste aparecem no site.",
     "estado": "FECHADO — 2ee947b provado servidor (6/6) e confirmado visualmente pelo dono. Nada pendente no ponto."
@@ -6473,7 +6483,7 @@
     "transcricao": "iniciar/2026-11-10_conversa_omegadrakon.md (§28)",
     "updated_at": "2026-11-10T23:28:49.739802-03:00"
   },
-  "next": "Aguardando ordem do dono: (a) desligar Azuracast/liquidsoap ou implementar o porteiro; (b) estacionar stirling-pdf + flatnotes + it-tools + cyberchef (~415 MiB); (c) prova periódica de llama-server e kiwix.",
+  "next": "Dono escolhe por onde comecar entre: pre-escuta no /radio-pro, Homebox no site, enxugar prompt com medicao, prova dos suplentes, aviso de retorno de energia.",
   "retomada_leitura_iniciar_2026_11_14_turno4": {
     "pedido": "Dono: 'leia iniciar' na pasta engine, depois indicou a pasta OmegaDrakon ('estou trabalhando em outra pasta...') e digitou 'OmegaDdrakon'.",
     "acao": "Localizada pasta /home/alex/OmegaDrakon; lidos iniciar/README.md, RULES.md, session.json, transcrição 2026-11-14 (§1–§21).",

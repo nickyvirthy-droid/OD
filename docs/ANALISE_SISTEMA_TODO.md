@@ -683,14 +683,19 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > As 3 sugestões mostradas ao fim de cada turno são efêmeras: só a clicada vira
 > pedido, as outras desaparecem do cliente. A partir de 10/11/2026, toda
 > sugestão não escolhida é anotada aqui para não perder a melhoria.
-- [ ] **Porteiro da rádio: dormir com 0 ouvintes e acordar no clique** (sugestão
-      de 28/11, resposta à pergunta do dono) — não existe "acordar ao ouvinte"
-      nativo: com o Azuracast parado o `:8600` recusa conexão. Fazer um processo
-      mínimo sempre no ar que sobe a estação sob clique do painel, espera o mount
-      e redireciona, mais timer que para após N min com 0 ouvintes. Ganho medido:
-      ~11,6 % de CPU e 356 MiB. Custo a aceitar: partida fria no 1º ouvinte e
-      link direto deixa de ser "sempre no ar". Detalhes em
-      `docs/AUDITORIA_USO_STACK.md`.
+- [ ] **Rádio: ficar ligada (recomendado) ou porteiro dormir/acordar?**
+      (pergunta do dono 28/11, **premissa revista na mesma noite com medição**) —
+      custo real: **4,5 CPU-h/dia** (~17 % de 1 núcleo, **4,3 % dos 4 núcleos**),
+      **355,8 MiB**, e o log do Icecast mostra **15 de 22 dias com sessões**
+      (8,65 GB servidos; 373 do próprio painel/chat via tailnet + 5 do celular
+      na LAN). Ligar/desligar custa ~3 ordens de grandeza menos CPU que um dia
+      tocando — o preço de dormir é indisponibilidade, não joule. **Recomendação:
+      deixar ligada** (e, se o objetivo for CPU, baixar 192 → 128 kbps). O
+      porteiro só faz sentido se a decisão for reduzir custo a qualquer preço;
+      nesse caso: processo mínimo sempre no ar que sobe a estação sob clique do
+      painel, espera o mount e redireciona, + timer que para após N min com 0
+      ouvintes (aceitando partida fria no 1º ouvinte e link direto sem resposta).
+      Detalhes em `docs/AUDITORIA_USO_STACK.md`.
 - [ ] **Estacionar as ferramentas ociosas (~415 MiB)** (sugestão de 28/11) —
       `stop` em `stirling-pdf` (396,6 MiB, 96 % do total), `flatnotes` (14,4),
       `it-tools` (2,1) e `cyberchef` (2,0); dados e imagens ficam, subida por

@@ -93,6 +93,59 @@ O custo é esperar a partida fria e explicar que o link direto deixa de ser
 "sempre no ar". Para rádio de uso esporádico, **desligada + comando** entrega o
 mesmo alívio sem a mentira de um link que às vezes responde.
 
+## Custo medido da rádio e uso real (28/11 ~22:0x)
+
+O dono pediu para analisar melhor antes de decidir: *"se desligar e religar a
+rádio consumir os mesmos recursos, deixar ligado seria a melhor opção"*.
+
+### Custo contínuo (medido, não estimado)
+
+| Medida | Valor | Como |
+|---|---|---|
+| CPU do container | **10,22 CPU-s em 60 s** = **17,0 % de 1 núcleo** = **4,3 % dos 4 núcleos** | `cpu.stat` do cgroup, delta de 60 s |
+| Soma por processo | **10,75 % de 1 núcleo**: `liquidsoap` 8,85 · `valkey` 0,50 · `centrifugo` 0,45 · `icecast` 0,30 · `mariadb` 0,25 · `php` 0,20 | `/proc/<pid>/stat`, delta de 20 s |
+| Acumulado | **12,66 CPU-h em 2,8 dias** ≈ **4,5 CPU-h/dia** | `cpu.stat` desde o start |
+| RAM | **355,8 MiB** de 7,66 GiB (4,6 %) | `docker stats` |
+| Máquina inteira | `busy 10,1 %` / `idle 89,9 %` (4 núcleos) | `/proc/stat`, delta de 20 s |
+| **Energia** | **não medida** — `intel-rapl` exige root (`sudo -n` indisponível) | — |
+
+Tradução: a rádio é **~27 % do que a máquina está fazendo agora**, mas só **~2,7 %
+da capacidade total**. Em CPU-horas é 4,5/dia contra 96 disponíveis.
+
+### Custo de ligar/desligar × custo de deixar ligada
+
+A hipótese "ligar/religar consome o mesmo" **não se sustenta em CPU**: uma
+partida de container custa dezenas de CPU-segundos; um dia tocando custa
+**~16.200 CPU-s** (4,5 h). São ~3 ordens de grandeza. (A partida fria não foi
+medida porque medir exigiria reiniciar a estação — e reiniciar exige ordem.)
+O que realmente se paga ao desligar é **indisponibilidade**: link que não
+responde e ouvinte que desiste, não joule.
+
+### Uso real (log do Icecast, 27/10 → 28/11)
+
+Não é "rádio tocando para ninguém": o `listeners.current = 0` é o estado normal
+de uma rádio pessoal entre uma sessão e outra. Nos **22 dias** com registro:
+
+| Origem | Sessões | Tráfego | Tempo estimado @192 kbps |
+|---|---|---|---|
+| `172.20.0.1` (o próprio servidor como cliente: painel/chat/radio-pro via tailnet, UA Edge no Windows + `Lavf` = ffmpeg) | 373 | 8,39 GB | ~97 h |
+| `192.168.0.111` (celular na LAN) | 5 | 259 MB | ~2,7 h |
+| `192.168.0.205` / `.250` | 4 | 0,5 MB | testes |
+
+**15 dos 22 dias** tiveram pelo menos uma sessão; 8.650 MB servidos no total.
+Contexto do dono (28/11): *"ainda estamos em desenvolvimento, logo tem poucos
+usuários no sistema"* — ou seja, uso esporádico é o esperado, e a rádio
+funcionando com 0 ouvintes entre sessões é **prontidão**, não desperdício.
+
+### Recomendação revista
+
+**Deixar ligada.** O custo é 2,7 % da máquina e a rádio é usada de verdade, por
+surtos, inclusive pelo próprio painel. O porteiro (dormir/acordar no clique)
+resolve um custo pequeno criando um problema grande: o primeiro ouvinte espera
+a partida fria e o link direto deixa de responder. Se o objetivo for baixar CPU,
+o caminho barato é **reduzir o bitrate de 192 para 128 kbps** (corta parte do
+encode, ~1/3 do tráfego) — mudança de configuração, não de arquitetura.
+
 ## Estacionar: o que é, exatamente
 
 Estacionar = **parar agora, guardar tudo, deixar a subida escrita**. Não é

@@ -585,3 +585,67 @@ Soma dos claramente ociosos: **~415 MiB**, 96 % no Stirling.
 - Registrado em `docs/AUDITORIA_USO_STACK.md` (seção de seguimento) e como 3
   checkboxes em `docs/ANALISE_SISTEMA_TODO.md` §4 → **20 → 23 abertos**.
 - Nada executado: parar container e mexer na rádio **exigem ordem** do dono.
+
+## §16 — Rádio: custo medido, uso real e o TODO que sobrou (28/11 ~22:10)
+
+**Dono:** *"vamos analisar melhor isso, depois decido. se desligar e religar a
+rádio consumir os mesmos recursos, deixar ligado seria a melhor opção. Vamos
+voltar ao caderno e ver o que mais temos no TODO que pode ser feito agora"* +
+*"lembre que ainda estamos em desenvolvimento, logo tem poucos usuários"*.
+**Autor:** Freebuff (Buffy) — só medição e registro; nada parado/reiniciado.
+
+### Custo contínuo (medido)
+
+| Medida | Valor |
+|---|---|
+| CPU do container | 10,22 CPU-s / 60 s = **17,0 % de 1 núcleo** = **4,3 % dos 4** |
+| Por processo | `liquidsoap` 8,85 % · `valkey` 0,50 · `centrifugo` 0,45 · `icecast` 0,30 · `mariadb` 0,25 · `php` 0,20 |
+| Acumulado | **12,66 CPU-h em 2,8 dias ≈ 4,5 CPU-h/dia** |
+| RAM | 355,8 MiB (4,6 % da máquina) |
+| Máquina | busy 10,1 % / idle 89,9 % (4 núcleos) |
+| Energia | **não medida**: `intel-rapl` exige root, `sudo -n` indisponível |
+
+**Ligar/desligar × deixar ligada:** um boot custa dezenas de CPU-s; um dia
+tocando custa ~16.200 CPU-s. Três ordens de grandeza — a hipótese "custa o
+mesmo" não se sustenta. O preço de desligar é indisponibilidade.
+
+### Uso real (log do Icecast, 27/10 → 28/11, 22 dias)
+
+- 8.650 MB servidos; **15 dos 22 dias** com pelo menos uma sessão.
+- `172.20.0.1` (o servidor como cliente: painel/chat/radio-pro via tailnet, Edge
+  no Windows + `Lavf` = ffmpeg): 373 sessões, 8,39 GB.
+- `192.168.0.111` (celular na LAN): 5 sessões, 259 MB (~2,7 h).
+- `listeners.current = 0` é o **estado normal entre sessões** de uma rádio
+  pessoal — com o sistema em desenvolvimento, isso é prontidão, não desperdício.
+
+**Recomendação revista: deixar ligada.** Se o objetivo for CPU, o caminho barato
+é 192 → 128 kbps (configuração, não arquitetura). Checkbox do TODO reescrito com
+a premissa nova.
+
+### TODO: 22 abertos, o que dá para fazer agora
+
+**A) só código/medição (posso começar sem compra nem credencial):**
+
+1. **Pré-escuta no `/radio-pro`** — ouvir a faixa em quarentena antes de decidir.
+   Destrava os 38 arquivos de `revisar/` (item que hoje depende do dono decidir
+   às cegas). Médio.
+2. **Link/atalho do Homebox no `/site`** — hoje só responde em
+   `127.0.0.1:8470`/LAN `192.168.0.205:8470` e o site não tem link. Pequeno
+   (link honesto "só na LAN" ou proxy no portário). Pequeno/médio.
+3. **Enxugar prompt/contexto** — premissa já revista em 17/11 (cota é por
+   requisição, não por token): o ganho é latência e contexto útil, ~3,3 mil
+   caracteres por mensagem no log; `orcamento_janela` já existe. Exige medir
+   antes/depois. Médio.
+4. **Prova periódica dos suplentes** (`llama-server`, `kiwix`) — teste/timer que
+   consulta de verdade em vez de confiar em `Up 2 days`. Pequeno.
+5. **Aviso de retorno de energia** — software: Telegram quando o host volta
+   (BIOS "AC Recovery" é físico). Pequeno.
+6. **Reranker neural** (`CrossEncoderReranker` já existe, desligado) — decisão de
+   arquitetura + medição de ganho no RAG; grande risco/benefício incerto.
+
+**B) decisão do dono:** app por papel, I1 semantic cache, quarentena dos 38
+arquivos, connection pools (sem demanda — fechar = descartar), OTel/Grafana +
+alertas, VRAM no comparador (sem GPU).
+
+**C) compra/físico/credencial:** nobreak com USB, 2º nó, backup off-site, reteste
+7B, PIN do Bluetooth, foto→Homebox (visão), inventário Fase Nicky, WhatsApp Meta.

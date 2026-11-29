@@ -3733,3 +3733,33 @@ parada de container e qualquer mexida na rádio seguem dependendo de ordem.
 
 **Pela metade / próximo passo:** se o dono quiser o comportamento, implementar o
 porteiro; se quiser só o alívio, `stop` nos 4 ociosos + desligar a rádio.
+
+## 28/11/2026 — Custo da rádio medido e mapa do TODO
+
+**Autor:** Freebuff (Buffy) — ordem do dono (*"vamos analisar melhor isso,
+depois decido"* + *"voltar ao caderno e ver o que mais temos no TODO"*).
+
+### Criados
+
+- nenhum arquivo novo.
+
+### Modificados
+
+- `docs/AUDITORIA_USO_STACK.md` — seção "Custo medido da rádio e uso real":
+  4,5 CPU-h/dia (12,66 CPU-h em 2,8 dias), 17 % de 1 núcleo, 355,8 MiB, máquina
+  10,1 % busy; boot × dia tocando (~3 ordens); uso no log do Icecast (15 de 22
+  dias, 8,65 GB); recomendação revista para **deixar ligada**.
+- `docs/ANALISE_SISTEMA_TODO.md` — checkbox da rádio reescrito (ligada ×
+  porteiro, com a premissa medida).
+- `iniciar/session.json`, `iniciar/2026-11-28_conversa_omegadrakon.md` (§16),
+  `txt.txt`.
+
+### Intenção e estado
+
+**Pronto:** medição real de custo e de uso, com a conclusão de que desligar paga
+em indisponibilidade, não em CPU. Energia **não medida** (`intel-rapl` pede
+root) — declarado como limite, não estimado.
+
+**Pela metade / próximo passo:** o dono escolher o item A do TODO (pré-escuta no
+`/radio-pro`, Homebox no site, enxugar prompt, prova dos suplentes, aviso de
+retorno de energia).
