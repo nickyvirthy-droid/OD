@@ -127,6 +127,25 @@ class TestAquecimento:
         ) == 0
         assert len(chamadas) == 3
 
+    def test_lentidao_real_ainda_degrada(self, arquivo: Path, monkeypatch) -> None:
+        """Só a amostra de aquecimento sai: lentidão sustentada continua aparecendo."""
+        chamadas: list[str] = []
+
+        def fake(url: str, api_key: str, timeout: float):
+            chamadas.append(url)
+            return (1900.0 if len(chamadas) == 1 else 400.0), 200, True
+
+        monkeypatch.setattr(io_probe, "_uma_requisicao", fake)
+        serie_res = io_probe.serie(
+            "http://127.0.0.1:8000/health", "", 5, 5.0, 0.0, 1
+        )
+        assert serie_res["p95_ms"] == 400.0
+        io_probe.gravar_resultado(
+            arquivo, "health", "http://127.0.0.1:8000/health", serie_res, {}
+        )
+        r = check_latencia(None)
+        assert r["ok"] is False and r["status"] == "degraded"
+
     def test_health_fica_ok_com_a_amostra_fria_descartada(
         self, arquivo: Path, monkeypatch
     ) -> None:

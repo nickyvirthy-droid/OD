@@ -35,6 +35,10 @@ O `/health` aparecia `ok=false · degraded` com **um único** item fora de `up`:
 - **Testes:** `tests/test_io_monitor.py` — **19 passed** (6 casos novos na
   classe `TestAquecimento`, incluindo o de que `aquecimento=0` mantém o
   comportamento antigo e o de que o p95 fresco não degrada).
+- **Lentidão real não é mascarada:** caso novo garantindo que, se as amostras
+  **medidas** passarem do limite (400 ms com teto 250 ms), o `/health`
+  continua `degraded` — o descarte é só da amostra de aquecimento.
+  `tests/test_io_monitor.py` → **20 passed**.
 - **Contagem de requisições dos testes de `main()`:** `tests/test_tools_diversos_cobertura.py`
   (`TestMainDaSonda`) esperava exatamente `--series + --concurrentes` e acusou
   a requisição de aquecimento no gate completo (2 falhas, 6005 passed). Os dois
