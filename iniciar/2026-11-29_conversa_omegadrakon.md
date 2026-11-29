@@ -268,8 +268,9 @@ e as novidades vai colocando no final"* → virou a **regra 27**.
 
 **Entregue:** `integrations/radio_cantores.py` com `definir_curiosidade()` e
 `apagar_curiosidade()` — esta última apaga a tag/banco e chama
-`enriquecer_pendentes_em_lotes` (o gerador do pipeline) no venv do acervo, onde
-existe mutagen; o venv do od-core não tem. Tudo que é recusado (faixa
+`enriquecer_pendentes_em_lotes` (o gerador do pipeline) no venv do acervo. A tag
+é escrita em processo: o `.venv` do od-core tem mutagen 1.48.1 — a medição
+inicial olhou o `python3` do sistema, que não tem, e foi corrigida. Tudo que é recusado (faixa
 desconhecida, fora do acervo, arquivo ausente, texto >400) é recusado **sem
 gravar nada**. O placeholder "curiosidade pendente" não conta como gerada.
 
@@ -286,3 +287,31 @@ conferido; nada do acervo editado), catálogo real devolve 118 caracteres,
 4 códigos de erro conferidos na API viva. `test_radio_curadoria.py` **53
 passed**, focados **445**, gate **6000 / 20 skipped / 0 failed**; restart verde
 MainPID **711528**. Sem bump (`1.47.0+2085`).
+
+---
+
+## 12:05 — APROVAÇÃO GRAVA O GÊNERO NO TCON (item seguinte da lista)
+
+**Pedido:** seguir a sequência. Antes de implementar, o dono pediu prós e
+contras ("precisa me falar os pros e contras da atualização para eu decidir se
+implementa, exclui ou manda para o final da lista") e escolheu **"só gravar
+TCON (lote com um gênero)"**; também pediu para eu **sempre sugerir a melhor
+opção** nos pontos de decisão.
+
+**Causa medida antes:** `_mover_para_acervo` só movia a pasta. No acervo real,
+**27 das 30** faixas da quarentena não têm TCON — e o `atualizar_acervo.py`
+reclassifica pelo TCON, então a escolha do dono voltaria para "Outros" no ciclo
+seguinte. O select por faixa, sozinho, seria cosmético.
+
+**Entregue:** `_gravar_tcon()` no `radio_quarentena.py`, na aprovação individual
+e no lote; `tcon=false` explícito quando a tag falha (movimentação continua) e
+aviso na página. A decisão está registrada no TODO §4 (item resolvido sem o
+select por faixa).
+
+**Correção de premissa (regra 25):** o venv do `od-core` **tem** mutagen
+(1.48.1); a medição anterior pegou o `python3` do sistema. `_escrever_tit3`
+passou a escrever em processo; o venv do acervo ficou só para o gerador.
+
+**Provas:** TCON escrito e lido num MP3 real; 9 testes de escrita real com o
+`.venv`; gate **6004 passed / 23 skipped / 0 failed**; restart verde MainPID
+**741891**, `/health ok · up · 34 checks`; quarentena intacta em 30.

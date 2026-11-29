@@ -18,6 +18,7 @@ Arquiteto: Alex Projeti
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import urllib.error
 import urllib.request
@@ -878,3 +879,109 @@ class TestVinheta:
             d = json.loads(resp.read())
         assert resp.status == 200 and d["ok"] is True and d["playlist"] is True
         assert chamado["id"].endswith("Caminho II.mp3")
+
+
+
+class TestTconNaAprovacao:
+    """Decisão do dono (29/11): a aprovação grava o gênero no TCON.
+
+    Sem a tag, o `atualizar_acervo.py` reclassifica pelo TCON ausente e move a
+    faixa para "Outros" no ciclo seguinte — a escolha do dono seria desfeita.
+    Medido no acervo real: 27 das 30 faixas da quarentena não tinham TCON.
+    """
+
+    def test_arquivo_sem_cabecalho_nao_mente(self, tmp_path: Path) -> None:
+        # bytes que não são MP3: a tag não é gravada e o retorno diz False
+        alvo = tmp_path / "quebrado.mp3"
+        alvo.write_bytes(b"\xff\xfb" + b"\x00" * 100)
+        assert rq._gravar_tcon(alvo, "Rock") is False
+
+    def test_aprovacao_repasse_o_genero_para_a_tag(
+        self, quarentena: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        chamadas: list[tuple[str, str]] = []
+        monkeypatch.setattr(
+            rq, "_gravar_tcon",
+            lambda caminho, genero: chamadas.append(
+                (Path(caminho).name, genero)) or True)
+        r = rq.aprovar_faixa(
+            "revisar/Raul Seixas - Água Viva (Ao Vivo).mp3", "MPB",
+            ressincronizar=lambda: True)
+        assert r["ok"] is True and r["genero"] == "MPB" and r["tcon"] is True
+        assert chamadas == [("Raul Seixas - Água Viva (Ao Vivo).mp3", "MPB")]
+
+    def test_lote_grava_o_genero_em_cada_faixa(
+        self, quarentena: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        chamadas: list[tuple[str, str]] = []
+        monkeypatch.setattr(
+            rq, "_gravar_tcon",
+            lambda caminho, genero: chamadas.append(
+                (Path(caminho).name, genero)) or True)
+        r = rq.aprovar_faixas(
+            ["revisar/Raul Seixas - Água Viva (Ao Vivo).mp3",
+             "revisar/duplicadas/Raul Seixas - Gita.mp3"], "Gospel",
+            ressincronizar=lambda: True)
+        assert r["movidas"] == 2
+        assert all(a["tcon"] is True for a in r["aprovadas"])
+        assert chamadas == [
+            ("Raul Seixas - Água Viva (Ao Vivo).mp3", "Gospel"),
+            ("Raul Seixas - Gita.mp3", "Gospel"),
+        ]
+
+    def test_falha_da_tag_nao_desfaz_a_movimentacao(
+        self, quarentena: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(rq, "_gravar_tcon", lambda caminho, genero: False)
+        r = rq.aprovar_faixa(
+            "revisar/Raul Seixas - Água Viva (Ao Vivo).mp3", "Rock",
+            ressincronizar=lambda: True)
+        assert r["ok"] is True and r["tcon"] is False
+        assert (quarentena / r["caminho"]).is_file()
+
+
+@pytest.mark.skipif(
+    importlib.util.find_spec("mutagen") is None,
+    reason="mutagen só no .venv (o gate roda no python3 do sistema)")
+class TestTconReal:
+    """Escrita de verdade na tag — provada onde o mutagen existe."""
+
+    @staticmethod
+    def _mp3_valido(caminho: Path) -> Path:
+        """Um frame MPEG válido — o `_mp3()` falso não passa no `MP3()`."""
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        frame = bytes([0xFF, 0xFB, 0x90, 0x64]) + b"\x00" * 413
+        caminho.write_bytes(frame * 3)
+        return caminho
+
+    @staticmethod
+    def _tcon_lido(caminho: Path) -> str:
+        from mutagen.id3 import ID3
+
+        return str(ID3(caminho).get("TCON", [""])[0])
+
+    def test_grava_e_le_o_tcon(self, tmp_path: Path) -> None:
+        alvo = self._mp3_valido(tmp_path / "prova.mp3")
+        assert rq._gravar_tcon(alvo, "MPB") is True
+        assert self._tcon_lido(alvo) == "MPB"
+
+    def test_aprovacao_individual_grava_o_genero_escolhido(
+        self, quarentena: Path
+    ) -> None:
+        nome = "revisar/Raul Seixas - Agua Viva.mp3"
+        self._mp3_valido(quarentena / nome)
+        r = rq.aprovar_faixa(nome, "MPB", ressincronizar=lambda: True)
+        assert r["ok"] is True and r["genero"] == "MPB" and r["tcon"] is True
+        assert self._tcon_lido(quarentena / r["caminho"]) == "MPB"
+
+    def test_lote_grava_o_genero_em_cada_faixa(self, quarentena: Path) -> None:
+        self._mp3_valido(quarentena / "revisar/Raul Seixas - Agua Viva.mp3")
+        self._mp3_valido(quarentena / "revisar/Raul Seixas - Gita.mp3")
+        r = rq.aprovar_faixas(
+            ["revisar/Raul Seixas - Agua Viva.mp3",
+             "revisar/Raul Seixas - Gita.mp3"], "Gospel",
+            ressincronizar=lambda: True)
+        assert r["movidas"] == 2
+        assert all(a["tcon"] is True for a in r["aprovadas"])
+        for aprovada in r["aprovadas"]:
+            assert self._tcon_lido(quarentena / aprovada["caminho"]) == "Gospel"

@@ -718,9 +718,19 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `tests/test_radio_quarentena.py` **96 passed**, `test_api` **215** (156
       rotas), gate completo **5990 / 20 skipped / 0 failed**; restart verde
       MainPID 639488.
-- [ ] **Gênero por faixa dentro do lote** (sugestão de 29/11) — hoje o lote
-      usa um gênero só; um pot-pourri que é MPB junto de 20 rocks vira MPB em
-      lote separado (ou o filtro mais fino resolve).
+- [x] **Gênero por faixa dentro do lote** (sugestão de 29/11) — **RESOLVIDO
+      29/11 pela decisão do dono: gravar o TCON no lote inteiro, sem select por
+      faixa.** A causa não era o lote: `_mover_para_acervo` só movia a pasta e
+      **não gravava o gênero na tag** — medido no acervo real, **27 das 30**
+      faixas da quarentena estavam sem TCON, então o `atualizar_acervo.py`
+      reclassificaria todas para "Outros" no ciclo seguinte e desfaria a
+      escolha. Agora `_gravar_tcon()` escreve o TCON na aprovação (individual e
+      em lote, um gênero por lote, best-effort com `tcon=false` explícito) e a
+      página avisa quando a tag não foi gravada. O select por faixa fica fora:
+      com a tag certa, lote misto continua sendo caso de dois lotes, e a tela
+      não ganha mais um controle por linha. `test_radio_quarentena.py` **100
+      passed / 4 skipped** (contrato no gate) e **9 testes de escrita real**
+      rodando com o `.venv` (mutagen).
 - [ ] **Confirmar o lote faixa a faixa na tela** (sugestão de 29/11) — o
       confirm() mostra só a contagem; listar as recusadas depois do retorno
       (com atalho para o ✎) evita procurar na lista quem ficou para trás.
@@ -1892,8 +1902,8 @@ dono. O que já existe e o que falta está em cada item.
       `apagar_curiosidade()` apaga e **pede outra ao gerador na hora** (reusa
       `enriquecer_pendentes_em_lotes`, o mesmo do pipeline; sem Gemini cai no
       `enriquecer_fallback`). Grava os dois lugares juntos: tag `TIT3` (escrita
-      no venv do acervo, onde vive o mutagen — o venv do od-core não tem) e a
-      coluna `curiosidade` do `acervo.db`. Texto normalizado, teto de 400
+      em processo — o `.venv` do `od-core` tem mutagen 1.48.1; quem não tem é o
+      `python3` do sistema) e a coluna `curiosidade` do `acervo.db`. Texto normalizado, teto de 400
       caracteres; faixa fora do acervo/arquivo sumido é recusada sem tocar em
       nada. Placeholder "curiosidade pendente" **não** conta como gerada
       (`gerou=false`, `placeholder=true`) — não se esconde a falha do Gemini.

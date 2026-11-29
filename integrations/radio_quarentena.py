@@ -516,6 +516,37 @@ def caminho_do_acervo(caminho: str, base: Optional[Path] = None) -> Optional[Pat
     return alvo
 
 
+def _gravar_tcon(caminho: Path, genero: str) -> bool:
+    """Grava o gênero no TCON do MP3 (decisão do dono, 29/11).
+
+    A aprovação só movia a pasta — e o `atualizar_acervo.py` reclassifica pelo
+    TCON, então uma faixa sem tag voltaria para `Outros` no ciclo seguinte e a
+    escolha do dono seria desfeita. Medido no acervo: **27 das 30** faixas da
+    quarentena estão sem TCON. Best-effort: se a tag falhar, a movimentação
+    continua valendo e o retorno diz `tcon=false` (nada é escondido).
+    """
+    try:
+        from mutagen.id3 import ID3, TCON
+        from mutagen.mp3 import MP3
+    except Exception:                 # pragma: no cover — dependência ausente
+        return False
+    try:
+        if caminho.suffix.lower() != ".mp3":
+            return False
+        MP3(caminho)                  # valida o cabeçalho antes de escrever
+        try:
+            tags = ID3(caminho)
+        except Exception:             # arquivo sem ID3: cria um
+            tags = ID3()
+        tags.setall("TCON", [TCON(encoding=3, text=[genero])])
+        tags.save(caminho, v2_version=3)
+        return True
+    except Exception as exc:
+        log.warn("TCON não gravado", arquivo=caminho.name,
+                 error=type(exc).__name__)
+        return False
+
+
 def _mover_para_acervo(identificador: str, genero: str,
                        raiz: Path) -> dict[str, Any]:
     """Move UMA faixa para `acervo/<gênero>/` (sem sync — quem chama decide).
@@ -545,9 +576,12 @@ def _mover_para_acervo(identificador: str, genero: str,
     except OSError as exc:
         log.warn("aprovar faixa falhou", arquivo=alvo.name, error=str(exc))
         return {"ok": False, "id": identificador, "motivo": "falha_mover"}
+    # O gênero vai junto na tag: sem isso o ciclo do atualizador reclassifica
+    # pelo TCON (ausente → "Outros") e desfaz a escolha do dono.
+    tcon = _gravar_tcon(destino, pasta_genero.name)
     return {"ok": True, "id": identificador, "caminho":
             destino.resolve().relative_to(raiz).as_posix(), "artista": artista,
-            "titulo": titulo, "genero": pasta_genero.name}
+            "titulo": titulo, "genero": pasta_genero.name, "tcon": tcon}
 
 
 def _sincronizar_acervo(ressincronizar: Optional[Any] = None) -> bool:

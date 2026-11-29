@@ -846,28 +846,12 @@ def excluir_musica_do_acervo(
 #  gerador (o MESMO do pipeline: `enriquecer_pendentes_em_lotes`) cria outra.
 #  O texto mora em dois lugares e os dois são atualizados juntos: a tag TIT3 do
 #  MP3 (que o pipeline/AzuraCast leem) e a coluna `curiosidade` do acervo.db
-#  (que o `/radio-pro` e a locução leem). mutagen não existe no venv do
-#  od-core — por isso a tag é escrita no venv do acervo, como o sync já faz.
+#  (que o `/radio-pro` e a locução leem). A tag é escrita aqui mesmo: o venv do
+#  `od-core` tem mutagen (1.48.1) — quem não tem é o `python3` do sistema. O
+#  venv do acervo só é necessário para o GERADOR (módulo `musica`).
 # ---------------------------------------------------------------------------
 
 CURIOSIDADE_MAX = 400
-
-_ESCREVER_TIT3 = r"""
-import os
-from mutagen.id3 import ID3, TIT3
-
-caminho = os.environ["OD_TIT3_PATH"]
-texto = os.environ.get("OD_TIT3_TEXTO", "")
-try:
-    tags = ID3(caminho)
-except Exception:
-    tags = ID3()
-if texto:
-    tags.setall("TIT3", [TIT3(encoding=3, text=[texto])])
-else:
-    tags.delall("TIT3")
-tags.save(caminho)
-"""
 
 _GERAR_CURIOSIDADE = r"""
 import json, os
@@ -933,27 +917,31 @@ def _faixa_do_acervo(
             str(linha[3] or ""))
 
 
-def _escrever_tit3(alvo: Path, texto: str, *, timeout: int = 60) -> bool:
-    """Grava (ou remove, com texto vazio) o TIT3 no venv do acervo."""
-    if not MUSICA_PYTHON.exists():
-        log.warn("venv do acervo ausente; TIT3 nao gravado",
-                 python=str(MUSICA_PYTHON))
-        return False
-    ambiente = dict(os.environ)
-    ambiente["OD_TIT3_PATH"] = str(alvo)
-    ambiente["OD_TIT3_TEXTO"] = texto
+def _escrever_tit3(alvo: Path, texto: str) -> bool:
+    """Grava (ou remove, com texto vazio) o TIT3 do MP3 — best-effort."""
     try:
-        proc = subprocess.run([str(MUSICA_PYTHON), "-c", _ESCREVER_TIT3],
-                              cwd=str(BASE_MUSICAS), capture_output=True,
-                              text=True, timeout=timeout, env=ambiente)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        log.warn("gravar TIT3 falhou", error=type(exc).__name__)
+        from mutagen.id3 import ID3, TIT3
+        from mutagen.mp3 import MP3
+    except Exception:                 # pragma: no cover — dependência ausente
         return False
-    if proc.returncode != 0:
-        log.warn("gravar TIT3 saiu com erro", codigo=proc.returncode,
-                 stderr=(proc.stderr or "")[-200:])
+    try:
+        if alvo.suffix.lower() != ".mp3":
+            return False
+        MP3(alvo)                     # valida o cabeçalho antes de escrever
+        try:
+            tags = ID3(alvo)
+        except Exception:             # arquivo sem ID3: cria um
+            tags = ID3()
+        if texto:
+            tags.setall("TIT3", [TIT3(encoding=3, text=[texto])])
+        else:
+            tags.delall("TIT3")
+        tags.save(alvo, v2_version=3)
+        return True
+    except Exception as exc:
+        log.warn("TIT3 nao gravado", arquivo=alvo.name,
+                 error=type(exc).__name__)
         return False
-    return True
 
 
 def _gerar_curiosidade(alvo: Path, *, timeout: int = 180

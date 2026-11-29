@@ -4049,9 +4049,20 @@ o TODO §9.
 
 `integrations/radio_cantores.py`: `definir_curiosidade()` e
 `apagar_curiosidade()` (apaga e pede outra ao gerador do pipeline no mesmo
-passo), gravando `TIT3` (no venv do acervo, onde há mutagen) e a coluna
+passo), gravando `TIT3` (em processo; mutagen 1.48.1 no `.venv`) e a coluna
 `curiosidade` do `acervo.db`. `POST /api/radio/musicas/curiosidade` (157 rotas,
 gate do dono) e botão `✎ Curiosidade` na curadoria do `/radio-pro`.
 `catalogo_musicas` passou a devolver `curiosidade` com fallback de SELECT para
 banco antigo. `test_radio_curadoria.py` **53**; gate **6000/20/0**; restart
 MainPID **711528**. Registrada a regra 27 (sequência primeiro, novidade no fim).
+
+### 29/11/2026 — Aprovação grava o gênero no TCON (autor: Freebuff/Buffy)
+
+`integrations/radio_quarentena.py`: `_gravar_tcon()` depois do rename, na
+aprovação individual e no lote (decisão do dono: um gênero por lote, sem select
+por faixa). Causa medida: 27 das 30 faixas da quarentena sem TCON — o
+`atualizar_acervo.py` reclassificaria para "Outros". `tcon=false` explícito
+quando a tag falha; a página avisa. Corrigida a premissa do mutagen (existe no
+`.venv`: 1.48.1) e `_escrever_tit3` passou a escrever em processo.
+`test_radio_quarentena.py` **100/4** no gate e **9** com o `.venv`; gate
+**6004/23/0**; restart MainPID **741891**.

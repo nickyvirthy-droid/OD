@@ -618,8 +618,12 @@
         var d = res.d;
         if (d.ok) {
           qtStatus("✓ \"" + d.titulo + "\" entrou em acervo/" + d.genero +
+            (d.tcon === false
+              ? " — mas não consegui gravar o gênero na tag; o próximo" +
+                " atualizador do acervo pode mover a faixa para Outros."
+              : " (gênero gravado na tag)") +
             (d.sync ? " e sincronizou com a rádio" :
-                      " (o sync falhou; o próximo indexa)"));
+                      "; o sync falhou e o próximo indexa"));
           qtCarrega();
         } else if (d.motivo === "ja_existe") {
           qtStatus("Já existe no acervo: " + (d.destino || ""));
@@ -970,7 +974,12 @@
         var semArtista = (d.recusadas || []).filter(function (r) {
           return r.motivo === "artista_obrigatorio";
         }).length;
+        var semTag = (d.aprovadas || []).filter(function (a) {
+          return a.tcon === false;
+        }).length;
         qtStatus("✓ " + d.movidas + " aprovada(s) em " + genero +
+          (semTag ? " (" + semTag + " sem o gênero na tag; o atualizador" +
+            " pode mover para Outros)" : " (gênero gravado na tag)") +
           (recusadas ? " · " + recusadas + " recusada(s)" +
             (semArtista ? " (" + semArtista + " sem artista)" : "") : "") +
           (d.sync ? " · acervo sincronizado" : " · sync pendente"));

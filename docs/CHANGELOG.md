@@ -12,6 +12,34 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Aprovação grava o gênero no TCON (2026-11-29, sem bump)
+
+Decisão do dono sobre o item "gênero por faixa dentro do lote": **um gênero por
+lote, mas gravado na tag** — sem select por faixa. A medição mostrou que o
+problema não era o lote.
+
+- **Causa medida:** `_mover_para_acervo` só movia a pasta — não gravava o
+  gênero na tag. No acervo real, **27 das 30** faixas da quarentena estão sem
+  TCON; o `atualizar_acervo.py` reclassifica pelo TCON (ausente → "Outros"), ou
+  seja, a escolha do dono seria **desfeita** no ciclo seguinte.
+- **Correção:** `_gravar_tcon()` em `integrations/radio_quarentena.py`, chamada
+  depois do rename na aprovação individual **e** no lote. Best-effort: se a tag
+  falhar, a movimentação continua valendo e o retorno traz `tcon=false`; a
+  página avisa ("sem o gênero na tag; o atualizador pode mover para Outros").
+- **Correção de premissa (regra 25):** a entrega anterior da curiosidade dizia
+  que o venv do `od-core` não tinha mutagen. **Tem** (1.48.1) — a medição
+  inicial olhou o `python3` do sistema. `_escrever_tit3` passou a escrever a
+  tag **em processo**, sem subprocess; o venv do acervo ficou só para o gerador
+  (módulo `musica`), que realmente precisa dele.
+- **Provas:** escrita e leitura do TCON num MP3 real sintético; aprovação
+  individual e lote gravando o gênero escolhido (9 testes rodando com o
+  `.venv`, onde o mutagen existe). No gate (sem mutagen) ficam 4 testes de
+  contrato e 4 skips explícitos. `test_radio_quarentena.py` **100 passed / 4
+  skipped**; gate completo **6004 passed / 23 skipped / 0 failed** (279 s);
+  `od-core` MainPID **741891**, `NRestarts=0`, `/health` `ok=true · up · 34
+  checks` (o `mqtt` volta ~30 s depois do restart), journal `-p err` **0**.
+  Quarentena intacta em **30** faixas — nada do dono foi movido. Sem bump.
+
 ## Curiosidade da música: reescrever ou apagar (2026-11-29, sem bump)
 
 Ordem do dono (29/11): poder **apagar ou reescrever** a curiosidade de uma
@@ -23,7 +51,8 @@ que ele mandou seguir em sequência (regra 27).
   do pipeline (`enriquecer_pendentes_em_lotes`; sem Gemini, o
   `enriquecer_fallback`). Os dois lugares andam juntos: tag `TIT3` do MP3 e a
   coluna `curiosidade` do `acervo.db`. A tag é escrita no **venv do acervo**
-  (o venv do od-core não tem mutagen) — mesma tática do sync existente.
+  em processo, com o mutagen 1.48.1 do `.venv` (o `python3` do sistema não
+  tem; o venv do acervo só é usado pelo gerador, que precisa do `musica`).
 - **Honestidade:** o placeholder "curiosidade pendente" do fallback **não**
   conta como gerada (`gerou=false`, `placeholder=true`); texto normalizado e
   teto de 400 caracteres; caminho fora do acervo, arquivo sumido ou faixa
