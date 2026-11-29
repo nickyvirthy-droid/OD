@@ -7422,8 +7422,15 @@
     "uso_do_dono": "Journal: 05:30 aprovou medley Al Capone; 05:32 apagou Thor (Ao Vivo); 05:34 aprovou Be Bop a Lula (Ao Vivo); 05:38 apagou Blue Moon (Ao Vivo).",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T05:42:00-03:00",
+  "updated_at": "2026-11-29T06:20:00-03:00",
   "topic": "OmegaDrakon: vinhetas (as tres curtas na playlist da estacao, fora do acervo) e quarentena em uso pelo dono.",
   "next": "O dono seguir decidindo as 31 restantes; republicar vinheta se a estacao cair; bump/APK quando quiser.",
-  "last_turn": "2026-11-29T05:42:00-03:00 — vinheta entregue e as 3 curtas publicadas (playlist vinhetas: 5 faixas/159 s); 73 testes."
+  "last_turn": "2026-11-29T06:20:00-03:00 — atualizador do acervo entrou (503 faixas sem divida de curiosidade/genero) e o pedido da curiosidade editavel foi para o TODO.",
+  "atualizador_acervo_2026_11_29": {
+    "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
+    "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",
+    "testes": "tests/test_atualizar_acervo.py 15 testes.",
+    "todo": "Registrado em docs/ANALISE_SISTEMA_TODO.md §9: dono quer apagar ou trocar a curiosidade da musica; apagar => sistema gera outra.",
+    "autor": "Freebuff (Buffy)"
+  }
 }

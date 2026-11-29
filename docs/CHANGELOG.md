@@ -56,6 +56,18 @@ Duas frentes fechadas com medição:
   faixas / 159 s**. Dois bugs medidos e corrigidos no caminho: o sync do
   pipeline chamava um binário `azuracast` inexistente no container (o certo é
   `azuracast_cli`) e a busca da API ia sem URL-encode.
+- **Atualizador do acervo.** `tools/atualizar_acervo.py` fecha o ciclo da
+  quarentena: faixa aprovada cai em `Outros/` e o atualizador **enriquece** o
+  que falta (`enriquecer_pendentes_em_lotes`: curiosidade/TIT3, pronúncia,
+  ano, gênero via Gemini), **reclassifica** pelo `TCON`
+  (`classificar_por_genero`), **reindexa/publica**
+  (`radio_cantores._ressincronizar`) e **aquece as letras** no cache da área
+  do ouvinte (`letra_da_musica`). “curiosidade pendente” (fallback antigo)
+  passou a contar como falta: **141** faixas reescritas — o acervo ficou com
+  **0** sem curiosidade e **0** sem gênero (503 faixas). CLI com `--json` e
+  flag por etapa; `tests/test_atualizar_acervo.py` — **15**.
+  Pedido do dono anotado no TODO §9: **apagar ou trocar a curiosidade** pela
+  tela — apagar faz o sistema gerar outra (ainda não implementado).
 
 ## Pré-escuta da quarentena e prova dos suplentes (2026-11-28, sem bump)
 

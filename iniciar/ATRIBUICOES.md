@@ -3849,3 +3849,12 @@ tela, com select de gênero. `test_radio_quarentena.py` **67**; `test_api`
 (26,5 s / 55,9 s / 50,6 s) foram publicadas; playlist com **5 faixas/159 s**.
 Corrigidos o comando de sync (`azuracast_cli` direto, sem o binário
 `azuracast`) e o URL-encode da busca. `test_radio_quarentena.py` **73**.
+
+### 29/11/2026 — Atualizador do acervo
+
+`tools/atualizar_acervo.py`: enriquece o que falta (curiosidade/pronúncia/ano/
+gênero com o Gemini do pipeline), reclassifica por `TCON`, reindexa e publica, e
+aquece as letras. Zerou a dívida de 141 “curiosidade pendente” — 503 faixas, 0
+sem curiosidade e 0 sem gênero. `test_atualizar_acervo.py` **15**.
+Pedido do dono da curiosidade editável/apagável (apagar ⇒ gera outra) foi para
+o TODO §9.

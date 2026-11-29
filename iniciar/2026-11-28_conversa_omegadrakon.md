@@ -860,3 +860,35 @@ colocar elas no acervo normal, quero jogar como vinhetas"*.
   do Al Capone, 05:32 apagou a “Thor (Ao Vivo)”, 05:34 aprovou “Be Bop a Lula
   (Ao Vivo)”, 05:38 apagou “Blue Moon (Ao Vivo)” — ou seja, os botões novos
   estão sendo usados de verdade.
+
+## §22 — Atualizador do acervo + TODO da curiosidade (29/11 ~06:15)
+
+**Dono:** *"vamos jogar todas as músicas da quarentena que aprovar em outros,
+depois você roda um atualizador que reclassifica e coloca a letra e tudo o mais
+que faltar"* e, em seguida, *"coloque no TODO: quero apagar ou trocar a
+curiosidade da música. Se apagar o sistema vai gerar outra."*
+
+- Aprovação já entra em **`acervo/Outros/`** por padrão (o select vem em
+  “Outros”); a reclassificação de verdade é do atualizador — o dono quer
+  aprovar rápido e deixar a ordem para depois.
+- Novo **`tools/atualizar_acervo.py`** (CLI, `--json`, flags por etapa):
+  1. **enriquece** o que falta no `acervo/` com a mesma função do pipeline
+     (`enriquecer_pendentes_em_lotes`: curiosidade/TIT3, pronúncia, ano, gênero
+     via Gemini; sem chave, `enriquecer_fallback`);
+  2. **reclassifica** por TCON (`classificar_por_genero`);
+  3. **reindexa + publica** (`radio_cantores._ressincronizar`);
+  4. **aquece as letras** no cache da área do ouvinte (`letra_da_musica`).
+- **Dívida encontrada e zerada:** 141 faixas ainda tinham a curiosidade
+  genérica “curiosidade pendente” (fallback antigo). O atualizador passou a
+  tratar esse texto como **falta** e o Gemini reescreveu — o acervo ficou com
+  **0** sem curiosidade, **0** sem gênero e **0** com placeholder (503 faixas).
+  Gêneros reequilibrados: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36,
+  Internacional 30, Sertanejo 20, Eletrônica 10.
+- Playlists do AzuraCast republicadas com os pesos novos (Gospel 159,
+  Outros 116, Rock 87, Internacional 30).
+- `tests/test_atualizar_acervo.py`: **15** testes (ordem das etapas, flags,
+  venv ausente, parsing do `RESULTADO:`, cache de letras, limites).
+- **TODO (`docs/ANALISE_SISTEMA_TODO.md` §9):** item novo do dono — apagar ou
+  trocar a curiosidade de uma faixa pela tela; **apagar ⇒ o sistema gera
+  outra**. Ficou registrado com o escopo técnico (TIT3 + `acervo.db`, reusar o
+  enriquecedor, decidir imediato × fila). Não foi implementado: é item de TODO.
