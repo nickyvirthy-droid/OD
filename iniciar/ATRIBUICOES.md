@@ -3840,3 +3840,12 @@ roda o sync do pipeline: índice + m3u + AzuraCast). Botões “▶ acervo” e 
 tela, com select de gênero. `test_radio_quarentena.py` **67**; `test_api`
 **154 rotas**. `od-core` reiniciado. As 6 faixas sem original foram listadas no
 §20 da transcrição.
+
+### 29/11/2026 — Vinhetas
+
+`POST /api/radio/quarentena/vinheta` + botão 📢: a faixa sai do acervo de música
+(vai para `vinhetas/` no host) e é publicada na playlist `vinhetas` da estação
+(cópia para `media/vinhetas/` + `media:sync` + atribuição). As três curtas
+(26,5 s / 55,9 s / 50,6 s) foram publicadas; playlist com **5 faixas/159 s**.
+Corrigidos o comando de sync (`azuracast_cli` direto, sem o binário
+`azuracast`) e o URL-encode da busca. `test_radio_quarentena.py` **73**.

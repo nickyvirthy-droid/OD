@@ -207,7 +207,7 @@ AUTH_EXEMPT_PATHS = frozenset(
      "/api/radio/quarentena", "/api/radio/quarentena/audio",
      "/api/radio/quarentena/editar", "/api/radio/quarentena/apagar",
      "/api/radio/quarentena/acervo-audio",
-     "/api/radio/quarentena/aprovar",
+     "/api/radio/quarentena/aprovar", "/api/radio/quarentena/vinheta",
      # /f/*: o gate é o cookie od_sessao + papel admin no handler
      # (APIHandler.ferramentas) — o dispatch não exige header.
      ROTA_FERRAMENTAS,
@@ -470,6 +470,10 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
      "api_radio_quarentena_acervo_audio", False),
     ("POST", "/api/radio/quarentena/aprovar",
      "api_radio_quarentena_aprovar", False),
+    # Vinheta (ordem do dono, 29/11): as faixas curtas vão para `vinhetas/` e
+    # para a playlist `vinhetas` da estação, fora do acervo de música.
+    ("POST", "/api/radio/quarentena/vinheta",
+     "api_radio_quarentena_vinheta", False),
     # Registro Mestre: consulta pública de autenticidade de peças — o ID
     # vem GRAVADO na peça; público sem credencial (mesma natureza de
     # /app/version, v. AUTH_EXEMPT_PATHS). /registry (lista) alimenta a
@@ -7159,6 +7163,28 @@ class APIHandler(BaseHTTPRequestHandler):
                       "artista_obrigatorio": 400,
                       "titulo_obrigatorio": 400}.get(
                           str(resultado.get("motivo")), 404)
+            self._json(status, resultado)
+            return
+        self._json(200, resultado)
+
+    def api_radio_quarentena_vinheta(self) -> None:
+        """POST /api/radio/quarentena/vinheta — a faixa vira vinheta (dono).
+
+        Body: {"id": "reprovadas/x.mp3"}. Move para `vinhetas/` (fora do
+        acervo de música) e publica na playlist `vinhetas` da estação — o
+        mesmo lugar do `anuncio_musica.mp3`. Se a estação estiver fora, a
+        faixa fica em `vinhetas/` com `publicado=false` e dá para repetir.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import radio_quarentena
+
+        corpo = self._read_json() or {}
+        resultado = radio_quarentena.enviar_para_vinhetas(
+            str(corpo.get("id") or ""))
+        if not resultado.get("ok"):
+            status = {"ja_existe": 409}.get(
+                str(resultado.get("motivo")), 404)
             self._json(status, resultado)
             return
         self._json(200, resultado)

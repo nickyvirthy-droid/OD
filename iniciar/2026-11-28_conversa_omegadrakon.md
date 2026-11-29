@@ -832,3 +832,31 @@ das 6 faixas que ficaram sem original"*.
 As 3 primeiras não têm título igual/parecido no acervo (as duas primeiras têm
 título comum curto — a contenção de título comum foi recusada de propósito); as
 3 de `reprovadas/` falharam por qualidade, não por duplicata.
+
+## §21 — Vinhetas (29/11 ~05:40)
+
+**Dono:** *"gostei das três músicas com menos de um minuto, mas não quero
+colocar elas no acervo normal, quero jogar como vinhetas"*.
+
+- As três são exatamente as de `reprovadas/`: **26,5 s** (Be Bop a Lulla),
+  **55,9 s** (Caminho II) e **50,6 s** (Introdução: Good Rockin' Tonight) — as
+  reprovadas por duração.
+- Botão **📢** na quarentena → `POST /api/radio/quarentena/vinheta`:
+  move para `vinhetas/` (host, **fora de `acervo/`**, fora do `acervo.db` e das
+  playlists de gênero), copia para `media/vinhetas/` da estação, roda
+  `azuracast:media:sync` e **atribui à playlist `vinhetas` (id 2)** — a mesma
+  do `anuncio_musica.mp3`.
+- **Bug medido e corrigido:** o comando de sync do pipeline
+  (`docker exec … azuracast azuracast_cli …`) **não existe** no container (o
+  entrypoint não é o binário); o certo é `docker exec -u azuracast azuracast
+  azuracast_cli azuracast:media:sync nicky`. E o termo de busca da API ia sem
+  URL-encode (espaço/acento/“⧸” quebravam o `Request`) — corrigido com
+  `quote()`. Sem isso a faixa ficava no disco e **fora** da playlist.
+- Estado final da playlist `vinhetas`: **5 faixas, 159 s** (as 3 novas + as 2
+  locuções), cada uma com `playlists: ["vinhetas"]`.
+- Quarentena: **31** (25 em `revisar/`, 5 em `duplicadas/`, 0 em
+  `reprovadas/`). `tests/test_radio_quarentena.py`: **73**.
+- **Uso ao vivo do dono no meio do turno** (journal): 05:30 aprovou o medley
+  do Al Capone, 05:32 apagou a “Thor (Ao Vivo)”, 05:34 aprovou “Be Bop a Lula
+  (Ao Vivo)”, 05:38 apagou “Blue Moon (Ao Vivo)” — ou seja, os botões novos
+  estão sendo usados de verdade.

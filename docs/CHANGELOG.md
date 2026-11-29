@@ -46,8 +46,16 @@ Duas frentes fechadas com medição:
   Título.mp3` e roda o **mesmo sync do pipeline**
   (`radio_cantores._ressincronizar` → índice + `.m3u` + AzuraCast no venv do
   acervo). Sem artista → 400; destino existente → 409; sync que falha não
-  desfaz a mudança. `test_radio_quarentena.py` — **67**; `test_api` — **154
+  desfaz a mudança. `test_radio_quarentena.py` — **73**; `test_api` — **155
   rotas**.
+- **Vinheta.** **📢** em `POST /api/radio/quarentena/vinheta`: a faixa sai do
+  acervo de música (vai para `vinhetas/`, fora do `acervo.db` e das playlists
+  de gênero), é copiada para `media/vinhetas/`, entra no `media:sync` e é
+  atribuída à playlist **`vinhetas` (id 2)**. As três curtas reprovadas por
+  duração (26,5 s / 55,9 s / 50,6 s) foram publicadas: playlist com **5
+  faixas / 159 s**. Dois bugs medidos e corrigidos no caminho: o sync do
+  pipeline chamava um binário `azuracast` inexistente no container (o certo é
+  `azuracast_cli`) e a busca da API ia sem URL-encode.
 
 ## Pré-escuta da quarentena e prova dos suplentes (2026-11-28, sem bump)
 

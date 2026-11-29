@@ -669,6 +669,35 @@
       .catch(function () { qtStatus("Falha de rede — tente de novo."); });
   }
 
+  function qtVinheta(f) {
+    if (!window.confirm("Enviar \"" + f.titulo + "\" como VINHETA?\n\n" +
+        "She sai do acervo de música e entra na playlist de vinhetas da rádio " +
+        "(junto com o anúncio da locutora).")) return;
+    qtStatus("Publicando vinheta…");
+    fetch("/api/radio/quarentena/vinheta", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: f.id })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        var d = res.d;
+        if (d.ok) {
+          qtStatus("📢 \"" + f.titulo + "\" é vinheta" +
+            (d.publicado ? (d.playlist ? " e está na playlist da rádio."
+                                       : " no disco; a playlist não confirmou.")
+                         : " no disco, mas a estação não publicou (" +
+                           (d.motivo || "fora do ar") + ")."));
+          qtCarrega();
+        } else if (d.motivo === "ja_existe") {
+          qtStatus("Já existe essa vinheta: " + (d.destino || ""));
+        } else {
+          qtStatus("Não deu para enviar como vinheta agora.");
+        }
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
+
   function qtApagar(f) {
     var nome = (f.artista ? f.artista + " — " : "") + f.titulo;
     if (!window.confirm("APAGAR \"" + nome + "\"?\n\n" +
@@ -806,6 +835,12 @@
       aprovar.textContent = "✓";
       aprovar.title = "Aprovar: entra no acervo (com o nome atual)";
       aprovar.addEventListener("click", function () { qtAprovarBox(f, linha); });
+      var vinheta = document.createElement("button");
+      vinheta.className = "btn";
+      vinheta.type = "button";
+      vinheta.textContent = "📢";
+      vinheta.title = "Enviar como vinheta (playlist de vinhetas, fora do acervo)";
+      vinheta.addEventListener("click", function () { qtVinheta(f); });
       var apagar = document.createElement("button");
       apagar.className = "btn";
       apagar.type = "button";
@@ -814,6 +849,7 @@
       apagar.addEventListener("click", function () { qtApagar(f); });
       acoes.appendChild(b);
       acoes.appendChild(aprovar);
+      acoes.appendChild(vinheta);
       acoes.appendChild(ed);
       acoes.appendChild(apagar);
       linha.appendChild(info);

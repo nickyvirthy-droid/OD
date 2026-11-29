@@ -7325,6 +7325,15 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 311529,
+      "commit": "610a8c2",
+      "branch": "master",
+      "iniciado_em": "2026-11-29T05:34:22-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7405,8 +7414,16 @@
     "sem_original": "6 faixas: Quero Mais (feat. Wanderlea), Voce, Desconhecido (duplicadas), Be Bop a Lulla, Caminho II, Introducao: Good Rockin' Tonight.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T05:20:00-03:00",
-  "topic": "OmegaDrakon: quarentena completa (ouvir versao do acervo, aprovar com sync do pipeline, corrigir, apagar) e RAG verde.",
-  "next": "O dono decidir as 37 restantes (ouvir o par e aprovar/apagar); pareamento das 6 sem original; bump/APK quando quiser.",
-  "last_turn": "2026-11-29T05:20:00-03:00 — ouvir acervo (206) e aprovar (move + sync do pipeline) entregues; 67 testes; 6 sem original listadas."
+  "vinhetas_2026_11_29": {
+    "pedido": "Dono: as tres musicas com menos de um minuto (reprovadas por duracao) devem virar vinhetas, nao entrar no acervo normal.",
+    "feito": "Botao vinheta (POST /api/radio/quarentena/vinheta): move para vinhetas/ no host (fora de acervo/, do acervo.db e das playlists de genero), copia para media/vinhetas, roda azuracast:media:sync e atribui a playlist 'vinhetas' (id 2). Tres faixas: Be Bop a Lulla (26,5 s), Caminho II (55,9 s), Introducao: Good Rockin' Tonight (50,6 s). Playlist vinhetas: 5 faixas, 159 s.",
+    "bugs_corrigidos": "(1) o comando de sync do pipeline 'docker exec ... azuracast azuracast_cli ...' nao existe no container; correto e 'docker exec -u azuracast azuracast azuracast_cli azuracast:media:sync nicky'. (2) searchPhrase da API ia sem URL-encode (espaco/acento/⧸) e o Request falhava.",
+    "estado": "Quarentena 31 (25 revisar, 5 duplicadas, 0 reprovadas). tests/test_radio_quarentena.py 73 testes.",
+    "uso_do_dono": "Journal: 05:30 aprovou medley Al Capone; 05:32 apagou Thor (Ao Vivo); 05:34 aprovou Be Bop a Lula (Ao Vivo); 05:38 apagou Blue Moon (Ao Vivo).",
+    "autor": "Freebuff (Buffy)"
+  },
+  "updated_at": "2026-11-29T05:42:00-03:00",
+  "topic": "OmegaDrakon: vinhetas (as tres curtas na playlist da estacao, fora do acervo) e quarentena em uso pelo dono.",
+  "next": "O dono seguir decidindo as 31 restantes; republicar vinheta se a estacao cair; bump/APK quando quiser.",
+  "last_turn": "2026-11-29T05:42:00-03:00 — vinheta entregue e as 3 curtas publicadas (playlist vinhetas: 5 faixas/159 s); 73 testes."
 }

@@ -597,3 +597,68 @@ class TestRotasAcervo:
             assert False, "deveria dar 400"
         except urllib.error.HTTPError as exc:
             assert exc.code == 400
+
+
+# ---------------------------------------------------------------------------
+#  Vinheta (fora do acervo, na playlist da estação)
+# ---------------------------------------------------------------------------
+
+class TestVinheta:
+    def test_move_para_vinhetas_e_publica(self, quarentena: Path) -> None:
+        visto = {}
+
+        def publicar(caminho: Path) -> dict:
+            visto["caminho"] = caminho
+            return {"publicado": True, "playlist": True}
+
+        r = rq.enviar_para_vinhetas("reprovadas/Desconhecido - Caminho II.mp3",
+                                    publicar=publicar)
+        assert r["ok"] and r["vinheta"] == "vinhetas/Desconhecido - Caminho II.mp3"
+        assert r["publicado"] is True and r["playlist"] is True
+        assert visto["caminho"].name == "Desconhecido - Caminho II.mp3"
+        assert (quarentena / r["vinheta"]).is_file()
+        assert not (quarentena / "reprovadas" / "Desconhecido - Caminho II.mp3").exists()
+
+    def test_nao_entra_no_acervo(self, quarentena: Path) -> None:
+        rq.enviar_para_vinhetas("reprovadas/Desconhecido - Caminho II.mp3",
+                                publicar=lambda _p: {"publicado": False})
+        assert not (quarentena / "acervo").exists()
+        assert (quarentena / "vinhetas").is_dir()
+
+    def test_estacao_fora_ainda_move(self, quarentena: Path) -> None:
+        r = rq.enviar_para_vinhetas(
+            "reprovadas/Desconhecido - Caminho II.mp3",
+            publicar=lambda _p: {"publicado": False, "motivo": "docker_indisponivel"})
+        assert r["ok"] is True and r["publicado"] is False
+        assert (quarentena / r["vinheta"]).is_file()
+
+    def test_ja_existe(self, quarentena: Path) -> None:
+        _mp3(quarentena / "vinhetas" / "Desconhecido - Caminho II.mp3")
+        r = rq.enviar_para_vinhetas("reprovadas/Desconhecido - Caminho II.mp3",
+                                    publicar=lambda _p: {"publicado": True})
+        assert r["motivo"] == "ja_existe"
+
+    def test_travessia_recusa(self, quarentena: Path) -> None:
+        assert rq.enviar_para_vinhetas("../acervo.db")["motivo"] == "faixa_nao_encontrada"
+
+    def test_rota(self, servidor, monkeypatch) -> None:
+        from integrations import radio_quarentena
+
+        chamado = {}
+
+        def falso(identificador: str) -> dict:
+            chamado["id"] = identificador
+            return {"ok": True, "vinheta": "vinhetas/x.mp3",
+                    "publicado": True, "playlist": True}
+
+        monkeypatch.setattr(radio_quarentena, "enviar_para_vinhetas", falso)
+        dados = json.dumps({"id": "reprovadas/Desconhecido - Caminho II.mp3"}).encode()
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{servidor.bound_port}/api/radio/quarentena/vinheta",
+            data=dados, method="POST")
+        req.add_header("Content-Type", "application/json")
+        req.add_header("X-API-Key", "chave-dono")
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            d = json.loads(resp.read())
+        assert resp.status == 200 and d["ok"] is True and d["playlist"] is True
+        assert chamado["id"].endswith("Caminho II.mp3")

@@ -510,3 +510,136 @@ def aprovar_faixa(identificador: str, genero: str = "",
     return {"ok": True, "caminho": caminho_rel, "artista": artista,
             "titulo": titulo, "genero": pasta_genero.name,
             "sync": sincronizado}
+
+
+# ---------------------------------------------------------------------------
+#  Vinhetas (pedido do dono, 29/11)
+# ---------------------------------------------------------------------------
+# As três faixas curtas (26 s, 50 s, 55 s) ele quer como VINHETA — não no
+# acervo normal. Então: saem para `vinhetas/` no host (fora de `acervo/`, fora
+# do `acervo.db`, fora das playlists de gênero) e são publicadas na playlist
+# `vinhetas` da estação (id 2, a mesma do `anuncio_musica.mp3`), com cópia
+# para `media/vinhetas/` + `media:sync` + atribuição explícita à playlist.
+# Nada toca nas playlists de música.
+
+PASTA_VINHETAS = "vinhetas"
+PLAYLIST_VINHETAS = int(os.environ.get("OD_AZURA_PLAYLIST_VINHETAS", "2"))
+AZURACAST_API = os.environ.get("OD_AZURA_API", "http://127.0.0.1:8091")
+AZURACAST_STATION = os.environ.get("OD_AZURA_STATION", "nicky")
+CONTAINER_AZURACAST = os.environ.get("OD_AZURA_CONTAINER", "azuracast")
+
+
+def _chave_azura() -> str:
+    return (os.environ.get("AZURACAST_API_KEY") or "").strip()
+
+
+def _azura(metodo: str, caminho: str, corpo: Optional[dict] = None,
+           timeout: float = 30) -> tuple[int, Any]:
+    """Chamada à API do AzuraCast (sem chave = não publica)."""
+    import json as _json
+    import urllib.request
+
+    chave = _chave_azura()
+    if not chave:
+        return 0, {"erro": "sem_chave"}
+    dados = None
+    headers = {"X-API-Key": chave, "Accept": "application/json"}
+    if corpo is not None:
+        dados = _json.dumps(corpo).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(AZURACAST_API + caminho, data=dados,
+                                 method=metodo, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            bruto = resp.read()
+            return resp.status, _json.loads(bruto) if bruto else {}
+    except Exception as exc:
+        return 0, {"erro": type(exc).__name__}
+
+
+def _publicar_na_estacao(arquivo: Path) -> dict[str, Any]:
+    """Copia para `media/vinhetas/`, roda o media:sync e põe na playlist.
+
+    Best-effort em etapas: cada uma devolve o que conseguiu; se a estação
+    estiver fora, a faixa já está em `vinhetas/` no host e pode ser publicada
+    de novo (`--republicar` manual) sem perda.
+    """
+    import subprocess
+
+    destino = f"/var/azuracast/stations/{AZURACAST_STATION}/media/{PASTA_VINHETAS}"
+    try:
+        subprocess.run(["docker", "exec", CONTAINER_AZURACAST, "mkdir", "-p", destino],
+                       capture_output=True, text=True, timeout=30)
+        copiou = subprocess.run(
+            ["docker", "cp", str(arquivo), f"{CONTAINER_AZURACAST}:{destino}/{arquivo.name}"],
+            capture_output=True, text=True, timeout=120)
+        if copiou.returncode != 0:
+            return {"publicado": False, "motivo": "falha_copia",
+                    "detalhe": (copiou.stderr or "")[:200]}
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"publicado": False, "motivo": "docker_indisponivel",
+                "detalhe": type(exc).__name__}
+
+    try:
+        # O binário é `azuracast_cli` DENTRO do container (não existe um
+        # `azuracast` executável: o entrypoint é outro) — medido 29/11.
+        sync = subprocess.run(
+            ["docker", "exec", "-u", "azuracast", CONTAINER_AZURACAST,
+             "azuracast_cli", "azuracast:media:sync", AZURACAST_STATION],
+            capture_output=True, text=True, timeout=600)
+        if sync.returncode != 0:
+            return {"publicado": False, "motivo": "falha_sync",
+                    "detalhe": (sync.stderr or sync.stdout or "")[:200]}
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return {"publicado": False, "motivo": "falha_sync",
+                "detalhe": type(exc).__name__}
+
+    # Atribuição explícita à playlist de vinhetas (mídia nova entra sem dono).
+    # O termo vai URL-encoded: título com espaço/acento/"⧸" quebrava o Request.
+    from urllib.parse import quote
+    termo = quote(arquivo.stem, safe="")
+    status, dados = _azura(
+        "GET", f"/api/station/{AZURACAST_STATION}/files"
+               f"?searchPhrase={termo}&rowCount=50")
+    if status != 200 or not isinstance(dados, dict):
+        return {"publicado": True, "playlist": False, "motivo": "faixa_no_ar"}
+    for linha in dados.get("rows") or []:
+        if str(linha.get("path") or "") == f"{PASTA_VINHETAS}/{arquivo.name}":
+            codigo, _ = _azura(
+                "PUT", f"/api/station/{AZURACAST_STATION}/file/{linha.get('id')}",
+                {"playlists": [PLAYLIST_VINHETAS]})
+            return {"publicado": True, "playlist": codigo in (200, 204),
+                    "id": linha.get("id")}
+    return {"publicado": True, "playlist": False, "motivo": "nao_indexada"}
+
+
+def enviar_para_vinhetas(identificador: str, base: Optional[Path] = None,
+                         publicar: Optional[Any] = None) -> dict[str, Any]:
+    """Tira a faixa do acervo/quarentena e a entrega como vinheta da rádio.
+
+    Move para `vinhetas/` (host) e publica na playlist `vinhetas`. A faixa
+    deixa de existir para o pipeline de música: não entra no `acervo.db` nem
+    nas playlists de gênero.
+    """
+    alvo = resolver_faixa(identificador, base)
+    if alvo is None:
+        return {"ok": False, "motivo": "faixa_nao_encontrada"}
+    raiz = (Path(base) if base is not None else base_musicas()).resolve()
+    pasta = raiz / PASTA_VINHETAS
+    destino = pasta / f"{_nome_seguro(alvo.stem)}.mp3"
+    if destino.exists():
+        return {"ok": False, "motivo": "ja_existe",
+                "destino": destino.relative_to(raiz).as_posix()}
+    try:
+        pasta.mkdir(parents=True, exist_ok=True)
+        alvo.rename(destino)
+    except OSError as exc:
+        log.warn("mover para vinhetas falhou", arquivo=alvo.name, error=str(exc))
+        return {"ok": False, "motivo": "falha_mover"}
+
+    resultado = (publicar or _publicar_na_estacao)(destino)
+    caminho_rel = destino.relative_to(raiz).as_posix()
+    log.info("faixa virou vinheta", caminho=caminho_rel,
+             publicado=resultado.get("publicado"),
+             playlist=resultado.get("playlist"))
+    return {"ok": True, "vinheta": caminho_rel, **resultado}
