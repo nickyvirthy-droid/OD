@@ -1,4 +1,12 @@
 {
+  "radio_acorda_sozinha_e_estacionar_2026_11_28": {
+    "pedido": "Dono (28/11 ~19:45): 'se desligar a rádio quando aparecer um ouvinte ela volta na hora e quando ficar zero ouvintes volta a dormir? O que seria estacionar ferramentas e quais são elas?'",
+    "resposta_radio": "NÃO existe acordar-ao-ouvinte nativo. Icecast/Azuracast não têm fila de espera: o ouvinte conecta num mount que precisa já existir; com os containers parados a :8600 recusa. Medido: nowplaying is_online=true com listeners.current=0 e liquidsoap codificando a 8,7% de CPU (docker stats do container: 11,56% / 355,8 MiB). Para o comportamento pedido seria preciso um PORTEIRO sempre no ar (clique sobe o Azuracast, espera o mount, redireciona) + timer que para após N min com 0 ouvintes. Custos: partida fria no 1º ouvinte (estimativa 30-90s, não medida) e perda do link direto (:8600 em VLC/carro deixa de acordar qualquer coisa).",
+    "resposta_estacionar": "Estacionar = parar agora, guardar container+imagem+bind mounts em /home/alex/omegadrakon-tools e deixar a subida escrita; reversível. Os 8 são projeto compose omegadrakon-tools (docker/tools-compose.yaml): stop/start por serviço; restart:unless-stopped não religa o que foi parado à mão (nem após reboot). Candidatos medidos: stirling-pdf 396,6 MiB (96% do total ocioso), flatnotes 14,4 (único com código dentro: integrations/flatnotes.py + 3 actions), it-tools 2,1, cyberchef 2,0, kiwix 3,4 (suplente, precisa prova periódica) => ~415 MiB. Ficam: homebox (inventário); não mexer sem confirmar: filebrowser 14,0, calibre-web 29,8, vaultwarden 9,8.",
+    "registro": "docs/AUDITORIA_USO_STACK.md ganhou a seção de seguimento (resposta + tabela de estacionar); docs/ANALISE_SISTEMA_TODO.md §4 ganhou 3 checkboxes (porteiro da rádio, estacionar ~415 MiB, prova periódica dos suplentes) => 20 -> 23 abertos. Transcrição §15 em iniciar/2026-11-28_conversa_omegadrakon.md.",
+    "nada_executado": "Nenhum container parado/ligado, rádio não foi tocada, nada reiniciado. Parar container e mexer na rádio continuam exigindo ordem do dono.",
+    "autor": "Freebuff (Buffy)"
+  },
   "pendencias_codigo_2026_11_28": {
     "pedido": "Dono (28/11 ~19:05): 'realise o maximo de implementacoes que puder. quero concluir todas as pendencias do TODO' (seguido da pergunta sobre coisas sem uso).",
     "entregue": "1) RAG sem reembeddar no restart: tests/test_rag.py::TestCacheDeEmbedding (3 casos, restart incluso) provando que o store persistido + sha evitam reembed; no caminho foram corrigidos dois desperdicios reais — bloco add_many duplicado no sync() e _listar_namespace() que pagava um embedding por sync (agora VectorStore.list_docs(), 2 testes em test_vector.py). 2) OpenAI por credito real: runtime.launcher.openai_com_credito() sonda 1 token; 429/rede/timeout/vazio = fora da cadeia com warn; tests/test_launcher_openai_credito.py (8 testes). 3) Monitor de UPS: _upsc_status() le upsc -l + upsc <nome> e o readiness mostra status/carga/autonomia; sem NUT devolve None; tests/test_readiness.py::TestUpscDoNoBreak (5 testes).",
@@ -2744,7 +2752,7 @@
     "sem_mudanca": "Regras vivas (SSH/HTTP/Controle) mantidas por escolha do dono — hoje inertes sob CGNAT, sao o mapa se um dia houver IP publico. UPnP mantido (Tailscale precisa para NAT traversal).",
     "transcricao": "iniciar/2026-10-21_conversa_omegadrakon.md (§3)"
   },
-  "updated_at": "2026-11-17T03:08:00-03:00",
+  "updated_at": "2026-11-28T19:50:00-03:00",
   "auditoria_pendencias_2026_10_20": {
     "pedido": "Dono (~01:45 de 20/10): 'analise melhor porque acho que essas pendencias ja foram resolvidas, pelo menos a maior parte' — refaz a lista de pendencias contra a FONTE VIVA, nao contra os registros.",
     "vereditos": {
@@ -3848,7 +3856,7 @@
       "agents": "profiles (7 perfis Plêiade) + nicky_virthy identity/soul"
     }
   },
-  "topic": "Correção aplicada e testada: link_do_youtube() em integrations/radio_pro.py agora preserva playlists mesmo em URLs de reprodução (/watch?v=...&list=... e youtu.be/?list=...). O worker radio_link.py prioriza o vídeo específico para tocar primeiro e baixa as demais faixas em segundo plano.",
+  "topic": "OmegaDrakon: pendências do TODO fechadas até onde o código permite; agora a decisão de uso (rádio dormente x porteiro; estacionar ~415 MiB de ferramentas ociosas).",
   "estado_2026_09_19": {
     "git": "HEAD com alterações no working tree (app/ + iniciar/)",
     "od_core": "active desde 2026-09-18 05:55:15 (PID 413665, NRestarts=0). :8000 e :8001 escutando.",
@@ -4836,7 +4844,7 @@
     "estado": "PRONTO AGUARDANDO O DONO — duas rotas sem copiar nada: (A) scp tools/google_oauth_helper.py para o PC + python3 google_oauth_helper.py (captura e manda por SSH); (B) ssh -L 8766:127.0.0.1:8766 + abrir /site/google_auth.html e clicar (eu subo o capturador no servidor). Depois que o código chegar: runtime.google_auth --code → --check → restart od-core → prova viva → bump MINOR 1.18.0.",
     "transcricao": "iniciar/2026-10-03_conversa_omegadrakon.md (§5)"
   },
-  "last_turn": "2026-11-08T15:15:00-03:00",
+  "last_turn": "2026-11-28T19:50:00-03:00 — respondido que rádio não acorda sozinha (não há fila no Icecast) e que estacionar = stop reversível documentado; 3 checkboxes no TODO, nada executado.",
   "cache_historico_2026_09_24_fechamento": {
     "pedido": "Confirmação do dono em 2026-09-25 14:30: as conversas do usuário teste aparecem no site.",
     "estado": "FECHADO — 2ee947b provado servidor (6/6) e confirmado visualmente pelo dono. Nada pendente no ponto."
@@ -6465,7 +6473,7 @@
     "transcricao": "iniciar/2026-11-10_conversa_omegadrakon.md (§28)",
     "updated_at": "2026-11-10T23:28:49.739802-03:00"
   },
-  "next": "Aguardando o dono fornecer o link ou nome da playlist do Raul Seixas para download, ou ordem para implementar as exclusões e exceções de cantores.",
+  "next": "Aguardando ordem do dono: (a) desligar Azuracast/liquidsoap ou implementar o porteiro; (b) estacionar stirling-pdf + flatnotes + it-tools + cyberchef (~415 MiB); (c) prova periódica de llama-server e kiwix.",
   "retomada_leitura_iniciar_2026_11_14_turno4": {
     "pedido": "Dono: 'leia iniciar' na pasta engine, depois indicou a pasta OmegaDrakon ('estou trabalhando em outra pasta...') e digitou 'OmegaDdrakon'.",
     "acao": "Localizada pasta /home/alex/OmegaDrakon; lidos iniciar/README.md, RULES.md, session.json, transcrição 2026-11-14 (§1–§21).",

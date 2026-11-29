@@ -3703,3 +3703,33 @@ com sha256 idêntico no canal e nas 2 HDs (`offsite_ok: true`, sem mensagem).
 existente — removida antes de commitar.
 
 **Pela metade / próximo passo:** fila item 5 (comparador de modelos lado a lado).
+
+## 28/11/2026 — Rádio não acorda sozinha; o que é estacionar (análise)
+
+**Autor:** Freebuff (Buffy) — pergunta do dono (*"se desligar a rádio quando
+aparecer um ouvinte ela volta na hora?"* + *"o que seria estacionar ferramentas e
+quais são elas?"*).
+
+### Criados
+
+- nenhum arquivo novo.
+
+### Modificados
+
+- `docs/AUDITORIA_USO_STACK.md` — seção de seguimento: por que não há
+  "acordar ao ouvinte", as duas saídas (porteiro × desligada+comando) com custo
+  medido (11,56 % / 355,8 MiB no `azuracast`, 8,7 % no `liquidsoap`) e a tabela
+  de estacionar com RAM de cada serviço.
+- `docs/ANALISE_SISTEMA_TODO.md` §4 — 3 checkboxes novos (porteiro, estacionar
+  ~415 MiB, prova periódica dos suplentes): 20 → 23 abertos.
+- `iniciar/session.json`, `iniciar/2026-11-28_conversa_omegadrakon.md` (§15),
+  `txt.txt`.
+
+### Intenção e estado
+
+**Pronto:** resposta com medição real (`docker stats`, `nowplaying`,
+`docker inspect` dos labels compose). Nada foi parado, ligado ou reiniciado — a
+parada de container e qualquer mexida na rádio seguem dependendo de ordem.
+
+**Pela metade / próximo passo:** se o dono quiser o comportamento, implementar o
+porteiro; se quiser só o alívio, `stop` nos 4 ociosos + desligar a rádio.

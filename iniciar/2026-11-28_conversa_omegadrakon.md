@@ -530,3 +530,58 @@ as pendências do TODO"* (depois da pergunta sobre coisas sem uso).
   (não reiniciei nada).
 - Não fiz o que depende de **compra, decisão ou credencial** — lista no
   `session.json` e no relatório de uso (`docs/AUDITORIA_USO_STACK.md`).
+
+## §15 — A rádio acorda sozinha? E o que é "estacionar"? (28/11 ~19:45)
+
+**Dono:** *"se desligar a rádio quando aparecer um ouvinte ela volta na hora e
+quando ficar zero ouvintes volta a dormir? O que seria estacionar ferramentas e
+quais são elas?"*
+**Autor:** Freebuff (Buffy) — só análise, medição e registro; **nada foi parado,
+ligado ou reiniciado**.
+
+### 1. Acordar ao ouvinte: não existe
+
+- Medido: `GET localhost:8091/api/nowplaying` → estação `nicky`, `is_online:
+  true`, `listeners.current = 0`; dentro do container `liquidsoap` = **8,7 %**
+  de CPU e `icecast` 0,3 % (o `docker stats` do container marcou **11,56 %** e
+  **355,8 MiB**).
+- Icecast/Azuracast não têm "acordar porque alguém tentou ouvir": o ouvinte
+  conecta num mount que precisa já existir; parado, `:8600` **recusa** a conexão
+  (não há fila). O AutoDJ não tem modo "só com ouvinte".
+- Para ter o comportamento pedido: **porteiro** sempre no ar (recebe o clique,
+  `compose up` do Azuracast, espera o mount, redireciona) + timer que para após N
+  min com 0 ouvintes. Custos honestos: **partida fria no primeiro ouvinte**
+  (estimativa 30–90 s, **não medida** — só se mede acordando) e **perda do link
+  direto** (`:8600` em VLC/carro/caixa não acorda nada).
+- Alternativa sem código: desligada + um comando para subir. Mesmo alívio de
+  CPU/RAM, sem promessa de "volta na hora".
+
+### 2. Estacionar = parar agora, guardar tudo, deixar a subida escrita
+
+Não é remover. Os 8 serviços são do projeto compose `omegadrakon-tools`
+(`docker/tools-compose.yaml`), então:
+
+```bash
+docker compose -f docker/tools-compose.yaml stop flatnotes it-tools cyberchef stirling-pdf
+docker compose -f docker/tools-compose.yaml start flatnotes
+```
+
+`restart: unless-stopped` não religa o que foi parado à mão — nem depois de
+reboot. Dados ficam nos bind mounts de `/home/alex/omegadrakon-tools/`.
+
+Pesos medidos (`docker stats --no-stream`):
+
+| Serviço | RAM | Uso | Destino sugerido |
+|---|---|---|---|
+| `od-stirling-pdf` | 396,6 MiB | healthcheck | estacionar (maior ganho) |
+| `od-flatnotes` | 14,4 MiB | healthcheck | estacionar — mas tem código dentro (`integrations/flatnotes.py` + 3 actions) |
+| `od-it-tools` / `od-cyberchef` | 2,1 / 2,0 MiB | healthcheck | estacionar (cosmético) |
+| `od-kiwix` | 3,4 MiB | sem log | suplente: estacionar **com prova periódica** |
+| `od-homebox` | 23,5 MiB | inventário | fica |
+| `filebrowser` / `calibre` / `vaultwarden` | 14,0 / 29,8 / 9,8 MiB | sem log | não mexer sem confirmar com o dono |
+
+Soma dos claramente ociosos: **~415 MiB**, 96 % no Stirling.
+
+- Registrado em `docs/AUDITORIA_USO_STACK.md` (seção de seguimento) e como 3
+  checkboxes em `docs/ANALISE_SISTEMA_TODO.md` §4 → **20 → 23 abertos**.
+- Nada executado: parar container e mexer na rádio **exigem ordem** do dono.

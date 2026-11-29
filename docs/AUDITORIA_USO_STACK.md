@@ -65,6 +65,64 @@ Por isso a classificação abaixo separa três coisas que parecem iguais:
 4. **Vaultwarden/Calibre/Filebrowser:** confirmar se são usados pelo navegador;
    sem isso, nenhuma mudança.
 
+## Seguimento 28/11 — "acordar sozinha quando aparecer um ouvinte?"
+
+**Pergunta do dono:** *"se desligar a rádio, quando aparecer um ouvinte ela volta
+na hora e quando ficar zero ouvintes volta a dormir?"*
+
+### Resposta curta: não existe de graça
+
+Nem Icecast nem Azuracast sabem "acordar porque alguém tentou ouvir". O ouvinte
+conecta num *mount* que precisa **já existir**; com os containers parados a porta
+`8600` simplesmente **recusa** a conexão, e o player mostra erro (não há fila de
+espera). Medido no servidor: a estação (`nicky`, `icecast` + `liquidsoap`) tem
+`is_online: true` com `listeners.current = 0`, e o `liquidsoap` **codifica sempre**
+— 8,7 % de CPU mesmo sem ninguém do outro lado. É o AutoDJ: ele não tem modo
+"só quando houver ouvinte".
+
+Duas saídas honestas:
+
+| Saída | O que exige | Custo | Consequência |
+|---|---|---|---|
+| **Porteiro** (dormir + acordar) | Um processo sempre no ar (~poucos MB) que recebe o clique, sobe o Azuracast, espera a estação ficar online e **redireciona** para o stream; um *timer* para depois de N minutos com 0 ouvintes | ~40 linhas + 3 testes; **espera no primeiro ouvinte** (partida fria do container + MariaDB + liquidsoap: estimo 30–90 s, **não medido** — só se mede acordando) | Quem usa **link direto** (`:8600`, VLC, caixa de som, carro) perde: o link só funciona depois que alguém acorda pelo painel. Player que dá timeout não tenta de novo sozinho. Faixa começa no meio (AutoDJ) |
+| **Desligada + 1 comando** | Nada | 0 MB, 0 % CPU; sobe em ~30–90 s quando o dono mandar | Ninguém ouve por acidente; nenhum código novo |
+
+O ganho do porteiro é ~**11,6 % de CPU e 356 MiB** (medido agora com
+`docker stats`: `azuracast` 11,56 % / 355,8 MiB, dos quais ~8,7 % é `liquidsoap`).
+O custo é esperar a partida fria e explicar que o link direto deixa de ser
+"sempre no ar". Para rádio de uso esporádico, **desligada + comando** entrega o
+mesmo alívio sem a mentira de um link que às vezes responde.
+
+## Estacionar: o que é, exatamente
+
+Estacionar = **parar agora, guardar tudo, deixar a subida escrita**. Não é
+remover: o container, a imagem e os dados (bind mounts em
+`/home/alex/omegadrakon-tools/…`) ficam intactos. Como os 8 serviços são do
+projeto compose `omegadrakon-tools` (`docker/tools-compose.yaml`), a parada é
+reversível e cabe em duas linhas:
+
+```bash
+docker compose -f docker/tools-compose.yaml stop flatnotes it-tools cyberchef stirling-pdf
+docker compose -f docker/tools-compose.yaml start flatnotes   # volta quando quiser
+```
+
+`restart: unless-stopped` **não** religa o que foi parado à mão — inclusive
+depois de reboot. É por isso que `stop` basta (não precisa mexer em política).
+
+### Candidatos, com o peso medido (28/11 ~19:4x, `docker stats --no-stream`)
+
+| Serviço | RAM | Uso medido | Veredito |
+|---|---|---|---|
+| `od-stirling-pdf` | **396,6 MiB** | 298 linhas = healthcheck | **Maior ganho isolado.** Uso esporádico (juntar/OCR de PDF) — subir sob demanda |
+| `od-flatnotes` | 14,4 MiB | 2.877 linhas = healthcheck | Ocioso, **mas é o único com código dentro do sistema**: `integrations/flatnotes.py` + 3 actions (`flatnotes_status/anota/busca`). Estacionado, elas respondem `flatnotes_indisponivel` (erro honesto, sem quebrar o boot) |
+| `od-it-tools` | 2,1 MiB | idem | Ocioso e barato — estacionar é quase cosmético, mas é grátis |
+| `od-cyberchef` | 2,0 MiB | idem | Idem |
+| `od-kiwix` | 3,4 MiB | sem log de acesso; ação de admin + uso offline | **Suplente** (acervo offline) — se estacionar, precisa de prova periódica, não de fé |
+| `od-homebox` | 23,5 MiB | inventário cadastrado | **Fica**: tem conteúdo do dono |
+| `od-filebrowser` / `od-calibre-web` / `od-vaultwarden` | 14,0 / 29,8 / 9,8 MiB | sem log de acesso | **Não mexer sem confirmar** com o dono |
+
+Soma dos quatro claramente ociosos: **~415 MiB** (o Stirling é 96 % disso).
+
 ## Consequência para o TODO
 
 Isto muda a ordem do que "falta implementar": não se implementa robustez para
