@@ -9,6 +9,41 @@
 
 ---
 
+## 29/11/2026 — Filtro por motivo na quarentena do /radio-pro
+
+**Autor:** Freebuff (Buffy) — pedido do dono (*"Implemente o filtro por motivo
+na quarentena do /radio-pro"*).
+
+### Modificados
+
+- `integrations/radio_quarentena.py` — `MOTIVOS`/`MOTIVOS_ORDEM`,
+  `_chave_motivo()` (chave derivada da pasta e do pareamento) e
+  `listar_quarentena(motivo=...)` devolvendo `motivos`, `filtro`, `total`,
+  `total_filtrado` e `faixas` filtradas; motivo desconhecido recusa.
+- `integrations/api/server.py` — `GET /api/radio/quarentena?motivo=`, com
+  **400** + lista de válidos quando a chave não existe.
+- `site/radio-pro.html` — `#qtFiltros` com chips ("Todas (30)", "Cópia exata
+  (5)", …), clique refazendo a consulta e status "N de 30 · filtro: X".
+- `tests/test_radio_quarentena.py` (10 casos novos),
+  `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (checkbox fechado),
+  `iniciar/session.json`, `iniciar/2026-11-29_conversa_omegadrakon.md` (§4),
+  `iniciar/ATRIBUICOES.md` (esta entrada) e `txt.txt`.
+
+### Intenção e estado
+
+- **Intenção:** o dono não conseguia escolher **por onde começar** as 30
+  faixas restantes; a lista misturava naturezas diferentes.
+- **Pronto/validado:** `tests/test_radio_quarentena.py` **85 passed**,
+  `tests/test_api.py` **215 passed**, gate completo **6020 passed / 16 skipped
+  / 0 failed**. Prova viva no acervo real: **30 = 5 duplicadas + 23 parecidas +
+  2 sem original + 0 de qualidade**; `?motivo=xyz` → **400**.
+- **Restart:** `od-core` reiniciado com gate verde (regra 7.3) — MainPID
+  **581572**, `NRestarts=0`, `/health` `ok=true · up · 34 checks`, journal
+  `-p err` 0. Sem bump (`1.47.0+2085`; nada no app).
+- **Próximo passo:** o dono usar os chips na tela para a triagem.
+
+---
+
 ## 29/11/2026 — Sonda de IO: aquecimento descartado e regra 25 criada
 
 **Autor:** Freebuff (Buffy) — pedido do dono (*"Corrija a sonda de IO para o

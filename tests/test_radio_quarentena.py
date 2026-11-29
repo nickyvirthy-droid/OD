@@ -269,6 +269,97 @@ class TestLigacaoDaPagina:
 
 
 # ---------------------------------------------------------------------------
+#  Filtro por motivo (pedido do dono, 29/11)
+# ---------------------------------------------------------------------------
+
+class TestFiltroPorMotivo:
+    """Chave derivada da pasta/pareamento, contagem total e filtro no servidor."""
+
+    def test_chave_vem_da_pasta_e_do_pareamento(self, quarentena: Path) -> None:
+        d = {f["id"]: f for f in rq.listar_quarentena()["faixas"]}
+        # sem acervo.db: revisar solta não tem o que comparar
+        assert d["revisar/Raul Seixas - Água Viva (Ao Vivo).mp3"]["motivo_chave"] == "sem_original"
+        assert d["revisar/duplicadas/Raul Seixas - Gita.mp3"]["motivo_chave"] == "duplicada"
+        assert d["reprovadas/Desconhecido - Caminho II.mp3"]["motivo_chave"] == "qualidade"
+
+    def test_parecida_quando_o_acervo_tem_a_original(self, quarentena: Path) -> None:
+        _acervo_db(quarentena, [
+            ("acervo/Rock/Raul Seixas - Água Viva.mp3", "Raul Seixas", "Água Viva"),
+        ])
+        d = {f["id"]: f for f in rq.listar_quarentena()["faixas"]}
+        agua = d["revisar/Raul Seixas - Água Viva (Ao Vivo).mp3"]
+        assert agua["motivo_chave"] == "parecida"
+        assert agua["motivo_rotulo"] == "Parecida no acervo"
+
+    def test_duplicada_vence_parecida(self, quarentena: Path) -> None:
+        """Cópia exata também tem parecida (razão 1.0), mas o rótulo é duplicada."""
+        _acervo_db(quarentena, [
+            ("acervo/Rock/Raul Seixas - Gita.mp3", "Raul Seixas", "Gita"),
+        ])
+        d = {f["id"]: f for f in rq.listar_quarentena()["faixas"]}
+        gita = d["revisar/duplicadas/Raul Seixas - Gita.mp3"]
+        assert gita["parece"] and gita["motivo_chave"] == "duplicada"
+
+    def test_contagem_de_todos_os_motivos(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena()
+        contagem = {m["chave"]: m["total"] for m in d["motivos"]}
+        assert contagem == {"duplicada": 1, "parecida": 0,
+                            "sem_original": 2, "qualidade": 1}
+        assert sum(contagem.values()) == d["total"] == 4
+        assert [m["chave"] for m in d["motivos"]] == list(rq.MOTIVOS_ORDEM)
+
+    def test_filtro_traz_so_o_motivo_e_mantem_o_total(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena(motivo="duplicada")
+        assert d["ok"] is True and d["filtro"] == "duplicada"
+        assert d["total"] == 4 and d["total_filtrado"] == 1
+        assert [f["id"] for f in d["faixas"]] == [
+            "revisar/duplicadas/Raul Seixas - Gita.mp3"]
+        assert {m["total"] for m in d["motivos"]} == {1, 0, 2, 1}
+
+    def test_filtro_sem_resultado_nao_quebra(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena(motivo="parecida")
+        assert d["total_filtrado"] == 0 and d["faixas"] == []
+        assert d["total"] == 4
+
+    def test_motivo_desconhecido_recusa(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena(motivo="qualquer-coisa")
+        assert d["ok"] is False and d["error"] == "motivo_invalido"
+        assert d["validos"] == list(rq.MOTIVOS_ORDEM)
+
+    def test_sem_filtro_mantem_a_lista_inteira(self, quarentena: Path) -> None:
+        d = rq.listar_quarentena(motivo="")
+        assert d["filtro"] == "" and d["total_filtrado"] == d["total"] == 4
+
+
+class TestRotasDoFiltro:
+    def test_rota_filtra(self, servidor) -> None:
+        status, corpo, _h = _request(
+            servidor.bound_port, "/api/radio/quarentena?motivo=duplicada",
+            "chave-dono")
+        dados = json.loads(corpo)
+        assert status == 200 and dados["filtro"] == "duplicada"
+        assert dados["total"] == 4 and len(dados["faixas"]) == 1
+        assert len(dados["motivos"]) == 4  # chips continuam com todos os números
+
+    def test_rota_motivo_invalido_400(self, servidor) -> None:
+        status, corpo, _h = _request(
+            servidor.bound_port, "/api/radio/quarentena?motivo=nada", "chave-dono")
+        assert status == 400 and json.loads(corpo)["error"] == "motivo_invalido"
+
+    def test_rota_sem_motivo_200(self, servidor) -> None:
+        status, corpo, _h = _request(servidor.bound_port, "/api/radio/quarentena",
+                                     "chave-dono")
+        assert status == 200 and json.loads(corpo)["total"] == 4
+
+    def test_pagina_tem_os_chips(self) -> None:
+        pagina = (Path(__file__).resolve().parent.parent
+                  / "site" / "radio-pro.html").read_text(encoding="utf-8")
+        assert 'id="qtFiltros"' in pagina
+        assert "qtPintaFiltros" in pagina
+        assert '"/api/radio/quarentena" +' in pagina
+
+
+# ---------------------------------------------------------------------------
 #  Pareamento com o acervo (a "outra" da comparação)
 # ---------------------------------------------------------------------------
 

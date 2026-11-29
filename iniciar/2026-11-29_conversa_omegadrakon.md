@@ -139,6 +139,47 @@ causa, corrigir a causa, validar com prova, registrar (CHANGELOG, TODO,
 depende de decisão/compra/credencial do dono, arquivo dele e estado
 externo/serviço. E nunca se "corrige" enfraquecendo teste ou escondendo falha.
 
+---
+
+## §4 — Filtro por motivo na quarentena (09:4x), autor Freebuff (Buffy)
+
+**Pedido do dono:** *"Implemente o filtro por motivo na quarentena do
+/radio-pro"* (era a sugestão de 29/11 já registrada no backlog).
+
+### O que foi feito
+
+- **Chave derivada do que o pipeline fez**, não etiqueta digitada:
+  `duplicada` (`revisar/duplicadas/`), `parecida` (`revisar/` solta **com**
+  original no acervo), `sem_original` (`revisar/` solta **sem** nada parecido) e
+  `qualidade` (`reprovadas/`). A ordem é deliberada: cópia exata também tem
+  parecida de razão 1,0, mas o primeiro rótulo é `duplicada`; e reprovada por
+  qualidade não vira "sem original".
+- **API:** `GET /api/radio/quarentena?motivo=<chave>`; a resposta traz
+  `motivos` (contagem de todos — os chips precisam do número real), `filtro`,
+  `total` (quarentena inteira) e `total_filtrado`. Chave desconhecida → **400**
+  com `validos`.
+- **Página:** chips em `#qtFiltros` (só motivos com total > 0), clique refaz a
+  consulta no servidor e o status vira "5 de 30 · filtro: Cópia exata".
+
+### Prova viva (após restart)
+
+| Filtro | Faixas |
+|---|---|
+| todas | **30** |
+| duplicada | **5** |
+| parecida | **23** |
+| sem_original | **2** |
+| qualidade | **0** |
+
+`?motivo=xyz` → **400** `motivo_invalido` com os válidos. Página servida com
+os chips. Testes: `test_radio_quarentena.py` **85 passed**, `test_api.py`
+**215 passed**, gate completo **6020 passed / 16 skipped / 0 failed**.
+
+**Restart verde** (regra 7.3): MainPID **581572**, `NRestarts=0`, `/health`
+`ok=true · up · 34 checks`, journal `-p err` 0. Sem bump (`1.47.0+2085`).
+
+---
+
 Segunda ordem no mesmo turno — **regra 26, "Autonomia no que não precisa de
 supervisor"**: *"o que pode ser atualizado sem a necessidade do supervisor pode
 ser implementado, só avise o que foi feito"*. Sem dependência externa,

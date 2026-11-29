@@ -44,6 +44,22 @@ log = get_logger("omega.integrations.radio_quarentena")
 PASTAS = ("revisar", "reprovadas")
 ROTULOS = {"revisar": "Revisar", "reprovadas": "Reprovadas"}
 
+# Filtro por motivo (pedido do dono, 29/11: "filtrar por onde começar").
+# A chave é derivada do que o pipeline fez com a faixa — não é uma etiqueta
+# digitada à mão, então nunca diverge do que está na pasta:
+#   duplicada    → `revisar/duplicadas/` (cópia exata de faixa do acervo)
+#   parecida     → `revisar/` solta, com o dedupe achando a original no acervo
+#   sem_original → `revisar/` solta e NADA parecido no acervo (não há o que
+#                  comparar; o veredito é só pelo ouvido)
+#   qualidade    → `reprovadas/` (qualidade ou duração)
+MOTIVOS = {
+    "duplicada": "Cópia exata",
+    "parecida": "Parecida no acervo",
+    "sem_original": "Sem original no acervo",
+    "qualidade": "Qualidade/duração",
+}
+MOTIVOS_ORDEM = tuple(MOTIVOS)
+
 # O pipeline produz MP3; os outros formatos entram na lista para o dia em que
 # ele passar a aceitar outra coisa — o player do navegador toca todos.
 AUDIO_EXTS = (".mp3", ".m4a", ".flac", ".ogg")
@@ -60,6 +76,21 @@ def base_musicas() -> Path:
     recarregar o módulo. `MP3_BASE_DIR` é a variável que o pipeline usa.
     """
     return Path(os.environ.get("MP3_BASE_DIR", "/home/alex/dados/musicas"))
+
+
+def _chave_motivo(pasta: str, subpasta: str, tem_parecida: bool) -> str:
+    """Qual dos `MOTIVOS` descreve esta faixa (ordem: pasta antes de parecida).
+
+    A ordem importa: uma cópia exata também tem parecida no acervo (razão 1.0),
+    mas o que o dono precisa saber primeiro é que ela é duplicata. E uma
+    reprovada por qualidade não vira "sem original" mesmo que o acervo não
+    tenha parecida — o motivo real é a qualidade.
+    """
+    if pasta == "reprovadas":
+        return "qualidade"
+    if subpasta == "duplicadas":
+        return "duplicada"
+    return "parecida" if tem_parecida else "sem_original"
 
 
 def _motivo(pasta: str, subpasta: str) -> str:
@@ -212,14 +243,27 @@ def _faixa(caminho: Path, pasta: str, base: Path, subpasta: str = "") -> dict[st
     }
 
 
-def listar_quarentena(base: Optional[Path] = None) -> dict[str, Any]:
-    """Lista as faixas em `revisar/` e `reprovadas/`.
+def listar_quarentena(base: Optional[Path] = None,
+                      motivo: str = "") -> dict[str, Any]:
+    """Lista as faixas em `revisar/` e `reprovadas/`, opcionalmente por motivo.
 
-    Devolve `{"ok": True, "total": n, "faixas": [...], "pastas": [...]}`.
+    Devolve `{"ok": True, "total": n, "faixas": [...], "pastas": [...],
+    "motivos": [...], "filtro": ..., "total_filtrado": n}`.
+
+    `total` é sempre a quarentena inteira (para a página mostrar "5 de 30");
+    `faixas` sai filtrada quando `motivo` é uma chave de `MOTIVOS`. A
+    contagem de cada motivo também é sempre a total — o chip precisa do
+    número real mesmo estando dentro de outro filtro.
+
     Pasta ausente não é erro (o pipeline pode não ter criado ainda): a
-    resposta diz o que existe. Erro de permissão vira `ok=False` com o
-    motivo, sem derrubar a página.
+    resposta diz o que existe. Motivo desconhecido é `ok=False` (o handler
+    responde 400) — filtro silenciosamente ignorado mostraria lista errada
+    sem ninguém perceber.
     """
+    filtro = str(motivo or "").strip()
+    if filtro and filtro not in MOTIVOS:
+        return {"ok": False, "error": "motivo_invalido",
+                "validos": list(MOTIVOS_ORDEM)}
     raiz = Path(base) if base is not None else base_musicas()
     # Pareamento com o acervo (pedido do dono, 29/11: "as duas deveriam
     # estar na lista, a original que ele diz estar no acervo e a bloqueada").
@@ -241,6 +285,9 @@ def listar_quarentena(base: Optional[Path] = None) -> dict[str, Any]:
                 if item:
                     item["parece"] = parecidos_no_acervo(
                         item["artista"], item["titulo"], indice)
+                    item["motivo_chave"] = _chave_motivo(
+                        pasta, subpasta, bool(item["parece"]))
+                    item["motivo_rotulo"] = MOTIVOS[item["motivo_chave"]]
                     faixas.append(item)
                     existentes += 1
                     if len(faixas) >= LIMITE_FAIXAS:
@@ -252,13 +299,22 @@ def listar_quarentena(base: Optional[Path] = None) -> dict[str, Any]:
     faixas.sort(key=lambda f: (
         PASTAS.index(f["pasta"]) if f["pasta"] in PASTAS else 99,
         f["subpasta"], f["nome"].lower()))
+    contagem = {chave: 0 for chave in MOTIVOS_ORDEM}
+    for faixa in faixas:
+        contagem[faixa["motivo_chave"]] = (
+            contagem.get(faixa["motivo_chave"], 0) + 1)
+    exibidas = [f for f in faixas if f["motivo_chave"] == filtro] if filtro else faixas
     return {
         "ok": True,
         "total": len(faixas),
         "limite": LIMITE_FAIXAS,
         "truncado": len(faixas) >= LIMITE_FAIXAS,
         "pastas": pastas,
-        "faixas": faixas,
+        "motivos": [{"chave": c, "rotulo": MOTIVOS[c], "total": contagem[c]}
+                    for c in MOTIVOS_ORDEM],
+        "filtro": filtro,
+        "total_filtrado": len(exibidas),
+        "faixas": exibidas,
     }
 
 

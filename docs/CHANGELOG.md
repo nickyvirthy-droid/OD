@@ -12,6 +12,35 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Filtro por motivo na quarentena do /radio-pro (2026-11-29, sem bump)
+
+Pedido do dono (29/11): escolher **por onde começar** as 30 faixas restantes.
+
+- **Chave derivada, não digitada:** `integrations/radio_quarentena.py` ganhou
+  `MOTIVOS`/`MOTIVOS_ORDEM` e `_chave_motivo()`, que classifica pelo que o
+  pipeline **fez** com a faixa: `duplicada` (`revisar/duplicadas/`),
+  `parecida` (`revisar/` solta **com** original no acervo), `sem_original`
+  (`revisar/` solta **sem** nada parecido — veredito só pelo ouvido) e
+  `qualidade` (`reprovadas/`). A ordem é deliberada: cópia exata também tem
+  parecida de razão 1,0, mas o rótulo que o dono precisa primeiro é
+  `duplicada`; reprovada por qualidade não vira "sem original".
+- **API:** `GET /api/radio/quarentena?motivo=<chave>` filtra; a resposta traz
+  `motivos` (contagem de **todos**, para os chips), `filtro`, `total` (sempre a
+  quarentena inteira) e `total_filtrado`. Motivo desconhecido → **400** com a
+  lista de válidos (filtro ignorado em silêncio mostraria lista errada).
+- **Página:** chips em `#qtFiltros` ("Todas (30)", "Cópia exata (5)", …), só
+  com contagem > 0; clicar refaz a consulta no servidor, então o filtro vale
+  também fora da tela. Status mostra "5 de 30 · filtro: Cópia exata".
+- **Prova viva (29/11, após restart):** quarentena real **30 faixas** —
+  `duplicada` **5**, `parecida` **23**, `sem_original` **2**, `qualidade` **0**;
+  cada filtro devolveu a contagem certa e `?motivo=xyz` respondeu **400** com
+  `validos`. `od-core` MainPID **581572**, `NRestarts=0`, `/health`
+  `ok=true · up · 34 checks`, journal `-p err` **0**.
+- **Testes:** `tests/test_radio_quarentena.py` **85 passed** (10 novos: chave
+  por pasta/pareamento, precedência, contagem, filtro, filtro vazio, motivo
+  inválido, rotas e chips na página) e `tests/test_api.py` **215 passed**;
+  gate completo **6020 passed / 16 skipped / 0 failed**.
+
 ## Sonda de IO descarta a amostra de aquecimento (2026-11-29, sem bump)
 
 O `/health` aparecia `ok=false · degraded` com **um único** item fora de `up`:

@@ -708,9 +708,15 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 - [ ] **Mostrar o aquecimento no check `latencia`** (sugestão de 29/11) — o
       `/health` hoje diz só o p95; exibir quantas amostras foram descartadas e
       qual foi o valor deixa visível qual parte do número é artefato de medição.
-- [ ] **Filtro por motivo na quarentena** (sugestão de 29/11) — a lista hoje
-      mistura revisar/duplicadas/reprovadas; separar por motivo deixa o dono
-      escolher por onde começar as 30 restantes.
+- [x] **Filtro por motivo na quarentena** — **FEITO 29/11** (pedido do dono).
+      `GET /api/radio/quarentena?motivo=` com chave derivada do que o pipeline
+      fez (`duplicada`, `parecida`, `sem_original`, `qualidade`), contagem de
+      todos os motivos na resposta e chips em `#qtFiltros` no `/radio-pro`
+      (só com total > 0). Motivo inválido → 400 com a lista de válidos. Prova
+      viva: 30 faixas = 5 duplicadas + 23 parecidas + 2 sem original + 0 de
+      qualidade. `tests/test_radio_quarentena.py` **85 passed**, `test_api`
+      **215**, gate completo **6020 / 16 skipped / 0 failed**; restart verde
+      MainPID 581572.
 - [ ] **Rodar o atualizador do acervo pelo painel** (sugestão de 29/11) —
       `tools/atualizar_acervo.py` só roda por linha de comando; um botão no
       `/admin` com o resultado do último ciclo evita abrir terminal.

@@ -1,4 +1,17 @@
 {
+  "quarentena_filtro_motivo_2026_11_29": {
+    "pedido": "Dono (29/11 ~09:45): 'Implemente o filtro por motivo na quarentena do /radio-pro' (sugestao que estava no backlog).",
+    "feito": "integrations/radio_quarentena.py: MOTIVOS/MOTIVOS_ORDEM + _chave_motivo(); listar_quarentena(motivo='') devolve motivos (contagem de todos), filtro, total (quarentena inteira), total_filtrado e faixas filtradas; motivo desconhecido -> ok=False error=motivo_invalido com validos. Chaves derivadas do que o pipeline fez: duplicada (revisar/duplicadas), parecida (revisar solta COM original no acervo), sem_original (revisar solta sem parecida), qualidade (reprovadas). Ordem proposital: duplicada vence parecida; qualidade nao vira sem_original.",
+    "api": "GET /api/radio/quarentena?motivo=<chave> (integrations/api/server.py, parse_qs + 400 para invalido). Rota existente, sem rota nova: test_api segue 154.",
+    "pagina": "site/radio-pro.html: #qtFiltros com chips 'Todas (30)' + cada motivo com total>0; clique refaz a consulta com ?motivo=; status 'N de 30 · filtro: X'. Botao de lote das Desconhecido continua global.",
+    "prova_viva": "Acervo real apos restart: 30 faixas = duplicada 5, parecida 23, sem_original 2, qualidade 0; cada filtro devolveu o numero certo; ?motivo=xyz -> 400 com validos. /site/radio-pro.html servida com os chips. od-core MainPID 581572, NRestarts=0, /health ok=true up 34 checks, journal -p err 0.",
+    "testes": "tests/test_radio_quarentena.py 85 passed (10 novos: chave por pasta/pareamento, duplicada vence parecida, contagem, filtro com total preservado, filtro vazio, motivo invalido, rotas 200/400, chips na pagina); tests/test_api.py 215 passed; gate completo 6020 passed / 16 skipped / 0 failed (271 s).",
+    "restart": "systemctl --user restart od-core executado com gate verde (regra 7.3): rc=0, /health voltou em ~6 s com 1 item transitorio nos primeiros segundos e ok=true em seguida.",
+    "sem_bump": "1.47.0+2085 (nada no app; so pagina web e API).",
+    "autor": "Freebuff (Buffy)",
+    "transcricao": "iniciar/2026-11-29_conversa_omegadrakon.md (S4)",
+    "updated_at": "2026-11-29T09:55:00-03:00"
+  },
   "sonda_io_aquecimento_e_regra_2026_11_29": {
     "pedido": "Dono (29/11 09:2x): 'Corrija a sonda de IO para o /health parar de ficar degraded por uma unica amostra de aquecimento' + no meio do trabalho: 'toda vez que encontrar um erro corrija. se isso nao for regra agora passa a ser'.",
     "causa": "O timer roda o alvo site (20 concorrentes, 8 threads) antes do health no mesmo servico e no mesmo ThreadingHTTPServer; a PRIMEIRA chamada ao /health seguinte paga a fila daquela rajada. Com --series 5 o p95 e praticamente o maximo, entao aquela unica amostra fria decidia o veredito do agregado (1914,4 ms contra 4-27 ms nas seguintes).",
@@ -7360,6 +7373,15 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 581572,
+      "commit": "7deeea2",
+      "branch": "master",
+      "iniciado_em": "2026-11-29T09:54:36-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7448,10 +7470,10 @@
     "uso_do_dono": "Journal: 05:30 aprovou medley Al Capone; 05:32 apagou Thor (Ao Vivo); 05:34 aprovou Be Bop a Lula (Ao Vivo); 05:38 apagou Blue Moon (Ao Vivo).",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T09:30:00-03:00",
-  "topic": "OmegaDrakon: sonda de IO com aquecimento (o /health deixa de mentir) e a regra 25 'erro encontrado e erro corrigido'.",
-  "next": "O dono seguir decidindo as 30 restantes da quarentena; bump/APK quando quiser. Monitorar o proximo ciclo do od-io-probe para confirmar o aquecimento em producao.",
-  "last_turn": "2026-11-29T09:30:00-03:00 — sonda de IO descarta a amostra de aquecimento (--aquecimento 1); /health de volta a ok=true com latencia 13,48 ms; regra 25 criada a pedido do dono.",
+  "updated_at": "2026-11-29T09:55:00-03:00",
+  "topic": "OmegaDrakon: quarentena com filtro por motivo no /radio-pro (5 duplicadas, 23 parecidas, 2 sem original) e sonda de IO com aquecimento.",
+  "next": "O dono seguir decidindo as 30 restantes usando os chips de filtro; bump/APK quando quiser.",
+  "last_turn": "2026-11-29T09:55:00-03:00 — filtro por motivo entregue na API e na pagina, gate 6020 passed e restart verde (MainPID 581572).",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

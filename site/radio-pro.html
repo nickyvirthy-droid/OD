@@ -156,6 +156,9 @@
           acervo nem na programação: mover ou apagar continua sendo ordem sua.
         </p>
         <div id="qtStatus" style="color:var(--muted);font-size:.85rem;margin-top:8px;">— carregando… —</div>
+        <!-- Filtro por motivo (ordem do dono, 29/11): escolher por onde
+             começar. Os números vêm do servidor e somam a quarentena toda. -->
+        <div id="qtFiltros" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
           <button id="qtBulk" class="btn" type="button" style="display:none;">✎ Corrigir o cantor das “Desconhecido”</button>
         </div>
@@ -543,6 +546,7 @@
   var qtAtual = null;
   var qtFaixasAtuais = [];
   var qtGeneros = [];
+  var qtFiltro = "";          // "" = todas; senão chave de motivo do servidor
 
   function qtTocarAcervo(p) {
     var player = $("qtPlayer");
@@ -858,8 +862,37 @@
     });
   }
 
+  // Chips do filtro por motivo. "Todas" sempre presente; os motivos só
+  // aparecem com contagem > 0 (chip zerado é ruído). Clicar refaz a lista no
+  // servidor (?motivo=), para o filtro valer também fora da tela.
+  function qtPintaFiltros(d) {
+    var alvo = $("qtFiltros");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    var total = d.total || 0;
+    var itens = [{ chave: "", rotulo: "Todas", total: total }]
+      .concat((d.motivos || []).filter(function (m) { return m.total > 0; }));
+    itens.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn" + (qtFiltro === m.chave ? " btn-primary" : "");
+      b.style.cssText = "padding:4px 10px;font-size:.78rem;";
+      b.textContent = m.rotulo + " (" + m.total + ")";
+      b.title = m.chave
+        ? "Mostrar só as faixas com este motivo"
+        : "Mostrar a quarentena inteira";
+      b.addEventListener("click", function () {
+        qtFiltro = m.chave;
+        qtCarrega();
+      });
+      alvo.appendChild(b);
+    });
+  }
+
   function qtCarrega() {
-    return fetch("/api/radio/quarentena", {
+    var url = "/api/radio/quarentena" +
+      (qtFiltro ? "?motivo=" + encodeURIComponent(qtFiltro) : "");
+    return fetch(url, {
       credentials: "same-origin", headers: { "Accept": "application/json" } })
       .then(function (r) {
         if (r.status === 401 || r.status === 403) {
@@ -870,12 +903,24 @@
         return r.json().then(function (d) {
           if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || "falhou");
           qtGeneros = d.generos || [];
+          qtPintaFiltros(d);
           qtPinta(d);
           var total = d.total || 0;
-          qtStatus(total
-            ? total + " faixa(s) esperando decisão" +
-              (d.truncado ? " (lista truncada em " + d.limite + ")" : "")
-            : "— nada na quarentena —");
+          var mostrando = (d.total_filtrado !== undefined
+            ? d.total_filtrado : total);
+          if (!total) {
+            qtStatus("— nada na quarentena —");
+          } else if (d.filtro) {
+            var rotulo = d.filtro;
+            (d.motivos || []).forEach(function (m) {
+              if (m.chave === d.filtro) rotulo = m.rotulo;
+            });
+            qtStatus(mostrando + " de " + total + " faixa(s) · filtro: " +
+              rotulo + (mostrando ? "" : " (nenhuma neste motivo)"));
+          } else {
+            qtStatus(total + " faixa(s) esperando decisão" +
+              (d.truncado ? " (lista truncada em " + d.limite + ")" : ""));
+          }
           return d;
         });
       })

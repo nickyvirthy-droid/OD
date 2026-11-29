@@ -7027,12 +7027,24 @@ class APIHandler(BaseHTTPRequestHandler):
         `revisar/` e `reprovadas/` com o motivo de cada uma (dedupe,
         duplicata exata, qualidade) para a página tocar antes do veredito.
         Aqui é só leitura: aprovar/mover/apagar continua sendo decisão dele.
+
+        `?motivo=` (29/11) filtra por `duplicada`, `parecida`, `sem_original`
+        ou `qualidade`; a resposta traz a contagem de todos os motivos para os
+        chips da página e `total` da quarentena inteira. Motivo desconhecido
+        responde 400 — filtro ignorado em silêncio mostraria lista errada.
         """
         if not self._exige_admin_do_acervo():
             return
         from integrations import radio_quarentena
 
-        dados = radio_quarentena.listar_quarentena()
+        from urllib.parse import parse_qs, urlsplit
+
+        query = parse_qs(urlsplit(self.path).query)
+        motivo = (query.get("motivo") or [""])[0]
+        dados = radio_quarentena.listar_quarentena(motivo=motivo)
+        if not dados.get("ok"):
+            self._json(400, dados)
+            return
         dados["generos"] = radio_quarentena.generos_do_acervo()
         self._json(200, dados)
 
