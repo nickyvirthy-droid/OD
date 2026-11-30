@@ -411,3 +411,26 @@ gate antes** de instalar.
 **Registro:** sem bump SemVer e sem restart do `od-core` (nada do app mudou).
 TODO: abertos **16 → 15**; a fila de **código** fica só com *enxugar o prompt*,
 que segue no **fim** por decisão de 30/11.
+
+---
+
+## 9. Higiene da tabela P3 do TODO — 30/11/2026
+
+Pedido do dono: *"Corrija a tabela P3 do TODO marcando R5 e cache de embedding
+como entregues"*. Os dois estavam `[x]` no detalhamento (linhas do §R5 e do
+§RAG), mas a tabela-resumo P3 ainda os listava como pendentes — conferido no
+código/CHANGELOG antes de mexer:
+
+- **#15 R5 Eval framework no CI** — entregue 28/11: `evals/locomo.py` +
+  `evals/locomo_subset.jsonl` (3 conversas, 69 turnos, 27 perguntas),
+  `evals/benchmarks.py`, baseline `evals/baseline-locomo.json`, gate no CI;
+  medido recall@5 93% / MRR 0,889 / 0 falsos positivos; 27 testes.
+- **#16 RAG cache de embedding de documento** — entregue 28/11: já existia
+  (store persiste `vector_json`, `sync()` compara o sha), provado em
+  `tests/test_rag.py::TestCacheDeEmbedding` (3 casos contando chamadas do
+  provider), com 2 desperdícios corrigidos (`add_many` duplicado e
+  `_listar_namespace()` pagando embedding por sync).
+
+Nada de código mudou: só os títulos das duas linhas da tabela P3, no mesmo
+formato das outras entregues (~~riscado~~ + **ENTREGUE data** + prova). Sem bump
+e sem restart.

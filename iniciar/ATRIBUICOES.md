@@ -9,6 +9,30 @@
 
 ---
 
+## 30/11/2026 — Tabela P3 do TODO acertada com o detalhamento
+
+**Autor:** Freebuff (Buffy) — ordem do dono (30/11): *"Corrija a tabela P3 do
+TODO marcando R5 e cache de embedding como entregues"*.
+
+### Modificados (só texto)
+
+- `docs/ANALISE_SISTEMA_TODO.md` — linhas **#15 (R5 Eval no CI)** e **#16 (RAG
+  cache de embedding de documento)** da tabela P3 riscadas com **ENTREGUE
+  28/11** + prova; `iniciar/2026-11-30_conversa_omegadrakon.md` §9, `txt.txt` e
+  `iniciar/session.json` (`tabela_p3_atualizada_2026_11_30`).
+
+### Intenção + estado
+
+**Intenção:** a tabela-resumo contradizia o detalhamento (os dois itens já
+estavam `[x]` desde 28/11), o que faz qualquer IA reler e refazer trabalho
+pronto. **Estado: PRONTO.** Conferido antes de escrever: #15 = `evals/locomo.py`
++ subset 69 turnos/27 perguntas + `evals/benchmarks.py` + baseline no CI
+(recall@5 93%, MRR 0,889, 27 testes); #16 = `tests/test_rag.py::
+TestCacheDeEmbedding` provando que sync sem mudança e restart não embedam nada,
+mais 2 desperdícios corrigidos no caminho. Sem bump SemVer e sem restart.
+
+---
+
 ## 30/11/2026 — Reranker neural: fechado sem plugar (decisão medida)
 
 **Autor:** Freebuff (Buffy) — ordem do dono (30/11): *"marque o reranker neural

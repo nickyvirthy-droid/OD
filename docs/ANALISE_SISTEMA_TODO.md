@@ -143,8 +143,8 @@ externa (OTel/Grafana/alertas).
 | # | Entrega | Nota |
 |---|---------|------|
 | 14 | OTel Collector + Grafana + alertas | SDK já exporta; falta só a infra e onde hospedar. |
-| 15 | R5 Eval framework no CI | Ganha valor junto do item 5 (comparar antes/depois sem palpite). |
-| 16 | RAG: cache de embedding de documento | Ganho local, sem risco. |
+| 15 | ~~**R5 Eval framework no CI**~~ **ENTREGUE 28/11** — `evals/locomo.py` + `evals/locomo_subset.jsonl` (3 conversas, **69 turnos**, **27 perguntas**) e `evals/benchmarks.py` juntando ao eval de respostas existente; baseline em `evals/baseline-locomo.json`, gate rodando no CI (`python -m evals.benchmarks`). Medido: **produção recall@5 93% / MRR 0,889 / 0 falsos positivos**; turnos recall@5 100%. `tests/test_eval_locomo.py`: 27 testes. | Ganha valor junto do item 5 (comparar antes/depois sem palpite). |
+| 16 | ~~**RAG: cache de embedding de documento**~~ **ENTREGUE 28/11** — já existia (o store persiste `vector_json` e o `sync()` compara o sha), faltava prova e sobrava desperdício: `tests/test_rag.py::TestCacheDeEmbedding` (3 casos, contando chamadas do provider) prova que sync sem mudança e restart no mesmo diretório **não embedam nada** e só o chunk alterado reembeda. No caminho, 2 desperdícios corrigidos: `add_many` duplicado no `sync()` e `_listar_namespace()` pagando um embedding por sync (agora `VectorStore.list_docs()`). | Ganho local, sem risco. |
 | 17 | Mapas: rótulos não-latinos e zoom 15 urbano | Rótulos não-latinos **embutidos 26/11** (hebraico, árabe, siríaco, devanagari, tailandês, vietnamita, pontuação; CJK/hangul não existem na fonte Protomaps). z15: só com demanda medida. |
 | 18 | IA local: reteste do 7B Q3_K_M / `-c 4096` | Depende de RAM livre; 60 s × 16 s hoje. |
 | 19 | Espelho: restauração real (venv limpo + container) | **Feito 26/11** — venv limpo offline rodou o gate (5807/17/2) e o Postgres subiu do tar com `--network none`; MANIFEST 134/134. Ver `docs/ESPELHO_RESTAURACAO.md`. |
