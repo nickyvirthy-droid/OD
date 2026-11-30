@@ -1,4 +1,11 @@
 {
+  "homebox_pelo_site_2026_11_30": {
+    "pedido": "Dono (30/11, continuação da sequência do TODO §4 pela regra 27): 'continue' após o atualizador — próximo item do backlog: link/atalho do Homebox no site (docs/ANALISE_SISTEMA_TODO.md §9).",
+    "feito": "Decisão medida antes de codificar: Homebox é SPA Nuxt de RAIZ (HTML /_nuxt/… absoluto, API /api/v1) e sob subcaminho não carrega — em :8443/homebox a página dá 200 mas o asset de raiz dá 404 (Vaultwarden) e só /homebox/_nuxt/… responde; por isso NÃO entra no portário /f/*. Entregue GET /homebox no od-core (auth=False + AUTH_EXEMPT_PATHS) com o MESMO portão do portário (_portal_admin): anônimo 302 /chat?next=/homebox, conta comum 403 acesso_negado, dono 302 para http://192.168.0.205:8470/ — endereço só no servidor (HOMEB_LAN_URL, OD_HOMEB_LAN_URL sobrescreve; Host 127.0.0.1/localhost/LAN continua no mesmo host), Cache-Control no-store. site/od-nav.js: acessoHomebox() dentro de acessoAdmin() — item 📦 Homebox no ⋮ e na barra lateral SÓ com role=admin do /auth/me (mesma resposta do tema, zero chamada nova), antes do Admin (que segue último); ICONES +'/homebox'. De quebra (regra 25, verdade dos números do site): index.html dizia 116 actions no topo e 78 no card da seção Sistemas com o catálogo real em 132, e 3.527 testes com a suíte em 6.068 — corrigidos e a guarda passou a exigir que o card diga o mesmo número do topo.",
+    "testes": "tests/test_portal_ferramentas.py +5 (sem credencial, conta comum 403, dono 302 LAN, Host de origem + OD_HOMEB_LAN_URL, e o JS público sem 8470/IP com o link só para o dono); tests/test_api.py: len(ROUTES) 159->160, /homebox nas listas expected/public, harness de node do menu exigindo /homebox nos dois menus só para o dono (📦 antes do Admin); guarda do index (132 · 6.068 · card = topo). Gate COMPLETO 6045 passed / 23 skipped / 0 failed (275 s).",
+    "prova_viva": "Restart (regra 7.3): MainPID 2248667, NRestarts=0, /health ok=true up 34 checks, transitorios=[], journal -p err 0. GET /homebox: anônimo 302 /chat?next=/homebox; chave de operador 302 http://127.0.0.1:8470/ (Host localhost), 302 http://192.168.0.205:8470/ (Host LAN e Host tailnet), Cache-Control no-store; /chat com as DUAS voltas para /homebox (login manual e auto-login — antes só aceitava /f/*); primeira sonda pós-restart ainda degraded com 34 checks, up em ~26 s (aquecimento, transitorios=[]); od-homebox Up 4 days (healthy) e 192.168.0.205:8470 -> 200; /site servindo 132 / 6.068 / 9 e <h3>132 Actions</h3>; /site/od-nav.js servido com acessoHomebox. UI do menu NÃO foi vista em navegador (sem Chrome): provada pelo harness de node do gate.",
+    "limite": "Fora da rede de casa o atalho não abre (o Funnel não expõe 8470). Expor na tailnet exigiria proxy com base URL do SPA — pauta separada, só com ordem do dono."
+  },
   "atualizador_acervo_no_painel_2026_11_30": {
     "pedido": "Dono (30/11 10:5x): 'Implemente o botao do atualizador do acervo no painel /admin' — item (3) da sequencia do TODO §4 (regra 27).",
     "feito": "integrations/acervo_atualizador.py (novo): iniciar() sobe 'python -m integrations.acervo_atualizador --executar' em processo separado (minutos de Gemini nao prendem a thread do painel), recusa segundo disparo com ja_em_execucao e grava em data/acervo_atualizador.json, que sobrevive a restart; processo que morre sem gravar o fim vira processo_encerrou_sem_resultado. server.py: GET/POST /api/radio/acervo/atualizar (auth=False + AUTH_EXEMPT_PATHS, gate _exige_admin_do_acervo) — 202 no disparo, 409 se ja roda, 200 no estado; secao 'Atualizador do acervo' no /admin com botao, chip de mensagem e acompanhamento a cada 5 s mostrando enriquecidas/pendentes, reclassificadas, sync e letras.",
@@ -7197,24 +7204,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 1768401,
-      "commit": "229b5ba",
-      "branch": "master",
-      "iniciado_em": "2026-11-25T14:27:34-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 1855967,
-      "commit": "1f3a2a8",
-      "branch": "master",
-      "iniciado_em": "2026-11-25T15:56:28-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 1862532,
       "commit": "1f3a2a8",
       "branch": "master",
@@ -7462,6 +7451,24 @@
       "commit": "580ee06",
       "branch": "master",
       "iniciado_em": "2026-11-30T11:02:39-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2238674,
+      "commit": "dac8ef8",
+      "branch": "master",
+      "iniciado_em": "2026-11-30T13:10:18-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2248667,
+      "commit": "dac8ef8",
+      "branch": "master",
+      "iniciado_em": "2026-11-30T13:18:55-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

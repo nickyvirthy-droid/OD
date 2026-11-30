@@ -101,7 +101,7 @@ contradizendo o próprio texto do documento e foram fechados:
   cobre o caso.
 - **`llm_cache` de modelo local** — testado e descartado em 17/11.
 
-Continuam abertos 20 itens (R5, crédito real do OpenAI, cache de embedding e
+Continuam abertos 19 itens (R5, crédito real do OpenAI, cache de embedding e
 `upsc` foram fechados no mesmo dia): código (enxugar prompt, reranker neural),
 decisão do dono (I1, quarentena de `revisar/`, app por papel, connection
 pools, VRAM no comparador), compra/físico (nobreak, segundo nó, mídia
@@ -1937,10 +1937,25 @@ dono. O que já existe e o que falta está em cada item.
       modelo/série e `registry` com foto. Falta: modelo de reconhecimento de
       peça (ou consulta à cadeia de LLM com visão), confirmação do dono antes
       de gravar e o vínculo foto ↔ entidade do Homebox.
-- [ ] **Abrir o Homebox pelo site.** Hoje ele só responde em
-      `127.0.0.1:8470` / LAN `192.168.0.205:8470` e o site não tem link.
-      Escopo: rota/atalho no `/site` (ou proxy autenticado) — decidir se é
-      link direto na LAN ou túnel, já que o Funnel não expõe 8470.
+- [x] **Abrir o Homebox pelo site.** — **FEITO 30/11.** Decisão: **link
+      direto na LAN**, não túnel. Motivo medido: o Homebox é um SPA Nuxt de
+      raiz (HTML pede `/_nuxt/…`, API em `/api/v1`) e sob subcaminho não
+      carrega — em `:8443/homebox` a página responde 200 mas o asset de raiz
+      dá 404 (Vaultwarden) e só `/homebox/_nuxt/…` responde; por isso ele
+      **não** entra no portário `/f/*`. Implementação: `GET /homebox` no
+      od-core com o MESMO portão do portário (`_portal_admin`), atrás de
+      `AUTH_EXEMPT_PATHS` (navegador não manda header); anônimo → 302 para o
+      login com `?next=/homebox`, conta comum → 403, dono → 302 para
+      `http://192.168.0.205:8470/` (endereço só no servidor,
+      `OD_HOMEB_LAN_URL` sobrescreve — o JS/HTML público não ganha IP da
+      casa). No site, o item 📦 Homebox entra no ⋮ e na barra lateral
+      **só** com `role=admin` do `/auth/me` (a mesma resposta do tema/Admin),
+      antes do Admin. Provas: `test_portal_ferramentas` +5, rotas 159→160,
+      harness de node do menu (dono vê nos dois, anônimo não), gate completo
+      **6045 passed / 23 skipped / 0 failed** e restart verde com os 302
+      conferidos ao vivo. Limite honesto: fora da rede de casa o link não
+      abre (o Funnel não expõe 8470); expor na tailnet exigiria proxy com
+      base URL — pauta separada, se o dono quiser.
 - [x] **Ouvir a música antes de decidir o que fazer com ela.** — **FEITO
       28/11:** pré-escuta no `/radio-pro` (card "Quarentena — ouça antes de
       decidir", só para o dono): `GET /api/radio/quarentena` lista as faixas

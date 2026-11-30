@@ -12,6 +12,53 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Homebox pelo site: atalho do inventário (2026-11-30, sem bump)
+
+O Homebox só respondia em `127.0.0.1:8470` e na LAN (`192.168.0.205:8470`) —
+não havia como abrir o inventário a partir do site.
+
+- **Por que não é proxy:** o Homebox é um SPA Nuxt que vive na **raiz** (o HTML
+  pede `/_nuxt/...` absoluto e a API é `/api/v1`). Medido em 30/11 no serve da
+  tailnet (`:8443/homebox`): a página responde **200**, mas o asset de raiz dá
+  **404** (cai no Vaultwarden) e só `/homebox/_nuxt/...` responde — sob
+  subcaminho a UI não carrega. Então o atalho **não** entra no portário `/f/*`.
+- **Rota:** `GET /homebox` (`auth=False` + `AUTH_EXEMPT_PATHS`, como `/f/*`) com
+  o **mesmo portão** do portário (`_portal_admin`: sessão + papel admin /
+  API key / chave de operador). Sem credencial → `302 /chat?next=/homebox`;
+  conta comum → `403 acesso_negado`; dono → **302** para o endereço do
+  container. O IP da LAN fica **só no servidor** (`HOMEB_LAN_URL`,
+  sobrescrevível por `OD_HOMEB_LAN_URL`) — o HTML/JS público não carrega IP da
+  rede de casa (mesma régua que tirou as páginas do Google do `/site` em 10/10).
+  Quem chega por `127.0.0.1`/`localhost`/LAN continua no mesmo host; o resto
+  vai para o endereço de casa. O `/chat` passou a devolver o `?next=/homebox`
+  depois do login (antes só aceitava `/f/*`) — nas duas portas: login manual e
+  auto-login.
+- **Site:** `site/od-nav.js` — com `role == "admin"` do `/auth/me` (a MESMA
+  resposta que já alimenta tema e Admin) o item **📦 Homebox** entra no ⋮ e na
+  barra lateral, antes do Admin (que segue por último). Anônimo não ganha o
+  item nem chamada extra.
+- **Verdade dos números:** o index dizia **116** actions no topo e **78** no
+  card da seção Sistemas; o catálogo real é **132** (`/actions`). Corrigidos os
+  dois (e a contagem de testes para **6.068** = 6.045 passed + 23 skipped), com
+  guarda nova de que o card e o topo dizem o mesmo.
+- **Provas:** `tests/test_portal_ferramentas.py` **+5** (302 login, 403 comum,
+  302 LAN do dono, Host de origem + `OD_HOMEB_LAN_URL`, e o link só para o dono
+  no JS público, sem 8470/IP) · `test_api` — tabela de rotas **159 → 160**, as
+  duas listas (`expected`/`public`) e o harness de node do menu passou a exigir
+  `/homebox` nos dois menus só para o dono (📦, antes do Admin) · **gate
+  completo 6045 passed / 23 skipped / 0 failed** (275 s).
+- **Prova viva (30/11):** restart verde — MainPID **2248667**, `NRestarts=0`,
+  `/health ok=true up · 34 checks`, `transitorios=[]`, journal `-p err` 0
+  (nota honesta: a primeira sonda logo após o restart ainda respondeu
+  `degraded` com 34 checks e voltou a `up` em ~26 s — aquecimento, sem
+  `transitorios`); `GET /homebox` anônimo → `302 /chat?next=/homebox`; com chave
+  de operador → `302 http://127.0.0.1:8470/` (localhost),
+  `302 http://192.168.0.205:8470/` (Host da LAN e Host da tailnet),
+  `Cache-Control: no-store`; `/chat` servindo as DUAS voltas para `/homebox`;
+  Homebox de pé (`od-homebox Up 4 days (healthy)`,
+  `192.168.0.205:8470 → 200`); `/site` servindo **132 · 6.068 · 9** e
+  `<h3>132 Actions</h3>`.
+
 ## Atualizador do acervo no painel `/admin` (2026-11-30, sem bump)
 
 O `tools/atualizar_acervo.py` só existia por linha de comando. Agora a seção

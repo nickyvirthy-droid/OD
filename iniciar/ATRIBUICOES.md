@@ -9,6 +9,42 @@
 
 ---
 
+## 30/11/2026 — Homebox pelo site (atalho do inventário)
+
+**Autor:** Freebuff (Buffy) — item do backlog na sequência do TODO §4 (regra 27).
+
+### Modificados
+
+- `integrations/api/server.py` — rota `GET /homebox` (`auth=False` +
+  `AUTH_EXEMPT_PATHS`) com o gate do portário (`_portal_admin`): anônimo →
+  `302 /chat?next=/homebox`, conta comum → `403`, dono → `302` para o
+  container. `HOMEB_LAN_URL` (`OD_HOMEB_LAN_URL` sobrescreve) guarda o
+  endereço da LAN **só no servidor**; `Host` de `127.0.0.1`/`localhost`/LAN
+  fica no mesmo host.
+- `/chat` (mesmo `server.py`) — o `?next` passou a devolver também
+  `/homebox` (antes só `/f/*`), nas duas portas: login manual e auto-login.
+- `site/od-nav.js` — `acessoHomebox()` chamado por `acessoAdmin()`: item
+  📦 Homebox no ⋮ e na barra lateral só com `role=admin` do `/auth/me`,
+  antes do Admin; `ICONES['/homebox']`.
+- `site/index.html` — números verdadeiros: **132** actions (o topo dizia 116
+  e o card 78 com o catálogo real em 132) e **6.068** testes.
+- `tests/test_portal_ferramentas.py` — **+5** testes do atalho.
+- `tests/test_api.py` — rotas **159 → 160**, `/homebox` nas listas
+  `expected`/`public`, harness de node exigindo o item nos dois menus só
+  para o dono, e a guarda do index (card = topo).
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (§9: item fechado,
+  abertos 20 → 19), `iniciar/session.json`, `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-11-30_conversa_omegadrakon.md`, `txt.txt`.
+
+### Estado
+
+Pronto e no ar. Gate completo **6045 passed / 23 skipped / 0 failed** (275 s);
+restart verde (MainPID 2248667, `NRestarts=0`, `/health up · 34 checks`,
+`transitorios=[]`, journal `-p err` 0) e os 302 conferidos ao vivo. UI do menu
+vista **só** pelo harness de node (sem Chrome na máquina).
+
+---
+
 ## 30/11/2026 — Atualizador do acervo no painel `/admin`
 
 **Autor:** Freebuff (Buffy) — item da sequência do TODO §4 (regra 27).

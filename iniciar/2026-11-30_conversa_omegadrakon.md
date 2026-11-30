@@ -113,5 +113,76 @@ do `od-core` prenderia a thread que atende o painel — então o handler só faz
 
 ### Próximo da sequência
 
-Backlog na ordem: **link/atalho do Homebox no site** → enxugar o prompt do chat
-com medição antes/depois → aviso de retorno de energia → reranker neural.
+Backlog na ordem: ~~link/atalho do Homebox no site~~ (feito no §3) → enxugar o
+prompt do chat com medição antes/depois → aviso de retorno de energia →
+reranker neural.
+
+## §3 — Homebox pelo site e a verdade dos números (11:35–12:05), autor Freebuff (Buffy)
+
+**Dono:** `continue` — o próximo item da sequência do TODO §4 (regra 27), depois
+do atualizador do acervo entregue no §2.
+
+### 1. Decisão antes do código (medida, não palpite)
+
+O item pedia *"decidir se é link direto na LAN ou túnel"*. Medi o caminho do
+túnel antes de escrever qualquer linha:
+
+| Sonda (30/11) | Resultado |
+|---|---|
+| `https://…ts.net:8443/homebox/` | **200** (a página sai) |
+| `https://…ts.net:8443/_nuxt/DlJAeCLt.js` (como o HTML pede) | **404** — cai no Vaultwarden |
+| `https://…ts.net:8443/homebox/_nuxt/DlJAeCLt.js` | **200** |
+
+O Homebox é um **SPA Nuxt de raiz**: o HTML pede `/_nuxt/…` absoluto e a API vive
+em `/api/v1`. Sob subcaminho a UI não carrega — e é por isso que ele nunca
+entrou no portário `/f/*` (junto com Livros/Kiwix/Stirling). Decisão: **link
+direto na LAN**, sem proxy.
+
+### 2. O atalho
+
+| Peça | O que faz |
+|---|---|
+| `GET /homebox` (server.py) | `auth=False` + `AUTH_EXEMPT_PATHS`, gate `_portal_admin` (o MESMO do portário: sessão + papel admin, API key ou chave de operador). Anônimo → `302 /chat?next=/homebox`; conta comum → `403`; dono → `302` para o container, com `Cache-Control: no-store`. |
+| `HOMEB_LAN_URL` | `http://192.168.0.205:8470/` (sobrescrevível por `OD_HOMEB_LAN_URL`). Fica **só no servidor**: o JS/HTML público não carrega IP da rede de casa — mesma régua que tirou as páginas do Google do `/site` em 10/10. Quem chega por `127.0.0.1`/`localhost`/LAN continua no mesmo host. |
+| `site/od-nav.js` | `acessoHomebox()` dentro de `acessoAdmin()`: o item **📦 Homebox** entra no ⋮ e na barra lateral **só** com `role=admin` do `/auth/me` (a resposta que já alimenta tema e Admin — zero chamada nova), antes do Admin, que segue por último. `ICONES['/homebox'] = 📦`. |
+
+### 3. Erro encontrado no caminho (regra 25): o site mentia números
+
+O `index.html` dizia **116** actions no topo e **78** no card da seção Sistemas;
+o `/actions` real responde **132**. E dizia **3.527** testes com o gate em
+**6.068**. Corrigido: **132** nos dois lugares, **6.068** testes, e a guarda do
+`test_api` passou a exigir que o card diga o MESMO número do topo — dois números
+para a mesma verdade não voltam.
+
+### 4. Provas
+
+- `tests/test_portal_ferramentas.py` **+5**: sem credencial (302 com o `next`),
+  conta comum (403 `acesso_negado`), dono (302 LAN + `no-store`), `Host` de
+  origem + `OD_HOMEB_LAN_URL`, e o JS público sem `8470`/IP com o link só para o
+  dono.
+- `tests/test_api.py`: `len(ROUTES)` **159 → 160**, `/homebox` nas listas
+  `expected`/`public`, e o harness de node do menu agora exige `/homebox` nos
+  DOIS menus para o dono (ícone 📦, antes do Admin) e **ausente** para o anônimo
+  com **0** chamadas.
+- **Gate completo: 6045 passed / 23 skipped / 0 failed** (275 s).
+- **Restart verde:** MainPID **2248667**, `NRestarts=0`,
+  `/health ok=true up · 34 checks`, `transitorios=[]`, journal `-p err` **0**
+  (a primeira sonda logo após o restart ainda disse `degraded` com 34 checks e
+  voltou a `up` em ~26 s — aquecimento, sem `transitorios`).
+- **Volta do login:** o `/chat` passou a devolver `?next=/homebox` depois do
+  login (antes só aceitava `/f/*`), nas duas portas (login manual e auto-login)
+  — travado no teste.
+- **Ao vivo:** anônimo → `302 /chat?next=/homebox`; chave de operador →
+  `302 http://127.0.0.1:8470/` (localhost) e `302 http://192.168.0.205:8470/`
+  (Host da LAN e da tailnet); `od-homebox Up 4 days (healthy)` e
+  `192.168.0.205:8470 → 200`; `/site` serve **132 · 6.068 · 9** e
+  `<h3>132 Actions</h3>`; `/site/od-nav.js` sai com `acessoHomebox`.
+- **Limite honesto:** o menu não foi visto em navegador (máquina sem Chrome) —
+  a prova do item é o harness de node; e fora da rede de casa o link não abre
+  (o Funnel não expõe 8470). Expor na tailnet exigiria proxy com base URL do
+  SPA: pauta separada, só com ordem do dono.
+
+### Próximo da sequência
+
+Backlog na ordem: enxugar o prompt do chat com medição antes/depois → aviso de
+retorno de energia → reranker neural.
