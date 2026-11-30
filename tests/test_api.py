@@ -163,8 +163,10 @@ class TestAPIRoutes:
         públicas, 21/11) + comparador de modelos lado a lado
         (/admin/comparador/*, fila item 5, 26/11) + pré-escuta da
         quarentena (/api/radio/quarentena e .../audio, 28/11) +
-        curiosidade da faixa (/api/radio/musicas/curiosidade, 29/11)."""
-        assert len(ROUTES) == 157
+        curiosidade da faixa (/api/radio/musicas/curiosidade, 29/11) +
+        atualizador do acervo no painel (/api/radio/acervo/atualizar,
+        GET estado e POST disparo, 30/11)."""
+        assert len(ROUTES) == 159
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -194,6 +196,9 @@ class TestAPIRoutes:
             # Aprovação em lote (29/11): uma sync só para as faixas do filtro.
             ("POST", "/api/radio/quarentena/aprovar-lote"),
             ("POST", "/api/radio/quarentena/vinheta"),
+            # Atualizador do acervo pelo painel (30/11): estado e disparo.
+            ("GET", "/api/radio/acervo/atualizar"),
+            ("POST", "/api/radio/acervo/atualizar"),
             # Cantores indesejados (05/11): leitura e escrita só do dono.
             ("GET", "/api/radio/cantores"),
             # Streaming SSE do chat web (I5, 10/11): exige API Key.
@@ -478,6 +483,9 @@ class TestAPIRoutes:
             # Aprovação em lote (29/11): uma sync só para as faixas do filtro.
             ("POST", "/api/radio/quarentena/aprovar-lote"),
             ("POST", "/api/radio/quarentena/vinheta"),
+            # Atualizador do acervo (30/11): gate do dono no handler.
+            ("GET", "/api/radio/acervo/atualizar"),
+            ("POST", "/api/radio/acervo/atualizar"),
             ("GET", "/registry"),  # lista pública da loja (Etapa 4)
             ("GET", "/registry/collections"),  # ciclos NV (16/10)
             ("GET", "/registry/{codigo}"),

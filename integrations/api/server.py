@@ -210,6 +210,9 @@ AUTH_EXEMPT_PATHS = frozenset(
      "/api/radio/quarentena/acervo-audio",
      "/api/radio/quarentena/aprovar", "/api/radio/quarentena/aprovar-lote",
      "/api/radio/quarentena/vinheta",
+     # Atualizador do acervo (30/11): mesmo gate da curadoria, no handler —
+     # a página do painel também opera por cookie, não por header.
+     "/api/radio/acervo/atualizar",
      # /f/*: o gate é o cookie od_sessao + papel admin no handler
      # (APIHandler.ferramentas) — o dispatch não exige header.
      ROTA_FERRAMENTAS,
@@ -484,6 +487,14 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # para a playlist `vinhetas` da estação, fora do acervo de música.
     ("POST", "/api/radio/quarentena/vinheta",
      "api_radio_quarentena_vinheta", False),
+    # Atualizador do acervo pelo painel (ordem do dono, 30/11): o
+    # `tools/atualizar_acervo.py` só rodava por linha de comando. GET lê o
+    # estado do último ciclo; POST dispara. O trabalho pesado roda num
+    # processo separado (minutos de Gemini), por isso o POST volta na hora.
+    ("GET", "/api/radio/acervo/atualizar",
+     "api_radio_acervo_atualizar_estado", False),
+    ("POST", "/api/radio/acervo/atualizar",
+     "api_radio_acervo_atualizar_iniciar", False),
     # Registro Mestre: consulta pública de autenticidade de peças — o ID
     # vem GRAVADO na peça; público sem credencial (mesma natureza de
     # /app/version, v. AUTH_EXEMPT_PATHS). /registry (lista) alimenta a
@@ -1718,6 +1729,22 @@ _ADMIN_PAGE_HTML = """<!doctype html>
       <summary>Arquivo como está (data/cantores_indesejados.txt)</summary>
       <pre id="cantor-arquivo" style="max-height:200px;overflow:auto">—</pre>
     </details>
+
+    <h3 style="font-size:0.95rem;margin:18px 0 6px">Atualizador do acervo</h3>
+    <p class="muted" style="font-size:0.8rem;margin-bottom:8px">
+      Fecha o ciclo das faixas que entraram pela quarentena:
+      <b>enriquece</b> o que falta (curiosidade, pronúncia, ano e gênero via
+      Gemini), <b>reclassifica</b> pelo TCON (tira de <code>Outros/</code>),
+      <b>reindexa</b> banco e playlists na estação e <b>aquece as letras</b>.
+      Roda em segundo plano — pode fechar a página. Não apaga nem move música
+      para fora do acervo; só troca de pasta dentro dele.
+    </p>
+    <div class="row">
+      <button id="acervo-atualizar" style="border-color:var(--accent);color:var(--accent)">▶ Atualizar acervo</button>
+      <button id="acervo-refresh">↻ Estado</button>
+      <span class="muted msg" id="acervo-msg"></span>
+    </div>
+    <div id="acervo-estado" style="margin-top:8px">— carregando… —</div>
   </section>
 
   <section>
@@ -4362,6 +4389,98 @@ document.getElementById("mus-refresh").onclick = () => musCarregar("");
 document.getElementById("mus-busca").addEventListener("keydown", e => { if (e.key === "Enter") musCarregar(); });
 document.getElementById("blq-add").onclick = blqAdd;
 document.getElementById("exc-add").onclick = excAdd;
+
+// Atualizador do acervo (ordem do dono, 30/11): dispara o ciclo do painel e
+// mostra o resultado do último. O ciclo roda em processo separado, então o
+// estado é consultado de novo enquanto `ativo` for true.
+let acervoTimer = null;
+
+function acervoSetMsg(texto, classe) {
+  const el = document.getElementById("acervo-msg");
+  if (!el) return;
+  el.textContent = texto || "";
+  el.className = "muted msg" + (classe ? " " + classe : "");
+}
+
+function acervoPintar(d) {
+  const alvo = document.getElementById("acervo-estado");
+  if (!alvo) return;
+  const linhas = [];
+  if (d.ativo) {
+    linhas.push('<b>rodando</b> desde ' + esc(d.iniciado_em || "?") +
+      ' (PID ' + esc(String(d.pid || "?")) + ", limite " +
+      esc(String(d.limite || "?")) + " faixas" +
+      (d.letras ? " + letras" : "") + ")…");
+  } else if (d.terminado_em) {
+    linhas.push('<b>último ciclo:</b> ' + esc(d.terminado_em) +
+      (d.erro ? ' — <span style="color:#e74c3c">' + esc(d.erro) + "</span>" : ""));
+    const r = d.resultado || {};
+    const enr = r.enriquecer || {};
+    const cls = r.classificar || {};
+    if (enr.pendentes_antes !== undefined) {
+      linhas.push("enriquecidas " + esc(String(enr.enriquecidas || 0)) +
+        " de " + esc(String(enr.pendentes_antes)) + " pendente(s)" +
+        (enr.gemini ? " (Gemini)" : " (fallback sem Gemini)") +
+        (enr.restantes ? " · restam " + esc(String(enr.restantes)) : ""));
+    }
+    if (cls.movidas !== undefined) {
+      linhas.push("reclassificadas " + esc(String(cls.movidas)) +
+        " de " + esc(String(cls.total || 0)) + " faixa(s)");
+    }
+    if (r.sync !== undefined) linhas.push("sync da estação: " + (r.sync ? "ok" : "falhou"));
+    if (r.letras) {
+      linhas.push("letras: " + esc(String(r.letras.achadas || 0)) + " achada(s) de " +
+        esc(String(r.letras.tentadas || 0)) + " tentada(s)");
+    }
+    if (!r.enriquecer && !r.classificar) {
+      linhas.push('<span class="muted">sem resultado gravado</span>');
+    }
+  } else {
+    linhas.push('<span class="muted">nenhum ciclo rodou ainda neste servidor.</span>');
+  }
+  alvo.innerHTML = linhas.map(l => '<div style="font-size:0.85rem;margin:2px 0">' + l + "</div>").join("");
+}
+
+async function acervoEstado() {
+  try {
+    const resp = await fetch("/api/radio/acervo/atualizar", { headers: authHeaders() });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      acervoSetMsg(data.error === "acesso_negado"
+        ? "Só o dono pode rodar o atualizador."
+        : (data.error || "Erro HTTP " + resp.status), "err");
+      return null;
+    }
+    acervoPintar(data);
+    if (acervoTimer) { clearTimeout(acervoTimer); acervoTimer = null; }
+    if (data.ativo) acervoTimer = setTimeout(acervoEstado, 5000);
+    return data;
+  } catch (e) { acervoSetMsg("Falha ao consultar: " + e.message, "err"); return null; }
+}
+
+async function acervoDisparar() {
+  try {
+    const resp = await fetch("/api/radio/acervo/atualizar", {
+      method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({})
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      acervoSetMsg(data.error === "ja_em_execucao"
+        ? "Já existe um ciclo rodando — acompanhe abaixo."
+        : (data.error || "Erro HTTP " + resp.status), "err");
+    } else {
+      acervoSetMsg("▶ ciclo iniciado (PID " + (data.pid || "?") +
+        ") — pode fechar a página, o servidor termina sozinho.", "ok");
+    }
+    acervoPintar(data.ativo === undefined ? {} : data);
+    acervoEstado();
+  } catch (e) { acervoSetMsg("Falha ao disparar: " + e.message, "err"); }
+}
+
+document.getElementById("acervo-atualizar").onclick = acervoDisparar;
+document.getElementById("acervo-refresh").onclick = () => acervoEstado();
+acervoEstado();
 
 // Páginas internas do Google: o link precisa do token da sessão na query
 // porque o navegador navega sem header — o handler valida e exige dono.
@@ -7281,6 +7400,47 @@ class APIHandler(BaseHTTPRequestHandler):
             self._json(status, resultado)
             return
         self._json(200, resultado)
+
+    # -- Atualizador do acervo (ordem do dono, 30/11) ---------------------
+    def api_radio_acervo_atualizar_estado(self) -> None:
+        """GET /api/radio/acervo/atualizar — estado do último ciclo (dono).
+
+        Devolve `ativo`, `pid`, `iniciado_em`, `terminado_em`, `limite`,
+        `resultado` (o JSON de `atualizar_acervo.rodar()`) e `erro`. Processo
+        que sumiu sem gravar o fim é fechado como
+        `processo_encerrou_sem_resultado` — a tela nunca fica presa em
+        "rodando".
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import acervo_atualizador
+
+        self._json(200, {"ok": True, **acervo_atualizador.estado()})
+
+    def api_radio_acervo_atualizar_iniciar(self) -> None:
+        """POST /api/radio/acervo/atualizar — dispara o ciclo (dono).
+
+        Body opcional: {"limite": 30, "letras": true}. Responde 202 com o
+        estado já gravado, porque o ciclo roda em processo separado (o
+        enriquecimento no Gemini leva minutos). Segundo disparo com um ciclo
+        em andamento leva 409 `ja_em_execucao` — nunca dois ao mesmo tempo.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from integrations import acervo_atualizador
+
+        corpo = self._read_json() or {}
+        try:
+            limite = int(corpo.get("limite") or acervo_atualizador.LIMITE_PADRAO)
+        except (TypeError, ValueError):
+            limite = acervo_atualizador.LIMITE_PADRAO
+        resultado = acervo_atualizador.iniciar(
+            limite=limite, letras=bool(corpo.get("letras", True)))
+        if not resultado.get("ok"):
+            self._json(409 if resultado.get("error") == "ja_em_execucao"
+                       else 500, resultado)
+            return
+        self._json(202, resultado)
 
     def registry_list(self) -> None:
         """GET /registry — lista PÚBLICA das peças (loja do site).
