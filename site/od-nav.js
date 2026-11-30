@@ -280,7 +280,7 @@
     '/site/historico.html': '🕰️', '/site/index.html': '🐉',
     '/site/marketplace.html': '🏪',
     '/site': '🌐', '/dashboard': '🖥️', '/chat': '💬',
-    '/admin': '🛡️'
+    '/admin': '🛡️', '/homebox': '📦'
   };
   function iconeDe(href) {
     var h = String(href || '');
@@ -390,8 +390,28 @@
     acessoInserir(document.getElementById('navPanel'), '/dashboard', 'Painel');
   }
 
+  /* Ferramentas da casa (30/11, item do TODO: "Abrir o Homebox pelo
+     site"): o inventário só escuta na LAN, então do site ele sai pela
+     rota /homebox do od-core — que exige sessão de dono e responde 302
+     para o endereço de casa. O atalho entra DEPOIS do /auth/me, como o
+     Admin (a página pública não oferece link que só funciona em casa) e
+     ANTES dele, para o Admin seguir sendo o último da barra. */
+  function acessoHomebox() {
+    acessoInserir(document.getElementById('navPanel'), '/homebox', 'Homebox');
+    var barra = document.getElementById('odLateral');
+    var links = barra && barra.querySelector
+      ? barra.querySelector('.od-lateral-links') : null;
+    if (links && !links.querySelector('a[href="/homebox"]')) {
+      var a = document.createElement('a');
+      a.setAttribute('href', '/homebox');
+      a.setAttribute('title', 'Inventário — abre na rede de casa');
+      links.appendChild(lateralItem(a, '/homebox', 'Homebox'));
+    }
+  }
+
   function acessoAdmin(dados) {
     if (!dados || dados.role !== 'admin') return;
+    acessoHomebox();
     acessoInserir(document.getElementById('navPanel'), '/admin', 'Admin');
     var barra = document.getElementById('odLateral');
     var links = barra && barra.querySelector

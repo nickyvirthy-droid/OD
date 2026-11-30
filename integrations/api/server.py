@@ -213,6 +213,9 @@ AUTH_EXEMPT_PATHS = frozenset(
      # Atualizador do acervo (30/11): mesmo gate da curadoria, no handler —
      # a página do painel também opera por cookie, não por header.
      "/api/radio/acervo/atualizar",
+     # Atalho do Homebox (30/11): mesmo portão do portário (_portal_admin)
+     # no handler; navegador não manda X-API-Key.
+     "/homebox",
      # /f/*: o gate é o cookie od_sessao + papel admin no handler
      # (APIHandler.ferramentas) — o dispatch não exige header.
      ROTA_FERRAMENTAS,
@@ -423,6 +426,10 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # é a SESSÃO dentro do handler (cookie od_sessao / Bearer) — navegador
     # não manda header e a página redireciona o anônimo para o login.
     ("GET", "/radio-pro", "radio_pro_page", False),
+    # Homebox pelo site (ordem do dono, 30/11): atalho do inventário a
+    # partir do /site. auth=False pelo mesmo motivo do portário — o gate
+    # é a SESSÃO de dono dentro do handler (navegador não manda header).
+    ("GET", "/homebox", "homebox_abrir", False),
     ("GET", "/api/radio/pro/dados", "api_radio_pro_dados", False),
     # Lista paralela da letra (ordem do dono, 17/11): a tradução vem da
     # cadeia de LLM do OD e fica em cache — o gate é a mesma sessão do
@@ -5630,7 +5637,10 @@ $("enter").onclick = async () => {
         method: "POST", headers: {"Authorization": "Bearer " + token}
       });
     } catch(e) {}
-    if (proximo && proximo.startsWith("/f/")) { location.replace(proximo); return; }
+    // Homebox (30/11): o atalho também é portão (302 com ?next=/homebox).
+    if (proximo && (proximo.startsWith("/f/") || proximo === "/homebox")) {
+      location.replace(proximo); return;
+    }
     showChat();
   } catch(e) { $("err").textContent = "Falha de rede."; }
 };
@@ -5694,7 +5704,9 @@ async function tryAutoLogin() {
             headers: {"Authorization": "Bearer " + token}
           });
         } catch(e) {}
-        if (proximoBoot && proximoBoot.startsWith("/f/")) {
+        // Homebox (30/11): mesma volta do portário, só que para o atalho.
+        if (proximoBoot && (proximoBoot.startsWith("/f/")
+                            || proximoBoot === "/homebox")) {
           location.replace(proximoBoot); return;
         }
         showChat(); return;
@@ -8504,6 +8516,44 @@ class APIHandler(BaseHTTPRequestHandler):
         "proxy-authorization", "te", "trailers", "transfer-encoding",
         "upgrade", "host", "content-length",
     })
+
+    #: Atalho do Homebox (30/11) — endereço da LAN onde o container
+    #: escuta (`192.168.0.205:8470`, bind do compose desde 21/10). Fica
+    #: SÓ no servidor de propósito: o HTML/JS do site é público e nunca
+    #: carrega IP da rede de casa (mesma régua que tirou as páginas do
+    #: Google do /site em 10/10). OD_HOMEB_LAN_URL sobrescreve.
+    HOMEB_LAN_URL = os.environ.get(
+        "OD_HOMEB_LAN_URL", "http://192.168.0.205:8470/"
+    )
+
+    def homebox_abrir(self) -> None:
+        """GET /homebox — abre o inventário (Homebox) a partir do site.
+
+        NÃO é proxy: o Homebox é um SPA Nuxt que vive na RAIZ — o HTML
+        pede `/_nuxt/...` absoluto e a API vive em `/api/v1` —, então sob
+        subcaminho ele quebra. Medido em 30/11 no serve da tailnet
+        (`:8443/homebox`): a página responde 200, mas o asset de raiz dá
+        404 (cai no Vaultwarden) e só `/homebox/_nuxt/...` responde. Por
+        isso o atalho é um 302 para o endereço da LAN, onde o container
+        escuta de verdade (casa e celular na rede de casa). Gate: o
+        MESMO portão do portário (/f/*) — sessão + papel admin.
+        """
+        if not self._portal_admin():
+            return
+        host = (self.headers.get("Host") or "").split(":")[0].strip()
+        # Quem está no próprio servidor (ou já fala com ele pela LAN)
+        # continua no host de onde veio; o resto vai para o endereço de
+        # casa configurado.
+        alvo = (
+            f"http://{host}:8470/"
+            if host in ("127.0.0.1", "localhost", "192.168.0.205")
+            else self.HOMEB_LAN_URL
+        )
+        self.send_response(302)
+        self.send_header("Location", alvo)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def ferramentas(self, nome: str, resto: Optional[str]) -> None:
         """GET/POST/PUT/DELETE /f/<nome>/* — portário atrás do login.

@@ -345,6 +345,79 @@ class TestPortaoDoPortario:
         pos_monta = guarda.index("topoBotao();")
         assert 'document.getElementById("odOla")' in guarda[:pos_monta]
 
+    # --- Homebox pelo site (30/11) -------------------------------------
+    # O inventário não entra no portário: é um SPA Nuxt de raiz e quebra
+    # sob subcaminho. O atalho /homebox é o MESMO portão + um 302 para o
+    # endereço da LAN (o IP fica no servidor, nunca no HTML/JS público).
+
+    def test_homebox_sem_credencial_vai_para_o_login(
+            self, serve, tmp_path) -> None:
+        srv = serve(_cfg(_loja(tmp_path)))
+        status, corpo, cab = chamar(srv.bound_port, "GET", "/homebox")
+        assert status == 302
+        assert cab["Location"] == "/chat?next=/homebox"
+        assert corpo == b""
+        # O login DEVOLVE para o atalho (como faz com /f/*); sem isto o
+        # dono caía no chat e precisava clicar de novo no menu.
+        _, html, _ = chamar(srv.bound_port, "GET", "/chat")
+        pagina = html.decode("utf-8", "replace")
+        # (login manual e auto-login: as duas voltas)
+        assert pagina.count('=== "/homebox"') == 2
+
+    def test_homebox_conta_comum_leva_403(self, serve, tmp_path) -> None:
+        """Registro aberto não vira chave do inventário."""
+        srv = serve(_cfg(_loja(tmp_path)))
+        status, corpo, _ = chamar(
+            srv.bound_port, "GET", "/homebox",
+            headers=_cabeca(_token(srv, "comum")),
+        )
+        assert status == 403
+        assert json.loads(corpo)["error"] == "acesso_negado"
+
+    def test_homebox_do_dono_vai_para_a_lan(self, serve, tmp_path) -> None:
+        """Dono logado: 302 para o container na LAN (porta 8470)."""
+        srv = serve(_cfg(_loja(tmp_path)))
+        status, _, cab = chamar(
+            srv.bound_port, "GET", "/homebox",
+            headers={**_cabeca(_token(srv, "dono")),
+                     "Host": "192.168.0.205:8000"},
+        )
+        assert status == 302
+        assert cab["Location"] == "http://192.168.0.205:8470/"
+        assert cab.get("Cache-Control") == "no-store"
+
+    def test_homebox_respeita_o_host_de_origem_e_o_env(
+            self, serve, tmp_path, monkeypatch) -> None:
+        """No próprio servidor o 302 não sai da máquina; o alvo padrão é
+        sobrescrevível por OD_HOMEB_LAN_URL (sem tocar no código)."""
+        srv = serve(_cfg(_loja(tmp_path)))
+        status, _, cab = chamar(
+            srv.bound_port, "GET", "/homebox",
+            headers={**_cabeca(_token(srv, "dono")),
+                     "Host": "127.0.0.1:8000"},
+        )
+        assert status == 302
+        assert cab["Location"] == "http://127.0.0.1:8470/"
+        monkeypatch.setattr(APIHandler, "HOMEB_LAN_URL", "http://10.0.0.9:8470/")
+        status, _, cab = chamar(
+            srv.bound_port, "GET", "/homebox",
+            headers={**_cabeca(_token(srv, "dono")),
+                     "Host": "nicky-server.tail1b1f51.ts.net"},
+        )
+        assert status == 302
+        assert cab["Location"] == "http://10.0.0.9:8470/"
+
+    def test_homebox_no_menu_so_para_o_dono(self) -> None:
+        """O item Homebox do site nasce do /auth/me de admin, como o Admin."""
+        js = (Path(__file__).resolve().parents[1]
+              / "site" / "od-nav.js").read_text(encoding="utf-8")
+        corpo = js[js.index("function acessoAdmin("):]
+        assert "acessoHomebox()" in corpo[:corpo.index("}")]
+        assert "'/homebox', 'Homebox'" in js
+        assert "'/homebox': '📦'" in js
+        # O IP da LAN NÃO aparece no JS público (só no servidor).
+        assert "8470" not in js and "192.168.0.205" not in js
+
     def test_conta_comum_logada_leva_403(self, serve, tmp_path) -> None:
         """Registro é aberto, mas conta comum não vira passagem livre."""
         srv = serve(_cfg(_loja(tmp_path)))

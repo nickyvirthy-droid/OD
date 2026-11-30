@@ -165,8 +165,9 @@ class TestAPIRoutes:
         quarentena (/api/radio/quarentena e .../audio, 28/11) +
         curiosidade da faixa (/api/radio/musicas/curiosidade, 29/11) +
         atualizador do acervo no painel (/api/radio/acervo/atualizar,
-        GET estado e POST disparo, 30/11)."""
-        assert len(ROUTES) == 159
+        GET estado e POST disparo, 30/11) + Homebox pelo site (/homebox,
+        30/11)."""
+        assert len(ROUTES) == 160
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -183,6 +184,8 @@ class TestAPIRoutes:
             ("GET", "/api/radio/agora"),
             # Área do ouvinte logado (04/11): gate de sessão no handler.
             ("GET", "/radio-pro"),
+            # Homebox pelo site (30/11): mesmo portão do portário.
+            ("GET", "/homebox"),
             ("GET", "/api/radio/pro/dados"),
             ("GET", "/api/radio/pro/traducao"),
             ("POST", "/api/radio/pro/pedido"),
@@ -461,6 +464,8 @@ class TestAPIRoutes:
             ("GET", "/api/radio/agora"),  # Tocando agora da rádio (02/11)
             # Área do ouvinte logado (04/11): gate de sessão no handler.
             ("GET", "/radio-pro"),
+            # Homebox pelo site (30/11): gate de dono dentro do handler.
+            ("GET", "/homebox"),
             ("GET", "/api/radio/pro/dados"),
             ("GET", "/api/radio/pro/traducao"),  # lista paralela (17/11)
             ("POST", "/api/radio/pro/pedido"),
@@ -2029,6 +2034,12 @@ setTimeout(() => {
         # na BARRA por último — a MESMA posição do lateralAdmin do
         # FORMATO nas páginas do painel (um item Admin, mesma casa)
         assert barra[-1] == "/admin"
+        # Homebox (30/11): atalho do inventário nos DOIS menus, atrás do
+        # mesmo papel — e ANTES do Admin, que segue por último.
+        assert menu.index("/dashboard") < menu.index("/homebox")
+        assert menu.index("/homebox") < menu.index("/admin")
+        assert "/homebox" in barra and barra[-1] == "/admin"
+        assert [i for i in saida["itens"] if i["href"] == "/homebox"][0]["ico"] == "📦"
         # UMA ida à /auth/me (a mesma que já alimenta o tema)
         assert saida["auth_me"] == 1
         # cada item da barra: ícone real (nunca o "•" de tabela faltando),
@@ -2047,6 +2058,8 @@ setTimeout(() => {
         # Admin NÃO aparece em nenhum dos dois menus...
         assert "/dashboard" in menu and "/dashboard" in barra
         assert "/admin" not in menu and "/admin" not in barra
+        # nem o Homebox: link que só abre em casa não é oferecido ao anônimo
+        assert "/homebox" not in menu and "/homebox" not in barra
         # ...e o menu não fez NENHUMA chamada à API só pra decidir isso
         assert saida["auth_me"] == 0
         # anônimo ou não, item SEM ícone de tabela faltando (nunca "•")
@@ -2561,7 +2574,10 @@ class TestAPISite:
         do topo são os REAIS do commit — o que o site afirma tem de ser
         verdade agora (os velhos 78 actions / +2.300 testes mentiam e não
         podem voltar). A contagem de testes é a da suíte completa na
-        última rodada do gate (3527 em 20/10, +1 guarda do historico)."""
+        última rodada do gate (6.068 em 30/11: 6.045 passed + 23 skipped).
+        O card "Ações" da seção Sistemas tem de dizer o MESMO número do
+        topo — ele dizia 78 até 30/11 (dois números para a mesma
+        verdade)."""
         raiz = Path(__file__).resolve().parents[1]
         html = (raiz / "site" / "index.html").read_text(encoding="utf-8")
         # Chip vivo: versão (#odSiteVer) e estado (#odSiteOn) preenchidos
@@ -2569,10 +2585,12 @@ class TestAPISite:
         assert 'id="odSiteVer"' in html and 'id="odSiteOn"' in html
         assert '<span class="od-site-ponto"></span>' in html
         # Números reais de hoje.
-        assert "<b>116</b><span>Actions</span>" in html
-        assert "<b>3.527</b><span>Testes</span>" in html
+        assert "<b>132</b><span>Actions</span>" in html
+        assert "<b>6.068</b><span>Testes</span>" in html
         assert "<b>9</b><span>Ferramentas no ar</span>" in html
         assert "<b>78</b>" not in html and "+2.300" not in html
+        # O card da seção Sistemas e o topo contam a MESMA coisa.
+        assert "<h3>132 Actions</h3>" in html
 
     def test_botao_voltar_ao_topo_unico_e_ligado_em_todas_as_paginas(
         self,
