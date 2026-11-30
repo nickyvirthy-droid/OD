@@ -12,6 +12,28 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Enxugar o prompt: fechado por medição, com a mentira do motor corrigida (2026-11-30, sem bump)
+
+Último item de **código** da fila. Medido antes de mexer, no journal do
+`od-core` (**42 prompts reais**, só rotas com LLM): **min 3.139 · p50 5.036 ·
+máx 6.565 chars** ≈ **780–1.640 tokens** contra a janela de **8.192** que o
+`orcamento_janela` já aplica (histórico fatiado por turnos e por orçamento). E a
+latência não está no prompt: o turno real com **groq** levou **0,9 s** com 6.417
+chars; os **31 s** do local são geração do 3B, não leitura de contexto. Cortar
+texto dali só tiraria guarda → **item fechado como "não há o que enxugar"**.
+
+**O que ele achou (e foi corrigido na causa):** o bloco `Motor real` do system
+prompt afirmava que **toda** resposta vinha do Qwen local e proibia citar nuvem.
+Era verdade em 01/10, quando só existia o local; desde 14/11 a cadeia é
+`groq,gemini,local` e o modelo **repetia a mentira** em todo turno respondido
+pelo Groq. Reescrito em `agents/nicky_virthy/personality.py` para a verdade da
+cadeia (Groq/Gemini na nuvem + Qwen `llama-server` de reserva), mantendo a
+proibição de inventar modelo — que os testes fixam (`test_motor_real_*`), então
+nenhum teste foi afrouxado. System prompt **3.157 → 3.118 chars**;
+`tests/test_personality.py` + `tests/test_identity.py`: **35 passed**. Sem bump e
+sem restart (o processo lê o prompt novo no próximo boot; o texto antigo só
+afetava a resposta, não a rota).
+
 ## Credencial padrão da OD + Homebox na conta certa (2026-11-30, sem bump)
 
 Ordem do dono (30/11): *"leia txt e guarde o email e senha. esse é o padrão de

@@ -101,10 +101,10 @@ contradizendo o próprio texto do documento e foram fechados:
   cobre o caso.
 - **`llm_cache` de modelo local** — testado e descartado em 17/11.
 
-Continuam abertos 15 itens (modo colapso, aviso de retorno de energia,
+Continuam abertos 14 itens (modo colapso, aviso de retorno de energia,
 `xdg-desktop-portal` e o reranker neural fechados em 30/11; R5, crédito real do
-OpenAI, cache de embedding e `upsc` antes): código (só enxugar prompt, no fim
-da fila),
+OpenAI, cache de embedding, `upsc` antes e **enxugar o prompt fechado por
+medição em 30/11**): **código não tem mais nada aberto** — o que resta é
 decisão do dono (I1, quarentena de `revisar/`, app por papel, connection
 pools, VRAM no comparador), compra/físico (nobreak, segundo nó, mídia
 off-site, reteste 7B, PIN do Bluetooth, Homebox, WhatsApp Cloud API) e infra
@@ -1334,12 +1334,25 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 - [x] Chat: o core só tinha `gemma-local` (qwen2.5-coder-3b) na cadeia de LLM
       — **ENTREGUE 11/11: cadeia `gemini,groq,local` via `OD_CHAT_PROVIDERS`,
       `GeminiProvider`/`GroqProvider` em `core/llm.py`; local por último**
-- [ ] Chat: enxugar o prompt/contexto para o Gemini caber na cota gratuita —
-      **premissa revista 17/11:** a cota gratuita é **20 requisições/dia** (não
-      é bytes): enxugar o prompt economiza token, não requisição. A cadeia do
-      chat já é `groq,gemini,local` desde 14/11 e o `/health` alerta em 80% da
-      cota. O ganho real deste item virou **menos latência e mais contexto útil**
-      (o prompt medido é ~3,3 mil caracteres por mensagem no log).
+- [x] Chat: enxugar o prompt/contexto para o Gemini caber na cota gratuita —
+      **FECHADO 30/11 COM MEDIÇÃO: não há o que enxugar.** Premissa já revista em
+      17/11 (a cota é por **requisição**, 20/dia, não por byte) e o ganho real
+      virou latência. Medido agora no journal do `od-core`, **42 prompts reais**,
+      só rotas com LLM: **min 3.139 · p50 5.036 · máx 6.565 chars** — ou seja
+      ~780 a ~1.640 tokens contra a janela de **8.192** tokens que o
+      `orcamento_janela` já usa (`janela_do_modelo`, histórico fatiado por turnos
+      e por orçamento). E a latência não está no prompt: **groq 0,9 s** no turno
+      real de 14:06 (6.417 chars); o **31 s** do local é geração do 3B, não
+      leitura do contexto. Cortar texto daqui só tiraria guardas.
+      **O que este item ACHOU e foi corrigido:** o bloco `Motor real` dizia que
+      **toda** resposta vinha do Qwen local e mandava negar nuvem — verdade em
+      01/10, mentira desde 14/11 (`groq,gemini,local`): o modelo repetia a
+      história errada quando o Groq respondia. Reescrito em
+      `agents/nicky_virthy/personality.py` para a verdade da cadeia (Groq/Gemini
+      na nuvem, Qwen `llama-server` de reserva), mantendo **a proibição de
+      inventar modelo** que os testes fixam (`test_motor_real_*`). System prompt
+      **3.157 → 3.118 chars**; `test_personality` + `test_identity` **35
+      passed**. Sem bump e sem restart.
 - [x] Chat: incluir OpenAI na cadeia automaticamente quando as chaves tiverem
       saldo (hoje as duas dão `429 no credits remaining`; teste de crédito no boot)
       — **FEITO 28/11:** `runtime.launcher.openai_com_credito()` faz uma sonda

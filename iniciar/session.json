@@ -1,4 +1,22 @@
 {
+  "prompt_fechado_medicao_2026_11_30": {
+    "updated_at": "2026-11-30T16:35:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (30/11): 'proximo' — continuar a fila do TODO (regra 27); ultimo item de codigo era enxugar o prompt/contexto.",
+    "feito": "Item fechado POR MEDICAO: 42 prompts reais no journal do od-core medem 3139/5036/6565 chars (min/p50/max) ~ 780-1640 tokens contra janela de 8192; groq responde em 0,9 s. Nao ha latencia a ganhar cortando texto. O defeito achado foi corrigido: o bloco 'Motor real' afirmava que toda resposta vinha do Qwen local e mandava negar nuvem (falso desde 14/11, cadeia groq,gemini,local) — reescrito para a verdade da cadeia, mantendo a proibicao de inventar modelo.",
+    "conferido": "System prompt 3157 -> 3118 chars; tests/test_personality + test_identity + test_orquestrador + test_multi_ia: 164 passed; guardas test_motor_real_* intactas (nenhum teste afrouxado). TODO: abertos 15 -> 14, codigo zerado.",
+    "sem_bump": "1.47.0+2085 (texto de prompt, nada de API/app).",
+    "em_aberto": "Nada de codigo na fila. Resta o que depende do dono: estacionar containers (~415 MiB), BIOS AC Recovery, nobreak USB, midia off-site, PIN do Bluetooth, quarentena de revisar/, app por papel, WhatsApp Cloud API, OTel/Grafana.",
+    "arquivos": [
+      "agents/nicky_virthy/personality.py",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "docs/CHANGELOG.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-11-30_conversa_omegadrakon.md",
+      "txt.txt (nao rastreado)"
+    ]
+  },
   "credencial_padrao_od_2026_11_30": {
     "updated_at": "2026-11-30T16:12:00-03:00",
     "autor": "Freebuff (Buffy)",

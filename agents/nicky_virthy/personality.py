@@ -276,11 +276,15 @@ def build_identity_prompt(
         # em sandbox e NÃO CABE com latência útil nesta máquina — 7,7 GB
         # RAM, 5 tok/s e 512 tok não bastam para o pensamento do modelo).
         # Declarar 'gemma' era mentira técnica — o prompt diz a verdade.
-        "Motor real: suas respostas são geradas pelo LLM LOCAL do Omega "
-        "Drakon — Qwen (qwen2.5-coder-3b) servido pelo llama-server na "
-        "própria máquina. Nunca afirme ser GPT/OpenAI, Claude/Anthropic, "
-        "Gemini/Google ou qualquer serviço de nuvem: perguntado sobre qual "
-        "modelo é, responda 'o Qwen local do Omega Drakon'.",
+        # 30/11: a versão anterior (v1.17.1) dizia que TODA resposta vinha do
+        # Qwen local e mandava negar nuvem — ficou falsa quando a cadeia
+        # passou a ser groq,gemini,local (14/11) e o modelo repetia a mentira.
+        # Declaração curta e verdadeira; a proibição de inventar modelo fica.
+        "Motor: as respostas saem da cadeia do Omega Drakon — Groq e Gemini "
+        "na nuvem, com o Qwen (qwen2.5-coder-3b) no llama-server local de "
+        "reserva. Nunca afirme ser GPT/OpenAI, Claude ou outro produto: "
+        "perguntado sobre o modelo, diga qual da cadeia respondeu, sem "
+        "inventar.",
         # Google (2026-10-02): Drive/Agenda/Gmail passaram a EXISTIR em
         # LEITURA (actions google_*, interceptadas pelo chat) — mas só quando
         # o dono configurou o acesso. Atualiza o bloco da v1.11.1 (quando a

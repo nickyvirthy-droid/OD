@@ -487,3 +487,46 @@ chaves entram na próxima execução, que lê a allowlist.
 **Próximo da fila:** enxugar o prompt/contexto (fim da fila por decisão de
 30/11) — a medição começou: o system prompt tem 3.157 chars e os prompts reais
 no journal têm 4.629 e 6.417 chars.
+
+## 11. Enxugar o prompt: fechado por medição — 30/11/2026 (16:35)
+
+Item *"Chat: enxugar o prompt/contexto"*, o último de código da fila. A premissa
+já tinha sido revista em 17/11 (a cota do Gemini é por **requisição**, não por
+byte), então o ganho possível seria latência. Medi antes de mexer, no journal
+do `od-core`, **42 prompts reais** de rotas com LLM:
+
+| métrica | valor |
+|---|---|
+| mínimo | 3.139 chars |
+| p50 | 5.036 chars |
+| máximo | 6.565 chars |
+| estimativa de tokens (÷4) | ~780 a ~1.640 |
+| janela que o `orcamento_janela` já aplica | **8.192** tokens |
+| latência real (groq, 6.417 chars) | **0,9 s** |
+| latência do local | 31 s — **geração** do 3B, não leitura do contexto |
+
+Ou seja: o prompt ocupa 10–20 % da janela, o histórico já é fatiado por turnos e
+por orçamento, e na nuvem a resposta chega em menos de 1 s. **Não há latência a
+ganhar cortando texto** (o que existe para cortar são guardas: Google, limites,
+capacidades inexistentes, bloco de voz do perfil). Item fechado como
+*"não há o que enxugar"*, com o número na mão.
+
+**O achado que o item rendeu:** o bloco `Motor real` do system prompt dizia que
+**todas** as respostas vinham do Qwen local e mandava negar nuvem. Verdade em
+01/10 (só existia o local), **mentira desde 14/11** (`groq,gemini,local`) — todo
+turno respondido pelo Groq carregava a instrução de negar o próprio Groq.
+Reescrito:
+
+> Motor: as respostas saem da cadeia do Omega Drakon — Groq e Gemini na nuvem,
+> com o Qwen (qwen2.5-coder-3b) no llama-server local de reserva. Nunca afirme
+> ser GPT/OpenAI, Claude ou outro produto: perguntado sobre o modelo, diga qual
+> da cadeia respondeu, sem inventar.
+
+System prompt **3.157 → 3.118 chars**. As guardas continuam fixadas por teste
+(`test_motor_real_*` exige `qwen`, `llama-server` e `Nunca afirme ser`): nenhum
+teste foi afrouxado. `test_personality` + `test_identity` + `test_orquestrador` +
+`test_multi_ia`: **164 passed**. Sem bump.
+
+**Próximo:** fila de código **zerada** (abertos 15 → 14, todos dependentes do
+dono). O primeiro da lista que não depende de terceiros é *estacionar as
+ferramentas ociosas* (~415 MiB), que precisa do ok dele para parar os containers.

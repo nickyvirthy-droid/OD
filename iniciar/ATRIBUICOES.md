@@ -9,6 +9,33 @@
 
 ---
 
+## 30/11/2026 — Enxugar o prompt: fechado por medição + mentira do motor corrigida
+
+**Autor:** Freebuff (Buffy) — continuação da fila do TODO (regra 27), item
+*"Chat: enxugar o prompt/contexto"*, o último de código que restava.
+
+### Modificados
+
+- `agents/nicky_virthy/personality.py` — bloco `Motor real` reescrito para a
+  verdade da cadeia (`groq,gemini,local`), no lugar da afirmação de que **toda**
+  resposta vinha do Qwen local.
+- `docs/ANALISE_SISTEMA_TODO.md` — item fechado com a medição (abertos **15 →
+  14**, código zerado); `docs/CHANGELOG.md`, `iniciar/session.json`
+  (`prompt_fechado_medicao_2026_11_30`), transcrição §11, `txt.txt`, Telegram.
+
+### Intenção + estado
+
+**Intenção:** o item pedia enxugar o prompt; a medição diz que **não há o que
+enxugar** — 42 prompts reais no journal: **3.139 / 5.036 / 6.565 chars**
+(min/p50/máx) ≈ 780–1.640 tokens contra janela de **8.192**, e a nuvem responde
+em **0,9 s**. O defeito real encontrado foi outro: o prompt mandava o modelo
+negar a nuvem, falso desde 14/11. **Estado: PRONTO.** System prompt 3.157 →
+3.118 chars; `test_personality` + `test_identity` + `test_orquestrador` +
+`test_multi_ia`: **164 passed**; nenhum teste afrouxado (as guardas
+`test_motor_real_*` seguem valendo). Sem bump.
+
+---
+
 ## 30/11/2026 — Credencial padrão da OD e Homebox trocado para ela
 
 **Autor:** Freebuff (Buffy) — ordem do dono (30/11): *"leia txt e guarde o email
