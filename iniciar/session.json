@@ -1,4 +1,17 @@
 {
+  "retomada_leitura_iniciar_2026_11_30": {
+    "pedido": "Dono (30/11 10:35): 'leia iniciar' — retomada pelo checkpoint (regra 24a).",
+    "estado_encontrado": "date -Is = 2026-11-30T10:35:21-03:00. HEAD == origin/master == 212a58b ('Mostrar o aquecimento descartado no check latencia do /health'), arvore limpa. Versao 1.47.0+2085. od-core active MainPID 851365 desde 29/11 13:48:58, NRestarts=0. GET /health -> ok=true status=up 34 checks transitorios=[]. Quarentena 30 (5 duplicada, 23 parecida, 2 sem_original, 0 qualidade). TODO 21 abertos / 150 fechados (agora 151). Timers: od-io-probe ultima 10:35:10, proxima 10:40:10; od-suplentes ultima 09:51:53, proxima 10:51:53.",
+    "achado": "O brief multi-IA (que toda CLI da cascata recebe como fonte de estado) apontava 'Checkpoint vigente: retomada_leitura_iniciar_2026_11_28' (28/11 15:29) com o session.json em 29/11 13:52, e a linha 'em aberto' saia vazia. Causa medida: _checkpoint() so aceitava entradas com estado_encontrado, e os turnos de entrega gravam estado_medido/estado/feito + proxima_sequencia.",
+    "correcao": "tools/brief_multi_ia.py: retratos = (estado_encontrado, estado_medido, estado, feito) para escolher a entrada mais recente por updated_at; retrato exibido cai para estado_medido/estado/feito e 'em aberto' cai para proxima_sequencia — no montar_brief e no estado_para_painel.",
+    "provas": "tests/test_multi_ia.py 13 passed (2 novos: entrega recente com estado_medido vence retomada antiga; brief mostra RETRATO-XYZ e 'em aberto: PROXIMO-XYZ'). Brief real agora imprime aquecimento_visivel_no_health_2026_11_29 com 'em aberto: §4: Rodar o atualizador do acervo pelo painel'.",
+    "sem_restart_sem_bump": "Tool de desenvolvimento, fora do processo do od-core: 1.47.0+2085, sem restart e sem bump.",
+    "arquivos": "Modificados: tools/brief_multi_ia.py, tests/test_multi_ia.py, docs/CHANGELOG.md, docs/ANALISE_SISTEMA_TODO.md (§4), iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2026-11-30_conversa_omegadrakon.md, txt.txt.",
+    "proxima_sequencia": "§4: Rodar o atualizador do acervo pelo painel (tools/atualizar_acervo.py ainda so por linha de comando). Depois o backlog: link do Homebox no site, enxugar prompt com medicao, aviso de retorno de energia, reranker neural.",
+    "autor": "Freebuff (Buffy)",
+    "transcricao": "iniciar/2026-11-30_conversa_omegadrakon.md (§1)",
+    "updated_at": "2026-11-30T10:45:00-03:00"
+  },
   "aquecimento_visivel_no_health_2026_11_29": {
     "pedido": "Sequencia do TODO §4 (regra 27): 'Mostrar o aquecimento no check latencia' — o /health dizia so o p95 e uma amostra fria do probe parecia lentidao do sistema.",
     "feito": "runtime/launcher.py check_latencia(): varre serie.aquecimento + serie.aquecimento_ms de cada alvo e acrescenta '· aquecimento N descartada(s), pior X,Xms (<alvo>)' ao detalhe up e ao degradado 'p95 acima' (que e onde o artefato aparecia). JSON gravado por sonda antiga (sem o campo) diz '0 descartada(s)'. Nenhuma medicao nova: e o que a sonda ja grava desde o --aquecimento de 29/11 de manha.",

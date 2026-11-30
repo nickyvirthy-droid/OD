@@ -9,6 +9,34 @@
 
 ---
 
+## 30/11/2026 — Brief multi-IA aponta o checkpoint vigente de verdade
+
+**Autor:** Freebuff (Buffy) — achado na retomada "leia iniciar", corrigido na
+mesma sessão (regra 25).
+
+### Modificados
+
+- `tools/brief_multi_ia.py` — `_checkpoint()` passou a reconhecer como
+  checkpoint de sessão as entradas com `estado_encontrado` **ou**
+  `estado_medido`/`estado`/`feito` (antes só a primeira forma contava, e o brief
+  ficava preso numa retomada de 28/11 com o `session.json` em 29/11 13:52). O
+  retrato exibido e o "em aberto" do brief e do JSON do painel agora caem para
+  `estado_medido`/`proxima_sequencia` em vez de sair vazio.
+- `tests/test_multi_ia.py` — 2 testes novos (entrega recente com
+  `estado_medido` vence retomada antiga; brief mostra retrato e próximo item)
+  → **13 passed**.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (checkbox aberto e
+  resolvido no §4), `iniciar/session.json`, `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-11-30_conversa_omegadrakon.md`, `txt.txt`.
+
+### Estado
+
+Pronto e validado. Sem bump (`1.47.0+2085`) e sem restart — tool de
+desenvolvimento, fora do processo do `od-core` (MainPID 851365, `/health up` com
+34 checks).
+
+---
+
 ## 29/11/2026 — `/health` mostra o aquecimento descartado no check `latencia`
 
 **Autor:** OpenCode (MiMo) — item da sequência do TODO §4 (regra 27).

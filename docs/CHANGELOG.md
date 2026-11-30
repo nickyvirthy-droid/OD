@@ -12,6 +12,32 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Brief multi-IA passa a apontar o checkpoint realmente vigente (2026-11-30, sem bump)
+
+Correção de causa (regra 25) encontrada na retomada "leia iniciar": o brief que
+toda CLI da cascata recebe como fonte de estado mostrava um checkpoint de **dois
+dias atrás**.
+
+- **Causa medida:** `tools/brief_multi_ia.py::_checkpoint()` só considerava
+  entradas com `estado_encontrado` (as retomadas), enquanto os turnos de entrega
+  registram `estado_medido`/`estado`/`feito`. Com o `session.json` em
+  `2026-11-29T13:52`, o brief imprimia `retomada_leitura_iniciar_2026_11_28`
+  (28/11 15:29) — e a linha "em aberto" saía vazia, porque essas entradas usam
+  `proxima_sequencia`.
+- **Correção:** `retratos = (estado_encontrado, estado_medido, estado, feito)`
+  para escolher a entrada mais recente por `updated_at`; o retrato exibido cai
+  do `estado_encontrado` para os demais campos e o "em aberto" cai para
+  `proxima_sequencia` — no brief textual (`montar_brief`) e no JSON do painel
+  (`estado_para_painel`).
+- **Provas:** `tests/test_multi_ia.py` **13 passed** (2 novos: a entrega
+  recente com `estado_medido` vence a retomada antiga; o brief mostra o retrato
+  e o próximo item). Brief real: `aquecimento_visivel_no_health_2026_11_29`
+  (29/11 13:52) e "em aberto: §4: Rodar o atualizador do acervo pelo painel".
+- **Sem bump (`1.47.0+2085`) e sem restart:** tool de desenvolvimento, fora do
+  processo do `od-core`.
+
+---
+
 ## `/health` mostra o aquecimento descartado no check `latencia` (2026-11-29, sem bump)
 
 Item do TODO §4 (sugestão de 29/11): *"o `/health` hoje diz só o p95; exibir

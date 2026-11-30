@@ -777,6 +777,20 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       qualidade. `tests/test_radio_quarentena.py` **85 passed**, `test_api`
       **215**, gate completo **6020 / 16 skipped / 0 failed**; restart verde
       MainPID 581572.
+- [x] **Brief multi-IA apontava um checkpoint de dois dias atrás** (achado
+      30/11, na retomada "leia iniciar") — **CORRIGIDO 30/11.** Causa medida:
+      `_checkpoint()` só aceitava entradas com `estado_encontrado`, mas os
+      turnos recentes registram `estado_medido`/`estado`/`feito` — então o
+      brief (que TODA CLI recebe como fonte de estado) mostrava
+      `retomada_leitura_iniciar_2026_11_28` (28/11 15:29) com o `session.json`
+      já em 29/11 13:52. Correção: `retratos = (estado_encontrado,
+      estado_medido, estado, feito)` e, no "em aberto", queda para
+      `proxima_sequencia` — no brief textual e no JSON do painel. Provas:
+      `tests/test_multi_ia.py` **13 passed** (2 novos: seleção por
+      `updated_at` e exibição do retrato/próximo item); o brief real passou de
+      `retomada_leitura_iniciar_2026_11_28` para
+      `aquecimento_visivel_no_health_2026_11_29`, com o próximo item na linha
+      "em aberto".
 - [ ] **Rodar o atualizador do acervo pelo painel** (sugestão de 29/11) —
       `tools/atualizar_acervo.py` só roda por linha de comando; um botão no
       `/admin` com o resultado do último ciclo evita abrir terminal.

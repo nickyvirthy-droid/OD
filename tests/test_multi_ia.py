@@ -66,6 +66,66 @@ class TestBriefMultiIA:
         assert checkpoint.get("chave")
         assert checkpoint["chave"] in texto
 
+    def test_checkpoint_mais_recente_vence_mesmo_com_estado_medido(
+        self, tmp_path, monkeypatch
+    ) -> None:
+        """Entrega recente usa `estado_medido`: antes o brief voltava dias."""
+        import json
+
+        import tools.brief_multi_ia as b
+
+        arquivo = tmp_path / "session.json"
+        arquivo.write_text(
+            json.dumps(
+                {
+                    "entrega_recente": {
+                        "pedido": "p",
+                        "estado_medido": "retrato recente",
+                        "proxima_sequencia": "item seguinte",
+                        "updated_at": "2026-11-29T13:52:00-03:00",
+                    },
+                    "retomada_antiga": {
+                        "pedido": "p",
+                        "estado_encontrado": "retrato velho",
+                        "updated_at": "2026-11-28T15:29:00-03:00",
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(b, "SESSION_FILE", arquivo)
+
+        checkpoint = b._checkpoint()
+        assert checkpoint["chave"] == "entrega_recente"
+        assert checkpoint["estado_medido"] == "retrato recente"
+
+    def test_brief_mostra_retrato_e_proximo_item(self, tmp_path, monkeypatch) -> None:
+        """`estado_medido` e `proxima_sequencia` aparecem, não campos vazios."""
+        import json
+
+        import tools.brief_multi_ia as b
+
+        arquivo = tmp_path / "session.json"
+        arquivo.write_text(
+            json.dumps(
+                {
+                    "entrega": {
+                        "pedido": "pedido XYZ",
+                        "estado_medido": "RETRATO-XYZ",
+                        "proxima_sequencia": "PROXIMO-XYZ",
+                        "updated_at": "2026-11-29T13:52:00-03:00",
+                    }
+                }
+            ),
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(b, "SESSION_FILE", arquivo)
+
+        texto = b.montar_brief(incluir_prioridades=False)
+        assert "Checkpoint vigente" in texto
+        assert "RETRATO-XYZ" in texto
+        assert "em aberto: PROXIMO-XYZ" in texto
+
     def test_brief_entra_no_prompt_da_sessao(self) -> None:
         prompt = montar_prompt_sessao("ideia", brief="BRIEF-UNICO-XYZ")
         assert "BRIEF-UNICO-XYZ" in prompt

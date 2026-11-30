@@ -118,9 +118,13 @@ def _checkpoint() -> dict[str, Any]:
     def atualidade(item: tuple[str, dict]) -> str:
         return str(item[1].get("updated_at") or "")
 
-    # Checkpoint de SESSÃO tem `estado_encontrado` (o retrato do turno);
-    # entradas de recomendação/decisão são menores e não servem de búscula.
-    com_retrato = [e for e in entradas if "estado_encontrado" in e[1]] or entradas
+    # Checkpoint de SESSÃO tem o retrato do turno: `estado_encontrado` nas
+    # retomadas e `estado_medido`/`estado`/`feito` nas entregas. Antes só o
+    # primeiro contava, e o brief apontava para uma retomada de dias atrás
+    # enquanto os turnos recentes registravam `estado_medido` (visto em
+    # 30/11: vigente 28/11 15:29 com o session.json em 29/11 13:52).
+    retratos = ("estado_encontrado", "estado_medido", "estado", "feito")
+    com_retrato = [e for e in entradas if any(k in e[1] for k in retratos)] or entradas
     chave, valor = max(com_retrato, key=atualidade)
     return {"chave": chave, **valor}
 
@@ -184,12 +188,23 @@ def montar_brief(incluir_prioridades: bool = True) -> str:
 
     checkpoint = _checkpoint()
     if checkpoint:
+        retrato = (
+            checkpoint.get("estado_encontrado")
+            or checkpoint.get("estado_medido")
+            or checkpoint.get("estado")
+            or checkpoint.get("feito", "")
+        )
+        em_aberto = (
+            checkpoint.get("em_aberto")
+            or checkpoint.get("pendente")
+            or checkpoint.get("proxima_sequencia", "")
+        )
         partes.append(
             "Checkpoint vigente (iniciar/session.json): "
             f"{checkpoint.get('chave', '?')}\n"
             f"  pedido: {str(checkpoint.get('pedido', ''))[:220]}\n"
-            f"  estado: {str(checkpoint.get('estado_encontrado', checkpoint.get('estado', '')))[:220]}\n"
-            f"  em aberto: {str(checkpoint.get('em_aberto', checkpoint.get('pendente', '')))[:220]}"
+            f"  estado: {str(retrato)[:220]}\n"
+            f"  em aberto: {str(em_aberto)[:220]}"
         )
 
     titulos = _atribuicoes()
@@ -254,7 +269,9 @@ def estado_para_painel() -> dict[str, Any]:
             "chave": checkpoint.get("chave", ""),
             "pedido": str(checkpoint.get("pedido", ""))[:400],
             "em_aberto": str(
-                checkpoint.get("em_aberto", checkpoint.get("pendente", ""))
+                checkpoint.get("em_aberto")
+                or checkpoint.get("pendente")
+                or checkpoint.get("proxima_sequencia", "")
             )[:400],
             "updated_at": atualizado,
             "idade_s": idade,
