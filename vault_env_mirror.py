@@ -85,6 +85,21 @@ CREDENCIAIS: dict[str, str] = {
         "Senha PADRAO da OD, pareada com OD_EMAIL_PADRAO (30/11/2026). "
         "Nunca em arquivo rastreado — só .env e este espelho."
     ),
+    # Achados pelo próprio aviso do espelho em 30/11/2026: segredos vivos no
+    # .env que nunca tinham sido espelhados (o .env era a única cópia).
+    "FLATNOTES_PASSWORD": "Senha do FlatNotes (caderno da casa).",
+    "FLATNOTES_SECRET_KEY": "Chave de sessão do FlatNotes.",
+    "OD_RADIO_TOKEN": "Token da API da rádio (AzuraCast/estação).",
+    "AZURACAST_API_KEY": "Chave da API do AzuraCast (estação da rádio).",
+    "GRAFANA_ADMIN_PASSWORD": "Senha do admin do Grafana.",
+    "OD_META_VERIFY_TOKEN": (
+        "Token de verificação do webhook da Meta/WhatsApp Cloud API "
+        "(hub.verify_token; o app ainda não foi criado pelo dono)."
+    ),
+    "SUDO_PASSWORD": (
+        "Senha de sudo do host (entrega do dono; usada só por scripts "
+        "sob ordem — espelhada para não existir só no .env)."
+    ),
     "ADMIN_TOKEN": "ADMIN_TOKEN do painel do Vaultwarden.",
     "OD_FILEBROWSER_PASSWORD": (
         "Senha do admin do File Browser (caixa de arquivos do dono; "

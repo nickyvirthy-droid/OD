@@ -12,6 +12,26 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Espelho do cofre reexecutado: 28/28 e 7 segredos que nunca tinham sido guardados (2026-11-30, sem bump)
+
+Pedido do dono: reexecutar o espelho com as chaves novas da credencial padrão.
+Antes de gravar, o **`--check`** (só leitura) mostrou o estado real: **18/21**
+conferiam, `HBOX_API_PASSWORD` **divergente** (é a senha nova) e
+`OD_EMAIL_PADRAO`/`OD_SENHA_PADRAO` **inexistentes** no cofre — como esperado.
+
+**Achado no caminho (corrigido):** o próprio aviso do espelho acusou **7
+segredos vivos no `.env` que nunca estavam na allowlist** — ou seja, existiam
+só naquele arquivo, sem cópia no cofre: `FLATNOTES_PASSWORD`,
+`FLATNOTES_SECRET_KEY`, `OD_RADIO_TOKEN`, `AZURACAST_API_KEY`,
+`GRAFANA_ADMIN_PASSWORD`, `OD_META_VERIFY_TOKEN` e `SUDO_PASSWORD`. Entraram em
+`CREDENCIAIS` com nota própria (allowlist **21 → 28**).
+
+**Execução e prova:** escrita completa → **28/28 gravados+conferem**, cofre com
+**30 itens**; `--check` independente logo depois → **28/28 conferem, rc=0**.
+`tests/test_vault_env_mirror.py`: **7 passed**. O espelho leva ~6 min (uma
+chamada `bw` por item, CLI Node) — por isso roda em background, não num comando
+curto. Sem bump e sem restart (nada do app mudou).
+
 ## Enxugar o prompt: fechado por medição, com a mentira do motor corrigida (2026-11-30, sem bump)
 
 Último item de **código** da fila. Medido antes de mexer, no journal do

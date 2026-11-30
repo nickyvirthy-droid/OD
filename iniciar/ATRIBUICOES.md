@@ -9,6 +9,32 @@
 
 ---
 
+## 30/11/2026 — Espelho do cofre reexecutado (28/28) + 7 segredos fora da allowlist
+
+**Autor:** Freebuff (Buffy) — ordem do dono: *"Reexecutar o espelho de segredos
+do cofre com as chaves novas"*.
+
+### Modificados
+
+- `vault_env_mirror.py` — allowlist **21 → 28**: entraram os 7 segredos vivos do
+  `.env` que o próprio aviso do espelho acusou (`FLATNOTES_PASSWORD`,
+  `FLATNOTES_SECRET_KEY`, `OD_RADIO_TOKEN`, `AZURACAST_API_KEY`,
+  `GRAFANA_ADMIN_PASSWORD`, `OD_META_VERIFY_TOKEN`, `SUDO_PASSWORD`), cada um
+  com nota do que é.
+- `docs/CHANGELOG.md`, `iniciar/session.json`
+  (`espelho_cofre_reexecutado_2026_11_30`), transcrição §12, `txt.txt`, Telegram.
+
+### Intenção + estado
+
+**Intenção:** as chaves novas (`OD_EMAIL_PADRAO`/`OD_SENHA_PADRAO`) e a senha
+nova do Homebox só existiam no `.env`; o pedido era pôr o cofre em dia — e o
+caminho revelou que **7 segredos já viviam só no `.env`** desde antes.
+**Estado: PRONTO e provado.** Escrita: **28/28 gravados+conferem**, cofre com
+**30 itens**; `--check` independente depois: **28/28 conferem, rc=0**.
+`tests/test_vault_env_mirror.py`: **7 passed**. Sem bump, sem restart.
+
+---
+
 ## 30/11/2026 — Enxugar o prompt: fechado por medição + mentira do motor corrigida
 
 **Autor:** Freebuff (Buffy) — continuação da fila do TODO (regra 27), item

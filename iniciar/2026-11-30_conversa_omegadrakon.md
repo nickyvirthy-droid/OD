@@ -537,3 +537,30 @@ failed** (346,7 s, rc=0); commit `ae3b7ce` publicado (`HEAD == origin/master`);
 `/health` **up, 35 checks**, journal `-p err` **0** (o `degraded` que apareceu 8 s
 após o boot era transitório e sumiu sozinho). O `registro_restart` gravou a
 entrada com commit `ae3b7ce` em `iniciar/session.json`.
+
+## 12. Espelho do cofre reexecutado — 30/11/2026 (17:05)
+
+Pedido do dono: *"Reexecutar o espelho de segredos do cofre com as chaves
+novas"*. Rodei primeiro em modo **`--check`** (só leitura) para ver o estado real
+antes de gravar — o espelho leva ~6 min, uma chamada `bw` por item:
+
+| chave | antes |
+|---|---|
+| 18 segredos antigos | conferiam |
+| `HBOX_API_PASSWORD` | **DIVERGENTE** (é a senha nova) |
+| `OD_EMAIL_PADRAO` / `OD_SENHA_PADRAO` | **item_nao_encontrado** |
+
+**Achado no caminho:** o próprio aviso do espelho acusou **7 segredos vivos no
+`.env` fora da allowlist** — nunca tinham cópia no cofre, existiam só naquele
+arquivo: `FLATNOTES_PASSWORD`, `FLATNOTES_SECRET_KEY`, `OD_RADIO_TOKEN`,
+`AZURACAST_API_KEY`, `GRAFANA_ADMIN_PASSWORD`, `OD_META_VERIFY_TOKEN` e
+`SUDO_PASSWORD`. Entraram em `CREDENCIAIS` com nota (allowlist **21 → 28**).
+
+**Execução:** escrita completa → **28/28 gravados+conferem**, cofre com **30
+itens**. **Confirmação independente:** `--check` novo → **28/28 conferem, rc=0**.
+`tests/test_vault_env_mirror.py`: **7 passed**. Sem bump e sem restart (nada do
+app mudou).
+
+**Limite:** o espelho mantém itens antigos que não estão na allowlist
+(`FlatNotes — caderno`, `Home Assistant HA`) — ele grava e confere o que está na
+lista, não apaga nada. Remover/renomear é decisão do dono.

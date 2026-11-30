@@ -1,4 +1,21 @@
 {
+  "espelho_cofre_reexecutado_2026_11_30": {
+    "updated_at": "2026-11-30T17:05:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (30/11): 'Reexecutar o espelho de segredos do cofre com as chaves novas'.",
+    "feito": "Espelho executado em modo escrita: 28/28 gravados+conferem (cofre com 30 itens). No caminho, o aviso do proprio espelho acusou 7 segredos vivos do .env FORA da allowlist (FLATNOTES_PASSWORD, FLATNOTES_SECRET_KEY, OD_RADIO_TOKEN, AZURACAST_API_KEY, GRAFANA_ADMIN_PASSWORD, OD_META_VERIFY_TOKEN, SUDO_PASSWORD) — entraram com nota; allowlist 21 -> 28.",
+    "conferido": "--check antes: 18/21 conferem, HBOX_API_PASSWORD divergente e as 2 chaves novas inexistentes (esperado). Depois da escrita, --check independente: 28/28 conferem, rc=0. tests/test_vault_env_mirror.py: 7 passed.",
+    "sem_bump": "1.47.0+2085 (cofre/infra, nada do app).",
+    "em_aberto": "Nada deste item. Fila de codigo zerada; o que resta depende do dono (estacionar containers ~415 MiB, BIOS AC Recovery, nobreak USB, midia off-site, PIN do Bluetooth, quarentena de revisar/, app por papel, WhatsApp Cloud API, OTel/Grafana).",
+    "arquivos": [
+      "vault_env_mirror.py",
+      "docs/CHANGELOG.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-11-30_conversa_omegadrakon.md",
+      "txt.txt (nao rastreado)"
+    ]
+  },
   "prompt_fechado_medicao_2026_11_30": {
     "updated_at": "2026-11-30T16:35:00-03:00",
     "autor": "Freebuff (Buffy)",
