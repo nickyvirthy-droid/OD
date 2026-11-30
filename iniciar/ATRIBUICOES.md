@@ -9,6 +9,48 @@
 
 ---
 
+## 30/11/2026 — Retorno de energia: o OD volta sozinho? Agora é medido
+
+**Autor:** Freebuff (Buffy) — item seguinte da fila (TODO §9, regra 27), dentro
+"continue a implementar tudo que consegue sem mim".
+
+### Criados
+
+- `core/boot_idempotente.py` — veredito do boot idempotente: lê `Linger` do
+  usuário (`loginctl`) e `is-enabled` das unidades essenciais (`od-core`,
+  `od-llm`). Só LÊ; nunca habilita/desabilita/reinicia. Leitura impossível vira
+  "não foi possível ler", nunca reprovação por achismo e nunca exceção.
+- `tests/test_boot_idempotente.py` — **11 testes** com executor injetado (nada
+  toca loginctl/systemctl): linger `no` reprova, unidade `disabled` reprova,
+  saídas estranhas não inventam falha.
+
+### Modificados
+
+- `runtime/launcher.py` — check não-crítico `boot` no `/health` (cache de 5 min).
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (item §9 fechado no lado
+  do software; abertos **18 → 17**), `iniciar/session.json`
+  (`aviso_retorno_energia_2026_11_30`), transcrição do dia §5 e `txt.txt`.
+
+### Intenção + estado
+
+**Intenção:** o item tinha duas metades. O **aviso** de que a máquina voltou já
+existia desde 21/11 (`core/queda_energia.py` + sonda `restart` do notifier:
+"Sistema voltou após queda de energia — ficou fora cerca de X", uma vez por
+boot, no Telegram e no push) e está coberto por teste. A metade que faltava era
+mais silenciosa: **o OD volta sozinho?** Se o linger cai ou a unidade fica
+`disabled`, quem avisa é justamente o serviço que não subiu — e o silêncio
+parece normal. Agora é um check.
+**Estado:** pronto e no ar. Prova viva (MainPID **2319599**, `NRestarts=0`):
+`/health ok=true · 35 checks`, `boot: up — tudo volta no boot (linger=yes ·
+od-core.service=enabled · od-llm.service=enabled)`; os 11 containers do stack
+seguem `unless-stopped`. Gate completo **6058 passed / 23 skipped / 0 failed**.
+**Limite honesto:** queda de energia REAL não foi simulada (a máquina está 107 h
+no ar e derrubar energia é ação do dono); o que se prova aqui é o detector por
+teste e o estado de boot por leitura ao vivo. **Pendente do dono:**
+`AC Recovery = Power On` na BIOS do OptiPlex.
+
+---
+
 ## 30/11/2026 — Modo colapso declarado fechado (P1 nº 6, também no streaming)
 
 **Autor:** Freebuff (Buffy) — item da fila do TODO §4 (regra 27), pedido do dono

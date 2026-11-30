@@ -2357,6 +2357,36 @@ def _check_energia(_: Any) -> dict[str, Any]:
     return {"ok": ok, "status": "up" if ok else "degraded", "detail": detalhe}
 
 
+_BOOT_CACHE: dict[str, Any] = {"em": 0.0, "dados": None}
+_BOOT_TTL_S = 300.0
+
+
+def _check_boot(_: Any) -> dict[str, Any]:
+    """Check não-crítico: o OD volta sozinho depois de um apagão?
+
+    Verifica linger do usuário + unidades essenciais habilitadas
+    (`core/boot_idempotente.py`). Sem linger, as unidades `--user` só sobem
+    com alguém logado — e depois de um apagão não há ninguém logado, então o
+    OD ficaria fora sem ninguém para avisar. Cache de 5 min: são dois
+    comandos de leitura, mas /health é chamado em rajada.
+    """
+    import time as _time
+
+    from core import boot_idempotente
+
+    agora = _time.monotonic()
+    if _BOOT_CACHE["dados"] is None or agora - float(_BOOT_CACHE["em"]) > _BOOT_TTL_S:
+        _BOOT_CACHE["dados"] = boot_idempotente.verificar()
+        _BOOT_CACHE["em"] = agora
+    dados = _BOOT_CACHE["dados"] or {}
+    ok = bool(dados.get("ok"))
+    return {
+        "ok": ok,
+        "status": "up" if ok else "degraded",
+        "detail": str(dados.get("detalhe") or ""),
+    }
+
+
 async def _run_recovery_forever(loop: Any) -> None:
     """Ciclo de auto-recuperação: percepção + auto-reparo periódico."""
     log.info(
@@ -2850,6 +2880,8 @@ def main() -> int:
             sink=build_telegram_sink("monitor")
         )
         health.register("colapso", _check_colapso, critical=False)
+        # O que precisa voltar sozinho depois do apagão (linger + unidades).
+        health.register("boot", _check_boot, critical=False)
         tasks.append(_supervise(
             "colapso", lambda: _run_colapso_forever(monitor_colapso)
         ))

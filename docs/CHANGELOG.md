@@ -12,6 +12,32 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Boot idempotente verificado no /health (2026-11-30, sem bump)
+
+O item "religar quando a energia volta" tinha duas metades: **avisar** no
+Telegram quando o host volta e **voltar sozinho**. A primeira já existia desde
+21/11 (`core/queda_energia.py` + sonda `restart` do notifier: boot recente sem
+`Journal stopped` no journal anterior vira "Sistema voltou após queda de
+energia — ficou fora cerca de X"). A segunda não era verificada por ninguém — e
+é a que engana: se o linger do usuário ou uma unidade cai, **quem avisa é
+exatamente o serviço que não subiu**, e o silêncio parece normal.
+
+- **Novo `core/boot_idempotente.py`:** lê `loginctl show-user … -p Linger` e
+  `systemctl --user is-enabled` das unidades essenciais (`od-core`, `od-llm`).
+  Só LÊ — nunca habilita, desabilita ou reinicia nada. Leitura impossível vira
+  "não foi possível ler", nunca reprovação por achismo, e nunca exceção.
+- **Check não-crítico `boot` no `/health`** (cache de 5 min; são dois comandos
+  de leitura chamados em rajada). Reprovado = `degraded` com o motivo
+  (`linger desligado`, `od-core.service fora do boot`).
+- **Prova viva (30/11, MainPID 2319599):** `/health ok=true · 35 checks` com
+  `boot: up — tudo volta no boot (linger=yes · od-core.service=enabled ·
+  od-llm.service=enabled)`; os 11 containers do stack seguem `unless-stopped`.
+- `tests/test_boot_idempotente.py` **11 testes** (executor injetado, nada toca o
+  sistema). Gate completo **6058 passed / 23 skipped / 0 failed**.
+- **Pendente do dono (físico, sem software envolvido):** `AC Recovery =
+  Power On` na BIOS do OptiPlex — sem isso a máquina não liga sozinha quando a
+  energia volta.
+
 ## Modo colapso declarado, agora também no streaming (2026-11-30, sem bump)
 
 O modo colapso (P1 nº 6) existia desde 21/11: sem nuvem o OD passa a responder

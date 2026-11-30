@@ -1,4 +1,23 @@
 {
+  "aviso_retorno_energia_2026_11_30": {
+    "updated_at": "2026-11-30T14:30:47-03:00",
+    "autor": "Freebuff (Buffy)",
+    "arquivos": [
+      "core/boot_idempotente.py",
+      "runtime/launcher.py",
+      "tests/test_boot_idempotente.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-11-30_conversa_omegadrakon.md",
+      "txt.txt"
+    ],
+    "proxima_sequencia": "Reranker neural (último item de código aberto); enxugar prompt segue no FIM da fila. Depois só decisão/compra do dono (BIOS AC Recovery, nobreak com USB, segundo nó, mídia off-site, PIN do Bluetooth, OpenAI com crédito, quarentena de revisar/, app por papel, Projeti) e infra externa (OTel/Grafana, xdg-desktop-portal).",
+    "pedido": "Dono (30/11): 'continue a implementar tudo que consegue sem mim' — item seguinte da fila: aviso de retorno de energia (docs/ANALISE_SISTEMA_TODO.md §9).",
+    "feito": "Conferido que o aviso de retorno já existia desde 21/11: core/queda_energia.py (detectar_queda/resumo_queda) + sonda restart do notifier -> mensagem 'Sistema voltou após queda de energia — ficou fora cerca de X' no Telegram e push, uma vez por boot (testes já cobriam). O que faltava era verificar que o OD VOLTA sozinho: novo core/boot_idempotente.py lê linger e is-enabled das unidades essenciais (só lê, nunca muda), check não-crítico 'boot' no /health com cache de 5 min. Prova viva: /health 35 checks, boot up (linger=yes, od-core e od-llm enabled), containers unless-stopped. tests/test_boot_idempotente.py 11 testes; gate 6058 passed / 23 skipped / 0 failed. Restart: MainPID 2319599, NRestarts=0.",
+    "em_aberto": "Só a parte física do item: conferir AC Recovery = Power On na BIOS do OptiPlex (o dono). Depois da fila: reranker neural; enxugar prompt no fim."
+  },
   "modo_colapso_fechado_2026_11_30": {
     "updated_at": "2026-11-30T14:15:28-03:00",
     "autor": "Freebuff (Buffy)",
@@ -7239,15 +7258,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2372820,
-      "commit": "6dd0490",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T00:46:52-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2385376,
       "commit": "7629334",
       "branch": "master",
@@ -7504,6 +7514,15 @@
       "commit": "faf7fa3",
       "branch": "master",
       "iniciado_em": "2026-11-30T14:02:39-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2319599,
+      "commit": "56cb206",
+      "branch": "master",
+      "iniciado_em": "2026-11-30T14:23:41-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

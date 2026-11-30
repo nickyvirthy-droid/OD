@@ -254,3 +254,58 @@ mensagem no Telegram quando o host volta. A parte da BIOS (`AC Recovery = Power
 On`) é do dono. Depois: reranker neural. Enxugar o prompt foi para o **fim** da
 fila em 30/11 (ganho medido ~500 tokens, risco alto no prompt de
 persona/vedação).
+
+---
+
+## 5. Retorno de energia: o OD volta sozinho? — 30/11/2026
+
+**Pedido do dono:** *"continue a implementar tudo que consegue sem mim"* — item
+seguinte da fila (TODO §9, "Religar quando a energia volta").
+
+### O que já existia
+
+O **aviso** de retorno entrou em 21/11 e foi conferido ponta a ponta:
+`core/queda_energia.py` compara o boot atual com o anterior — boot recente cujo
+journal anterior não termina em `Journal stopped` = queda sem despedida — e o
+notifier transforma isso em **"Sistema voltou após queda de energia — ficou fora
+cerca de X"** no Telegram e no push, uma vez por boot. Coberto por
+`test_notifier.py::test_alerta_de_boot_anuncia_queda_de_energia` e por
+`tests/test_queda_energia.py`.
+
+### O que faltava (e ninguém media)
+
+A outra metade: **o OD volta sozinho depois do boot?** Se o linger do usuário cai
+ou uma unidade fica `disabled`, as unidades `--user` só sobem com alguém logado —
+e depois de um apagão não há ninguém logado. Pior: quem deveria avisar é
+exatamente o serviço que não subiu, então o silêncio parece normal.
+
+### O que entrou
+
+- `core/boot_idempotente.py`: lê `loginctl show-user <user> -p Linger` e
+  `systemctl --user is-enabled` de `od-core`/`od-llm`. Só LÊ — não habilita,
+  não desabilita, não reinicia. Falha de leitura = "não foi possível ler"
+  (nunca reprovação por achismo, nunca exceção).
+- Check não-crítico `boot` no `/health`, com cache de 5 min.
+- `tests/test_boot_idempotente.py` **11 testes** (executor injetado).
+
+### Prova viva
+
+- MainPID **2319599**, `NRestarts=0`, `/health ok=true · 35 checks`,
+  `transitorios=[]`.
+- `boot: up — tudo volta no boot (linger=yes · od-core.service=enabled ·
+  od-llm.service=enabled)`.
+- Containers do stack: todos `unless-stopped` (voltam com o Docker).
+- Gate completo: **6058 passed / 23 skipped / 0 failed** (274 s).
+
+### Limite honesto e pendência do dono
+
+Queda de energia **real** não foi simulada: a máquina está 107 h no ar e cortar
+energia é ação do dono. O que está provado é o detector (por teste, com durações
+reais) e o estado de boot (por leitura ao vivo). Falta só o físico: conferir
+`AC Recovery = Power On` na BIOS do OptiPlex — sem isso nada religa a máquina
+sozinha.
+
+### Próximo da sequência
+
+**Reranker neural** — o último item de código aberto. Enxugar o prompt segue no
+fim da fila. Depois daí só resta decisão/compra do dono ou infra externa.

@@ -101,9 +101,9 @@ contradizendo o próprio texto do documento e foram fechados:
   cobre o caso.
 - **`llm_cache` de modelo local** — testado e descartado em 17/11.
 
-Continuam abertos 18 itens (modo colapso fechado em 30/11; R5, crédito real do
-OpenAI, cache de embedding e `upsc` foram fechados antes): código (enxugar
-prompt, reranker neural),
+Continuam abertos 17 itens (modo colapso e aviso de retorno de energia fechados
+em 30/11; R5, crédito real do OpenAI, cache de embedding e `upsc` antes): código
+(enxugar prompt, reranker neural),
 decisão do dono (I1, quarentena de `revisar/`, app por papel, connection
 pools, VRAM no comparador), compra/físico (nobreak, segundo nó, mídia
 off-site, reteste 7B, PIN do Bluetooth, Homebox, WhatsApp Cloud API) e infra
@@ -1991,12 +1991,27 @@ dono. O que já existe e o que falta está em cada item.
       acervo editado). `test_radio_curadoria.py` **53 testes**, focados 445;
       gate completo **6000 passed / 20 skipped / 0 failed**; restart verde
       MainPID **711528**. Sem bump (`1.47.0+2085`).
-- [ ] **Religar quando a energia volta.** O vigia desliga com segurança, mas
-      ninguém religa. Escopo de software: o desligamento é da máquina — quem
-      liga é a BIOS (restore on AC power loss). Plano: conferir/ajustar
-      "AC Recovery = Power On" no OptiPlex, e do lado do OD deixar o boot
-      idempotente (o auto-registro de restart já anota o retorno) + aviso no
-      Telegram quando voltar. Sem hardware novo.
+- [x] **Religar quando a energia volta.** — **LADO DO OD FECHADO 30/11.**
+      O aviso já existia desde 21/11 e foi conferido ponta a ponta:
+      `core/queda_energia.py` (`detectar_queda`/`resumo_queda`) + sonda
+      `restart` do notifier — boot recente cujo journal anterior não termina em
+      `Journal stopped` vira mensagem **"Sistema voltou após queda de energia —
+      ficou fora cerca de X"** no Telegram **e** push, uma vez por boot
+      (`tests/test_notifier.py::test_alerta_de_boot_anuncia_queda_de_energia`,
+      `tests/test_queda_energia.py`). O outro lado — **o OD voltar sozinho** —
+      não era verificado por ninguém: se o linger ou uma unidade caem, quem
+      avisa é justamente o serviço que não subiu, e o silêncio parece normal.
+      Agora é medido: `core/boot_idempotente.py` (ler `Linger`, `is-enabled` das
+      unidades essenciais; só LÊ, nunca muda nada) + check não-crítico `boot`
+      no `/health` com cache de 5 min — provado ao vivo: `35 checks`, `boot: up —
+      tudo volta no boot (linger=yes · od-core.service=enabled ·
+      od-llm.service=enabled)`; containers do stack todos `unless-stopped`.
+      `tests/test_boot_idempotente.py` **11 testes** (linger desligado e unidade
+      `disabled` reprovam; leitura impossível não reprova por achismo).
+      **Fica só o que é físico:** conferir `AC Recovery = Power On` na BIOS do
+      OptiPlex — sem isso não há software que religue a máquina (passo
+      documentado em `docs/CONTINUIDADE.md`). Gate **6058 passed / 23 skipped /
+      0 failed**.
 - [ ] **Conexão com a Meta (WhatsApp Cloud API).** Preparada em 21/11:
       `integrations/meta.py` + rotas `GET/POST /webhook/meta` (verificação
       `hub.challenge`, assinatura `X-Hub-Signature-256`, texto → orquestrador
