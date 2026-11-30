@@ -101,8 +101,9 @@ contradizendo o próprio texto do documento e foram fechados:
   cobre o caso.
 - **`llm_cache` de modelo local** — testado e descartado em 17/11.
 
-Continuam abertos 19 itens (R5, crédito real do OpenAI, cache de embedding e
-`upsc` foram fechados no mesmo dia): código (enxugar prompt, reranker neural),
+Continuam abertos 18 itens (modo colapso fechado em 30/11; R5, crédito real do
+OpenAI, cache de embedding e `upsc` foram fechados antes): código (enxugar
+prompt, reranker neural),
 decisão do dono (I1, quarentena de `revisar/`, app por papel, connection
 pools, VRAM no comparador), compra/físico (nobreak, segundo nó, mídia
 off-site, reteste 7B, PIN do Bluetooth, Homebox, WhatsApp Cloud API) e infra
@@ -122,7 +123,7 @@ externa (OTel/Grafana/alertas, `xdg-desktop-portal`).
 | # | Entrega | Por que agora | Esforço |
 |---|---------|---------------|---------|
 | 5 | ~~**Ligar o I2 (Hybrid Search) no RAG com medição antes/depois**~~ **ENTREGUE E LIGADO 25/11** — fiação de 18/11 + recalibração medida: nenhum par (score, overlap) do piso denso separa (os 2 falsos positivos são **as nossas transcrições** citando a pergunta do gate, comb 0,439/0,447 acima do relevante mais fraco 0,410), então entrou um piso **só-lexical** `PISO_SCORE_LEXICAL = 0,47` (pior irrelevante + 0,023), com o piso denso **intocado**. Gate nos dois modos: **8/8 relevantes · 0/8 irrelevantes · 6/6 paráfrases · 2/2 estruturais**; resgates reais mantidos (eval 0,636, Registro Mestre 0,628). `OD_RAG_HIBRIDO` agora **ON** por padrão; medidor reprodutível em `tools/recalibrar_piso_hibrido.py`. | Médio |
-| 6 | **Modo colapso declarado** | Hoje, sem nuvem, a resposta cai no 3B **em silêncio**. Trocar para a cadeia local e avisar no chat/UI é barato e é a diferença entre degradar e parecer quebrado. | Médio |
+| 6 | ~~**Modo colapso declarado**~~ **ENTREGUE 21/11, FECHADO 30/11 com a prova que faltava** — `core/colapso.py`: declaração automática em 3 falhas de nuvem, declaração manual pela action `colapso`, estado persistido em `data/colapso.json`, check não-crítico `colapso` no `/health` e monitor que revoga o colapso automático quando a internet volta. **Buraco achado e corrigido em 30/11:** o aviso “⚡ modo colapso — respondendo só com a IA local” só era aplicado em `_finish` (porta REST); o streaming (WebSocket/app) entregava o frame `done` com o texto cru, então a UI token-a-token continuava mostrando a queda para o 3B **em silêncio** — justamente o defeito que o item existe para acabar. Agora `_declarar_colapso()` cobre as duas portas. **Prova viva 30/11:** ligar pela action → `/health` `degraded/ATIVO (manual)` e `/message` `route=fallback llm=gemma-local` com o prefixo, SSE `done.content` com o prefixo; desligar → `/health` `up/normal`, `route=llm llm_used=groq` sem prefixo. **Defeito colateral medido:** com o colapso real ligado a suíte quebrava (31 failed) porque lia o `data/colapso.json` do dono; fixture de isolamento no `tests/conftest.py` → **339 passed com o colapso real ligado**. Gate completo **6047 passed / 23 skipped / 0 failed**. | Médio |
 | 7 | **Backup fora da máquina + teste de restauração real** — **restauração PROVADA 19/11** e **offsite PROVADO 25/11**: o dump do dia está, com sha256 idêntico (`3bfaff1c…`), no snapshot das duas HDs (Mídias e Arquivos) e dentro do tar enviado ao canal do Telegram; a **cópia do HD** restaura (14 tabelas/604 linhas, 0,17 s) e `tools/checar_offsite_pg.py` confere isso a qualquer momento. Pendente só a **mídia física fora do local** (pendrive/SSD criptografado = ação do dono). | É o DoD do plano de continuidade: o dump do Postgres e o snapshot já existem, mas **nunca foram restaurados**. | Médio |
 | 8 | **Comparador de modelos lado a lado + monitor de hardware** | Ideia do GSN Offline (17/11) e o dono já pediu para "usar a melhor IA": hoje a escolha é por log, não por comparação ao vivo. | Médio |
 

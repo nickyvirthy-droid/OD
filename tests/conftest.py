@@ -118,3 +118,23 @@ def _memoria_longao_isolada(tmp_path, monkeypatch):
     memory_layer.resetar_memoria()
     yield
     memory_layer.resetar_memoria()
+
+
+@pytest.fixture(autouse=True)
+def _colapso_isolado(tmp_path, monkeypatch):
+    """Modo colapso: cada teste começa NORMAL, com arquivo próprio (30/11).
+
+    `core.colapso.ARQUIVO` é o `data/colapso.json` REAL. Quando o dono
+    declara colapso (ação `colapso ligar` — rotina), toda a suíte herda o
+    estado ativo, as respostas ganham o prefixo "⚡ modo colapso" e dezenas
+    de asserções de conteúdo quebram sem nenhum defeito de código (caso
+    real medido em 30/11: 31 failed em test_api/test_websocket enquanto a
+    prova viva do colapso estava ligada). Igual à cota e à memória, o
+    estado de produção não pode ser estado de teste.
+    """
+    from core import colapso
+
+    colapso.resetar()
+    monkeypatch.setattr(colapso, "ARQUIVO", tmp_path / "colapso.json")
+    yield
+    colapso.resetar()

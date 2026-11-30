@@ -186,3 +186,71 @@ para a mesma verdade não voltam.
 
 Backlog na ordem: enxugar o prompt do chat com medição antes/depois → aviso de
 retorno de energia → reranker neural.
+
+---
+
+## 4. Fechamento do modo colapso declarado (P1 nº 6) — 30/11/2026
+
+**Pedido do dono:** *"Feche o modo colapso declarado (P1 nº 6) com prova no chat
+e no /health"* — item seguinte da fila, depois do Homebox.
+
+### O que já existia (e por que o item não estava fechado)
+
+`core/colapso.py` entrou em **21/11** (`0cb19f5`): declaração automática após 3
+falhas de nuvem, declaração manual pela action `colapso`, estado persistido em
+`data/colapso.json`, check `colapso` no `/health` e monitor que revoga o colapso
+automático quando a internet volta. Os 17 testes passavam. Faltava a prova viva —
+e a prova viva achou metade faltando.
+
+### O buraco
+
+O aviso `⚡ modo colapso — respondendo só com a IA local` era inserido **só em
+`_finish()`**, que serve a porta REST (`/message`). No streaming
+(`process_stream` → WebSocket/app), o frame `done` saía com `full_response` cru.
+Como o app usa o `content` do `done` como texto final (`od_ws.dart`, caso
+`'done'`), a UI token a token continuava mostrando a queda para o 3B **em
+silêncio** — exatamente o defeito que o item existe para acabar.
+
+### Correção
+
+`Orchestrator._declarar_colapso(message, route)` (static) centraliza a regra:
+só em `ROUTE_LLM`/`ROUTE_FALLBACK`, só com colapso ativo, idempotente. Chamado
+pelo `_finish` e pelas três saídas de LLM do streaming (grafo, direto e o
+`token` de fallback quando nenhum token foi emitido). Fastpath/intent/cache/
+datetime seguem sem prefixo — ali não houve LLM para degradar.
+
+### Defeito colateral medido
+
+Com o colapso **real** ligado (operação rotineira do dono), a suíte quebrava:
+**31 failed** em `test_api`/`test_websocket`, porque os testes liam o
+`data/colapso.json` de produção e toda resposta ganhava o prefixo. Fixture
+autouse `_colapso_isolado` no `tests/conftest.py` (mesmo padrão da cota de LLM e
+da memória longa): `ARQUIVO` em `tmp_path` + `resetar()` por teste. Provado:
+**339 passed com o colapso real ligado**, contra 31 failed antes.
+
+### Prova viva (serviço reiniciado)
+
+- MainPID **2295381**, `NRestarts=0`, `/health ok=true · 34 checks`,
+  `transitorios=[]`.
+- `colapso ligar` pela action → `/health`:
+  `colapso: degraded — ATIVO (manual) — declarado pelo dono`.
+- `/message` → `route=fallback`, `llm_used=gemma-local`, primeira linha
+  `⚡ modo colapso — respondendo só com a IA local`.
+- `/api/v1/chat/stream` (SSE) com o colapso ligado → `done.content` começando
+  com o mesmo prefixo (é o caminho que estava silencioso).
+- `colapso desligar` → `/health` `colapso: up — normal (nuvem disponível)`;
+  SSE → `route=llm`, `llm_used=groq`, conteúdo sem prefixo.
+
+### Números
+
+- `tests/test_colapso.py`: 17 → **19 testes** (2 novos de streaming).
+- Gate completo: **6047 passed / 23 skipped / 0 failed** (287 s; antes 6045).
+- Sem bump: nada muda para o app além do texto da resposta.
+
+### Próximo da sequência
+
+**Aviso de retorno de energia** (TODO §9, linha 1993): boot idempotente +
+mensagem no Telegram quando o host volta. A parte da BIOS (`AC Recovery = Power
+On`) é do dono. Depois: reranker neural. Enxugar o prompt foi para o **fim** da
+fila em 30/11 (ganho medido ~500 tokens, risco alto no prompt de
+persona/vedação).

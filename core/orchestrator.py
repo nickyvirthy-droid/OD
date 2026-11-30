@@ -1282,12 +1282,16 @@ class Orchestrator:
             if registrar is not None:
                 await self._record_terminal(result, text, persist=bool(registrar))
             await self._finish(result, started)
+            # O `done` é o texto final que a UI (app/WebSocket) mostra: a
+            # declaração do modo colapso precisa viajar nele, não só no
+            # `result.message` do REST.
+            msg_final = self._declarar_colapso(msg, route)
             if not tokens_emitidos and msg:
-                yield {"type": "token", "content": msg}
+                yield {"type": "token", "content": msg_final}
             done_frame: dict[str, Any] = {
                 "type": "done",
                 "profile_name": _profile_display_name(profile),
-                "content": msg,
+                "content": msg_final,
                 "route": route,
                 "llm_used": llm_used,
                 "fallback_used": fallback_used,
@@ -1303,10 +1307,11 @@ class Orchestrator:
             llm_used = str(estado_final.get("llm_used") or "")
             fallback_used = bool(estado_final.get("fallback_used", False))
             prompt = str(estado_final.get("prompt") or "")
+            resposta_final = self._declarar_colapso(full_response, route)
             if not tokens_emitidos:
                 yield {
                     "type": "token",
-                    "content": limpa_etiquetas_resposta(full_response, strip=False),
+                    "content": limpa_etiquetas_resposta(resposta_final, strip=False),
                 }
             # O nó `post_process` já persistiu cache/histórico uma vez.
             result = self._stream_result(
@@ -1323,7 +1328,7 @@ class Orchestrator:
             yield {
                 "type": "done",
                 "profile_name": _profile_display_name(profile),
-                "content": full_response,
+                "content": resposta_final,
                 "route": route,
                 "llm_used": llm_used,
                 "fallback_used": fallback_used,
@@ -1761,7 +1766,7 @@ class Orchestrator:
         yield {
             "type": "done",
             "profile_name": _profile_display_name(profile),
-            "content": full_response,
+            "content": self._declarar_colapso(full_response, route),
             "route": route,
             "llm_used": llm_used,
             "latency_ms": result.latency_ms,
@@ -4064,26 +4069,37 @@ class Orchestrator:
             error=error,
         )
 
+    @staticmethod
+    def _declarar_colapso(message: Any, route: str) -> Any:
+        """Prefixa a resposta com o aviso do modo colapso quando ele está ativo.
+
+        Vale para as DUAS portas do chat: o REST (`process` → `_finish`) e o
+        streaming (`process_stream`, usado pelo WebSocket/app). Antes o aviso
+        só existia em `_finish`, então quem conversava pela UI que transmite
+        token a token continuava vendo a queda para o 3B em silêncio — que é
+        exatamente o que o P1 nº 6 existe para acabar.
+        """
+        if not isinstance(message, str) or not message:
+            return message
+        if route not in (ROUTE_LLM, ROUTE_FALLBACK):
+            return message
+        try:
+            from core import colapso
+
+            prefixo = colapso.resumo_para_resposta()
+        except Exception:
+            return message
+        if not prefixo or message.startswith("⚡"):
+            return message
+        return f"{prefixo}\n\n{message}"
+
     async def _finish(self, result: OrchestrationResult, started: float) -> OrchestrationResult:
         """Finaliza o resultado: duração, métricas e evento opcional."""
         result.finished_at = time.time()
         result.latency_ms = (time.perf_counter() - started) * 1000.0
         # Modo colapso declarado no chat (P1 nº 6): quem lê a resposta sabe
         # por que a nuvem não foi usada.
-        try:
-            from core import colapso
-
-            prefixo = colapso.resumo_para_resposta()
-            if (
-                prefixo
-                and isinstance(result.message, str)
-                and result.message
-                and result.route in (ROUTE_LLM, ROUTE_FALLBACK)
-                and not result.message.startswith("⚡")
-            ):
-                result.message = f"{prefixo}\n\n{result.message}"
-        except Exception:
-            pass
+        result.message = self._declarar_colapso(result.message, result.route)
 
         with self._lock:
             self._metrics.processed += 1

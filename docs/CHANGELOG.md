@@ -12,6 +12,35 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Modo colapso declarado, agora também no streaming (2026-11-30, sem bump)
+
+O modo colapso (P1 nº 6) existia desde 21/11: sem nuvem o OD passa a responder
+só com a IA local e **diz** isso. Faltava a prova viva e faltava metade da
+entrega.
+
+- **Buraco real encontrado:** o aviso `⚡ modo colapso — respondendo só com a IA
+  local` era inserido apenas em `_finish()`, que serve a porta REST
+  (`/message`). O caminho de **streaming** (`process_stream` → WebSocket/app)
+  emitia o frame `done` com o texto cru: quem conversava pela UI token a token
+  via o 3B responder **em silêncio** — exatamente o defeito que o item existe
+  para eliminar.
+- **Correção na causa:** novo `Orchestrator._declarar_colapso(message, route)`,
+  usado pelas três saídas de LLM do streaming (caminho direto, caminho do
+  grafo e o `token` de fallback quando nada foi emitido) e pelo `_finish` — uma
+  regra, duas portas. Fastpath/intent/cache/datetime seguem sem prefixo (não
+  houve LLM para degradar).
+- **Defeito colateral medido e corrigido:** com o colapso real ligado a suíte
+  quebrava — **31 failed** em `test_api`/`test_websocket` — porque os testes
+  liam o `data/colapso.json` do dono. Fixture autouse `_colapso_isolado` no
+  `tests/conftest.py` (mesmo padrão da cota de LLM e da memória longa):
+  **339 passed com o colapso real ligado**, contra 31 failed antes.
+- **Prova viva (30/11, serviço reiniciado MainPID 2295381):** action `colapso
+  ligar` → `/health` `colapso: degraded — ATIVO (manual)`, `/message`
+  `route=fallback llm=gemma-local` com o prefixo, SSE `done.content` com o
+  prefixo; `colapso desligar` → `/health` `up — normal`, `route=llm
+  llm_used=groq` sem prefixo. `tests/test_colapso.py` **19 testes** (2 novos de
+  streaming); gate completo **6047 passed / 23 skipped / 0 failed**.
+
 ## Homebox pelo site: atalho do inventário (2026-11-30, sem bump)
 
 O Homebox só respondia em `127.0.0.1:8470` e na LAN (`192.168.0.205:8470`) —

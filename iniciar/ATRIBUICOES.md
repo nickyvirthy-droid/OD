@@ -9,6 +9,46 @@
 
 ---
 
+## 30/11/2026 — Modo colapso declarado fechado (P1 nº 6, também no streaming)
+
+**Autor:** Freebuff (Buffy) — item da fila do TODO §4 (regra 27), pedido do dono
+("feche o modo colapso com prova no chat e no /health").
+
+### Modificados
+
+- `core/orchestrator.py` — novo `Orchestrator._declarar_colapso(message, route)`
+  (static): só age em `ROUTE_LLM`/`ROUTE_FALLBACK`, só com colapso ativo, idempotente
+  (não duplica o `⚡`). Usado pelo `_finish` (REST) e pelas três saídas de LLM do
+  streaming: caminho do grafo (`msg`), caminho direto (`full_response`) e o `token`
+  de fallback quando nenhum token foi emitido. Antes só o `_finish` tinha o aviso —
+  o frame `done` do WebSocket/app ia com o texto cru.
+- `tests/test_colapso.py` — **+2 testes**: `test_stream_declara_colapso_no_frame_final`
+  (prefixo no `done`, nuvem nem chamada, `llm_used=gemma-local`) e
+  `test_stream_sem_colapso_nao_declara`. Arquivo passou a **19 testes**.
+- `tests/conftest.py` — fixture autouse `_colapso_isolado`: aponta
+  `core.colapso.ARQUIVO` para `tmp_path` e reseta o singleton por teste. Sem ela, o
+  `data/colapso.json` do dono virava estado de teste (medido: **31 failed** em
+  `test_api`/`test_websocket` com o colapso real ligado; **339 passed** com a fixture).
+- `docs/CHANGELOG.md` — entrada "Modo colapso declarado, agora também no streaming".
+- `docs/ANALISE_SISTEMA_TODO.md` — P1 nº 6 marcado entregue com as provas; abertos
+  **19 → 18**.
+- `iniciar/session.json` — chave `modo_colapso_fechado_2026_11_30` (primeira do dict).
+- `iniciar/2026-11-30_conversa_omegadrakon.md` — §4 do dia. `txt.txt` — resumo.
+
+### Intenção + estado
+
+**Intenção:** acabar com a degradação silenciosa para o 3B quando a nuvem cai, nas
+DUAS portas do chat (REST e streaming), e provar ao vivo — não só por teste.
+**Estado:** pronto e publicado. Prova viva com o serviço reiniciado (MainPID
+**2295381**, `NRestarts=0`, `/health ok=true · 34 checks · transitorios=[]`):
+action `colapso ligar` → `/health` `degraded — ATIVO (manual)`, `/message`
+`route=fallback llm=gemma-local` começando com `⚡ modo colapso`, SSE
+`done.content` com o prefixo; `colapso desligar` → `/health` `up — normal` e
+`route=llm llm_used=groq` sem prefixo. Gate completo **6047 passed / 23 skipped /
+0 failed** (287 s). Sem bump (nada novo para o app).
+
+---
+
 ## 30/11/2026 — Homebox pelo site (atalho do inventário)
 
 **Autor:** Freebuff (Buffy) — item do backlog na sequência do TODO §4 (regra 27).

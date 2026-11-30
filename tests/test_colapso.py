@@ -160,6 +160,32 @@ class TestOrquestrador:
         assert local.chamadas == 0
         assert resultado.message == "da nuvem"
 
+    @pytest.mark.asyncio
+    async def test_stream_declara_colapso_no_frame_final(self) -> None:
+        """O aviso tem de chegar no `done` — é o texto que o app/WS mostra.
+
+        Antes desta guarda o prefixo só existia no `result.message` do REST:
+        quem conversava pela UI de streaming via o 3B responder sem saber
+        que a nuvem estava fora.
+        """
+        nuvem = _Provider("groq", falha=True)
+        local = _ProviderLocal()
+        orch = Orchestrator(providers=[nuvem, local])
+        mod.declarar("teste", origem="manual")
+        frames = [f async for f in orch.process_stream("teste", "admin", "oi")]
+        done = next(f for f in frames if f.get("type") == "done")
+        assert done["content"].startswith("⚡ modo colapso")
+        assert done["llm_used"] == "gemma-local"
+        assert nuvem.chamadas == 0
+
+    @pytest.mark.asyncio
+    async def test_stream_sem_colapso_nao_declara(self) -> None:
+        nuvem = _Provider("groq", resposta="da nuvem")
+        orch = Orchestrator(providers=[nuvem])
+        frames = [f async for f in orch.process_stream("teste", "admin", "oi")]
+        done = next(f for f in frames if f.get("type") == "done")
+        assert done["content"] == "da nuvem"
+
 
 class TestAction:
     def test_status(self) -> None:

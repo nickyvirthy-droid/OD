@@ -1,4 +1,23 @@
 {
+  "modo_colapso_fechado_2026_11_30": {
+    "updated_at": "2026-11-30T14:15:28-03:00",
+    "autor": "Freebuff (Buffy)",
+    "arquivos": [
+      "core/orchestrator.py",
+      "tests/test_colapso.py",
+      "tests/conftest.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-11-30_conversa_omegadrakon.md",
+      "txt.txt"
+    ],
+    "proxima_sequencia": "Aviso de retorno de energia (linha 1993 do TODO: boot idempotente + Telegram quando o host volta); depois reranker neural; enxugar prompt vai para o FIM da fila por decisão de 30/11 (ganho medido ~500 tokens, risco sobre o prompt de persona/vedação).",
+    "pedido": "Dono (30/11): 'Feche o modo colapso declarado (P1 nº 6) com prova no chat e no /health' — item seguinte da fila, com a regra de limpar a fila em sequência (regra 27).",
+    "feito": "O módulo já existia desde 21/11 (core/colapso.py, action colapso, check colapso no /health, monitor). Prova viva revelou metade faltando: o aviso ⚡ só era aplicado em _finish (REST); o streaming (process_stream → WebSocket/app) entregava o frame done com o texto cru, então a UI token a token continuava silenciosa. Corrigido com Orchestrator._declarar_colapso(message, route), usado pelas três saídas de LLM do streaming e pelo _finish. Defeito colateral: com o colapso real ligado a suíte dava 31 failed porque lia data/colapso.json; fixture _colapso_isolado no conftest isolou o estado (339 passed com o colapso ligado). Prova viva: ligar → /health degraded ATIVO (manual), /message route=fallback llm=gemma-local com prefixo, SSE done.content com prefixo; desligar → /health up normal, route=llm llm_used=groq sem prefixo. test_colapso 19 testes; gate 6047 passed / 23 skipped / 0 failed (287 s).",
+    "em_aberto": "Aviso de retorno de energia (software: boot idempotente + Telegram; a parte da BIOS/AC Recovery é do dono). Depois reranker neural. Enxugar prompt ficou no fim da fila."
+  },
   "homebox_pelo_site_2026_11_30": {
     "updated_at": "2026-11-30T12:05:00-03:00",
     "autor": "Freebuff (Buffy)",
@@ -7220,15 +7239,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 1862532,
-      "commit": "1f3a2a8",
-      "branch": "master",
-      "iniciado_em": "2026-11-25T16:03:10-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2372820,
       "commit": "6dd0490",
       "branch": "master",
@@ -7485,6 +7495,15 @@
       "commit": "dac8ef8",
       "branch": "master",
       "iniciado_em": "2026-11-30T13:18:55-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2295381,
+      "commit": "faf7fa3",
+      "branch": "master",
+      "iniciado_em": "2026-11-30T14:02:39-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
