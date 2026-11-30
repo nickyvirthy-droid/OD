@@ -12,6 +12,45 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Ferramentas estacionadas (3) + botão de religar no /admin (2026-11-30, sem bump)
+
+Pedido do dono: *"ja ia mesmo pedir o botão… pare só 3"* — estacionar
+`stirling-pdf`, `it-tools` e `cyberchef` (o `flatnotes`, o caderno, fica
+ligado) e o botão de religar no painel.
+
+**Estacionado ao vivo (ordem do dono):** `docker compose stop` nos 3 →
+**236,7 MiB de RAM liberados** (stirling 232,9 + it-tools 1,8 + cyberchef 2,0;
+imagens e volumes intactos — **disco não muda**, por isso a volta é instantânea)
+e `/health` passou a `ok=false · degraded` **só** com os 3 checks `tool_*`
+(não-crítico: nada caiu para `down`, `flatnotes` segue `up`). O notifier manda
+o alerta "Ferramenta fora" ~2 min depois (cooldown 1/h por ferramenta) —
+monitor sendo honesto, não defeito.
+
+**Botão (mesma entrega):**
+
+- `core/nomad_tools.py`: `COMPOSE_FILE`, `estados_containers()` (lê
+  `compose ps -a`; docker fora = `desconhecido`, serviço nunca criado =
+  `ausente` — **nunca finge que estacionou**) e `religar()` = `compose start`
+  com **argv fixo, sem shell**; serviço fora do compose é recusado **antes de
+  tocar no docker** (`servico_invalido`).
+- `integrations/api/server.py`: `GET /api/nomad/estado` (cruza estado do
+  **container** com a sonda HTTP do monitor — uma ferramenta respondendo mal
+  não vira botão de religar à toa) e `POST /api/nomad/religar`, ambos com o
+  portão de três portas do painel (`AUTH_EXEMPT_PATHS` + gate admin no
+  handler); seção **"Ferramentas estacionadas"** no `/admin` com chips
+  verde/âmbar e botão **Religar** por ferramenta parada.
+- `tests/test_nomad_religar.py` (**17**) + `test_api` rotas **160 → 162**.
+
+**Provas ao vivo:** gate completo **6120 passed / 16 skipped / 0 failed**
+(287 s); restart verde MainPID **2577520**, `NRestarts=0`, journal `-p err`
+**0**; `GET /api/nomad/estado` → `estacionadas: [it-tools, stirling-pdf,
+cyberchef]` com kiwix/flatnotes `running`, **401** sem chave, **400** em
+`servico=xyz`; `POST religar it-tools` → **200** e container `running` (7,8
+MiB), re-estacionado em seguida — **ida e volta provadas**, estado final = 3
+parados como pedido. Religação também funciona por chat
+(`nomad_tools_restart`) ou `docker compose start <serviço>` (comandos no
+`txt.txt`).
+
 ## Espelho do cofre reexecutado: 28/28 e 7 segredos que nunca tinham sido guardados (2026-11-30, sem bump)
 
 Pedido do dono: reexecutar o espelho com as chaves novas da credencial padrão.

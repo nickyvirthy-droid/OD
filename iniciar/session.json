@@ -1,4 +1,26 @@
 {
+  "estacionar_3_e_botao_religar_2026_11_30": {
+    "updated_at": "2026-11-30T18:40:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (30/11 18:0x): 'ja ia mesmo pedir o botao, vlw. pare so 3' — estacionar stirling-pdf, it-tools e cyberchef (flatnotes, o caderno, fica) + botao de religar no /admin.",
+    "feito": "1) Estacionado: docker compose stop nos 3 -> 236,7 MiB de RAM liberados (232,9+1,8+2,0; imagens/volumes intactos, disco nao muda), /health ok=false degraded SO com os 3 checks tool_* (nao critico, flatnotes up). 2) Botao: core/nomad_tools.py ganhou COMPOSE_FILE, estados_containers() (compose ps -a; docker fora=desconhecido, nunca criado=ausente) e religar() (compose start com argv FIXO, servico desconhecido recusado antes de tocar no docker); server.py: GET /api/nomad/estado (cruza container + sonda HTTP) e POST /api/nomad/religar (portao de 3 portas do painel) + secao 'Ferramentas estacionadas' no /admin com chips e botao Religar.",
+    "provas": "tests/test_nomad_religar.py 17 (novo) + test_api rotas 160->162; gate COMPLETO 6120 passed / 16 skipped / 0 failed (287 s, rc=0). Restart verde (regra 7.3): MainPID 2577520, NRestarts=0, journal -p err 0. Ao vivo: GET /api/nomad/estado -> estacionadas [it-tools, stirling-pdf, cyberchef], kiwix/flatnotes running; 401 sem chave; 400 servico=xyz; POST religar it-tools -> 200 e container running (7,8 MiB), re-estacionado em seguida (ida e volta provadas, estado final = 3 parados); /admin servido com nomad-lista/nomadReligar. mqtt degraded no boot voltou a up sozinho (transitorio).",
+    "sem_bump": "1.47.0+2085 (painel/API, nada no app).",
+    "aviso_ao_dono": "Telegram recebe alerta 'Ferramenta fora' ~2 min apos estacionar (cooldown 1/h por ferramenta) — e o monitor sendo honesto; /health fica degraded ate religar. Religar: botao no /admin, 'sobe o stirling' no chat (nomad_tools_restart) ou compose start no terminal (no txt.txt).",
+    "em_aberto": "Nada deste item. Fila: o que resta no TODO depende do dono (quarentena de revisar/, BIOS AC Recovery, nobreak USB, midia off-site, PIN Bluetooth, app por papel, WhatsApp Cloud API, OTel/Grafana, I1 cache, VRAM) + sugestao 'perguntar ao OD ao vivo qual modelo respondeu' (1 requisicao da cota).",
+    "arquivos": [
+      "core/nomad_tools.py",
+      "integrations/api/server.py",
+      "tests/test_nomad_religar.py (novo)",
+      "tests/test_api.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-11-30_conversa_omegadrakon.md",
+      "txt.txt (nao rastreado)"
+    ]
+  },
   "como_religar_ferramentas_2026_11_30": {
     "updated_at": "2026-11-30T17:55:00-03:00",
     "autor": "OpenCode (MiMo)",
@@ -7333,15 +7355,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2405900,
-      "commit": "ba3d75d",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T01:13:57-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2408084,
       "commit": "604c2de",
       "branch": "master",
@@ -7598,6 +7611,15 @@
       "commit": "ae3b7ce",
       "branch": "master",
       "iniciado_em": "2026-11-30T16:26:54-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2577520,
+      "commit": "f788b77",
+      "branch": "master",
+      "iniciado_em": "2026-11-30T18:24:59-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

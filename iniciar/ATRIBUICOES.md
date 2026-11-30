@@ -9,6 +9,46 @@
 
 ---
 
+## 30/11/2026 — Ferramentas estacionadas (3) + botão de religar no /admin
+
+**Autor:** OpenCode (MiMo) — ordem do dono: *"ja ia mesmo pedir o botão, vlw.
+pare só 3"* (estacionar `stirling-pdf`, `it-tools`, `cyberchef`; o `flatnotes`,
+o caderno, fica ligado).
+
+### Criados
+
+- `tests/test_nomad_religar.py` (**17**): parsing/falha do `compose ps`, comando
+  fixo sem shell, recusa de serviço desconhecido **sem tocar no docker**, rotas
+  401/403/200/400 e o botão na página do painel.
+
+### Modificados
+
+- `core/nomad_tools.py` — `COMPOSE_FILE`, `estados_containers()` (lê
+  `compose ps -a`; docker fora = `desconhecido`, serviço nunca criado =
+  `ausente`) e `religar()` = `compose start` com argv fixo.
+- `integrations/api/server.py` — rotas `GET /api/nomad/estado` e
+  `POST /api/nomad/religar` (portão de três portas do painel), seção
+  **"Ferramentas estacionadas"** no `/admin` (chips verde/âmbar + botão
+  **Religar**) e o JS `nomadCarregar`/`nomadReligar`.
+- `tests/test_api.py` — rotas **160 → 162** nas listas `expected`/`public`.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (2 checkboxes fechados:
+  estacionar e o botão), `iniciar/session.json`,
+  `iniciar/2026-11-30_conversa_omegadrakon.md` (§15), `txt.txt`, Telegram.
+
+### Intenção + estado
+
+**Intenção:** economizar RAM sem apagar nada e dar ao dono um jeito de religar
+em 1 clique (hoje era chat ou terminal). **Estado: PRONTO e provado.**
+Estacionados os 3 → **236,7 MiB liberados** (232,9 + 1,8 + 2,0), `/health`
+`degraded` só com os 3 checks `tool_*` (não-crítico). Gate completo **6120
+passed / 16 skipped / 0 failed** (287 s). Restart verde: MainPID **2577520**,
+`NRestarts=0`, journal `-p err` **0**. Ao vivo: `GET /api/nomad/estado` → 3
+`estacionadas` (401 sem chave, 400 `servico=xyz`), `POST religar it-tools` →
+**200** e container `running` em seguida re-estacionado (ida e volta); painel
+servido com `nomad-lista`/`nomadReligar`. Sem bump (`1.47.0+2085`).
+
+---
+
 ## 30/11/2026 — Espelho do cofre reexecutado (28/28) + 7 segredos fora da allowlist
 
 **Autor:** Freebuff (Buffy) — ordem do dono: *"Reexecutar o espelho de segredos

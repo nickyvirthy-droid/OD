@@ -702,11 +702,18 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       painel, espera o mount e redireciona, + timer que para após N min com 0
       ouvintes (aceitando partida fria no 1º ouvinte e link direto sem resposta).
       Detalhes em `docs/AUDITORIA_USO_STACK.md`.
-- [ ] **Estacionar as ferramentas ociosas (~415 MiB)** (sugestão de 28/11) —
-      `stop` em `stirling-pdf` (396,6 MiB, 96 % do total), `flatnotes` (14,4),
-      `it-tools` (2,1) e `cyberchef` (2,0); dados e imagens ficam, subida por
-      `compose start <serviço>`. Efeito colateral conhecido: as 3 actions
-      `flatnotes_*` passam a responder `flatnotes_indisponivel`.
+- [x] **Estacionar as ferramentas ociosas (~415 MiB)** (sugestão de 28/11) —
+      **FEITO 30/11, ordem do dono "pare só 3":** `stop` em `stirling-pdf`,
+      `it-tools` e `cyberchef`; o `flatnotes` (o caderno) **ficou ligado** a
+      pedido dele. Medido ao vivo: **236,7 MiB de RAM liberados** (232,9 + 1,8
+      + 2,0; imagens e volumes intactos, disco não muda). `/health` →
+      `degraded` só com os 3 checks `tool_*` (não-crítico) e `flatnotes`
+      `up`; notifier avisa ~2 min depois (cooldown 1/h). Religar: botão no
+      `/admin`, `nomad_tools_restart` no chat ou `compose start <serviço>`
+      (comando no `txt.txt`) — ida e volta provadas ao vivo. Efeito colateral
+      restante: `stirling_*` e as actions do it-tools/cyberchef do chat
+      respondem erro tipado enquanto estiverem paradas (`flatnotes_*`
+      continua no ar).
 - [x] **Aprovar em lote as faixas filtradas** — **FEITO 29/11** (pedido do
       dono). `aprovar_faixas()` na biblioteca move N faixas com **um** sync do
       pipeline (o `_ressincronizar` reindexa o acervo inteiro — antes seria um
@@ -2079,12 +2086,16 @@ dono. O que já existe e o que falta está em cada item.
       escolhida) — fecha a prova *comportamental* da correção do bloco `Motor
       real`: hoje a prova é de texto (system prompt + testes), não de conversa
       real com o Groq respondendo. Gasta uma requisição da cota.
-- [ ] **Botão de religar ferramenta estacionada no `/admin`** (sugestão de
-      30/11 da conversa sobre estacionar, não escolhida) — hoje religar é
-      action `nomad_tools_restart` no chat ou `docker compose start` no
-      terminal; um botão no painel (mesmo padrão do atualizador do acervo:
-      `Popen` + 202) dispensaria os dois. Resolve: dono sem terminal religa em
-      1 clique. Só entra na frente quando a sequência chegar aqui.
+- [x] **Botão de religar ferramenta estacionada no `/admin`** (sugestão de
+      30/11 da conversa sobre estacionar, escolhida pelo dono — *"ja ia mesmo
+      pedir o botão"*) — **FEITO 30/11:** seção "Ferramentas estacionadas" no
+      painel com chips verde/âmbar e botão **Religar** por ferramenta parada
+      (`GET /api/nomad/estado` cruza container + sonda; `POST
+      /api/nomad/religar` roda `compose start` com argv fixo, 400 em serviço
+      desconhecido **sem tocar no docker**). `tests/test_nomad_religar.py`
+      **17**, rotas 160 → 162, gate **6120 / 16 / 0**, restart verde MainPID
+      2577520 e ida-e-volta provada ao vivo (religou `it-tools` e voltou a
+      estacionar). Resolve: dono sem terminal religa em 1 clique.
 
 ---
 

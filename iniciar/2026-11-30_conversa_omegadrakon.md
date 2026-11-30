@@ -648,3 +648,59 @@ ociosas* — como reativar na hora de usar.
   (sugestão não escolhida, regras 21/27).
 - Nada foi estacionado ainda: a ordem de parar containers continua com o
   dono (regra 7). Sem bump, sem restart.
+
+---
+
+## 15. "Pare só 3" + botão de religar entregues (18:00–18:40), autor OpenCode (MiMo)
+
+**Pedido do dono:** *"ja ia mesmo pedir o botão, vlw. pare só 3"* — estacionar
+`stirling-pdf`, `it-tools` e `cyberchef` (o `flatnotes`, o caderno, **fica**) e
+implementar o botão de religar no `/admin`.
+
+### 1. Estacionado (ordem do dono, ao vivo)
+
+| Antes | Depois |
+|---|---|
+| stirling-pdf 232,9 MiB · it-tools 1,8 · cyberchef 2,0 (rodando) | **0 B nos três — 236,7 MiB liberados** |
+| flatnotes 12,7 MiB | **flatnotes 12,7 MiB (ligado, como pedido)** |
+
+`/health` → `ok=false · degraded` **só** com `tool_stirling_pdf`,
+`tool_it_tools`, `tool_cyberchef` (não-crítico, nada caiu para `down`; o
+`mqtt` que apareceu no boot voltou a `up` sozinho). O notifier manda o alerta
+"Ferramenta fora" ~2 min depois (cooldown 1/h por ferramenta) — é o monitor
+sendo honesto. Disco **não** mudou (imagens e volumes intactos).
+
+### 2. Botão de religar (mesma entrega)
+
+- `core/nomad_tools.py`: `COMPOSE_FILE`, `estados_containers()` — lê
+  `compose ps -a`, `docker` fora = `desconhecido`, serviço nunca criado =
+  `ausente` (**nunca finge que estacionou**) — e `religar()` = `compose start`
+  com **argv fixo, sem shell**: serviço fora do compose é recusado **antes de
+  tocar no docker**.
+- `integrations/api/server.py`: `GET /api/nomad/estado` (cruza o estado do
+  **container** com a sonda HTTP do monitor — ferramenta respondendo mal não
+  vira botão de religar à toa) e `POST /api/nomad/religar`, com o portão de
+  três portas do resto do painel; seção **"Ferramentas estacionadas"** no
+  `/admin` (chips verde/âmbar + **Religar** por parada) e o JS
+  `nomadCarregar`/`nomadReligar`.
+- `tests/test_nomad_religar.py` (**17**, novo) e `test_api` rotas
+  **160 → 162** nas listas `expected`/`public`.
+
+### 3. Provas
+
+- Gate completo: **6120 passed / 16 skipped / 0 failed** (287 s, rc=0).
+- Restart verde (regra 7.3): MainPID **2577520**, `NRestarts=0`, journal
+  `-p err` **0**.
+- Ao vivo: `GET /api/nomad/estado` → `estacionadas: [it-tools, stirling-pdf,
+  cyberchef]`, kiwix/flatnotes `running` com sonda `ok`; **401** sem chave;
+  **400** em `servico=xyz`; `POST religar it-tools` → **200** e container
+  `running` (7,8 MiB) — **re-estacionado em seguida**, então a ida e a volta
+  estão provadas e o estado final é o pedido: **3 parados**.
+- `/admin` servido contém `nomad-lista` / `nomad-refresh` / `nomadReligar`.
+
+### Registros
+
+CHANGELOG, TODO (2 checkboxes fechados: estacionar e o botão — o botão
+entrou aberto hoje e saiu fechado: abertos **18 → 16**, fechados **157 →
+159**), `ATRIBUICOES.md`, `session.json`, esta transcrição, `txt.txt` e
+Telegram. Sem bump (`1.47.0+2085`).
