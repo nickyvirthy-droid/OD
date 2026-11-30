@@ -7687,7 +7687,8 @@
     "decisao": "NAO PLUGAR. CrossEncoderReranker fica no modulo testado e desligado; RAG segue com reranker proprio (cosseno + overlap IDF).",
     "reabrir": "So se o gate acusar erro de ordenacao que o reranker proprio nao separe; medir o cross-encoder no gate antes de instalar.",
     "sem_bump": "1.47.0+2085 (nada no app). TODO abertos 16 -> 15.",
-    "proxima_sequencia": "Fila de codigo esgotada. Resta decisao do dono: estacionar containers ociosos (~415 MiB); enxugar prompt no FIM da fila."
+    "proxima_sequencia": "Fila de codigo esgotada. Resta decisao do dono: estacionar containers ociosos (~415 MiB); enxugar prompt no FIM da fila.",
+    "em_aberto": "Nada deste item: fechado como NAO PLUGAR. Reabrir so se o gate acusar erro de ordenacao que o reranker proprio nao separe."
   },
   "tabela_p3_atualizada_2026_11_30": {
     "updated_at": "2026-11-30T15:55:00-03:00",
@@ -7695,6 +7696,7 @@
     "pedido": "Dono (30/11): 'Corrija a tabela P3 do TODO marcando R5 e cache de embedding como entregues'.",
     "feito": "Linhas #15 (R5 Eval no CI) e #16 (RAG cache de embedding de documento) da tabela P3 riscadas com ENTREGUE 28/11 + prova, alinhando a tabela ao detalhamento que ja as tinha como [x].",
     "conferido": "#15: evals/locomo.py + evals/locomo_subset.jsonl (3 conversas, 69 turnos, 27 perguntas), evals/benchmarks.py, baseline evals/baseline-locomo.json no CI; recall@5 93%, MRR 0,889; 27 testes. #16: tests/test_rag.py::TestCacheDeEmbedding (3 casos contando chamadas do provider) + 2 desperdicios corrigidos.",
-    "sem_bump": "1.47.0+2085 (so texto)."
+    "sem_bump": "1.47.0+2085 (so texto).",
+    "em_aberto": "Nada deste item. Fila de codigo so tem enxugar prompt (no FIM, por decisao de 30/11); o resto depende do dono (estacionar containers ~415 MiB, BIOS AC Recovery, nobreak USB, midia off-site, PIN do Bluetooth, quarentena de revisar/, app por papel, Projeti, Homebox/WhatsApp)."
   }
 }
