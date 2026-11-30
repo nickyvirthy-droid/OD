@@ -382,3 +382,32 @@ mascarada. Reverter (se um dia entrar flatpak ou diálogo gráfico):
 
 **Registro:** sem bump SemVer e sem restart do `od-core` — nada do app mudou.
 TODO: abertos **17 → 16**.
+
+---
+
+## 8. Reranker neural: fechado sem plugar — 30/11/2026
+
+Ordem do dono: *"marque o reranker neural como fechado (não plugar, medido) no
+TODO e registre a decisão"*.
+
+Era a última ponta de **código** aberta da fila (I2, parte neural). O
+`CrossEncoderReranker` (`core/hybrid_search.py:296`) já existia e estava testado,
+mas nunca foi plugado: a RAG usa o reranker próprio (cosseno + overlap IDF).
+
+**A medição que decide (30/11):**
+
+- `sentence_transformers` **não está instalado** e o cross-encoder
+  `cross-encoder/ms-marco-MiniLM-L-6-v2` **não está no cache** do HuggingFace (só
+  o `all-MiniLM-L6-v2`, do I1) → plugar = dependência pesada + download novo;
+- o gate da RAG híbrida já está **8/8 relevantes · 0/8 irrelevantes · 6/6
+  paráfrases · 2/2 estruturais** — não existe erro de ordenação que o
+  cross-encoder neural possa corrigir hoje.
+
+**Decisão: NÃO PLUGAR, fechado.** O módulo e os testes ficam como estão,
+desligados. **Critério de reabertura:** só se o gate acusar um erro de ordenação
+que o reranker próprio não separe — e, nesse caso, medir o cross-encoder **no
+gate antes** de instalar.
+
+**Registro:** sem bump SemVer e sem restart do `od-core` (nada do app mudou).
+TODO: abertos **16 → 15**; a fila de **código** fica só com *enxugar o prompt*,
+que segue no **fim** por decisão de 30/11.

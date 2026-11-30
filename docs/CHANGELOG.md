@@ -12,6 +12,26 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Reranker neural: fechado sem plugar, por medição (2026-11-30, sem bump)
+
+Último item de **código** aberto da fila (I2, parte neural). O
+`CrossEncoderReranker` (`core/hybrid_search.py:296`) já existia e estava
+testado, mas nunca foi plugado: a RAG usa o reranker próprio (cosseno + overlap
+IDF). **A medição de 30/11 mostrou que plugar não compra nada:**
+
+- `sentence_transformers` **não está instalado** e o cross-encoder
+  `cross-encoder/ms-marco-MiniLM-L-6-v2` **não está no cache** do HF (só o
+  `all-MiniLM-L6-v2`, do I1) — plugar custa dependência pesada + download novo;
+- o gate da RAG híbrida já está **8/8 relevantes · 0/8 irrelevantes · 6/6
+  paráfrases · 2/2 estruturais**, ou seja, não existe erro de ordenação que o
+  cross-encoder neural possa corrigir hoje.
+
+**Decisão (ordem do dono): NÃO PLUGAR, fechado.** O módulo e os testes ficam
+como estão, desligados. Critério de reabertura registrado no TODO: só se o gate
+acusar um erro de ordenação que o reranker próprio não separe — e aí medir o
+cross-encoder **no gate antes** de instalar. Nada de app mudou (sem bump, sem
+restart); TODO: abertos **16 → 15**.
+
 ## Portal de desktop mascarado na sessão (2026-11-30, sem bump)
 
 O `journalctl --user -p err` do host vinha acusando `xdg-desktop-portal` e

@@ -9,6 +9,36 @@
 
 ---
 
+## 30/11/2026 — Reranker neural: fechado sem plugar (decisão medida)
+
+**Autor:** Freebuff (Buffy) — ordem do dono (30/11): *"marque o reranker neural
+como fechado (não plugar, medido) no TODO e registre a decisão"*.
+
+### Modificados (nenhum código)
+
+- `docs/ANALISE_SISTEMA_TODO.md` — I2 fechado com o critério de reabertura;
+  abertos **16 → 15**, resumo do topo e higiene de 28/11 acertados.
+- `docs/CHANGELOG.md`, `iniciar/session.json`
+  (`reranker_nao_plugar_2026_11_30`), transcrição do dia §8 e `txt.txt`.
+
+### Intenção + estado
+
+**Intenção:** encerrar a última ponta de código da fila com a medição que já
+estava feita, em vez de deixar o item "meio aberto" eterno. **Estado: PRONTO.**
+
+**A medição que decide:** `sentence_transformers` não instalado e o
+`cross-encoder/ms-marco-MiniLM-L-6-v2` fora do cache HF (só o
+`all-MiniLM-L6-v2` do I1) → plugar = dependência pesada + download; e o gate da
+RAG híbrida já está **8/8 · 0/8 · 6/6 · 2/2**, sem erro de ordenação a corrigir.
+O `CrossEncoderReranker` fica no módulo, testado e desligado; a RAG segue com o
+reranker próprio (cosseno + overlap IDF).
+
+**Reabrir quando:** o gate acusar um erro de ordenação que o reranker próprio
+não separe — e, nesse caso, medir o cross-encoder **no gate antes** de instalar.
+Sem bump SemVer e sem restart: nada de app mudou.
+
+---
+
 ## 30/11/2026 — Portal de desktop mascarado: o err do journal parou de acusar
 
 **Autor:** Freebuff (Buffy) — ordem do dono (30/11): *"aplique o mask do

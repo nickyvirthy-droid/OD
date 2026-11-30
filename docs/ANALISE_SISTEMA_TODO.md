@@ -95,15 +95,16 @@ contradizendo o próprio texto do documento e foram fechados:
 - **Teste ZIM ↔ compose** — entregue em 18/11 (`tests/test_zim_compose.py`,
   **11 passed** em 28/11).
 - **I2 Hybrid Search** — ligado em produção desde 25/11 (`OD_RAG_HIBRIDO`
-  padrão `1`); fica fora só o reranker neural, por decisão (a RAG tem reranker
-  próprio).
+  padrão `1`); o reranker neural ficou fora **por decisão medida (30/11: não
+  plugar)** — a RAG tem reranker próprio (cosseno + overlap IDF).
 - **R1 fila distribuída** — reescopado em 17/11; a fila própria em produção
   cobre o caso.
 - **`llm_cache` de modelo local** — testado e descartado em 17/11.
 
-Continuam abertos 16 itens (modo colapso, aviso de retorno de energia e
-`xdg-desktop-portal` fechados em 30/11; R5, crédito real do OpenAI, cache de
-embedding e `upsc` antes): código (enxugar prompt, reranker neural),
+Continuam abertos 15 itens (modo colapso, aviso de retorno de energia,
+`xdg-desktop-portal` e o reranker neural fechados em 30/11; R5, crédito real do
+OpenAI, cache de embedding e `upsc` antes): código (só enxugar prompt, no fim
+da fila),
 decisão do dono (I1, quarentena de `revisar/`, app por papel, connection
 pools, VRAM no comparador), compra/físico (nobreak, segundo nó, mídia
 off-site, reteste 7B, PIN do Bluetooth, Homebox, WhatsApp Cloud API) e infra
@@ -1863,7 +1864,12 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
       do cache do I1) — plugar = dependência pesada + download; e o gate da RAG
       híbrida já está **8/8 relevantes · 0/8 irrelevantes · 6/6 paráfrases ·
       2/2 estruturais**, sem erro para o reranker neural corrigir. Não há ganho
-      medível a comprar: a decisão de manter o reranker próprio continua de pé
+      medível a comprar: a decisão de manter o reranker próprio continua de pé.
+      **FECHADO 30/11 (decisão do dono, com a medição na mão): NÃO PLUGAR.**
+      O `CrossEncoderReranker` neural fica no módulo, testado e desligado; a RAG
+      segue com o reranker próprio (cosseno + overlap IDF). Reabrir só se o gate
+      acusar um erro de ordenação que o reranker próprio não consiga separar —
+      e aí primeiro medir o cross-encoder no gate, não instalar por instalar.
 - [x] I4: Query Router (classificador leve → estratégia: direct, rag, tool,
       hybrid) — **ENTREGUE (conferido 13/11): `core/query_router.py`,
       integrado na etapa de intenções e no grafo (CHANGELOG com prova
