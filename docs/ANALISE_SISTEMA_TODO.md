@@ -2069,6 +2069,16 @@ dono. O que já existe e o que falta está em cada item.
       outros três o POST responde 503 e nada mais do sistema muda. Relatório
       técnico exato (linguagem, portas, rotas, auth, Funnel, Homebox) em
       `docs/META_CONEXAO.md`.
+- [x] **Reexecutar o espelho de segredos do cofre** (sugestão de 30/11,
+      escolhida) — **FEITO 30/11:** escrita **28/28 gravados+conferem** (cofre
+      com 30 itens) e `--check` independente **28/28, rc=0**. No caminho, o
+      aviso do próprio espelho achou **7 segredos vivos do `.env` fora da
+      allowlist** (FlatNotes x2, rádio, AzuraCast, Grafana, Meta verify, sudo)
+      — entraram e agora têm cópia no cofre. `test_vault_env_mirror`: 7 passed.
+- [ ] **Perguntar ao OD ao vivo qual modelo respondeu** (sugestão de 30/11, não
+      escolhida) — fecha a prova *comportamental* da correção do bloco `Motor
+      real`: hoje a prova é de texto (system prompt + testes), não de conversa
+      real com o Groq respondendo. Gasta uma requisição da cota.
 
 ---
 
