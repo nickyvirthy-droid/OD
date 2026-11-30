@@ -530,3 +530,10 @@ teste foi afrouxado. `test_personality` + `test_identity` + `test_orquestrador` 
 **Próximo:** fila de código **zerada** (abertos 15 → 14, todos dependentes do
 dono). O primeiro da lista que não depende de terceiros é *estacionar as
 ferramentas ociosas* (~415 MiB), que precisa do ok dele para parar os containers.
+
+**Deploy validado (regra 7.3):** gate completo **6103 passed / 16 skipped / 0
+failed** (346,7 s, rc=0); commit `ae3b7ce` publicado (`HEAD == origin/master`);
+`systemctl --user restart od-core` verde — MainPID **2450227**, `NRestarts=0`,
+`/health` **up, 35 checks**, journal `-p err` **0** (o `degraded` que apareceu 8 s
+após o boot era transitório e sumiu sozinho). O `registro_restart` gravou a
+entrada com commit `ae3b7ce` em `iniciar/session.json`.
