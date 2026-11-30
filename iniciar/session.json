@@ -1,5 +1,21 @@
 {
   "homebox_pelo_site_2026_11_30": {
+    "updated_at": "2026-11-30T12:05:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "arquivos": [
+      "integrations/api/server.py",
+      "site/od-nav.js",
+      "site/index.html",
+      "tests/test_portal_ferramentas.py",
+      "tests/test_api.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-11-30_conversa_omegadrakon.md",
+      "txt.txt"
+    ],
+    "proxima_sequencia": "Enxugar o prompt/contexto do chat com medicao antes/depois (regra 27), depois aviso de retorno de energia e reranker neural.",
     "pedido": "Dono (30/11, continuação da sequência do TODO §4 pela regra 27): 'continue' após o atualizador — próximo item do backlog: link/atalho do Homebox no site (docs/ANALISE_SISTEMA_TODO.md §9).",
     "feito": "Decisão medida antes de codificar: Homebox é SPA Nuxt de RAIZ (HTML /_nuxt/… absoluto, API /api/v1) e sob subcaminho não carrega — em :8443/homebox a página dá 200 mas o asset de raiz dá 404 (Vaultwarden) e só /homebox/_nuxt/… responde; por isso NÃO entra no portário /f/*. Entregue GET /homebox no od-core (auth=False + AUTH_EXEMPT_PATHS) com o MESMO portão do portário (_portal_admin): anônimo 302 /chat?next=/homebox, conta comum 403 acesso_negado, dono 302 para http://192.168.0.205:8470/ — endereço só no servidor (HOMEB_LAN_URL, OD_HOMEB_LAN_URL sobrescreve; Host 127.0.0.1/localhost/LAN continua no mesmo host), Cache-Control no-store. site/od-nav.js: acessoHomebox() dentro de acessoAdmin() — item 📦 Homebox no ⋮ e na barra lateral SÓ com role=admin do /auth/me (mesma resposta do tema, zero chamada nova), antes do Admin (que segue último); ICONES +'/homebox'. De quebra (regra 25, verdade dos números do site): index.html dizia 116 actions no topo e 78 no card da seção Sistemas com o catálogo real em 132, e 3.527 testes com a suíte em 6.068 — corrigidos e a guarda passou a exigir que o card diga o mesmo número do topo.",
     "testes": "tests/test_portal_ferramentas.py +5 (sem credencial, conta comum 403, dono 302 LAN, Host de origem + OD_HOMEB_LAN_URL, e o JS público sem 8470/IP com o link só para o dono); tests/test_api.py: len(ROUTES) 159->160, /homebox nas listas expected/public, harness de node do menu exigindo /homebox nos dois menus só para o dono (📦 antes do Admin); guarda do index (132 · 6.068 · card = topo). Gate COMPLETO 6045 passed / 23 skipped / 0 failed (275 s).",
