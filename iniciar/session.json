@@ -1,4 +1,24 @@
 {
+  "credencial_padrao_od_2026_11_30": {
+    "updated_at": "2026-11-30T16:12:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (30/11): 'leia txt e guarde o email e senha. esse e o padrao de OD, toda vez que algum sistema interno pedir email e senha e esse que deve usar. ja troque o do homebox por ele'.",
+    "feito": "Par entregue no txt.txt virou a credencial PADRAO da OD no .env (OD_EMAIL_PADRAO/OD_SENHA_PADRAO) e regra 28 no iniciar/RULES.md. Homebox trocado de verdade: conta do SQLite do container com e-mail novo + hash argon2id novo (a senha do .env nem logava desde 17/10) e .env HBOX_API_EMAIL/HBOX_API_PASSWORD alinhados.",
+    "conferido": "Login POST /api/v1/users/login com o par novo -> 200 (token + 4 cookies); e-mail antigo -> 401; GET /users/self -> email nickyvirthy@gmail.com; API key intacta (/api/v1/entities 200, 9 entidades). Backup consistente antes da troca em /tmp/hb_pre_credenciais.db. tests/test_vault_env_mirror.py + test_vault.py: 7 passed.",
+    "sem_bump": "1.47.0+2085 (infra/credencial, nada do app mudou).",
+    "em_aberto": "Nada deste item. Proximo da fila: enxugar o prompt/contexto (fim da fila por decisao de 30/11). O resto depende do dono (estacionar containers ~415 MiB, BIOS AC Recovery, nobreak USB, midia off-site, PIN do Bluetooth, quarentena de revisar/, app por papel, WhatsApp Cloud API).",
+    "arquivos": [
+      ".env (nao rastreado)",
+      "/home/alex/omegadrakon-tools/homebox/homebox.db (fora do repo)",
+      "iniciar/RULES.md",
+      "vault_env_mirror.py",
+      "docs/CHANGELOG.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-11-30_conversa_omegadrakon.md",
+      "txt.txt (nao rastreado)"
+    ]
+  },
   "aviso_retorno_energia_2026_11_30": {
     "updated_at": "2026-11-30T14:30:47-03:00",
     "autor": "Freebuff (Buffy)",

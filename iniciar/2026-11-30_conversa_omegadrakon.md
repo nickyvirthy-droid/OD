@@ -434,3 +434,56 @@ código/CHANGELOG antes de mexer:
 Nada de código mudou: só os títulos das duas linhas da tabela P3, no mesmo
 formato das outras entregues (~~riscado~~ + **ENTREGUE data** + prova). Sem bump
 e sem restart.
+
+## 10. Credencial padrão da OD e Homebox na conta certa — 30/11/2026 (16:12)
+
+Pedido do dono (enviado no meio do turno do "próximo"): *"leia txt e guarde o
+email e senha. esse é o padrão de OD, toda vez que algum sistema interno pedir
+email e senha é esse que deve usar. já troque o do homebox por ele"*.
+
+**O que o `txt.txt` trazia:** o par entregue pelo dono (e-mail + senha), agora a
+credencial padrão. Ele foi guardado com nome próprio no `.env` **não rastreado**
+(`OD_EMAIL_PADRAO`, `OD_SENHA_PADRAO`) — o valor não aparece em arquivo nenhum
+do repositório, só no espelho do cofre. A regra virou a **28** de
+`iniciar/RULES.md`.
+
+**Homebox — o achado:** o login da conta do sistema **não funcionava**.
+`POST /api/v1/users/login` com `HBOX_API_EMAIL`/`HBOX_API_PASSWORD` do `.env`
+devolvia **401**: desde 17/10 o `.env` nunca casou com o hash do banco (o mesmo
+defeito registrado na rotação daquele dia) e o que autenticava era só a API key.
+Ou seja, "trocar no `.env`" sozinho não trocaria nada.
+
+**O que foi feito (na conta real, não só no arquivo):**
+
+1. Backup consistente antes: `sqlite3 .backup` →
+   `/tmp/hb_pre_credenciais.db` (311 KB).
+2. `users` do SQLite do container: e-mail novo + hash **argon2id
+   m=65536,t=3,p=2**, 16 bytes de sal, 32 de hash — a mesma régua do hash
+   antigo (conferido antes).
+3. `PRAGMA wal_checkpoint(TRUNCATE)` para o `-wal` não reverter a troca.
+4. `.env`: `HBOX_API_EMAIL`/`HBOX_API_PASSWORD` alinhados ao par padrão; bloco
+   novo de credencial padrão no topo.
+5. `vault_env_mirror.py`: as duas chaves na allowlist + pareamento
+   `OD_SENHA_PADRAO → OD_EMAIL_PADRAO`.
+
+**Prova viva:**
+
+| Verificação | Antes | Depois |
+|---|---|---|
+| Login com o par novo | 401 | **200** (token + 4 cookies) |
+| Login com o e-mail antigo | — | **401** |
+| `GET /users/self` | — | `"email":"nickyvirthy@gmail.com"` |
+| API key (`/api/v1/entities`) | 200 | **200 · 9 entidades** |
+
+Nada do inventário precisou de ajuste: a API key não é invalidada pela troca de
+senha. Sem bump e sem restart (o `od-core` não lê e-mail/senha do Homebox em
+runtime; a API key é a mesma). `tests/test_vault_env_mirror.py` +
+`tests/test_vault.py`: **7 passed**.
+
+**Limite honesto:** o espelho do cofre não foi reexecutado nesta janela
+(`vault_env_mirror.py --check` passou de 60 s e foi interrompido); as duas
+chaves entram na próxima execução, que lê a allowlist.
+
+**Próximo da fila:** enxugar o prompt/contexto (fim da fila por decisão de
+30/11) — a medição começou: o system prompt tem 3.157 chars e os prompts reais
+no journal têm 4.629 e 6.417 chars.

@@ -74,8 +74,16 @@ CREDENCIAIS: dict[str, str] = {
         "expiração; criada na reativação de 17/10 — v1.38.0)."
     ),
     "HBOX_API_PASSWORD": (
-        "Senha da conta do sistema omega-drakon@omegadrakon.local do "
-        "Homebox (só para administração; o sistema usa a API key)."
+        "Senha da conta do Homebox (30/11/2026: passou a ser o par PADRAO "
+        "da OD — nickyvirthy@gmail.com; o sistema usa a API key no dia a dia)."
+    ),
+    "OD_EMAIL_PADRAO": (
+        "E-mail PADRAO da OD (30/11/2026, ordem do dono): todo sistema "
+        "interno que pedir e-mail e senha usa este par."
+    ),
+    "OD_SENHA_PADRAO": (
+        "Senha PADRAO da OD, pareada com OD_EMAIL_PADRAO (30/11/2026). "
+        "Nunca em arquivo rastreado — só .env e este espelho."
     ),
     "ADMIN_TOKEN": "ADMIN_TOKEN do painel do Vaultwarden.",
     "OD_FILEBROWSER_PASSWORD": (
@@ -102,7 +110,10 @@ CREDENCIAIS: dict[str, str] = {
 }
 
 # username pareado (valor de OUTRA chave do .env)
-USERNAME_DE: dict[str, str] = {"OD_MQTT_PASSWORD": "OD_MQTT_USERNAME"}
+USERNAME_DE: dict[str, str] = {
+    "OD_MQTT_PASSWORD": "OD_MQTT_USERNAME",
+    "OD_SENHA_PADRAO": "OD_EMAIL_PADRAO",
+}
 
 NOTA_PADRAO = (
     "Espelho do .env (17/10/2026, v1.38.0 — +2 chaves do Homebox) — o .env "

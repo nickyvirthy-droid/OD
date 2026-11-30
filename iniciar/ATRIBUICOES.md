@@ -9,6 +9,37 @@
 
 ---
 
+## 30/11/2026 — Credencial padrão da OD e Homebox trocado para ela
+
+**Autor:** Freebuff (Buffy) — ordem do dono (30/11): *"leia txt e guarde o email
+senha. esse é o padrão de OD... já troque o do homebox por ele"*.
+
+### Modificados
+
+- `.env` (não rastreado) — bloco novo **Credencial PADRAO da OD**:
+  `OD_EMAIL_PADRAO` + `OD_SENHA_PADRAO` (valores só aqui e no espelho do cofre);
+  `HBOX_API_EMAIL` e `HBOX_API_PASSWORD` alinhados ao mesmo par.
+- `/home/alex/omegadrakon-tools/homebox/homebox.db` (fora do repo) — linha de
+  `users` do sistema: e-mail novo + hash **argon2id m=65536,t=3,p=2**; backup
+  consistente em `/tmp/hb_pre_credenciais.db` antes da troca.
+- `iniciar/RULES.md` — regra **28** (credencial padrão da OD, sem expor valor).
+- `vault_env_mirror.py` — `OD_EMAIL_PADRAO`/`OD_SENHA_PADRAO` na allowlist do
+  espelho + pareamento senha→e-mail.
+- `docs/CHANGELOG.md`, `iniciar/session.json`
+  (`credencial_padrao_od_2026_11_30`), transcrição §10, `txt.txt`, Telegram.
+
+### Intenção + estado
+
+**Intenção:** o dono definiu um par único para todo sistema interno; o Homebox
+estava com o antigo `omega-drakon@omegadrakon.local` e a senha do `.env` **nem
+logava** (401 — a conta real só era acessível pela API key). **Estado: PRONTO e
+provado.** Login com o par novo → 200 (token + 4 cookies); e-mail antigo → 401;
+`/users/self` mostra o e-mail novo; API key intacta (9 entidades).
+`tests/test_vault_env_mirror.py` + `test_vault.py`: **7 passed**. Sem bump, sem
+restart (a API key não mudou).
+
+---
+
 ## 30/11/2026 — Tabela P3 do TODO acertada com o detalhamento
 
 **Autor:** Freebuff (Buffy) — ordem do dono (30/11): *"Corrija a tabela P3 do

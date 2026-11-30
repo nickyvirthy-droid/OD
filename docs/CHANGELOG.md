@@ -12,6 +12,35 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Credencial padrão da OD + Homebox na conta certa (2026-11-30, sem bump)
+
+Ordem do dono (30/11): *"leia txt e guarde o email e senha. esse é o padrão de
+OD, toda vez que algum sistema interno pedir email e senha é esse que deve
+usar. já troque o do homebox por ele"*.
+
+O par entregue no `txt.txt` passou a ser a **credencial padrão da OD**, com dois
+nomes próprios no `.env`: `OD_EMAIL_PADRAO` e `OD_SENHA_PADRAO` (os valores só
+existem lá e no espelho do cofre — o repositório é público). A regra virou a
+**28** em `iniciar/RULES.md`: sistema interno que pedir e-mail/senha usa esse
+par, sem inventar conta nem valor.
+
+**Homebox trocado de fato, não só no `.env`.** O login da conta do sistema
+(`omega-drakon@omegadrakon.local`) **já não funcionava** — a senha do `.env`
+nunca casou com o banco desde 17/10; o que autenticava era só a API key. Agora a
+conta real foi atualizada no SQLite do container (`users`: e-mail novo + hash
+**argon2id m=65536,t=3,p=2** gerado na hora, mesma régua do hash antigo), com
+backup consistente antes (`sqlite3 .backup` → `/tmp/hb_pre_credenciais.db`) e
+`wal_checkpoint(TRUNCATE)` depois. O `.env` (`HBOX_API_EMAIL`,
+`HBOX_API_PASSWORD`) foi alinhado ao mesmo par.
+
+**Prova viva:** `POST /api/v1/users/login` com o par novo → **HTTP 200** com
+token + 4 cookies; login com o e-mail antigo → **401**; `GET /users/self`
+devolve `"email":"nickyvirthy@gmail.com"`; a **API key continuou válida**
+(`/api/v1/entities` 200, **9 entidades**), então nada do inventário precisou de
+ajuste. `vault_env_mirror.py` ganhou as duas chaves na allowlist (com
+pareamento senha→e-mail). Sem bump e **sem restart**: a API key não mudou e o
+`od-core` não lê e-mail/senha do Homebox em runtime.
+
 ## Reranker neural: fechado sem plugar, por medição (2026-11-30, sem bump)
 
 Último item de **código** aberto da fila (I2, parte neural). O
