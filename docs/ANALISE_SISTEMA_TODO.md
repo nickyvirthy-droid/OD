@@ -101,13 +101,13 @@ contradizendo o próprio texto do documento e foram fechados:
   cobre o caso.
 - **`llm_cache` de modelo local** — testado e descartado em 17/11.
 
-Continuam abertos 17 itens (modo colapso e aviso de retorno de energia fechados
-em 30/11; R5, crédito real do OpenAI, cache de embedding e `upsc` antes): código
-(enxugar prompt, reranker neural),
+Continuam abertos 16 itens (modo colapso, aviso de retorno de energia e
+`xdg-desktop-portal` fechados em 30/11; R5, crédito real do OpenAI, cache de
+embedding e `upsc` antes): código (enxugar prompt, reranker neural),
 decisão do dono (I1, quarentena de `revisar/`, app por papel, connection
 pools, VRAM no comparador), compra/físico (nobreak, segundo nó, mídia
 off-site, reteste 7B, PIN do Bluetooth, Homebox, WhatsApp Cloud API) e infra
-externa (OTel/Grafana/alertas, `xdg-desktop-portal`).
+externa (OTel/Grafana/alertas).
 
 #### P0 — esta semana (barato, risco real, evidência na mão)
 
@@ -923,7 +923,19 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `_finish` nas rotas terminais (`datetime`, `quick`, `cache`, `action_intent`).
       7 novos casos em `tests/test_orchestrator_graph_integration.py`
       (`TestStreamingGrafoParidade`) cobrem os dois caminhos (`0` e `1`).
-- [ ] **`xdg-desktop-portal[-gtk]` falhando na sessão do usuário** — achado na
+- [x] **`xdg-desktop-portal[-gtk]` falhando na sessão do usuário** — **FEITO
+      30/11** (ordem do dono: *"aplique o mask"*): `systemctl --user mask` nos
+      dois units + `reset-failed` do estado antigo. **Gatilho medido:** não é um
+      timer — é o **Chromium headless do `network-watchdog`** (playwright,
+      `tools/monitor/vigia_rich.py`) que pede `org.freedesktop.portal.Desktop`
+      via D-Bus a cada ~15 min; daí o ciclo. **Prova viva (31 min, 14:51→15:22):**
+      `journalctl --user -p err` desde o mask → **`-- No entries --`**;
+      `systemctl --user --failed` → **0 units**; `is-enabled` → `masked` nos
+      dois, `is-active` → `inactive`. Os dois ciclos reais do Chromium
+      (15:02 e 15:17) agora falham **na hora**, em **1 linha prio 6 (info)** —
+      `Activation via systemd failed … is masked` — em vez dos 90 s de timeout
+      com `Failed to start` em nível err. Reverter: `unmask` dos dois units.
+      Achado na
       retomada de 26/11 11:0x: `journalctl --user -p err` mostra os dois units
       `Failed to start` a cada poucos minutos desde 10:32 (portal de desktop
       da sessão gráfica). **Fora do alcance do `od-core`** (unit dele com 0

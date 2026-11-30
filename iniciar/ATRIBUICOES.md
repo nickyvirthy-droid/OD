@@ -9,6 +9,43 @@
 
 ---
 
+## 30/11/2026 — Portal de desktop mascarado: o err do journal parou de acusar
+
+**Autor:** Freebuff (Buffy) — ordem do dono (30/11): *"aplique o mask do
+xdg-desktop-portal e do portal-gtk e confirme que o journal para de acusar
+erro"*.
+
+### Modificados (sem código de app)
+
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (item do portal fechado;
+  abertos **17 → 16**), `iniciar/session.json`
+  (`portal_mascarado_2026_11_30`), transcrição do dia §7 e `txt.txt`.
+- **Sessão do usuário (fora do repo):** `systemctl --user mask` de
+  `xdg-desktop-portal.service` e `xdg-desktop-portal-gtk.service` (symlinks para
+  `/dev/null` em `~/.config/systemd/user/`) + `reset-failed` do estado antigo.
+
+### Intenção + estado
+
+**Intenção:** parar o ruído recorrente de erro do journal. **Causa medida:** não
+é timer — quem pede `org.freedesktop.portal.Desktop` via D-Bus a cada ~15 min é
+o **Chromium headless do `network-watchdog`** (playwright,
+`tools/monitor/vigia_rich.py`); num host **headless** o backend GTK morre com
+`cannot open display:` e o portal espera 25 s por backend até o timeout de 90 s
+do systemd, marcando os dois units `failed`. Nenhum flatpak instalado; nada do
+OD depende do portal.
+
+**Estado: PRONTO e provado.** Janela de **31 min** (14:51→15:22):
+`journalctl --user -p err` desde o mask → **`-- No entries --`**;
+`systemctl --user --failed` → **0 units**; `is-enabled` → `masked`/`masked`,
+`is-active` → `inactive`/`inactive`. Os dois ciclos reais do Chromium (15:02 e
+15:17) falham agora **na hora**, em **1 linha prio 6 (info)**
+(`Activation via systemd failed … is masked`), no lugar dos 90 s de timeout com
+`Failed to start` em nível err. Reversível: `unmask` dos dois units (útil se um
+dia entrar flatpak/diálogo gráfico). Sem bump SemVer e sem restart do `od-core`
+— nada de app mudou.
+
+---
+
 ## 30/11/2026 — Retorno de energia: o OD volta sozinho? Agora é medido
 
 **Autor:** Freebuff (Buffy) — item seguinte da fila (TODO §9, regra 27), dentro

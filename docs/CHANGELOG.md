@@ -12,6 +12,28 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Portal de desktop mascarado na sessão (2026-11-30, sem bump)
+
+O `journalctl --user -p err` do host vinha acusando `xdg-desktop-portal` e
+`xdg-desktop-portal-gtk` a cada ~14 min desde 26/11. **Causa medida:** a máquina
+é headless — o backend GTK morre com `cannot open display:` e o portal principal
+espera 25 s por backend (3 backends) até o systemd matar por timeout (90 s); e
+não é timer: quem pede `org.freedesktop.portal.Desktop` via D-Bus a cada ~15 min
+é o **Chromium headless do `network-watchdog`** (playwright,
+`tools/monitor/vigia_rich.py`). Nenhum flatpak instalado; nada do OD depende de
+portal.
+
+- **Mudança (ordem do dono):** `systemctl --user mask xdg-desktop-portal.service
+  xdg-desktop-portal-gtk.service` + `reset-failed` do estado antigo. Reversível
+  com `unmask`.
+- **Prova viva (31 min, 14:51→15:22):** `journalctl --user -p err` desde o mask
+  → **`-- No entries --`**; `systemctl --user --failed` → **0 units**;
+  `is-enabled` → `masked` nos dois, `is-active` → `inactive`. Dois ciclos reais
+  do Chromium (15:02 e 15:17) falham agora **na hora**, em **1 linha prio 6
+  (info)** (`Activation via systemd failed … is masked`), no lugar dos 90 s de
+  timeout com `Failed to start` em nível err.
+- **Nada de app mudou** → sem bump SemVer e sem restart do `od-core`.
+
 ## Boot idempotente verificado no /health (2026-11-30, sem bump)
 
 O item "religar quando a energia volta" tinha duas metades: **avisar** no

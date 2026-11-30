@@ -341,3 +341,44 @@ antes de mexer:
 Ou seja: a fila de código está **esgotada**; o que resta precisa de uma linha
 do dono (mask do portal, estacionar containers, BIOS, compras) ou de decisão
 registrada.
+
+---
+
+## 7. Portal de desktop mascarado — 30/11/2026 (15:22)
+
+Ordem do dono: *"aplique o mask do xdg-desktop-portal e do portal-gtk e
+confirme que o journal para de acusar erro"*.
+
+**Gatilho medido (o que faltava no §6):** não é timer nenhum. Quem pede
+`org.freedesktop.portal.Desktop` ao D-Bus de sessão a cada ~15 min é o
+**Chromium headless do `network-watchdog`** (playwright,
+`tools/monitor/vigia_rich.py`), que sobe a cada ciclo e consulta o portal. Num
+host **headless**, o backend GTK morre com `cannot open display:` (exit 1) e o
+portal principal espera 25 s por cada um dos 3 backends até o systemd matar por
+timeout (90 s) — daí o `Failed to start` em nível err nos dois units, em ciclo de
+~14 min. Zero flatpaks instalados; nada do OD depende do portal.
+
+**Aplicado (sessão do usuário, fora do repo):**
+
+```
+systemctl --user mask xdg-desktop-portal.service xdg-desktop-portal-gtk.service
+systemctl --user reset-failed xdg-desktop-portal.service xdg-desktop-portal-gtk.service
+```
+
+**Prova viva, janela de 31 min (14:51 → 15:22):**
+
+| Verificação | Resultado |
+|---|---|
+| `journalctl --user -p err --since "14:51"` | **`-- No entries --`** |
+| `systemctl --user --failed` | **0 units** |
+| `is-enabled` dos dois | `masked` / `masked` |
+| `is-active` dos dois | `inactive` / `inactive` |
+| Ciclos reais do Chromium (15:02 e 15:17) | falham **na hora**, **1 linha prio 6 (info)**: `Activation via systemd failed … is masked` |
+
+Ou seja: os 90 s de espera e o erro em nível err acabaram; sobra uma linha
+**informativa** por ciclo, do próprio `dbus-daemon`, dizendo que a unidade está
+mascarada. Reverter (se um dia entrar flatpak ou diálogo gráfico):
+`systemctl --user unmask xdg-desktop-portal{,-gtk}.service`.
+
+**Registro:** sem bump SemVer e sem restart do `od-core` — nada do app mudou.
+TODO: abertos **17 → 16**.

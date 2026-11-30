@@ -7668,5 +7668,15 @@
     "autor": "Freebuff (Buffy)",
     "transcricao": "iniciar/2026-11-29_conversa_omegadrakon.md (S6)",
     "updated_at": "2026-11-29T12:05:00-03:00"
+  },
+  "portal_mascarado_2026_11_30": {
+    "updated_at": "2026-11-30T15:25:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (30/11): 'aplique o mask do xdg-desktop-portal e do portal-gtk e confirme que o journal para de acusar erro'.",
+    "feito": "systemctl --user mask xdg-desktop-portal.service e xdg-desktop-portal-gtk.service (+ reset-failed). Gatilho medido: o Chromium headless do network-watchdog (playwright, tools/monitor/vigia_rich.py) pede org.freedesktop.portal.Desktop via D-Bus a cada ~15 min; host headless -> gtk morre com 'cannot open display:' e o portal espera 25 s por backend ate o timeout de 90 s do systemd.",
+    "prova": "Janela 31 min (14:51->15:22): 'journalctl --user -p err' desde o mask = '-- No entries --'; 'systemctl --user --failed' = 0 units; is-enabled = masked/masked; is-active = inactive/inactive. Ciclos reais de 15:02 e 15:17 falham na hora, em 1 linha prio 6 (info).",
+    "reverter": "systemctl --user unmask xdg-desktop-portal.service xdg-desktop-portal-gtk.service",
+    "sem_bump": "1.47.0+2085 (nada no app).",
+    "proxima_sequencia": "Fila de codigo esgotada; resta decisao do dono (estacionar containers ociosos ~415 MiB; enxugar prompt no FIM da fila)."
   }
 }
