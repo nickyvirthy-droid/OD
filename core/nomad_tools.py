@@ -56,9 +56,11 @@ Decisões registradas (ver CHANGELOG):
 from __future__ import annotations
 
 import http.client
+import subprocess
 import threading
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Callable, Optional
 
 from core.logger import get_logger
@@ -117,6 +119,88 @@ FERRAMENTAS_NOMAD: tuple[FerramentaNomad, ...] = (
     FerramentaNomad("homebox", 8470, "/", "Inventário de ferramentas e peças"),
     FerramentaNomad("vaultwarden", 8480, "/alive", "Cofre de senhas"),
 )
+
+# ---------------------------------------------------------------------------
+# Estado do container e religação pelo painel (pedido do dono, 30/11)
+# ---------------------------------------------------------------------------
+# Estacionar (`compose stop`) economiza RAM sem apagar nada — imagens e
+# volumes ficam no lugar, então religar é `compose start` (segundos). O
+# nome do container segue o padrão `od-<serviço>` do compose.
+
+#: Compose das ferramentas (o mesmo de `tools/actions/actions.py`).
+COMPOSE_FILE = Path(__file__).resolve().parents[1] / "docker" / "tools-compose.yaml"
+
+#: Runner injetável nos testes: (argv, timeout_s) -> (rc, stdout, stderr).
+Runner = Callable[[list[str], float], tuple[int, str, str]]
+
+
+def _rodar(argv: list[str], timeout_s: float = 60.0) -> tuple[int, str, str]:
+    """Executa comando fixo SEM shell (nada do usuário vira interpretação)."""
+    try:
+        proc = subprocess.run(argv, capture_output=True, text=True,
+                              timeout=timeout_s)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 127, "", f"{type(exc).__name__}: {exc}"
+    return proc.returncode, proc.stdout or "", proc.stderr or ""
+
+
+def _servicos() -> set[str]:
+    return {f.nome for f in FERRAMENTAS_NOMAD}
+
+
+def estados_containers(runner: Optional[Runner] = None) -> dict[str, str]:
+    """Estado do SO de cada ferramenta, lido do `compose ps -a`.
+
+    Devolve `{serviço: running|exited|...}`; serviço que o compose nem
+    enumera (nunca criado) aparece como `ausente`. Falha do docker vira
+    `desconhecido` em todas — aqui nunca se finge que estacionou.
+    """
+    rodar = runner or _rodar
+    rc, out, _err = rodar(
+        ["docker", "compose", "-f", str(COMPOSE_FILE), "ps", "-a",
+         "--format", "{{.Name}}\t{{.State}}"],
+        30.0,
+    )
+    if rc != 0:
+        return {f.nome: "desconhecido" for f in FERRAMENTAS_NOMAD}
+    estados: dict[str, str] = {}
+    for linha in out.splitlines():
+        partes = linha.split("\t")
+        if len(partes) != 2:
+            continue
+        nome, estado = partes[0].strip(), partes[1].strip()
+        servico = nome[3:] if nome.startswith("od-") else nome
+        if estado and servico in _servicos():
+            estados[servico] = estado
+    for ferramenta in FERRAMENTAS_NOMAD:
+        estados.setdefault(ferramenta.nome, "ausente")
+    return estados
+
+
+def religar(servico: str, runner: Optional[Runner] = None) -> dict[str, Any]:
+    """Sobe a ferramenta estacionada (`compose start`) — pedido do dono 30/11.
+
+    `start` mexe só naquele serviço, não apaga nada e, num que já está no
+    ar, é no-op (rc 0). Serviço fora do compose é recusado ANTES de rodar
+    docker: o comando é fixo, sem montagem com texto de fora.
+    """
+    if servico not in _servicos():
+        return {
+            "ok": False,
+            "error": "servico_invalido",
+            "message": (f"'{servico}' não é uma ferramenta do stack. "
+                        f"Opções: {', '.join(sorted(_servicos()))}"),
+        }
+    rodar = runner or _rodar
+    rc, out, err = rodar(
+        ["docker", "compose", "-f", str(COMPOSE_FILE), "start", servico],
+        60.0,
+    )
+    if rc != 0:
+        return {"ok": False, "error": "compose_falhou",
+                "message": (err or out).strip()[:500] or f"exit {rc}"}
+    return {"ok": True, "servico": servico,
+            "output": (out or "").strip()[:500]}
 
 
 def _sonda_http(host: str, porta: int, caminho: str, timeout_s: float) -> int:

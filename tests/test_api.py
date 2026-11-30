@@ -166,8 +166,9 @@ class TestAPIRoutes:
         curiosidade da faixa (/api/radio/musicas/curiosidade, 29/11) +
         atualizador do acervo no painel (/api/radio/acervo/atualizar,
         GET estado e POST disparo, 30/11) + Homebox pelo site (/homebox,
-        30/11)."""
-        assert len(ROUTES) == 160
+        30/11) + religação das ferramentas Nômade (/api/nomad/estado e
+        /api/nomad/religar, 30/11)."""
+        assert len(ROUTES) == 162
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -202,6 +203,9 @@ class TestAPIRoutes:
             # Atualizador do acervo pelo painel (30/11): estado e disparo.
             ("GET", "/api/radio/acervo/atualizar"),
             ("POST", "/api/radio/acervo/atualizar"),
+            # Religação das ferramentas Nômade (30/11): estado e religar.
+            ("GET", "/api/nomad/estado"),
+            ("POST", "/api/nomad/religar"),
             # Cantores indesejados (05/11): leitura e escrita só do dono.
             ("GET", "/api/radio/cantores"),
             # Streaming SSE do chat web (I5, 10/11): exige API Key.
@@ -491,6 +495,9 @@ class TestAPIRoutes:
             # Atualizador do acervo (30/11): gate do dono no handler.
             ("GET", "/api/radio/acervo/atualizar"),
             ("POST", "/api/radio/acervo/atualizar"),
+            # Religação das ferramentas (30/11): gate do dono no handler.
+            ("GET", "/api/nomad/estado"),
+            ("POST", "/api/nomad/religar"),
             ("GET", "/registry"),  # lista pública da loja (Etapa 4)
             ("GET", "/registry/collections"),  # ciclos NV (16/10)
             ("GET", "/registry/{codigo}"),

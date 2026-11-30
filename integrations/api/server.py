@@ -213,6 +213,9 @@ AUTH_EXEMPT_PATHS = frozenset(
      # Atualizador do acervo (30/11): mesmo gate da curadoria, no handler —
      # a página do painel também opera por cookie, não por header.
      "/api/radio/acervo/atualizar",
+     # Religação das ferramentas Nômade (30/11): mesma régua — gate admin
+     # no handler; o painel consulta por cookie.
+     "/api/nomad/estado", "/api/nomad/religar",
      # Atalho do Homebox (30/11): mesmo portão do portário (_portal_admin)
      # no handler; navegador não manda X-API-Key.
      "/homebox",
@@ -502,6 +505,12 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
      "api_radio_acervo_atualizar_estado", False),
     ("POST", "/api/radio/acervo/atualizar",
      "api_radio_acervo_atualizar_iniciar", False),
+    # Religação das ferramentas do stack Nômade pelo painel (pedido do dono,
+    # 30/11): estacionar economiza RAM e religar é `compose start` (segundos,
+    # nada apagado — ver core/nomad_tools.py). GET devolve o estado de cada
+    # uma; POST sobe uma. Gate admin no handler (a página opera por cookie).
+    ("GET", "/api/nomad/estado", "api_nomad_estado", False),
+    ("POST", "/api/nomad/religar", "api_nomad_religar", False),
     # Registro Mestre: consulta pública de autenticidade de peças — o ID
     # vem GRAVADO na peça; público sem credencial (mesma natureza de
     # /app/version, v. AUTH_EXEMPT_PATHS). /registry (lista) alimenta a
@@ -1551,6 +1560,22 @@ _ADMIN_PAGE_HTML = """<!doctype html>
     <div class="row" style="margin-top:8px">
       <button id="btn-refresh">↻ Atualizar</button>
       <span class="muted msg" id="sys-msg"></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ferramentas estacionadas <span class="pill" id="nomad-resumo">…</span></h2>
+    <p class="muted" style="font-size:0.8rem;margin-bottom:8px">
+      Estacionar economiza RAM <b>sem apagar nada</b> (imagens e notas ficam);
+      religar é <code>compose start</code> — a volta leva segundos. Chip verde =
+      no ar, âmbar = estacionado, com botão <b>Religar</b>. O estado vem do
+      <b>container</b> (compose) cruzado com a sonda HTTP (o que o /health vê);
+      religar também é no-op no que já está no ar.
+    </p>
+    <div id="nomad-lista" style="display:flex;flex-wrap:wrap;gap:6px;font-size:0.85rem">— carregando… —</div>
+    <div class="row" style="margin-top:10px">
+      <button id="nomad-refresh">↻ Atualizar</button>
+      <span class="muted msg" id="nomad-msg"></span>
     </div>
   </section>
 
@@ -4488,6 +4513,78 @@ async function acervoDisparar() {
 document.getElementById("acervo-atualizar").onclick = acervoDisparar;
 document.getElementById("acervo-refresh").onclick = () => acervoEstado();
 acervoEstado();
+
+// Ferramentas estacionadas (pedido do dono, 30/11): religar é `compose
+// start` (segundos, nada apagado — ver core/nomad_tools.py). O estado vem
+// do container, não só da sonda: uma ferramenta respondendo mal não vira
+// botão de religar à toa.
+function nomadSetMsg(texto, classe) {
+  const el = document.getElementById("nomad-msg");
+  if (!el) return;
+  el.textContent = texto || "";
+  el.className = "muted msg" + (classe ? " " + classe : "");
+}
+
+function nomadPintar(d) {
+  const alvo = document.getElementById("nomad-lista");
+  const resumo = document.getElementById("nomad-resumo");
+  if (!alvo) return;
+  const lista = d.ferramentas || [];
+  const noAr = lista.filter(f => f.no_ar).length;
+  if (resumo) resumo.textContent = noAr + "/" + lista.length + " no ar";
+  alvo.innerHTML = lista.map(f => {
+    const cor = f.no_ar ? "var(--accent,#2ecc71)" : "#e67e22";
+    const botao = f.no_ar ? "" :
+      ' <button class="nomad-religar" data-svc="' + esc(f.servico) +
+      '" style="font-size:0.75rem;padding:1px 8px;margin-left:4px">Religar</button>';
+    const titulo = esc(f.descricao || "") + (f.detalhe ? " — " + esc(f.detalhe) : "");
+    return '<span title="' + titulo + '" style="border:1px solid ' + cor +
+      ';color:' + cor + ';border-radius:12px;padding:2px 8px;white-space:nowrap">' +
+      esc(f.servico) + " · " + esc(f.estado) + botao + "</span>";
+  }).join("") || '<span class="muted">sem dados</span>';
+  alvo.querySelectorAll(".nomad-religar").forEach(btn => {
+    btn.onclick = () => nomadReligar(btn.dataset.svc);
+  });
+}
+
+async function nomadCarregar() {
+  try {
+    const resp = await fetch("/api/nomad/estado", { headers: authHeaders() });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      nomadSetMsg(data.error === "acesso_negado"
+        ? "Só o dono pode ver e religar as ferramentas."
+        : (data.error || "Erro HTTP " + resp.status), "err");
+      return;
+    }
+    const est = data.estacionadas || [];
+    nomadSetMsg(est.length
+      ? "estacionada(s): " + est.join(", ")
+      : "todas no ar", est.length ? "" : "ok");
+    nomadPintar(data);
+  } catch (e) { nomadSetMsg("Falha ao consultar: " + e.message, "err"); }
+}
+
+async function nomadReligar(servico) {
+  nomadSetMsg("religando " + servico + "…");
+  try {
+    const resp = await fetch("/api/nomad/religar", {
+      method: "POST",
+      headers: authHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ servico: servico })
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      nomadSetMsg(data.message || data.error || "Erro HTTP " + resp.status, "err");
+    } else {
+      nomadSetMsg("✓ " + servico + " religado — a sonda confirma em ~10 s.", "ok");
+    }
+    nomadCarregar();
+  } catch (e) { nomadSetMsg("Falha ao religar: " + e.message, "err"); }
+}
+
+document.getElementById("nomad-refresh").onclick = nomadCarregar;
+nomadCarregar();
 
 // Páginas internas do Google: o link precisa do token da sessão na query
 // porque o navegador navega sem header — o handler valida e exige dono.
@@ -7453,6 +7550,61 @@ class APIHandler(BaseHTTPRequestHandler):
                        else 500, resultado)
             return
         self._json(202, resultado)
+
+    # -- Religação das ferramentas do stack Nômade (pedido do dono, 30/11) --
+    def api_nomad_estado(self) -> None:
+        """GET /api/nomad/estado — quem está no ar e quem está estacionado.
+
+        Cruza as duas verdades: o estado do CONTAINER (`compose ps -a`, é
+        ele que o botão religa) e a sonda HTTP do monitor (o que o /health
+        mostra). Sem monitor (`OD_NOMAD_TOOLS=0`) o estado do container
+        mesmo assim sai — o botão não depende da sonda.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from core import nomad_tools
+
+        estados = nomad_tools.estados_containers()
+        monitor = self.api.config.nomad_tools
+        sondas = ({s["nome"]: s for s in monitor.estado()}
+                  if monitor is not None else {})
+        ferramentas: list[dict[str, Any]] = []
+        for ferramenta in nomad_tools.FERRAMENTAS_NOMAD:
+            estado = estados.get(ferramenta.nome, "desconhecido")
+            sonda = sondas.get(ferramenta.nome) or {}
+            ferramentas.append({
+                "servico": ferramenta.nome,
+                "estado": estado,
+                "no_ar": estado == "running",
+                "porta": ferramenta.porta,
+                "descricao": ferramenta.descricao,
+                "responde": bool(sonda.get("ok")),
+                "detalhe": sonda.get("detail", ""),
+            })
+        estacionadas = [f["servico"] for f in ferramentas if not f["no_ar"]]
+        self._json(200, {"ok": True, "ferramentas": ferramentas,
+                         "estacionadas": estacionadas})
+
+    def api_nomad_religar(self) -> None:
+        """POST /api/nomad/religar — sobe uma ferramenta ({servico}).
+
+        400 `servico_invalido` (fora do compose: docker nem é chamado) e
+        502 `compose_falhou` com o stderr aparado; sucesso devolve o
+        output do `compose start` — religa estacionado e é no-op no que
+        já está no ar.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        from core import nomad_tools
+
+        corpo = self._read_json() or {}
+        servico = str(corpo.get("servico") or "").strip()
+        resultado = nomad_tools.religar(servico)
+        if not resultado.get("ok"):
+            self._json(400 if resultado.get("error") == "servico_invalido"
+                       else 502, resultado)
+            return
+        self._json(200, resultado)
 
     def registry_list(self) -> None:
         """GET /registry — lista PÚBLICA das peças (loja do site).
