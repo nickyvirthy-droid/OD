@@ -1,4 +1,13 @@
 {
+  "anota_2_itens_ferramentas_2026_11_30": {
+    "updated_at": "2026-11-30T18:55:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (30/11 18:5x): 'isso anote, e tambem um jeito do health nao ficar me incomodando, tipo ferramenta fora, mas foi eu quem pediu entao esta OK'.",
+    "feito": "Dois itens novos abertos no final do docs/ANALISE_SISTEMA_TODO.md: (1) 'Desligar sozinho apos X horas sem uso' — medido que NAO existe nada hoje (crontab vazio, /etc/cron sem docker, timers so od-io-probe/os-updater/suplentes/pg-dump, sem variavel IDLE/AUTO_STOP no .env/compose, actions de stop so manuais via chat); (2) '/health e Telegram nao gritam com ferramenta estacionada de proposito' — hoje parar as 3 deixa /health degraded + alerta 'Ferramenta fora' ~2 min (cooldown 1/h); ideia anotada: container exited por decisao do dono (compose ps -a distingue; crash nao conta porque o unless-stopped religa) vira 'estacionada' — nao vira degraded nem alerta, religou volta a ser vigiada.",
+    "provas": "Só anotacao (backlog), nada executado — sem bump, sem restart, gate nao precisou rodar. Contadores do TODO: 16 -> 18 abertos, 159 fechados.",
+    "em_aberto": "Os 2 itens novos + os 16 que ja estavam.",
+    "arquivos": ["docs/ANALISE_SISTEMA_TODO.md", "iniciar/session.json", "iniciar/2026-11-30_conversa_omegadrakon.md", "txt.txt (nao rastreado)"]
+  },
   "estacionar_3_e_botao_religar_2026_11_30": {
     "updated_at": "2026-11-30T18:40:00-03:00",
     "autor": "OpenCode (MiMo)",

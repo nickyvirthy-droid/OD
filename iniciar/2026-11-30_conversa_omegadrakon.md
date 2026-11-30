@@ -704,3 +704,39 @@ CHANGELOG, TODO (2 checkboxes fechados: estacionar e o botão — o botão
 entrou aberto hoje e saiu fechado: abertos **18 → 16**, fechados **157 →
 159**), `ATRIBUICOES.md`, `session.json`, esta transcrição, `txt.txt` e
 Telegram. Sem bump (`1.47.0+2085`).
+
+---
+
+## 16. Pergunta sobre desligar por inatividade + 2 itens anotados (18:45–18:55), autor OpenCode (MiMo)
+
+**Pergunta do dono:** *"se eu religar uma ferramenta, ela volta a desligar
+depois de um tempo sem usar, exemplo 24 horas? Me diga o acontece agora?"*
+Depois: *"isso anote, e também um jeito do health não ficar me incomodando,
+tipo ferramenta fora, mas foi eu quem pediu então está OK"*.
+
+### Resposta medida (nada por palpite)
+
+**Não existe desligamento por inatividade em lugar nenhum.** Checagens:
+crontab do usuário vazio; `/etc/cron.d` e `/etc/cron.daily` sem docker (só
+`e2scrub`/`sysstat`); timers systemd só `od-io-probe`, `od-os-updater`,
+`od-suplentes`, `od-pg-dump`… nenhum para container; nenhuma variável
+`IDLE`/`INATIV`/`AUTO_STOP` no `.env` nem no compose; actions de parada
+(`nomad_tools_down`) são manuais via chat. Política `restart: unless-stopped`
+só religa em crash. **Religou → fica até você parar** (botão no `/admin`,
+"para o stirling" no chat ou `compose stop`); após reboot as 3 estacionadas
+ficam paradas e a que você religou e estava no ar volta sozinha.
+
+### 2 itens novos no TODO (abertos, backlog)
+
+1. **Desligar sozinho após X horas sem uso** — relógio de ociosidade (ex.: 24 h
+   sem requisição → `compose stop`), mantendo o botão de religar.
+2. **/health e Telegram não gritam com ferramenta estacionada de propósito** —
+   hoje parar as 3 deixa `/health degraded` + alerta "Ferramenta fora" ~2 min
+   depois (cooldown 1/h); ideia: container `exited` por decisão do dono (o
+   `compose ps -a` distingue; crash não conta — o `unless-stopped` religa)
+   conta como **estacionada**: não vira degraded nem alerta; religou, volta a
+   ser vigiada.
+
+Contadores do TODO: **16 → 18 abertos**, 159 fechados. Só anotação — sem
+bump, sem restart, gate não precisou rodar. Registros: `session.json`,
+`txt.txt` e Telegram.

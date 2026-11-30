@@ -2096,6 +2096,25 @@ dono. O que já existe e o que falta está em cada item.
       **17**, rotas 160 → 162, gate **6120 / 16 / 0**, restart verde MainPID
       2577520 e ida-e-volta provada ao vivo (religou `it-tools` e voltou a
       estacionar). Resolve: dono sem terminal religa em 1 clique.
+- [ ] **Desligar sozinho após X horas sem uso** (pedido do dono 30/11, logo
+      após o botão de religar — *"religar… ela volta a desligar depois de um
+      tempo sem usar, 24 horas?"*) — hoje **não existe**: medido 30/11, não há
+      nenhum cron, timer, action ou variável que pare container por inatividade
+      (religou, fica até você parar; `restart: unless-stopped` só religa em
+      crash). Ideia: um relógio de ociosidade — para a ferramenta quando fica
+      N horas (ex.: 24 h) sem requisição, mantendo o botão de religar.
+      Resolve: "religou e esqueceu" sem que a RAM fique presa pra sempre.
+- [ ] **/health e Telegram não gritam com ferramenta estacionada de propósito**
+      (pedido do dono 30/11 — *"um jeito do health não ficar me incomodando…
+      foi eu quem pediu, então está OK"*) — hoje parar as 3 deixa `/health`
+      `ok=false · degraded` (checks `tool_*`) e o notifier manda "Ferramenta
+      fora" ~2 min depois (cooldown 1/h) — honesto, mas chato para uma decisão
+      permanente. Ideia: quem está com o **container `exited` por decisão do
+      dono** (o `compose ps -a` já distingue, e crash não conta — o
+      `unless-stopped` religa) conta como **estacionada**: não vira degraded
+      nem alerta, e aparece como tal no `/health`/painel; religou, volta a ser
+      vigiada. Resolve: sinal honesto sem alarme permanente para parada
+      permanente.
 
 ---
 
