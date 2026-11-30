@@ -791,9 +791,25 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `retomada_leitura_iniciar_2026_11_28` para
       `aquecimento_visivel_no_health_2026_11_29`, com o próximo item na linha
       "em aberto".
-- [ ] **Rodar o atualizador do acervo pelo painel** (sugestão de 29/11) —
-      `tools/atualizar_acervo.py` só roda por linha de comando; um botão no
-      `/admin` com o resultado do último ciclo evita abrir terminal.
+- [x] **Rodar o atualizador do acervo pelo painel** (sugestão de 29/11) —
+      **FEITO 30/11:** botão **▶ Atualizar acervo** na seção “Rádio — acervo e
+      cantores” do `/admin`, com o estado do último ciclo (enriquecidas de
+      pendentes, reclassificadas, sync da estação e letras achadas/tentadas).
+      `GET`/`POST /api/radio/acervo/atualizar` (mesmo gate da curadoria; sem
+      rota nova de página) e `integrations/acervo_atualizador.py`, que dispara
+      `tools/atualizar_acervo.py` em **processo separado** (o enriquecimento
+      no Gemini leva minutos — não prende a thread do painel) e grava o
+      resultado em `data/acervo_atualizador.json`, então a tela sobrevive a
+      restart. Segundo disparo concorrente → **409 `ja_em_execucao`**; processo
+      que morre sem gravar o fim é fechado como
+      `processo_encerrou_sem_resultado` (a tela nunca fica presa em "rodando").
+      Provas: `tests/test_acervo_atualizador.py` (19) + `test_api` **235**
+      juntos; **gate completo 6040 passed / 23 skipped / 0 failed** (287 s);
+      restart verde MainPID 2108704, `/health up 34 checks`, journal `-p err`
+      0. **Prova ao vivo pelo endpoint**: POST respondeu **202** com
+      `pid 2109343`, o segundo POST **409**, e o ciclo terminou em **4 min 13 s**
+      com `pendentes_antes 0` (0 enriquecidas, `gemini true`), `movidas 0/503`,
+      `sync true` e letras **2 achadas de 40**. Sem bump.
 - [x] **`/health` degraded por uma única amostra da sonda de IO** (achado 29/11,
       na retomada "leia iniciar") — **CORRIGIDO 29/11.** Causa medida: o alvo
       `health` é gravado com `--series 5` (p95 ≈ máximo) e a primeira amostra

@@ -1,4 +1,16 @@
 {
+  "atualizador_acervo_no_painel_2026_11_30": {
+    "pedido": "Dono (30/11 10:5x): 'Implemente o botao do atualizador do acervo no painel /admin' — item (3) da sequencia do TODO §4 (regra 27).",
+    "feito": "integrations/acervo_atualizador.py (novo): iniciar() sobe 'python -m integrations.acervo_atualizador --executar' em processo separado (minutos de Gemini nao prendem a thread do painel), recusa segundo disparo com ja_em_execucao e grava em data/acervo_atualizador.json, que sobrevive a restart; processo que morre sem gravar o fim vira processo_encerrou_sem_resultado. server.py: GET/POST /api/radio/acervo/atualizar (auth=False + AUTH_EXEMPT_PATHS, gate _exige_admin_do_acervo) — 202 no disparo, 409 se ja roda, 200 no estado; secao 'Atualizador do acervo' no /admin com botao, chip de mensagem e acompanhamento a cada 5 s mostrando enriquecidas/pendentes, reclassificadas, sync e letras.",
+    "testes": "tests/test_acervo_atualizador.py 19 (novo) + tests/test_api.py 235 (tabela de rotas 157 -> 159); gate COMPLETO 6040 passed / 23 skipped / 0 failed (287 s).",
+    "prova_viva": "Restart verde (regra 7.3): MainPID 2108704, NRestarts=0, /health ok=true up 34 checks, transitorios=[], journal -p err 0. GET estado -> ativo false; sem chave -> 401; painel servido com acervo-atualizar/acervoDisparar (3 ocorrencias). POST -> 202 com pid 2109343; POST concorrente -> 409; ciclo real terminou em 4 min 13 s: pendentes_antes 0, enriquecidas 0 (gemini true), movidas 0 de 503, sync true, letras 2 achadas de 40.",
+    "sem_bump": "1.47.0+2085 (nada no app).",
+    "arquivos": "Criados: integrations/acervo_atualizador.py, tests/test_acervo_atualizador.py. Modificados: integrations/api/server.py, tests/test_api.py, docs/CHANGELOG.md, docs/ANALISE_SISTEMA_TODO.md (§4 fechado: 20 abertos / 152 fechados), iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2026-11-30_conversa_omegadrakon.md, txt.txt.",
+    "proxima_sequencia": "§4/backlog na ordem: link/atalho do Homebox no site, depois enxugar o prompt do chat com medicao antes/depois, aviso de retorno de energia e reranker neural.",
+    "autor": "Freebuff (Buffy)",
+    "transcricao": "iniciar/2026-11-30_conversa_omegadrakon.md (§2)",
+    "updated_at": "2026-11-30T11:15:00-03:00"
+  },
   "retomada_leitura_iniciar_2026_11_30": {
     "pedido": "Dono (30/11 10:35): 'leia iniciar' — retomada pelo checkpoint (regra 24a).",
     "estado_encontrado": "date -Is = 2026-11-30T10:35:21-03:00. HEAD == origin/master == 212a58b ('Mostrar o aquecimento descartado no check latencia do /health'), arvore limpa. Versao 1.47.0+2085. od-core active MainPID 851365 desde 29/11 13:48:58, NRestarts=0. GET /health -> ok=true status=up 34 checks transitorios=[]. Quarentena 30 (5 duplicada, 23 parecida, 2 sem_original, 0 qualidade). TODO 21 abertos / 150 fechados (agora 151). Timers: od-io-probe ultima 10:35:10, proxima 10:40:10; od-suplentes ultima 09:51:53, proxima 10:51:53.",
@@ -7185,15 +7197,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 3986249,
-      "commit": "1db5e6a",
-      "branch": "master",
-      "iniciado_em": "2026-11-21T05:38:21-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 1768401,
       "commit": "229b5ba",
       "branch": "master",
@@ -7450,6 +7453,15 @@
       "commit": "5d7251a",
       "branch": "master",
       "iniciado_em": "2026-11-29T13:48:58-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2108704,
+      "commit": "580ee06",
+      "branch": "master",
+      "iniciado_em": "2026-11-30T11:02:39-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

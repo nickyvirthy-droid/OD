@@ -12,6 +12,42 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Atualizador do acervo no painel `/admin` (2026-11-30, sem bump)
+
+O `tools/atualizar_acervo.py` só existia por linha de comando. Agora a seção
+"Rádio — acervo e cantores" do painel tem o botão **▶ Atualizar acervo** e mostra
+o resultado do último ciclo.
+
+- **Disparo:** `POST /api/radio/acervo/atualizar` (mesmo gate da curadoria —
+  sessão do dono + papel admin, `_exige_admin_do_acervo`) sobe
+  `python -m integrations.acervo_atualizador --executar` em **processo
+  separado** e responde **202** na hora; o ciclo real leva minutos (o Gemini
+  enriquece as faixas pendentes) e não pode prender a thread que atende o
+  painel. Segundo disparo com um ciclo em andamento → **409 `ja_em_execucao`**.
+- **Estado:** `GET /api/radio/acervo/atualizar` lê
+  `data/acervo_atualizador.json` (ignorado pelo git, como o `dev_sessao.json`):
+  `ativo`, `pid`, `iniciado_em`, `terminado_em`, `limite`, `letras`,
+  `resultado` e `erro`. O arquivo sobrevive a restart, então a tela continua
+  mostrando o último ciclo. Processo que morre sem gravar o fim é fechado como
+  `processo_encerrou_sem_resultado` — a tela nunca fica presa em "rodando".
+- **Página:** `#acervo-atualizar`, `#acervo-refresh`, `#acervo-msg` e
+  `#acervo-estado` no `/admin`; enquanto `ativo` for true a página repergunta a
+  cada 5 s e, ao terminar, mostra enriquecidas/pendentes, reclassificadas,
+  sync da estação e letras achadas/tentadas.
+- **Provas:** `tests/test_acervo_atualizador.py` **19** (estado, seleção de
+  processo, 409, falha do `Popen`, exceção do ciclo virando erro gravado, flags
+  do CLI e as rotas 200/401/403/202/409) + `test_api` **235**; **gate completo
+  6040 passed / 23 skipped / 0 failed** (287 s). Restart verde (regra 7.3):
+  MainPID **2108704**, `NRestarts=0`, `/health ok · up · 34 checks`,
+  `transitorios=[]`, journal `-p err` **0**.
+- **Prova ao vivo pelo endpoint:** POST → **202**, `pid 2109343`; POST
+  concorrente → **409**; ciclo concluído em **4 min 13 s** com
+  `pendentes_antes 0` / `enriquecidas 0` / `gemini true`, `movidas 0` de
+  **503** faixas, `sync true` e letras **2 achadas de 40** tentadas. Sem bump
+  (`1.47.0+2085`): nada no app.
+
+---
+
 ## Brief multi-IA passa a apontar o checkpoint realmente vigente (2026-11-30, sem bump)
 
 Correção de causa (regra 25) encontrada na retomada "leia iniciar": o brief que

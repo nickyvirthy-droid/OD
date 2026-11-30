@@ -9,6 +9,42 @@
 
 ---
 
+## 30/11/2026 — Atualizador do acervo no painel `/admin`
+
+**Autor:** Freebuff (Buffy) — item da sequência do TODO §4 (regra 27).
+
+### Criados
+
+- `integrations/acervo_atualizador.py` — dispara o ciclo em processo separado
+  (`python -m integrations.acervo_atualizador --executar`), recusa segundo
+  disparo (`ja_em_execucao`), grava o estado em
+  `data/acervo_atualizador.json` e fecha como
+  `processo_encerrou_sem_resultado` o processo que sumir sem gravar o fim.
+- `tests/test_acervo_atualizador.py` — **19** testes (estado, seleção do
+  processo, 409, falha do `Popen`, exceção do ciclo, flags do CLI e rotas
+  200/401/403/202/409 + botão no HTML do painel).
+
+### Modificados
+
+- `integrations/api/server.py` — rotas `GET`/`POST
+  /api/radio/acervo/atualizar` (`auth=False` + `AUTH_EXEMPT_PATHS`, gate
+  `_exige_admin_do_acervo` no handler) e a seção do painel com botão, estado e
+  acompanhamento a cada 5 s.
+- `tests/test_api.py` — tabela de rotas **157 → 159** e as duas rotas nas listas
+  `expected`/`public`.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (§4 fechado),
+  `iniciar/session.json`, `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-11-30_conversa_omegadrakon.md`, `txt.txt`.
+
+### Estado
+
+Pronto, publicado e provado ao vivo: `580ee06` em `origin/master`, restart
+verde MainPID **2108704**, `/health ok · up · 34 checks`, journal `-p err` 0.
+POST → 202 (`pid 2109343`), segundo POST → 409, ciclo real de **4 min 13 s**
+(0 pendentes, `movidas 0/503`, `sync true`, letras 2/40). Sem bump.
+
+---
+
 ## 30/11/2026 — Brief multi-IA aponta o checkpoint vigente de verdade
 
 **Autor:** Freebuff (Buffy) — achado na retomada "leia iniciar", corrigido na

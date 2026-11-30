@@ -71,3 +71,47 @@ vazia porque essas entradas não têm `em_aberto`/`pendente`.
 `§4`: **rodar o atualizador do acervo pelo painel** (`tools/atualizar_acervo.py`
 ainda é só linha de comando). Depois o backlog: link do Homebox no site, enxugar
 o prompt com medição, aviso de retorno de energia, reranker neural.
+
+---
+
+## §2 — Atualizador do acervo no painel `/admin` (10:55–11:15), autor Freebuff (Buffy)
+
+**Pedido do dono:** *"Implemente o botão do atualizador do acervo no painel
+/admin"* — item (3) da sequência do TODO §4 (regra 27).
+
+### Desenho
+
+O `tools/atualizar_acervo.py` leva **minutos** (Gemini enriquece as pendentes,
+depois reclassifica, ressincroniza a estação e aquece letras). Rodar isso dentro
+do `od-core` prenderia a thread que atende o painel — então o handler só faz o
+`Popen` e devolve **202**; quem trabalha é
+`python -m integrations.acervo_atualizador --executar`, um processo separado.
+
+- `integrations/acervo_atualizador.py` (novo): `iniciar()` recusa segundo
+  disparo (`ja_em_execucao`), grava `data/acervo_atualizador.json` (ignorado
+  pelo git, como o `dev_sessao.json` — a tela sobrevive a restart) e `estado()`
+  fecha como `processo_encerrou_sem_resultado` o processo que sumir sem gravar o
+  fim, para a página não ficar presa em "rodando".
+- `integrations/api/server.py`: `GET`/`POST /api/radio/acervo/atualizar`
+  (`auth=False` + `AUTH_EXEMPT_PATHS`, gate `_exige_admin_do_acervo` — a página
+  opera por cookie) e a seção **"Atualizador do acervo"** no `/admin`, com botão,
+  mensagem e acompanhamento a cada 5 s enquanto `ativo` for true.
+- `tests/test_acervo_atualizador.py` (novo, **19**) e `test_api` com a tabela de
+  rotas de **157 → 159**.
+
+### Provas
+
+- `test_acervo_atualizador` + `test_api` → **235 passed**; **gate completo 6040
+  passed / 23 skipped / 0 failed** (287 s).
+- **Restart verde (regra 7.3):** MainPID **2108704**, `NRestarts=0`,
+  `/health ok=true · up · 34 checks`, `transitorios=[]`, journal `-p err` **0**.
+- **Ao vivo pelo endpoint:** `GET` estado → `ativo=false`; sem chave → **401**;
+  painel servido contém o botão. `POST` → **202** com `pid 2109343`; segundo
+  `POST` concorrente → **409**; o ciclo terminou em **4 min 13 s** com
+  `pendentes_antes 0` / `enriquecidas 0` / `gemini true`, `movidas 0` de **503**
+  faixas, `sync true` e letras **2 achadas de 40**. Sem bump (`1.47.0+2085`).
+
+### Próximo da sequência
+
+Backlog na ordem: **link/atalho do Homebox no site** → enxugar o prompt do chat
+com medição antes/depois → aviso de retorno de energia → reranker neural.
