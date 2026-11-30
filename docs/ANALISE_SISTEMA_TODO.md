@@ -930,6 +930,16 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       entradas de err e `/health` ok=true), mas é erro recorrente do sistema:
       investigar dependência do portal (flatpak/snap/portal sem desktop
       completo) e decidir se desabilita os units ou arruma a sessão.
+      **Causa medida em 30/11:** a máquina é **headless** —
+      `xdg-desktop-portal-gtk` morre com `cannot open display:` (exit 1) e o
+      `xdg-desktop-portal` espera 25 s por cada backend (`StartServiceByName …
+      Timeout`) até o systemd matar por timeout (90 s), em ciclo de ~14 min;
+      **nenhum flatpak instalado** (`flatpak list --app` vazio), então nada do
+      OD depende de portal. Correção proposta (barata, reversível):
+      `systemctl --user mask xdg-desktop-portal{,-gtk}.service` — some o erro do
+      journal e o ~1,5 min de CPU/espera por ciclo. **Não aplicado: é mudança de
+      sessão, precisa do ok do dono** (se ele um dia usar flatpak ou diálogo
+      gráfico, `unmask` desfaz).
 - [x] **Pós-reboot: não soar alarme com container ainda subindo** — **FEITO
       26/11:** `tools/validar_pos_reboot.py` ganhou carência própria para os
       checks de container/broker (`tool_*`, `mqtt`): depois de o `od-core`
@@ -1835,7 +1845,13 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
       `BM25Index`; gate 8/8 · 0/8 · 6/6 · 2/2). Única parte que segue fora: o
       `CrossEncoderReranker` neural (`core/hybrid_search.py:296`) não está
       plugado — a RAG usa reranker próprio (cosseno + overlap IDF), decisão
-      registrada no §4
+      registrada no §4. **Medido em 30/11 (para decidir se vale plugar):**
+      `sentence_transformers` **não está instalado** e o cross-encoder
+      `ms-marco-MiniLM-L-6-v2` **não está em cache** (só o `all-MiniLM-L6-v2`,
+      do cache do I1) — plugar = dependência pesada + download; e o gate da RAG
+      híbrida já está **8/8 relevantes · 0/8 irrelevantes · 6/6 paráfrases ·
+      2/2 estruturais**, sem erro para o reranker neural corrigir. Não há ganho
+      medível a comprar: a decisão de manter o reranker próprio continua de pé
 - [x] I4: Query Router (classificador leve → estratégia: direct, rag, tool,
       hybrid) — **ENTREGUE (conferido 13/11): `core/query_router.py`,
       integrado na etapa de intenções e no grafo (CHANGELOG com prova

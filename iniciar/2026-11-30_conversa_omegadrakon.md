@@ -309,3 +309,35 @@ sozinha.
 
 **Reranker neural** — o último item de código aberto. Enxugar o prompt segue no
 fim da fila. Depois daí só resta decisão/compra do dono ou infra externa.
+
+---
+
+## 6. Varredura do resto da fila (o que dá para fazer sem o dono) — 30/11/2026
+
+Depois de colapso e energia, os itens de **código** que sobravam foram medidos
+antes de mexer:
+
+- **Reranker neural** (I2): `sentence_transformers` não está instalado e o
+  cross-encoder `ms-marco-MiniLM-L-6-v2` não está em cache — só existe o
+  `all-MiniLM-L6-v2` do I1. Plugar custaria dependência pesada + download para
+  um gate que **já está 8/8 · 0/8 · 6/6 · 2/2**, sem erro para corrigir. Decisão
+  de manter o reranker próprio (cosseno + overlap IDF) segue de pé; fica
+  registrado no TODO com os números.
+- **`xdg-desktop-portal`**: causa encontrada — máquina **headless**,
+  `portal-gtk` morre com `cannot open display:` e o portal espera 25 s por
+  backend até o timeout de 90 s, em ciclo de ~14 min; **zero flatpaks
+  instalados**, então nada do OD depende dele. Correção proposta:
+  `systemctl --user mask xdg-desktop-portal{,-gtk}.service` (reversível com
+  `unmask`). **Não aplicada** — é mudança de sessão, precisa do ok do dono.
+- **Estacionar as ferramentas ociosas (~415 MiB)**: depende de `stop` em
+  `stirling-pdf` (396,6 MiB, 96% do total), `flatnotes`, `it-tools` e
+  `cyberchef` — derruba as 3 actions `flatnotes_*` até um `compose start`.
+  Não aplicado: parar serviço é ordem do dono (regra 7).
+- **Enxugar o prompt**: segue no **fim** da fila por decisão de 30/11 (ganho
+  medido ~500 tokens, risco no prompt de persona/vedação).
+- **Connection pools, VRAM no comparador, OTel/Grafana**: sem demanda medida ou
+  infra externa — decisão do dono.
+
+Ou seja: a fila de código está **esgotada**; o que resta precisa de uma linha
+do dono (mask do portal, estacionar containers, BIOS, compras) ou de decisão
+registrada.
