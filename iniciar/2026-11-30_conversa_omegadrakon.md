@@ -606,3 +606,45 @@ respondeu"* (gasta 1 requisição da cota).
 Somente leitura (`git`, `systemctl`, `curl`, `journalctl`, contagem do TODO).
 Nenhum restart, nenhum bump, nenhum container parado, nenhum arquivo do dono
 tocado. Registro: `session.json` (entrada nova) e esta transcrição.
+
+---
+
+## 14. "Quando for usar o que devo fazer?" — religação das ferramentas (17:45–17:55), autor OpenCode (MiMo)
+
+**Pedido do dono:** pergunta de continuação do item *estacionar as ferramentas
+ociosas* — como reativar na hora de usar.
+
+### O que foi medido (antes de responder)
+
+- **`restart: unless-stopped`** nos 5 candidatos (`docker inspect`): parado à
+  mão fica parado, inclusive após reboot; **nenhuma automação** do OD chama
+  `compose up` (varridos `systemd/`, `tools/`, `runtime/`).
+- As actions **já existem** no catálogo (`tools/actions/actions.py:4876-4884`):
+  `nomad_tools_restart <serviço>` (roda `compose restart`), `nomad_tools_status`
+  (`compose ps`) e `nomad_tools_up` (`compose up -d`, sobe **todos**). Nenhuma
+  está em `ACOES_SENSIVEIS_PADRAO` (`core/orchestrator.py`) → **sem aprovação**.
+- **Prova em sandbox (regra 10):** compose próprio em `/tmp/opencode/od_probe`,
+  container `od_probe_restart` com imagem local — `up` → `running`; `stop` →
+  `exited`; **`docker compose restart` → `Restarting → Started`, estado
+  `running`**. Ou seja, a action **reativa** um estacionado. Sandbox removido
+  (`docker rm -f` + `compose down`), zero resíduo.
+- **Portas dos 4** (para o aviso de acesso): todos no LAN `192.168.0.205`
+  (`:8400` stirling, `:8200` flatnotes, `:8430` it-tools, `:8100` cyberchef) —
+  parados, dão conexão recusada.
+
+### Resposta entregue (3 caminhos)
+
+1. **Chat com o OD:** "sobe o stirling-pdf" → `nomad_tools_restart` (sem
+   aprovação, provado no sandbox); `nomad_tools_status` vê quem está no ar.
+2. **Terminal:** `docker compose -f /home/alex/OmegaDrakon/docker/tools-compose.yaml start stirling-pdf`
+   (`start` sobe parados; imagens e notas intactas).
+3. **Pedir no chat** para a sessão religar.
+
+### Registros
+
+- `txt.txt`: bloco "COMO RELIGAR UMA FERRAMENTA ESTACIONADA" com os 3
+  caminhos (regra 14 — sem copiar/colar do chat).
+- TODO: checkbox **no fim** do backlog — *botão de religar no `/admin`*
+  (sugestão não escolhida, regras 21/27).
+- Nada foi estacionado ainda: a ordem de parar containers continua com o
+  dono (regra 7). Sem bump, sem restart.

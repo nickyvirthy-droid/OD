@@ -1,4 +1,15 @@
 {
+  "como_religar_ferramentas_2026_11_30": {
+    "updated_at": "2026-11-30T17:55:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (30/11 17:5x): 'quando for usar o que devo fazer?' — duvida sobre estacionar as ferramentas: como reativar na hora de usar.",
+    "resposta": "1) Pelo chat com o OD: 'sobe o stirling-pdf' — action nomad_tools_restart <servico> ja existe, esta no catalogo e NAO esta em ACOES_SENSIVEIS_PADRAO (sem aprovacao); nomad_tools_status mostra quem esta no ar; nomad_tools_up sobe todos. 2) Terminal: docker compose -f /home/alex/OmegaDrakon/docker/tools-compose.yaml start <servico>. 3) Pedir no chat para eu religar.",
+    "prova_sandbox": "Sandbox em /tmp/opencode/od_probe (compose proprio, container od_probe_restart com a imagem local do filebrowser): up -> running; stop -> exited; docker compose restart -> 'Restarting -> Started', estado running. Ou seja, a action (que roda compose restart) REATIVA container estacionado. Sandbox removido (docker rm -f + compose down), 0 residuo.",
+    "politica": "restart=unless-stopped nos 5 (docker inspect): parado a mao fica parado inclusive apos reboot; nenhuma automacao do OD chama compose up (sobem so as ações manuais). Disco nao e liberado (imagens/volumes ficam) — por isso a volta e instantanea.",
+    "efeitos_medidos_no_turno_anterior": "Estacionar os 4 (stirling/flatnotes/it-tools/cyberchef) libera ~247 MiB de RAM agora (230,9+12,7+1,8+2,0; o 415 MiB era com stirling em 396,6), deixa /health ok=false degraded com 4 checks tool_* (nao critico, nada automatico exige ok=true), gera ate 4 alertas de Telegram apos 120 s (cooldown 1/h), derruba /f/caderno e /f/cyberchef e as actions stirling_*/flatnotes_* com erro tipado; kiwix fica FORA (od-suplentes de 1 h alarmaria + acervo offline).",
+    "registros": "txt.txt com os 3 caminhos de religacao; checkbox 'Botao de religar no /admin' anotado no FIM do backlog (regra 27/21); esta entrada + transcricao do dia.",
+    "em_aberto": "Aguardando ordem do dono para estacionar (4 ou 3 poupando o caderno flatnotes) — parar container e estado externo (regra 7)."
+  },
   "retomada_leitura_iniciar_2026_11_30_1734": {
     "updated_at": "2026-11-30T17:40:00-03:00",
     "autor": "OpenCode (MiMo)",

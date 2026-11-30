@@ -2079,6 +2079,12 @@ dono. O que já existe e o que falta está em cada item.
       escolhida) — fecha a prova *comportamental* da correção do bloco `Motor
       real`: hoje a prova é de texto (system prompt + testes), não de conversa
       real com o Groq respondendo. Gasta uma requisição da cota.
+- [ ] **Botão de religar ferramenta estacionada no `/admin`** (sugestão de
+      30/11 da conversa sobre estacionar, não escolhida) — hoje religar é
+      action `nomad_tools_restart` no chat ou `docker compose start` no
+      terminal; um botão no painel (mesmo padrão do atualizador do acervo:
+      `Popen` + 202) dispensaria os dois. Resolve: dono sem terminal religa em
+      1 clique. Só entra na frente quando a sequência chegar aqui.
 
 ---
 
