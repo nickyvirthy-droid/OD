@@ -564,3 +564,45 @@ app mudou).
 **Limite:** o espelho mantém itens antigos que não estão na allowlist
 (`FlatNotes — caderno`, `Home Assistant HA`) — ele grava e confere o que está na
 lista, não apaga nada. Remover/renomear é decisão do dono.
+
+---
+
+## 13. Retomada "leia iniciar" (17:34–17:40), autor OpenCode (MiMo)
+
+**Pedido do dono:** *"leia iniciar"* — retomada pelo checkpoint (regra 24a).
+
+### Estado medido (`date -Is` = 2026-11-30T17:34:08-03:00)
+
+- **Código:** `HEAD == origin/master == 811c2cd` ("Anota no TODO o espelho
+  concluído…", 16:55), árvore **limpa**, `1.47.0+2085`.
+- **Serviço:** `od-core` **active**, MainPID **2450227**, desde 30/11 16:26:54
+  (o restart verde do deploy `ae3b7ce`), `NRestarts=0`; `GET /health` →
+  `ok=true · up · 35 checks`, `transitorios=[]`.
+- **Journal:** `journalctl -p err --since 16:26` → **`-- No entries --`**.
+- **Quarentena:** **30** faixas (inalterada).
+- **TODO:** **17 abertos / 157 fechados**.
+- **Timers:** `od-io-probe` última 17:29:21 (próxima 17:34:21);
+  `od-suplentes` última 16:53:23 (próxima 17:53:23).
+- **`txt.txt`:** sem recado novo do dono — só os três registros desta data.
+- **Brief multi-IA** (`tools/brief_multi_ia.py`): bate com o `session.json`
+  (checkpoint = `espelho_cofre_reexecutado_2026_11_30`, 30/11 17:05).
+
+### Onde a sessão está
+
+Fila de **código zerada** (regra 27). Últimas entregas de 30/11: colapso
+fechado com prova viva, retorno de energia (boot idempotente), reranker fechado
+sem plugar, higiene da tabela P3, credencial padrão da OD + Homebox na conta
+certa, enxugar o prompt fechado por medição, espelho do cofre 28/28.
+
+O que **resta depende do dono**: estacionar containers (~415 MiB), BIOS
+`AC Recovery = Power On`, nobreak com USB, mídia off-site, PIN do Bluetooth,
+quarentena de `revisar/` (30 faixas), app por papel, WhatsApp Cloud API (criar
+app no Meta), OTel/Grafana, I1 semantic cache, VRAM no comparador — e a
+sugestão não escolhida de 30/11 *"perguntar ao OD ao vivo qual modelo
+respondeu"* (gasta 1 requisição da cota).
+
+### Nada executado
+
+Somente leitura (`git`, `systemctl`, `curl`, `journalctl`, contagem do TODO).
+Nenhum restart, nenhum bump, nenhum container parado, nenhum arquivo do dono
+tocado. Registro: `session.json` (entrada nova) e esta transcrição.
