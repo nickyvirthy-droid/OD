@@ -1,0 +1,45 @@
+# OmegaDrakon — contact point + rota dos alertas do Grafana → Telegram
+# Montado em /etc/grafana/provisioning/alerting/contact-points.yaml.
+#
+# O Grafana EXPANDE `$VAR` e `${VAR}` a partir do ambiente do container
+# (sonda real de 30/11, nas duas sintaxes) — então o TOKEN vive SÓ no .env
+# da raiz (regra do dono: nada de senha literal no repo); o compose o
+# repassa por `environment`, que lê o .env. O chat-id é literal (ver
+# comentário abaixo do campo — não é credencial).
+#
+# `policies` troca a raiz da rota: todo alerta do Grafana vai pro
+# Telegram do dono (o destino padrão `grafana-default-email` era morto —
+# não tinha e-mail configurado).
+#
+# CHAVES EM MINÚSCULO (corrigido em 01/12, medido ao vivo): o
+# provisionamento do alerting usa os nomes do Alertmanager — `bottoken` e
+# `chatid` (documentação "file-provisioning" do Grafana 11). Com
+# `botToken`/`chatId` o arquivo é aceito e o contact point aparece na API,
+# mas o Alertmanager recusa aplicá-lo a cada minuto com "could not find Bot
+# Token in settings" (1.142 linhas no log do od-grafana) e NENHUM alerta é
+# entregue. O `bottoken` é secure setting; o provisionamento expande
+# `$VAR` do ambiente do container.
+
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: telegram-dono
+    receivers:
+      - uid: telegram-dono
+        type: telegram
+        settings:
+          # chatid LITERAL de propósito (sonda 30/11): "$VAR" numérico expande
+          # para número e o Grafana exige string (derruba o boot); aspas no env
+          # salvam o boot mas o Telegram responde 400. Chat-id é endereço de
+          # destino, não credencial — o SEGREDO (token) continua via env.
+          chatid: "660518870"
+          bottoken: "$TELEGRAM_BOT_TOKEN"
+
+policies:
+  - orgId: 1
+    receiver: telegram-dono
+    group_by: ["alertname", "folder"]
+    group_wait: 30s
+    group_interval: 5m
+    repeat_interval: 4h

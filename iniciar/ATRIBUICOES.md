@@ -9,6 +9,59 @@
 
 ---
 
+## 01/12/2026 — Stack de observabilidade: validação, 8 correções e publicação
+
+**Autor:** Freebuff (Buffy). O lote inicial de configs (`docker/grafana-*`,
+`promtail.yaml`, mudanças no compose/prometheus/otel + `tests/test_observabilidade.py`)
+foi achado na árvore **sem commit e sem registro** — origem não identificada
+(6 containers já de pé desde 30/11 20:30). Esta sessão validou, corrigiu,
+implantou e publicou.
+
+### Criados
+
+- `docker/grafana-alerting-contact-points.yaml` — contact point Telegram
+  (`bottoken`/`chatid`) e política raiz.
+- `docker/grafana-alerting-rules.yaml` — 6 regras A→B(reduce)→C(threshold).
+- `docker/grafana-dashboards.yaml` + `docker/grafana-dashboards/od.json` —
+  provider e painel provisionado (`od-visao-geral`).
+- `docker/promtail.yaml` — journal só de unidades `od-*` → Loki.
+- `tests/test_observabilidade.py` (**23**) — guarda estática da stack.
+- `iniciar/2026-12-01_conversa_omegadrakon.md` — transcrição do dia.
+
+### Modificados
+
+- `core/telemetry.py` — `BUCKET_BOUNDARIES_S`: histograma em segundos (o SDK
+  usa milissegundos por padrão; p95 mentia 4,75 s para 23 ms reais).
+- `tests/test_telemetry.py` — fronteiras conferidas no exportador em memória.
+- `integrations/api/server.py` + `tests/test_api.py` — `OD_API_KEY` aceita no
+  header `Authorization: Bearer` (scrape com `bearer_token_file`; Bearer
+  inválido continua 401).
+- `docker/tools-compose.yaml` — Prometheus/Grafana/collector em host net;
+  Tempo OTLP em 14318; Grafana só em `192.168.0.205:3000`; mounts do hostmetrics.
+- `docker/otel-collector-config.yaml` — receivers em loopback, exporters em
+  `127.0.0.1`, `hostmetrics` no pipeline de métricas.
+- `docker/grafana-datasources.yaml` — datasources em `127.0.0.1`.
+- `docker/prometheus.yml`, `docker/loki.yaml` — scrape autenticado do
+  `/metrics` e retenção de 7 dias com compactor.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (2 checkboxes fechados;
+  abertos 14 → 12), `iniciar/session.json`, `txt.txt`, Telegram.
+- `.env` (não rastreado) — `OD_OTEL_ENDPOINT` sem comentário inline (o systemd
+  mantinha o `# …` no valor e a telemetria ficava sem exportador).
+
+### Intenção + estado
+
+**Intenção:** sair de “stack escrita” para “stack que prova que funciona”:
+scrape, métricas de host, traces, logs e alertas com destino real.
+**Pronto/validado:** gate **6144 passed / 16 skipped / 0 failed** (283 s);
+restart verde MainPID 3952580, `NRestarts=0`, `/health` up 35 checks,
+journal 0 erro; Prometheus `od-core up`, p95 23 ms, `system_*` via hostmetrics;
+Tempo com traces reais; Loki com `unit=od-core.service`; datasource “OK”;
+6 regras `health=ok`; contact point Telegram aceito sem erro.
+**Pela metade:** nada. **Limite conhecido:** Grafana só em
+`http://192.168.0.205:3000` (não mais `127.0.0.1:3000`) e fora da LAN continua
+inacessível; a entrega de mensagem do Grafana ao Telegram foi validada pelo
+Alertmanager aceitar o contact point, não por um alerta real disparado.
+
 ## 30/11/2026 — Ferramentas estacionadas (3) + botão de religar no /admin
 
 **Autor:** OpenCode (MiMo) — ordem do dono: *"ja ia mesmo pedir o botão, vlw.

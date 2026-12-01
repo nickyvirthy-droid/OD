@@ -1,0 +1,18 @@
+# OmegaDrakon — provider dos dashboards provisionados
+# Montado em /etc/grafana/provisioning/dashboards/dashboards.yaml.
+# Os JSON ficam em docker/grafana-dashboards/ (montados em
+# /etc/grafana/provisioning/dashboards-json). Provisionado = o painel
+# nasce pronto em qualquer restauro do espelho, sem cliques.
+apiVersion: 1
+
+providers:
+  - name: omega-drakon
+    orgId: 1
+    folder: OmegaDrakon
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 60
+    options:
+      path: /etc/grafana/provisioning/dashboards-json
+      foldersFromFilesStructure: false

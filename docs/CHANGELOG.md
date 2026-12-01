@@ -12,6 +12,80 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Stack de observabilidade implantada e provada (2026-12-01, sem bump)
+
+Fecha os dois últimos itens de infra externa do TODO (**OTel Collector +
+dashboards Grafana** e **alertas de p95/erro/cache/memória/disco**).
+O lote de configs estava na árvore sem registro nem commit (origem não
+identificada; 6 serviços já de pé desde 30/11 20:30). Nesta sessão ele foi
+validado ao vivo, **oito defeitos medidos foram corrigidos** e o conjunto foi
+publicado. Nada disso é código de aplicação além da autenticação Bearer e das
+fronteiras do histograma.
+
+**Topologia final (e por quê):** `prometheus`, `grafana` e `otel-collector` em
+`network_mode: host`; `tempo`, `loki` e `promtail` em bridge com portas em
+`127.0.0.1`. Medido: o firewall da máquina bloqueia **container→host em
+qualquer porta** (testado de um container limpo na mesma rede: `host.docker.internal`,
+gateway e portas publicadas — todas timeout), então o desenho anterior
+(`extra_hosts: host-gateway`) deixava Grafana e collector sem alcançar o
+Prometheus. Em host net tudo conversa por loopback; o 4318 do host é o
+receiver do collector, então o OTLP do Tempo foi publicado em **14318**. O
+Grafana escuta só `192.168.0.205:3000` (0.0.0.0 incluiria a tailnet, que exige
+ordem) — **o acesso por `127.0.0.1:3000` deixa de existir**.
+
+**Defeitos corrigidos com a medição:**
+
+1. **`od_api_key` era um diretório** no bind mount (criado pelo Docker quando
+o arquivo não existia) — Prometheus `down` com `is a directory`. Recriado
+como arquivo `644` com a `OD_API_KEY` do `.env` (51 B) e container recriado;
+2. **Contact point do Telegram com chaves erradas** (`botToken`/`chatId`): o
+provisionamento aceitava, mas o Alertmanager recusava aplicar **1.142 vezes**
+(`could not find Bot Token in settings`) e nenhum alerta saía. Trocado para
+`bottoken`/`chatid`, como no file-provisioning do Grafana 11;
+3. **Grafana/collector não alcançavam o Prometheus** (firewall container→host)
+— movidos para host net (acima) e datasources em `127.0.0.1`;
+4. **`hostmetrics` não existia no collector**: memória/disco alertavam sobre
+métrica que ninguém coletava. Receiver adicionado com `root_path: /hostfs` e
+`/proc`, `/sys`, `/` montados `:ro`;
+5. **Nomes de métrica errados nas regras**: `od_api_errors_total` (nunca
+existiu) → `od_errors_total`; `system_memory_usage`/`system_filesystem_usage`
+→ `*_bytes` e label `type` (não `fstype`); disco com `topk(1, …)` porque o
+threshold exige uma única série — medido em 01/12;
+6. **Modelo do threshold inválido** (`conditions` sem `type: query`/`query`):
+provisionava mas avaliava com `invalid format of evaluation results`. Regras
+reestruturadas em **A (query) → B (reduce last) → C (threshold)**, condição C;
+7. **`execErrState: Alerting`** transformava falha de consulta em incidente —
+6 alertas falsos por `group_interval` a caminho do Telegram. Agora `Error`
+(visível no painel, sem notificar);
+8. **Histograma do OTel gravava segundos com buckets padrão em milissegundos**:
+toda amostra caía no balde 0–5 s e `histogram_quantile` devolvia **4,75 s**
+com todas as requisições abaixo de 10 ms. `core/telemetry.py` passou a usar
+fronteiras em segundos (`BUCKET_BOUNDARIES_S`); p95 real medido: **23 ms**.
+
+**Telemetria realmente ligada:** a linha `OD_OTEL_ENDPOINT` do `.env` tinha
+comentário inline (o systemd mantém o `# …` no valor) e o `/health` dizia
+`destino=sem exportador`. Linha limpa para `http://127.0.0.1:4318` e
+`OD_OTEL_SAMPLE_RATIO=1.0` — `/health` agora mostra `telemetria up
+destino=http://127.0.0.1:4318 amostra=1.0`.
+
+**Provas ao vivo (01/12):** gate completo **6144 passed / 16 skipped / 0
+failed** (283 s); restart verde MainPID **3952580**, `NRestarts=0`, `/health`
+**up · 35 checks · transitorios=[]**, journal `-p err` **0**. Prometheus:
+targets `od-core up` e `prometheus up`; `od_*` + `od_http_request_seconds_bucket`
++ `system_*` presentes. Grafana: datasource Prometheus **“Successfully queried
+the Prometheus API”**; 6 regras com `health=ok` e `inactive` (sem disparo
+falso); 1 dashboard provisionado (`od-visao-geral`) e 6 regras. Tempo com
+traces reais (`rootServiceName=omega-drakon`, `http.request`); Loki com
+`{job="od", unit="od-core.service"}`. Contact point aplicado sem erro.
+
+**Testes:** `tests/test_observabilidade.py` (**23**, novo — compose,
+Prometheus, collector, promtail, Grafana/provisionamento); `test_telemetry`
+15 (fronteiras em segundos); `test_api` Bearer com `OD_API_KEY` (auth do
+scrape). Sem bump de versão (`1.47.0+2085`: infra, nada no app).
+
+**Limite registrado:** o Grafana não responde mais em `127.0.0.1:3000`; use
+`http://192.168.0.205:3000`. Fora da LAN o painel continua inacessível.
+
 ## Ferramentas estacionadas (3) + botão de religar no /admin (2026-11-30, sem bump)
 
 Pedido do dono: *"ja ia mesmo pedir o botão… pare só 3"* — estacionar

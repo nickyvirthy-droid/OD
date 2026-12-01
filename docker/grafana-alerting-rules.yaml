@@ -1,0 +1,348 @@
+# OmegaDrakon — regras de alerta do Grafana (unified alerting)
+# Montado em /etc/grafana/provisioning/alerting/alert-rules.yaml.
+#
+# Item do TODO de 30/11: "Alertas: p95 latency, error rate, cache hit
+# rate, disk/memory (depende do coletor)". Cada regra é a régua do
+# próprio dono escrita em PromQL — os limiares têm folga de propósito
+# (alerta quer dizer "olha aqui", não "variação normal").
+#
+# Fontes dos dados:
+#   * od_http_request_seconds_bucket / contadores OTLP — collector →
+#     remote write → Prometheus (od-core empurra via OD_OTEL_ENDPOINT);
+#   * od_api_errors_total / od_cache_hits_total / od_llm_total —
+#     raspagem do /metrics (Prometheus em network_mode: host);
+#   * system_memory_usage / system_filesystem_usage — hostmetrics do
+#     collector.
+# O provisionamento é VALIDADO na largada: regra inválida derruba o
+# boot do Grafana (sonda de 30/11), então o que está aqui já passou.
+#
+# execErrState: Error (corrigido em 01/12, medido ao vivo) — com
+# `Alerting`, uma falha de consulta (datasource inalcançável) vira incidente
+# e o Telegram recebe 6 alertas falsos a cada `group_interval` (5 min).
+# Medido: o firewall do host bloqueia container→host (inclusive portas
+# publicadas), então o Grafana não alcança o Prometheus em network_mode:
+# host; todas as 6 regras ficaram `firing` com health=error. `Error` mantém
+# o estado visível no painel sem notificar; ver item aberto no TODO.
+
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: od-operacao
+    folder: OmegaDrakon
+    interval: 1m
+    rules:
+      # 1) Latência: p95 do HTTP acima de 1,5 s sustentado.
+      - uid: od-p95-http
+        title: "OD: p95 do HTTP acima de 1,5 s"
+        condition: C
+        noDataState: NoData
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: "p95 do HTTP em {{ $value }} s (limite 1,5 s) — requisição lenta sustentada."
+        labels:
+          sistema: od
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: histogram_quantile(0.95, sum(rate(od_http_request_seconds_bucket[5m])) by (le))
+              intervalMs: 60000
+              legendFormat: p95
+              maxDataPoints: 500
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - type: query
+                  evaluator:
+                    params: [1.5]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [B]
+                  reducer:
+                    params: []
+                    type: last
+              refId: C
+
+      # 2) Erro rate: acima de 0,5 erro/s na API sustentado (10 min).
+      #    401/404 não contam: count_error só corre em APIError/exception.
+      - uid: od-erros-api
+        title: "OD: erros da API acima de 0,5/s"
+        condition: C
+        noDataState: NoData
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: "API respondendo erros a {{ $value }}/s (limite 0,5/s)."
+        labels:
+          sistema: od
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              # `od_errors_total` é o nome real do contador exposto em
+              # /metrics (conferido em 01/12); `od_api_errors_total` nunca
+              # existiu — a regra ficava em NoData para sempre.
+              expr: sum(rate(od_errors_total[10m]))
+              intervalMs: 60000
+              legendFormat: erros/s
+              maxDataPoints: 500
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - type: query
+                  evaluator:
+                    params: [0.5]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [B]
+                  reducer:
+                    params: []
+                    type: last
+              refId: C
+
+      # 3) Cache quase sem acerto: acertos < 5 % do tráfego de LLM por
+      #    1 h. Sem divisão (evita 0/0 em horário ocioso): a comparação
+      #    vira falsa quando não há tráfego nenhum.
+      - uid: od-cache-ocioso
+        title: "OD: cache de respostas quase sem acerto"
+        condition: C
+        noDataState: NoData
+        execErrState: Error
+        for: 1h
+        annotations:
+          summary: "cache_hits abaixo de 5 % do total (hits+llm) na última meia hora — cache envenenado ou desligado."
+        labels:
+          sistema: od
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 1800
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: sum(rate(od_cache_hits_total[30m])) < 0.05 * (sum(rate(od_cache_hits_total[30m])) + sum(rate(od_llm_total[30m])))
+              intervalMs: 60000
+              legendFormat: acerto
+              maxDataPoints: 500
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - type: query
+                  evaluator:
+                    params: [0]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [B]
+                  reducer:
+                    params: []
+                    type: last
+              refId: C
+
+      # 4) Memória da máquina acima de 85 % (a mesma régua do notifier).
+      - uid: od-memoria
+        title: "OD: memória da máquina acima de 85 %"
+        condition: C
+        noDataState: NoData
+        execErrState: Error
+        for: 10m
+        annotations:
+          summary: "RAM em {{ $value }} % (limite 85 %)."
+        labels:
+          sistema: od
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              # hostmetrics via remote write: o nome leva `_bytes` (unidade
+              # By). Conferido em 01/12 no Prometheus.
+              expr: 100 * sum(system_memory_usage_bytes{state="used"}) / sum(system_memory_usage_bytes)
+              intervalMs: 60000
+              legendFormat: memória %
+              maxDataPoints: 500
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - type: query
+                  evaluator:
+                    params: [85]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [B]
+                  reducer:
+                    params: []
+                    type: last
+              refId: C
+
+      # 5) Disco em ext4/xfs/btrfs acima de 85 % (tmpfs/overlay de
+      #    contagem não: são meia RAM por design e inflariam sempre).
+      - uid: od-disco
+        title: "OD: disco acima de 85 %"
+        condition: C
+        noDataState: NoData
+        execErrState: Error
+        for: 15m
+        annotations:
+          summary: "Disco {{ $labels.mountpoint }} em {{ $value }} % (limite 85 %)."
+        labels:
+          sistema: od
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 900
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              # hostmetrics usa o label `type` (não `fstype`) e o nome com
+              # `_bytes` — medido em 01/12.
+              # topk(1, ...) deixa UMA série (o pior mountpoint): o
+              # threshold exige uma única série — com 3 mountpoints dava
+              # "invalid format of evaluation results" (medido em 01/12).
+              expr: topk(1, 100 * sum by (mountpoint) (system_filesystem_usage_bytes{state="used", type=~"ext4|xfs|btrfs"}) / sum by (mountpoint) (system_filesystem_usage_bytes{type=~"ext4|xfs|btrfs"}))
+              intervalMs: 60000
+              legendFormat: "{{mountpoint}}"
+              maxDataPoints: 500
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - type: query
+                  evaluator:
+                    params: [85]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [B]
+                  reducer:
+                    params: []
+                    type: last
+              refId: C
+
+      # 6) Od-core inacessível: o Prometheus não consegue raspar
+      #    /metrics (API caiu, morreu ou mudou de porta).
+      - uid: od-core-offline
+        title: "OD: od-core inacessível (scrape falhando)"
+        condition: C
+        noDataState: NoData
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: "Prometheus não raspa o /metrics do od-core há 2 min — API fora do ar."
+        labels:
+          sistema: od
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              editorMode: code
+              expr: up{job="od-core"} == 0
+              intervalMs: 15000
+              legendFormat: od-core
+              maxDataPoints: 500
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - type: query
+                  evaluator:
+                    params: [0]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [B]
+                  reducer:
+                    params: []
+                    type: last
+              refId: C

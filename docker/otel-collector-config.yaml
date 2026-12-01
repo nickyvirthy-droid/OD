@@ -3,13 +3,30 @@
 # Subir: docker compose -f docker/tools-compose.yaml up -d otel-collector
 
 receivers:
+  # 01/12: as regras de memória/disco apontavam para system_* que
+  # NINGUÉM coletava (o pipeline só tinha otlp). hostmetrics roda no
+  # collector em host net, mas o /proc e o /sys vistos são os do
+  # container — daí o root_path /hostfs com os três mounts no compose.
+  hostmetrics:
+    collection_interval: 30s
+    root_path: /hostfs
+    scrapers:
+      cpu:
+      memory:
+      filesystem:
+      disk:
+      network:
+      load:
   otlp:
     protocols:
       http:
-        endpoint: 0.0.0.0:4318
+        # 01/12: o collector passou a network_mode: host (o firewall bloqueia
+        # container→host), então escuta só em loopback — o od-core está na
+        # mesma máquina e usa 127.0.0.1:4318. Nada novo exposto na LAN.
+        endpoint: 127.0.0.1:4318
         # Para desenvolvimento: aceita qualquer header
       grpc:
-        endpoint: 0.0.0.0:4317
+        endpoint: 127.0.0.1:4317
 
 processors:
   batch:
@@ -27,14 +44,33 @@ processors:
 
 exporters:
   # Tempo (traces) — OTLP/HTTP na porta 4318 do Tempo (a 3200 é a API de consulta)
+  # retry_on_failure é dos EXPORTERS (exporterhelper), não processor —
+  # sem isto o batch é descartado na primeira falha do destino (30/11).
+  # Tempo segue em bridge; o 4318 dele é publicado em 127.0.0.1:14318
+  # (o 4318 do host é o receiver deste collector).
   otlphttp/tempo:
-    endpoint: "http://tempo:4318"
+    endpoint: "http://127.0.0.1:14318"
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_elapsed_time: 5m
   # Loki (logs) — OTLP/HTTP; o exporter acrescenta /v1/logs
   otlphttp/loki:
-    endpoint: "http://loki:3100/otlp"
-  # Prometheus (metrics) — Prometheus Remote Write
+    endpoint: "http://127.0.0.1:3100/otlp"
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_elapsed_time: 5m
+  # Prometheus (metrics) — Prometheus Remote Write.
+  # 01/12: o collector passou a network_mode: host, então o Prometheus
+  # (também host) está em 127.0.0.1. `host.docker.internal` NÃO funciona
+  # nesta máquina: o firewall bloqueia container→host em qualquer porta.
   prometheusremotewrite:
-    endpoint: "http://prometheus:9090/api/v1/write"
+    endpoint: "http://127.0.0.1:9090/api/v1/write"
+    retry_on_failure:
+      enabled: true
+      initial_interval: 5s
+      max_elapsed_time: 5m
     # Para Tempo/Grafana Cloud usar:
     # endpoint: "https://prometheus-prod-xx.grafana.net/api/prom/push"
     # headers:
@@ -52,7 +88,7 @@ service:
       processors: [memory_limiter, batch, resource]
       exporters: [otlphttp/tempo, debug]
     metrics:
-      receivers: [otlp]
+      receivers: [otlp, hostmetrics]
       processors: [memory_limiter, batch, resource]
       exporters: [prometheusremotewrite, debug]
     logs:

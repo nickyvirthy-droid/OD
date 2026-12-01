@@ -3739,6 +3739,37 @@ class TestAuthAll:
             )
             assert status == 200, path
 
+    def test_bearer_com_chave_do_servidor(self, serve, tmp_path) -> None:
+        """OD_API_KEY no header Bearer autentica (scrape do Prometheus).
+
+        O Prometheus roda em `network_mode: host` e raspa `/metrics` com
+        `bearer_token_file` (30/11) — credencial igual à X-API-Key, só o
+        header muda. Bearer que não é sessão nem chave continua 401.
+        """
+        srv = serve(
+            make_orch(tmp_path),
+            config=APIConfig(
+                port=0, api_key="segredo-lan", auth_all=True,
+                rate_limit_max=0,
+            ),
+        )
+        # Sem credencial: 401 — a régua de antes não mudou
+        status, _body, _h = _request(srv.bound_port, "GET", "/metrics")
+        assert status == 401
+        # Bearer com a chave do servidor: 200 com o texto das métricas
+        status, body, _h = _request(
+            srv.bound_port, "GET", "/metrics",
+            headers={"Authorization": "Bearer segredo-lan"},
+        )
+        assert status == 200
+        assert b"od_uptime_seconds" in body
+        # Bearer errado: 401 — não vira fallback silencioso
+        status, _body, _h = _request(
+            srv.bound_port, "GET", "/metrics",
+            headers={"Authorization": "Bearer errado"},
+        )
+        assert status == 401
+
     def test_page_shells_open_without_key_but_dataless(self, serve,
                                                        tmp_path) -> None:
         """Shells HTML (UI) carregam sem chave; dados continuam protegidos."""

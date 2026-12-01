@@ -1,4 +1,41 @@
 {
+  "observabilidade_implantada_e_provada_2026_12_01": {
+    "updated_at": "2026-12-01T17:02:44-03:00",
+    "autor": "Freebuff (Buffy) — lote de configs original de origem nao identificada (achado na arvore, 6 containers de pe desde 30/11 20:30)",
+    "pedido": "Dono (01/12): 'continue' — retomar o trabalho nao commitado da stack de observabilidade (regra 24b).",
+    "estado_encontrado": "HEAD 38f562a, arvore suja com 5 arquivos modificados + 6 novos da stack (sem registro em iniciar/, sem docs, sem commit). Containers od-grafana/otel-collector/promtail/prometheus/loki/tempo Up 19h. Dois defeitos vivos: target od-core DOWN (od_api_key era DIRETORIO) e Grafana recusando o contact point do Telegram 1.142 vezes ('could not find Bot Token').",
+    "feito": "Validacao ao vivo + 8 defeitos medidos corrigidos + docs + commit/push. 1) od_api_key recriado como arquivo (51 B, 644) e Prometheus recriado -> scrape up. 2) contact point: botToken/chatId -> bottoken/chatid (file-provisioning Grafana 11) -> Alertmanager aceita, 200. 3) firewall bloqueia container->host em QUALQUER porta (provado com container limpo: host.docker.internal, gateway e portas publicadas = timeout) -> Grafana e collector em network_mode host, datasources em 127.0.0.1, OTLP do Tempo em 127.0.0.1:14318, Grafana so em 192.168.0.205:3000 (tailnet exigiria ordem). 4) hostmetrics adicionado (root_path /hostfs + /proc,/sys,/ :ro) porque memoria/disco alertavam sobre metrica inexistente. 5) nomes reais: od_errors_total, system_*_bytes e label 'type'; disco com topk(1,...). 6) regras no formato canonico A(query)->B(reduce last)->C(threshold), condicao C (o modelo antigo dava 'invalid format of evaluation results'). 7) execErrState Error (falha de consulta nao vira incidente/Telegram). 8) histograma do OTel agora grava fronteiras em segundos (SDK usava ms: p95 falso 4,75 s para 23 ms reais). De quebra: .env com OD_OTEL_ENDPOINT sem comentario inline (systemd mantinha o '# ...' e a telemetria ficava 'sem exportador').",
+    "provas": "Gate COMPLETO 6144 passed / 16 skipped / 0 failed (283 s). Restart verde: MainPID 3952580, NRestarts=0, /health up 35 checks transitorios=[], journal -p err 0. Prometheus targets od-core up e prometheus up; p95=0.0232 s; od_* e od_http_request_seconds_bucket presentes; system_memory_usage_bytes/system_filesystem_usage_bytes via remote write. Grafana datasource: 'Successfully queried the Prometheus API'; 6/6 regras health=ok e inactive (sem disparo falso); dashboard od-visao-geral provisionado. Tempo com traces reais (rootServiceName omega-drakon, http.request). Loki com series {job=od, unit=od-core.service}. Contact point aplicado sem erro. tests/test_observabilidade.py 23 (novo), test_telemetry 15, test_api 239 focados.",
+    "limites": "Grafana deixou de responder em 127.0.0.1:3000 (host net escuta so o IP da LAN) e fora da LAN continua inacessivel. A entrega Grafana->Telegram foi validada pelo Alertmanager aceitar o contact point, nao por um alerta real disparado.",
+    "sem_bump": "1.47.0+2085 (infra; so a autenticacao Bearer e as fronteiras do histograma tocam codigo, sem mudar contrato do app).",
+    "arquivos": [
+      "core/telemetry.py",
+      "integrations/api/server.py",
+      "docker/tools-compose.yaml",
+      "docker/otel-collector-config.yaml",
+      "docker/prometheus.yml",
+      "docker/loki.yaml",
+      "docker/grafana-datasources.yaml",
+      "docker/grafana-alerting-contact-points.yaml (novo)",
+      "docker/grafana-alerting-rules.yaml (novo)",
+      "docker/grafana-dashboards.yaml (novo)",
+      "docker/grafana-dashboards/od.json (novo)",
+      "docker/promtail.yaml (novo)",
+      "tests/test_observabilidade.py (novo)",
+      "tests/test_api.py",
+      "tests/test_telemetry.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-12-01_conversa_omegadrakon.md",
+      "txt.txt (nao rastreado)",
+      ".env (nao rastreado)",
+      "/home/alex/omegadrakon-tools/prometheus/od_api_key (fora do repo)"
+    ],
+    "proxima_sequencia": "Fila de codigo zerada. Restam 12 itens que dependem do dono: decisao (I1, quarentena de revisar/, app por papel, connection pools, VRAM no comparador) e compra/fisico (nobreak USB, segundo no, midia off-site, reteste 7B, PIN do Bluetooth, Homebox, WhatsApp Cloud API).",
+    "transcricao": "iniciar/2026-12-01_conversa_omegadrakon.md"
+  },
   "anota_2_itens_ferramentas_2026_11_30": {
     "updated_at": "2026-11-30T18:55:00-03:00",
     "autor": "OpenCode (MiMo)",
@@ -6,7 +43,12 @@
     "feito": "Dois itens novos abertos no final do docs/ANALISE_SISTEMA_TODO.md: (1) 'Desligar sozinho apos X horas sem uso' — medido que NAO existe nada hoje (crontab vazio, /etc/cron sem docker, timers so od-io-probe/os-updater/suplentes/pg-dump, sem variavel IDLE/AUTO_STOP no .env/compose, actions de stop so manuais via chat); (2) '/health e Telegram nao gritam com ferramenta estacionada de proposito' — hoje parar as 3 deixa /health degraded + alerta 'Ferramenta fora' ~2 min (cooldown 1/h); ideia anotada: container exited por decisao do dono (compose ps -a distingue; crash nao conta porque o unless-stopped religa) vira 'estacionada' — nao vira degraded nem alerta, religou volta a ser vigiada.",
     "provas": "Só anotacao (backlog), nada executado — sem bump, sem restart, gate nao precisou rodar. Contadores do TODO: 16 -> 18 abertos, 159 fechados.",
     "em_aberto": "Os 2 itens novos + os 16 que ja estavam.",
-    "arquivos": ["docs/ANALISE_SISTEMA_TODO.md", "iniciar/session.json", "iniciar/2026-11-30_conversa_omegadrakon.md", "txt.txt (nao rastreado)"]
+    "arquivos": [
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/session.json",
+      "iniciar/2026-11-30_conversa_omegadrakon.md",
+      "txt.txt (nao rastreado)"
+    ]
   },
   "estacionar_3_e_botao_religar_2026_11_30": {
     "updated_at": "2026-11-30T18:40:00-03:00",
@@ -7364,24 +7406,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2408084,
-      "commit": "604c2de",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T01:16:11-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 2430574,
-      "commit": "596066e",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T01:36:30-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2437040,
       "commit": "c2f29b4",
       "branch": "master",
@@ -7629,6 +7653,24 @@
       "commit": "f788b77",
       "branch": "master",
       "iniciado_em": "2026-11-30T18:24:59-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 3942436,
+      "commit": "38f562a",
+      "branch": "master",
+      "iniciado_em": "2026-12-01T16:37:29-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 3952580,
+      "commit": "38f562a",
+      "branch": "master",
+      "iniciado_em": "2026-12-01T16:47:26-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

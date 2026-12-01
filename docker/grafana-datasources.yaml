@@ -1,18 +1,32 @@
 # OmegaDrakon — datasources do Grafana
 # Montado em /etc/grafana/provisioning/datasources/datasources.yaml.
+# UIDs fixos (30/11): o painel provisionado em docker/grafana-dashboards/
+# referencia por uid — sem isso o JSON nasceria quebrado.
 apiVersion: 1
 
 datasources:
   - name: Prometheus
+    uid: prometheus
     type: prometheus
     access: proxy
-    url: http://prometheus:9090
+    # 01/12: Grafana também em network_mode: host. Medido: o firewall da
+    # máquina bloqueia container→host em QUALQUER porta (inclusive as
+    # publicadas e host.docker.internal), então o Grafana em bridge não
+    # alcançava o Prometheus e as 6 regras entravam em erro. Em host net,
+    # 127.0.0.1:9090 é o próprio Prometheus.
+    url: http://127.0.0.1:9090
     isDefault: true
+    jsonData:
+      timeInterval: 15s
   - name: Tempo
+    uid: tempo
     type: tempo
     access: proxy
-    url: http://tempo:3200
+    # Tempo segue em bridge com 3200 publicado em 127.0.0.1.
+    url: http://127.0.0.1:3200
   - name: Loki
+    uid: loki
     type: loki
     access: proxy
-    url: http://loki:3100
+    # Loki segue em bridge com 3100 publicado em 127.0.0.1.
+    url: http://127.0.0.1:3100

@@ -1,0 +1,40 @@
+# OmegaDrakon — Promtail (journal do sistema → Loki)
+# Montado em /etc/promtail/config.yaml pelo docker/tools-compose.yaml.
+#
+# Por que Promtail e não o receiver `journald` do Collector: a imagem
+# `otel/opentelemetry-collector-contrib:0.165.0` NÃO tem o binário
+# `journalctl` e o receiver depende dele (sonda real de 30/11:
+# "journalctl: executable file not found in $PATH"). O Promtail lê os
+# arquivos do journal direto, sem binário externo.
+#
+# Filtro: só unidades de USUÁRIO `od-*` (od-core, od-llm, od-suplentes,
+# od-pg-dump, ...). Kernel/cron/snap ficam de fora — o `keep` é um
+# relabel; quem precisar do journal inteiro é só retirar a regra.
+# Os logs do od-core já saem com `trace_id`/`span_id` (F2), então no
+# Grafana dá para pular do log pro trace.
+
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /var/lib/promtail/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: od
+    journal:
+      path: /var/log/journal
+      max_age: 24h
+      labels:
+        job: od
+    relabel_configs:
+      # Só unidades de usuário od-* (od-core.service, od-llm.service, ...)
+      - source_labels: [__journal__systemd_user_unit]
+        regex: od-.*
+        action: keep
+      # `unit=od-core.service` vira label de verdade (filtros no painel)
+      - source_labels: [__journal__systemd_user_unit]
+        target_label: unit

@@ -6236,6 +6236,8 @@ class APIHandler(BaseHTTPRequestHandler):
 
         Ordem de checagem:
           1. Authorization: Bearer <session_token> — valida via UserStore;
+             se não for sessão, o token cai nos passos 2 e 3 (a mesma
+             OD_API_KEY no header padrão — raspagem do Prometheus, 30/11);
           2. X-API-Key de usuário (od_...) — valida via UserStore;
           3. X-API-Key do servidor — compara com OD_API_KEY do .env.
 
@@ -6261,6 +6263,13 @@ class APIHandler(BaseHTTPRequestHandler):
             # Token inválido ou sem UserStore — cai para checagem de API key
 
         provided = self.headers.get("X-API-Key", "")
+        if not provided and auth_header.startswith("Bearer "):
+            # Mesma OD_API_KEY no header padrão (30/11): o Prometheus está em
+            # network_mode: host e raspa /metrics com bearer_token_file —
+            # credencial idêntica, só o header muda. Sessão válida já
+            # retornou acima; aqui o token segue para os passos 2 e 3
+            # (chave de usuário e chave do servidor) como se fosse X-API-Key.
+            provided = auth_header[7:].strip()
         # 2) API key de usuário (registro/login web) — só quando há UserStore
         if provided and store is not None:
             user = store.login_with_api_key(provided)

@@ -28,3 +28,15 @@ schema_config:
 
 limits_config:
   allow_structured_metadata: true
+  # Retenção de7 dias (30/11, junto da implantação): sem isto o filesystem
+  # cresce para sempre. O compactor abaixo apaga o que passou do período.
+  retention_period: 168h
+
+# Retenção por compactor (Loki 3.x): precisa de `retention_enabled` e
+# `delete_request_store` senão o limite acima é ignorado.
+compactor:
+  working_directory: /loki/compactor
+  delete_request_store: filesystem
+  retention_enabled: true
+  retention_delete_delay: 2h
+  retention_delete_worker_count: 50

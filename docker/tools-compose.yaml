@@ -295,19 +295,27 @@ services:
 #     Tempo (traces), Loki (logs), Prometheus (metrics).
 #     OD_OTEL_ENDPOINT=http://127.0.0.1:4318 no .env do od-core.
 #     Tag 0.115.0 foi removida do Docker Hub (teste do espelho 12/11/2026);
-#     0.165.0 é a estável mais próxima — stack segue não implantado.
+#     0.165.0 é a estável mais próxima — **STACK IMPLANTADA em 30/11**
+#     (compose up dos5 + promtail; ver CHANGELOG e test_observabilidade).
+#     NETWORK_MODE: HOST (corrigido 01/12, medido): o firewall da máquina
+#     bloqueia container→host em QUALQUER porta (testado com container
+#     limpo na mesma rede: host.docker.internal, gateway e portas
+#     publicadas — todas timeout). Collector e Grafana iam por
+#     host.docker.internal e não alcançavam o Prometheus host. Em host net
+#     tudo conversa por 127.0.0.1; os receivers do otlp escutam só em
+#     loopback (nada novo exposto).
 # ---------------------------------------------------------------------------
   otel-collector:
     image: otel/opentelemetry-collector-contrib:0.165.0
     container_name: od-otel-collector
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:4317:4317"
-      - "127.0.0.1:4318:4318"
-      - "192.168.0.205:4317:4317"
-      - "192.168.0.205:4318:4318"
+    network_mode: host
     volumes:
       - ./otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+      # hostmetrics: lê o /proc e o /sys DA MÁQUINA (não os do container).
+      - /proc:/hostfs/proc:ro
+      - /sys:/hostfs/sys:ro
+      - /:/hostfs:ro
     depends_on:
       - tempo
       - loki
@@ -325,6 +333,9 @@ services:
     ports:
       - "127.0.0.1:3200:3200"
       - "192.168.0.205:3200:3200"
+      # OTLP/HTTP do Tempo para o collector (host net): 4318 do host já é
+      # o receiver do próprio collector, então publica em 14318.
+      - "127.0.0.1:14318:4318"
     volumes:
       - ./tempo.yaml:/etc/tempo.yaml:ro
       - /home/alex/omegadrakon-tools/tempo:/var/tempo
@@ -353,20 +364,29 @@ services:
 
 # =============================================================================
 # 13. Prometheus — armazenamento de métricas
+#     NETWORK_MODE: HOST (decisão 30/11): a API do od-core é loopback-only
+#     (bind 127.0.0.1, decisão de segurança antiga) — de rede de bridge
+#     nenhum container alcança, então o Prometheus roda NA MÁQUINA e raspa
+#     http://localhost:8000/metrics direto (sem porta publicada: host net
+#     não usa `ports`). O collector manda os OTLP por remote write via
+#     host.docker.internal:9090 (extra_hosts no serviço).
+#     A chave do scrape fica em od_api_key (fora do repo, gerada no deploy;
+#     o od-core aceita a OD_API_KEY no header Bearer — ver _check_api_key).
 # ---------------------------------------------------------------------------
   prometheus:
     image: prom/prometheus:v2.54.0
     container_name: od-prometheus
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:9090:9090"
-      - "192.168.0.205:9090:9090"
+    network_mode: host
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - /home/alex/omegadrakon-tools/prometheus/od_api_key:/etc/prometheus/od_api_key:ro
       - /home/alex/omegadrakon-tools/prometheus:/prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+      - "--storage.tsdb.retention.size=2GB"
       - "--web.enable-lifecycle"
       - "--web.enable-remote-write-receiver"
     mem_limit: 512m
@@ -379,20 +399,57 @@ services:
     image: grafana/grafana:11.1.0
     container_name: od-grafana
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:3000:3000"
-      - "192.168.0.205:3000:3000"
+    # NETWORK_MODE: HOST (corrigido 01/12): o firewall bloqueia
+    # container→host, então em bridge o Grafana não alcançava o Prometheus
+    # (todas as 6 regras em erro). Em host net, datasources são 127.0.0.1.
+    # Escuta SÓ no IP da LAN (o 0.0.0.0 incluiria tailnet, que exige ordem);
+    # o acesso por 127.0.0.1:3000 deixa de existir.
+    network_mode: host
     volumes:
       - /home/alex/omegadrakon-tools/grafana:/var/lib/grafana
       - ./grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+      - ./grafana-alerting-contact-points.yaml:/etc/grafana/provisioning/alerting/contact-points.yaml:ro
+      - ./grafana-alerting-rules.yaml:/etc/grafana/provisioning/alerting/alert-rules.yaml:ro
+      - ./grafana-dashboards.yaml:/etc/grafana/provisioning/dashboards/dashboards.yaml:ro
+      - ./grafana-dashboards:/etc/grafana/provisioning/dashboards-json:ro
     environment:
+      - GF_SERVER_HTTP_ADDR=192.168.0.205
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:?defina GRAFANA_ADMIN_PASSWORD no .env}
       - GF_USERS_ALLOW_SIGN_UP=false
-      - GF_INSTALL_PLUGINS=grafana-clock-panel,grafana-piechart-panel
+      # Repassa os segredos pro provisioning (o Grafana expande $VAR nos
+      # arquivos — sonda de 30/11); nada literal no repo.
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:?defina TELEGRAM_BOT_TOKEN no .env}
+      # OD_TELEGRAM_ADMINS saiu daqui (30/11): o chat-id é literal no
+      # contact point (sondas); o token continua obrigatório via env.
+      # Sem GF_INSTALL_PLUGINS (removido 30/11): baixava plugin do Grafana
+      # Cloud em CADA boot — dependência de internet contra o princípio
+      # offline do espelho; o painel do OD usa só visualizações nativas.
     depends_on:
       - tempo
       - loki
       - prometheus
     mem_limit: 256m
     memswap_limit: 256m
+
+# =============================================================================
+# 15. Promtail — journal do sistema → Loki (logs do od-core)
+#     Entrou em 30/11 junto da implantação da stack: o receiver `journald`
+#     do collector não roda (a imagem não tem o binário `journalctl` —
+#     sonda real), e o Promtail lê os arquivos do journal direto.
+#     Só unidades de usuário `od-*` (filtro em docker/promtail.yaml).
+# ---------------------------------------------------------------------------
+  promtail:
+    image: grafana/promtail:3.0.0
+    container_name: od-promtail
+    restart: unless-stopped
+    volumes:
+      - ./promtail.yaml:/etc/promtail/config.yaml:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /home/alex/omegadrakon-tools/promtail:/var/lib/promtail
+    command:
+      - "-config.file=/etc/promtail/config.yaml"
+    depends_on:
+      - loki
+    mem_limit: 128m
+    memswap_limit: 128m

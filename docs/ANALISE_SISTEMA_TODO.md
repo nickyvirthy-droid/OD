@@ -101,14 +101,14 @@ contradizendo o próprio texto do documento e foram fechados:
   cobre o caso.
 - **`llm_cache` de modelo local** — testado e descartado em 17/11.
 
-Continuam abertos 14 itens (modo colapso, aviso de retorno de energia,
-`xdg-desktop-portal` e o reranker neural fechados em 30/11; R5, crédito real do
-OpenAI, cache de embedding, `upsc` antes e **enxugar o prompt fechado por
-medição em 30/11**): **código não tem mais nada aberto** — o que resta é
-decisão do dono (I1, quarentena de `revisar/`, app por papel, connection
-pools, VRAM no comparador), compra/físico (nobreak, segundo nó, mídia
-off-site, reteste 7B, PIN do Bluetooth, Homebox, WhatsApp Cloud API) e infra
-externa (OTel/Grafana/alertas).
+Continuam abertos **12 itens** (modo colapso, aviso de retorno de energia,
+`xdg-desktop-portal`, reranker neural, R5, crédito real do OpenAI, cache de
+embedding, `upsc` e enxugar o prompt fechados em 30/11; **OTel/Grafana e
+alertas fechados em 01/12** com a stack implantada e provada ao vivo):
+**código não tem mais nada aberto** — o que resta é decisão do dono (I1,
+quarentena de `revisar/`, app por papel, connection pools, VRAM no
+comparador) e compra/físico (nobreak, segundo nó, mídia off-site, reteste 7B,
+PIN do Bluetooth, Homebox, WhatsApp Cloud API).
 
 #### P0 — esta semana (barato, risco real, evidência na mão)
 
@@ -633,8 +633,8 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 ### Semana 1-2: Fundação Observabilidade — **F2 ENTREGUE em 10/11**
 - [x] F2: OTel SDK + spans + métricas + log correlacionado + check no `/health`
 - [x] F2: `BatchSpanProcessor` com exportador OTLP/HTTP ou console (em `core/telemetry.py`)
-- [ ] OTel Collector config + Dashboards Grafana (Tempo/Loki/Prometheus) — **infra**, não código
-- [ ] Alertas: p95 latency, error rate, cache hit rate, disk/memory (depende do coletor)
+- [x] OTel Collector config + Dashboards Grafana (Tempo/Loki/Prometheus) — **ENTREGUE E IMPLANTADO em 01/12**: 6 serviços de pé, collector em host net recebendo OTLP, traces reais no Tempo, logs `unit=od-core.service` no Loki, dashboard `od-visao-geral` provisionado. 23 testes em `tests/test_observabilidade.py`
+- [x] Alertas: p95 latency, error rate, cache hit rate, disk/memory — **ENTREGUE em 01/12**: 6 regras `health=ok`, contact point Telegram válido, p95 real 23 ms, `system_*` via hostmetrics; 8 defeitos medidos corrigidos no caminho (ver CHANGELOG)
 
 ### Semana 3-4: Async I/O + Connection Pooling — **F3 ENCERRADO em 10/11**
 - [x] F3: `requests` → `aiohttp` — **não aplicável**: não há `requests` nesses

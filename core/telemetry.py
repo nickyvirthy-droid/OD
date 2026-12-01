@@ -433,6 +433,16 @@ def ultima_duracao(nome: str) -> float | None:
         return _ultimas.get(nome)
 
 
+# Fronteiras do histograma em SEGUNDOS (a unidade do instrumento é "s").
+# O SDK usa, por padrão, as fronteiras em MILISSEGUNDOS (0…10000); gravando
+# segundos, toda amostra caía no balde 0…5 s e histogram_quantile devolvia
+# 0,95×5 = 4,75 s com todas as requisições abaixo de 10 ms (medido ao vivo
+# em 01/12, no alerta de p95).
+BUCKET_BOUNDARIES_S: tuple[float, ...] = (
+    0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 0.75, 1.0, 2.5, 5.0, 10.0,
+)
+
+
 def _instrumento_histograma(nome: str, atributos: dict[str, Any]) -> Any:
     meter = _meter
     if meter is None:
@@ -443,7 +453,10 @@ def _instrumento_histograma(nome: str, atributos: dict[str, Any]) -> Any:
         hist = _histogramas.get(chave)
         if hist is None:
             hist = meter.create_histogram(
-                f"{base}.seconds", unit="s", description=f"duração de {nome}"
+                f"{base}.seconds",
+                unit="s",
+                description=f"duração de {nome}",
+                explicit_bucket_boundaries_advisory=BUCKET_BOUNDARIES_S,
             )
             _histogramas[chave] = hist
         return hist

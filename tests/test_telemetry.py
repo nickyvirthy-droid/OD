@@ -180,6 +180,19 @@ class TestMetricas:
         assert "od.test.dur.seconds" in nomes
         assert "od.test.eventos" in nomes
 
+        # As fronteiras são em SEGUNDOS (unidade do instrumento). Com o
+        # padrão do SDK (milissegundos), toda amostra caía no balde 0..5 s
+        # e histogram_quantile mentia 4,75 s para p95 real de ~10 ms.
+        for recurso in dados.resource_metrics:
+            for escopo in recurso.scope_metrics:
+                for metrica in escopo.metrics:
+                    if metrica.name == "od.test.dur.seconds":
+                        pontos = metrica.data.data_points
+                        assert pontos, "histograma sem data points"
+                        limites = list(pontos[0].explicit_bounds)
+                        assert limites == list(telemetry.BUCKET_BOUNDARIES_S)
+                        assert limites[-1] <= 30, "fronteiras ainda em ms"
+
     def test_cronometrar_mede_mesmo_sem_otel(self, monkeypatch):
         monkeypatch.setenv(telemetry.ENV_LIGADO, "0")
         telemetry.configurar(forcar=True)
