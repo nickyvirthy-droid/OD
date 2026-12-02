@@ -7501,15 +7501,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 386250,
-      "commit": "1752faa",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T08:53:31-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 486393,
       "commit": "4125563",
       "branch": "master",
@@ -7769,6 +7760,15 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 99721,
+      "commit": "761dba0",
+      "branch": "master",
+      "iniciado_em": "2026-12-02T15:56:13-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7986,7 +7986,7 @@
       "iniciar/session.json",
       "iniciar/2026-12-02_conversa_omegadrakon.md"
     ],
-    "em_aberto": "Alerta nao impede o congelamento (journald pode travar junto); disco que cai sem linha de I/O nao aparece. Restart do od-core para as sondas novas entrarem no processo (registrar PID/prova no ATRIBUICOES). Se o dono quiser, o proximo passo e smartctl -a /dev/sdc -d sat e fsck -f /dev/sdc1 com o disco desmontado (exigem root).",
+    "em_aberto": "Alerta nao impede o congelamento (journald pode travar junto); disco que cai sem linha de I/O nao aparece. Restart FEITO 02/12: MainPID 99721, NRestarts 0, /health up com 37 checks (memoria e discos_usb presentes e verdes), journal -p err 0. Proximo passo opcional: smartctl -a /dev/sdc -d sat e fsck -f /dev/sdc1 com o disco desmontado (exigem root).",
     "proxima_sequencia": "Alerta de host entregue; a sequencia de codigo do dono segue no TODO (nada novo na frente)."
   },
   "apk_1472_e_comparar_acervo_2026_12_02": {
@@ -8010,6 +8010,6 @@
       "iniciar/session.json",
       "iniciar/2026-12-02_conversa_omegadrakon.md"
     ],
-    "em_aberto": "Dono instalar o APK novo (1.47.2+2087) por cima; a atualizacao in-app deve passar a funcionar. Comparacao da quarentena validada por widget test, nao vista tocando no celular (sem dispositivo/display aqui). Restart do od-core para os checks memoria/discos_usb entrarem no processo."
+    "em_aberto": "Dono instalar o APK novo (1.47.2+2087) por cima; a atualizacao in-app deve passar a funcionar. Comparacao da quarentena validada por widget test, nao vista tocando no celular (sem dispositivo/display aqui). Restart do od-core FEITO: MainPID 99721, /health up 37 checks, journal -p err 0."
   }
 }

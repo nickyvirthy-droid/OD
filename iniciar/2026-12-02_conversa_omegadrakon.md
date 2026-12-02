@@ -402,3 +402,7 @@ faltava a tela. Cada item com parecido ganhou **"Ouvir original do acervo"**
 Prova: `flutter analyze` limpo; suíte do app **279/2/0** (Rádio 6/6);
 `aapt` 1.47.2+2087; gate Python **6213/17/0**. A comparação foi validada por
 teste de widget, não tocada em celular.
+
+**Deploy:** `systemctl --user restart od-core` às 15:56 — MainPID **99721**,
+NRestarts **0**, `/health` **up** com **37 checks**, `memoria` e `discos_usb`
+verdes, `journal -p err` sem entradas. HEAD `761dba0` = `origin/master`.

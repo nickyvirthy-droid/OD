@@ -4836,3 +4836,9 @@ cliente que já existiam; teste em `app/test/radio_screen_test.dart`. Prova:
 `flutter analyze` limpo, suíte do app **279/2/0**, gate Python **6213/17/0**.
 Sem bump novo (1.47.2+2087). **Em aberto:** dono instalar por cima; restart do
 `od-core` para os checks de host.
+
+**Deploy 02/12 15:56 —** `systemctl --user restart od-core` verde: MainPID
+**99721**, NRestarts **0**, `/health` **up** com **37 checks** (`memoria`:
+RAM 69%, swap 63%, PSI 0%; `discos_usb`: sem quedas nos últimos 30 min) e
+`journalctl --user -u od-core -p err` → **No entries**. HEAD `761dba0` ==
+`origin/master`.
