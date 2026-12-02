@@ -12,6 +12,61 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.47.1] — Aba Rádio no app e caderno na hibernação de 24 h (2026-12-02)
+
+**Bump PATCH**, versionCode **2086**. Fontes atualizadas: `.env`
+(`OD_VERSION`), `core/capabilities.py` (fallback), `app/pubspec.yaml`,
+`integrations/api/server.py` (`_APP_VERSION_CODE`), `site/index.html`,
+`site/historico.html` (81 lançamentos), `docs/README_VERSAO.md` e este
+arquivo.
+
+### Caderno também hiberna (pedido do dono, 02/12)
+
+- *"coloque o caderno também, se ele ficar mais de 24 horas sem uso então não
+  tenho tanta necessidade dele"* — `flatnotes` entrou em `CANDIDATOS_PADRAO`
+  do `tools/monitor/ociosidade.py` (padrão agora `it-tools,cyberchef,flatnotes`).
+- O sinal sempre existiu: o flatnotes registra caminho/método sem User-Agent,
+  e a sonda do OD em `GET /` já era descartada; abrir uma nota gera linha em
+  outro caminho e conta como uso. **Uso frequente zera o relógio** — só
+  hiberna quem passa 24 h sem ninguém abrir.
+- Prova: `tests/test_ociosidade.py` **31 passed** (2 testes novos: nota aberta
+  conta como uso; padrão inclui o caderno). Ciclo real com `--json`:
+  candidatos `it-tools, cyberchef, flatnotes`; `flatnotes: base` (relógio
+  começou às 13:26 de 02/12); `it-tools`/`cyberchef` seguem em uso.
+
+### App: aba Rádio — ao vivo + quarentena com player
+
+- **Pedido do dono (02/12):** *"se conseguir colocar todas as opções do site do
+  app fica excelente"* — no contexto de ouvir a quarentena faixa a faixa, com o
+  PC dele sem som. Entregue primeiro o que destrava a decisão dele: **Rádio**.
+- **Aba nova no app** (`app/lib/screens/radio_screen.dart`), entre Painel e
+  Verificar — nav de 8 → **9 abas** (Config passou ao índice 8):
+  - **Ao vivo**: player do stream e o `GET /api/radio/agora` (tocando agora +
+    curiosidade, a seguir, últimas 5, ouvintes), atualizando a cada 15 s —
+    mesma cadência de `site/radio.html`.
+  - **Quarentena**: a fila de `revisar/`/`reprovadas/` com **pré-escuta**
+    (a faixa é baixada COM credencial e tocada dos bytes, porque
+    `audioplayers` 6.8.1 não manda header), chips por motivo com a contagem
+    real, "Maiores primeiro" (`ordenar=tamanho`), **aprovar** com gênero,
+    **corrigir** artista/título e **apagar** com confirmação.
+- **Contratos medidos**, não supostos: `GET /api/radio/quarentena`,
+  `.../audio?id=`, `.../acervo-audio?caminho=`, `POST .../aprovar|apagar|editar`,
+  `GET /api/radio/agora`. Stream: `:8600/radio.mp3` em HTTP (LAN/tailnet) e
+  `/radio.mp3` na mesma origem em HTTPS — mesma régua do site.
+- **Dois erros encontrados e corrigidos no caminho** (regra 25): o
+  `TextEditingController` era descartado antes do fim da animação do diálogo
+  ("used after being disposed") — agora vive num `_DialogoTexto` com `dispose`
+  próprio; e o `_player.stop()` criava o player só para parar, prendendo a tela
+  em "ocupado" — agora só para o player que já existe.
+- **Prova:** `flutter analyze` **sem issues**; `app/test/radio_screen_test.dart`
+  **6/6**; suíte do app **273 passed / 2 skipped / 0 failed**.
+- **APK publicado:** `site/OmegaDrakon.apk` (completo) e
+  `site/OmegaDrakon-arm64.apk`, `aapt` conferindo `1.47.1` / `2086` nos dois.
+- **Ambiente:** não havia JDK nesta máquina; baixado Temurin 17 portátil em
+  `.tools/` (ignorado no git) só para o build. O Chromium do Playwright
+  (`~/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome`) roda headless
+  — corrigida a afirmação anterior de que "não há Chrome": não há é display.
+
 ## Primeira mensagem após restart: de 20,7 s para 915 ms (2026-12-02, sem bump)
 
 As duas respostas de ~20 s medidas no item anterior **não eram o provedor**:
@@ -10954,33 +11009,3 @@ __signature__ = "OD // CORE"
 - Faltam `OD_META_TOKEN`, `OD_META_PHONE_ID` e `OD_META_APP_SECRET` (só a
   Meta emite); POST permanece **503**. Passo a passo em
   `docs/META_CONEXAO.md` §8.
-
-## App: aba Rádio — ao vivo + quarentena com player (2026-12-02, sem bump)
-
-- **Pedido do dono (02/12):** *"se conseguir colocar todas as opções do site do
-  app fica excelente"* — no contexto de ouvir a quarentena faixa a faixa, com o
-  PC dele sem som. Entregue primeiro o que destrava a decisão dele: **Rádio**.
-- **Aba nova no app** (`app/lib/screens/radio_screen.dart`), entre Painel e
-  Verificar — nav de 8 → **9 abas** (Config passou ao índice 8):
-  - **Ao vivo**: player do stream e o `GET /api/radio/agora` (tocando agora +
-    curiosidade, a seguir, últimas 5, ouvintes), atualizando a cada 15 s —
-    mesma cadência de `site/radio.html`.
-  - **Quarentena**: a fila de `revisar/`/`reprovadas/` com **pré-escuta**
-    (a faixa é baixada COM credencial e tocada dos bytes, porque
-    `audioplayers` 6.8.1 não manda header), chips por motivo com a contagem
-    real, "Maiores primeiro" (`ordenar=tamanho`), **aprovar** com gênero,
-    **corrigir** artista/título e **apagar** com confirmação.
-- **Contratos medidos**, não supostos: `GET /api/radio/quarentena`,
-  `.../audio?id=`, `.../acervo-audio?caminho=`, `POST .../aprovar|apagar|editar`,
-  `GET /api/radio/agora`. Stream: `:8600/radio.mp3` em HTTP (LAN/tailnet) e
-  `/radio.mp3` na mesma origem em HTTPS — mesma régua do site.
-- **Dois erros encontrados e corrigidos no caminho** (regra 25): o
-  `TextEditingController` era descartado antes do fim da animação do diálogo
-  ("used after being disposed") — agora vive num `_DialogoTexto` com `dispose`
-  próprio; e o `_player.stop()` criava o player só para parar, prendendo a tela
-  em "ocupado" — agora só para o player que já existe.
-- **Prova:** `flutter analyze` **sem issues**; `app/test/radio_screen_test.dart`
-  **6/6**; suíte do app **273 passed / 2 skipped / 0 failed**.
-- **Sem bump** (`1.47.0+2085`): o código está no repositório, mas a aba só
-  aparece no celular depois de gerar e instalar o APK novo — nada foi publicado
-  em loja nem instalado aqui.

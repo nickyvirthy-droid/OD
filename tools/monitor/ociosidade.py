@@ -13,14 +13,19 @@ relógio de ociosidade fecha esse laço sem precisar que o dono lembre.
 Sinal de uso — MEDIDO, não inventado (02/12):
     it-tools    → nginx grava o access log com User-Agent  → dá para separar
     cyberchef   → idem (nginx)
-    flatnotes   → grava sem User-Agent (só caminho/método)
+    flatnotes   → grava sem User-Agent (só caminho/método) — serve: o
+                  caderno só é usado quando alguém abre uma nota, e isso
+                  gera linha fora de `GET /` (dono, 02/12: pode hibernar)
     stirling-pdf→ **não grava requisição nenhuma** (dois `curl` reais em 02/12
                   não produziram uma linha; o log só tem o cleanup agendado)
     O OD sonda as ferramentas a cada 10 s com o UA `OmegaDrakon-Health/1.0`;
     essas linhas NÃO são uso e são descartadas na leitura.
 
 Consequência honesta: só entra no auto-estacionamento quem tem sinal
-confiável (`OD_ESTACIONAR_AUTO`, padrão `it-tools,cyberchef`). Ferramenta
+confiável (`OD_ESTACIONAR_AUTO`, padrão `it-tools,cyberchef,flatnotes`; o
+caderno entrou em 02/12 por ordem do dono — *"se ele ficar mais de 24 horas
+sem uso então não tenho tanta necessidade dele"*). O uso frequente mantém o
+relógio zerado e ele **não** hiberna. Ferramenta
 sem sinal — como o Stirling, justamente a que mais ocupa RAM — NUNCA é
 parada por suposição; abrir o access log dele é item registrado no TODO.
 
@@ -80,7 +85,9 @@ PROBE_SEM_UA = re.compile(r'"(?:GET|HEAD) / HTTP/1\.[01]" 200\s*$')
 HORAS_PADRAO = 24.0
 
 #: Só quem tem sinal confiável entra por padrão (ver docstring).
-CANDIDATOS_PADRAO = ("it-tools", "cyberchef")
+#: `flatnotes` entrou em 02/12 por ordem do dono: caderno parado 24 h pode
+#: hibernar; uso frequente nunca chega no limite.
+CANDIDATOS_PADRAO = ("it-tools", "cyberchef", "flatnotes")
 
 #: Serious do catálogo (o comando nunca é montado com texto de fora).
 SERVICOS_CONHECIDOS = frozenset({

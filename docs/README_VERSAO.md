@@ -7,6 +7,60 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.47.1] — ABA RÁDIO NO APP: AO VIVO E QUARENTENA COM PLAYER 🜂 (2026-12-02)
+
+**Bump PATCH** (correção + capacidade no app), versionCode **2086**.
+
+### 1. Pedido
+
+*"se conseguir colocar todas as opções do site do app fica excelente"* —
+dito no contexto de ouvir a quarentena faixa a faixa, com o PC do dono sem
+som. Depois: *"Gere o APK novo do app para eu instalar no celular"*.
+
+### 2. O que entrou
+
+- **Aba Rádio** (`app/lib/screens/radio_screen.dart`), entre Painel e
+  Verificar (nav 8 → 9 abas; Config no índice 8).
+  - **Ao vivo:** player do stream (`:8600/radio.mp3` em HTTP, `/radio.mp3` em
+    HTTPS) + `GET /api/radio/agora` a cada 15 s — tocando agora, curiosidade,
+    a seguir, últimas 5 e ouvintes.
+  - **Quarentena:** pré-escuta por faixa (o app baixa o áudio com credencial e
+    toca dos bytes, porque `audioplayers` 6.8.1 não manda header), chips por
+    motivo com a contagem real, "Maiores primeiro", **aprovar** com gênero,
+    **corrigir** artista/título e **apagar** com confirmação.
+- **Caderno na mesma hibernação** (pedido do dono): `flatnotes` entrou em
+  `OD_ESTACIONAR_AUTO` (padrão `it-tools,cyberchef,flatnotes`). O sinal já
+  existia — abrir uma nota gera linha fora de `GET /`, e a sonda do OD era
+  descartada. Uso frequente nunca chega no limite; 24 h sem uso estaciona.
+- Cliente e modelos em `app/lib/services/od_api.dart` (`getRadioAgora`,
+  `getQuarentena`, `getQuarentenaAudio`, `getAcervoAudio`, `aprovarQuarentena`,
+  `apagarQuarentena`, `editarQuarentena`, `radioStreamUri`).
+
+### 3. Erros corrigidos no caminho (regra 25)
+
+1. `TextEditingController` descartado antes do fim da animação do diálogo
+   ("used after being disposed") → `_DialogoTexto` com `dispose` próprio.
+2. `_player.stop()` criava o player só para parar e prendia a tela em
+   "ocupado" → só para o player que já existe.
+
+### 4. Prova
+
+- `flutter analyze` → **No issues found**.
+- `app/test/radio_screen_test.dart` → **6/6**; suíte do app **273 passed /
+  2 skipped / 0 failed**; `tests/test_ociosidade.py` → **31 passed**.
+- APK: `aapt` reporta `versionCode='2086' versionName='1.47.1'` nos dois
+  (completo e arm64); `tools/verificar_apk_versao.py` → *OK: 2 APK(s) com
+  1.47.1+2086*. Publicados em `site/OmegaDrakon.apk` e
+  `site/OmegaDrakon-arm64.apk`.
+- **Nota de ambiente:** esta máquina não tinha JDK; baixado um Temurin 17
+  portátil em `.tools/` (ignorado no git) para o build. O Chromium do
+  Playwright existe e roda headless — só não há display.
+
+### 5. Limites declarados
+
+A tela **não foi vista rodando no celular**: foi validada por testes e pelo
+build. O dono instala o APK por cima do anterior.
+
 ## [1.47.0] — ATUALIZADOR DE SO NO CELULAR E NO PAINEL: PACOTES, FIRMWARES, FALHAS E REBOOT PENDENTE 🜂 (2026-11-26)
 
 **Bump MINOR** (capacidade nova compatível), versionCode **2085**.

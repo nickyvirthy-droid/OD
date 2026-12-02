@@ -313,3 +313,39 @@ máquina: a tela **não foi vista**, só testada.
 Sem bump (`1.47.0+2085`): o código está no repositório, mas a aba só aparece no
 celular depois de gerar e instalar o APK novo — isso não foi feito aqui. Próximo
 da fila: Marketplace.
+
+## 6) Release 1.47.1+2086 e o caderno na hibernação (02/12)
+
+### APK a pedido do dono
+
+*"Gere o APK novo do app para eu instalar no celular"*. Como é deploy de
+mudança do app, fiz **bump PATCH 1.47.1+2086** nas 6 fontes de sempre, e não um
+build solto — assim o próprio atualizador do app também pode entregar.
+
+O build falhou primeiro por **falta de JDK** nesta máquina (`/usr/lib/jvm`
+vazio, nenhum `javac`); o Android SDK estava lá. Baixei um **Temurin 17
+portátil** em `.tools/` (ignorado no git) e rodei `app/build_apk.sh`:
+`aapt` → `1.47.1` / `2086` no completo e no arm64, `verificar_apk_versao.py`
+OK, publicados em `site/OmegaDrakon.apk` e `site/OmegaDrakon-arm64.apk`.
+
+### Correção de uma afirmação minha
+
+Eu vinha dizendo que \"não há Chrome no servidor\". O dono corrigiu: o que falta
+é **display**. Conferi: existe o Chromium do Playwright em
+`~/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome`, e ele roda
+headless (screenshot de `site/index.html` gerado agora, mostrando o badge
+v1.47.1). Passo a usar isso em verificação visual.
+
+### Caderno também hiberna
+
+*"coloque o caderno também, se ele ficar mais de 24 horas sem uso… e se for
+muito usado nem vai hibernar."* O sinal já existia: o `flatnotes` registra
+caminho/método sem User-Agent, e a sonda do OD em `GET /` já era descartada.
+Abrir uma nota gera linha em outro caminho e conta como uso — então uso
+frequente zera o relógio e 24 h parado estaciona. `flatnotes` entrou em
+`CANDIDATOS_PADRAO` (`it-tools,cyberchef,flatnotes`); nada de `.env`, porque
+`OD_ESTACIONAR_AUTO` não está setado.
+
+Prova: `tests/test_ociosidade.py` **31 passed** (2 novos) e o ciclo real
+`--json` mostrando `flatnotes: base` (relógio começou 13:26) e as outras duas
+em `uso`.

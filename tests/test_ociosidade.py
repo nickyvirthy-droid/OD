@@ -98,6 +98,17 @@ class TestLinhasDeUso:
         )
         assert oc.linhas_de_uso(log) == 1
 
+    def test_caderno_aberto_conta_como_uso_mesmo_sem_ua(self) -> None:
+        # Dono, 02/12: o caderno entra na hibernação de 24 h. Abrir uma nota
+        # é uso, e o flatnotes registra sem User-Agent — só o caminho muda.
+        log = (
+            '2026-12-02 14:10:00 [INFO]: 10.0.0.5:4000 - '
+            '"GET /note/abc123 HTTP/1.1" 200\n'
+            '2026-12-02 14:10:05 [INFO]: 10.0.0.5:4000 - '
+            '"GET /api/notes/abc123 HTTP/1.1" 200\n'
+        )
+        assert oc.linhas_de_uso(log) == 2
+
     def test_log_vazio_ou_none_nao_conta(self) -> None:
         assert oc.linhas_de_uso("") == 0
         assert oc.linhas_de_uso(None) == 0  # type: ignore[arg-type]
@@ -118,6 +129,11 @@ class TestConfiguracao:
 
     def test_candidatos_do_env(self) -> None:
         assert oc.candidatos("it-tools, cyberchef") == ["it-tools", "cyberchef"]
+
+    def test_padrao_inclui_o_caderno(self, monkeypatch) -> None:
+        # Ordem do dono (02/12): caderno parado 24 h também estaciona.
+        monkeypatch.delenv("OD_ESTACIONAR_AUTO", raising=False)
+        assert "flatnotes" in oc.candidatos()
 
     def test_candidato_fora_do_catalogo_e_ignorado(self) -> None:
         assert oc.candidatos("it-tools, hacker-tool") == ["it-tools"]

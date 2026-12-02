@@ -208,3 +208,6 @@ backups/
 
 # Mapas offline (recortes .pmtiles, 1-3 GB cada): ficam fora do git.
 site/maps/*.pmtiles
+
+# JDK portátil de build do app (baixado 02/12, fora do git)
+.tools/

@@ -4794,3 +4794,14 @@ Dois erros reais achados pelos testes e corrigidos: controller descartado antes
 do fim da animação do diálogo e `_player.stop()` criando o player só para
 parar. Prova: `flutter analyze` limpo, **6/6** no teste novo, suíte do app
 **273/2/0**. Sem bump (`1.47.0+2085`): falta gerar/instalar o APK no celular.
+
+### 02/12/2026 — Release 1.47.1+2086: aba Rádio e caderno hibernando (autor: Freebuff/Buffy)
+
+Bump **PATCH** em 6 fontes (`.env`, `core/capabilities.py`, `pubspec.yaml`,
+`_APP_VERSION_CODE`, `site/index.html`, `site/historico.html`) + README_VERSAO.
+`app/build_apk.sh` rodou com JDK 17 portátil em `.tools/` (a máquina não tinha
+Java); `aapt` confere **1.47.1 / 2086** nos dois APKs, publicados em `site/`.
+Também a pedido do dono: `flatnotes` entrou em `OD_ESTACIONAR_AUTO`
+(`it-tools,cyberchef,flatnotes`) — abrir nota conta como uso, então uso
+frequente não hiberna; 24 h sem uso estaciona. `tests/test_ociosidade.py`
+**31 passed**; ciclo real com `flatnotes: base`.

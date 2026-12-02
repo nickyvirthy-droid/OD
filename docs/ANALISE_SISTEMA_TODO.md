@@ -2114,8 +2114,12 @@ dono. O que já existe e o que falta está em cada item.
       sem uso rodam `docker compose stop` (argv fixo, só serviço do catálogo).
       Religar/reboot recomeça a contagem; log ilegível nunca para nada.
       Sinal medido: `it-tools`/`cyberchef` gravam UA (separável), `flatnotes`
-      não, `stirling-pdf` **nada** — por isso o padrão é
-      `OD_ESTACIONAR_AUTO=it-tools,cyberchef`. Prova:
+      grava caminho/método sem UA e `stirling-pdf` **nada** — por isso o
+      padrão era `it-tools,cyberchef`. **Atualizado 02/12:** o caderno entrou
+      por ordem do dono (*"coloque o caderno também, se ele ficar mais de 24
+      horas sem uso"*) — padrão agora `it-tools,cyberchef,flatnotes`; abrir
+      uma nota gera linha fora de `GET /` e conta como uso, então uso
+      frequente nunca chega no limite. Prova:
       `tests/test_ociosidade.py` **29 passed**, timer instalado com primeiro
       ciclo no journal e `/health` mostrando `estacionada` com agregado `up`.
       No ensaio real o script estacionou as duas por falso ocioso (usava o
@@ -2173,8 +2177,10 @@ dono. O que já existe e o que falta está em cada item.
         contagem real, "Maiores primeiro", **aprovar** com gênero,
         **corrigir** artista/título e **apagar** com confirmação. Prova:
         `flutter analyze` limpo, **6/6** no teste novo, suíte do app
-        **273 passed / 2 skipped / 0 failed**. Sem bump: a aba só aparece no
-        celular depois do APK novo (nada instalado/publicado aqui).
+        **273 passed / 2 skipped / 0 failed**. **APK 1.47.1+2086 gerado e
+        publicado** (`site/OmegaDrakon*.apk`, `aapt` conferindo os dois): a
+        aba chega ao celular instalando por cima ou pelo atualizador do app.
+        Faltou só o dono instalar.
   - [ ] **Marketplace** (próximo da mesma fila): `marketplace.html` consome a
         API de plugins; o app já tem `RegistryScreen` (loja do `/registry`).
         Resolve: ver a API usada pela página e expor a lista/instalação no app.
