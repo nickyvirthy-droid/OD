@@ -1,4 +1,29 @@
 {
+  "estacionar_apos_24h_2026_12_02": {
+    "updated_at": "2026-12-02T10:30:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (02/12): 'sim, 24 horas acho viavel' — fechando o item de 30/11 'Desligar sozinho apos X horas sem uso'.",
+    "sinal_medido": "curl com UA OD-Probe-Test/1.0 + docker logs --since 2m: it-tools e cyberchef (nginx) gravam cada requisicao COM User-Agent (separa das sondas de 10 s do OD); flatnotes grava sem UA (filtravel pela linha crua); stirling-pdf NAO grava requisicao nenhuma (dois curl reais, zero linha; log so tem cleanup agendado).",
+    "feito": "tools/monitor/ociosidade.py (novo): docker inspect StartedAt/Status + docker logs --since, filtro linhas_de_uso (UA OmegaDrakon-Health/1.0 e a linha crua sem UA), estado atomico em data/ferramentas_ociosidade.json, e apos OD_ESTACIONAR_HORAS (padrao 24) roda docker compose stop com argv fixo e so servico do catalogo; Telegram best-effort; --json/--horas/--sem-aviso. systemd/od-ociosidade.service+.timer (15 min, OnBootSec 10min) instalados e habilitados. Padrao OD_ESTACIONAR_AUTO=it-tools,cyberchef (stirling fica fora por falta de sinal; checkbox novo no fim do TODO).",
+    "defeito_corrigido_no_turno": "O primeiro ciclo real (sem estado) usou o StartedAt de ~37 h como 'ultimo uso' e ESTACIONOU it-tools e cyberchef sem ter lido o log do periodo (falso ocioso). Corrigido: sem historico o relogio comeca AGORA; StartedAt so reinicia a contagem quando ja existe ultimo uso (religar/reboot). Regressao: test_sem_historico_nao_usa_start_antigo_como_ultimo_uso. As duas foram religadas no mesmo passo (compose start) e o ciclo seguinte deu 'base'.",
+    "provas": "tests/test_ociosidade.py 29 passed (sinal, config, decisao pura, ciclo com docker falso, falha do compose, aviso quebrado, estado corrompido, argv fixo do stop, CLI). Ao vivo: timer NEXT 10:36:26 e primeiro ciclo no journal ('it-tools: uso (running)', 'cyberchef: uso (running)'); /health ok=true up com tool_it_tools/tool_cyberchef 'estacionada de proposito (container exited)' enquanto as duas estavam paradas (prova viva que faltava do item anterior); units_instaladas voltou a up depois de instalar as units.",
+    "sem_bump": "1.47.0+2085 (ferramenta + timer; nada no app). Sem restart do od-core.",
+    "arquivos": [
+      "tools/monitor/ociosidade.py (novo)",
+      "systemd/od-ociosidade.service (novo)",
+      "systemd/od-ociosidade.timer (novo)",
+      "tests/test_ociosidade.py (novo)",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-12-02_conversa_omegadrakon.md",
+      "txt.txt (nao rastreado)",
+      "~/.config/systemd/user/od-ociosidade.{service,timer} (fora do repo)"
+    ],
+    "proxima_sequencia": "§4: 'Perguntar ao OD ao vivo qual modelo respondeu' (1 requisicao de cota) — unico item implementavel restante. O resto depende do dono (I1, quarentena de revisar/, app por papel, connection pools, VRAM no comparador, nobreak USB, segundo no, midia off-site, reteste 7B, PIN do Bluetooth, Homebox foto, WhatsApp Cloud API) e o novo checkbox do access log do Stirling exige recriar container (ordem).",
+    "transcricao": "iniciar/2026-12-02_conversa_omegadrakon.md (§2)"
+  },
   "estacionada_nao_grita_2026_12_02": {
     "updated_at": "2026-12-02T10:05:00-03:00",
     "autor": "Freebuff (Buffy)",

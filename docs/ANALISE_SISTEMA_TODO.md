@@ -2096,14 +2096,21 @@ dono. O que já existe e o que falta está em cada item.
       **17**, rotas 160 → 162, gate **6120 / 16 / 0**, restart verde MainPID
       2577520 e ida-e-volta provada ao vivo (religou `it-tools` e voltou a
       estacionar). Resolve: dono sem terminal religa em 1 clique.
-- [ ] **Desligar sozinho após X horas sem uso** (pedido do dono 30/11, logo
+- [x] **Desligar sozinho após X horas sem uso** (pedido do dono 30/11, logo
       após o botão de religar — *"religar… ela volta a desligar depois de um
-      tempo sem usar, 24 horas?"*) — hoje **não existe**: medido 30/11, não há
-      nenhum cron, timer, action ou variável que pare container por inatividade
-      (religou, fica até você parar; `restart: unless-stopped` só religa em
-      crash). Ideia: um relógio de ociosidade — para a ferramenta quando fica
-      N horas (ex.: 24 h) sem requisição, mantendo o botão de religar.
-      Resolve: "religou e esqueceu" sem que a RAM fique presa pra sempre.
+      tempo sem usar, 24 horas?"*) — **FEITO 02/12, com 24 h (número fechado
+      pelo dono):** `tools/monitor/ociosidade.py` + `od-ociosidade.timer`
+      (15 min) lêem o log, descartam as nossas sondas de 10 s, e após 24 h
+      sem uso rodam `docker compose stop` (argv fixo, só serviço do catálogo).
+      Religar/reboot recomeça a contagem; log ilegível nunca para nada.
+      Sinal medido: `it-tools`/`cyberchef` gravam UA (separável), `flatnotes`
+      não, `stirling-pdf` **nada** — por isso o padrão é
+      `OD_ESTACIONAR_AUTO=it-tools,cyberchef`. Prova:
+      `tests/test_ociosidade.py` **29 passed**, timer instalado com primeiro
+      ciclo no journal e `/health` mostrando `estacionada` com agregado `up`.
+      No ensaio real o script estacionou as duas por falso ocioso (usava o
+      `StartedAt` de 37 h sem ler o log) — corrigido com regressão e as duas
+      religadas no mesmo turno.
 - [x] **/health e Telegram não gritam com ferramenta estacionada de propósito**
       (pedido do dono 30/11 — *"um jeito do health não ficar me incomodando…
       foi eu quem pediu, então está OK"*) — **FEITO 02/12:**
@@ -2118,6 +2125,17 @@ dono. O que já existe e o que falta está em cada item.
       completo e `/health` `up` com as 3 paradas. Resolve: sinal honesto sem
       alarme permanente para parada permanente (antes: `/health`
       `ok=false · degraded` e "Ferramenta fora" no Telegram ~2 min depois).
+
+- [ ] **Stirling-pdf entra no auto-estacionar quando tiver sinal de uso**
+      (achado 02/12, regra 27: anotado no fim, não na frente) — medido que o
+      Stirling **não grava requisição nenhuma** (dois `curl` reais, zero
+      linha; o log só tem o cleanup agendado), então não há como provar
+      ociosidade. É a ferramenta que mais ocupa RAM (~396 MiB), então é a
+      que mais ganharia: ligar o access log do Jetty/Spring
+      (`server.tomcat.accesslog.enabled` ou equivalente da imagem) e incluir
+      `stirling-pdf` em `OD_ESTACIONAR_AUTO`. Exige recriar o container —
+      estado externo, só com ordem. Resolve: parar o maior consumidor sem
+      precisar de fé.
 
 ---
 

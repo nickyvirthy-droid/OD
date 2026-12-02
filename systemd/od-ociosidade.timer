@@ -1,0 +1,13 @@
+[Unit]
+Description=Timer do estacionamento por ociosidade (15 min; 24 h sem uso = para)
+Requires=od-ociosidade.service
+
+[Timer]
+# 10 min após o boot (dá tempo de os containers subirem) e a cada 15 min.
+OnBootSec=10min
+OnUnitActiveSec=15min
+AccuracySec=1min
+Unit=od-ociosidade.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,23 @@
+[Unit]
+Description=Omega Drakon - Estaciona ferramenta ociosa (24 h sem uso)
+Documentation=https://github.com/nickyvirthy-droid/OD
+# Não depende do od-core: fala direto com o docker (`compose stop`), como a
+# sonda dos suplentes. Se o core estiver caído, o relógio continua valendo.
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/alex/OmegaDrakon
+# Telegram do dono (aviso só quando estaciona de verdade).
+EnvironmentFile=-/home/alex/OmegaDrakon/.env
+ExecStart=/home/alex/OmegaDrakon/.venv/bin/python tools/monitor/ociosidade.py
+TimeoutStartSec=180
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=od-ociosidade
+
+# Segurança (mesmo desenho do od-suplentes): sem privilégio novo, só a pasta
+# de estado é escrita.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/home/alex/OmegaDrakon/data

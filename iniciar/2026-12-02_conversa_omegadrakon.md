@@ -102,3 +102,62 @@ decisão da sonda.
 `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (item fechado com prova;
 abertos **16 → 15**), `iniciar/session.json`,
 `iniciar/ATRIBUICOES.md` e esta transcrição. `txt.txt` + Telegram com o resumo.
+
+---
+
+## §2 — "sim, 24 horas acho viável": estacionar sozinho após 24 h sem uso
+
+**Pedido do dono:** resposta ao fim do §1 — *"sim, 24 horas acho viável"*.
+
+### Sinal medido antes de desenhar (regra 5)
+
+Requisições reais (`curl` com UA `OD-Probe-Test/1.0`) em 8400/8430/8100/8200 e
+`docker logs --since 2m`:
+
+| ferramenta | o que o log mostra | dá para separar uso das sondas? |
+|---|---|---|
+| `it-tools` | access log do nginx **com UA** | sim (UA `OmegaDrakon-Health/1.0`) |
+| `cyberchef` | idem | sim |
+| `flatnotes` | `"GET / HTTP/1.1" 200` **sem UA** | sim pela linha crua |
+| `stirling-pdf` | **nenhuma linha de requisição** (só cleanup agendado) | **não** |
+
+Consequência: só entra no auto-estacionamento quem tem sinal confiável
+(padrão `OD_ESTACIONAR_AUTO=it-tools,cyberchef`). O Stirling — o maior
+consumidor de RAM (~396 MiB) — **não** é parado por suposição; a pendência
+(ligar o access log do Jetty e incluí-lo) ficou anotada no fim do TODO.
+
+### Implementação
+
+- `tools/monitor/ociosidade.py` (novo): lê `docker inspect` (StartedAt/Status),
+  `docker logs --since`, filtra as nossas sondas (`linhas_de_uso`), mantém
+  `data/ferramentas_ociosidade.json` (gravação atômica) e, após
+  `OD_ESTACIONAR_HORAS` (padrão **24**), roda
+  `docker compose -f docker/tools-compose.yaml stop <serviço>` — argv fixo,
+  só serviço do catálogo. Aviso no Telegram é best-effort (falha não derruba
+  o ciclo). `--json` para o timer, `--horas`/`--sem-aviso` para ensaio.
+- `systemd/od-ociosidade.service` + `.timer` (15 min, `OnBootSec=10min`).
+  Instalados e habilitados; primeiro ciclo no journal às 10:21:26.
+- `tests/test_ociosidade.py` (novo): **29 testes** sem docker e sem rede.
+
+### Defeito medido no ensaio real (e corrigido no mesmo turno)
+
+O primeiro `ciclo` de verdade (sem estado) usou o `StartedAt` de ~37 h como
+"último uso" e **estacionou `it-tools` e `cyberchef`** — falso ocioso, porque
+o log daquele período nunca foi lido. Corrigido: sem histórico o relógio
+começa **agora** (`base`), e `StartedAt` só serve para reiniciar a contagem
+quando já existe último uso (religar/reboot). Regressão:
+`test_sem_historico_nao_usa_start_antigo_como_ultimo_uso`. As duas foram
+religadas no mesmo passo (`compose start`), estado `base` às 10:20:50.
+
+### Prova ao vivo aproveitando a parada acidental
+
+Com as duas paradas, `GET /health` respondeu `ok=true · up` com
+`tool_it_tools` e `tool_cyberchef` → `estacionada de propósito (container
+exited)` — a prova viva que faltava no §1.
+
+### Estado
+
+Timer ativo (`NEXT 10:36:26`), journal com `it-tools: uso (running)` /
+`cyberchef: uso (running)`, `units_instaladas` voltou a `up` depois de
+instaladas. Gate completo rodado depois da mudança. Sem bump
+(`1.47.0+2085`), sem restart do `od-core` (ferramenta + timer, nada no app).

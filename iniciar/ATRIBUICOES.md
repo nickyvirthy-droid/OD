@@ -9,6 +9,44 @@
 
 ---
 
+## 02/12/2026 — Estacionar sozinho após 24 h sem uso (timer + sinal de log)
+
+**Autor:** Freebuff (Buffy) — ordem do dono: *"sim, 24 horas acho viável"*,
+respondendo ao item que ele pediu em 30/11.
+
+### Criados
+
+- `tools/monitor/ociosidade.py` — vigia de ociosidade: `docker inspect`
+  (StartedAt/Status) + `docker logs --since`, filtro das nossas sondas
+  (`linhas_de_uso`), estado em `data/ferramentas_ociosidade.json` (atômico) e
+  `docker compose stop` após `OD_ESTACIONAR_HORAS` (padrão **24**), argv fixo
+  e só serviço do catálogo; Telegram best-effort.
+- `systemd/od-ociosidade.service` + `.timer` (15 min; instalados e
+  habilitados nesta sessão).
+- `tests/test_ociosidade.py` — **29 testes** sem docker/rede (sinal, config,
+  decisão, ciclo, falha do compose, aviso quebrado, estado corrompido, argv
+  do stop, CLI).
+
+### Modificados
+
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (item fechado; novo
+  checkbox no fim: Stirling sem access log), `iniciar/session.json`,
+  `iniciar/2026-12-02_conversa_omegadrakon.md` (§2), `txt.txt` (não rastreado).
+
+### Intenção + estado
+
+**Intenção:** "religou e esqueceu" não pode prender RAM para sempre, sem
+parar por suposição. **Estado: PRONTO, no ar.** Sinal **medido**: `it-tools`
+e `cyberchef` (nginx) gravam UA; `flatnotes` grava sem UA; `stirling-pdf` não
+grava requisição nenhuma — então o padrão é `it-tools,cyberchef` e o Stirling
+fica fora até ter access log. **Defeito do ensaio real corrigido no mesmo
+turno:** sem histórico o script usava o `StartedAt` de 37 h como último uso e
+estacionou as duas (falso ocioso) — agora o relógio começa em "agora", com
+regressão de teste e as duas religadas. Timer ativo (próximo 10:36:26),
+primeiro ciclo no journal. **Pela metade:** nada. Sem bump.
+
+---
+
 ## 02/12/2026 — Ferramenta estacionada de propósito não grita no `/health` nem no Telegram
 
 **Autor:** Freebuff (Buffy) — pedido do dono de 30/11 (*"um jeito do health não

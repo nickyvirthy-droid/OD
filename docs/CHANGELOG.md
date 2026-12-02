@@ -12,6 +12,42 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Estacionar sozinho após 24 h sem uso (2026-12-02, sem bump)
+
+Fecha o pedido do dono de 30/11 — *"religar… ela volta a desligar depois
+de um tempo sem usar, 24 horas?"* — com o número fechado por ele em 02/12:
+**24 horas**. Antes não existia nada: religou, ficava até alguém parar.
+
+`tools/monitor/ociosidade.py` + `systemd/od-ociosidade.service/.timer`
+(a cada 15 min): lê o log da ferramenta, descarta as nossas sondas
+de 10 s (UA `OmegaDrakon-Health/1.0` e a linha crua do flatnotes), marca
+`ultimo_uso`, e depois de 24 h sem uso roda `docker compose stop` — argv
+fixo e só serviço do catálogo. O botão **Religar** do `/admin` continua
+valendo, e o `/health` mostra `estacionada` (não `degraded`).
+
+**Sinal medido antes de escolher (02/12):** `it-tools` e `cyberchef` (nginx)
+gravam cada requisição com User-Agent → separáveis das sondas; `flatnotes`
+grava sem UA; **`stirling-pdf` não grava requisição nenhuma** (dois `curl`
+reais, zero linha). Por isso o padrão é `OD_ESTACIONAR_AUTO=it-tools,cyberchef`
+e quem não tem sinal confiável **nunca** é parado por suposição — o Stirling,
+justamente o que mais ocupa RAM, fica de fora até ter access log (checkbox
+aberto no TODO). Log ilegível também nunca autoriza parar, e container
+parado zera o relógio; religar/reboot recomeça a contagem a partir do start.
+
+**Defeito medido no ensaio e corrigido antes de publicar:** o primeiro
+`ciclo` real (sem estado) usou o `StartedAt` de 37 h como "último uso" e
+estacionou `it-tools`/`cyberchef` sem ter lido o log desse período — falso
+ocioso. Agora, sem histórico, o relógio começa **agora** (regressão coberta
+por `test_sem_historico_nao_usa_start_antigo_como_ultimo_uso`), e as duas
+foram religadas no mesmo passo.
+
+**Provas:** `tests/test_ociosidade.py` **29 passed**; timer instalado e
+`od-ociosidade.timer` com próximo disparo em 15 min, primeiro ciclo no
+journal *"it-tools: uso (running)"*; `/health` mostrou ao vivo
+`tool_it_tools`/`tool_cyberchef` `estacionada de propósito (container exited)`
+com agregado `up` enquanto as duas estavam paradas; `units_instaladas`
+voltou a `up` com as units novas.
+
 ## Ferramenta estacionada de propósito não grita no `/health` nem no Telegram (2026-12-02, sem bump)
 
 Fecha o pedido do dono de 30/11 (*"um jeito do health não ficar me
