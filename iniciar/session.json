@@ -1,4 +1,26 @@
 {
+  "prova_motor_ao_vivo_2026_12_02": {
+    "updated_at": "2026-12-02T10:55:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (02/12): 'prossiga' — item seguinte da sequencia: 'Perguntar ao OD ao vivo qual modelo respondeu' (ultimo item de codigo do TODO).",
+    "defeito_medido": "1a pergunta real (POST /message, profile=guardian): route=llm, llm_used=groq, cached=false, mas a resposta foi 'O modelo Gemini da cadeia Omega Drakon esta respondendo'. Causa: o prompt pedia 'perguntado sobre o modelo, diga qual da cadeia respondeu' — o modelo nao ve o elo, entao preencheu com palpite.",
+    "correcao": "agents/nicky_virthy/personality.py: bloco Motor reescrito — o elo efetivo e visivel so para o runtime; o modelo deve dizer que a cadeia e Groq -> Gemini -> Qwen local e apontar o campo llm_used da resposta (e o /capabilities), e nunca afirmar provedor especifico. Nova guarda tests/test_personality.py::test_motor_nao_pede_para_adivinhar_o_elo nos 3 papeis (admin/user/anon).",
+    "provas": "Gate COMPLETO 6137 passed / 24 skipped / 0 failed (273,55 s). Commit bc9d64d em origin/master e restart verde: MainPID 837799, NRestarts=0, /health ok=true up 35 checks transitorios=[]. Prova viva depois do restart (mesma pergunta, texto levemente diferente para nao cachear): route=llm llm_used=groq cached=false -> 'A cadeia de resposta e Groq -> Gemini -> Qwen local. O modelo efetivo esta indicado no campo llm_used da resposta.' Sem afirmar provedor falso.",
+    "observacao": "As duas respostas levaram ~18,5 s e ~20,7 s (contra 0,9 s medidos em 30/11). Nao tratado neste turno: e latencia de provedor/pipeline, nao da mudanca de prompt; fica registrado como observacao medida.",
+    "sem_bump": "1.47.0+2085 (texto de prompt).",
+    "arquivos": [
+      "agents/nicky_virthy/personality.py",
+      "tests/test_personality.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-12-02_conversa_omegadrakon.md",
+      "txt.txt (nao rastreado)"
+    ],
+    "proxima_sequencia": "Fila de codigo ZERADA de novo. Resta o que depende do dono: decisao (I1, quarentena de revisar/, app por papel, connection pools, VRAM no comparador), compra/fisico (nobreak USB, segundo no, midia off-site, reteste 7B, PIN do Bluetooth, foto->Homebox, WhatsApp Cloud API) e o access log do Stirling (exige recriar container).",
+    "transcricao": "iniciar/2026-12-02_conversa_omegadrakon.md (§3)"
+  },
   "estacionar_apos_24h_2026_12_02": {
     "updated_at": "2026-12-02T10:30:00-03:00",
     "autor": "Freebuff (Buffy)",
@@ -31,7 +53,7 @@
     "estado_encontrado": "date 2026-12-02T09:32:38-03:00; HEAD == origin/master == d2f1b58 (stack de observabilidade de 01/12), arvore limpa; od-core active MainPID 3952580 NRestarts=0; GET /health (porta 8000) ok=true up, llm 3 providers (groq, gemini, gemma-local); brief multi-IA no checkpoint de 01/12; TODO com 16 abertos.",
     "causa_medida": "A sonda das ferramentas e HTTP: container parado = porta recusada = ok=False -> check tool_* nao-critico -> /health ok=false degraded e notifier manda 'Ferramenta fora' apos 120 s. O estado do container ja era lido (estados_containers) mas nao entrava na decisao da sonda.",
     "feito": "core/nomad_tools.py: ESTADOS_ESTACIONADA={'exited'}; NomadToolsMonitor aceita 'estados' (default estados_containers) e _estado_containers() com o mesmo cache TTL da sonda (docker so e consultado quando a sonda HTTP falha); _resultado_fora() devolve ok=True/estacionada=True quando o container esta exited (detalhe 'estacionada de proposito (container exited)'); resumo() ganhou 'estacionadas' fora da conta de up/fora. Crash nao cai em exited porque restart=unless-stopped religa; docker indisponivel = desconhecido e nunca finge estacionada. server.py: card 'Stack Nomade' mostra '6/9 +3 estacionada(s)'. notifier sem mudanca (decide por ok).",
-          "provas": "tests/test_nomad_tools.py 118 passed (TestEstacionada com 9 novos: exited recusado e 5xx, running fora, ausente/desconhecido, provedor que explode, uma consulta ao docker por janela, resumo separando contas, /health up com tudo estacionado, notifier sem alerta); focados 141 passed; gate COMPLETO 6107 passed / 24 skipped / 0 failed (294,77 s). Helper _monitor_com_sonda passou a injetar estados=running por padrao (sem isso os testes de 'fora' consultariam o docker real).",
+    "provas": "tests/test_nomad_tools.py 118 passed (TestEstacionada com 9 novos: exited recusado e 5xx, running fora, ausente/desconhecido, provedor que explode, uma consulta ao docker por janela, resumo separando contas, /health up com tudo estacionado, notifier sem alerta); focados 141 passed; gate COMPLETO 6107 passed / 24 skipped / 0 failed (294,77 s). Helper _monitor_com_sonda passou a injetar estados=running por padrao (sem isso os testes de 'fora' consultariam o docker real).",
     "restart_verde": "Commit 774324c em origin/master; systemctl --user restart od-core -> MainPID 778229, NRestarts=0, ActiveState=active, GET /health ok=true up 35 checks transitorios=[], journal -p err desde o restart = No entries.",
     "prova_ao_vivo": "As 3 estacionadas de 30/11 estao RODANDO outra vez (8400/8430/8100 = HTTP 200), entao o /health vivo nao exercita o caso. Prova com docker REAL em sandbox descartavel: compose up -> stop -> `docker compose ps -a` devolveu 'od_park-od-probe-1 exited' -> estado in ESTADOS_ESTACIONADA True -> monitor real (porta recusada) devolveu ok=True status=up estacionada=True detail 'od-probe estacionada de proposito (container exited)'; resumo estacionadas=['od-probe'], fora=[]; HealthMonitor agregou ok=True/up. Sandbox removido (compose down -v + rm -rf), 0 residuo.",
     "sem_bump": "1.47.0+2085 (monitoramento/painel, nada no contrato do app).",
@@ -7456,15 +7478,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2450715,
-      "commit": "b3c1afd",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T01:54:16-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2457865,
       "commit": "285781b",
       "branch": "master",
@@ -7721,6 +7734,15 @@
       "commit": "774324c",
       "branch": "master",
       "iniciado_em": "2026-12-02T09:49:56-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 837799,
+      "commit": "bc9d64d",
+      "branch": "master",
+      "iniciado_em": "2026-12-02T10:42:07-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

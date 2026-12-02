@@ -161,3 +161,57 @@ Timer ativo (`NEXT 10:36:26`), journal com `it-tools: uso (running)` /
 `cyberchef: uso (running)`, `units_instaladas` voltou a `up` depois de
 instaladas. Gate completo rodado depois da mudança. Sem bump
 (`1.47.0+2085`), sem restart do `od-core` (ferramenta + timer, nada no app).
+
+---
+
+## §3 — "prossiga": a pergunta ao vivo reprovou o prompt do motor
+
+**Pedido do dono:** *"prossiga"* — item seguinte da sequência: *"Perguntar ao
+OD ao vivo qual modelo respondeu"*, o último item de código do TODO.
+
+### A prova (e o defeito que ela achou)
+
+`POST /message` real (`profile=guardian`, chave do OD):
+
+```
+route: llm | llm_used: groq | cached: false | 18,5 s
+resposta: "O modelo Gemini da cadeia Omega Drakon está respondendo."
+```
+
+O runtime diz `groq`; a resposta afirma `Gemini`. **Causa medida:** o prompt do
+bloco `Motor` mandava *"perguntado sobre o modelo, diga qual da cadeia
+respondeu"* — o modelo **não vê** o elo que serviu, então preencheu com um
+palpite plausível. Era exatamente o que o item existia para pegar.
+
+### Correção (causa, não sintoma)
+
+`agents/nicky_virthy/personality.py`: o prompt agora declara que o elo é
+visível só para o runtime, proíbe afirmar provedor específico e manda apontar
+o campo `llm_used` da resposta (e o `/capabilities`). Guarda nova:
+`test_motor_nao_pede_para_adivinhar_o_elo` nos três papéis (`admin`, `user`,
+`anon`); as guardas antigas (`qwen`, `llama-server`, `Nunca afirme ser`)
+continuam valendo.
+
+### Prova depois da correção
+
+Gate completo **6137 passed / 24 skipped / 0 failed** (273,55 s), commit
+`bc9d64d`, restart verde (MainPID **837799**, `NRestarts=0`, `/health`
+`ok=true · up · 35 checks`). Mesma pergunta, texto levemente diferente para
+não bater no cache:
+
+```
+route: llm | llm_used: groq | cached: false | 20,7 s
+resposta: "A cadeia de resposta é Groq → Gemini → Qwen local. O modelo
+efetivo está indicado no campo llm_used da resposta."
+```
+
+### Observação medida (não tratada aqui)
+
+As duas respostas levaram **18,5 s** e **20,7 s**, contra os **0,9 s** medidos
+em 30/11 no mesmo prompt. É latência de provedor/pipeline, não da mudança de
+texto; fica registrada como observação para não se perder.
+
+### Estado
+
+Item fechado com a prova; **fila de código zerada outra vez**. Sem bump
+(`1.47.0+2085`) — só texto de prompt.

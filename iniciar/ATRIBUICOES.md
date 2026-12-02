@@ -9,6 +9,38 @@
 
 ---
 
+## 02/12/2026 — Prova ao vivo do motor: o prompt deixou de convidar ao palpite
+
+**Autor:** Freebuff (Buffy) — ordem do dono: *"prossiga"*, item seguinte da
+sequência (*"Perguntar ao OD ao vivo qual modelo respondeu"*).
+
+### Modificados
+
+- `agents/nicky_virthy/personality.py` — bloco `Motor` reescrito: o elo
+  efetivo é visível só para o runtime; o modelo deve apontar o campo
+  `llm_used` (e o `/capabilities`) e nunca afirmar provedor específico.
+- `tests/test_personality.py` — `test_motor_nao_pede_para_adivinhar_o_elo`
+  (nos 3 papéis); guardas antigas (`qwen`, `llama-server`, `Nunca afirme ser`)
+  seguem valendo.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (item fechado com a
+  prova; o de 30/11 era o último de código), `iniciar/session.json`,
+  `iniciar/2026-12-02_conversa_omegadrakon.md` (§3), `txt.txt`, Telegram.
+
+### Intenção + estado
+
+**Intenção:** fechar a prova *comportamental* (conversa real), não só a de
+texto. **Estado: PRONTO.** A prova **reprovou** o prompt e o defeito foi
+corrigido no mesmo turno: 1ª pergunta → `llm_used=groq` mas resposta *"O
+modelo Gemini … está respondendo"*; depois do fix e do restart (MainPID
+837799) a mesma pergunta voltou *"A cadeia é Groq → Gemini → Qwen local. O
+modelo efetivo está no campo llm_used"*, `cached=false`. Gate completo
+**6137 passed / 24 skipped / 0 failed**. **Pela metade:** nada. Sem bump
+(`1.47.0+2085`, texto de prompt). **Observação medida (não tratada):** as duas
+respostas levaram ~19–21 s, bem acima dos 0,9 s medidos em 30/11 — latência do
+provedor/RAG, não da mudança; fica registrada como observação.
+
+---
+
 ## 02/12/2026 — Estacionar sozinho após 24 h sem uso (timer + sinal de log)
 
 **Autor:** Freebuff (Buffy) — ordem do dono: *"sim, 24 horas acho viável"*,

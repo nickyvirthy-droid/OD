@@ -12,6 +12,24 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Perguntar ao vivo qual modelo respondeu: o prompt deixou de convidar ao palpite (2026-12-02, sem bump)
+
+O item de 30/11 existia para provar **comportamentalmente** a correção do
+bloco `Motor real` (a prova era só de texto). A primeira pergunta real
+reprovou o prompt: com `llm_used=groq`, a resposta foi *"O modelo Gemini da
+cadeia Omega Drakon está respondendo"*. Causa medida: o texto pedia *"diga
+qual da cadeia respondeu"* — o modelo não vê o elo, então preencheu com um
+palpite plausível.
+
+**Correção:** o prompt agora declara que o elo efetivo é visível só para o
+runtime e manda apontar o campo `llm_used` da resposta (e o `/capabilities`),
+proibindo afirmar provedor específico. Prova viva após restart
+(MainPID 837799): *"A cadeia de resposta é Groq → Gemini → Qwen local. O
+modelo efetivo está indicado no campo llm_used da resposta."* com
+`llm_used=groq`, `cached=false`. Guarda:
+`test_motor_nao_pede_para_adivinhar_o_elo` nos três papéis; gate completo
+**6137 passed / 24 skipped / 0 failed**.
+
 ## Estacionar sozinho após 24 h sem uso (2026-12-02, sem bump)
 
 Fecha o pedido do dono de 30/11 — *"religar… ela volta a desligar depois

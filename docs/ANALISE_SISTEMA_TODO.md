@@ -2082,10 +2082,20 @@ dono. O que já existe e o que falta está em cada item.
       aviso do próprio espelho achou **7 segredos vivos do `.env` fora da
       allowlist** (FlatNotes x2, rádio, AzuraCast, Grafana, Meta verify, sudo)
       — entraram e agora têm cópia no cofre. `test_vault_env_mirror`: 7 passed.
-- [ ] **Perguntar ao OD ao vivo qual modelo respondeu** (sugestão de 30/11, não
-      escolhida) — fecha a prova *comportamental* da correção do bloco `Motor
-      real`: hoje a prova é de texto (system prompt + testes), não de conversa
-      real com o Groq respondendo. Gasta uma requisição da cota.
+- [x] **Perguntar ao OD ao vivo qual modelo respondeu** (sugestão de 30/11, não
+      escolhida) — **FEITO 02/12, e a prova reprovou o prompt:** a primeira
+      pergunta real voltou `llm_used=groq` com a resposta *"O modelo Gemini da
+      cadeia Omega Drakon está respondendo"* — o modelo **adivinhava** o elo,
+      porque o prompt pedia "diga qual da cadeia respondeu", algo que ele não
+      vê. Corrigido em `agents/nicky_virthy/personality.py`: agora o prompt
+      diz que o elo é visível só para o runtime e manda apontar o campo
+      `llm_used` (e o `/capabilities`), proibindo afirmar provedor específico.
+      Prova viva depois do restart (MainPID 837799): a mesma pergunta voltou
+      *"A cadeia de resposta é Groq → Gemini → Qwen local. O modelo efetivo
+      está indicado no campo llm_used da resposta."* com `llm_used=groq` e
+      `cached=false`. Guarda: `test_motor_nao_pede_para_adivinhar_o_elo` nos
+      3 papéis. Gasta 1 requisição da cota (foram 2: a que reprovou e a que
+      provou).
 - [x] **Botão de religar ferramenta estacionada no `/admin`** (sugestão de
       30/11 da conversa sobre estacionar, escolhida pelo dono — *"ja ia mesmo
       pedir o botão"*) — **FEITO 30/11:** seção "Ferramentas estacionadas" no
