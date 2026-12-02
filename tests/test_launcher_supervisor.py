@@ -243,3 +243,32 @@ async def test_timer_sobrevive_a_erro_e_continua() -> None:
 
 async def _dormir_imediato(_segundos: float) -> None:
     return None
+
+
+# ---------------------------------------------------------------------------
+#  Aquecimento do pipeline do chat (02/12)
+# ---------------------------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_aquecimento_do_chat_chama_o_roteador(monkeypatch) -> None:
+    """O boot aquece o caminho quente: 1ª mensagem saía com ~20 s."""
+    import core.query_router as qr
+    from runtime.launcher import _aquecer_llm_em_background
+
+    chamadas: list[int] = []
+    monkeypatch.setattr(qr, "aquecer", lambda: chamadas.append(1) or 0.01)
+    await _aquecer_llm_em_background()
+    assert chamadas == [1]
+
+
+@pytest.mark.asyncio
+async def test_aquecimento_quebrado_nao_derruba_o_boot(monkeypatch) -> None:
+    """Aquecimento é enfeite de latência: falha vira log, nunca exceção."""
+    import core.query_router as qr
+    from runtime.launcher import _aquecer_llm_em_background
+
+    def explode() -> float:
+        raise OSError("sentence-transformers ausente")
+
+    monkeypatch.setattr(qr, "aquecer", explode)
+    await _aquecer_llm_em_background()  # não levanta

@@ -633,6 +633,21 @@ _query_router: Optional[QueryRouter] = None
 _router_lock = threading.Lock()
 
 
+def aquecer() -> float:
+    """Aquece o caminho quente do roteador ANTES do primeiro usuário.
+
+    Medido em 02/12: a PRIMEIRA mensagem depois de cada restart levava
+    ~20 s porque o modelo do `sentence-transformers` (e a primeira
+    classificação) eram carregados DENTRO do request; as seguintes levavam
+    0,9–2,0 s. Chame no boot (fora do request) para o dono não pagar isso.
+
+    Devolve quantos segundos o aquecimento custou (para o log do launcher).
+    """
+    inicio = time.perf_counter()
+    get_query_router().classify("aquecimento do pipeline de chat")
+    return time.perf_counter() - inicio
+
+
 def get_query_router(config: Optional[RouterConfig] = None, embedder: Optional[EmbeddingProvider] = None) -> QueryRouter:
     """Retorna o Query Router global (singleton)."""
     global _query_router

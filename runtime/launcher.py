@@ -2582,6 +2582,31 @@ async def _run_presence_forever(monitor: Any) -> None:
     await monitor.run()
 
 
+async def _aquecer_llm_em_background() -> None:
+    """Aquece o caminho quente do chat no boot (medido 02/12).
+
+    A PRIMEIRA mensagem depois de cada restart levava ~20 s: o modelo do
+    `sentence-transformers` e a primeira classificação do Query Router eram
+    carregados dentro do request (log: "Embedding provider initialized" /
+    "Local embedding model loaded" entre o pedido e a resposta). As
+    mensagens seguintes levavam 0,9–2,0 s. Aqui o mesmo trabalho roda fora
+    do request, em thread, sem chamar LLM nenhum (não gasta cota).
+
+    Nunca levanta: aquecimento é enfeite de latência, não pode derrubar o boot
+    nem virar queda no registro de supervisão.
+    """
+    try:
+        from core.query_router import aquecer
+
+        custo = await asyncio.to_thread(aquecer)
+        log.info("Pipeline do chat aquecido", custo_s=round(custo, 2))
+    except Exception as exc:  # pragma: no cover — depende do ambiente
+        log.warn(
+            "Não foi possível aquecer o pipeline do chat",
+            erro=f"{type(exc).__name__}: {exc}"[:160],
+        )
+
+
 async def _supervise(
     name: str,
     factory: Callable[[], Awaitable[None]],
@@ -2907,6 +2932,11 @@ def main() -> int:
                 carencia_s=vigia_energia.cfg.carencia_s,
                 desligar=vigia_energia.cfg.desligar,
             )
+        # Aquecimento do caminho quente do chat (02/12): a primeira mensagem
+        # depois de cada restart pagava ~20 s (modelo de embedding + primeira
+        # classificação do roteador DENTRO do request). Roda em paralelo, uma
+        # vez; mensagem quente medida em 0,9–2,0 s.
+        tasks.append(_aquecer_llm_em_background())
         await asyncio.gather(*tasks)
 
     if mode == "api":

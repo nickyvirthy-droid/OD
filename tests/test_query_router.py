@@ -329,5 +329,27 @@ class TestSingleton:
         reset_query_router()
 
 
+class TestAquecimento:
+    """Medido 02/12: a 1ª classificação depois do boot custou 8,1 s (carrega
+    o `sentence-transformers` dentro do request); a 2ª custou 0,02 s.
+    `aquecer()` existe para pagar isso no boot, não na cara do dono."""
+
+    def test_aquecer_classifica_uma_vez(self, monkeypatch):
+        import core.query_router as qr
+
+        chamadas: list[str] = []
+
+        class _RouterFalso:
+            def classify(self, texto: str) -> str:
+                chamadas.append(texto)
+                return STRATEGY_LLM_ONLY
+
+        monkeypatch.setattr(qr, "get_query_router", lambda: _RouterFalso())
+        custo = qr.aquecer()
+        assert len(chamadas) == 1
+        assert chamadas[0].startswith("aquecimento")
+        assert custo >= 0.0
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
