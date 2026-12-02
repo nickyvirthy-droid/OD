@@ -263,3 +263,53 @@ checks`; journal `-p err` 0.
 ### Estado
 
 Fila de código **zerada**. Sem bump (`1.47.0+2085`).
+
+## 5) As opções do site no app — começando pela Rádio (02/12)
+
+O dono respondeu ao plano com *"faça tudo, na ordem que for melhor"*. Ordem
+escolhida: **Rádio primeiro**, porque é o que ele precisa para ouvir a
+quarentena faixa a faixa (o PC que ele usa está sem som) e decidir; Marketplace
+depois; páginas de conteúdo no fim (o mapa exigiria lib nativa de tiles).
+
+### O que o servidor já tinha (medido, não suposto)
+
+`GET /api/radio/agora` (público; tocando, curiosidade, próxima, últimas,
+ouvintes, **sem URL de stream**), `GET /api/radio/quarentena` (+ `motivos` com
+contagem, `ordenar`), `.../audio?id=` (Range, gate de admin), `.../acervo-audio`,
+`POST .../aprovar|apagar|editar`. Stream: `:8600/radio.mp3` em HTTP e
+`/radio.mp3` na mesma origem em HTTPS — a mesma régua de `site/od-nav.js`.
+
+### O que entrou no app
+
+- **Aba Rádio** (`app/lib/screens/radio_screen.dart`), entre Painel e
+  Verificar; nav **8 → 9** abas, Config foi para o índice 8.
+- **Ao vivo:** player do stream e o "tocando agora" com curiosidade, a seguir,
+  últimas 5 e ouvintes, recarregando a cada 15 s.
+- **Quarentena:** cada faixa tem ▶ para pré-escuta — o app **baixa** o áudio
+  com o header de credencial e toca dos bytes, porque `audioplayers` 6.8.1 não
+  manda header; chips por motivo com a contagem real; "Maiores primeiro";
+  **aprovar** pedindo o gênero; **corrigir** artista/título; **apagar** com
+  confirmação.
+
+### Erros que os testes pegaram (regra 25)
+
+1. O `TextEditingController` do diálogo era descartado assim que `showDialog`
+   retornava — a animação de saída ainda montava o campo e estourava "used
+   after being disposed". Virou `_DialogoTexto`, que descarta no próprio
+   `dispose`.
+2. O `_player.stop()` depois de aprovar/apagar **criava** o player só para
+   pará-lo, e a tela ficava presa em "ocupado" (o `pumpAndSettle` nunca
+   assentava). Agora só para o player que já existe.
+
+### Prova
+
+`flutter analyze` → **No issues found**. `app/test/radio_screen_test.dart`
+**6/6** (ao vivo, filtro por motivo, ordenar por tamanho, aprovar, apagar,
+403). Suíte do app: **273 passed / 2 skipped / 0 failed**. Não há Chrome nesta
+máquina: a tela **não foi vista**, só testada.
+
+### Estado
+
+Sem bump (`1.47.0+2085`): o código está no repositório, mas a aba só aparece no
+celular depois de gerar e instalar o APK novo — isso não foi feito aqui. Próximo
+da fila: Marketplace.

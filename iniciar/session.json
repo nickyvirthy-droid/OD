@@ -7941,5 +7941,16 @@
     "conferido": "#15: evals/locomo.py + evals/locomo_subset.jsonl (3 conversas, 69 turnos, 27 perguntas), evals/benchmarks.py, baseline evals/baseline-locomo.json no CI; recall@5 93%, MRR 0,889; 27 testes. #16: tests/test_rag.py::TestCacheDeEmbedding (3 casos contando chamadas do provider) + 2 desperdicios corrigidos.",
     "sem_bump": "1.47.0+2085 (so texto).",
     "em_aberto": "Nada deste item. Fila de codigo so tem enxugar prompt (no FIM, por decisao de 30/11); o resto depende do dono (estacionar containers ~415 MiB, BIOS AC Recovery, nobreak USB, midia off-site, PIN do Bluetooth, quarentena de revisar/, app por papel, Projeti, Homebox/WhatsApp)."
+  },
+  "app_radio_2026_12_02": {
+    "updated_at": "2026-12-02T12:05:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (02/12): 'faça tudo, na ordem que for melhor' — levar as opções do site para o app; ele vai ouvir a quarentena faixa a faixa e o PC está sem som.",
+    "feito": "Aba 'Rádio' no app entre Painel e Verificar (nav 8->9 abas; Config no índice 8): (1) Ao vivo — player do stream + GET /api/radio/agora a cada 15 s (tocando, curiosidade, próxima, últimas, ouvintes); (2) Quarentena — pré-escuta baixando a faixa COM credencial e tocando dos bytes (audioplayers 6.8.1 não aceita header), chips por motivo com contagem real, 'Maiores primeiro' (ordenar=tamanho), aprovar com gênero, corrigir artista/título, apagar com confirmar:true. Cliente: getRadioAgora/getQuarentena/getQuarentenaAudio/getAcervoAudio/aprovar/apagar/editar + modelos OdRadioAgora/OdQuarentena/OdFaixaQuarentena/OdMotivoQuarentena em od_api.dart; radioStreamUri usa :8600/radio.mp3 em HTTP e /radio.mp3 em HTTPS (mesma régua do site).",
+    "erros_corrigidos": "TextEditingController descartado antes do fim da animação do diálogo ('used after being disposed') -> _DialogoTexto com dispose próprio; _player.stop() criava o player só para parar e prendia a tela em 'ocupado' -> só para o player existente (erro real encontrado pelos testes).",
+    "prova": "flutter analyze: No issues found. app/test/radio_screen_test.dart 6/6. Suíte do app: 273 passed / 2 skipped / 0 failed. (Sem Chrome na máquina: UI não foi vista, só testada.)",
+    "sem_bump": "1.47.0+2085 — código no repo; a aba só aparece no celular depois de gerar/instalar APK novo. Nada instalado nem publicado aqui.",
+    "proxima_sequencia": "Marketplace no app (marketplace.html/API de plugins), depois páginas de conteúdo (legado, ecossistema, avatares, protomaps).",
+    "em_aberto": "Instalar o APK novo no celular do dono para ele usar a aba; decidir sobre Marketplace e sobre o mapa (lib nativa)."
   }
 }

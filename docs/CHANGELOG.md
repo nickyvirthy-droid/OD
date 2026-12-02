@@ -10954,3 +10954,33 @@ __signature__ = "OD // CORE"
 - Faltam `OD_META_TOKEN`, `OD_META_PHONE_ID` e `OD_META_APP_SECRET` (só a
   Meta emite); POST permanece **503**. Passo a passo em
   `docs/META_CONEXAO.md` §8.
+
+## App: aba Rádio — ao vivo + quarentena com player (2026-12-02, sem bump)
+
+- **Pedido do dono (02/12):** *"se conseguir colocar todas as opções do site do
+  app fica excelente"* — no contexto de ouvir a quarentena faixa a faixa, com o
+  PC dele sem som. Entregue primeiro o que destrava a decisão dele: **Rádio**.
+- **Aba nova no app** (`app/lib/screens/radio_screen.dart`), entre Painel e
+  Verificar — nav de 8 → **9 abas** (Config passou ao índice 8):
+  - **Ao vivo**: player do stream e o `GET /api/radio/agora` (tocando agora +
+    curiosidade, a seguir, últimas 5, ouvintes), atualizando a cada 15 s —
+    mesma cadência de `site/radio.html`.
+  - **Quarentena**: a fila de `revisar/`/`reprovadas/` com **pré-escuta**
+    (a faixa é baixada COM credencial e tocada dos bytes, porque
+    `audioplayers` 6.8.1 não manda header), chips por motivo com a contagem
+    real, "Maiores primeiro" (`ordenar=tamanho`), **aprovar** com gênero,
+    **corrigir** artista/título e **apagar** com confirmação.
+- **Contratos medidos**, não supostos: `GET /api/radio/quarentena`,
+  `.../audio?id=`, `.../acervo-audio?caminho=`, `POST .../aprovar|apagar|editar`,
+  `GET /api/radio/agora`. Stream: `:8600/radio.mp3` em HTTP (LAN/tailnet) e
+  `/radio.mp3` na mesma origem em HTTPS — mesma régua do site.
+- **Dois erros encontrados e corrigidos no caminho** (regra 25): o
+  `TextEditingController` era descartado antes do fim da animação do diálogo
+  ("used after being disposed") — agora vive num `_DialogoTexto` com `dispose`
+  próprio; e o `_player.stop()` criava o player só para parar, prendendo a tela
+  em "ocupado" — agora só para o player que já existe.
+- **Prova:** `flutter analyze` **sem issues**; `app/test/radio_screen_test.dart`
+  **6/6**; suíte do app **273 passed / 2 skipped / 0 failed**.
+- **Sem bump** (`1.47.0+2085`): o código está no repositório, mas a aba só
+  aparece no celular depois de gerar e instalar o APK novo — nada foi publicado
+  em loja nem instalado aqui.

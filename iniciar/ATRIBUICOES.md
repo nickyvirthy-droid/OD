@@ -4779,3 +4779,18 @@ quando a tag falha; a página avisa. Corrigida a premissa do mutagen (existe no
 `.venv`: 1.48.1) e `_escrever_tit3` passou a escrever em processo.
 `test_radio_quarentena.py` **100/4** no gate e **9** com o `.venv`; gate
 **6004/23/0**; restart MainPID **741891**.
+
+### 02/12/2026 — App: aba Rádio (ao vivo + quarentena) (autor: Freebuff/Buffy)
+
+Pedido do dono: *"faça tudo, na ordem que for melhor"* — as opções do site no
+app, começando pelo que destrava a decisão dele (ouvir a quarentena, com o PC
+sem som). Nova aba **Rádio** entre Painel e Verificar (nav **8 → 9** abas;
+Config no índice **8**), em `app/lib/screens/radio_screen.dart`:
+**Ao vivo** (player do stream + `GET /api/radio/agora` a cada 15 s) e
+**Quarentena** (pré-escuta baixando a faixa com credencial e tocando dos bytes,
+chips de motivo com contagem, "Maiores primeiro", aprovar com gênero, corrigir,
+apagar com confirmação). Cliente e modelos em `app/lib/services/od_api.dart`.
+Dois erros reais achados pelos testes e corrigidos: controller descartado antes
+do fim da animação do diálogo e `_player.stop()` criando o player só para
+parar. Prova: `flutter analyze` limpo, **6/6** no teste novo, suíte do app
+**273/2/0**. Sem bump (`1.47.0+2085`): falta gerar/instalar o APK no celular.

@@ -1715,6 +1715,152 @@ class OdApi {
     return _curadoriaDa(response);
   }
 
+  // ---------------------------------------------------------------------//
+  // Rádio no app (02/12): ao vivo + quarentena auditável. O dono ouve as   //
+  // faixas em revisão pelo celular (o PC dele estava sem som) e decide ali  //
+  // mesmo: aprovar, corrigir ou apagar. Áudio exige credencial, então as   //
+  // faixas são BAIXADAS com o header e tocadas dos bytes (a lib de áudio   //
+  // não manda X-API-Key).                                                   //
+  // ---------------------------------------------------------------------//
+
+  /// URL do stream ao vivo (`/radio.mp3`).
+  ///
+  /// Mesma régua do site: por HTTPS (Funnel) o stream sai da própria origem
+  /// em `/radio.mp3`; por HTTP (LAN/tailnet) vai direto no AzuraCast, porta
+  /// 8600 do mesmo host.
+  Uri get radioStreamUri {
+    final base = Uri.parse(baseUrl);
+    if (base.scheme == 'https') {
+      return base.replace(path: '/radio.mp3');
+    }
+    return base.replace(port: 8600, path: '/radio.mp3');
+  }
+
+  /// GET /api/radio/agora — tocando agora, próxima, últimas e ouvintes.
+  Future<OdRadioAgora> getRadioAgora() async {
+    final response = await _send('GET', Uri.parse('$baseUrl/api/radio/agora'));
+    final data = _tryJson(response.body);
+    if (response.statusCode == 200 && data != null) {
+      return OdRadioAgora.fromJson(data);
+    }
+    throw OdApiError(
+      'Rádio indisponível (${response.statusCode}).',
+      statusCode: response.statusCode,
+    );
+  }
+
+  /// GET /api/radio/quarentena?motivo=&ordenar= — a fila de revisão.
+  Future<OdQuarentena> getQuarentena({
+    String motivo = '',
+    String ordenar = '',
+  }) async {
+    final params = <String, String>{};
+    if (motivo.isNotEmpty) params['motivo'] = motivo;
+    if (ordenar.isNotEmpty) params['ordenar'] = ordenar;
+    final response = await _send(
+      'GET',
+      Uri.parse('$baseUrl/api/radio/quarentena')
+          .replace(queryParameters: params.isEmpty ? null : params),
+    );
+    return _quarentenaDa(response);
+  }
+
+  /// Resposta comum das rotas da quarentena (todas devolvem a lista).
+  OdQuarentena _quarentenaDa(http.Response response) {
+    final data = _tryJson(response.body);
+    if (response.statusCode == 200 && data?['ok'] == true) {
+      return OdQuarentena.fromJson(data!);
+    }
+    throw OdApiError(
+      response.statusCode == 403 || response.statusCode == 401
+          ? 'Só o dono pode rever a quarentena.'
+          : switch (data?['error']) {
+              'confirmacao_obrigatoria' => 'Confirme a exclusão.',
+              'nenhuma_aprovada' => 'Nenhuma faixa foi aprovada.',
+              'id_obrigatorio' => 'Escolha a faixa.',
+              final outro => 'Quarentena falhou '
+                  '(${outro ?? response.statusCode}).',
+            },
+      statusCode: response.statusCode,
+    );
+  }
+
+  /// GET /api/radio/quarentena/audio?id=revisar/... — bytes da faixa.
+  ///
+  /// O servidor serve com `Range` e `no-store`; aqui baixamos a faixa
+  /// inteira (as maiores têm ~11 MB) e tocamos da memória — assim o header
+  /// de credencial viaja sem depender do player.
+  Future<Uint8List> getQuarentenaAudio(String id) async {
+    final response = await _send(
+      'GET',
+      Uri.parse('$baseUrl/api/radio/quarentena/audio')
+          .replace(queryParameters: {'id': id}),
+    );
+    if (response.statusCode == 200) return response.bodyBytes;
+    throw OdApiError(
+      response.statusCode == 404
+          ? 'Essa faixa não está mais na quarentena.'
+          : 'Áudio indisponível (${response.statusCode}).',
+      statusCode: response.statusCode,
+    );
+  }
+
+  /// GET /api/radio/quarentena/acervo-audio?caminho=acervo/... — a versão
+  /// que já está no acervo, para comparar antes de decidir.
+  Future<Uint8List> getAcervoAudio(String caminho) async {
+    final response = await _send(
+      'GET',
+      Uri.parse('$baseUrl/api/radio/quarentena/acervo-audio')
+          .replace(queryParameters: {'caminho': caminho}),
+    );
+    if (response.statusCode == 200) return response.bodyBytes;
+    throw OdApiError(
+      'Versão do acervo indisponível (${response.statusCode}).',
+      statusCode: response.statusCode,
+    );
+  }
+
+  /// POST /api/radio/quarentena/aprovar — a faixa entra em `acervo/<gênero>`.
+  Future<OdQuarentena> aprovarQuarentena(
+    String id, {
+    String genero = '',
+  }) async {
+    final response = await _send(
+      'POST',
+      Uri.parse('$baseUrl/api/radio/quarentena/aprovar'),
+      body: jsonEncode({'id': id, if (genero.isNotEmpty) 'genero': genero}),
+    );
+    return _quarentenaDa(response);
+  }
+
+  /// POST /api/radio/quarentena/apagar — apaga a faixa (exige confirmação).
+  Future<OdQuarentena> apagarQuarentena(String id) async {
+    final response = await _send(
+      'POST',
+      Uri.parse('$baseUrl/api/radio/quarentena/apagar'),
+      body: jsonEncode({'id': id, 'confirmar': true}),
+    );
+    return _quarentenaDa(response);
+  }
+
+  /// POST /api/radio/quarentena/editar — corrige artista/título.
+  Future<OdQuarentena> editarQuarentena(
+    String id, {
+    String? artista,
+    String? titulo,
+  }) async {
+    final response = await _send(
+      'POST',
+      Uri.parse('$baseUrl/api/radio/quarentena/editar'),
+      body: jsonEncode({
+        'id': id,
+        if (artista != null) 'artista': artista,
+        if (titulo != null) 'titulo': titulo,
+      }),
+    );
+    return _quarentenaDa(response);
+  }
+
   /// SSE GET /admin/downloads/events — progresso AO VIVO (Parte D).
   ///
   /// O servidor abre com um evento `snapshot` (fila inteira) e depois
@@ -2484,4 +2630,199 @@ class OdNetworkError extends OdApiError {
   OdNetworkError(super.message, {this.cause});
   @override
   String toString() => 'OdNetworkError: $message';
+}
+
+// ---------------------------------------------------------------------------
+//  Rádio — ao vivo e quarentena (02/12)
+// ---------------------------------------------------------------------------
+
+/// "Tocando agora" do `GET /api/radio/agora` (público, sem credencial).
+///
+/// Contrato real medido em 02/12: `tocando{artista,titulo,curiosidade}`,
+/// `proxima{artista,titulo}`, `ultimas[{hora,nome}]`, `ouvintes`, `ao_vivo`.
+class OdRadioAgora {
+  final String artista;
+  final String titulo;
+  final String curiosidade;
+  final String proximaArtista;
+  final String proximaTitulo;
+  final List<OdRadioUltima> ultimas;
+  final int ouvintes;
+  final bool aoVivo;
+  final String atualizadoEm;
+
+  const OdRadioAgora({
+    required this.artista,
+    required this.titulo,
+    required this.curiosidade,
+    required this.proximaArtista,
+    required this.proximaTitulo,
+    required this.ultimas,
+    required this.ouvintes,
+    required this.aoVivo,
+    required this.atualizadoEm,
+  });
+
+  factory OdRadioAgora.fromJson(Map<String, dynamic> json) {
+    final tocando = (json['tocando'] as Map?)?.cast<String, dynamic>() ?? {};
+    final proxima = (json['proxima'] as Map?)?.cast<String, dynamic>() ?? {};
+    return OdRadioAgora(
+      artista: (tocando['artista'] as String?) ?? '',
+      titulo: (tocando['titulo'] as String?) ?? '',
+      curiosidade: (tocando['curiosidade'] as String?) ?? '',
+      proximaArtista: (proxima['artista'] as String?) ?? '',
+      proximaTitulo: (proxima['titulo'] as String?) ?? '',
+      ultimas: ((json['ultimas'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(OdRadioUltima.fromJson)
+          .toList(),
+      ouvintes: (json['ouvintes'] as num?)?.toInt() ?? 0,
+      aoVivo: json['ao_vivo'] == true,
+      atualizadoEm: (json['atualizado_em'] as String?) ?? '',
+    );
+  }
+
+  String get nome => artista.isEmpty ? titulo : '$artista — $titulo';
+
+  String get proximaNome =>
+      proximaArtista.isEmpty ? proximaTitulo : '$proximaArtista — $proximaTitulo';
+}
+
+class OdRadioUltima {
+  final String hora;
+  final String nome;
+
+  const OdRadioUltima({required this.hora, required this.nome});
+
+  factory OdRadioUltima.fromJson(Map<String, dynamic> json) => OdRadioUltima(
+        hora: (json['hora'] as String?) ?? '',
+        nome: (json['nome'] as String?) ?? '',
+      );
+}
+
+/// Contagem de um motivo da quarentena (`motivos[{chave,rotulo,total}]`).
+class OdMotivoQuarentena {
+  final String chave;
+  final String rotulo;
+  final int total;
+
+  const OdMotivoQuarentena({
+    required this.chave,
+    required this.rotulo,
+    required this.total,
+  });
+
+  factory OdMotivoQuarentena.fromJson(Map<String, dynamic> json) =>
+      OdMotivoQuarentena(
+        chave: (json['chave'] as String?) ?? '',
+        rotulo: (json['rotulo'] as String?) ?? '',
+        total: (json['total'] as num?)?.toInt() ?? 0,
+      );
+}
+
+/// Uma faixa da quarentena (`revisar/` ou `reprovadas/`).
+class OdFaixaQuarentena {
+  final String id;
+  final String pasta;
+  final String pastaRotulo;
+  final String nome;
+  final String arquivo;
+  final String artista;
+  final String titulo;
+  final int bytes;
+  final double mb;
+  final String motivo;
+  final String motivoRotulo;
+  final String motivoChave;
+  final List<String> parece;
+
+  const OdFaixaQuarentena({
+    required this.id,
+    required this.pasta,
+    required this.pastaRotulo,
+    required this.nome,
+    required this.arquivo,
+    required this.artista,
+    required this.titulo,
+    required this.bytes,
+    required this.mb,
+    required this.motivo,
+    required this.motivoRotulo,
+    required this.motivoChave,
+    required this.parece,
+  });
+
+  factory OdFaixaQuarentena.fromJson(Map<String, dynamic> json) {
+    final parece = json['parece'];
+    return OdFaixaQuarentena(
+      id: (json['id'] as String?) ?? '',
+      pasta: (json['pasta'] as String?) ?? '',
+      pastaRotulo: (json['pasta_rotulo'] as String?) ?? '',
+      nome: (json['nome'] as String?) ?? '',
+      arquivo: (json['arquivo'] as String?) ?? '',
+      artista: (json['artista'] as String?) ?? '',
+      titulo: (json['titulo'] as String?) ?? '',
+      bytes: (json['bytes'] as num?)?.toInt() ?? 0,
+      mb: (json['mb'] as num?)?.toDouble() ?? 0,
+      motivo: (json['motivo'] as String?) ?? '',
+      motivoRotulo: (json['motivo_rotulo'] as String?) ?? '',
+      motivoChave: (json['motivo_chave'] as String?) ?? '',
+      parece: aparece(parece),
+    );
+  }
+
+  static List<String> aparece(Object? bruto) {
+    if (bruto is List) {
+      return bruto
+          .map((e) => e is Map ? (e['caminho'] ?? e['nome'] ?? '').toString() : '$e')
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+    return const [];
+  }
+
+  String get nomeExibido =>
+      artista.isEmpty ? (titulo.isEmpty ? nome : titulo) : '$artista — $titulo';
+
+  String get detalhe {
+    final partes = <String>[motivoRotulo.isEmpty ? motivo : motivoRotulo];
+    if (mb > 0) partes.add('${mb.toStringAsFixed(1)} MB');
+    if (parece.isNotEmpty) partes.add('já no acervo');
+    return partes.join(' · ');
+  }
+}
+
+/// Resposta do `GET /api/radio/quarentena` (a fila inteira + filtro).
+class OdQuarentena {
+  final int total;
+  final int totalFiltrado;
+  final String filtro;
+  final String ordenar;
+  final List<OdMotivoQuarentena> motivos;
+  final List<OdFaixaQuarentena> faixas;
+
+  const OdQuarentena({
+    required this.total,
+    required this.totalFiltrado,
+    required this.filtro,
+    required this.ordenar,
+    required this.motivos,
+    required this.faixas,
+  });
+
+  factory OdQuarentena.fromJson(Map<String, dynamic> json) => OdQuarentena(
+        total: (json['total'] as num?)?.toInt() ?? 0,
+        totalFiltrado:
+            (json['total_filtrado'] as num?)?.toInt() ?? (json['total'] as num?)?.toInt() ?? 0,
+        filtro: (json['filtro'] as String?) ?? '',
+        ordenar: (json['ordenar'] as String?) ?? '',
+        motivos: ((json['motivos'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(OdMotivoQuarentena.fromJson)
+            .toList(),
+        faixas: ((json['faixas'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(OdFaixaQuarentena.fromJson)
+            .toList(),
+      );
 }

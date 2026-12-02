@@ -2161,10 +2161,26 @@ dono. O que já existe e o que falta está em cada item.
 - [ ] **App com todas as opções do site** (pedido do dono 02/12, anotado no fim
       pela regra 27) — *"se conseguir colocar todas as opções do site do app
       fica excelente"*, dito no contexto da quarentena (ele vai ouvir faixa a
-      faixa, e o PC que está usando tem problema de som). Hoje o app não tem
-      todas as telas/ações do `/site` (rádio-pro, quarentena, painel). Resolve:
+      faixa, e o PC que está usando tem problema de som). Resolve:
       decidir a tela de cada opção e levar o que falta para o app, sem
       duplicar lógica no servidor.
+  - [x] **Rádio (Ao vivo + Quarentena) — FEITO 02/12:** aba nova no app
+        (`app/lib/screens/radio_screen.dart`, entre Painel e Verificar; nav
+        8 → 9 abas). Ao vivo: player do stream (`:8600/radio.mp3` em HTTP,
+        `/radio.mp3` em HTTPS) + `GET /api/radio/agora`, atualizando a cada
+        15 s. Quarentena: pré-escuta por faixa (baixa com credencial e toca
+        dos bytes — a lib de áudio não manda header), chips de motivo com a
+        contagem real, "Maiores primeiro", **aprovar** com gênero,
+        **corrigir** artista/título e **apagar** com confirmação. Prova:
+        `flutter analyze` limpo, **6/6** no teste novo, suíte do app
+        **273 passed / 2 skipped / 0 failed**. Sem bump: a aba só aparece no
+        celular depois do APK novo (nada instalado/publicado aqui).
+  - [ ] **Marketplace** (próximo da mesma fila): `marketplace.html` consome a
+        API de plugins; o app já tem `RegistryScreen` (loja do `/registry`).
+        Resolve: ver a API usada pela página e expor a lista/instalação no app.
+  - [ ] **Páginas de conteúdo** (legado, ecossistema, avatares, protomaps):
+        são leitura; o mapa exige lib nativa de tiles — por último, se o dono
+        quiser.
 
 ---
 

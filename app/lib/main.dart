@@ -13,6 +13,7 @@ import 'screens/status_screen.dart';
 import 'screens/downloads_screen.dart';
 import 'screens/tasks_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/radio_screen.dart';
 import 'screens/registry_screen.dart';
 import 'screens/login_screen.dart';
 
@@ -272,12 +273,12 @@ class _OdRootState extends State<OdRoot> {
 
   void _onAdvanced() {
     // Modo avançado: vai direto às Configurações (API key do servidor).
-    // 8ª aba: Chat(0) · Ações(1) · Painel(2) · Verificar(3) · Status(4) ·
-    //          Downloads(5) · Tarefas(6) · Config(7) — a ordem tem que casar
-    //          com a lista de `screens` e com os `destinations` lá embaixo.
+    // 9ª aba: Chat(0) · Ações(1) · Painel(2) · Rádio(3) · Verificar(4) ·
+    //          Status(5) · Downloads(6) · Tarefas(7) · Config(8) — a ordem
+    //          tem que casar com `screens` e com `destinations` lá embaixo.
     setState(() {
       _authenticated = true;
-      _initialIndex = 7;
+      _initialIndex = 8;
     });
   }
 
@@ -344,6 +345,7 @@ class _OdHomeState extends State<OdHome> {
       ChatScreen(api: widget.api),
       ActionsScreen(api: widget.api),
       DashboardScreen(api: widget.api),
+      RadioScreen(api: widget.api),
       RegistryScreen(api: widget.api),
       StatusScreen(api: widget.api),
       DownloadsScreen(api: widget.api),
@@ -375,6 +377,11 @@ class _OdHomeState extends State<OdHome> {
             icon: Icon(Icons.dashboard_outlined),
             selectedIcon: Icon(Icons.dashboard),
             label: 'Painel',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.radio_outlined),
+            selectedIcon: Icon(Icons.radio),
+            label: 'Rádio',
           ),
           NavigationDestination(
             icon: Icon(Icons.workspace_premium_outlined),
