@@ -1,4 +1,27 @@
 {
+  "estacionada_nao_grita_2026_12_02": {
+    "updated_at": "2026-12-02T10:05:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (02/12): 'leia iniciar'. Fila de codigo zerada, mas o TODO tinha um item pedido por ele em 30/11 e implementavel sem depender dele (regra 26): /health e Telegram nao gritarem com ferramenta estacionada de proposito.",
+    "estado_encontrado": "date 2026-12-02T09:32:38-03:00; HEAD == origin/master == d2f1b58 (stack de observabilidade de 01/12), arvore limpa; od-core active MainPID 3952580 NRestarts=0; GET /health (porta 8000) ok=true up, llm 3 providers (groq, gemini, gemma-local); brief multi-IA no checkpoint de 01/12; TODO com 16 abertos.",
+    "causa_medida": "A sonda das ferramentas e HTTP: container parado = porta recusada = ok=False -> check tool_* nao-critico -> /health ok=false degraded e notifier manda 'Ferramenta fora' apos 120 s. O estado do container ja era lido (estados_containers) mas nao entrava na decisao da sonda.",
+    "feito": "core/nomad_tools.py: ESTADOS_ESTACIONADA={'exited'}; NomadToolsMonitor aceita 'estados' (default estados_containers) e _estado_containers() com o mesmo cache TTL da sonda (docker so e consultado quando a sonda HTTP falha); _resultado_fora() devolve ok=True/estacionada=True quando o container esta exited (detalhe 'estacionada de proposito (container exited)'); resumo() ganhou 'estacionadas' fora da conta de up/fora. Crash nao cai em exited porque restart=unless-stopped religa; docker indisponivel = desconhecido e nunca finge estacionada. server.py: card 'Stack Nomade' mostra '6/9 +3 estacionada(s)'. notifier sem mudanca (decide por ok).",
+    "provas": "tests/test_nomad_tools.py 118 passed (TestEstacionada com 9 novos: exited recusado e 5xx, running fora, ausente/desconhecido, provedor que explode, uma consulta ao docker por janela, resumo separando contas, /health up com tudo estacionado, notifier sem alerta); focados 141 passed; gate COMPLETO 6107 passed / 24 skipped / 0 failed (294,77 s). Helper _monitor_com_sonda passou a injetar estados=running por padrao (sem isso os testes de 'fora' consultariam o docker real).",
+    "sem_bump": "1.47.0+2085 (monitoramento/painel, nada no contrato do app).",
+    "arquivos": [
+      "core/nomad_tools.py",
+      "integrations/api/server.py",
+      "tests/test_nomad_tools.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-12-02_conversa_omegadrakon.md (novo)",
+      "txt.txt (nao rastreado)"
+    ],
+    "proxima_sequencia": "§4: 'Desligar sozinho apos X horas sem uso' — precisa do numero de horas do dono (24 h?). Depois: 'Perguntar ao OD ao vivo qual modelo respondeu' (1 requisicao de cota) e os itens de decisao/compra do dono (I1, quarentena de revisar/, app por papel, connection pools, VRAM no comparador, nobreak USB, segundo no, midia off-site, reteste 7B, PIN do Bluetooth, Homebox foto, WhatsApp Cloud API).",
+    "transcricao": "iniciar/2026-12-02_conversa_omegadrakon.md (§1)"
+  },
   "observabilidade_implantada_e_provada_2026_12_01": {
     "updated_at": "2026-12-01T17:02:44-03:00",
     "autor": "Freebuff (Buffy) — lote de configs original de origem nao identificada (achado na arvore, 6 containers de pe desde 30/11 20:30)",

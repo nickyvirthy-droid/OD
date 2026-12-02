@@ -67,13 +67,21 @@ class _Clock:
 
 def _monitor_com_sonda(
     sonda, *, clock=None, ferramentas=FERRAMENTAS_NOMAD,
-    cache_ttl_s: float = 10.0,
+    cache_ttl_s: float = 10.0, estados=None,
 ) -> NomadToolsMonitor:
+    """Monitor hermético: por padrão todo container está `running`.
+
+    Sem isso, os testes de "fora" consultariam o docker de verdade e o
+    resultado dependeria de quais ferramentas estão estacionadas na máquina.
+    """
+    if estados is None:
+        estados = lambda: {f.nome: "running" for f in ferramentas}
     return NomadToolsMonitor(
         ferramentas=ferramentas,
         sonda=sonda,
         clock=clock or _Clock(),
         cache_ttl_s=cache_ttl_s,
+        estados=estados,
     )
 
 
@@ -218,9 +226,135 @@ class TestSondagem:
         def sonda(host, porta, caminho, timeout):
             return 503 if porta == 8090 else 200  # kiwix fora
 
-        monitor = _monitor_com_sonda(sonda)
+        monitor = _monitor_com_sonda(
+            sonda, estados=lambda: {f.nome: "running" for f in FERRAMENTAS_NOMAD}
+        )
         resumo = monitor.resumo()
-        assert resumo == {"total": 9, "up": 8, "fora": ["kiwix"]}
+        assert resumo == {
+            "total": 9, "up": 8, "fora": ["kiwix"], "estacionadas": [],
+        }
+
+
+# ---------------------------------------------------------------------------
+# Estacionada de propósito (pedido do dono 30/11): container `exited` nao e
+# falha — /health fica up e o Telegram nao grita "Ferramenta fora".
+# ---------------------------------------------------------------------------
+
+class TestEstacionada:
+    @staticmethod
+    def _recusa(host, porta, caminho, timeout):
+        raise ConnectionRefusedError("conexão recusada")
+
+    def _estados(self, **sobrescreve: str):
+        base = {f.nome: "running" for f in FERRAMENTAS_NOMAD}
+        base.update(sobrescreve)
+        return lambda: dict(base)
+
+    def test_container_exited_vira_estacionada_e_viva(self) -> None:
+        monitor = _monitor_com_sonda(
+            self._recusa, estados=self._estados(**{"stirling-pdf": "exited"})
+        )
+        resultado = monitor.sondar("stirling-pdf")
+        assert resultado["ok"] is True
+        assert resultado["status"] == "up"
+        assert resultado["estacionada"] is True
+        assert "estacionada de propósito" in resultado["detail"]
+        assert "http://127.0.0.1:8400/" in resultado["detail"]
+
+    def test_http_5xx_com_container_exited_tambem_e_estacionada(self) -> None:
+        monitor = _monitor_com_sonda(
+            lambda h, p, c, t: 502,
+            estados=self._estados(**{"it-tools": "exited"}),
+        )
+        assert monitor.sondar("it-tools")["estacionada"] is True
+
+    def test_container_running_que_nao_responde_continua_fora(self) -> None:
+        monitor = _monitor_com_sonda(
+            self._recusa, estados=self._estados(**{"kiwix": "running"})
+        )
+        resultado = monitor.sondar("kiwix")
+        assert resultado["ok"] is False
+        assert resultado["estacionada"] is False
+        assert "kiwix fora" in resultado["detail"]
+
+    def test_container_ausente_ou_desconhecido_nunca_finge_estacionada(self) -> None:
+        monitor = _monitor_com_sonda(
+            self._recusa,
+            estados=self._estados(**{"cyberchef": "ausente", "kiwix": "desconhecido"}),
+        )
+        assert monitor.sondar("cyberchef")["estacionada"] is False
+        assert monitor.sondar("kiwix")["ok"] is False
+
+    def test_provedor_de_estado_quebrado_nao_estaciona(self) -> None:
+        def explode() -> dict[str, str]:
+            raise OSError("docker sumiu")
+
+        monitor = _monitor_com_sonda(self._recusa, estados=explode)
+        assert monitor.sondar("kiwix")["ok"] is False
+
+    def test_estado_dos_containers_e_cacheado_na_janela(self) -> None:
+        chamadas: list[int] = []
+
+        def estados() -> dict[str, str]:
+            chamadas.append(1)
+            base = {f.nome: "running" for f in FERRAMENTAS_NOMAD}
+            base["kiwix"] = "exited"
+            base["it-tools"] = "exited"
+            return base
+
+        monitor = _monitor_com_sonda(self._recusa, estados=estados)
+        # Duas ferramentas falhando na mesma janela = UMA consulta ao docker.
+        assert monitor.sondar("kiwix")["estacionada"] is True
+        assert monitor.sondar("it-tools")["estacionada"] is True
+        assert len(chamadas) == 1
+
+    def test_resumo_separa_estacionadas_de_fora(self) -> None:
+        def sonda(host, porta, caminho, timeout):
+            if porta == 8090:
+                return 503  # kiwix realmente fora
+            if porta in (8400, 8430):  # stirling-pdf e it-tools: paradas
+                raise ConnectionRefusedError("parada")
+            return 200
+
+        monitor = _monitor_com_sonda(
+            sonda,
+            estados=self._estados(
+                **{"stirling-pdf": "exited", "it-tools": "exited"}
+            ),
+        )
+        resumo = monitor.resumo()
+        assert resumo["fora"] == ["kiwix"]
+        # Ordem do catálogo: it-tools vem antes de stirling-pdf.
+        assert resumo["estacionadas"] == ["it-tools", "stirling-pdf"]
+        assert resumo["up"] == 9 - 1 - 2
+
+    @pytest.mark.asyncio
+    async def test_health_agrega_up_com_ferramenta_estacionada(self) -> None:
+        monitor = _monitor_com_sonda(
+            self._recusa,
+            estados=self._estados(
+                **{f.nome: "exited" for f in FERRAMENTAS_NOMAD}
+            ),
+        )
+        health = HealthMonitor()
+        monitor.registrar_no_health(health)
+        agregado = await health.health()
+        assert agregado["ok"] is True
+        assert agregado["status"] == STATUS_UP
+        detalhe = agregado["checks"]["tool_kiwix"]["detail"]
+        assert "estacionada" in detalhe
+
+    def test_notifier_nao_alerta_estacionada(self) -> None:
+        monitor = _monitor_com_sonda(
+            self._recusa, estados=self._estados(**{"kiwix": "exited"})
+        )
+        notifier = ProactiveNotifier(
+            None, config=NotifierConfig(default_cooldown_s=3600.0),
+            nomad_tools=monitor,
+        )
+        por_fonte = {r.source: r for r in _check_tools(notifier)}
+        assert por_fonte["tool:kiwix"].ok is True
+        assert "estacionada" in por_fonte["tool:kiwix"].detail
 
 
 # ---------------------------------------------------------------------------
@@ -583,6 +717,7 @@ class TestAPIDashboardStats:
         data = _json_response((status, body, _))
         assert data["nomad_tools"] == {
             "total": 9, "up": 8, "fora": ["flatnotes"],
+            "estacionadas": [],
         }
 
     def test_painel_admin_traz_a_secao_nomad(self, serve_api, tmp_path) -> None:

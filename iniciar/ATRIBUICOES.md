@@ -9,6 +9,41 @@
 
 ---
 
+## 02/12/2026 — Ferramenta estacionada de propósito não grita no `/health` nem no Telegram
+
+**Autor:** Freebuff (Buffy) — pedido do dono de 30/11 (*"um jeito do health não
+ficar me incomodando… foi eu quem pediu, então está OK"*), retomado nesta sessão
+a partir de *"leia iniciar"* (regra 26: dava para implementar sem depender dele).
+
+### Modificados
+
+- `core/nomad_tools.py` — `ESTADOS_ESTACIONADA` (`exited`), injeção de
+  `estados` no `NomadToolsMonitor`, cache do `compose ps -a` com o mesmo TTL da
+  sonda, `_estado_containers()`, `_resultado_fora()` (porta morta + container
+  parado = **estacionada**, `ok=True`, sem alerta) e `resumo()` com
+  `estacionadas` (fora da conta de `up`/`fora`).
+- `integrations/api/server.py` — card "Stack Nômade" do painel mostra
+  `6/9 +3 estacionada(s)`.
+- `tests/test_nomad_tools.py` — `TestEstacionada` (**9** testes) + helper
+  hermético (estados `running` por padrão, sem tocar no docker real) →
+  **118 passed** no arquivo.
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (item fechado; abertos
+  **16 → 15**), `iniciar/session.json`, `iniciar/2026-12-02_conversa_omegadrakon.md`,
+  `txt.txt` (não rastreado), Telegram.
+
+### Intenção + estado
+
+**Intenção:** decisão permanente (estacionar 3 ferramentas) não pode virar
+`/health degraded` eterno nem "Ferramenta fora" no Telegram — mas o sinal tem
+que continuar honesto. **Estado: PRONTO e validado.** Gate completo **6107
+passed / 24 skipped / 0 failed** (294,77 s). Crash não é confundido com parada
+(`unless-stopped` religa) e docker indisponível vira `desconhecido`, nunca
+"estacionada". **Pela metade:** nada. Sem bump (`1.47.0+2085`, nada no app).
+**Próximo da sequência:** *Desligar sozinho após X horas sem uso* (§4, precisa
+do número de horas do dono).
+
+---
+
 ## 01/12/2026 — Stack de observabilidade: validação, 8 correções e publicação
 
 **Autor:** Freebuff (Buffy). O lote inicial de configs (`docker/grafana-*`,

@@ -2166,7 +2166,11 @@ function visaoCards(health, sup, stats) {
       ["Loops", sup.restarts + " restart", sup.ok ? "ok" : "err"],
       ["Cache LLM", stats.cache && stats.cache.entries != null ? stats.cache.entries : "—", ""],
       ["Sistema (SO)", soTxt, soErr],
-      ["Stack Nômade", stats.nomad_tools ? stats.nomad_tools.up + "/" + stats.nomad_tools.total : "—",
+      ["Stack Nômade", stats.nomad_tools
+        ? stats.nomad_tools.up + "/" + stats.nomad_tools.total
+          + (stats.nomad_tools.estacionadas && stats.nomad_tools.estacionadas.length
+            ? " +" + stats.nomad_tools.estacionadas.length + " estacionada(s)" : "")
+        : "—",
         stats.nomad_tools && stats.nomad_tools.fora.length ? "err" : ""],
       ["Alertas", stats.notifier
         ? stats.notifier.alerts_emitted + " env · " + stats.notifier.alerts_blocked + " blq" : "—",

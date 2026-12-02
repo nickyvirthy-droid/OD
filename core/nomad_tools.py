@@ -51,6 +51,12 @@ Decisões registradas (ver CHANGELOG):
     janela — 9 probes/min no máximo, nunca 9 por leitura
   - emit_after_s 120 no notifier: um `docker compose up -d` legítimo
     derruba a porta por 10-30s; só persistência vira alerta
+  - Estacionada ≠ fora (02/12, pedido do dono 30/11): quando a porta não
+    responde, o estado do container (`compose ps -a`, cache TTL) decide —
+    `exited` é parada por decisão do dono (`compose stop`) e vira
+    `estacionada` (ok no /health, sem alerta no Telegram); crash não fica
+    em `exited` porque `restart: unless-stopped` religa, e docker
+    indisponível (`desconhecido`) nunca é confundido com estacionada
 """
 
 from __future__ import annotations
@@ -76,6 +82,14 @@ CACHE_TTL_S = 10.0
 
 # Nome do check no /health por ferramenta (ex.: tool_kiwix).
 PREFIXO_CHECK = "tool_"
+
+# Estados do `docker compose ps -a` que significam "parada por decisão do
+# dono" (pedido de 30/11: ferramenta estacionada de propósito não deve
+# deixar o /health degraded nem mandar "Ferramenta fora" no Telegram).
+# Crash NÃO cai aqui: com `restart: unless-stopped` o docker religa sozinho,
+# então container que FICA em `exited` foi parado à mão (`compose stop`).
+# Docker indisponível devolve `desconhecido` e nunca é confundido com isto.
+ESTADOS_ESTACIONADA = frozenset({"exited"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,6 +250,7 @@ class NomadToolsMonitor:
         cache_ttl_s: float = CACHE_TTL_S,
         clock: Optional[Callable[[], float]] = None,
         sonda: Optional[Callable[[str, int, str, float], int]] = None,
+        estados: Optional[Callable[[], dict[str, str]]] = None,
     ) -> None:
         self.ferramentas = ferramentas
         self.host = host
@@ -243,7 +258,9 @@ class NomadToolsMonitor:
         self.cache_ttl_s = cache_ttl_s
         self._clock = clock or time.monotonic
         self._sonda = sonda or _sonda_http
+        self._estados = estados or estados_containers
         self._cache: dict[str, tuple[float, dict[str, Any]]] = {}
+        self._cache_estados: Optional[tuple[float, dict[str, str]]] = None
         self._lock = threading.RLock()
 
     # -- Sondagem -------------------------------------------------------------
@@ -271,18 +288,27 @@ class NomadToolsMonitor:
         return [self.sondar(f.nome) for f in self.ferramentas]
 
     def resumo(self) -> dict[str, Any]:
-        """Contagem para /dashboard/stats: total, up e quem está fora."""
+        """Contagem para /dashboard/stats: total, up, fora e estacionadas.
+
+        Ferramenta estacionada (parada de propósito) não é "fora": ela sai
+        da conta de `up`/`fora` e aparece em `estacionadas`.
+        """
         resultados = self.estado()
         fora = [r["nome"] for r in resultados if not r["ok"]]
+        estacionadas = [
+            r["nome"] for r in resultados if r.get("estacionada")
+        ]
         return {
             "total": len(resultados),
-            "up": len(resultados) - len(fora),
+            "up": len(resultados) - len(fora) - len(estacionadas),
             "fora": fora,
+            "estacionadas": estacionadas,
         }
 
     def limpar_cache(self) -> None:
         with self._lock:
             self._cache.clear()
+            self._cache_estados = None
 
     # -- Integrações ----------------------------------------------------------
 
@@ -313,6 +339,56 @@ class NomadToolsMonitor:
 
     # -- Interno --------------------------------------------------------------
 
+    def _estado_containers(self) -> dict[str, str]:
+        """Estado do SO de cada container, com o mesmo cache TTL da sonda.
+
+        Só é consultado quando a sonda HTTP falha (caminho frio), então o
+        custo normal segue zero. Docker fora/indisponível devolve
+        `desconhecido` — aqui nunca se finge que a ferramenta foi estacionada.
+        """
+        agora = self._clock()
+        with self._lock:
+            entrada = self._cache_estados
+        if entrada is not None and (agora - entrada[0]) <= self.cache_ttl_s:
+            return entrada[1]
+        try:
+            estados = self._estados()
+        except Exception as exc:  # docker ausente nunca vira "estacionada"
+            log.warn("Estado dos containers ilegível",
+                     error=type(exc).__name__)
+            estados = {f.nome: "desconhecido" for f in self.ferramentas}
+        with self._lock:
+            self._cache_estados = (self._clock(), estados)
+        return estados
+
+    def _resultado_fora(
+        self, ferramenta: FerramentaNomad, detalhe: str, latency_ms: float
+    ) -> dict[str, Any]:
+        """Resultado quando a porta não responde — estacionada ou fora?"""
+        estado = self._estado_containers().get(ferramenta.nome, "")
+        if estado in ESTADOS_ESTACIONADA:
+            return {
+                "nome": ferramenta.nome,
+                "url": ferramenta.url,
+                "ok": True,
+                "status": "up",
+                "estacionada": True,
+                "detail": (
+                    f"{ferramenta.nome} estacionada de propósito "
+                    f"(container {estado}) — {ferramenta.url}"
+                ),
+                "latency_ms": latency_ms,
+            }
+        return {
+            "nome": ferramenta.nome,
+            "url": ferramenta.url,
+            "ok": False,
+            "status": "down",
+            "estacionada": False,
+            "detail": detalhe,
+            "latency_ms": latency_ms,
+        }
+
     def _por_nome(self, nome: str) -> FerramentaNomad:
         for ferramenta in self.ferramentas:
             if ferramenta.nome == nome:
@@ -333,29 +409,30 @@ class NomadToolsMonitor:
                 self.timeout_s,
             )
         except Exception as exc:  # porta fechada, timeout, DNS local...
-            return {
-                **base,
-                "ok": False,
-                "status": "down",
-                "detail": (
+            return self._resultado_fora(
+                ferramenta,
+                detalhe=(
                     f"{ferramenta.nome} fora ({type(exc).__name__}: "
                     f"{exc}) — {ferramenta.url}"
                 ),
-                "latency_ms": (self._clock() - started) * 1000.0,
-            }
+                latency_ms=(self._clock() - started) * 1000.0,
+            )
         vivo = status < 500
-        return {
-            **base,
-            "ok": vivo,
-            "status": "up" if vivo else "down",
-            "detail": (
-                f"{ferramenta.nome} ok (HTTP {status}) — {ferramenta.url}"
-                if vivo
-                else (
+        if not vivo:
+            return self._resultado_fora(
+                ferramenta,
+                detalhe=(
                     f"{ferramenta.nome} respondeu HTTP {status} — "
                     f"{ferramenta.url}"
-                )
-            ),
+                ),
+                latency_ms=(self._clock() - started) * 1000.0,
+            )
+        return {
+            **base,
+            "ok": True,
+            "status": "up",
+            "estacionada": False,
+            "detail": f"{ferramenta.nome} ok (HTTP {status}) — {ferramenta.url}",
             "latency_ms": (self._clock() - started) * 1000.0,
         }
 

@@ -12,6 +12,35 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Ferramenta estacionada de propósito não grita no `/health` nem no Telegram (2026-12-02, sem bump)
+
+Fecha o pedido do dono de 30/11 (*"um jeito do health não ficar me
+incomodando… foi eu quem pediu, então está OK"*). Antes, estacionar as 3
+ferramentas (`stirling-pdf`, `it-tools`, `cyberchef`) deixava `/health`
+`ok=false · degraded` (checks `tool_*`) e o notifier mandava
+"Ferramenta fora" ~2 min depois — honesto, mas alarme permanente para uma
+decisão permanente.
+
+**Regra medida, não inventada:** o monitor só consulta o docker quando a
+sonda HTTP falha (caminho frio, com o mesmo cache TTL de 10 s de então) e
+lê o estado real pelo `docker compose ps -a`. Container em **`exited`**
+conta como **estacionada** (`ESTADOS_ESTACIONADA`) — e crash não cai ali:
+com `restart: unless-stopped` o docker religa sozinho, então o que *fica*
+em `exited` foi parado à mão (`compose stop`). Docker indisponível devolve
+`desconhecido` e **nunca** é confundido com estacionada.
+
+No `/health` o check fica `up` com o detalhe "estacionada de propósito
+(container exited)"; no `/dashboard/stats` o resumo ganhou `estacionadas`
+(sai da conta de `up` e de `fora`) e o card do painel mostra
+"6/9 +3 estacionada(s)". Religar (`compose start`/botão do `/admin`) volta
+a vigiar normalmente.
+
+**Provas:** `tests/test_nomad_tools.py` **118 passed** (9 novos em
+`TestEstacionada`: exited com conexão recusada e com 5xx, running que não
+responde continua fora, `ausente`/`desconhecido` nunca finge, provedor que
+explode cai em fora, uma consulta ao docker por janela, resumo separando
+as duas contas, `/health` agregando `up` e notifier sem alerta).
+
 ## Stack de observabilidade implantada e provada (2026-12-01, sem bump)
 
 Fecha os dois últimos itens de infra externa do TODO (**OTel Collector +

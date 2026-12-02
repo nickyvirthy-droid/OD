@@ -2104,17 +2104,20 @@ dono. O que já existe e o que falta está em cada item.
       crash). Ideia: um relógio de ociosidade — para a ferramenta quando fica
       N horas (ex.: 24 h) sem requisição, mantendo o botão de religar.
       Resolve: "religou e esqueceu" sem que a RAM fique presa pra sempre.
-- [ ] **/health e Telegram não gritam com ferramenta estacionada de propósito**
+- [x] **/health e Telegram não gritam com ferramenta estacionada de propósito**
       (pedido do dono 30/11 — *"um jeito do health não ficar me incomodando…
-      foi eu quem pediu, então está OK"*) — hoje parar as 3 deixa `/health`
-      `ok=false · degraded` (checks `tool_*`) e o notifier manda "Ferramenta
-      fora" ~2 min depois (cooldown 1/h) — honesto, mas chato para uma decisão
-      permanente. Ideia: quem está com o **container `exited` por decisão do
-      dono** (o `compose ps -a` já distingue, e crash não conta — o
-      `unless-stopped` religa) conta como **estacionada**: não vira degraded
-      nem alerta, e aparece como tal no `/health`/painel; religou, volta a ser
-      vigiada. Resolve: sinal honesto sem alarme permanente para parada
-      permanente.
+      foi eu quem pediu, então está OK"*) — **FEITO 02/12:**
+      `core/nomad_tools.py` consulta o `compose ps -a` **só quando a sonda
+      HTTP falha** (cache TTL 10 s) e container em `exited` vira
+      `estacionada` (`ESTADOS_ESTACIONADA`), com `ok=True` no `/health` e
+      detalhe "estacionada de propósito (container exited)"; crash não conta
+      (o `unless-stopped` religa) e docker indisponível = `desconhecido`
+      (nunca finge estacionada). `resumo()` ganhou `estacionadas` (fora da
+      conta de `up`/`fora`) e o card do painel mostra "6/9 +3 estacionada(s)".
+      Prova: `tests/test_nomad_tools.py` **118 passed** (9 novos), gate
+      completo e `/health` `up` com as 3 paradas. Resolve: sinal honesto sem
+      alarme permanente para parada permanente (antes: `/health`
+      `ok=false · degraded` e "Ferramenta fora" no Telegram ~2 min depois).
 
 ---
 
