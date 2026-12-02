@@ -349,3 +349,56 @@ frequente zera o relógio e 24 h parado estaciona. `flatnotes` entrou em
 Prova: `tests/test_ociosidade.py` **31 passed** (2 novos) e o ciclo real
 `--json` mostrando `flatnotes: base` (relógio começou 13:26) e as outras duas
 em `uso`.
+
+## §9 — Depois do travamento: alerta de memória e disco USB (02/12, 15:3x)
+
+O dono pediu `prossiga` depois do diagnóstico do congelamento das 14:18 e do
+"não voltou ao religar". O ponto cego era claro: o disco **sdc** caiu **três
+vezes** (10:36, 10:44, 10:47) com o journal do ext4 abortado e a memória entrou
+em pressão às 14:06/14:18 — nada disso existia no `/health` nem no Telegram.
+
+Entrou `core/saude_host.py` (stdlib, testável): memória por `/proc/meminfo` +
+PSI de `/proc/pressure/memory` (limiares: RAM disponível 8%/4%, PSI avg10
+25%/50%, swap 85%/95%) e eventos de disco pelo journal do **boot atual**
+(`journalctl -k`, janela de 30 min, cache de 60 s), contando só linhas que
+citam um `sd*` — `USB disconnect` genérico não serve porque webcam, Bluetooth
+e Wi-Fi também desconectam. Journal ilegível vira `ok=True`, nunca alarme
+falso. No `/health` os checks não-críticos são `memoria` e `discos_usb`
+(`register_host_health()` no launcher); no Telegram, as sondas
+`memoria:pressao` (espera 120 s, é condição) e `disco:usb:<dev>` (evento,
+imediato, anti-spam de 1 h por disco). `SAUDE_JA_COBERTA` ganhou os dois nomes
+para o agregado do `/health` não mandar a mesma queda duas vezes.
+
+De passagem (regra 25): `site/index.html` anunciava **81 Lançamentos** com 82
+no histórico/CHANGELOG; corrigidas as duas contagens e o teste do site voltou.
+
+Prova: `tests/test_saude_host.py` **23/23**, focados **166 passed**, gate
+**6213 passed / 17 skipped / 0 failed** (287 s). Leitura real: RAM 51% (3,7 GB
+disponíveis), swap 26%, PSI 0,0%, nenhuma queda de disco nos últimos 30 min.
+Sem bump (`1.47.2+2087`): infra interna, nada no app.
+
+## §10 — APK "com defeito" e comparar a quarentena com o acervo (02/12, 15:5x)
+
+O dono avisou durante o trabalho: *"versão do apk com defeito, não atualiza.
+Radio Quarentena não tem como ouvir a musica do acervo para comparar."*
+
+**APK — causa medida:** `/app/version` anunciava `1.47.2`/`2087`, mas
+`site/OmegaDrakon.apk` e `site/OmegaDrakon-arm64.apk` eram **`1.47.1`/`2086`**
+(`aapt` e `tools/verificar_apk_versao.py`: 4 divergências). Os artefatos de
+build das 13:22 também eram 2086 — o release ganhou metadados sem build novo.
+O app baixava um APK com o mesmo versionCode instalado e o Android recusava.
+Corrigido rodando `app/build_apk.sh` com `/home/alex/flutter/bin` e o JDK 17
+portátil; a guarda confirmou **1.47.2+2087** nos dois e publicou em `site/`.
+`/app/version` agora anuncia `sha256 b2c8b7f3…`; `GET` do APK responde **200
+com 73.243.146 bytes**. Mesma `debug.keystore` da 1.47.1, então instala por
+cima.
+
+**Quarentena:** o pareamento já devolvia até 3 caminhos em `parece`, a rota
+`/api/radio/quarentena/acervo-audio` e o `getAcervoAudio` existiam desde 28/11;
+faltava a tela. Cada item com parecido ganhou **"Ouvir original do acervo"**
+(um toca direto; vários abrem a escolha), com pausa e chave
+`acervo:<caminho>` no player.
+
+Prova: `flutter analyze` limpo; suíte do app **279/2/0** (Rádio 6/6);
+`aapt` 1.47.2+2087; gate Python **6213/17/0**. A comparação foi validada por
+teste de widget, não tocada em celular.

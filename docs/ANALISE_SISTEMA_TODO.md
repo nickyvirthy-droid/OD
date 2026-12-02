@@ -1608,6 +1608,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       (cabos 16 mm/fusível/terminais em dez/26, inversor 12 V→127 V 600 W em
       jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem
       comprados — hoje o Homebox só guarda o que o dono já tem.
+- [x] **Alerta de memória sob pressão e de disco USB caindo no `/health` e no
+      Telegram** (nasceu do travamento de 02/12) — **FEITO 02/12** (autor:
+      Freebuff/Buffy): `core/saude_host.py` lê `/proc/meminfo` + PSI e o
+      journal do boot atual (`journalctl -k`, janela de 30 min, cache 60 s);
+      checks `memoria`/`discos_usb` no `/health` e sondas
+      `memoria:pressao`/`disco:usb:<dev>` no notifier. Limiares: RAM
+      disponível < 8%/4%, PSI avg10 >= 25%/50%, swap >= 85%/95%. Prova:
+      **23/23** no teste novo, gate **6213 passed / 17 skipped / 0 failed**,
+      leitura real verde (51% RAM, 26% swap, PSI 0%). Resolve o ponto cego do
+      sdc caindo 3× sem ninguém saber e da memória apertada antes do
+      congelamento.
 
 ### Continuidade (plano de 12/11 — `docs/CONTINUIDADE.md`)
 
@@ -2181,9 +2192,15 @@ dono. O que já existe e o que falta está em cada item.
         publicado** (`site/OmegaDrakon*.apk`, `aapt` conferindo os dois): a
         aba chega ao celular instalando por cima ou pelo atualizador do app.
         Faltou só o dono instalar.
-  - [ ] **Marketplace** (próximo da mesma fila): `marketplace.html` consome a
-        API de plugins; o app já tem `RegistryScreen` (loja do `/registry`).
-        Resolve: ver a API usada pela página e expor a lista/instalação no app.
+  - [x] **Marketplace — FEITO 02/12:** tela no app empurrada pelo card do
+        Painel, com busca, filtros (categoria/tag), instalar/desinstalar,
+        detalhes com avaliações e envio de 1–5 estrelas. Achado no caminho
+        (regra 25): **todas as rotas `/admin/marketplace/*` respondiam 503**
+        porque `APIConfig` não tinha o campo `marketplace` — o serviço nunca
+        era construído; corrigido no servidor com 3 testes novos. Prova:
+        `app/test/marketplace_screen_test.dart` **6/6**, app **279/2/0**,
+        Python **6145/24/0**, APK **1.47.2+2087** publicado. O catálogo real
+        está vazio (nenhum plugin assinado publicado).
   - [ ] **Páginas de conteúdo** (legado, ecossistema, avatares, protomaps):
         são leitura; o mapa exige lib nativa de tiles — por último, se o dono
         quiser.

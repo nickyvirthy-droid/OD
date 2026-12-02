@@ -1006,6 +1006,7 @@ def build_api_server(
     vector: Any = None, downloads: Any = None, auto_update: Any = None,
     supply_depot: Any = None, nomad_tools: Any = None, notifier: Any = None,
     backups: Any = None, offsite: Any = None, task_queue: Any = None,
+    marketplace: Any = None,
 ):
     """APIServer (integrations/api) sobre o Orchestrator real."""
     from integrations.api import APIConfig, APIServer
@@ -1043,6 +1044,21 @@ def build_api_server(
     )
     if meta_handler is not None:
         log.info("Webhook da Meta (WhatsApp) plugado")
+
+    # Marketplace de plugins (02/12): o serviço existia desde 09/11 mas nunca
+    # era construído nem repassado — `APIConfig` não tinha o campo, então
+    # TODAS as rotas /admin/marketplace/* respondiam 503 (site e app sem
+    # catálogo). Instalado aqui com o mesmo Supply Depot; catálogo vazio é
+    # resposta honesta ("nenhum plugin publicado"), não erro.
+    if marketplace is None:
+        try:
+            from core.marketplace import MarketplaceService
+
+            marketplace = MarketplaceService(supply_depot=supply_depot)
+            log.info("Marketplace ativo", plugins=len(marketplace.buscar()))
+        except Exception as exc:  # nunca derruba o boot da API
+            log.warn("Marketplace indisponível", erro=str(exc))
+            marketplace = None
 
     # auth_all: bind exposto na LAN exige X-API-Key em TODOS os endpoints
     server = APIServer(
@@ -1091,6 +1107,9 @@ def build_api_server(
             # iniciada no boot, mas as rotas /admin/tasks ficavam em 503
             # para sempre (o parâmetro chegava e morria na assinatura).
             task_queue=task_queue,
+            # Marketplace (02/12): mesmo caso do task_queue — serviço sem
+            # repasse = 503 permanente nas rotas /admin/marketplace/*.
+            marketplace=marketplace,
         ),
         vector=vector,  # Parte B: /memory/{uid}/search com store real
     )
@@ -1519,6 +1538,55 @@ def register_units_health(monitor: Any) -> None:
         }
 
     monitor.register("units_instaladas", _check_units, critical=False)
+
+
+def register_host_health(monitor: Any) -> None:
+    """Checks `memoria` e `discos_usb` (02/12): saúde física do host.
+
+    Nasceu do travamento de 02/12: pressão de memória às 14:18 e o disco
+    sdc caindo três vezes (10:36/10:44/10:47, journal do ext4 abortado).
+    Nada disso aparecia no `/health` nem no Telegram. As leituras e os
+    limiares vivem em `core/saude_host.py` (stdlib, testável); aqui é só a
+    ponte para o monitor. Não-crítico: disco/memória em apuros degrada o
+    `/health`, mas não derruba o core.
+    """
+
+    def _check_memoria(mon: Any) -> dict[str, Any]:
+        try:
+            from core.saude_host import resumo_memoria
+
+            r = resumo_memoria()
+        except Exception as exc:  # sonda quebrada não derruba o monitor
+            return {
+                "ok": True,
+                "status": "up",
+                "detail": f"memória não avaliável (ok): {type(exc).__name__}",
+            }
+        return {
+            "ok": bool(r["ok"]),
+            "status": "up" if r["ok"] else "degraded",
+            "detail": r["detail"],
+        }
+
+    def _check_discos_usb(mon: Any) -> dict[str, Any]:
+        try:
+            from core.saude_host import resumo_discos
+
+            r = resumo_discos()
+        except Exception as exc:  # sonda quebrada não derruba o monitor
+            return {
+                "ok": True,
+                "status": "up",
+                "detail": f"discos USB não avaliáveis (ok): {type(exc).__name__}",
+            }
+        return {
+            "ok": bool(r["ok"]),
+            "status": "up" if r["ok"] else "degraded",
+            "detail": r["detail"],
+        }
+
+    monitor.register("memoria", _check_memoria, critical=False)
+    monitor.register("discos_usb", _check_discos_usb, critical=False)
 
 
 def _check_circuit_breakers(mon: Any) -> dict[str, Any]:
@@ -2047,6 +2115,8 @@ async def _run_api_forever(
         register_os_updater_health(health)
         # Units do repo × systemd (26/11): timer esquecido vira check visível.
         register_units_health(health)
+        # Saúde física do host (02/12): pressão de memória e disco USB caindo.
+        register_host_health(health)
     # Conecta o ActionRegistry ao Orchestrador TAMBÉM no caminho da API:
     # sem isto o fast path de intenções (Etapa 3.5) fica desligado no chat —
     # "qual o ip do servidor?" caía no LLM em vez da action real (v1.6.1).

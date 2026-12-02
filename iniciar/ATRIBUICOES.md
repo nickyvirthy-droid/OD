@@ -4805,3 +4805,34 @@ Também a pedido do dono: `flatnotes` entrou em `OD_ESTACIONAR_AUTO`
 (`it-tools,cyberchef,flatnotes`) — abrir nota conta como uso, então uso
 frequente não hiberna; 24 h sem uso estaciona. `tests/test_ociosidade.py`
 **31 passed**; ciclo real com `flatnotes: base`.
+
+### 02/12/2026 — Alerta de memória sob pressão e disco USB caindo (autor: Freebuff/Buffy)
+
+Pedido do dono: `prossiga` após o diagnóstico do travamento das 14:18 e do
+"não voltou ao religar". **Criados:** `core/saude_host.py` (memória/PSI +
+eventos de disco do journal do boot, cache 60 s) e `tests/test_saude_host.py`
+(23 casos). **Modificados:** `runtime/launcher.py` (checks `memoria` e
+`discos_usb` via `register_host_health`), `integrations/notifier.py` (sondas
+`memoria:pressao` e `disco:usb:<dev>`, `SAUDE_JA_COBERTA`), testes de notifier
+e nomad (contagens 7→9 / 8→10), `site/index.html` (81→82 lançamentos, erro
+pré-existente), CHANGELOG, TODO, `session.json` e esta transcrição. **Prova:**
+23/23 no teste novo, focados 166, gate **6213 passed / 17 skipped / 0 failed**
+(287 s); leitura real verde. Sem bump (`1.47.2+2087`). **Em aberto:** restart
+do `od-core` para as sondas entrarem no processo; `smartctl`/`fsck` do `sdc`
+exigem root e o disco desmontado.
+
+### 02/12/2026 — APK 1.47.2 real e comparar quarentena com o acervo (autor: Freebuff/Buffy)
+
+Pedido do dono no meio do turno: *"versão do apk com defeito, não atualiza.
+Radio Quarentena não tem como ouvir a musica do acervo para comparar."*
+**Causa do APK (medida):** `/app/version` dizia 1.47.2/2087, mas os dois APKs
+em `site/` eram **1.47.1+2086** (`aapt`; 4 divergências no
+`verificar_apk_versao.py`) — o Android recusava a instalação. Rebuild com
+`app/build_apk.sh` (Flutter de `/home/alex/flutter/bin` + JDK 17 portátil) e
+publicação: guarda **1.47.2+2087**, `sha256 b2c8b7f3…`, GET 200/73.243.146
+bytes. **Quarentena:** `app/lib/screens/radio_screen.dart` ganhou "Ouvir
+original do acervo" por item (1 direto, vários com escolha), usando a rota e o
+cliente que já existiam; teste em `app/test/radio_screen_test.dart`. Prova:
+`flutter analyze` limpo, suíte do app **279/2/0**, gate Python **6213/17/0**.
+Sem bump novo (1.47.2+2087). **Em aberto:** dono instalar por cima; restart do
+`od-core` para os checks de host.

@@ -436,8 +436,9 @@ class TestNotifierTick:
         await notifier.tick()
         snapshot = notifier.metrics.snapshot()
         assert snapshot["ticks"] == 1
-        # checks: orchestrator + llm + disk + restart + router + network = 6
-        assert snapshot["checks_run"] == 6
+        # checks: orchestrator + llm + disk + memoria + discos_usb + restart
+        # + router + network = 8 (memória/discos entraram em 02/12)
+        assert snapshot["checks_run"] == 8
         assert snapshot["problems"] == 0
 
     @pytest.mark.asyncio
@@ -445,7 +446,7 @@ class TestNotifierTick:
         notifier = make_notifier(orch(OfflineProvider()))
         await notifier.tick()
         snapshot = notifier.metrics.snapshot()
-        assert snapshot["checks_run"] == 6
+        assert snapshot["checks_run"] == 8  # memória/discos entraram em 02/12
         assert snapshot["problems"] == 1  # apenas llm (abaixo do threshold)
 
 
@@ -828,12 +829,14 @@ class TestNotifierLoop:
         notifier = make_notifier(orch(OnlineProvider()), sinks=[lambda t: None])
         data = notifier.dump()
         assert data["pid"] >= 0
-        # Sondas padrão: orchestrator, llm, disk, loops (supervisão), restart,
-        # router e network (Vigia da Rede)
+        # Sondas padrão: orchestrator, llm, disk, memória, discos USB, loops
+        # (supervisão), restart, router e network (Vigia da Rede)
         assert data["checks"] == [
             "_check_orchestrator",
             "_check_llm",
             "_check_disk",
+            "_check_memoria",
+            "_check_discos_usb",
             "_check_loops",
             "_check_restart",
             "_check_router",
@@ -1289,7 +1292,7 @@ class TestPonteDeSaude:
         assert alerts == []
         metrics = notifier.metrics.snapshot()
         assert metrics["errors"] == 1
-        assert metrics["checks_run"] == 6       # as outras 6 sondas seguiram
+        assert metrics["checks_run"] == 8       # as outras 8 sondas seguiram
 
     @pytest.mark.asyncio
     async def test_ponte_roda_depois_das_tools(self) -> None:

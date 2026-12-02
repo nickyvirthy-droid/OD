@@ -65,7 +65,7 @@ from core.dev_canal import ideia_ja_implementada
 # celular do dono está na linhagem arm64 (2016). Um code abaixo disso é
 # downgrade e o instalador recusa ("pacote parece ser inválido").
 # O versionName (X.Y.Z) é o OD_VERSION — vem do core.capabilities.
-_APP_VERSION_CODE = 2086  # versionCode cru do APK publicado (v1.47.1+2086)
+_APP_VERSION_CODE = 2087  # versionCode cru do APK publicado (v1.47.2+2087)
 
 # Cache dos metadados do APK (F3, 2026-11-10): o handler de /app/version
 # relia e re-hashava ~70 MB a CADA chamada (p50 medido: 174 ms; 20 req/s com
@@ -349,6 +349,12 @@ class APIConfig:
     # rollback e customização preservada. None = depot fora (as rotas
     # /admin/ferramentas* respondem 503).
     supply_depot: Optional[Any] = None
+    # Marketplace de plugins (E1, 09/11): core.marketplace.MarketplaceService
+    # — catálogo assinado, reviews e instalação. **Faltava este campo**: as
+    # rotas /admin/marketplace/* liam `config.marketplace` e, sem o atributo,
+    # respondiam 503 para sempre (a página site/marketplace.html e o app
+    # ficavam sem catálogo). None = marketplace fora (503).
+    marketplace: Optional[Any] = None
     # Ferramentas do stack Nômade (DECISÃO FINAL, 2026-10-15):
     # core.nomad_tools.NomadToolsMonitor — sonda HTTP das 9 do compose
     # (Kiwix, Stirling PDF, CyberChef...). None = monitor fora (o bloco

@@ -137,6 +137,9 @@ void main() {
     expect(find.text('Ana — Sol'), findsOneWidget);
     expect(find.textContaining('11.0 MB'), findsOneWidget);
     expect(find.textContaining('já no acervo'), findsOneWidget);
+    // Comparação antes de decidir (pedido do dono, 02/12): o botão usa o
+    // caminho do `parece` para tocar a versão que já está no acervo.
+    expect(find.text('Ouvir original do acervo'), findsOneWidget);
     expect(find.text('Todas (30)'), findsOneWidget);
     expect(find.text('Parecida (23)'), findsOneWidget);
 

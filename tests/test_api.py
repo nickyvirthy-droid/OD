@@ -5372,3 +5372,49 @@ class TestAdminCantoresIndesejados:
         assert 'data-i="' in js
         assert "data-nome" not in js
         assert "esc(n)" in js
+
+
+class TestMarketplaceLigadoNaAPI:
+    """/admin/marketplace/* deixa de ser 503 permanente (achado 02/12).
+
+    O campo `marketplace` nunca existiu em `APIConfig`: o serviço de 09/11
+    era construído em lugar nenhum e toda rota caía no `getattr` → 503,
+    tanto no site quanto no app. Estes testes fixam o contrato do repasse.
+    """
+
+    class _Servico:
+        def buscar(self, categoria="", tag="", query=""):
+            return []
+
+        def categorias(self):
+            return []
+
+        def tags(self):
+            return []
+
+    def test_campo_existe_e_padrao_e_none(self) -> None:
+        assert APIConfig(port=0).marketplace is None
+
+    def test_catalogo_responde_200_com_servico_ligado(self, serve) -> None:
+        cfg = APIConfig(port=0, rate_limit_max=0, api_key="segredo123",
+                        marketplace=self._Servico())
+        srv = serve(None, config=cfg)
+        status, corpo, _ = _request(
+            srv.bound_port, "GET", "/admin/marketplace/catalogo",
+            api_key="segredo123",
+        )
+        dados = json.loads(corpo.decode("utf-8"))
+        assert status == 200
+        assert dados["ok"] is True
+        assert dados["plugins"] == []
+
+    def test_sem_servico_continua_503(self, serve) -> None:
+        cfg = APIConfig(port=0, rate_limit_max=0, api_key="segredo123")
+        srv = serve(None, config=cfg)
+        status, corpo, _ = _request(
+            srv.bound_port, "GET", "/admin/marketplace/catalogo",
+            api_key="segredo123",
+        )
+        dados = json.loads(corpo.decode("utf-8"))
+        assert status == 503
+        assert dados["error"] == "marketplace_indisponivel"

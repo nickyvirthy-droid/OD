@@ -12,6 +12,136 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.47.2] — Marketplace de plugins no app (e o serviço que respondia 503) 🜂 (2026-12-02)
+
+**Bump PATCH**, versionCode **2087**.
+
+### Pedido
+
+*"Leve o Marketplace para o app"* — continuação de "todas as opções do site
+no app", começando pela Rádio (1.47.1).
+
+### Achado antes da tela (regra 25)
+
+`GET /admin/marketplace/catalogo` respondia **503 em produção**: `APIConfig`
+nunca teve o campo `marketplace`, então `getattr(config, "marketplace", None)`
+era sempre `None` — o serviço de 09/11 era construído em lugar nenhum. A
+página `site/marketplace.html` também estava morta. Corrigido:
+`APIConfig.marketplace` + construção/repassse em `build_api_server`
+(`MarketplaceService(supply_depot=...)`); sem serviço continua 503 de
+propósito (teste novo fixa os dois lados, em `tests/test_api.py`).
+
+### App
+
+- `app/lib/screens/marketplace_screen.dart`: busca (com espera de 350 ms),
+  filtros de categoria/tag vindos do catálogo, cards com nome/versão/
+  descrição/tags, **Instalar/Desinstalar**, detalhes em folha com autor,
+  avaliações (média + lista) e envio de **1 a 5 estrelas** + comentário.
+- `OdApi`: `getMarketplaceCatalogo`, `getPluginsInstalados`,
+  `getPluginReviews`, `instalarPlugin`, `desinstalarPlugin`,
+  `avaliarPlugin` + modelos `OdPlugin`, `OdMarketplaceCatalogo`,
+  `OdPluginReview`, `OdPluginReviews`. 503 vira "Marketplace indisponível no
+  servidor." (não "catálogo vazio"); 409 vira "já está instalado".
+- Entrada pelo **card do Painel** (como a Curadoria), não por aba: o rodapé
+  já tem nove destinos.
+- **Quarentena: ouvir o original do acervo** (pedido do dono, 02/12: *"não
+  tem como ouvir a música do acervo para comparar"*) — o pareamento já
+  devolvia até 3 caminhos em `parece`, mas a tela só mostrava "já no acervo".
+  Cada item agora tem **"Ouvir original do acervo"**, usando o
+  `GET /api/radio/quarentena/acervo-audio?caminho=` que existia desde 28/11 e
+  o `getAcervoAudio` já presente no cliente; vários parecidos abrem a escolha
+  do original. É a comparação antes de aprovar/apagar.
+
+### APK publicado estava com a versão errada (corrigido)
+
+O `/app/version` anunciava `1.47.2`/`2087`, mas os dois APKs em `site/` eram
+**`1.47.1`/`2086`** (medido com `aapt` e com
+`tools/verificar_apk_versao.py`: 4 divergências). Sintoma do dono: a
+atualização baixava um binário com o MESMO versionCode instalado e o Android
+recusava — "a versão do apk está com defeito, não atualiza". Os artefatos de
+build das 13:22 também eram 2086; o release tinha metadados novos sem build
+novo. Reconstruído com `app/build_apk.sh` (JDK 17 portátil) às 15:49: guarda
+`aapt` **1.47.2+2087** nos dois, publicados em `site/`; `/app/version` passou
+a anunciar `sha256 b2c8b7f3…` e o `GET /site/OmegaDrakon.apk` respondeu **200
+com 73.243.146 bytes**.
+
+### Prova
+
+- `app/test/marketplace_screen_test.dart` **6/6**; `app/test/radio_screen_test.dart`
+  **6/6** (com o botão de comparar); suíte do app **279 passed / 2 skipped /
+  0 failed** e `flutter analyze` sem issues (um teste da Curadoria precisou
+  mirar o botão dentro do card — havia dois "Abrir").
+- Python: **6213 passed / 17 skipped / 0 failed** no gate final (o alerta de
+  host entrou no mesmo dia); `TestMarketplaceLigadoNaAPI` **3/3** (campo
+  existe, 200 com serviço, 503 sem serviço).
+- APK **reconstruído** `aapt`: `1.47.2` / `2087` nos dois; `sha256` do
+  completo `b2c8b7f3…`; `GET /site/OmegaDrakon.apk` **200** com **73.243.146
+  bytes**.
+
+### Limites
+
+Catálogo real está **vazio** (nenhum plugin assinado publicado): a tela
+mostra "Nenhum plugin publicado ainda" e explica a assinatura Ed25519. A tela
+não foi vista rodando no celular — validada por testes e build.
+
+## Disco USB caindo e memória sob pressão agora gritam no `/health` e no Telegram (2026-12-02, sem bump)
+
+**Origem:** o travamento das 14:18 e o "não voltou ao religar" de 02/12. A
+diagnose (journal dos boots −1/0 + a foto do monitor de 7") mostrou **pressão
+de memória** às 14:06/14:18 e o disco **sdc** (Seagate Expansion 1 TB,
+`/mnt/Arquivos`) caindo **três vezes** entre 10:36 e 10:47 — `device offline
+error`, `EXT4-fs (sdc1): shut down requested`, `Aborting journal`, `Buffer
+I/O error` — sem nenhum aviso no `/health` ou no Telegram. O dono pediu para
+seguir (`prossiga`) e o alerta foi implementado.
+
+### O que entrou
+
+- **`core/saude_host.py`** (stdlib, testável):
+  - memória: `/proc/meminfo` + PSI de `/proc/pressure/memory` (avg10).
+    Limiares: RAM disponível < **8%** (warn) / < **4%** (crit), PSI avg10 >=
+    **25%** / >= **50%**, swap usado >= **85%** / >= **95%**. No uso normal de
+    02/12 (51% de RAM, 26% de swap, PSI 0,0%) fica **verde** — sem alarme
+    falso.
+  - discos USB: lê o journal do **boot atual** (`journalctl -k`, janela de 30
+    min, cache de 60 s) e só conta linhas que citam um `sd*` (offline, ext4
+    shutdown, journal abortado, I/O error). `USB disconnect` genérico **não**
+    conta (webcam/Bluetooth/Wi-Fi também desconectam). Journal ilegível vira
+    `ok=True` com o motivo — nunca alarme falso.
+- **`/health`**: checks não-críticos **`memoria`** e **`discos_usb`**
+  registrados por `register_host_health()` no launcher (degradam o agregado,
+  não derrubam o core).
+- **Telegram**: sondas novas em `integrations/notifier.py` —
+  `memoria:pressao` (espera 120 s, é condição) e `disco:usb:<dev>` por
+  dispositivo (evento, alerta no primeiro tick; anti-spam de 1 h por disco).
+  `memoria`/`discos_usb` entraram em `SAUDE_JA_COBERTA` para o agregado do
+  `/health` não mandar a mesma queda duas vezes.
+
+### Corrigido de passagem (regra 25)
+
+`site/index.html` anunciava **81 Lançamentos** e "Ver os 81 releases"
+ enquanto `site/historico.html` e o CHANGELOG já tinham **82** (1.47.2). O
+ teste `test_historico_cobre_todos_os_releases_e_contagem_verdadeira` estava
+ vermelho na árvore; corrigidas as duas contagens.
+
+### Prova
+
+- `tests/test_saude_host.py` **23/23** (meminfo/PSI, limiares, parsing do
+  journal com falso positivo de USB genérico, cache, sondas do notifier).
+- Focados (saúde + notifier + nomad + site): **166 passed**.
+- Gate completo: **6213 passed / 17 skipped / 0 failed** (287 s);
+  `test_nomad_tools`/`test_notifier` atualizados para as 2 sondas novas
+  (7→9 e 8→10 checks).
+- Leitura real na máquina: `RAM 51% usada (3.7 GB disponíveis de 7.7 GB) ·
+  swap 26% · pressão 10s 0.0%`; `discos USB: nenhuma queda nos últimos 30
+  min`.
+
+### Limites
+
+Alerta de memória **não impede** o congelamento (o `systemd-journald` pode
+estar travado junto); ele avisa antes/depois. Disco que cai sem gerar linha
+de I/O não aparece — a prova é o journal do kernel. Sem bump: infraestrutura
+interna, nada no app (`1.47.2+2087`).
+
 ## [1.47.1] — Aba Rádio no app e caderno na hibernação de 24 h (2026-12-02)
 
 **Bump PATCH**, versionCode **2086**. Fontes atualizadas: `.env`

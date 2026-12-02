@@ -1861,6 +1861,145 @@ class OdApi {
     return _quarentenaDa(response);
   }
 
+  // ---------------------------------------------------------------------//
+  // Marketplace de plugins (02/12): catálogo assinado, instalação e reviews.//
+  // As rotas sempre existiram, mas respondiam 503 porque o servidor nunca   //
+  // ligava o serviço (APIConfig sem o campo) — corrigido em 02/12.        //
+  // ---------------------------------------------------------------------//
+
+  /// GET /admin/marketplace/catalogo — plugins com filtros.
+  Future<OdMarketplaceCatalogo> getMarketplaceCatalogo({
+    String categoria = '',
+    String tag = '',
+    String busca = '',
+  }) async {
+    final params = <String, String>{};
+    if (categoria.isNotEmpty) params['categoria'] = categoria;
+    if (tag.isNotEmpty) params['tag'] = tag;
+    if (busca.isNotEmpty) params['query'] = busca;
+    final response = await _send(
+      'GET',
+      Uri.parse('$baseUrl/admin/marketplace/catalogo')
+          .replace(queryParameters: params.isEmpty ? null : params),
+    );
+    final data = _tryJson(response.body);
+    if (response.statusCode == 200 && data != null) {
+      return OdMarketplaceCatalogo.fromJson(data);
+    }
+    throw OdApiError(_erroMarketplace(response.statusCode, data),
+        statusCode: response.statusCode);
+  }
+
+  /// GET /admin/marketplace/instalados — ids instalados no servidor.
+  Future<Set<String>> getPluginsInstalados() async {
+    final response = await _send(
+      'GET',
+      Uri.parse('$baseUrl/admin/marketplace/instalados'),
+    );
+    final data = _tryJson(response.body);
+    if (response.statusCode == 200 && data != null) {
+      return ((data['instalados'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map((p) => (p['id'] as String?) ?? '')
+          .where((id) => id.isNotEmpty)
+          .toSet();
+    }
+    throw OdApiError(_erroMarketplace(response.statusCode, data),
+        statusCode: response.statusCode);
+  }
+
+  /// GET /admin/marketplace/reviews/{id} + .../reviews/media/{id}.
+  Future<OdPluginReviews> getPluginReviews(String id) async {
+    final reviewsResp = await _send(
+      'GET',
+      Uri.parse('$baseUrl/admin/marketplace/reviews/$id'),
+    );
+    final dados = _tryJson(reviewsResp.body);
+    if (reviewsResp.statusCode != 200 || dados == null) {
+      throw OdApiError(_erroMarketplace(reviewsResp.statusCode, dados),
+          statusCode: reviewsResp.statusCode);
+    }
+    var media = 0.0;
+    var total = ((dados['reviews'] as List?) ?? const []).length;
+    final mediaResp = await _send(
+      'GET',
+      Uri.parse('$baseUrl/admin/marketplace/reviews/media/$id'),
+    );
+    final dadosMedia = _tryJson(mediaResp.body);
+    if (mediaResp.statusCode == 200 && dadosMedia != null) {
+      media = (dadosMedia['media'] as num?)?.toDouble() ?? 0;
+      total = (dadosMedia['total'] as num?)?.toInt() ?? total;
+    }
+    return OdPluginReviews(
+      media: media,
+      total: total,
+      reviews: ((dados['reviews'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(OdPluginReview.fromJson)
+          .toList(),
+    );
+  }
+
+  /// POST /admin/marketplace/instalar/{id}.
+  Future<void> instalarPlugin(String id) async {
+    final response = await _send(
+      'POST',
+      Uri.parse('$baseUrl/admin/marketplace/instalar/$id'),
+    );
+    if (response.statusCode == 200) return;
+    throw OdApiError(
+      _erroMarketplace(response.statusCode, _tryJson(response.body)),
+      statusCode: response.statusCode,
+    );
+  }
+
+  /// POST /admin/marketplace/desinstalar/{id}.
+  Future<void> desinstalarPlugin(String id) async {
+    final response = await _send(
+      'POST',
+      Uri.parse('$baseUrl/admin/marketplace/desinstalar/$id'),
+    );
+    if (response.statusCode == 200) return;
+    throw OdApiError(
+      _erroMarketplace(response.statusCode, _tryJson(response.body)),
+      statusCode: response.statusCode,
+    );
+  }
+
+  /// POST /admin/marketplace/reviews/{id} — 1 a 5 estrelas + texto.
+  Future<void> avaliarPlugin(
+    String id, {
+    required int estrelas,
+    String texto = '',
+  }) async {
+    final response = await _send(
+      'POST',
+      Uri.parse('$baseUrl/admin/marketplace/reviews/$id'),
+      body: jsonEncode({'estrelas': estrelas, 'texto': texto}),
+    );
+    if (response.statusCode == 200) return;
+    throw OdApiError(
+      _erroMarketplace(response.statusCode, _tryJson(response.body)),
+      statusCode: response.statusCode,
+    );
+  }
+
+  /// Mensagem de erro do marketplace (o 503 é "servidor sem serviço").
+  String _erroMarketplace(int status, Map<String, dynamic>? data) {
+    if (status == 503) return 'Marketplace indisponível no servidor.';
+    if (status == 403 || status == 401) {
+      return 'Só o dono usa o marketplace.';
+    }
+    return switch (data?['error']) {
+      'ja_instalado' => 'Esse plugin já está instalado.',
+      'plugin_nao_encontrado_no_catalogo' => 'Plugin não está no catálogo.',
+      'estrelas_invalidas' => 'Escolha de 1 a 5 estrelas.',
+      'nao_instalado' => 'Esse plugin não está instalado.',
+      'marketplace_indisponivel' => 'Marketplace indisponível no servidor.',
+      final outro => 'Marketplace falhou (${outro ?? status}).',
+    };
+  }
+
   /// SSE GET /admin/downloads/events — progresso AO VIVO (Parte D).
   ///
   /// O servidor abre com um evento `snapshot` (fila inteira) e depois
@@ -2825,4 +2964,115 @@ class OdQuarentena {
             .map(OdFaixaQuarentena.fromJson)
             .toList(),
       );
+}
+
+// ---------------------------------------------------------------------------
+//  Marketplace de plugins (02/12)
+// ---------------------------------------------------------------------------
+
+/// Plugin do catálogo (`GET /admin/marketplace/catalogo`).
+class OdPlugin {
+  final String id;
+  final String nome;
+  final String versao;
+  final String descricao;
+  final String autor;
+  final String categoria;
+  final List<String> tags;
+  final bool assinaturaValida;
+
+  const OdPlugin({
+    required this.id,
+    required this.nome,
+    required this.versao,
+    required this.descricao,
+    required this.autor,
+    required this.categoria,
+    required this.tags,
+    required this.assinaturaValida,
+  });
+
+  factory OdPlugin.fromJson(Map<String, dynamic> json) => OdPlugin(
+        id: (json['id'] as String?) ?? '',
+        nome: (json['nome'] as String?) ?? '',
+        versao: (json['versao'] as String?) ?? '',
+        descricao: (json['descricao'] as String?) ?? '',
+        autor: (json['autor'] as String?) ?? '',
+        categoria: (json['categoria'] as String?) ?? '',
+        tags: ((json['tags'] as List?) ?? const [])
+            .map((t) => '$t')
+            .where((t) => t.isNotEmpty)
+            .toList(),
+        assinaturaValida: json['assinatura_valida'] != false,
+      );
+}
+
+/// Resposta do catálogo com os filtros que o servidor conhece.
+class OdMarketplaceCatalogo {
+  final List<OdPlugin> plugins;
+  final List<String> categorias;
+  final List<String> tags;
+
+  const OdMarketplaceCatalogo({
+    required this.plugins,
+    required this.categorias,
+    required this.tags,
+  });
+
+  factory OdMarketplaceCatalogo.fromJson(Map<String, dynamic> json) =>
+      OdMarketplaceCatalogo(
+        plugins: ((json['plugins'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(OdPlugin.fromJson)
+            .toList(),
+        categorias: ((json['categorias'] as List?) ?? const [])
+            .map((c) => '$c')
+            .toList(),
+        tags: ((json['tags'] as List?) ?? const [])
+            .map((t) => '$t')
+            .toList(),
+      );
+}
+
+/// Uma avaliação de plugin (`GET /admin/marketplace/reviews/{id}`).
+class OdPluginReview {
+  final String usuario;
+  final int estrelas;
+  final String texto;
+  final double ts;
+
+  const OdPluginReview({
+    required this.usuario,
+    required this.estrelas,
+    required this.texto,
+    required this.ts,
+  });
+
+  factory OdPluginReview.fromJson(Map<String, dynamic> json) =>
+      OdPluginReview(
+        usuario: (json['usuario'] as String?) ?? 'anon',
+        estrelas: (json['estrelas'] as num?)?.toInt() ?? 0,
+        texto: (json['texto'] as String?) ?? '',
+        ts: (json['ts'] as num?)?.toDouble() ?? 0,
+      );
+
+  String get quando {
+    if (ts <= 0) return '';
+    final data = DateTime.fromMillisecondsSinceEpoch((ts * 1000).round());
+    return '${data.day.toString().padLeft(2, '0')}/'
+        '${data.month.toString().padLeft(2, '0')}/${data.year}';
+  }
+}
+
+/// Avaliações + média de um plugin.
+class OdPluginReviews {
+  final double media;
+  final int total;
+  final List<OdPluginReview> reviews;
+
+  const OdPluginReviews({
+    required this.media,
+    required this.total,
+    required this.reviews,
+  });
 }

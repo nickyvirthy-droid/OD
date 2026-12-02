@@ -89,7 +89,14 @@ HEALTH_DEGRADADO_APOS_S = 120.0
 # orchestrator, loop:*) — o agregado do /health só fala do que ninguém
 # cobre (audit, metrics, database, mqtt, perception, auto_update...),
 # senão o dono receberia a mesma queda duas vezes.
-SAUDE_JA_COBERTA = ("tool_", "orchestrator", "llm", "loops")
+SAUDE_JA_COBERTA = (
+    "tool_", "orchestrator", "llm", "loops", "memoria", "discos_usb",
+)
+# Pressão de memória é CONDIÇÃO, não evento: espera 120 s (mesma régua das
+# tools) para um pico de swap durante um backup não gritar. Queda de disco
+# USB é EVENTO e alerta no primeiro tick (o anti-spam de 1 h segura a
+# repetição do mesmo disco).
+HOST_EMITIR_APOS_S = 120.0
 # Timeout do `systemctl show` (a sonda nunca pode travar o tick).
 NRESTARTS_TIMEOUT_S = 5.0
 
@@ -441,6 +448,71 @@ def _check_tools(notifier: "ProactiveNotifier") -> list[CheckResult]:
                     emit_after_s=TOOLS_EMITIR_APOS_S,
                 )
             )
+    return resultados
+
+
+def _check_memoria(notifier: "ProactiveNotifier") -> CheckResult:
+    """Alerta quando a memória do host entra em pressão (02/12/2026).
+
+    O travamento de 02/12 começou com `Under memory pressure` no journal às
+    14:06 e parou todos os processos de usuário às 14:18; o dono só soube
+    quando o PC congelou. A medição vem de `core/saude_host.py` (PSI de
+    `/proc/pressure/memory` + RAM disponível + swap).
+
+    `ok=True` no tick seguinte limpa a condição (mesma semântica das tools).
+    """
+    from core.saude_host import resumo_memoria
+
+    r = resumo_memoria()
+    if r["ok"]:
+        return CheckResult(ok=True, source="memoria", detail=r["detail"])
+    return CheckResult(
+        ok=False,
+        severity=SEVERITY_CRIT if r.get("nivel") == "crit" else SEVERITY_WARN,
+        source="memoria",
+        key="memoria:pressao",
+        detail=f"Memória sob pressão — {r['detail']}.",
+        emit_after_s=HOST_EMITIR_APOS_S,
+    )
+
+
+def _check_discos_usb(notifier: "ProactiveNotifier") -> list[CheckResult]:
+    """Alerta quando um disco USB cai/erra I/O no boot atual (02/12/2026).
+
+    O sdc (Seagate Expansion, /mnt/Arquivos) caiu três vezes entre 10:36 e
+    10:47 e o journal do ext4 foi abortado; a única prova na época era a foto
+    do monitor de 7". A sonda lê o journal do kernel (cache de 60 s em
+    `core/saude_host.py`) e usa uma chave por dispositivo
+    (`disco:usb:<dev>`) para o anti-spam de 1 h não esconder um segundo disco.
+
+    Journal ilegível NÃO vira alarme: o resumo devolve `ok=True` com o motivo.
+    """
+    from core.saude_host import resumo_discos
+
+    r = resumo_discos()
+    if r["ok"]:
+        return [CheckResult(ok=True, source="discos_usb", detail=r["detail"])]
+    resultados: list[CheckResult] = []
+    for disco in r.get("discos") or []:
+        onde = f" ({disco['montagem']})" if disco.get("montagem") else ""
+        resultados.append(
+            CheckResult(
+                ok=False,
+                severity=SEVERITY_CRIT if disco.get("grave") else SEVERITY_WARN,
+                source="discos_usb",
+                key=f"disco:usb:{disco['dev']}",
+                detail=(
+                    f"Disco USB {disco['dev']}{onde} com falha: "
+                    f"{disco['n']} evento(s) [{', '.join(disco['tipos'])}]. "
+                    "Confira cabo/porta e faça backup do que estiver nele."
+                ),
+            )
+        )
+    # Defensivo: resumo fora do contrato não pode deixar o tick sem resultado.
+    if not resultados:
+        resultados.append(
+            CheckResult(ok=True, source="discos_usb", detail=r["detail"])
+        )
     return resultados
 
 
@@ -990,6 +1062,8 @@ class ProactiveNotifier:
             _check_orchestrator,
             _check_llm,
             _check_disk,
+            _check_memoria,
+            _check_discos_usb,
             _check_loops,
             _check_restart,
             _check_router,

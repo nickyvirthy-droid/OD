@@ -372,6 +372,67 @@ class _QuarentenaTabState extends State<_QuarentenaTab> {
     }
   }
 
+  /// Toca a versão que já está no acervo (o `parece` do pareamento), para o
+  /// dono comparar com a faixa da quarentena antes de aprovar/apagar.
+  ///
+  /// A pré-escuta da quarentena baixa a faixa COM credencial; esta usa
+  /// `GET /api/radio/quarentena/acervo-audio?caminho=...`, que só serve
+  /// caminho registrado no `acervo.db`. O caminho do acervo é a chave do
+  /// player (`acervo:<caminho>`) para o botão saber que está tocando.
+  Future<void> _ouvirAcervo(String caminho) async {
+    final chave = 'acervo:$caminho';
+    if (_tocandoId == chave) {
+      await _player.pause();
+      setState(() => _tocandoId = null);
+      return;
+    }
+    setState(() => _baixando = true);
+    try {
+      final Uint8List bytes = await widget.api.getAcervoAudio(caminho);
+      await _player.setSource(BytesSource(bytes));
+      await _player.resume();
+      if (mounted) setState(() => _tocandoId = chave);
+    } on OdApiError catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _baixando = false);
+    }
+  }
+
+  /// Um parecido só toca direto; vários abrem a escolha (o pareamento pode
+  /// devolver até 3 originais e o dono decide qual é o certo).
+  Future<void> _escolherAcervo(List<String> caminhos) async {
+    if (caminhos.length == 1) {
+      await _ouvirAcervo(caminhos.first);
+      return;
+    }
+    final escolhido = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              dense: true,
+              title: Text('Qual original do acervo ouvir?'),
+            ),
+            for (final caminho in caminhos)
+              ListTile(
+                leading: const Icon(Icons.play_circle),
+                title: Text(caminho.split('/').last),
+                subtitle: Text(caminho),
+                onTap: () => Navigator.pop(context, caminho),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (escolhido != null) await _ouvirAcervo(escolhido);
+  }
+
   Future<void> _executar(Future<OdQuarentena> Function() acao) async {
     setState(() => _ocupado = true);
     try {
@@ -589,7 +650,37 @@ class _QuarentenaTabState extends State<_QuarentenaTab> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        subtitle: Text(faixa.detalhe),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(faixa.detalhe),
+                            if (faixa.parece.isNotEmpty)
+                              TextButton.icon(
+                                style: TextButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  minimumSize: const Size(0, 32),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: _ocupado || _baixando
+                                    ? null
+                                    : () => _escolherAcervo(faixa.parece),
+                                icon: Icon(
+                                  faixa.parece.any((c) =>
+                                          _tocandoId == 'acervo:$c')
+                                      ? Icons.pause_circle_outline
+                                      : Icons.compare_arrows,
+                                  size: 18,
+                                ),
+                                label: Text(
+                                  faixa.parece.length == 1
+                                      ? 'Ouvir original do acervo'
+                                      : 'Ouvir originais do acervo '
+                                          '(${faixa.parece.length})',
+                                ),
+                              ),
+                          ],
+                        ),
                         trailing: PopupMenuButton<String>(
                           enabled: !_ocupado,
                           onSelected: (acao) {

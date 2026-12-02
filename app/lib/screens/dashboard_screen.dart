@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../services/od_api.dart';
 import 'curadoria_screen.dart';
+import 'marketplace_screen.dart';
 
 /// Tela "Painel" — mesmas funcionalidades do /dashboard e /admin do site:
 ///
@@ -497,6 +498,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             _buildVigiaCard(),
             const SizedBox(height: 16),
             _buildCuradoriaCard(),
+            const SizedBox(height: 16),
+            _buildMarketplaceCard(),
             const SizedBox(height: 16),
             _buildAdminCard(),
             const SizedBox(height: 16),
@@ -990,6 +993,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ),
         ),
       );
+
+  // -- Marketplace de plugins (ordem do dono, 02/12) ---------------------
+  //
+  // Catálogo assinado do servidor (site/marketplace.html): instalar,
+  // desinstalar e avaliar sem abrir o navegador. Empurrado pelo Painel pelo
+  // mesmo motivo da Curadoria — o rodapé já tem nove destinos.
+  Widget _buildMarketplaceCard() => Card(
+        child: ListTile(
+          leading: const Icon(Icons.storefront_outlined),
+          title: const Text('Marketplace de plugins'),
+          subtitle: const Text(
+            'Catálogo do servidor: instalar, desinstalar e avaliar plugins.',
+          ),
+          trailing: FilledButton.tonal(
+            onPressed: _abrirMarketplace,
+            child: const Text('Abrir'),
+          ),
+        ),
+      );
+
+  Future<void> _abrirMarketplace() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MarketplaceScreen(api: widget.api),
+      ),
+    );
+    if (mounted) await _refresh();
+  }
 
   Future<void> _abrirCuradoria() async {
     await Navigator.of(context).push(

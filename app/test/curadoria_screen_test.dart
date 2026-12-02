@@ -321,9 +321,15 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Curadoria do acervo'), findsOneWidget);
-      await tester.ensureVisible(find.text('Abrir'));
+      // Desde 02/12 há mais de um card com botão "Abrir" (Curadoria e
+      // Marketplace), então o alvo é o botão DENTRO do card da curadoria.
+      final abrirCuradoria = find.descendant(
+        of: find.widgetWithText(Card, 'Curadoria do acervo'),
+        matching: find.text('Abrir'),
+      );
+      await tester.ensureVisible(abrirCuradoria);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Abrir'));
+      await tester.tap(abrirCuradoria);
       await tester.pumpAndSettle();
 
       expect(find.byType(CuradoriaScreen), findsOneWidget);

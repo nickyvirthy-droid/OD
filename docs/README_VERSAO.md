@@ -7,6 +7,45 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.47.2] — MARKETPLACE DE PLUGINS NO APP E O SERVIÇO RELIGADO 🜂 (2026-12-02)
+
+**Bump PATCH**, versionCode **2087**.
+
+### 1. Pedido
+
+*"Leve o Marketplace para o app"*.
+
+### 2. Achado
+
+As rotas `/admin/marketplace/*` respondiam **503** porque `APIConfig` não
+tinha o campo `marketplace` — o serviço existia desde 09/11 e nunca era
+construído. `APIConfig.marketplace` + repasse em `build_api_server`.
+
+### 3. App
+
+Tela `marketplace_screen.dart` empurrada pelo card do Painel: busca, filtros,
+instalar/desinstalar, detalhes com avaliações e envio de 1–5 estrelas.
+Cliente e modelos em `od_api.dart`. Na Quarentena da Rádio, cada faixa com
+parecido no acervo ganhou **"Ouvir original do acervo"** (comparar antes de
+decidir), usando a rota `acervo-audio` que já existia.
+
+**APK corrigido:** os arquivos publicados às 13:22 ainda eram `1.47.1+2086`
+(`aapt`), embora `/app/version` anunciasse 1.47.2/2087 — o Android recusava a
+atualização. `app/build_apk.sh` reconstruiu às 15:49 e a guarda confirmou
+`1.47.2+2087` nos dois.
+
+### 4. Prova
+
+`flutter analyze` limpo; **6/6** no teste do Marketplace e **6/6** no da
+Rádio; suíte do app **279/2/0**; Python **6213/17/0**; `aapt` 1.47.2/2087 nos
+dois APKs; `/app/version` com `sha256 b2c8b7f3…` e `GET` do APK **200 /
+73.243.146 bytes**.
+
+### 5. Limites
+
+Catálogo vazio (nenhum plugin assinado publicado) e tela não vista no
+celular.
+
 ## [1.47.1] — ABA RÁDIO NO APP: AO VIVO E QUARENTENA COM PLAYER 🜂 (2026-12-02)
 
 **Bump PATCH** (correção + capacidade no app), versionCode **2086**.

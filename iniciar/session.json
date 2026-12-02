@@ -7501,24 +7501,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 1219,
-      "commit": "006502c",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T02:36:37-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 61637,
-      "commit": "0522f85",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T03:21:47-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 386250,
       "commit": "1752faa",
       "branch": "master",
@@ -7769,6 +7751,24 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 1247,
+      "commit": "ca20999",
+      "branch": "master",
+      "iniciado_em": "2026-12-02T14:35:35-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 4807,
+      "commit": "ca20999",
+      "branch": "master",
+      "iniciado_em": "2026-12-02T14:35:47-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -7962,5 +7962,54 @@
     "por_que_o_sinal_serve": "O flatnotes registra caminho/metodo sem User-Agent. A sonda do OD bate em GET / (linha crua 'GET / HTTP/1.1' 200, ja descartada por PROBE_SEM_UA); abrir uma nota gera linha em outro caminho e conta como uso. Uso frequente zera o relogio -> nunca chega no limite de 24 h.",
     "prova": "tests/test_ociosidade.py 31 passed (2 testes novos: nota aberta conta como uso; padrao inclui o caderno). Ciclo real --json: candidatos [it-tools, cyberchef, flatnotes]; flatnotes acao=base (relogio iniciado 13:26), running; it-tools/cyberchef acao=uso.",
     "em_aberto": "Nada deste item: o caderno passa a hibernar sozinho 24 h apos o ultimo uso e o botao Religar do /admin continua valendo."
+  },
+  "alerta_host_2026_12_02": {
+    "updated_at": "2026-12-02T15:36:54-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (02/12): 'prossiga' depois do diagnostico do travamento e do 'nao voltou' — implementar o alerta de pressao de memoria + disco USB no /health e no Telegram, que eu tinha oferecido no fim do turno anterior.",
+    "causa": "Diagnostico medido: boot -1 terminou 14:33:08 sem 'Journal stopped'; 'Under memory pressure' as 14:06 e repetido 14:18-14:27; ultimo tick dos monitores as 14:18:05; disco sdc (Seagate 1 TB, /mnt/Arquivos) caiu 3x (10:36:22, 10:44:32, 10:47:29) com device offline error, EXT4 shut down requested, Aborting journal e Buffer I/O error; boot 0 as 14:35:28 com fsck recuperando journal de sdc1/sdb1 e dirty bit do /boot/efi. Sem panic/coredump/OOM/ hung task. Causa provavel: cabo/porta/alimentacao do sdc, agravada por memoria apertada; o 'nao voltou' nao deixou rastro (POST preso em USB ou fonte fraca sao compatives).",
+    "feito": "core/saude_host.py (novo, stdlib): le /proc/meminfo + PSI de /proc/pressure/memory; eventos de disco do journal do boot atual (journalctl -k, janela 30 min, cache 60 s) so para linhas que citam sd* (USB disconnect generico NAO conta); limiares RAM disponivel 8%/4%, PSI avg10 25%/50%, swap 85%/95%. Checks nao-criticos 'memoria' e 'discos_usb' no /health via register_host_health() (runtime/launcher.py). Sondas novas no integrations/notifier.py: memoria:pressao (emit_after 120 s) e disco:usb:<dev> por dispositivo (evento, imediato; anti-spam 1 h); 'memoria'/'discos_usb' em SAUDE_JA_COBERTA para nao duplicar o alerta do agregado.",
+    "erro_corrigido": "site/index.html dizia '81 Lancamentos'/'Ver os 81 releases' enquanto site/historico.html e o CHANGELOG tinham 82 (1.47.2): teste TestAPISite vermelho na arvore. Corrigidas as duas contagens e o teste voltou a passar.",
+    "prova": "tests/test_saude_host.py 23/23. Focados (saude+notifier+nomad+site) 166 passed. Gate COMPLETO 6213 passed / 17 skipped / 0 failed em 287 s. Leitura real: RAM 51% usada (3.7 GB disponiveis de 7.7 GB), swap 26%, pressao 10s 0.0%; discos USB sem queda nos ultimos 30 min.",
+    "sem_bump": "1.47.2+2087 (infra interna; nada no app).",
+    "arquivos": [
+      "core/saude_host.py (novo)",
+      "tests/test_saude_host.py (novo)",
+      "runtime/launcher.py",
+      "integrations/notifier.py",
+      "tests/test_notifier.py",
+      "tests/test_nomad_tools.py",
+      "site/index.html",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-12-02_conversa_omegadrakon.md"
+    ],
+    "em_aberto": "Alerta nao impede o congelamento (journald pode travar junto); disco que cai sem linha de I/O nao aparece. Restart do od-core para as sondas novas entrarem no processo (registrar PID/prova no ATRIBUICOES). Se o dono quiser, o proximo passo e smartctl -a /dev/sdc -d sat e fsck -f /dev/sdc1 com o disco desmontado (exigem root).",
+    "proxima_sequencia": "Alerta de host entregue; a sequencia de codigo do dono segue no TODO (nada novo na frente)."
+  },
+  "apk_1472_e_comparar_acervo_2026_12_02": {
+    "updated_at": "2026-12-02T15:53:06-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (02/12, durante o trabalho): 'versão do apk com defeito, não atualiza. Radio Quarentena não tem como ouvir a musica do acervo para comparar.'",
+    "causa_apk": "MEDIDO: /app/version anunciava 1.47.2/2087, mas site/OmegaDrakon.apk e site/OmegaDrakon-arm64.apk eram 1.47.1+2086 (aapt + tools/verificar_apk_versao.py: 4 divergencias). Os artefatos de build das 13:22 tambem eram 2086: o release ganhou metadados novos sem build novo. O app baixava um APK com o MESMO versionCode instalado e o Android recusava a instalacao (sintoma 'nao atualiza').",
+    "correcao_apk": "app/build_apk.sh rodado com PATH=/home/alex/flutter/bin e JAVA_HOME=.tools/jdk-17.0.21.1+2; a guarda aapt confirmou 1.47.2+2087 nos dois e publicou em site/. /app/version agora anuncia sha256 b2c8b7f3... e GET /site/OmegaDrakon.apk responde 200 com 73.243.146 bytes. Assinatura segue a debug.keystore usada desde a 1.47.1 (mesma chave).",
+    "radio_acervo": "O pareamento ja devolvia ate 3 caminhos em 'parece' e a API /api/radio/quarentena/acervo-audio e o getAcervoAudio ja existiam desde 28/11; faltava a tela. Cada item da Quarentena com parecido agora mostra 'Ouvir original do acervo' (1 parecido toca direto; varios abrem a escolha), com pause e chave 'acervo:<caminho>' no player.",
+    "prova": "flutter analyze: No issues found. flutter test completo: 279 passed / 2 skipped / 0 failed (radio_screen_test 6/6, com o botao novo). Python gate 6213 passed / 17 skipped / 0 failed (do alerta de host). aapt: 1.47.2+2087 nos dois APKs; sha256 do completo b2c8b7f3b816136b559309ff5ba8f1af18cd605cbc11706e12ebfcbff7835782.",
+    "sem_bump": "1.47.2+2087 (o release ja existia no papel; o APK nao tinha sido construido. Corrigido sem novo bump).",
+    "arquivos": [
+      "app/lib/screens/radio_screen.dart",
+      "app/test/radio_screen_test.dart",
+      "app/build/app/outputs/flutter-apk/* (build)",
+      "site/OmegaDrakon.apk",
+      "site/OmegaDrakon-arm64.apk",
+      "docs/CHANGELOG.md",
+      "docs/README_VERSAO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-12-02_conversa_omegadrakon.md"
+    ],
+    "em_aberto": "Dono instalar o APK novo (1.47.2+2087) por cima; a atualizacao in-app deve passar a funcionar. Comparacao da quarentena validada por widget test, nao vista tocando no celular (sem dispositivo/display aqui). Restart do od-core para os checks memoria/discos_usb entrarem no processo."
   }
 }
