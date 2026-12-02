@@ -1,4 +1,27 @@
 {
+  "latencia_cold_start_2026_12_02": {
+    "updated_at": "2026-12-02T11:15:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (02/12): 'sim' para investigar a latencia de ~20 s; avisou que o PC dele esta com problema de som (quarentena fica para depois, ele ouve uma por vez) e pediu para anotar 'todas as opcoes do site no app'.",
+    "causa_medida": "NAO era provedor: Groq com o system prompt real responde em 0,76 s e mensagens quentes levam 0,85-1,96 s. As duas respostas de ~20 s eram a PRIMEIRA mensagem depois de cada restart: o log do processo mostra o carregamento dentro do request ('Embedding provider initialized' -> 'Local embedding model loaded', 6 s) e a primeira classificacao do Query Router custa 8,1 s medidos isolados (a segunda 0,02 s). Trace do Tempo: http.request 20,75 s com rag.consult 203 ms apenas.",
+    "correcao": "core/query_router.aquecer() (carrega embedding + 1 classificacao) chamado no boot por runtime/launcher._aquecer_llm_em_background() como task em thread, uma vez, sem chamar LLM (sem custo de cota) e sem derrubar o boot se falhar.",
+    "provas": "Aquecimento no journal: 'Pipeline do chat aquecido | custo_s=10.56'. Primeira mensagem apos restart (MainPID 868805): 915 ms com llm_used=groq, contra 20747 ms da mesma pergunta antes (~22x). Gate COMPLETO 6140 passed / 24 skipped / 0 failed (290 s). /health ok=true up 35 checks transitorios=[]; journal -p err 0.",
+    "sem_bump": "1.47.0+2085 (boot/latencia; nada no app).",
+    "arquivos": [
+      "core/query_router.py",
+      "runtime/launcher.py",
+      "tests/test_query_router.py",
+      "tests/test_launcher_supervisor.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-12-02_conversa_omegadrakon.md",
+      "txt.txt (nao rastreado)"
+    ],
+    "proxima_sequencia": "Fila de codigo ZERADA de novo. Pendente do dono: quarentena (ele ouve uma por vez; PC com problema de som), app com todas as opcoes do site (anotado no fim), decisao/compra (I1, app por papel, connection pools, VRAM, nobreak, segundo no, midia off-site, reteste 7B, PIN do Bluetooth, foto->Homebox, WhatsApp) e access log do Stirling (recriar container).",
+    "transcricao": "iniciar/2026-12-02_conversa_omegadrakon.md (§4)"
+  },
   "prova_motor_ao_vivo_2026_12_02": {
     "updated_at": "2026-12-02T10:55:00-03:00",
     "autor": "Freebuff (Buffy)",
@@ -7478,15 +7501,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2457865,
-      "commit": "285781b",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T02:00:41-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2495313,
       "commit": "4fc600b",
       "branch": "master",
@@ -7743,6 +7757,15 @@
       "commit": "bc9d64d",
       "branch": "master",
       "iniciado_em": "2026-12-02T10:42:07-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 868805,
+      "commit": "0baf4cd",
+      "branch": "master",
+      "iniciado_em": "2026-12-02T11:09:30-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

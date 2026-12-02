@@ -2147,6 +2147,25 @@ dono. O que já existe e o que falta está em cada item.
       estado externo, só com ordem. Resolve: parar o maior consumidor sem
       precisar de fé.
 
+- [x] **Primeira mensagem após restart levava ~20 s** (achado 02/12 no item
+      "perguntar ao vivo qual modelo respondeu") — **FEITO 02/12:** o provedor
+      não era o culpado (Groq com o system prompt real: **0,76 s**; mensagens
+      quentes: 0,85–1,96 s). O log mostrou o carregamento *dentro do request*:
+      `Embedding provider initialized` → `Local embedding model loaded` (6 s) e
+      a **1ª** classificação do Query Router (**8,1 s**; a 2ª 0,02 s). Novo
+      `core/query_router.aquecer()` chamado no boot por
+      `runtime/launcher._aquecer_llm_em_background()` (thread, uma vez, sem
+      LLM, falha só loga). Prova: aquecimento **10,56 s** no boot e primeira
+      mensagem depois do restart em **915 ms** (antes **20.747 ms** — ~22×).
+      Gate 6140 / 24 / 0; `/health up`.
+- [ ] **App com todas as opções do site** (pedido do dono 02/12, anotado no fim
+      pela regra 27) — *"se conseguir colocar todas as opções do site do app
+      fica excelente"*, dito no contexto da quarentena (ele vai ouvir faixa a
+      faixa, e o PC que está usando tem problema de som). Hoje o app não tem
+      todas as telas/ações do `/site` (rádio-pro, quarentena, painel). Resolve:
+      decidir a tela de cada opção e levar o que falta para o app, sem
+      duplicar lógica no servidor.
+
 ---
 
 > **Nota:** Este TODO é vivo. Itens podem ser reordenados, divididos ou descartados conforme aprendizado durante a execução. A filosofia é **"entregar valor incremental a cada 2 semanas"** — não reescrita big-bang.

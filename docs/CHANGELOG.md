@@ -12,6 +12,28 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Primeira mensagem após restart: de 20,7 s para 915 ms (2026-12-02, sem bump)
+
+As duas respostas de ~20 s medidas no item anterior **não eram o provedor**:
+Groq com o system prompt real responde em **0,76 s**, e mensagens "quentes"
+levavam **0,85–1,96 s**. As duas medições lentas eram a **primeira mensagem
+depois de cada restart** — o log do processo mostra o carregamento acontecendo
+*dentro* do request: `Embedding provider initialized` → `Local embedding model
+loaded` (6 s), e a primeira classificação do Query Router custa **8,1 s**
+(medido isolado; a segunda custa 0,02 s). Somando, os ~20 s.
+
+**Correção:** `core/query_router.aquecer()` (carrega o modelo e classifica
+uma amostra) e `runtime/launcher._aquecer_llm_em_background()`, agendado no
+boot junto dos loops — em thread, uma vez, **sem chamar LLM** (não gasta
+cota) e sem derrubar o boot se falhar.
+
+**Provas:** aquecimento custa **10,56 s** no boot em background
+(`Pipeline do chat aquecido | custo_s=10.56`); a primeira mensagem depois do
+restart (MainPID 868805) levou **915 ms** com `llm_used=groq`, contra
+**20.747 ms** da mesma pergunta antes — **~22× mais rápido**. Gate completo
+**6140 passed / 24 skipped / 0 failed**; `/health ok · up · 35 checks`,
+journal `-p err` 0.
+
 ## Perguntar ao vivo qual modelo respondeu: o prompt deixou de convidar ao palpite (2026-12-02, sem bump)
 
 O item de 30/11 existia para provar **comportamentalmente** a correção do

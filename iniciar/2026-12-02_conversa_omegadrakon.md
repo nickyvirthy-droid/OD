@@ -215,3 +215,51 @@ texto; fica registrada como observação para não se perder.
 
 Item fechado com a prova; **fila de código zerada outra vez**. Sem bump
 (`1.47.0+2085`) — só texto de prompt.
+
+---
+
+## §4 — "sim" para a latência: era cold start, 20,7 s → 915 ms
+
+**Pedido do dono:** *"sim"* (investigar a latência). No mesmo turno: a
+quarentena fica como está (ele vai ouvir uma por vez; o PC que está usando
+tem problema de som, corrige depois) e *"se conseguir colocar todas as opções
+do site do app fica excelente"* — anotado no fim do TODO pela regra 27.
+
+### Medições (antes de mexer)
+
+| etapa | tempo |
+|---|---|
+| Groq, pergunta trivial | 0,42–0,53 s |
+| Groq com o **system prompt real** | **0,76 s** |
+| `/message` quente | **0,85–1,96 s** |
+| Query Router: 1ª classificação, processo novo | **8,11 s** (2ª: 0,02 s) |
+| `Local embedding model loaded` no request | ~6 s |
+| `/message` logo após restart | **18,5 / 20,7 s** |
+
+Trace do Tempo do request de 20,75 s: `http.request` 20,75 s com apenas
+`rag.consult` 203 ms como filho — o resto estava no carregamento preguiçoso.
+Conclusão: **o provedor não era o culpado**; as duas medições lentas eram a
+primeira mensagem depois de cada restart.
+
+### Correção
+
+`core/query_router.aquecer()` (carrega o modelo de embedding e faz uma
+classificação) + `runtime/launcher._aquecer_llm_em_background()`, agendado no
+boot junto dos loops: thread, uma vez, **sem chamar LLM** (não gasta cota) e
+falha só loga. Guardas: `TestAquecimento` (roteador) e 2 testes do launcher
+(chama; quebrado não derruba o boot).
+
+### Prova
+
+```
+Pipeline do chat aquecido | custo_s=10.56
+```
+
+Primeira mensagem depois do restart (MainPID **868805**): **915 ms**,
+`llm_used=groq`, `cached=false` — contra **20.747 ms** antes (~22×). Gate
+completo **6140 passed / 24 skipped / 0 failed**; `/health ok · up · 35
+checks`; journal `-p err` 0.
+
+### Estado
+
+Fila de código **zerada**. Sem bump (`1.47.0+2085`).

@@ -9,6 +9,38 @@
 
 ---
 
+## 02/12/2026 — Primeira mensagem após restart: 20,7 s → 915 ms (cold start do roteador)
+
+**Autor:** Freebuff (Buffy) — ordem do dono: *"sim"* para investigar a
+latência, com a observação de que o PC dele está com problema de som e a
+quarentena fica para depois (ele vai ouvir uma por vez).
+
+### Criados/Modificados
+
+- `core/query_router.py` — `aquecer()`: carrega o modelo de embedding e faz
+  uma classificação (a primeira custa 8,1 s; a segunda 0,02 s).
+- `runtime/launcher.py` — `_aquecer_llm_em_background()` agendado no boot
+  junto dos loops (thread, uma vez, **sem chamar LLM**, falha só loga).
+- `tests/test_query_router.py` (TestAquecimento) e
+  `tests/test_launcher_supervisor.py` (+2: chama o roteador; quebrado não
+  derruba o boot).
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (achado fechado; novo
+  checkbox no fim: "App com todas as opções do site"), `iniciar/session.json`,
+  `iniciar/2026-12-02_conversa_omegadrakon.md` (§4), `txt.txt`, Telegram.
+
+### Intenção + estado
+
+**Intenção:** achar os ~20 s que apareceram no turno anterior. **Medição:**
+não era o provedor (Groq com o system prompt real: 0,76 s; quentes:
+0,85–1,96 s) — era **cold start dentro do request**, e as duas medições eram
+as primeiras mensagens após cada restart. **Estado: PRONTO e provado.**
+Aquecimento **10,56 s** no boot; primeira mensagem após restart (MainPID
+868805) em **915 ms** contra **20.747 ms** — ~22×. Gate completo **6140
+passed / 24 skipped / 0 failed**; `/health up 35 checks`, journal `-p err` 0.
+Sem bump. **Pela metade:** nada.
+
+---
+
 ## 02/12/2026 — Prova ao vivo do motor: o prompt deixou de convidar ao palpite
 
 **Autor:** Freebuff (Buffy) — ordem do dono: *"prossiga"*, item seguinte da
