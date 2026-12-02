@@ -39,7 +39,12 @@ a vigiar normalmente.
 `TestEstacionada`: exited com conexão recusada e com 5xx, running que não
 responde continua fora, `ausente`/`desconhecido` nunca finge, provedor que
 explode cai em fora, uma consulta ao docker por janela, resumo separando
-as duas contas, `/health` agregando `up` e notifier sem alerta).
+as duas contas, `/health` agregando `up` e notifier sem alerta). Restart
+verde: MainPID **778229**, `NRestarts=0`, `/health ok · up · 35 checks`,
+journal `-p err` **0**. Prova com docker real em sandbox descartável:
+`compose stop` → `exited` → sonda `ok=True/estacionada=True` e `/health`
+agregando `up` (as 3 ferramentas do dono estão rodando de novo, então o
+`/health` da produção não exercita o caso).
 
 ## Stack de observabilidade implantada e provada (2026-12-01, sem bump)
 

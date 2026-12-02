@@ -81,6 +81,22 @@ decisão da sonda.
 - **Gate completo: 6107 passed / 24 skipped / 0 failed** (294,77 s).
 - Sem bump (`1.47.0+2085`): não muda contrato do app.
 
+### Restart verde (regra 7.3) e prova ao vivo
+
+- `systemctl --user restart od-core` com gate verde e HEAD == `origin/master`
+  (`774324c`): MainPID **778229**, `NRestarts=0`, `ActiveState=active`,
+  journal `-p err` desde o restart → **`-- No entries --`**.
+- `GET /health` → `ok=true · up · 35 checks · transitorios=[]`.
+- **Limite honesto:** as 3 ferramentas estacionadas em 30/11 estão
+  **rodando** outra vez (HTTP 200 em 8400/8430/8100), então o `/health` vivo
+  não exercita o caso "estacionada". A prova do caminho real foi feita em
+  sandbox descartável com **docker real**: `docker compose stop` → `exited` →
+  `estado in ESTADOS_ESTACIONADA: True` → sonda
+  `ok=True · status=up · estacionada=True`
+  (*"od-probe estacionada de propósito (container exited)"*), resumo
+  `estacionadas=['od-probe']` e `/health` agregando `True up`. Sandbox
+  removido (`compose down -v` + `rm -rf /tmp/od_park`), 0 resíduo.
+
 ### Registros
 
 `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (item fechado com prova;

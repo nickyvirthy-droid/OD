@@ -36,7 +36,10 @@ a partir de *"leia iniciar"* (regra 26: dava para implementar sem depender dele)
 **Intenção:** decisão permanente (estacionar 3 ferramentas) não pode virar
 `/health degraded` eterno nem "Ferramenta fora" no Telegram — mas o sinal tem
 que continuar honesto. **Estado: PRONTO e validado.** Gate completo **6107
-passed / 24 skipped / 0 failed** (294,77 s). Crash não é confundido com parada
+passed / 24 skipped / 0 failed** (294,77 s). Restart verde: MainPID **778229**,
+`NRestarts=0`, `/health ok · up · 35 checks`, journal `-p err` 0; prova com
+docker real em sandbox descartável (`compose stop` → `exited` →
+`estacionada=True`, sandbox removido). Crash não é confundido com parada
 (`unless-stopped` religa) e docker indisponível vira `desconhecido`, nunca
 "estacionada". **Pela metade:** nada. Sem bump (`1.47.0+2085`, nada no app).
 **Próximo da sequência:** *Desligar sozinho após X horas sem uso* (§4, precisa
