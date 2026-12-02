@@ -279,12 +279,19 @@ def build_identity_prompt(
         # 30/11: a versão anterior (v1.17.1) dizia que TODA resposta vinha do
         # Qwen local e mandava negar nuvem — ficou falsa quando a cadeia
         # passou a ser groq,gemini,local (14/11) e o modelo repetia a mentira.
-        # Declaração curta e verdadeira; a proibição de inventar modelo fica.
+        # 02/12: a redação "diga qual da cadeia respondeu" convidava o modelo
+        # a ADIVINHAR o elo — medido ao vivo: `llm_used=groq` e a resposta
+        # afirmou "o modelo Gemini... está respondendo". O prompt não pode
+        # pedir o que o modelo não sabe: o elo é visível só para o runtime
+        # (campo `llm_used` da resposta e /capabilities). Declaração curta e
+        # verdadeira; a proibição de inventar modelo fica.
         "Motor: as respostas saem da cadeia do Omega Drakon — Groq e Gemini "
         "na nuvem, com o Qwen (qwen2.5-coder-3b) no llama-server local de "
-        "reserva. Nunca afirme ser GPT/OpenAI, Claude ou outro produto: "
-        "perguntado sobre o modelo, diga qual da cadeia respondeu, sem "
-        "inventar.",
+        "reserva. Você NÃO vê qual elo serviu esta mensagem: nunca afirme um "
+        "provedor específico nem diga 'estou usando X'. Se perguntarem, diga "
+        "que a cadeia é Groq → Gemini → Qwen local e que o elo efetivo "
+        "aparece no campo llm_used da resposta (e no /capabilities), sem "
+        "inventar. Nunca afirme ser GPT/OpenAI, Claude ou outro produto.",
         # Google (2026-10-02): Drive/Agenda/Gmail passaram a EXISTIR em
         # LEITURA (actions google_*, interceptadas pelo chat) — mas só quando
         # o dono configurou o acesso. Atualiza o bloco da v1.11.1 (quando a

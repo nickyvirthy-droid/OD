@@ -97,6 +97,19 @@ class TestPersonality:
             # proibição explícita de assumir identidade de serviço de nuvem
             assert "Nunca afirme ser" in prompt, f"proibição ausente no papel {role}"
 
+    def test_motor_nao_pede_para_adivinhar_o_elo(self) -> None:
+        """Medido ao vivo em 02/12: `llm_used=groq` e a resposta afirmou
+        "o modelo Gemini … está respondendo". O prompt mandava "diga qual da
+        cadeia respondeu", algo que o modelo não tem como saber; agora ele é
+        instruído a não afirmar provedor e a apontar o `llm_used`."""
+        for role in ("admin", "user", "anon"):
+            prompt = get_system_prompt("guardian", role=role)
+            assert "NÃO vê qual elo" in prompt, f"avisos do elo ausente no papel {role}"
+            assert "llm_used" in prompt, f"aponta o llm_used ausente no papel {role}"
+            assert "nunca afirme um provedor específico" in prompt.lower(), (
+                f"proibição de adivinhar o provedor ausente no papel {role}"
+            )
+
     def test_motor_real_em_todos_os_perfis(self) -> None:
         prompt_por_perfil = {
             perfil: get_system_prompt(perfil).lower() for perfil in PROFILES
