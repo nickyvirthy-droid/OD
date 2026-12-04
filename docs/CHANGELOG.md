@@ -12,6 +12,22 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Regra 29: o que é importante vai também para o Telegram (2026-12-04, sem bump)
+
+**Sem bump:** regra de processo, nenhum código. Autor: **OpenCode (MiMo)** —
+ordem do dono: *"esses arquivos não são essenciais, os que forem terão cópia
+no Telegram, e já deixe isso como regra. o que é importante vai também para o
+Telegram"*.
+
+Nova **regra 29** em `iniciar/RULES.md`: cópia redundante em HD só para
+conteúdo **essencial**; o destino de cópia do que importa é o **Telegram do
+dono** (regra 15) + `iniciar/` + CHANGELOG (regra 20). No mesmo turno, sob
+ordem explícita, a cópia irmã de `arquivo_analise_2026-12-04` foi removida da
+HD **Arquivos** (90% cheia) **só depois** de a cópia da HD **Backups** ser
+reconferida (6/6 `testzip` OK) — 775 G → 774 G.
+
+---
+
 ## Higiene de arquivo: `iniciar/` e `backups/` reduzidos a pedido do dono (2026-12-04, sem bump)
 
 **Sem bump:** manutenção de arquivo, nenhum código do app. Autor:

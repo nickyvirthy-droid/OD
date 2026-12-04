@@ -649,3 +649,39 @@ transfira para a HD Backups"*.
 **Estado:** MIDIA 117 G usados / Backups **399 G** usados (534 G livres).
 Registro em `session.json` (`arquivo_analise_movido_1735`), `ATRIBUICOES.md`
 e CHANGELOG; aviso no Telegram (regra 15).
+
+---
+
+## §16 — Cópia irmã apagada e Regra 29 criada: o importante vai para o Telegram (17:4x)
+
+**Pedido do dono:** *"pode apagar a cópia irmã, preciso de espaço no HD. esses
+arquivos não são essenciais, os que forem terão cópia no Telegram, e já deixe
+isso como regra. o que é importante vai também para o Telegram"*.
+
+### (1) Cópia irmã removida da HD Arquivos (com prova prévia)
+
+Antes do `rm`: **reconferida a cópia que fica** em
+`Backups:/Servidor/arquivo_analise_2026-12-04/` — 6 zips com tamanhos
+batendo e **`testzip` 6/6 True**. Só então `rm -rf` em
+`/mnt/Arquivos/arquivo_analise_2026-12-04` → confirmado ausente. **HD
+Arquivos: 775 G → 774 G usados** (96 G livres; a pasta era 250 M — o salto
+de exibição é arredondamento do `df -h`). Arquivos segue em 90%.
+
+### (2) Regra 29 criada em `iniciar/RULES.md`
+
+> **29. O que é importante vai também para o Telegram; cópia redundante só
+> se essencial (04/12, ordem do dono).**
+
+Em resumo: cópia extra em HD **só para conteúdo essencial**; o destino de
+cópia do que importa (entregas, decisões, achados, arquivos que precisam
+sobreviver) é o **Telegram do dono** (regra 15), além de `iniciar/` e
+CHANGELOG (regra 20); não essencial vale **uma cópia só**, na localização
+que ele indicar, e apagar as demais é com prova + ordem dele; na dúvida,
+perguntar (regra 7). Padrão de registro seguido da regra 28 (30/11): entrada
+própria no CHANGELOG.
+
+### Estado
+
+Registro: `session.json` (`regra_29_e_copia_irma_apagada_1750`),
+`ATRIBUICOES.md`, CHANGELOG, `txt.txt` e Telegram (regra 15). Commit +
+push. **Pela metade:** nada.
