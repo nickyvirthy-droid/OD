@@ -12,6 +12,20 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Recuperação da HD Projeti adiada — disco será trocado (2026-12-04, sem bump)
+
+**Sem bump:** decisão do dono, nenhum código alterado. Autor: **Freebuff
+(Buffy)**.
+
+O dono: *"vou desconectar essa hd e colocar outra. não tenho tempo agora para
+recuperar"*. Antes de liberar a retirada, conferido: **sem montagem** de `sdd`,
+**sem processo** com o dispositivo aberto, **sem container** usando o disco. A
+HD **nunca foi montada** no host e **nada foi escrito, copiado ou apagado**.
+Recuperação (`ddrescue`) **adiada**; o diagnóstico (SMART `Pending=42`, dano
+esparso em 133–147 MiB e ≈3.072–3.104 MiB) fica registrado para depois.
+
+---
+
 ## HD Projeti relida na porta USB nova — SMART voltou e o dano é esparso (2026-12-04, sem bump)
 
 **Sem bump:** diagnóstico de hardware, nenhum código alterado. Autor:

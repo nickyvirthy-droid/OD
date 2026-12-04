@@ -1,4 +1,13 @@
 {
+    "hd_projeti_recuperacao_adiada_2026_12_04": {
+      "updated_at": "2026-12-04T13:25:00-03:00",
+      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+      "pedido": "Dono (04/12): 'vou desconectar essa hd e colocar outra. nao tenho tempo agora para recuperar'.",
+      "decisao": "Recuperacao (ddrescue -> imagem .img) ADIADA por decisao do dono; a HD Projeti sera desconectada e outra entrara no lugar.",
+      "checagem_antes_de_liberar": "Nenhuma montagem com sdd (mount | grep sdd vazio), nenhum processo com o dispositivo aberto (/proc/*/fd sem sdd) e nenhum container usando o disco (docker ps so com os servicos do OD). O disco nunca foi montado no host e nada foi escrito, copiado ou apagado nele.",
+      "diagnostico_guardado": "SMART com -d sat: PASSED, Pending 42, Reallocated 0, UDMA_CRC 4, 35 C, ATA Error Count 951->960; dano esparso em 133-147 MiB e ~3072-3104 MiB; ntfs-3g -o ro nao monta (mft=6, FILE_Bitmap); leitura 26 MB/s isolado e 8,8-22,4 MB/s sequencial. Ver hd_porta_usb_trocada_2026_12_04.",
+      "retomar": "Quando o dono tiver tempo: ddrescue para /home/alex/dados (~466 GB, 8-15 h) e depois montar a imagem; alternativa chkdsk /f no Windows ou SATA."
+    },
     "hd_porta_usb_trocada_2026_12_04": {
       "updated_at": "2026-12-04T13:10:00-03:00",
       "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

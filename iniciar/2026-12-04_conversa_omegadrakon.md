@@ -376,3 +376,19 @@ pausa/retentativa o disco lê quase tudo → **`ddrescue` é viável**.
 **Nada escrito na HD, nada copiado, nada apagado** (regra 22); `analise/` segue
 vazia. Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG
 e TODO. Sem bump (nenhum código alterado).
+
+---
+
+## §10 — Recuperação adiada; a HD será trocada
+
+**Pedido do dono:** *"vou desconectar essa hd e colocar outra. não tenho tempo
+agora para recuperar"*.
+
+Conferido antes de liberar: **sem montagem** de `sdd`, **sem processo** com o
+dispositivo aberto e **sem container** usando o disco. O disco **nunca foi
+montado** no host e **nada foi escrito, copiado ou apagado** nele. A recuperação
+com `ddrescue` fica **adiada** por decisão do dono; o diagnóstico (SMART com
+`Pending=42`, dano esparso em 133–147 MiB e ≈3.072–3.104 MiB, velocidades) está
+registrado no §9 para quando houver tempo. Registrado em
+`iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e TODO. Sem bump
+(nenhum código alterado).

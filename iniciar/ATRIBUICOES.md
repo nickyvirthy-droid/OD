@@ -9,6 +9,27 @@
 
 ---
 
+## 04/12/2026 — Recuperação da HD Projeti adiada pelo dono (disco será trocado)
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"vou desconectar essa hd e colocar outra. não tenho tempo agora para
+recuperar"*.
+
+### Estado
+
+Antes de liberar a retirada, conferido no host: **nenhuma montagem** com `sdd`,
+**nenhum processo** com o dispositivo aberto e **nenhum container** usando o
+disco (só os serviços do OD rodando). O disco **nunca foi montado** nesta
+máquina — todas as leituras foram em container, `-o ro` — e **nada foi escrito,
+copiado ou apagado**. A recuperação (`ddrescue` → imagem `.img`) fica
+**adiada** por decisão do dono; o mapa e o SMART já estão registrados na seção
+anterior para quando houver tempo.
+
+---
+
 ## 04/12/2026 — HD Projeti relida na porta USB nova: SMART voltou e o mapa de dano mudou
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
