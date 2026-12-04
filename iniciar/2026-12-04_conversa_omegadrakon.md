@@ -625,3 +625,27 @@ HD `Backups` **montada em `/mnt/Backups` (rw)** para o dono folhear —
 do reboot anterior). Gate completo com cobertura rodando ao publicar;
 registro em `session.json` (`higiene_arquivo_2026_12_04`), `ATRIBUICOES.md`,
 CHANGELOG e `txt.txt`. Sem bump. **Pela metade:** nada.
+
+---
+
+## §15 — `arquivo_analise_2026-12-04` transferido da MIDIA para a Backups (17:3x)
+
+**Pedido do dono:** *"a pasta arquivo_analise_2026-12-04 retire da HD dados e
+transfira para a HD Backups"*.
+
+**Execução com prova (nada apagado sem conferir):**
+
+1. Origem: `/home/alex/dados/arquivo_analise_2026-12-04` — **6 zips,
+   261.777.058 bytes** (os zips de `analise/` de 04/12: Bateria LiFePo,
+   Conversa Meta, HDs, Impressora Bambu Lab A1, No Break, Servidor Dell).
+2. Copiado para `Backups:/Servidor/arquivo_analise_2026-12-04/`.
+3. **Conferência dupla antes de apagar:** lista `%P\t%s` idêntica nos dois
+   lados (6/6 arquivos, mesmo total de bytes) e **`testzip` 6/6 OK** no
+   destino (zips legíveis, não só tamanhos iguais).
+4. `rm -rf` na MIDIA → confirmado `NAO` (não existe mais lá).
+5. **Não tocada:** a cópia irmã em `/mnt/Arquivos/arquivo_analise_2026-12-04`
+   (250 M, HD Arquivos) segue no lugar.
+
+**Estado:** MIDIA 117 G usados / Backups **399 G** usados (534 G livres).
+Registro em `session.json` (`arquivo_analise_movido_1735`), `ATRIBUICOES.md`
+e CHANGELOG; aviso no Telegram (regra 15).

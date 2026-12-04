@@ -17,6 +17,12 @@ resumo e fique apenas com os últimos. O mesmo para arquivos de backups"*.
 
 ### O que foi feito (tudo com prova, nada perdido)
 
+- **`arquivo_analise_2026-12-04` da MIDIA para a Backups (pedido do dono,
+  17:3x):** 6 zips (261.777.058 B) copiados para
+  `Backups:/Servidor/arquivo_analise_2026-12-04/`, conferidos **nomes+bytes
+  idênticos** e `testzip` **6/6 OK** antes de remover da MIDIA; 2ª cópia na
+  HD **Arquivos** intacta (não tocada). MIDIA 117 G / Backups 399 G.
+
 - **`iniciar/` (72 → 15 arquivos, 3,5 M → 1,8 M):** zip das **60
   transcrições de 11/09 a 24/11** gerado e verificado (`testzip OK`, 60
   entradas) em `Backups:/Servidor/historico_iniciar_2026-12-04.zip`;

@@ -24,7 +24,10 @@ os últimos. O mesmo para arquivos de backups"*.
 `RESUMO_HISTORICO.md` novo (índice por período). `backups/` **2,0 G →
 653 M**: APKs antigos e dumps velhos copiados **byte a byte** para
 `Backups:/Servidor/backups_od_2026-12-04/` (10/10 conferidos); no servidor
-só o último de cada. **Achado no caminho (regra 25):** a limpeza derrubou
+só o último de cada. `arquivo_analise_2026-12-04` (6 zips, 261.777.058 B)
+saíu da **MIDIA** para `Backups:/Servidor/` a pedido do dono — conferido
+nomes+bytes e `testzip` 6/6 OK antes de remover da origem (2ª cópia na HD
+Arquivos intacta). **Achado no caminho (regra 25):** a limpeza derrubou
 **15 testes** de `tests/test_corpus_frases_dono.py` (frases verbatim do
 dono com origem nas transcrições removidas) — medido, não contornado: os
 **9 arquivos âncora** voltaram do git para `iniciar/corpus/` (com
