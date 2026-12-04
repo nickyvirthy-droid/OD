@@ -93,3 +93,47 @@ Telegram ou Homebox; o destino dos arquivos é decisão do dono (regra 7).
 
 Pronto. Homebox `v0.26.2` healthy. **Em aberto:** preço da Bambu Lab A1 (não
 consta nas fotos) e decisão do dono sobre cases/peças impressas.
+
+## §3 — Preço da Bambu Lab A1 no Homebox e pastas de `analise/` compactadas (10:0x–10:2x)
+
+**Pedido (dono):** *"Hoje no mercado livre o valor da bambu lab a1 combo é de
+4306, pode colocar esse valor de compra. depois compacte as pastas de dentro de
+analise para eu arquivar na hd externa"*.
+
+### Homebox
+
+Item `Impressora 3D Bambu Lab A1 Combo` (`b62ed443-7764-4990-92e8-10a470f5d34f`):
+
+- `purchasePrice`: **0 → 4.306**.
+- Nota reescrita: antes "Preço não informado nas fotos"; agora "Valor de compra
+  R$ 4.306 (referência Mercado Livre em 04/12/2026)", mantendo NF 10216,
+  fornecedor GK 3D MAKER, modelo PF002-A + SA005 e série 03900D5C1505432.
+- Inventário conferido: **20 itens / 10 locais / 18 tags**, total **R$ 3.842 →
+  R$ 8.148**. Nada criado nem apagado.
+
+### Compactação
+
+`zip` não está instalado (`zip: command not found`). Solução: `zipfile` do
+Python com ZIP_DEFLATED nível 9, em script temporário (`analise/_compactar.py`)
+removido ao final. Seis `.zip` criados dentro de `analise/`:
+
+| Zip | Bytes | Entradas |
+|---|---:|---:|
+| `Bateria LiFePo.zip` | 67.695.889 | 37 |
+| `Conversa Meta.zip` | 21.690.443 | 144 |
+| `HDs.zip` | 46.008.677 | 8 |
+| `Impressora Bambu Lab A1.zip` | 66.873.626 | 14 |
+| `No Break.zip` | 14.114.573 | 9 |
+| `Servidor Dell.zip` | 45.393.850 | 18 |
+| **Total** | **261.777.058** (~249,6 MiB) | **230** |
+
+Cada zip foi reaberto e passou por `zipfile.testzip()` — nenhum corrompido; a
+contagem de 230 entradas bate com os 230 arquivos de origem. Compressão de só
+~2% (256 MB → 250 MB) porque o conteúdo é praticamente todo JPEG e um MP4.
+
+### Estado
+
+- Pastas e arquivos originais **intactos**; nada movido nem apagado (regra 22).
+- Os 6 zips estão prontos para o dono copiar para a HD externa.
+- Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e
+  TODO. Sem bump (nenhum código alterado).

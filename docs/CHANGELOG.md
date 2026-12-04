@@ -12,6 +12,46 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Preço da Bambu Lab A1 e pastas de `analise/` compactadas (2026-12-04, sem bump)
+
+**Sem bump:** ajuste de dado no inventário e compactação de arquivos, nenhum
+código novo. Autor: **Freebuff (Buffy)**.
+
+### Pedido
+
+O dono: *"Hoje no mercado livre o valor da bambu lab a1 combo é de 4306, pode
+colocar esse valor de compra. depois compacte as pastas de dentro de analise
+para eu arquivar na hd externa"*.
+
+### Homebox
+
+`Impressora 3D Bambu Lab A1 Combo` (id `b62ed443-7764-4990-92e8-10a470f5d34f`):
+`purchasePrice` **0 → 4.306**; a nota deixou de dizer "preço não informado nas
+fotos" e passou a registrar o valor com a origem (*referência Mercado Livre em
+04/12/2026*). Inventário **20 itens / 10 locais / 18 tags**, total **R$ 3.842 →
+R$ 8.148**. Nada criado, nada apagado.
+
+### Compactação de `analise/`
+
+`zip` não está instalado na máquina; foi usado o `zipfile` do Python
+(ZIP_DEFLATED nível 9). Seis `.zip` gravados em `analise/`, ao lado das pastas
+de origem:
+
+| Zip | Bytes | Entradas |
+|---|---:|---:|
+| `Bateria LiFePo.zip` | 67.695.889 | 37 |
+| `Conversa Meta.zip` | 21.690.443 | 144 |
+| `HDs.zip` | 46.008.677 | 8 |
+| `Impressora Bambu Lab A1.zip` | 66.873.626 | 14 |
+| `No Break.zip` | 14.114.573 | 9 |
+| `Servidor Dell.zip` | 45.393.850 | 18 |
+| **Total** | **261.777.058** (~249,6 MiB) | **230** |
+
+Integridade: cada zip passou por `zipfile.testzip()`, sem erro. A taxa de
+compressão é baixa (~2%) porque o conteúdo é quase todo JPEG/MP4. As pastas
+originais seguem intactas — nada movido nem apagado (regra 22); os zips estão
+prontos para a HD externa.
+
 ## Compras de `analise/` catalogadas no Homebox (2026-12-04, sem bump)
 
 **Sem bump:** operação de dados no inventário (Homebox), nenhum código novo.

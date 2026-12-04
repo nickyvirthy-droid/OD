@@ -9,6 +9,52 @@
 
 ---
 
+## 04/12/2026 — Preço da Bambu Lab A1 no Homebox e pastas de `analise/` compactadas
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"Hoje no mercado livre o valor da bambu lab a1 combo é de 4306, pode
+colocar esse valor de compra. depois compacte as pastas de dentro de analise
+para eu arquivar na hd externa"*.
+
+### Homebox
+
+Item `Impressora 3D Bambu Lab A1 Combo` (id `b62ed443-…f5d34f`):
+`purchasePrice` **0 → 4.306** e nota corrigida — antes dizia "preço não
+informado nas fotos", agora registra "Valor de compra R$ 4.306 (referência
+Mercado Livre em 04/12/2026)". Inventário segue **20 itens / 10 locais / 18
+tags**; total **R$ 3.842 → R$ 8.148**. Nada criado, nada apagado.
+
+### Compactação
+
+`zip` não existe nesta máquina; usei o `zipfile` do Python (ZIP_DEFLATED nível
+9) num script temporário já removido. Seis `.zip` criados dentro de `analise/`,
+ao lado das pastas de origem:
+
+| Zip | Bytes | Entradas |
+|---|---:|---:|
+| `Bateria LiFePo.zip` | 67.695.889 | 37 |
+| `Conversa Meta.zip` | 21.690.443 | 144 |
+| `HDs.zip` | 46.008.677 | 8 |
+| `Impressora Bambu Lab A1.zip` | 66.873.626 | 14 |
+| `No Break.zip` | 14.114.573 | 9 |
+| `Servidor Dell.zip` | 45.393.850 | 18 |
+| **Total** | **261.777.058** (~249,6 MiB) | **230** |
+
+Cada arquivo foi verificado com `zipfile.testzip()` — nenhum corrompido. A
+compressão rende pouco (~2%) porque o conteúdo é quase todo JPEG/MP4. As
+pastas originais e todo o conteúdo **continuam intactos**: nada foi movido nem
+apagado (regra 22); os zips estão prontos para copiar para a HD externa.
+
+### Estado
+
+Pronto. Registrado em `iniciar/session.json`, transcrição do dia, CHANGELOG e
+TODO. Commit e push sem bump (nenhum código alterado).
+
+---
+
 ## 04/12/2026 — `analise/` lido e compras catalogadas no Homebox (9 → 20 itens)
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.

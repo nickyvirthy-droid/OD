@@ -1604,6 +1604,19 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       série, PWM 30 A), com as regras de ouro do plano solar nas notas. Fonte
       do plano: `txt.txt` (21/11) + medição da máquina (`hostnamectl`,
       `lsblk`, `lscpu`, `free`).
+- [x] **Preço da Bambu Lab A1 e pastas de `analise/` compactadas** — **FEITO
+      04/12** (autor: Freebuff/Buffy; pedido: *"Hoje no mercado livre o valor da
+      bambu lab a1 combo é de 4306... depois compacte as pastas de dentro de
+      analise para eu arquivar na hd externa"*). Homebox: item `Impressora 3D
+      Bambu Lab A1 Combo` com `purchasePrice` **0 → 4.306** (referência
+      Mercado Livre em 04/12/2026) e nota corrigida; inventário segue 20 itens
+      e o total vai de **R$ 3.842 → R$ 8.148**. Compactação: `zip` não existe
+      na máquina, então `zipfile` do Python gerou 6 `.zip` em `analise/`
+      (`Bateria LiFePo`, `Conversa Meta`, `HDs`, `Impressora Bambu Lab A1`,
+      `No Break`, `Servidor Dell`) — **230 entradas, 261.777.058 B (~249,6
+      MiB)**, todos verificados com `testzip()`; compressão baixa (~2%) por
+      ser quase tudo JPEG/MP4. Pastas originais intactas (regra 22), nada
+      apagado: os zips estão prontos para o dono copiar para a HD externa.
 - [ ] **Inventário, próximo passo:** acrescentar o que entra da Fase Nicky
       (cabos 16 mm/fusível/terminais em dez/26, inversor 12 V→127 V 600 W em
       jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem
