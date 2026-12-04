@@ -321,3 +321,58 @@ Os 6 zips passaram a existir em **duas HDs** e `analise/` continua vazia.
 
 Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e TODO.
 Sem bump (nenhum código alterado).
+
+---
+
+## §9 — HD Projeti relida na porta USB nova
+
+**Pedido do dono:** *"troquei a porta usb da hd"*.
+
+### Hardware
+
+Mesma unidade, agora em outra porta USB: `/dev/sdd` ("Generic External"),
+**APPLE HDD TOSHIBA MK5065GSXF**, 500.107.862.016 B (500 GB), 2,5", 5400 rpm,
+SATA **3,0 Gb/s**, FW `GV201B`, serial `23COCOEHT`, WWN `5 000039 493e83944`.
+Partição `/dev/sdd5` — NTFS, rótulo **Projeti**, UUID `A494255594252B6E`,
+início no **setor 2.111**, 976.771.055 setores.
+
+### SMART: agora responde
+
+`smartctl -d sat` (também `sat,12`, `sat,16` e `auto`) passou a funcionar —
+antes a bridge devolvia "Unavailable". `overall-health PASSED`;
+`Current_Pending_Sector` **42**, `Reallocated_Sector_Ct` **0**,
+`Offline_Uncorrectable` 0, `UDMA_CRC_Error_Count` 4, `G-Sense` 7,
+`Power_On_Hours` 28, `Power_Cycle_Count` 41, `Start_Stop_Count` 59,
+`Load_Cycle_Count` 279, 35 °C (mín/máx 24/48). `ATA Error Count` foi de **951
+para 960** durante os testes; o erro mais recente é `UNC at LBA 0x0061084a` =
+**6.359.114**, que menos o offset da partição dá **6.357.003 setores = 3.104,0
+MiB**.
+
+### Leitura (somente leitura)
+
+- `ntfs-3g -o ro` **continua não montando**: `ntfs_attr_pread_i: ntfs_pread
+  failed: I/O error`, `Failed to read of MFT, mft=6`, `Failed to open inode
+  FILE_Bitmap`.
+- **0–200 MiB** em blocos de 1 MiB: **185 ok / 15 falhas**, todas em
+  **133–147 MiB** (reconfirmadas).
+- **Varredura grossa** (1 MiB a cada 1 GiB): 60 ok / 406 falhas, primeira em
+  **6.291.456 setores = 3,0 GiB**, mas o **setor 0 e os 100 MiB lidos logo
+  depois funcionaram** — o drive fica **degradado por segundos** após tocar a
+  área ruim e as leituras seguintes falham em cascata.
+- **3.000–3.600 MiB** (passos de 4 MiB, pausa de 12 s após cada erro): falhas
+  **só** em **3.072 / 3.100 / 3.104 MiB**; 3.076–3.096 e 3.108–3.600 ok.
+- **Segunda passada 3.072–3.116 MiB** (pausa de 10 s): **9 ok / 3 falhas**.
+- **Velocidade:** 26 MB/s (1 MiB isolado), 8,8 MB/s (200–400 MiB), 22,4 MB/s
+  (1.000–1.200 MiB), 3,0 MB/s (4.000–4.200 MiB).
+
+### Conclusão
+
+Dano **esparso** perto de **3,0–3,1 GiB** (registros da `$MFT`) + faixa
+**133–147 MiB**; **não** é a faixa gigante que o teste anterior sugeriu. Com
+pausa/retentativa o disco lê quase tudo → **`ddrescue` é viável**.
+
+### Estado
+
+**Nada escrito na HD, nada copiado, nada apagado** (regra 22); `analise/` segue
+vazia. Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG
+e TODO. Sem bump (nenhum código alterado).

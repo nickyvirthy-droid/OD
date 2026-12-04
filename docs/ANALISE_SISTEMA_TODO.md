@@ -1661,6 +1661,22 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       só com SATA). Criada a 2ª cópia em `/mnt/Arquivos/arquivo_analise_2026-12-04`:
       SHA-256 MIDIA == ARQUIVOS nos 6, `testzip()` ok, 261.777.058 B de cada lado,
       230 entradas — **TUDO OK**. `analise/` segue vazia.
+- [x] **HD Projeti relida na porta USB nova** — **FEITO 04/12** (autor:
+      Freebuff/Buffy; pedido: *"troquei a porta usb da hd"*). Mesmo `sdd`
+      (APPLE HDD TOSHIBA MK5065GSXF, serial `23COCOEHT`, `sdd5` NTFS
+      **Projeti**, início no setor 2.111). **SMART voltou a funcionar** com
+      `-d sat`: `PASSED`, `Current_Pending_Sector` **42**,
+      `Reallocated_Sector_Ct` 0, `UDMA_CRC` 4, 35 °C, `ATA Error Count
+      951→960` — o erro novo (`UNC at LBA 6.359.114`) corresponde a **3.104,0
+      MiB** da partição. `ntfs-3g -o ro` **ainda não monta** (`mft=6`,
+      `FILE_Bitmap`). Leitura: **133–147 MiB** com 15 falhas em 200 MiB; a
+      varredura grossa falha em cascata a partir de **3,0 GiB**, mas **com
+      pausa de 12 s** após cada erro a faixa **3.000–3.600 MiB** só falhou em
+      **3.072 / 3.100 / 3.104** e a segunda passada em 3.072–3.116 MiB deu
+      **9 ok / 3 falhas** — dano **esparso**, não uma faixa de dezenas de GiB.
+      Velocidade: 26 MB/s (1 MiB isolado), 8,8–22,4 MB/s (sequencial).
+      **Nada escrito, copiado ou apagado.** Próximo: autorizar `ddrescue` para
+      imagem em `/home/alex/dados` (≈466 GB, 8–15 h) ou `chkdsk /f`/SATA.
 - [ ] **Inventário, próximo passo:** acrescentar o que entra da Fase Nicky
       (cabos 16 mm/fusível/terminais em dez/26, inversor 12 V→127 V 600 W em
       jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem

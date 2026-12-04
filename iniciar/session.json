@@ -1,4 +1,17 @@
 {
+    "hd_porta_usb_trocada_2026_12_04": {
+      "updated_at": "2026-12-04T13:10:00-03:00",
+      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+      "pedido": "Dono (04/12): 'troquei a porta usb da hd'.",
+      "hardware": "Mesmo /dev/sdd ('Generic External'): APPLE HDD TOSHIBA MK5065GSXF, 500.107.862.016 B (500 GB), 2,5', 5400 rpm, SATA 3,0 Gb/s (negociado 3,0 Gb/s), FW GV201B, serial 23COCOEHT, WWN 5 000039 493e83944; particao /dev/sdd5 NTFS rotulo Projeti, UUID A494255594252B6E, inicio no setor 2111, 976.771.055 setores.",
+      "smart": "AGORA DISPONIVEL (-d sat; tambem sat,12 / sat,16 / auto; antes 'Unavailable'): PASSED, Current_Pending_Sector 42, Reallocated_Sector_Ct 0, Offline_Uncorrectable 0, UDMA_CRC 4, G-Sense 7, Power_On_Hours 28, Power_Cycle_Count 41, Start_Stop_Count 59, Load_Cycle_Count 279, 35 C (min/max 24/48), ATA Error Count 951 -> 960 durante os testes; erro mais novo 'UNC at LBA 0x0061084a' = 6359114, que menos o offset 2111 = 6357003 setores = 3104,0 MiB da particao.",
+      "mount": "ntfs-3g -o ro continua NAO montando: 'ntfs_attr_pread_i: ntfs_pread failed: I/O error', 'Failed to read of MFT, mft=6', 'Failed to open inode FILE_Bitmap'.",
+      "mapa_leitura": "0-200 MiB em blocos de 1 MiB: 185 ok / 15 falhas, todas em 133-147 MiB (reconfirmadas). Varredura grossa (1 MiB a cada 1 GiB): 60 ok / 406 falhas, primeira em 6291456 setores = 3,0 GiB exatos; setor 0 e 100 MiB lidos logo depois FUNCIONARAM - o drive fica degradado por segundos apos tocar a area ruim e falha em cascata. Com pausa de 12 s apos cada erro, 3000-3600 MiB em passos de 4 MiB: falhas SO em 3072 / 3100 / 3104 MiB; 3076-3096 e 3108-3600 ok. Segunda passada em 3072-3116 MiB (12 leituras, pausa 10 s): 9 ok / 3 falhas.",
+      "velocidade": "1 MiB isolado ate 26 MB/s; sequencial 200-400 MiB 8,8 MB/s; 1000-1200 MiB 22,4 MB/s; 4000-4200 MiB 3,0 MB/s.",
+      "conclusao": "Dano ESPARSO perto de 3,0-3,1 GiB (registros da $MFT) + faixa 133-147 MiB; nao e a faixa gigante que o teste anterior sugeriu. Com pausa/retentativa o disco le quase tudo, entao a copia com ddrescue e viavel.",
+      "metodo": "Leitura somente-leitura em container Docker privilegiado (ntfs-3g/smartmontools, '-o ro', 'dd if=... of=/dev/null'); nenhum byte escrito na HD, nada copiado nem apagado (regra 22); analise/ segue vazia.",
+      "proximo_passo": "Dono autorizar ddrescue para imagem em /home/alex/dados (~466 GB; MIDIA tem 753 GB livres; 8-15 h a 8-20 MB/s) e depois montar a imagem; alternativa: chkdsk /f no Windows ou ligar o disco direto em SATA."
+    },
     "hd_saude_e_segunda_copia_2026_12_04": {
       "updated_at": "2026-12-04T11:12:00-03:00",
       "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

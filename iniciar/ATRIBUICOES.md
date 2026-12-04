@@ -9,6 +9,77 @@
 
 ---
 
+## 04/12/2026 — HD Projeti relida na porta USB nova: SMART voltou e o mapa de dano mudou
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"troquei a porta usb da hd"*.
+
+### O que mudou com a troca de porta
+
+| Item | Valor agora |
+|---|---|
+| Dispositivo | `/dev/sdd` — "Generic External" (USB) |
+| Disco | APPLE HDD TOSHIBA MK5065GSXF, 500.107.862.016 B (500 GB), 2,5", 5400 rpm |
+| Link | SATA 3,0 Gb/s (negociado 3,0 Gb/s) |
+| Serial / FW / WWN | `23COCOEHT` / `GV201B` / `5 000039 493e83944` |
+| Partição | `/dev/sdd5` — NTFS, rótulo **Projeti**, UUID `A494255594252B6E` |
+| Offsets | início no setor 2.111; 976.771.055 setores |
+
+**SMART agora funciona** (`smartctl -d sat`, também `sat,12`, `sat,16` e `auto`;
+antes respondia "Unavailable"): `PASSED`, `Current_Pending_Sector` **42**,
+`Reallocated_Sector_Ct` **0**, `Offline_Uncorrectable` 0, `UDMA_CRC` 4,
+`G-Sense` 7, `Power_On_Hours` 28, `Power_Cycle_Count` 41,
+`Start_Stop_Count` 59, `Load_Cycle_Count` 279, 35 °C (mín/máx 24/48).
+`ATA Error Count` **951** subiu para **960** durante os testes; o erro mais novo
+é `UNC at LBA 0x0061084a` = **6.359.114**, que menos o offset 2.111 dá
+**6.357.003 setores = 3.104,0 MiB** dentro da partição — exatamente a faixa
+testada abaixo.
+
+### Mapa de leitura (somente leitura)
+
+- **`ntfs-3g` continua não montando** (`-o ro`): `ntfs_attr_pread_i: ntfs_pread
+  failed: I/O error`, `Failed to read of MFT, mft=6`, `Failed to open inode
+  FILE_Bitmap`.
+- **0–200 MiB em blocos de 1 MiB:** 185 ok, 15 falhas — todas em
+  **133–147 MiB**, reconfirmadas em segunda tentativa.
+- **Varredura grossa (1 MiB a cada 1 GiB):** 60 ok, 406 "falhas", com a
+  primeira em **6.291.456 setores = 3,0 GiB exatos**. O setor 0 e os 100 MiB,
+  lidos logo depois, **funcionaram** — ou seja, depois de tocar a área ruim o
+  drive fica **degradado por alguns segundos** e as leituras seguintes falham em
+  cascata (não é o disco inteiro que está ruim).
+- **3.000–3.600 MiB em passos de 4 MiB, com pausa de 12 s após cada erro:**
+  falhas **só** em **3.072 / 3.100 / 3.104 MiB**; 3.076–3.096 e 3.108–3.600
+  leram normal.
+- **Segunda passada em 3.072–3.116 MiB** (12 leituras, pausa de 10 s):
+  **9 ok / 3 falhas** — parte dos setores volta na repetição.
+- **Velocidade:** 1 MiB isolado até **26 MB/s**; sequencial 200–400 MiB a
+  **8,8 MB/s**; 1.000–1.200 MiB a **22,4 MB/s**; 4.000–4.200 MiB a **3,0 MB/s**.
+
+### Conclusão
+
+O dano é **esparso perto de 3,0–3,1 GiB** (onde ficam registros da `$MFT`) mais
+a faixa de **133–147 MiB** — **não** é uma faixa gigante como o teste anterior
+sugeriu. Com pausa/retentativa o disco lê **quase tudo**, o que torna uma cópia
+com `ddrescue` viável.
+
+### Método e limites
+
+Tudo em container Docker privilegiado com `ntfs-3g`/`smartmontools`, **só
+leitura** (`-o ro`, `dd if=... of=/dev/null`). **Nada foi escrito na HD,
+copiado ou apagado** (regra 22); `analise/` segue vazia.
+
+### Próximo passo (dono)
+
+1. Autorizar a imagem com `ddrescue` para `/home/alex/dados` (≈466 GB; a MIDIA
+   tem 753 GB livres) — estimativa de 8 a 15 h a 8–20 MB/s.
+2. Depois: montar a imagem `.img` e copiar os arquivos; ou `chkdsk /f` no Windows
+   e, se possível, ligar o disco direto em SATA.
+
+---
+
 ## 04/12/2026 — Saúde das HDs conferida e segunda cópia dos zips criada
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.

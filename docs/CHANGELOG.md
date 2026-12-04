@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## HD Projeti relida na porta USB nova — SMART voltou e o dano é esparso (2026-12-04, sem bump)
+
+**Sem bump:** diagnóstico de hardware, nenhum código alterado. Autor:
+**Freebuff (Buffy)**.
+
+### Pedido
+
+O dono: *"troquei a porta usb da hd"*.
+
+### Resultado
+
+Mesmo disco (`/dev/sdd`, APPLE HDD TOSHIBA MK5065GSXF, serial `23COCOEHT`,
+partição NTFS `sdd5` rótulo **Projeti**, início no setor 2.111). **SMART passou a
+responder** com `-d sat` (antes "Unavailable"): `PASSED`,
+`Current_Pending_Sector=42`, `Reallocated=0`, `UDMA_CRC=4`, 35 °C,
+`ATA Error Count 951→960`; o erro novo (`UNC at LBA 6.359.114`) cai em
+**3.104 MiB** da partição.
+
+Leitura **só-leitura** em container Docker: `ntfs-3g -o ro` **ainda não monta**
+(`mft=6`, `FILE_Bitmap`); 0–200 MiB teve 15 falhas em **133–147 MiB**; a
+varredura grossa "falhou" em cascata a partir de **3,0 GiB**, mas com **pausa de
+12 s** após cada erro a faixa **3.000–3.600 MiB** só falhou em **3.072 / 3.100 /
+3.104** e uma segunda passada em 3.072–3.116 MiB deu **9 ok / 3 falhas**.
+Velocidade: 26 MB/s em 1 MiB isolado, 8,8–22,4 MB/s em sequencial. **Nada foi
+escrito, copiado ou apagado.**
+
+### Consequência
+
+O dano é **esparso** (≈3,0–3,1 GiB + 133–147 MiB), não uma faixa de dezenas de
+GiB. Cópia com `ddrescue` para imagem `.img` é viável (≈466 GB em
+`/home/alex/dados`, 8–15 h estimadas); depois montar a imagem e copiar, ou
+`chkdsk /f` no Windows / ligar em SATA.
+
+---
+
 ## Saúde das HDs conferida e segunda cópia dos zips criada (2026-12-04, sem bump)
 
 **Sem bump:** verificação de disco e redundância de dados, nenhum código
