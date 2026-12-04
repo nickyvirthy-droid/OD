@@ -2325,11 +2325,20 @@ dono. O que já existe e o que falta está em cada item.
       dono 04/12: *"ela esta encaixada na usb frontal e toda vez que relo ela
       desconecta"*) — no boot de 04/12 o fsck dela foi morto com TERM e o
       `nofail` do fstab deixou `/home/alex/dados` sem montar (kiwix 14 → 12
-      ZIM e 74 WARNs de `tocadas.txt`; restaurado no turno). Resolve: **(a)
-      trocar a HD de porta** (físico, com o dono — a traseira USB 3 costuma
-      ser mais estável) e/ou **(b)** mecanismo de auto-remount quando o device
-      aparecer (timer/udev que monta se o fstab não montou), para o sistema
-      se recuperar sozinho sem depender de sessão manual.
+      ZIM e 74 WARNs de `tocadas.txt`; restaurado no turno). **Evidência da
+      varredura de boots (04/12, tarde):** boots -1 (02/12), -2 (26/11) e -3
+      (06/11) montaram **normais** — é intermitente, não sistemático; e no
+      boot de 04/12 o kernel registrou **0 disconnect USB** (o device
+      enumerou às 15:15:17 e nunca caiu), `TimeoutStartUSec=infinity` (não
+      foi timeout do systemd), nenhum I/O error e nenhuma linha `Stopping` —
+      o fsck estava em `MIDIA: recovering journal` e recebeu TERM 7 s depois;
+      **o remetente exato do TERM segue não confirmado** (regra: não
+      adivinhar — se recidivar, capturar com `journalctl -o verbose` +
+      `systemctl show` no momento). Resolve: **(a)** trocar a HD de porta
+      (físico, com o dono — a traseira USB 3 costuma ser mais estável) e/ou
+      **(b)** mecanismo de auto-remount quando o device aparecer (timer/udev
+      que monta se o fstab não montou), para o sistema se recuperar sozinho
+      sem depender de sessão manual.
 - [ ] **Verificação do backup externo comparar de verdade** — o
       `backup_externo.sh` imprime `du -sb` de origem/destino mas **não
       compara**: em 04/12 o log mostrou divergência (que era só o `du -sb`
