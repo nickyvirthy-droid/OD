@@ -1608,6 +1608,27 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       (cabos 16 mm/fusível/terminais em dez/26, inversor 12 V→127 V 600 W em
       jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem
       comprados — hoje o Homebox só guarda o que o dono já tem.
+- [x] **Compras de `analise/` catalogadas no Homebox** — **FEITO 04/12**
+      (autor: Freebuff/Buffy; pedido: *"leia tudo que esta para analise...
+      guarde essas informações no homebox"*). Análise medida: **230 arquivos /
+      256 MB** (225 imagens, 2 zip, 2 txt, 1 mp4) em 6 pastas; lidos os 2
+      transcritos do WhatsApp com a Meta AI, os 9 prints do Mercado Livre e as
+      fotos de etiqueta/produto. Compras confirmadas: **Dell OptiPlex 3040 SFF**
+      (R$ 2.099, 19/03/2026), **Felicity FLA12100** (R$ 1.699, NF 57180,
+      24/11/2026), **Bambu Lab A1 Combo** (série 03900D5C1505432, NF 10216,
+      05/03/2026, preço não consta), **Attiv 1500 VA** (já cadastrado) e **12
+      unidades de armazenamento** (2 Seagate Expansion 1 TB + 10 HDs antigos de
+      20–500 GB). Homebox **9 → 20 itens**, 10 locais, 15 → 18 tags, total
+      **R$ 1.743 → R$ 3.842**; 11 criados, 4 atualizados sem duplicar, nada
+      apagado. As 134 capturas de `Conversa Meta` são anexos do chat (compras
+      consideradas, config do Meta/WhatsApp, terminal, conta de luz), não
+      inventário; os 3 prints do Attiv 1200 VA são referência de preço. Ficou
+      de fora: cases externos (GY 2,5" e Satellite 3,5") e peças impressas
+      (Medalha/Crâmio) — não são compras; entram se o dono quiser. **Segurança:**
+      a pasta tem login do Facebook com campo de senha, conta de energia com
+      endereço/CPF, NF com CNPJ e IDs do app Meta — nada foi copiado para
+      arquivo rastreado, Telegram ou Homebox; o destino dos arquivos é decisão
+      do dono (regra 7).
 - [x] **Alerta de memória sob pressão e de disco USB caindo no `/health` e no
       Telegram** (nasceu do travamento de 02/12) — **FEITO 02/12** (autor:
       Freebuff/Buffy): `core/saude_host.py` lê `/proc/meminfo` + PSI e o

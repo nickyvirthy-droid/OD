@@ -9,6 +9,71 @@
 
 ---
 
+## 04/12/2026 — `analise/` lido e compras catalogadas no Homebox (9 → 20 itens)
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"leia tudo que esta para analise. la estão algumas das coisas que
+comprei. guarde essas informações no homebox"*.
+
+### Inventário medido
+
+`analise/` — **230 arquivos, 256 MB**: 225 imagens (224 jpg + 1 png), 2 zip,
+2 txt e 1 mp4. Seis pastas: `Bateria LiFePo/` (37), `Conversa Meta/` (144),
+`HDs/` (8), `Impressora Bambu Lab A1/` (14), `No Break/` (9) e
+`Servidor Dell/` (18). Pasta gitignorada (regra 17).
+
+### O que a análise achou
+
+- **Compras confirmadas:** Dell OptiPlex 3040 SFF i5-6500 8 GB / SSD 240 GB
+  (R$ 2.099, entregue 19/03/2026); bateria Felicity Solar FLA12100
+  12,8 V 100 Ah / 1,28 kWh (R$ 1.699, NF 57180, entregue 24/11/2026);
+  impressora Bambu Lab A1 Combo com AMS lite (PF002-A+SA005, série
+  03900D5C1505432, NF 10216, entregue 05/03/2026 — preço não consta nas
+  fotos); nobreak Intelbras Attiv 1500 VA Bivolt (já cadastrado, sem USB);
+  dois Seagate Expansion 1 TB e 10 HDs antigos de 20–500 GB com etiquetas
+  de dados (Música, Projeti Backup, Projeti 500, Filmes Back, C:).
+- **Não é compra:** os 3 prints do Attiv 1200 VA são referência de preço; as
+  134 capturas de `Conversa Meta/…01/` são anexos do chat com a Meta AI
+  (buscas no Mercado Livre de itens considerados, config do app Meta/WhatsApp,
+  terminal do OD, conta de luz) e as 20 do segundo export são fotos da mesma
+  bateria de 26/11; `Medalha/` e `Cramio/` são peças impressas.
+
+### Homebox
+
+**9 → 20 itens**, 10 locais, 15 → 18 tags, total **R$ 1.743 → R$ 3.842**.
+Criados 11: **Impressora 3D Bambu Lab A1 Combo** (tipo novo `Impressora 3D`,
+local `Office`) e **10 HDs/SSD** (tag nova `arquivo-morto`). Atualizados 4
+**sem duplicar**: Dell (preço 2.099, modelo SFF, compra e notas), Felicity
+(chegada 24/11 e NF 57180), os dois Seagate (P/N e S/N das etiquetas).
+Nada foi apagado; nenhum código foi alterado (`integrations/homebox.py` só foi
+usado).
+
+### Segurança
+
+`analise/` guarda material sensível que **não** foi copiado para arquivo
+rastreado, Telegram ou Homebox: captura de login do Facebook com campo de
+senha, conta de energia com endereço/CPF, NF com CNPJ e capturas do app
+Meta/WhatsApp com IDs. O destino desses arquivos é decisão do dono (regra 7).
+
+### Estado
+
+Pronto. Homebox `v0.26.2` healthy, `/health` do inventário acessível.
+**Em aberto:** preço da Bambu Lab A1 (não consta) e decisão do dono sobre
+cadastrar os 2 cases externos (GY 2,5" e Satellite 3,5") e as peças impressas.
+
+### Arquivos modificados
+
+- `iniciar/session.json` (chave `analise_compras_homebox_2026_12_04`)
+- `iniciar/ATRIBUICOES.md` (esta entrada)
+- `iniciar/2026-12-04_conversa_omegadrakon.md` (novo)
+- `docs/CHANGELOG.md`
+- `docs/ANALISE_SISTEMA_TODO.md`
+
+---
+
 ## 03/12/2026 — Gate de cobertura fechado: 88,73% → 90,09% com testes reais
 
 **Autor:** OpenCode (DeepSeek V4.1 Flash Free) — fechamento do terceiro

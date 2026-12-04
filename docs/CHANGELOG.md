@@ -12,6 +12,64 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Compras de `analise/` catalogadas no Homebox (2026-12-04, sem bump)
+
+**Sem bump:** operação de dados no inventário (Homebox), nenhum código novo.
+Autor: **Freebuff (Buffy)**.
+
+### Pedido
+
+O dono: *"leia tudo que esta para analise. la estão algumas das coisas que
+comprei. guarde essas informações no homebox"*. A pasta `analise/` (regra 17)
+tinha **230 arquivos / 256 MB**: 225 imagens, 2 zip, 2 txt e 1 mp4, em seis
+pastas (`Bateria LiFePo/`, `Conversa Meta/`, `HDs/`, `Impressora Bambu Lab A1/`,
+`No Break/` e `Servidor Dell/`).
+
+### O que foi lido
+
+Os dois transcritos do WhatsApp com a Meta AI (292 KB + 35 KB), os 9 prints do
+Mercado Livre e as fotos de etiqueta/produto de cada pasta. As 134 capturas de
+`Conversa Meta/Conversa do WhatsApp com Meta AI 01/` foram caracterizadas por
+amostra + transcrição: são anexos do chat (buscas no ML de itens considerados,
+config do app Meta/WhatsApp, terminal do OD e conta de luz), **não** inventário;
+as 20 do segundo export são fotos da mesma bateria de 26/11.
+
+### Compras confirmadas
+
+| Item | Dados |
+|---|---|
+| Dell OptiPlex 3040 SFF | i5-6500, 8 GB, SSD 240 GB — **R$ 2.099**, entregue 19/03/2026 |
+| Felicity Solar FLA12100 | 12,8 V 100 Ah / 1,28 kWh — **R$ 1.699**, NF 57180, entregue 24/11/2026 |
+| Bambu Lab A1 Combo | PF002-A+SA005, série 03900D5C1505432, NF 10216, entregue 05/03/2026 — preço não consta |
+| Intelbras Attiv 1500 VA | já cadastrado; 1500 VA / 750 W, sem USB |
+| Armazenamento | 2 Seagate Expansion 1 TB + 10 HDs antigos (20–500 GB) com etiquetas de dados |
+
+Os 3 prints do Attiv 1200 VA são referência de preço, não compra.
+
+### Resultado no Homebox
+
+**9 → 20 itens**, 10 locais, 15 → 18 tags, total **R$ 1.743 → R$ 3.842**.
+
+- **Criados 11:** Impressora 3D Bambu Lab A1 Combo (tipo novo `Impressora 3D`,
+  local `Office`) e 10 HDs/SSD antigos (tag nova `arquivo-morto`) — ADATA SU650
+  240 GB “Música”, Toshiba 320 GB “Projeti Backup”, Samsung Momentus 320 GB
+  “Projeti 500”, Toshiba 160 GB “C:”, Samsung HD502HJ 500 GB “Filmes Back”,
+  Samsung HD161JJ 160 GB, Samsung SP0842N 80 GB, WD800BD 80 GB, Seagate
+  Barracuda 400 GB e Quantum Fireball 20,4 GB.
+- **Atualizados 4 sem duplicar:** Dell (preço 2.099, modelo SFF, compra e notas),
+  Felicity (chegada 24/11 e NF 57180) e os dois Seagate (P/N e S/N das
+  etiquetas). Nada foi apagado.
+
+### Segurança
+
+`analise/` contém material sensível que **não** saiu do disco: captura de login
+do Facebook com campo de senha, conta de energia com endereço/CPF, NF com CNPJ
+e capturas do app Meta/WhatsApp com IDs. Nenhum desses dados foi copiado para
+arquivo rastreado, Telegram ou Homebox; o destino dos arquivos é decisão do
+dono (regra 7).
+
+---
+
 ## [1.47.3] — Conteúdo do site no app: legado, ecossistema, avatares, histórico e mapa 🜂 (2026-12-02)
 
 **Bump PATCH**, versionCode **2088**. Fontes: `.env` (`OD_VERSION`),

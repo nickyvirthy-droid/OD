@@ -1,4 +1,25 @@
 {
+    "analise_compras_homebox_2026_12_04": {
+      "updated_at": "2026-12-04T09:40:00-03:00",
+      "autor": "Freebuff (Buffy)",
+      "pedido": "Dono (04/12): 'leia tudo que esta para analise. la estão algumas das coisas que comprei. guarde essas informações no homebox'.",
+      "inventario_analise": "230 arquivos, 256 MB, 225 imagens (224 jpg + 1 png), 2 zip, 2 txt e 1 mp4. Pastas: Bateria LiFePo 37/67M, Conversa Meta 144/23M, HDs 8/45M, Impressora Bambu Lab A1 14/65M, No Break 9/14M, Servidor Dell 18/45M. analise/ é gitignorada (regra 17).",
+      "leitura": "Lidos os 2 transcritos do WhatsApp com a Meta AI (292 KB + 35 KB), os 9 prints de Mercado Livre e as fotos de etiqueta/produto de cada pasta (Dell, bateria, nobreak, impressora, HDs). As 134 capturas de 'Conversa Meta 01' foram caracterizadas por amostra + transcrição: são anexos do chat (buscas no ML, config do app Meta/WhatsApp, terminal do OD, conta de luz), não inventário. 'Conversa Meta/Conversa do WhatsApp com Meta AI/' são 20 fotos da mesma bateria de 26/11.",
+      "compras_confirmadas": "(1) Dell OptiPlex 3040 SFF i5-6500, 8 GB, SSD 240 GB — R$ 2.099, entregue 19/03/2026. (2) Bateria Felicity Solar FLA12100 12,8 V 100 Ah (1,28 kWh) — R$ 1.699, NF 57180, entregue 24/11/2026. (3) Impressora 3D Bambu Lab A1 Combo (AMS lite), modelo PF002-A+SA005, série 03900D5C1505432, NF 10216 — entregue 05/03/2026, preço não consta nas fotos. (4) Nobreak Intelbras Attiv 1500 VA Bivolt (já cadastrado). (5) Dois HDs Seagate Expansion 1 TB e 10 HDs antigos de 20-500 GB com etiquetas de dados (Música, Projeti Backup, Projeti 500, Filmes Back, C:). Os 3 prints do Attiv 1200 VA são referência de preço, não compra.",
+      "homebox": "9 -> 20 itens, 10 locais, 15 -> 18 tags, total R$ 1.743 -> R$ 3.842. Criados 11: Impressora Bambu Lab A1 Combo (tipo novo 'Impressora 3D', local Office) + 10 HDs/SSD antigos (tag nova 'arquivo-morto'). Atualizados 4 sem duplicar: Dell (preço 2.099, modelo SFF, compra/notas), Felicity (chegada 24/11, NF 57180), 2 Seagate (P/N e S/N da etiqueta). Nada foi apagado.",
+      "decisoes": "Regra 22: a análise fica registrada e o dono decide o destino dos arquivos (nada movido/apagado). O que é compra confirmada entrou no Homebox; o que é anexo de conversa ou referência de preço ficou só na análise. Não cadastrei os 2 cases externos (GY 2,5' e Satellite 3,5') nem as peças impressas (Medalha/Crâmio) por não serem compras; se o dono quiser, entram depois.",
+      "seguranca": "analise/ contém material sensível que NÃO sai do disco: captura de tela de login do Facebook (campo de senha), conta de energia com endereço/CPF, NF com CNPJ e capturas do app Meta/WhatsApp (IDs de app/número). Nenhum desses dados foi copiado para arquivo rastreado, Telegram ou Homebox.",
+      "em_aberto": "(a) O dono decide se quer os 2 cases e as peças impressas no inventário. (b) Preço da Bambu Lab A1 não consta nas fotos — se ele informar, atualizo. (c) O material sensível de analise/ pode ser apagado pelo dono quando quiser (regra 7: não apago arquivo dele).",
+      "arquivos": [
+        "integrations/homebox.py (usado; sem alteração de código)",
+        "iniciar/session.json",
+        "iniciar/ATRIBUICOES.md",
+        "iniciar/2026-12-04_conversa_omegadrakon.md",
+        "docs/CHANGELOG.md",
+        "docs/ANALISE_SISTEMA_TODO.md"
+      ],
+      "transcricao": "iniciar/2026-12-04_conversa_omegadrakon.md"
+    },
     "retomada_leitura_iniciar_2026_12_04": {
       "updated_at": "2026-12-04T08:48:00-03:00",
       "autor": "Freebuff (Buffy)",
