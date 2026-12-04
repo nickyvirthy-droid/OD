@@ -9,6 +9,34 @@
 
 ---
 
+## 04/12/2026 — `analise/` esvaziada: os 6 zips existem só na MIDIA
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"Remova os 6 zips de analise/ também, deixando a pasta vazia e o
+arquivo só na MIDIA"*.
+
+### Pré-condição cumprida antes de remover
+
+Cada zip foi comparado com a cópia da MIDIA: **SHA-256 igual nos 6**,
+`testzip()` ok, mesma contagem de entradas (37/144/8/14/9/18) e mesmo tamanho —
+destino total 261.777.058 B, **DESTINO OK**.
+
+### Removido
+
+`rm -f analise/*.zip` — **261.777.058 B (249,7 MiB)** em 6 arquivos.
+
+### Estado final
+
+`analise/` está **vazia** (nenhum arquivo, nenhuma subpasta). Os 6 zips existem
+**apenas** em `/home/alex/dados/arquivo_analise_2026-12-04` na **sdb1 (MIDIA)**.
+Remoção irreversível (sem lixeira), autorizada explicitamente pelo dono — a única
+cópia agora é a da MIDIA.
+
+---
+
 ## 04/12/2026 — Pastas originais de `analise/` apagadas após o arquivamento
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.

@@ -1,4 +1,23 @@
 {
+    "analise_esvaziada_2026_12_04": {
+      "updated_at": "2026-12-04T11:05:00-03:00",
+      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+      "pedido": "Dono (04/12): 'Remova os 6 zips de analise/ também, deixando a pasta vazia e o arquivo só na MIDIA'.",
+      "pre_condicao": "Antes de remover, cada zip foi comparado com a copia da MIDIA: SHA-256 igual nos 6, testzip() ok, mesma contagem de entradas (37/144/8/14/9/18) e mesmo tamanho. Destino total 261.777.058 B — DESTINO OK.",
+      "removido": "rm -f em analise/*.zip — 261.777.058 B (249,7 MiB) em 6 arquivos.",
+      "estado_final": "analise/ esta VAZIA (nenhum arquivo, nenhuma subpasta). Os 6 zips existem apenas em /home/alex/dados/arquivo_analise_2026-12-04 (sdb1 MIDIA).",
+      "irreversivel": "Sim: remocao direta, sem lixeira, autorizada explicitamente pelo dono. A unica copia agora e a da MIDIA.",
+      "arquivos": [
+        "analise/ (vazia)",
+        "iniciar/session.json",
+        "iniciar/ATRIBUICOES.md",
+        "iniciar/2026-12-04_conversa_omegadrakon.md",
+        "docs/CHANGELOG.md",
+        "docs/ANALISE_SISTEMA_TODO.md"
+      ],
+      "intencao": "Deixar a caixa de entrada analise/ vazia, com o arquivo existindo so na MIDIA.",
+      "estado": "concluido"
+    },
     "analise_pastas_removidas_2026_12_04": {
       "updated_at": "2026-12-04T11:00:00-03:00",
       "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

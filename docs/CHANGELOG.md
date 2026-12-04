@@ -12,6 +12,28 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## `analise/` esvaziada — arquivo só na MIDIA (2026-12-04, sem bump)
+
+**Sem bump:** limpeza de dados, nenhum código alterado. Autor:
+**Freebuff (Buffy)**.
+
+### Pedido
+
+O dono: *"Remova os 6 zips de analise/ também, deixando a pasta vazia e o arquivo
+só na MIDIA"*.
+
+### Resultado
+
+Antes de remover, cada zip foi comparado com a cópia da MIDIA: **SHA-256 igual
+nos 6**, `testzip()` ok, mesmas entradas e tamanho. Só então `rm -f
+analise/*.zip` (**261.777.058 B / 249,7 MiB**).
+
+`analise/` está **vazia**; os 6 zips existem **apenas** em
+`/home/alex/dados/arquivo_analise_2026-12-04` (sdb1 MIDIA). Remoção
+irreversível, autorizada explicitamente pelo dono.
+
+---
+
 ## Pastas originais de `analise/` apagadas após o arquivamento (2026-12-04, sem bump)
 
 **Sem bump:** limpeza de dados, nenhum código alterado. Autor:

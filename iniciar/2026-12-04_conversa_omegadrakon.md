@@ -263,3 +263,27 @@ apagado. Remoção **irreversível**, autorizada pelo dono nesta sessão.
 
 Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e TODO.
 Sem bump (nenhum código alterado).
+
+---
+
+## §7 — `analise/` esvaziada, arquivo só na MIDIA
+
+**Pedido do dono:** *"Remova os 6 zips de analise/ também, deixando a pasta
+vazia e o arquivo só na MIDIA"*.
+
+### Antes de remover
+
+Comparação zip a zip com a MIDIA: **SHA-256 igual nos 6**, `testzip()` ok,
+mesmas entradas (37/144/8/14/9/18) e mesmo tamanho. Destino total
+261.777.058 B — **DESTINO OK**.
+
+### Depois
+
+`rm -f analise/*.zip` (261.777.058 B / 249,7 MiB). `analise/` está **vazia**; os
+6 zips existem **só** em `/home/alex/dados/arquivo_analise_2026-12-04` (sdb1
+MIDIA). Remoção irreversível, autorizada pelo dono.
+
+### Estado
+
+Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e TODO.
+Sem bump (nenhum código alterado).
