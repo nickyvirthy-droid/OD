@@ -467,3 +467,86 @@ criado `@reboot` no cron (`/home/alex/backup_externo/od_autostart.sh`).
 
 Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e
 transcrição. Sem bump (nenhum código do projeto alterado).
+
+---
+
+## §13 — Retomada pós-reboot: cópia fria provada, MIDIA restaurada, od-suplentes corrigido (16:0x–16:4x)
+
+**Pedido do dono:** *"leia iniciar"* (16:0x) — e depois, sobre a HD:
+*"se voce diz que midia é a hd filmes, ela esta encaixada na usb frontal e
+toda vez que relo ela desconecta"*.
+
+### Estado encontrado (medido, 16:08)
+
+Boot **15:15:11** (o dono reiniciou — os `ntfs-3g` órfãos saíram); HEAD ==
+origin/master == `3dfe81c` ("Arma copia fria na HD Backups e autostart do
+OD"); árvore só com `iniciar/session.json` modificado (checkpoint anterior,
+preservado). od-core **MainPID 1272** desde 15:15:29, `NRestarts=0`,
+`/health ok=true up` (llm 3 providers; HA alcançável de novo). `txt.txt`
+vazio (0 B). Cron `@reboot` rodou ("ja estava rodando").
+
+### Cópia fria concluída e provada (6/6)
+
+O container `od-backup-externo` executou sozinho após o boot: montagem via
+UUID `E80425C804259B18`, **6/6 fontes `rc=0`** (18:15–18:39 UTC),
+`.concluido` (`concluido 2026-12-04 18:40:09`) e `LEIA-ME.txt` no destino.
+
+O log mostrava uma divergência em `OpenClaude-data` (origem 9.432.689.116 ≠
+destino 9.432.699.831) porque o `du -sb` conta também os diretórios, com
+tamanhos diferentes entre ext4 e NTFS. **Prova justa com a HD montada** (soma
+dos bytes dos arquivos via `find -printf '%s'`):
+
+| Pasta | arq orig/dest | bytes | resultado |
+|---|---|---|---|
+| 3D | 277/277 | 1.276.513.789 | IGUAL |
+| omegadrakon-tools_zim | 12/12 | 27.176.080.443 | IGUAL |
+| llama-cpp-models | 101/101 | 14.417.680.442 | IGUAL |
+| OmegaDrakon-backups | 12/12 | 2.111.611.189 | IGUAL |
+| OpenClaude-data | 17.814/17.814 | 9.432.698.533 | **IGUAL** |
+| opencode | 1.262/1.229 | origem +15.030.746 | fonte viva (33 arq novos de hoje) |
+
+**Backup íntegro.** HD Backups (`/dev/sdb1`) plugada e **pronta para o dono
+retirar**.
+
+### MIDIA (HD "Filmes") — causa do boot medida e corrigida
+
+No boot: `systemd-fsck` da MIDIA (`f2c818bc`, `/dev/sdc1`) começou 15:15:18 e
+foi **morto com sinal TERM** às 15:15:25; o `nofail` do fstab deixou o boot
+passar e `home-alex-dados.mount` ficou `inactive (dead)` — `/home/alex/dados`
+não montou.
+
+Efeitos medidos: kiwix **14 → 12 ZIM** (o bind do container apontava para a
+pasta vazia do disco interno) e **74 WARNs** de `tocadas.txt Permission
+denied` no journal do od-core (gravava em diretório `root` do disco interno;
+o arquivo real ficou sem atualizar das 14:21 às 16:21).
+
+Correção: `fsck -n /dev/sdc1` → **clean**; `systemctl start
+home-alex-dados.mount` → montado (`rw,noatime`); `docker restart od-kiwix` →
+**14 ZIM** de volta e sonda "todos provados"; **0 WARNs** de tocadas desde
+16:21 (mtime do arquivo atualizado). Com a informação do dono, a causa
+recorrente é a **USB frontal** — o que ele pode resolver mudando a HD de
+porta (físico, decisão dele).
+
+### `od-suplentes` — `Failed to start` em todo boot corrigido
+
+Causa medida com prova antes/depois: `Requires=od-suplentes.service` no
+`systemd/od-suplentes.timer` fazia o `timers.target` ativar o serviço
+**junto**, 14 s após o boot, antes de llama (8081) e kiwix (8090) responderem
+→ sonda reprovava → `Failed with result 'exit-code'` (padrão idêntico em
+02/12). O run correto já vinha do `OnBootSec=10min` (15:25:16, "todos
+provados").
+
+- **Antes:** `stop` + `start` do timer → o serviço executou (16:26:50).
+- **Depois** (linha removida no repo + instalado, `daemon-reload`): `start` do
+  timer **não** dispara (mesmo `ExecMainStartTimestamp`) e o run manual segue
+  verde ("todos provados", 14 ZIM).
+- Guarda de regressão nova em `tests/test_systemd_units.py` (ignora comentários,
+  só linhas de configuração): **7 passed**.
+
+A prova no boot real fica para o próximo reboot do dono.
+
+### Estado
+
+Gate completo rodando ao publicar; registro em `iniciar/session.json`
+(`retomada_pos_boot_2026_12_04`), `iniciar/ATRIBUICOES.md`, CHANGELOG e
+`txt.txt`. Sem bump (infra). **Pela metade:** nada.

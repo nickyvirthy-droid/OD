@@ -12,6 +12,45 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Boot pós-HD: cópia fria provada íntegra, MIDIA restaurada e falha do od-suplentes corrigida (2026-12-04, sem bump)
+
+**Sem bump:** infraestrutura (mount + unit systemd), nenhum código do app.
+Autor: **OpenCode (MiMo)** — retomada pelo checkpoint ("leia iniciar").
+
+**Cópia fria concluída e provada.** O reboot do dono (15:15) liberou os
+`ntfs-3g` órfãos e o container `od-backup-externo` executou a cópia sozinho:
+6/6 fontes com `rc=0` (18:15–18:39 UTC), `.concluido` e `LEIA-ME.txt` gravados
+no destino. **Prova de integridade** com comparação justa (soma dos bytes dos
+arquivos, não `du -sb`): 5/6 idênticos byte a byte e `OpenClaude-data` também
+idêntico — a divergência que o log mostrava era o `du -sb` contando diretórios
+com tamanhos diferentes entre ext4 e NTFS. Só `opencode` difere hoje porque a
+fonte é viva e cresceu depois da cópia (33 arquivos novos de 04/12). A HD
+**Backups** (`/dev/sdb1`) está plugada e pronta para o dono retirar.
+
+**MIDIA (HD "Filmes") restaurada.** No boot o fsck da `f2c818bc` (MIDIA) foi
+morto com **sinal TERM** (15:15:25) e o `nofail` do fstab deixou o boot passar
+— `/home/alex/dados` ficou sem montar. Consequências medidas: kiwix de **14 →
+12 ZIM** (bind do container apontava para a pasta vazia do disco interno) e
+**74 WARNs** de `tocadas.txt Permission denied` no journal do od-core (gravava
+em diretório `root` do disco interno). `fsck -n` **clean** → montagem via
+`home-alex-dados.mount` → kiwix recriado (**14 ZIM** de volta, sonda "todos
+provados") e **0 WARNs** depois do mount (arquivo gravando, mtime atualizado).
+O dono informou: a HD está na **USB frontal** e **desconecta ao religar**.
+
+**`od-suplentes` parou de falhar em todo boot.** A causa era
+`Requires=od-suplentes.service` no `systemd/od-suplentes.timer`: ao ativar o
+timer (timers.target) o systemd disparava o serviço **na hora do boot**, quando
+llama/kiwix ainda não respondiam — sonda reprovava e o journal ficava com
+"Failed to start od-suplentes.service" (reproduzido em 02/12 e 04/12). Linha
+removida (o run do boot é o `OnBootSec=10min`) com guarda de regressão em
+`tests/test_systemd_units.py`. **Prova medida:** antes, `start` do timer
+disparava o run (16:26:50); depois, `start` do timer não dispara (mesmo
+`ExecMainStartTimestamp`) e o run manual segue verde (14 ZIM).
+
+**Testes:** `tests/test_systemd_units.py` 7 passed (1 guarda nova).
+
+---
+
 ## HD "Backups" plugada e cópia fria armada (2026-12-04, sem bump)
 
 **Sem bump:** infraestrutura/backup, nenhum código do projeto alterado. Autor:

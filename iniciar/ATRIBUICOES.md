@@ -9,6 +9,67 @@
 
 ---
 
+## 04/12/2026 — Retomada pós-reboot: cópia fria provada, MIDIA restaurada e od-suplentes corrigido
+
+**Autor:** OpenCode (MiMo) — pedido do dono: *"leia iniciar"*.
+
+### Estado encontrado (medido)
+
+Boot 15:15:11 (o dono reiniciou para liberar os `ntfs-3g` órfãos); HEAD ==
+origin/master == `3dfe81c`, árvore só com `iniciar/session.json` modificado
+(checkpoint da sessão anterior, preservado); od-core MainPID 1272,
+`/health ok=true up`; `txt.txt` vazio; cron `@reboot` rodou.
+
+### Cópia fria concluída e provada
+
+O container `od-backup-externo` executou sozinho após o boot: **6/6 fontes
+rc=0**, `.concluido` (`2026-12-04 18:40:09`) e `LEIA-ME.txt` no destino.
+**Prova de integridade** (soma dos bytes dos arquivos com `find`, não `du -sb`):
+`3D` 277/277, `zim` 12/12, `llama-cpp-models` 101/101, `OmegaDrakon-backups`
+12/12 e **`OpenClaude-data` 17.814/17.814 — IGUAL** (9.432.698.533 B dos dois
+lados): a divergência que o log do backup mostrava era o `du -sb` contando
+diretórios com tamanhos diferentes entre ext4 e NTFS. `opencode` diverge só
+porque a fonte é viva e cresceu depois (33 arquivos novos de hoje, +15 MB —
+inclui esta sessão). HD **Backups** (`/dev/sdb1`) plugada e **pronta para o
+dono retirar**.
+
+### MIDIA (HD "Filmes") restaurada — causa do boot medida
+
+No boot o `systemd-fsck` da MIDIA (`f2c818bc`, `/dev/sdc1`) foi **morto com
+sinal TERM** (15:15:25) e o `nofail` do fstab deixou passar: `/home/alex/dados`
+não montou. Efeitos: kiwix **14 → 12 ZIM** e **74 WARNs** de
+`tocadas.txt Permission denied` no journal do od-core (gravava em diretório
+`root` do disco interno). Correção: `fsck -n` **clean** →
+`systemctl start home-alex-dados.mount` → 2 ZIMs frios de volta,
+`docker restart od-kiwix` → sonda **"14 ZIM no catálogo"**, **0 WARNs** de
+tocadas desde 16:21. O dono informou: a MIDIA está na **USB frontal** e
+**desconecta ao religar** (hardware, com ele).
+
+### `od-suplentes` — falha de todo boot corrigida
+
+Causa medida: `Requires=od-suplentes.service` no `systemd/od-suplentes.timer`
+fazia o timer disparar o serviço **na hora do boot**, antes de llama/kiwix
+subirem → sonda reprovava → `Failed to start` no journal (reproduzido em 02/12
+e 04/12). Linha removida (repo + instalado, `daemon-reload`) com comentário do
+motivo e **guarda de regressão** em `tests/test_systemd_units.py`.
+**Prova antes/depois:** antes, `start` do timer disparava o run (16:26:50);
+depois, não dispara (mesmo `ExecMainStartTimestamp`) e o run manual segue
+verde. A prova no boot real fica para o próximo reboot.
+
+### Arquivos
+
+- `systemd/od-suplentes.timer` (modificado: `-Requires=`)
+- `tests/test_systemd_units.py` (modificado: guarda nova)
+- `docs/CHANGELOG.md`, `iniciar/session.json`, `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-04_conversa_omegadrakon.md`, `txt.txt` (não rastreado)
+
+### Estado
+
+Pronto. `tests/test_systemd_units.py` **7 passed**; gate completo rodando ao
+publicar. Sem bump (infra, nada no app). **Pela metade:** nada.
+
+---
+
 ## 04/12/2026 — HD "Backups" plugada e cópia fria armada (aguardando reboot)
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.

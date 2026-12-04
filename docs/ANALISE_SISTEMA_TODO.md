@@ -2321,6 +2321,32 @@ dono. O que já existe e o que falta está em cada item.
         (`verificar_apk_versao.py`: OK; build de 03/12 21:32) — falta o dono
         instalar por cima. O mapa nativo com MapLibre fica para o fim, se o
         dono quiser.
+- [ ] **MIDIA (HD "Filmes") na USB frontal desconecta ao religar** (info do
+      dono 04/12: *"ela esta encaixada na usb frontal e toda vez que relo ela
+      desconecta"*) — no boot de 04/12 o fsck dela foi morto com TERM e o
+      `nofail` do fstab deixou `/home/alex/dados` sem montar (kiwix 14 → 12
+      ZIM e 74 WARNs de `tocadas.txt`; restaurado no turno). Resolve: **(a)
+      trocar a HD de porta** (físico, com o dono — a traseira USB 3 costuma
+      ser mais estável) e/ou **(b)** mecanismo de auto-remount quando o device
+      aparecer (timer/udev que monta se o fstab não montou), para o sistema
+      se recuperar sozinho sem depender de sessão manual.
+- [ ] **Verificação do backup externo comparar de verdade** — o
+      `backup_externo.sh` imprime `du -sb` de origem/destino mas **não
+      compara**: em 04/12 o log mostrou divergência (que era só o `du -sb`
+      contando diretórios diferentes entre ext4/NTFS — provado íntegro com
+      soma de bytes dos arquivos). Resolve: trocar a verificação por soma dos
+      bytes dos arquivos (`find -printf '%s'`) e falhar/avisar se divergir,
+      em vez de gravar `.concluido` silenciosamente.
+- [ ] **`od-io-probe` falha intermitente com `PermissionError` no `.tmp`**
+      (medido 04/12) — 11 eventos em 10 dias (26/11 → 04/12), sempre no 2º
+      `ExecStart` do unit (alvo `health`) ao escrever
+      `data/io_monitor.json.tmp`; o 1º (alvo `site`) grava OK. Não reproduziu
+      em **13 runs seguidos**; dono/permissão do arquivo e do diretório
+      corretos (`alex:775/664`) e ninguém segurando o arquivo (`lsof`).
+      Das 49 falhas totais do timer, a maioria são `timeout` por carga
+      (12 em 02/12), outro assunto. Resolve: instrumentar a próxima ocorrência
+      (logar uid/dono do `.tmp` + `errno` no EACCES) e corrigir a causa medida —
+      **sem** mascarar a exceção com `except` cego.
 
 ---
 

@@ -1,197 +1,218 @@
 {
-    "hd_backups_copia_armada_2026_12_04": {
-      "updated_at": "2026-12-04T17:25:00-03:00",
-      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
-      "pedido": "Dono: deixar a HD nova como backup externo, gravando o que nao e necessario no servidor; 'pode mandar tudo que possa ser guardado, o que estiver em uso obvio que nao'.",
-      "hd": "/dev/sde — Seagate Expansion 931,5 GB, serial NAC5M7PZ, NTFS 'Backups' UUID E80425C804259B18, 610 GB livres (321,5 GB usados: Projeti PM 302 GB + Servidor 18,8 GB). SMART nao repassado pelo bridge (sat/sat,12/auto sem resposta). Primeiro mount rw acusou 'unclean file system... Fixing' e o ntfs-3g corrigiu o journal.",
-      "copia_armada": "Container od-backup-externo (imagem alpine+ntfs-3g+rsync, --restart=unless-stopped, /dev e /home/alex:/src:ro). Destino Backups:/Servidor/backup_servidor_2026-12-04/. Fontes ~75 GB: 3D (1,2), omegadrakon-tools/zim (26), .local/share/opencode (25), llama.cpp/models (14), OpenClaude-Portable-main/data (8,9), OmegaDrakon/backups (2,0). rsync -rltD --no-perms --no-owner --no-group --modify-window=2 --partial; verificacao por contagem/bytes; grava LEIA-ME.txt e .concluido. Script/log em /home/alex/backup_externo/ (logs/backup_externo.log). Nada apagado do servidor.",
-      "bloqueio": "Mount de sde1 trava no lock dos ntfs-3g orfaos em D (PIDs 1961474, 1967006, 1974707 e 2002083); o mount do container tambem fica em D e so conclui depois do boot. 'systemctl reboot' recusado com 'Interactive authentication required' — reboot precisa ser feito pelo dono.",
-      "autostart_od": "OD core rodava como processo solto (python -m runtime.launcher all, PID 99721) e nao voltaria no boot. Criado @reboot no cron do usuario alex chamando /home/alex/backup_externo/od_autostart.sh (espera 25 s, sobe o launcher se nao estiver rodando, log em logs/od_autostart.log). Remover com crontab -e.",
-      "depois_do_boot": "1) conferir 'docker logs od-backup-externo' e /home/alex/backup_externo/logs/backup_externo.log; 2) ao final, conferir LEIA-ME.txt, .concluido e a tabela de verificacao; 3) so apagar do servidor com autorizacao explicita do dono."
-    },
-    "hd_oficina_2026_12_04": {
-      "updated_at": "2026-12-04T13:50:00-03:00",
-      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
-      "pedido": "Dono (04/12): 'pronto, outra HD agora' (a Projeti foi retirada; recuperacao adiada).",
-      "hardware": "/dev/sdd 'PI-450 USB 3.0 Superspeed' (bridge ASMedia ASM1153E, 174c:55aa); disco Seagate ST9160314AS (Momentus 5400.6), 160.041.885.696 B (149 GiB), 2,5', 5400 rpm, SATA 3 Gb/s, FW 0001SDM1, serial 6VCL0TAM, WWN 5 000c50 02b314198; particao /dev/sdd1 NTFS rotulo Oficina, UUID 782CDBA82CDB6024, 156.288.000 setores.",
-      "mount": "MONTADO em -o ro sem problema: 149 G, 85,7 G usados (58%), 63,3 G livres. Nada escrito, copiado ou apagado.",
-      "smart": "PASSED mas desgastada: Reallocated_Sector_Ct 292, Current_Pending_Sector 21, Offline_Uncorrectable 21, Reported_Uncorrect 12189, ATA Error Count 12619, Power_On_Hours 10160 (423 dias), Start_Stop_Count 2924, Power_Cycle_Count 2151, Load_Cycle_Count 169118 (normalizado 16), G-Sense 337, UDMA_CRC 0, 30 C, selftest log vazio.",
-      "conteudo": "66.345 arquivos / 85,4 GiB. SO 35,55 GiB (28 arq: WinXPFull1 9,59 com WinXPFull.vdi 9814 MiB, Windows 8,44 com Windows.vdi 8646 MiB, Linux 8,06, Raspberry 5,45, raspios-bullseye-i386.iso 3,36); Programas 22,61 GiB (19.660 arq: 000 Verificar 5,44, Drivers 5,06, Escritorio 3,03, Multimidia 2,93, Servidor 2,13, 3D 1,53); Servidor 14,20 GiB (35.247: Desenvolvimento 7,68, 3D 6,04); Local 13,07 GiB (11.398: Desenvolvimento 7,14, Projetos 2,58, Treinamento 2,47). Programas/Omega Drakon/Crono tem Crono.exe + Crono.ini (720 KB).",
-      "indice_defasado": "Oficina.txt (1.169.565 B) e um 'dir /s /b' de 24/03/2025 com 14.518 linhas: na epoca o disco tinha 3D FDM, 3D Resina, Arduino, Arquivos STL (6.917 arq), Arquivos CNC Laser/Router, CNC Laser, Contatos, Favoritos, Fotos, Grupos Sh, Imagens, Manutensao, Nicky, Projetos, Videos; hoje esta reorganizado em Local/Programas/SO/Servidor.",
-      "leitura": "Varredura de 150 amostras de 1 MiB a cada 1 GiB em todo o volume: 0 falhas; 19-26 MB/s. ntfsls -R percorreu os 66 mil arquivos sem erro e ntfscat leu Oficina.txt, Listar.bat e listar.txt.",
-      "incidente": "Dois ntfs-3g simultaneos no mesmo volume travaram em estado D ('blocked for more than 368 seconds') e os containers nao puderam ser mortos ('could not kill container'). Restaram 3 processos ntfs-3g orfaos (PIDs 1961474, 1967006, 1974707) segurando o lock do volume: novos mounts travam e eles so saem com reboot. Sem erro de I/O no kernel; inventario feito com ntfsls/ntfscat (Debian), sem FUSE.",
-      "recomendacao": "Copiar os 85,7 GB para a MIDIA (753 GB livres) preservando a estrutura antes de reusar o disco; opcional 'smartctl -t long' (~55 min); nao usar como copia unica (292 realocados, 21 pendentes)."
-    },
-    "hd_projeti_recuperacao_adiada_2026_12_04": {
-      "updated_at": "2026-12-04T13:25:00-03:00",
-      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
-      "pedido": "Dono (04/12): 'vou desconectar essa hd e colocar outra. nao tenho tempo agora para recuperar'.",
-      "decisao": "Recuperacao (ddrescue -> imagem .img) ADIADA por decisao do dono; a HD Projeti sera desconectada e outra entrara no lugar.",
-      "checagem_antes_de_liberar": "Nenhuma montagem com sdd (mount | grep sdd vazio), nenhum processo com o dispositivo aberto (/proc/*/fd sem sdd) e nenhum container usando o disco (docker ps so com os servicos do OD). O disco nunca foi montado no host e nada foi escrito, copiado ou apagado nele.",
-      "diagnostico_guardado": "SMART com -d sat: PASSED, Pending 42, Reallocated 0, UDMA_CRC 4, 35 C, ATA Error Count 951->960; dano esparso em 133-147 MiB e ~3072-3104 MiB; ntfs-3g -o ro nao monta (mft=6, FILE_Bitmap); leitura 26 MB/s isolado e 8,8-22,4 MB/s sequencial. Ver hd_porta_usb_trocada_2026_12_04.",
-      "retomar": "Quando o dono tiver tempo: ddrescue para /home/alex/dados (~466 GB, 8-15 h) e depois montar a imagem; alternativa chkdsk /f no Windows ou SATA."
-    },
-    "hd_porta_usb_trocada_2026_12_04": {
-      "updated_at": "2026-12-04T13:10:00-03:00",
-      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
-      "pedido": "Dono (04/12): 'troquei a porta usb da hd'.",
-      "hardware": "Mesmo /dev/sdd ('Generic External'): APPLE HDD TOSHIBA MK5065GSXF, 500.107.862.016 B (500 GB), 2,5', 5400 rpm, SATA 3,0 Gb/s (negociado 3,0 Gb/s), FW GV201B, serial 23COCOEHT, WWN 5 000039 493e83944; particao /dev/sdd5 NTFS rotulo Projeti, UUID A494255594252B6E, inicio no setor 2111, 976.771.055 setores.",
-      "smart": "AGORA DISPONIVEL (-d sat; tambem sat,12 / sat,16 / auto; antes 'Unavailable'): PASSED, Current_Pending_Sector 42, Reallocated_Sector_Ct 0, Offline_Uncorrectable 0, UDMA_CRC 4, G-Sense 7, Power_On_Hours 28, Power_Cycle_Count 41, Start_Stop_Count 59, Load_Cycle_Count 279, 35 C (min/max 24/48), ATA Error Count 951 -> 960 durante os testes; erro mais novo 'UNC at LBA 0x0061084a' = 6359114, que menos o offset 2111 = 6357003 setores = 3104,0 MiB da particao.",
-      "mount": "ntfs-3g -o ro continua NAO montando: 'ntfs_attr_pread_i: ntfs_pread failed: I/O error', 'Failed to read of MFT, mft=6', 'Failed to open inode FILE_Bitmap'.",
-      "mapa_leitura": "0-200 MiB em blocos de 1 MiB: 185 ok / 15 falhas, todas em 133-147 MiB (reconfirmadas). Varredura grossa (1 MiB a cada 1 GiB): 60 ok / 406 falhas, primeira em 6291456 setores = 3,0 GiB exatos; setor 0 e 100 MiB lidos logo depois FUNCIONARAM - o drive fica degradado por segundos apos tocar a area ruim e falha em cascata. Com pausa de 12 s apos cada erro, 3000-3600 MiB em passos de 4 MiB: falhas SO em 3072 / 3100 / 3104 MiB; 3076-3096 e 3108-3600 ok. Segunda passada em 3072-3116 MiB (12 leituras, pausa 10 s): 9 ok / 3 falhas.",
-      "velocidade": "1 MiB isolado ate 26 MB/s; sequencial 200-400 MiB 8,8 MB/s; 1000-1200 MiB 22,4 MB/s; 4000-4200 MiB 3,0 MB/s.",
-      "conclusao": "Dano ESPARSO perto de 3,0-3,1 GiB (registros da $MFT) + faixa 133-147 MiB; nao e a faixa gigante que o teste anterior sugeriu. Com pausa/retentativa o disco le quase tudo, entao a copia com ddrescue e viavel.",
-      "metodo": "Leitura somente-leitura em container Docker privilegiado (ntfs-3g/smartmontools, '-o ro', 'dd if=... of=/dev/null'); nenhum byte escrito na HD, nada copiado nem apagado (regra 22); analise/ segue vazia.",
-      "proximo_passo": "Dono autorizar ddrescue para imagem em /home/alex/dados (~466 GB; MIDIA tem 753 GB livres; 8-15 h a 8-20 MB/s) e depois montar a imagem; alternativa: chkdsk /f no Windows ou ligar o disco direto em SATA."
-    },
-    "hd_saude_e_segunda_copia_2026_12_04": {
-      "updated_at": "2026-12-04T11:12:00-03:00",
-      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
-      "pedido": "Dono (04/12): 'prossiga' depois da lista de proximos passos (saude das HDs e segunda copia).",
-      "saude_midia": "sdb1 (MIDIA, ext4): 'Filesystem state: clean', sem erro de FS, ultima checagem 08/04/2026, Mount count 13, Max mount count -1, block size 4096, 209.570.722 blocos livres; df: 916G totais, 753G livres (14% usado).",
-      "saude_arquivos": "sdc1 (Arquivos, ext4): 'Filesystem state: clean', sem erro de FS, ultima checagem 04/04/2026, Mount count 29, Max mount count -1, block size 4096, 37.584.181 blocos livres; df: 916G totais, 96G livres (90% usado).",
-      "smart": "INDISPONIVEL nas duas: o bridge USB 'Seagate Expansion' nao repassa comandos ATA SMART (-d sat -> 'scsi error unsupported field'; -d scsi -> 'SMART support is: Unavailable - device lacks SMART capability'). Tambem testados sat,12 / sat,16 / usbjmicron / usbsunplus / auto. Para SMART real seria preciso ligar o disco em SATA ou usar outro gabinete.",
-      "kernel": "dmesg sem qualquer erro, falha, reset ou timeout para sdb/sdc desde o boot (unico disco com erro de I/O e o sdd/Projeti).",
-      "segunda_copia": "Criada /mnt/Arquivos/arquivo_analise_2026-12-04 (sdc1) a partir da MIDIA com rsync -a; sync executado. Verificacao: SHA-256 MIDIA == ARQUIVOS nos 6 arquivos, zipfile.testzip() ok nos 6, 261.777.058 B em cada lado e 230 entradas. RESULTADO: TUDO OK.",
-      "redundancia": "Os 6 zips agora existem em DUAS HDs: MIDIA (/home/alex/dados/arquivo_analise_2026-12-04) e Arquivos (/mnt/Arquivos/arquivo_analise_2026-12-04), ambas com ext4 limpo e sem erro no log do kernel. analise/ continua vazia.",
-      "limitacao": "Sem SMART nas duas HDs: a checagem foi de superbloco ext4 + log do kernel + leitura integral dos arquivos durante o hash (que ja exercita a superficie onde os zips estao).",
-      "arquivos": [
-        "/mnt/Arquivos/arquivo_analise_2026-12-04/*.zip (6 arquivos novos, fora do repo)",
-        "iniciar/session.json",
-        "iniciar/ATRIBUICOES.md",
-        "iniciar/2026-12-04_conversa_omegadrakon.md",
-        "docs/CHANGELOG.md",
-        "docs/ANALISE_SISTEMA_TODO.md"
-      ],
-      "intencao": "Garantir que o arquivo nao dependa de uma unica HD e que as duas estejam saudaveis o bastante para guarda-lo.",
-      "estado": "concluido — duas copias verificadas; SMART indisponivel via USB"
-    },
-    "analise_esvaziada_2026_12_04": {
-      "updated_at": "2026-12-04T11:05:00-03:00",
-      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
-      "pedido": "Dono (04/12): 'Remova os 6 zips de analise/ também, deixando a pasta vazia e o arquivo só na MIDIA'.",
-      "pre_condicao": "Antes de remover, cada zip foi comparado com a copia da MIDIA: SHA-256 igual nos 6, testzip() ok, mesma contagem de entradas (37/144/8/14/9/18) e mesmo tamanho. Destino total 261.777.058 B — DESTINO OK.",
-      "removido": "rm -f em analise/*.zip — 261.777.058 B (249,7 MiB) em 6 arquivos.",
-      "estado_final": "analise/ esta VAZIA (nenhum arquivo, nenhuma subpasta). Os 6 zips existem apenas em /home/alex/dados/arquivo_analise_2026-12-04 (sdb1 MIDIA).",
-      "irreversivel": "Sim: remocao direta, sem lixeira, autorizada explicitamente pelo dono. A unica copia agora e a da MIDIA.",
-      "arquivos": [
-        "analise/ (vazia)",
-        "iniciar/session.json",
-        "iniciar/ATRIBUICOES.md",
-        "iniciar/2026-12-04_conversa_omegadrakon.md",
-        "docs/CHANGELOG.md",
-        "docs/ANALISE_SISTEMA_TODO.md"
-      ],
-      "intencao": "Deixar a caixa de entrada analise/ vazia, com o arquivo existindo so na MIDIA.",
-      "estado": "concluido"
-    },
-    "analise_pastas_removidas_2026_12_04": {
-      "updated_at": "2026-12-04T11:00:00-03:00",
-      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
-      "pedido": "Dono (04/12): 'Apague as pastas originais de analise/ agora que os zips estão arquivados e verificados na MIDIA'.",
-      "pre_condicao": "Antes de apagar, o destino /home/alex/dados/arquivo_analise_2026-12-04 foi reconferido: 6/6 zips com SHA-256 igual ao da origem, testzip() ok e 230 entradas. Tambem conferido que analise/ tinha exatamente as 6 pastas + os 6 zips, nada mais.",
-      "removido": "rm -rf nas 6 pastas de primeiro nivel de analise/, somente depois da verificacao: Bateria LiFePo 69.229.834 B, Conversa Meta 22.797.382 B, HDs 46.755.364 B, Impressora Bambu Lab A1 67.518.605 B, No Break 14.522.321 B, Servidor Dell 46.247.100 B — total 267.070.606 B (~254,7 MiB) de originais, que correspondem aos 230 arquivos guardados nos zips.",
-      "estado_final": "analise/ agora contem apenas os 6 zips: 261.777.058 B (249,7 MiB) em 6 arquivos. Nenhum zip foi apagado.",
-      "irreversivel": "Sim: remocao direta (sem lixeira). Autorizada explicitamente pelo dono nesta sessao; a copia verificada existe na MIDIA e em nenhum outro lugar.",
-      "arquivos": [
-        "analise/*.zip (mantidos)",
-        "iniciar/session.json",
-        "iniciar/ATRIBUICOES.md",
-        "iniciar/2026-12-04_conversa_omegadrakon.md",
-        "docs/CHANGELOG.md",
-        "docs/ANALISE_SISTEMA_TODO.md"
-      ],
-      "intencao": "Esvaziar a caixa de entrada analise/ somente depois de garantir que o conteudo ja esta arquivado e verificado em outro disco.",
-      "estado": "concluido"
-    },
-    "zips_arquivados_midia_2026_12_04": {
-      "updated_at": "2026-12-04T10:57:00-03:00",
-      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
-      "pedido": "Dono (04/12): 'Copie os 6 zips de analise/ para a HD MIDIA (sdb1) e verifique a integridade no destino'.",
-      "destino": "/home/alex/dados/arquivo_analise_2026-12-04 (sdb1, rotulo MIDIA, montada em /home/alex/dados). Pasta criada para esta entrega.",
-      "copia": "6 zips copiados com rsync -a (preserva mtime 04/12 10:07): Bateria LiFePo 67.695.889 B / 37 entradas; Conversa Meta 21.690.443 B / 144; HDs 46.008.677 B / 8; Impressora Bambu Lab A1 66.873.626 B / 14; No Break 14.114.573 B / 9; Servidor Dell 45.393.850 B / 18. Total 261.777.058 B (249,7 MiB) / 230 entradas.",
-      "verificacao": "Para cada arquivo: SHA-256 origem == destino (6/6 IGUAL), zipfile.testzip() no destino sem erro (6/6 ok) e contagem de entradas igual a 230 (bate com os 230 arquivos de origem). sync executado antes de conferir. VERIFICACAO: TUDO OK.",
-      "origem": "analise/*.zip mantidos intactos no lugar (regra 22); nada apagado nem movido.",
-      "hd_projeti": "Nao usada: o diagnostico de hoje (chave analise_hd_externa_2026_12_04) mostrou defeito de leitura; os zips foram para a MIDIA por decisao do dono.",
-      "arquivos": [
-        "/home/alex/dados/arquivo_analise_2026-12-04/*.zip (6 arquivos novos, fora do repo)",
-        "iniciar/session.json",
-        "iniciar/ATRIBUICOES.md",
-        "iniciar/2026-12-04_conversa_omegadrakon.md",
-        "docs/CHANGELOG.md",
-        "docs/ANALISE_SISTEMA_TODO.md"
-      ],
-      "intencao": "Arquivar os zips numa HD saudavel e provar que a copia chegou integra.",
-      "estado": "concluido — copia e verificacao OK"
-    },
-    "analise_hd_externa_2026_12_04": {
-      "updated_at": "2026-12-04T10:48:00-03:00",
-      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
-      "pedido": "Dono (04/12): 'acabei de conectar a hd externa. analise ela agora'.",
-      "hardware": "HD nova = /dev/sdd ('Generic External' USB): APPLE HDD TOSHIBA MK5065GSXF, 500 GB (465,8 GiB), 2,5 pol, 5400 rpm, SATA 3 Gb/s, serial 23COCOEHT, FW GV201B. MBR com particao estendida; unica particao logica /dev/sdd5, NTFS, rotulo 'Projeti', UUID A494255594252B6E. Conectada as 10:27 (by-id usb-Generic_External_23COCOEHT-0:0). Nao confundir com as duas Seagate ja montadas: sdb1 MIDIA em /home/alex/dados e sdc1 Arquivos em /mnt/Arquivos.",
-      "diagnostico": "NAO MONTA e NAO e confiavel para arquivamento. Setor de boot NTFS integro (assinatura NTFS, 512 B/setor, 4 KiB/cluster, $MFT em LCN 786432, $MFTMirr em LCN 2), mas ntfs3 falha com 'failed to read volume at offset 0x0' e ntfs-3g falha com 'Failed to read of MFT, mft=6 ... I/O error' -> a $MFT e a $FILE_Bitmap ficam numa area ilegivel. Kernel: 'sd 6:0:0:0: [sdd] Sense Key: Aborted Command / Data phase error', 'UNC at LBA = 0x00600849 (6293577)'. Mapa de leitura: 0-2.800 MiB ok; 2.811-3.300 MiB com 395 de 501 blocos de 1 MiB falhando (exatamente a regiao da MFT); 3.400-3.900 MiB e 4.000-84.000 MiB ok; primeiro erro entre 84 e 110 GiB; depois do primeiro erro o drive para de responder em qualquer LBA, inclusive no setor 0, ate ciclo de forca. sg_reset nao recuperou.",
-      "smart": "SMART overall-health PASSED, mas: Power_On_Hours 28; Power_Cycle_Count 40; Start_Stop_Count 58; Current_Pending_Sector 36; Reallocated_Sector_Ct 0; UDMA_CRC_Error_Count 4; G-Sense_Error_Rate 7; Temperature 30 C (min 24 / max 48); ATA Error Count 940 (log so guarda os 5 ultimos), com UNC no LBA 6293577.",
-      "metodo": "Sem sessao grafica/polkit e com sudo exigindo senha, a montagem no host nao foi possivel. A montagem somente-leitura foi feita dentro de container Docker privilegiado (imagem auxiliar 'ntfs-tools' com ntfs-3g) lendo /dev/sdd5 direto; nenhum byte escrito na HD. Leituras cruas de diagnostico via dd iflag=direct e smartctl -d sat. A imagem Docker auxiliar foi removida ao final.",
-      "nao_feito": "Nada foi copiado para a HD, nada foi apagado e nenhuma pasta de analise/ foi movida (regra 22). Os 6 zips de analise/ (261.777.058 B) continuam prontos, mas NAO devem ir para esta HD.",
-      "proximo_passo": "Opcoes para o dono: (a) desconectar e reconectar a HD para novo teste; (b) tentar recuperacao com ddrescue criando imagem .img + chkdsk /f no Windows, ou testar o disco ligado direto em SATA; (c) usar outra HD (sdb1 MIDIA tem 753 G livres) para arquivar os zips.",
-      "arquivos": [
-        "iniciar/session.json",
-        "iniciar/ATRIBUICOES.md",
-        "iniciar/2026-12-04_conversa_omegadrakon.md",
-        "docs/CHANGELOG.md",
-        "docs/ANALISE_SISTEMA_TODO.md"
-      ],
-      "intencao": "Identificar e diagnosticar a HD externa recem-conectada antes de qualquer copia, sem arriscar dados.",
-      "estado": "concluido — diagnostico registrado; copia bloqueada por falha de hardware"
-    },
-    "analise_preco_bambu_zips_2026_12_04": {
-      "updated_at": "2026-12-04T10:15:00-03:00",
-      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
-      "pedido": "Dono (04/12): 'Hoje no mercado livre o valor da bambu lab a1 combo é de 4306, pode colocar esse valor de compra. depois compacte as pastas de dentro de analise para eu arquivar na hd externa'.",
-      "homebox": "Item 'Impressora 3D Bambu Lab A1 Combo' (id b62ed443-7764-4990-92e8-10a470f5d34f) atualizado: purchasePrice 0 -> 4306 e nota corrigida ('Valor de compra R$ 4.306 (referencia Mercado Livre em 04/12/2026)'). Inventario segue 20 itens / 10 locais / 18 tags; total R$ 3.842 -> R$ 8.148. Nenhum item criado ou apagado.",
-      "zipagem": "6 pastas de primeiro nivel de analise/ compactadas em .zip na propria pasta (Bateria LiFePo 67.695.889 B, Conversa Meta 21.690.443 B, HDs 46.008.677 B, Impressora Bambu Lab A1 66.873.626 B, No Break 14.114.573 B, Servidor Dell 45.393.850 B); total 261.777.058 B (~249,6 MiB). 230 arquivos de origem, 230 entradas somadas nos zips. Cada zip verificado com zipfile.testzip() -> nenhum corrompido. 'zip' nao esta instalado na maquina; usado zipfile do Python (ZIP_DEFLATED nivel 9) e um script temporario removido depois. As 2 pastas originais e todo o conteudo continuam intactos (nada movido/apagado, regra 22).",
-      "arquivos": [
-        "analise/*.zip (6 arquivos novos, pasta gitignorada)",
-        "iniciar/session.json",
-        "iniciar/ATRIBUICOES.md",
-        "iniciar/2026-12-04_conversa_omegadrakon.md",
-        "docs/CHANGELOG.md",
-        "docs/ANALISE_SISTEMA_TODO.md"
-      ],
-      "transcricao": "iniciar/2026-12-04_conversa_omegadrakon.md",
-      "em_aberto": "Destino das pastas originais de analise/ segue com o dono (regra 7): os zips estao prontos para copiar para a HD externa, mas nada foi apagado daqui."
-    },
-    "analise_compras_homebox_2026_12_04": {
-      "updated_at": "2026-12-04T09:40:00-03:00",
-      "autor": "Freebuff (Buffy)",
-      "pedido": "Dono (04/12): 'leia tudo que esta para analise. la estão algumas das coisas que comprei. guarde essas informações no homebox'.",
-      "inventario_analise": "230 arquivos, 256 MB, 225 imagens (224 jpg + 1 png), 2 zip, 2 txt e 1 mp4. Pastas: Bateria LiFePo 37/67M, Conversa Meta 144/23M, HDs 8/45M, Impressora Bambu Lab A1 14/65M, No Break 9/14M, Servidor Dell 18/45M. analise/ é gitignorada (regra 17).",
-      "leitura": "Lidos os 2 transcritos do WhatsApp com a Meta AI (292 KB + 35 KB), os 9 prints de Mercado Livre e as fotos de etiqueta/produto de cada pasta (Dell, bateria, nobreak, impressora, HDs). As 134 capturas de 'Conversa Meta 01' foram caracterizadas por amostra + transcrição: são anexos do chat (buscas no ML, config do app Meta/WhatsApp, terminal do OD, conta de luz), não inventário. 'Conversa Meta/Conversa do WhatsApp com Meta AI/' são 20 fotos da mesma bateria de 26/11.",
-      "compras_confirmadas": "(1) Dell OptiPlex 3040 SFF i5-6500, 8 GB, SSD 240 GB — R$ 2.099, entregue 19/03/2026. (2) Bateria Felicity Solar FLA12100 12,8 V 100 Ah (1,28 kWh) — R$ 1.699, NF 57180, entregue 24/11/2026. (3) Impressora 3D Bambu Lab A1 Combo (AMS lite), modelo PF002-A+SA005, série 03900D5C1505432, NF 10216 — entregue 05/03/2026, preço não consta nas fotos. (4) Nobreak Intelbras Attiv 1500 VA Bivolt (já cadastrado). (5) Dois HDs Seagate Expansion 1 TB e 10 HDs antigos de 20-500 GB com etiquetas de dados (Música, Projeti Backup, Projeti 500, Filmes Back, C:). Os 3 prints do Attiv 1200 VA são referência de preço, não compra.",
-      "homebox": "9 -> 20 itens, 10 locais, 15 -> 18 tags, total R$ 1.743 -> R$ 3.842. Criados 11: Impressora Bambu Lab A1 Combo (tipo novo 'Impressora 3D', local Office) + 10 HDs/SSD antigos (tag nova 'arquivo-morto'). Atualizados 4 sem duplicar: Dell (preço 2.099, modelo SFF, compra/notas), Felicity (chegada 24/11, NF 57180), 2 Seagate (P/N e S/N da etiqueta). Nada foi apagado.",
-      "decisoes": "Regra 22: a análise fica registrada e o dono decide o destino dos arquivos (nada movido/apagado). O que é compra confirmada entrou no Homebox; o que é anexo de conversa ou referência de preço ficou só na análise. Não cadastrei os 2 cases externos (GY 2,5' e Satellite 3,5') nem as peças impressas (Medalha/Crâmio) por não serem compras; se o dono quiser, entram depois.",
-      "seguranca": "analise/ contém material sensível que NÃO sai do disco: captura de tela de login do Facebook (campo de senha), conta de energia com endereço/CPF, NF com CNPJ e capturas do app Meta/WhatsApp (IDs de app/número). Nenhum desses dados foi copiado para arquivo rastreado, Telegram ou Homebox.",
-      "em_aberto": "(a) O dono decide se quer os 2 cases e as peças impressas no inventário. (b) Preço da Bambu Lab A1 não consta nas fotos — se ele informar, atualizo. (c) O material sensível de analise/ pode ser apagado pelo dono quando quiser (regra 7: não apago arquivo dele).",
-      "arquivos": [
-        "integrations/homebox.py (usado; sem alteração de código)",
-        "iniciar/session.json",
-        "iniciar/ATRIBUICOES.md",
-        "iniciar/2026-12-04_conversa_omegadrakon.md",
-        "docs/CHANGELOG.md",
-        "docs/ANALISE_SISTEMA_TODO.md"
-      ],
-      "transcricao": "iniciar/2026-12-04_conversa_omegadrakon.md"
-    },
-    "retomada_leitura_iniciar_2026_12_04": {
-      "updated_at": "2026-12-04T08:48:00-03:00",
-      "autor": "Freebuff (Buffy)",
-      "pedido": "Dono (04/12 08:47): 'leia iniciar' — retomada pelo checkpoint (regra 3/4/24a).",
-      "estado_medido": "date -Is = 2026-12-04T08:47:53-03:00. HEAD == origin/master == 9e1b562 ('feat(dev): onde foi parar o botão reconhece a seguranca no app'), árvore limpa. Versão 1.47.3. od-core active MainPID 99721 desde 02/12 15:56:13, NRestarts=0 — processo ANTERIOR ao commit 9e1b562. GET /health (com X-API-Key) -> ok=false, status=degraded, 37 checks, transitorios=[]; único check vermelho é homeassistant (não-crítico, 'HA inacessível no último poll'). Sem X-API-Key o /health responde 401 unauthorized (portão de auth do processo vivo). journal -p err desde 02/12 15:56 -> No entries. txt.txt (14:56 de 03/12) sem recado novo do dono; última linha é 'onde foi parar o botão reconhece a seguranca no app'. TODO: 15 checkboxes abertos, nenhum de código imediato.",
-      "brief": "python3 tools/brief_multi_ia.py: checkpoint reconhecer_seguranca_no_app_2026_12_03, HEAD sincronizado, árvore limpa; P0/P1 todas ENTREGUES.",
-      "em_aberto": "(1) Dono instalar o APK 1.47.3+2088 por cima no celular (já publicado em site/, verificado). (2) Restart do od-core para o processo vivo passar a ter GET /admin/vigia com pendentes_seguranca e o botão do /admin: o serviço está de 02/12 15:56 e o commit é de 03/12. (3) Fila de código zerada (regra 27); o próximo item da sequência é o backlog 'App com todas as opções do site' (Rádio/Marketplace/Páginas de conteúdo já feitos; resta decidir as telas restantes, ex. mapa nativo). Demais abertos dependem do dono (quarentena, app por papel, Meta/WhatsApp, nobreak/BIOS, backup off-site, VRAM no comparador, Stirling com access log).",
-      "nada_executado": "Somente leitura (git, systemctl, curl /health, journalctl, head/tail de txt.txt). Nenhum restart, nenhum bump, nenhum container tocado.",
-      "transcricao": "iniciar/2026-12-03_conversa_omegadrakon.md (checkpoint vigente)"
-    },
+  "retomada_pos_boot_2026_12_04": {
+    "updated_at": "2026-12-04T16:35:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (04/12 16:0x): 'leia iniciar' — retomada pelo checkpoint (regra 3/4/24a), apos o reboot que ele fez para liberar a HD Backups.",
+    "estado_medido": "Boot 15:15:11; HEAD == origin/master == 3dfe81c ('Arma copia fria na HD Backups e autostart do OD'); arvore com iniciar/session.json modificado (checkpoint da sessao anterior, preservado). od-core active MainPID 1272 desde 15:15:29, /health ok=true up (llm 3 providers: groq, gemini, gemma-local; HA alcanca de novo). txt.txt vazio (0 B, zerado 09:02). cron @reboot rodou ('ja estava rodando').",
+    "copia_fria_concluida_e_provada": "Container od-backup-externo executou sozinho apos o boot: 6/6 fontes rc=0 (18:15-18:39 UTC), montagem via UUID E80425C804259B18, .concluido 'concluido 2026-12-04 18:40:09' e LEIA-ME.txt no destino. Prova de integridade com comparacao justa (soma dos bytes dos arquivos com find, nao du -sb): 3D 277/277 IGUAL, omegadrakon-tools_zim 12/12 IGUAL, llama-cpp-models 101/101 IGUAL, OmegaDrakon-backups 12/12 IGUAL, OpenClaude-data 17814/17814 IGUAL (9.432.698.533 B dos dois lados — a divergencia do log do backup era o du -sb contando diretorios diferentes entre ext4 e NTFS), opencode diverge SO porque a fonte e viva: origem 1.262 arq vs destino 1.229 (33 arquivos novos de 04/12, +15.030.746 B, incluindo esta sessao). HD Backups (/dev/sdb1) plugada, montada so para leitura em /tmp/hd_backups; PRONTA para o dono retirar.",
+    "midia_restaurada": "No boot o systemd-fsck da MIDIA (UUID f2c818bc, /dev/sdc1) foi morto com sinal TERM as 15:15:25 e o fstab com nofail deixou o boot passar: /home/alex/dados NAO montou (unit home-alex-dados.mount inactive/dead). Efeitos medidos: kiwix caiu de 14 para 12 ZIM (bind do container apontava para a pasta vazia do disco interno) e 74 WARNs 'tocadas.txt Permission denied' no journal do od-core (gravava em diretório root do disco interno). Correcao: fsck -n /dev/sdc1 = 'clean' (sem erros) e mount via systemctl start home-alex-dados.mount (fstab, rw,noatime). Depois: 2 ZIMs frios de volta, docker restart od-kiwix -> sonda '14 ZIM no catalogo' e 'todos provados'; 0 WARNs de tocadas desde 16:21 (arquivo gravando, mtime atualizado). Info do dono: a MIDIA e a HD 'Filmes', esta na USB FRONTAL e 'toda vez que relo ela desconecta'.",
+    "od_suplentes_corrigido": "O 'Failed to start od-suplentes.service' de todo boot (reproduzido em 02/12 e 04/12) tinha causa medida: Requires=od-suplentes.service no systemd/od-suplentes.timer fazia o timers.target ativar o service JUNTO, sonda rodando 14 s apos o boot antes de llama (8081) e kiwix (8090) subirem -> FALHA -> journal err. OnBootSec=10min ja cobre o run certo (15:25:16: 'todos provados'). Correcao: linha removida do timer (repo + instalado, daemon-reload) com comentario do motivo e guarda de regressao em tests/test_systemd_units.py (ignora comentarios, so linhas de configuracao). Prova antes/depois: ANTES start do timer disparou o run (ExecMainStartTimestamp 16:26:50); DEPOIS start do timer NAO dispara (mesmo timestamp) e run manual continua verde ('todos provados', 14 ZIM). Prova do boot real fica para o proximo reboot do dono.",
+    "arquivos": [
+      "systemd/od-suplentes.timer (modificado: -Requires)",
+      "tests/test_systemd_units.py (modificado: guarda nova)",
+      "docs/CHANGELOG.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-04_conversa_omegadrakon.md",
+      "txt.txt (nao rastreado)"
+    ],
+    "provas": "tests/test_systemd_units.py 7 passed; gate completo em execucao ao publicar. /health ok=true up; kiwix 14 ZIM; sonda 'todos provados'; 0 WARNs de tocadas; backup .concluido + comparacao justa OK.",
+    "em_aberto": "(1) Dono retirar a HD Backups quando quiser (copia concluida e provada). (2) USB frontal da MIDIA: hardware e com ele — mudar a HD de porta resolve; anotado no backlog do TODO a opcao de auto-remount. (3) Prova do boot do od-suplentes no proximo reboot. (4) Pendencias antigas: dono instalar APK 1.47.3+2088; fila de codigo continua zerada (regra 27).",
+    "transcricao": "iniciar/2026-12-04_conversa_omegadrakon.md"
+  },
+  "hd_backups_copia_armada_2026_12_04": {
+    "updated_at": "2026-12-04T17:25:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: deixar a HD nova como backup externo, gravando o que nao e necessario no servidor; 'pode mandar tudo que possa ser guardado, o que estiver em uso obvio que nao'.",
+    "hd": "/dev/sde — Seagate Expansion 931,5 GB, serial NAC5M7PZ, NTFS 'Backups' UUID E80425C804259B18, 610 GB livres (321,5 GB usados: Projeti PM 302 GB + Servidor 18,8 GB). SMART nao repassado pelo bridge (sat/sat,12/auto sem resposta). Primeiro mount rw acusou 'unclean file system... Fixing' e o ntfs-3g corrigiu o journal.",
+    "copia_armada": "Container od-backup-externo (imagem alpine+ntfs-3g+rsync, --restart=unless-stopped, /dev e /home/alex:/src:ro). Destino Backups:/Servidor/backup_servidor_2026-12-04/. Fontes ~75 GB: 3D (1,2), omegadrakon-tools/zim (26), .local/share/opencode (25), llama.cpp/models (14), OpenClaude-Portable-main/data (8,9), OmegaDrakon/backups (2,0). rsync -rltD --no-perms --no-owner --no-group --modify-window=2 --partial; verificacao por contagem/bytes; grava LEIA-ME.txt e .concluido. Script/log em /home/alex/backup_externo/ (logs/backup_externo.log). Nada apagado do servidor.",
+    "bloqueio": "Mount de sde1 trava no lock dos ntfs-3g orfaos em D (PIDs 1961474, 1967006, 1974707 e 2002083); o mount do container tambem fica em D e so conclui depois do boot. 'systemctl reboot' recusado com 'Interactive authentication required' — reboot precisa ser feito pelo dono.",
+    "autostart_od": "OD core rodava como processo solto (python -m runtime.launcher all, PID 99721) e nao voltaria no boot. Criado @reboot no cron do usuario alex chamando /home/alex/backup_externo/od_autostart.sh (espera 25 s, sobe o launcher se nao estiver rodando, log em logs/od_autostart.log). Remover com crontab -e.",
+    "depois_do_boot": "1) conferir 'docker logs od-backup-externo' e /home/alex/backup_externo/logs/backup_externo.log; 2) ao final, conferir LEIA-ME.txt, .concluido e a tabela de verificacao; 3) so apagar do servidor com autorizacao explicita do dono."
+  },
+  "hd_oficina_2026_12_04": {
+    "updated_at": "2026-12-04T13:50:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (04/12): 'pronto, outra HD agora' (a Projeti foi retirada; recuperacao adiada).",
+    "hardware": "/dev/sdd 'PI-450 USB 3.0 Superspeed' (bridge ASMedia ASM1153E, 174c:55aa); disco Seagate ST9160314AS (Momentus 5400.6), 160.041.885.696 B (149 GiB), 2,5', 5400 rpm, SATA 3 Gb/s, FW 0001SDM1, serial 6VCL0TAM, WWN 5 000c50 02b314198; particao /dev/sdd1 NTFS rotulo Oficina, UUID 782CDBA82CDB6024, 156.288.000 setores.",
+    "mount": "MONTADO em -o ro sem problema: 149 G, 85,7 G usados (58%), 63,3 G livres. Nada escrito, copiado ou apagado.",
+    "smart": "PASSED mas desgastada: Reallocated_Sector_Ct 292, Current_Pending_Sector 21, Offline_Uncorrectable 21, Reported_Uncorrect 12189, ATA Error Count 12619, Power_On_Hours 10160 (423 dias), Start_Stop_Count 2924, Power_Cycle_Count 2151, Load_Cycle_Count 169118 (normalizado 16), G-Sense 337, UDMA_CRC 0, 30 C, selftest log vazio.",
+    "conteudo": "66.345 arquivos / 85,4 GiB. SO 35,55 GiB (28 arq: WinXPFull1 9,59 com WinXPFull.vdi 9814 MiB, Windows 8,44 com Windows.vdi 8646 MiB, Linux 8,06, Raspberry 5,45, raspios-bullseye-i386.iso 3,36); Programas 22,61 GiB (19.660 arq: 000 Verificar 5,44, Drivers 5,06, Escritorio 3,03, Multimidia 2,93, Servidor 2,13, 3D 1,53); Servidor 14,20 GiB (35.247: Desenvolvimento 7,68, 3D 6,04); Local 13,07 GiB (11.398: Desenvolvimento 7,14, Projetos 2,58, Treinamento 2,47). Programas/Omega Drakon/Crono tem Crono.exe + Crono.ini (720 KB).",
+    "indice_defasado": "Oficina.txt (1.169.565 B) e um 'dir /s /b' de 24/03/2025 com 14.518 linhas: na epoca o disco tinha 3D FDM, 3D Resina, Arduino, Arquivos STL (6.917 arq), Arquivos CNC Laser/Router, CNC Laser, Contatos, Favoritos, Fotos, Grupos Sh, Imagens, Manutensao, Nicky, Projetos, Videos; hoje esta reorganizado em Local/Programas/SO/Servidor.",
+    "leitura": "Varredura de 150 amostras de 1 MiB a cada 1 GiB em todo o volume: 0 falhas; 19-26 MB/s. ntfsls -R percorreu os 66 mil arquivos sem erro e ntfscat leu Oficina.txt, Listar.bat e listar.txt.",
+    "incidente": "Dois ntfs-3g simultaneos no mesmo volume travaram em estado D ('blocked for more than 368 seconds') e os containers nao puderam ser mortos ('could not kill container'). Restaram 3 processos ntfs-3g orfaos (PIDs 1961474, 1967006, 1974707) segurando o lock do volume: novos mounts travam e eles so saem com reboot. Sem erro de I/O no kernel; inventario feito com ntfsls/ntfscat (Debian), sem FUSE.",
+    "recomendacao": "Copiar os 85,7 GB para a MIDIA (753 GB livres) preservando a estrutura antes de reusar o disco; opcional 'smartctl -t long' (~55 min); nao usar como copia unica (292 realocados, 21 pendentes)."
+  },
+  "hd_projeti_recuperacao_adiada_2026_12_04": {
+    "updated_at": "2026-12-04T13:25:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (04/12): 'vou desconectar essa hd e colocar outra. nao tenho tempo agora para recuperar'.",
+    "decisao": "Recuperacao (ddrescue -> imagem .img) ADIADA por decisao do dono; a HD Projeti sera desconectada e outra entrara no lugar.",
+    "checagem_antes_de_liberar": "Nenhuma montagem com sdd (mount | grep sdd vazio), nenhum processo com o dispositivo aberto (/proc/*/fd sem sdd) e nenhum container usando o disco (docker ps so com os servicos do OD). O disco nunca foi montado no host e nada foi escrito, copiado ou apagado nele.",
+    "diagnostico_guardado": "SMART com -d sat: PASSED, Pending 42, Reallocated 0, UDMA_CRC 4, 35 C, ATA Error Count 951->960; dano esparso em 133-147 MiB e ~3072-3104 MiB; ntfs-3g -o ro nao monta (mft=6, FILE_Bitmap); leitura 26 MB/s isolado e 8,8-22,4 MB/s sequencial. Ver hd_porta_usb_trocada_2026_12_04.",
+    "retomar": "Quando o dono tiver tempo: ddrescue para /home/alex/dados (~466 GB, 8-15 h) e depois montar a imagem; alternativa chkdsk /f no Windows ou SATA."
+  },
+  "hd_porta_usb_trocada_2026_12_04": {
+    "updated_at": "2026-12-04T13:10:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (04/12): 'troquei a porta usb da hd'.",
+    "hardware": "Mesmo /dev/sdd ('Generic External'): APPLE HDD TOSHIBA MK5065GSXF, 500.107.862.016 B (500 GB), 2,5', 5400 rpm, SATA 3,0 Gb/s (negociado 3,0 Gb/s), FW GV201B, serial 23COCOEHT, WWN 5 000039 493e83944; particao /dev/sdd5 NTFS rotulo Projeti, UUID A494255594252B6E, inicio no setor 2111, 976.771.055 setores.",
+    "smart": "AGORA DISPONIVEL (-d sat; tambem sat,12 / sat,16 / auto; antes 'Unavailable'): PASSED, Current_Pending_Sector 42, Reallocated_Sector_Ct 0, Offline_Uncorrectable 0, UDMA_CRC 4, G-Sense 7, Power_On_Hours 28, Power_Cycle_Count 41, Start_Stop_Count 59, Load_Cycle_Count 279, 35 C (min/max 24/48), ATA Error Count 951 -> 960 durante os testes; erro mais novo 'UNC at LBA 0x0061084a' = 6359114, que menos o offset 2111 = 6357003 setores = 3104,0 MiB da particao.",
+    "mount": "ntfs-3g -o ro continua NAO montando: 'ntfs_attr_pread_i: ntfs_pread failed: I/O error', 'Failed to read of MFT, mft=6', 'Failed to open inode FILE_Bitmap'.",
+    "mapa_leitura": "0-200 MiB em blocos de 1 MiB: 185 ok / 15 falhas, todas em 133-147 MiB (reconfirmadas). Varredura grossa (1 MiB a cada 1 GiB): 60 ok / 406 falhas, primeira em 6291456 setores = 3,0 GiB exatos; setor 0 e 100 MiB lidos logo depois FUNCIONARAM - o drive fica degradado por segundos apos tocar a area ruim e falha em cascata. Com pausa de 12 s apos cada erro, 3000-3600 MiB em passos de 4 MiB: falhas SO em 3072 / 3100 / 3104 MiB; 3076-3096 e 3108-3600 ok. Segunda passada em 3072-3116 MiB (12 leituras, pausa 10 s): 9 ok / 3 falhas.",
+    "velocidade": "1 MiB isolado ate 26 MB/s; sequencial 200-400 MiB 8,8 MB/s; 1000-1200 MiB 22,4 MB/s; 4000-4200 MiB 3,0 MB/s.",
+    "conclusao": "Dano ESPARSO perto de 3,0-3,1 GiB (registros da $MFT) + faixa 133-147 MiB; nao e a faixa gigante que o teste anterior sugeriu. Com pausa/retentativa o disco le quase tudo, entao a copia com ddrescue e viavel.",
+    "metodo": "Leitura somente-leitura em container Docker privilegiado (ntfs-3g/smartmontools, '-o ro', 'dd if=... of=/dev/null'); nenhum byte escrito na HD, nada copiado nem apagado (regra 22); analise/ segue vazia.",
+    "proximo_passo": "Dono autorizar ddrescue para imagem em /home/alex/dados (~466 GB; MIDIA tem 753 GB livres; 8-15 h a 8-20 MB/s) e depois montar a imagem; alternativa: chkdsk /f no Windows ou ligar o disco direto em SATA."
+  },
+  "hd_saude_e_segunda_copia_2026_12_04": {
+    "updated_at": "2026-12-04T11:12:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (04/12): 'prossiga' depois da lista de proximos passos (saude das HDs e segunda copia).",
+    "saude_midia": "sdb1 (MIDIA, ext4): 'Filesystem state: clean', sem erro de FS, ultima checagem 08/04/2026, Mount count 13, Max mount count -1, block size 4096, 209.570.722 blocos livres; df: 916G totais, 753G livres (14% usado).",
+    "saude_arquivos": "sdc1 (Arquivos, ext4): 'Filesystem state: clean', sem erro de FS, ultima checagem 04/04/2026, Mount count 29, Max mount count -1, block size 4096, 37.584.181 blocos livres; df: 916G totais, 96G livres (90% usado).",
+    "smart": "INDISPONIVEL nas duas: o bridge USB 'Seagate Expansion' nao repassa comandos ATA SMART (-d sat -> 'scsi error unsupported field'; -d scsi -> 'SMART support is: Unavailable - device lacks SMART capability'). Tambem testados sat,12 / sat,16 / usbjmicron / usbsunplus / auto. Para SMART real seria preciso ligar o disco em SATA ou usar outro gabinete.",
+    "kernel": "dmesg sem qualquer erro, falha, reset ou timeout para sdb/sdc desde o boot (unico disco com erro de I/O e o sdd/Projeti).",
+    "segunda_copia": "Criada /mnt/Arquivos/arquivo_analise_2026-12-04 (sdc1) a partir da MIDIA com rsync -a; sync executado. Verificacao: SHA-256 MIDIA == ARQUIVOS nos 6 arquivos, zipfile.testzip() ok nos 6, 261.777.058 B em cada lado e 230 entradas. RESULTADO: TUDO OK.",
+    "redundancia": "Os 6 zips agora existem em DUAS HDs: MIDIA (/home/alex/dados/arquivo_analise_2026-12-04) e Arquivos (/mnt/Arquivos/arquivo_analise_2026-12-04), ambas com ext4 limpo e sem erro no log do kernel. analise/ continua vazia.",
+    "limitacao": "Sem SMART nas duas HDs: a checagem foi de superbloco ext4 + log do kernel + leitura integral dos arquivos durante o hash (que ja exercita a superficie onde os zips estao).",
+    "arquivos": [
+      "/mnt/Arquivos/arquivo_analise_2026-12-04/*.zip (6 arquivos novos, fora do repo)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-04_conversa_omegadrakon.md",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md"
+    ],
+    "intencao": "Garantir que o arquivo nao dependa de uma unica HD e que as duas estejam saudaveis o bastante para guarda-lo.",
+    "estado": "concluido — duas copias verificadas; SMART indisponivel via USB"
+  },
+  "analise_esvaziada_2026_12_04": {
+    "updated_at": "2026-12-04T11:05:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (04/12): 'Remova os 6 zips de analise/ também, deixando a pasta vazia e o arquivo só na MIDIA'.",
+    "pre_condicao": "Antes de remover, cada zip foi comparado com a copia da MIDIA: SHA-256 igual nos 6, testzip() ok, mesma contagem de entradas (37/144/8/14/9/18) e mesmo tamanho. Destino total 261.777.058 B — DESTINO OK.",
+    "removido": "rm -f em analise/*.zip — 261.777.058 B (249,7 MiB) em 6 arquivos.",
+    "estado_final": "analise/ esta VAZIA (nenhum arquivo, nenhuma subpasta). Os 6 zips existem apenas em /home/alex/dados/arquivo_analise_2026-12-04 (sdb1 MIDIA).",
+    "irreversivel": "Sim: remocao direta, sem lixeira, autorizada explicitamente pelo dono. A unica copia agora e a da MIDIA.",
+    "arquivos": [
+      "analise/ (vazia)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-04_conversa_omegadrakon.md",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md"
+    ],
+    "intencao": "Deixar a caixa de entrada analise/ vazia, com o arquivo existindo so na MIDIA.",
+    "estado": "concluido"
+  },
+  "analise_pastas_removidas_2026_12_04": {
+    "updated_at": "2026-12-04T11:00:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (04/12): 'Apague as pastas originais de analise/ agora que os zips estão arquivados e verificados na MIDIA'.",
+    "pre_condicao": "Antes de apagar, o destino /home/alex/dados/arquivo_analise_2026-12-04 foi reconferido: 6/6 zips com SHA-256 igual ao da origem, testzip() ok e 230 entradas. Tambem conferido que analise/ tinha exatamente as 6 pastas + os 6 zips, nada mais.",
+    "removido": "rm -rf nas 6 pastas de primeiro nivel de analise/, somente depois da verificacao: Bateria LiFePo 69.229.834 B, Conversa Meta 22.797.382 B, HDs 46.755.364 B, Impressora Bambu Lab A1 67.518.605 B, No Break 14.522.321 B, Servidor Dell 46.247.100 B — total 267.070.606 B (~254,7 MiB) de originais, que correspondem aos 230 arquivos guardados nos zips.",
+    "estado_final": "analise/ agora contem apenas os 6 zips: 261.777.058 B (249,7 MiB) em 6 arquivos. Nenhum zip foi apagado.",
+    "irreversivel": "Sim: remocao direta (sem lixeira). Autorizada explicitamente pelo dono nesta sessao; a copia verificada existe na MIDIA e em nenhum outro lugar.",
+    "arquivos": [
+      "analise/*.zip (mantidos)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-04_conversa_omegadrakon.md",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md"
+    ],
+    "intencao": "Esvaziar a caixa de entrada analise/ somente depois de garantir que o conteudo ja esta arquivado e verificado em outro disco.",
+    "estado": "concluido"
+  },
+  "zips_arquivados_midia_2026_12_04": {
+    "updated_at": "2026-12-04T10:57:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (04/12): 'Copie os 6 zips de analise/ para a HD MIDIA (sdb1) e verifique a integridade no destino'.",
+    "destino": "/home/alex/dados/arquivo_analise_2026-12-04 (sdb1, rotulo MIDIA, montada em /home/alex/dados). Pasta criada para esta entrega.",
+    "copia": "6 zips copiados com rsync -a (preserva mtime 04/12 10:07): Bateria LiFePo 67.695.889 B / 37 entradas; Conversa Meta 21.690.443 B / 144; HDs 46.008.677 B / 8; Impressora Bambu Lab A1 66.873.626 B / 14; No Break 14.114.573 B / 9; Servidor Dell 45.393.850 B / 18. Total 261.777.058 B (249,7 MiB) / 230 entradas.",
+    "verificacao": "Para cada arquivo: SHA-256 origem == destino (6/6 IGUAL), zipfile.testzip() no destino sem erro (6/6 ok) e contagem de entradas igual a 230 (bate com os 230 arquivos de origem). sync executado antes de conferir. VERIFICACAO: TUDO OK.",
+    "origem": "analise/*.zip mantidos intactos no lugar (regra 22); nada apagado nem movido.",
+    "hd_projeti": "Nao usada: o diagnostico de hoje (chave analise_hd_externa_2026_12_04) mostrou defeito de leitura; os zips foram para a MIDIA por decisao do dono.",
+    "arquivos": [
+      "/home/alex/dados/arquivo_analise_2026-12-04/*.zip (6 arquivos novos, fora do repo)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-04_conversa_omegadrakon.md",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md"
+    ],
+    "intencao": "Arquivar os zips numa HD saudavel e provar que a copia chegou integra.",
+    "estado": "concluido — copia e verificacao OK"
+  },
+  "analise_hd_externa_2026_12_04": {
+    "updated_at": "2026-12-04T10:48:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (04/12): 'acabei de conectar a hd externa. analise ela agora'.",
+    "hardware": "HD nova = /dev/sdd ('Generic External' USB): APPLE HDD TOSHIBA MK5065GSXF, 500 GB (465,8 GiB), 2,5 pol, 5400 rpm, SATA 3 Gb/s, serial 23COCOEHT, FW GV201B. MBR com particao estendida; unica particao logica /dev/sdd5, NTFS, rotulo 'Projeti', UUID A494255594252B6E. Conectada as 10:27 (by-id usb-Generic_External_23COCOEHT-0:0). Nao confundir com as duas Seagate ja montadas: sdb1 MIDIA em /home/alex/dados e sdc1 Arquivos em /mnt/Arquivos.",
+    "diagnostico": "NAO MONTA e NAO e confiavel para arquivamento. Setor de boot NTFS integro (assinatura NTFS, 512 B/setor, 4 KiB/cluster, $MFT em LCN 786432, $MFTMirr em LCN 2), mas ntfs3 falha com 'failed to read volume at offset 0x0' e ntfs-3g falha com 'Failed to read of MFT, mft=6 ... I/O error' -> a $MFT e a $FILE_Bitmap ficam numa area ilegivel. Kernel: 'sd 6:0:0:0: [sdd] Sense Key: Aborted Command / Data phase error', 'UNC at LBA = 0x00600849 (6293577)'. Mapa de leitura: 0-2.800 MiB ok; 2.811-3.300 MiB com 395 de 501 blocos de 1 MiB falhando (exatamente a regiao da MFT); 3.400-3.900 MiB e 4.000-84.000 MiB ok; primeiro erro entre 84 e 110 GiB; depois do primeiro erro o drive para de responder em qualquer LBA, inclusive no setor 0, ate ciclo de forca. sg_reset nao recuperou.",
+    "smart": "SMART overall-health PASSED, mas: Power_On_Hours 28; Power_Cycle_Count 40; Start_Stop_Count 58; Current_Pending_Sector 36; Reallocated_Sector_Ct 0; UDMA_CRC_Error_Count 4; G-Sense_Error_Rate 7; Temperature 30 C (min 24 / max 48); ATA Error Count 940 (log so guarda os 5 ultimos), com UNC no LBA 6293577.",
+    "metodo": "Sem sessao grafica/polkit e com sudo exigindo senha, a montagem no host nao foi possivel. A montagem somente-leitura foi feita dentro de container Docker privilegiado (imagem auxiliar 'ntfs-tools' com ntfs-3g) lendo /dev/sdd5 direto; nenhum byte escrito na HD. Leituras cruas de diagnostico via dd iflag=direct e smartctl -d sat. A imagem Docker auxiliar foi removida ao final.",
+    "nao_feito": "Nada foi copiado para a HD, nada foi apagado e nenhuma pasta de analise/ foi movida (regra 22). Os 6 zips de analise/ (261.777.058 B) continuam prontos, mas NAO devem ir para esta HD.",
+    "proximo_passo": "Opcoes para o dono: (a) desconectar e reconectar a HD para novo teste; (b) tentar recuperacao com ddrescue criando imagem .img + chkdsk /f no Windows, ou testar o disco ligado direto em SATA; (c) usar outra HD (sdb1 MIDIA tem 753 G livres) para arquivar os zips.",
+    "arquivos": [
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-04_conversa_omegadrakon.md",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md"
+    ],
+    "intencao": "Identificar e diagnosticar a HD externa recem-conectada antes de qualquer copia, sem arriscar dados.",
+    "estado": "concluido — diagnostico registrado; copia bloqueada por falha de hardware"
+  },
+  "analise_preco_bambu_zips_2026_12_04": {
+    "updated_at": "2026-12-04T10:15:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (04/12): 'Hoje no mercado livre o valor da bambu lab a1 combo é de 4306, pode colocar esse valor de compra. depois compacte as pastas de dentro de analise para eu arquivar na hd externa'.",
+    "homebox": "Item 'Impressora 3D Bambu Lab A1 Combo' (id b62ed443-7764-4990-92e8-10a470f5d34f) atualizado: purchasePrice 0 -> 4306 e nota corrigida ('Valor de compra R$ 4.306 (referencia Mercado Livre em 04/12/2026)'). Inventario segue 20 itens / 10 locais / 18 tags; total R$ 3.842 -> R$ 8.148. Nenhum item criado ou apagado.",
+    "zipagem": "6 pastas de primeiro nivel de analise/ compactadas em .zip na propria pasta (Bateria LiFePo 67.695.889 B, Conversa Meta 21.690.443 B, HDs 46.008.677 B, Impressora Bambu Lab A1 66.873.626 B, No Break 14.114.573 B, Servidor Dell 45.393.850 B); total 261.777.058 B (~249,6 MiB). 230 arquivos de origem, 230 entradas somadas nos zips. Cada zip verificado com zipfile.testzip() -> nenhum corrompido. 'zip' nao esta instalado na maquina; usado zipfile do Python (ZIP_DEFLATED nivel 9) e um script temporario removido depois. As 2 pastas originais e todo o conteudo continuam intactos (nada movido/apagado, regra 22).",
+    "arquivos": [
+      "analise/*.zip (6 arquivos novos, pasta gitignorada)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-04_conversa_omegadrakon.md",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md"
+    ],
+    "transcricao": "iniciar/2026-12-04_conversa_omegadrakon.md",
+    "em_aberto": "Destino das pastas originais de analise/ segue com o dono (regra 7): os zips estao prontos para copiar para a HD externa, mas nada foi apagado daqui."
+  },
+  "analise_compras_homebox_2026_12_04": {
+    "updated_at": "2026-12-04T09:40:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (04/12): 'leia tudo que esta para analise. la estão algumas das coisas que comprei. guarde essas informações no homebox'.",
+    "inventario_analise": "230 arquivos, 256 MB, 225 imagens (224 jpg + 1 png), 2 zip, 2 txt e 1 mp4. Pastas: Bateria LiFePo 37/67M, Conversa Meta 144/23M, HDs 8/45M, Impressora Bambu Lab A1 14/65M, No Break 9/14M, Servidor Dell 18/45M. analise/ é gitignorada (regra 17).",
+    "leitura": "Lidos os 2 transcritos do WhatsApp com a Meta AI (292 KB + 35 KB), os 9 prints de Mercado Livre e as fotos de etiqueta/produto de cada pasta (Dell, bateria, nobreak, impressora, HDs). As 134 capturas de 'Conversa Meta 01' foram caracterizadas por amostra + transcrição: são anexos do chat (buscas no ML, config do app Meta/WhatsApp, terminal do OD, conta de luz), não inventário. 'Conversa Meta/Conversa do WhatsApp com Meta AI/' são 20 fotos da mesma bateria de 26/11.",
+    "compras_confirmadas": "(1) Dell OptiPlex 3040 SFF i5-6500, 8 GB, SSD 240 GB — R$ 2.099, entregue 19/03/2026. (2) Bateria Felicity Solar FLA12100 12,8 V 100 Ah (1,28 kWh) — R$ 1.699, NF 57180, entregue 24/11/2026. (3) Impressora 3D Bambu Lab A1 Combo (AMS lite), modelo PF002-A+SA005, série 03900D5C1505432, NF 10216 — entregue 05/03/2026, preço não consta nas fotos. (4) Nobreak Intelbras Attiv 1500 VA Bivolt (já cadastrado). (5) Dois HDs Seagate Expansion 1 TB e 10 HDs antigos de 20-500 GB com etiquetas de dados (Música, Projeti Backup, Projeti 500, Filmes Back, C:). Os 3 prints do Attiv 1200 VA são referência de preço, não compra.",
+    "homebox": "9 -> 20 itens, 10 locais, 15 -> 18 tags, total R$ 1.743 -> R$ 3.842. Criados 11: Impressora Bambu Lab A1 Combo (tipo novo 'Impressora 3D', local Office) + 10 HDs/SSD antigos (tag nova 'arquivo-morto'). Atualizados 4 sem duplicar: Dell (preço 2.099, modelo SFF, compra/notas), Felicity (chegada 24/11, NF 57180), 2 Seagate (P/N e S/N da etiqueta). Nada foi apagado.",
+    "decisoes": "Regra 22: a análise fica registrada e o dono decide o destino dos arquivos (nada movido/apagado). O que é compra confirmada entrou no Homebox; o que é anexo de conversa ou referência de preço ficou só na análise. Não cadastrei os 2 cases externos (GY 2,5' e Satellite 3,5') nem as peças impressas (Medalha/Crâmio) por não serem compras; se o dono quiser, entram depois.",
+    "seguranca": "analise/ contém material sensível que NÃO sai do disco: captura de tela de login do Facebook (campo de senha), conta de energia com endereço/CPF, NF com CNPJ e capturas do app Meta/WhatsApp (IDs de app/número). Nenhum desses dados foi copiado para arquivo rastreado, Telegram ou Homebox.",
+    "em_aberto": "(a) O dono decide se quer os 2 cases e as peças impressas no inventário. (b) Preço da Bambu Lab A1 não consta nas fotos — se ele informar, atualizo. (c) O material sensível de analise/ pode ser apagado pelo dono quando quiser (regra 7: não apago arquivo dele).",
+    "arquivos": [
+      "integrations/homebox.py (usado; sem alteração de código)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-04_conversa_omegadrakon.md",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md"
+    ],
+    "transcricao": "iniciar/2026-12-04_conversa_omegadrakon.md"
+  },
+  "retomada_leitura_iniciar_2026_12_04": {
+    "updated_at": "2026-12-04T08:48:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (04/12 08:47): 'leia iniciar' — retomada pelo checkpoint (regra 3/4/24a).",
+    "estado_medido": "date -Is = 2026-12-04T08:47:53-03:00. HEAD == origin/master == 9e1b562 ('feat(dev): onde foi parar o botão reconhece a seguranca no app'), árvore limpa. Versão 1.47.3. od-core active MainPID 99721 desde 02/12 15:56:13, NRestarts=0 — processo ANTERIOR ao commit 9e1b562. GET /health (com X-API-Key) -> ok=false, status=degraded, 37 checks, transitorios=[]; único check vermelho é homeassistant (não-crítico, 'HA inacessível no último poll'). Sem X-API-Key o /health responde 401 unauthorized (portão de auth do processo vivo). journal -p err desde 02/12 15:56 -> No entries. txt.txt (14:56 de 03/12) sem recado novo do dono; última linha é 'onde foi parar o botão reconhece a seguranca no app'. TODO: 15 checkboxes abertos, nenhum de código imediato.",
+    "brief": "python3 tools/brief_multi_ia.py: checkpoint reconhecer_seguranca_no_app_2026_12_03, HEAD sincronizado, árvore limpa; P0/P1 todas ENTREGUES.",
+    "em_aberto": "(1) Dono instalar o APK 1.47.3+2088 por cima no celular (já publicado em site/, verificado). (2) Restart do od-core para o processo vivo passar a ter GET /admin/vigia com pendentes_seguranca e o botão do /admin: o serviço está de 02/12 15:56 e o commit é de 03/12. (3) Fila de código zerada (regra 27); o próximo item da sequência é o backlog 'App com todas as opções do site' (Rádio/Marketplace/Páginas de conteúdo já feitos; resta decidir as telas restantes, ex. mapa nativo). Demais abertos dependem do dono (quarentena, app por papel, Meta/WhatsApp, nobreak/BIOS, backup off-site, VRAM no comparador, Stirling com access log).",
+    "nada_executado": "Somente leitura (git, systemctl, curl /health, journalctl, head/tail de txt.txt). Nenhum restart, nenhum bump, nenhum container tocado.",
+    "transcricao": "iniciar/2026-12-03_conversa_omegadrakon.md (checkpoint vigente)"
+  },
   "reconhecer_seguranca_no_app_2026_12_03": {
     "updated_at": "2026-12-03T23:06:38-03:00",
     "autor": "Gemini 4 Hydrogen (via canal de desenvolvimento); validação/correção da suíte por OpenCode (DeepSeek V4.1 Flash Free); APK 1.47.3+2088 buildado/publicado por origem não identificada (achado na árvore às 21:32)",
@@ -7728,15 +7749,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 486393,
-      "commit": "4125563",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T10:27:45-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 488071,
       "commit": "4125563",
       "branch": "master",
@@ -7993,6 +8005,15 @@
       "commit": "761dba0",
       "branch": "master",
       "iniciado_em": "2026-12-02T15:56:13-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 1272,
+      "commit": "3dfe81c",
+      "branch": "master",
+      "iniciado_em": "2026-12-04T15:15:29-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

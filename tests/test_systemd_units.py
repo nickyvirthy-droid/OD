@@ -94,6 +94,24 @@ def test_cache_de_cinco_minutos_evita_systemctl_a_cada_health(
     assert len(chamadas) == 4
 
 
+def test_timer_dos_suplentes_nao_dispara_o_service_no_boot() -> None:
+    """`Requires=` no timer disparava a sonda na hora do boot.
+
+    Com Requires, ativar o timer (timers.target) ativa o serviço junto — e no
+    boot o llama/kiwix ainda não responde: sonda reprovava e o journal ficava
+    com "Failed to start od-suplentes.service" (reproduzido em 02/12 e 04/12;
+    a prova foi stop/start do timer disparando o run, medido em 04/12 16:26).
+    O run do boot vem do OnBootSec=10min, quando os serviços estão de pé.
+    """
+    timer = Path(__file__).resolve().parent.parent / "systemd" / "od-suplentes.timer"
+    texto = timer.read_text(encoding="utf-8")
+    # Só linhas de configuração: o comentário do próprio unit explica o defeito
+    # e cita a diretiva (o systemd ignora tudo depois de '#').
+    linhas = [l for l in texto.splitlines() if not l.lstrip().startswith("#")]
+    assert not any(l.startswith("Requires=") for l in linhas)
+    assert any(l == "OnBootSec=10min" for l in linhas)
+
+
 def test_check_do_health_registra_status_degraded(monkeypatch, tmp_path: Path) -> None:
     from runtime import launcher
 

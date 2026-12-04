@@ -1,6 +1,9 @@
 [Unit]
 Description=Timer da prova dos suplentes (1 h; suplente parado não fica invisível)
-Requires=od-suplentes.service
+# Sem Requires=: ao ativar o timer o systemd dispararia o serviço NA HORA do
+# boot, quando llama/kiwix ainda subiram — a sonda reprovava sempre e o journal
+# ficava com "Failed to start od-suplentes" (02/12 e 04/12). O agendamento
+# (OnBootSec=10min) já cobre o run do boot, quando os serviços estão de pé.
 
 [Timer]
 # 10 min após o boot (dá tempo de os containers/llama subirem) e a cada hora.
