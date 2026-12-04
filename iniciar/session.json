@@ -1,4 +1,38 @@
 {
+  "reconhecer_seguranca_no_app_2026_12_03": {
+    "updated_at": "2026-12-03T23:06:38-03:00",
+    "autor": "Gemini 4 Hydrogen (via canal de desenvolvimento); validação/correção da suíte por OpenCode (DeepSeek V4.1 Flash Free); APK 1.47.3+2088 buildado/publicado por origem não identificada (achado na árvore às 21:32)",
+    "pedido": "Dono (txt.txt): \"onde foi parar o botão reconhece a seguranca no app\"",
+    "causa_medida": "network_conhecer(alvo=\"seguranca\"), ack_seguranca(), intent do chat \"reconhece a segurança\" e POST /admin/vigia/conhecer ja existiam, mas GET /admin/vigia retornava so pendentes_novos (dispositivos). Em logs/network_watchdog_estado.json havia 0 dispositivos pendentes e 2 eventos sshd em pendentes_seguranca, entao o card Vigia da Rede do app mostrava \"Nenhum dispositivo desconhecido pendente.\" sem botao algum.",
+    "estado": "Implementado GET /admin/vigia com pendentes_seguranca/total_seguranca, banner+botao no /admin (data-acao/data-alvo), OdEventoSeguranca/OdVigiaEstado/getVigiaEstado/conhecerSeguranca no OdApi e card Vigia da Rede no DashboardScreen com botao \"Reconhecer segurança\". Testes Python e Flutter atualizados. Arvore anterior suja (1.47.3+2088, paginas de conteudo) preservada e atribuida como origem nao identificada.",
+    "correcao_suite": "Foram DOIS vermelhos distintos. (1) Às 16:10, 6 falhas eram as guardas de versão: o processo que inicia a sessão exporta OD_VERSION=1.47.2 e core/capabilities.py prioriza os.environ; tests/conftest.py passou a remover OD_VERSION do ambiente da suíte (mesmo padrão das variáveis de runtime), sem mudar a precedência de produção. (2) Às 20:35, ainda 8 falhas — todas em tests/test_notifier.py e causadas pelo HOST real: com RAM/swap sob pressão, _check_memoria emitia 'memoria:pressao' e os testes que fixam contagem/problemas viam alertas extras. As edições de isolamento (checks=[_check_orchestrator, _check_llm, ...]) já estavam na árvore, feitas por CLIs anteriores de origem não identificada; esta validação as revisou e reproduziu o defeito no HEAD limpo. Também há o namespace 'google' criado no dublê de tests/test_embed_hybrid_cobertura.py (ordem de importação da suíte completa). Prova final: suíte completa 2x no ambiente real e 1x com o .env todo exportado, 6214 passed / 17 skipped / 0 failed (320 s / 282 s / 426 s). O gate de cobertura oficial (--cov-fail-under=90) roda verde em testes mas fica em 88,73%: é PRÉ-EXISTENTE — no HEAD b577e11 o mesmo gate dá 88,69% e 9 falhas de host (8 notifier + test_restauracao_pg); esta árvore não introduziu a lacuna.",
+    "fechamento_cobertura": "Terceiro vermelho (o único que ainda reprovava o orquestrador): o gate canônico usa --cov-fail-under=90 e a árvore fechava em 88,73%. A lacuna foi fechada com testes de comportamento, sem omitir arquivo do .coveragerc e sem afrouxar o piso: tests/test_medir_cascata_ias.py, tests/test_medir_rag_hibrido.py e tests/test_recalibrar_piso_hibrido.py (novos) cobrem as três ferramentas que estavam em 0%; test_validar_pos_reboot.py, test_restauracao_pg.py, test_control_bridge.py e test_multi_ia.py foram ampliados. Prova final do comando canônico: 6292 passed / 17 skipped / 0 failed em 421 s, cobertura 90,09% (35.930 linhas, 3.559 descobertas), 'Required test coverage of 90% reached'.",
+    "em_aberto": "APK 1.47.3+2088 JÁ buildado e publicado em site/ (arquivos de 21:32, verificado por tools/verificar_apk_versao.py: 'OK: 2 APK(s) com 1.47.3+2088'; origem do build não identificada, preservado). Falta (a) o dono instalar por cima no celular e (b) reiniciar od-core: o processo vivo é de 02/12 15:56 (MainPID 99721) e ainda não tem GET /admin/vigia nem o botão do /admin atualizados. Restart exige autorização de deploy.",
+    "arquivos": [
+      "integrations/api/server.py",
+      "integrations/notifier.py",
+      "app/lib/services/od_api.dart",
+      "app/lib/screens/dashboard_screen.dart",
+      "tests/test_api.py",
+      "tests/conftest.py",
+      "tests/test_notifier.py",
+      "tests/test_embed_hybrid_cobertura.py",
+      "tests/test_medir_cascata_ias.py",
+      "tests/test_medir_rag_hibrido.py",
+      "tests/test_recalibrar_piso_hibrido.py",
+      "tests/test_validar_pos_reboot.py",
+      "tests/test_restauracao_pg.py",
+      "tests/test_control_bridge.py",
+      "tests/test_multi_ia.py",
+      "app/test/vigia_rede_test.dart",
+      "docs/CHANGELOG.md",
+      "docs/README_VERSAO.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/session.json",
+      "iniciar/2026-12-03_conversa_omegadrakon.md"
+    ],
+    "transcricao": "iniciar/2026-12-03_conversa_omegadrakon.md"
+  },
   "latencia_cold_start_2026_12_02": {
     "updated_at": "2026-12-02T11:15:00-03:00",
     "autor": "Freebuff (Buffy)",

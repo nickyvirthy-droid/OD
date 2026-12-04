@@ -2201,9 +2201,17 @@ dono. O que já existe e o que falta está em cada item.
         `app/test/marketplace_screen_test.dart` **6/6**, app **279/2/0**,
         Python **6145/24/0**, APK **1.47.2+2087** publicado. O catálogo real
         está vazio (nenhum plugin assinado publicado).
-  - [ ] **Páginas de conteúdo** (legado, ecossistema, avatares, protomaps):
-        são leitura; o mapa exige lib nativa de tiles — por último, se o dono
-        quiser.
+  - [x] **Páginas de conteúdo — FEITO 02/12:** `conteudo_screen.dart` com
+        Legado, Ecossistema (Marca Mãe, Systems, Living Systems, Nicoly
+        Valentina, FAB), Avatares da Plêiade, Histórico e ProtoMaps; card
+        "Conteúdo do site" no fim do Painel. Decisão de 19/10 (sem webview)
+        **revista a pedido do dono**: a leitura agora é in-app
+        (`pagina_site_screen.dart`, `webview_flutter 4.14.1`), com "Abrir no
+        navegador" no menu. Prova: **2/2** no teste novo, app **283/2/0**;
+        bump **1.47.3+2088** com o APK **já publicado** em `site/`
+        (`verificar_apk_versao.py`: OK; build de 03/12 21:32) — falta o dono
+        instalar por cima. O mapa nativo com MapLibre fica para o fim, se o
+        dono quiser.
 
 ---
 

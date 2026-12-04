@@ -123,6 +123,12 @@ def _modulo_openai_falso(vetores=None) -> types.ModuleType:
 
 def _modulo_gemini_falso(vetores=None) -> types.ModuleType:
     """Módulo `google.generativeai` falso (configure + embed_content)."""
+    # Cria o namespace package 'google' se não existir
+    if "google" not in sys.modules:
+        google_mod = types.ModuleType("google")
+        google_mod.__path__ = []
+        sys.modules["google"] = google_mod
+
     registro = {"api_key": None, "chamadas": []}
     modulo = types.ModuleType("google.generativeai")
     modulo.registro = registro

@@ -65,7 +65,7 @@ from core.dev_canal import ideia_ja_implementada
 # celular do dono está na linhagem arm64 (2016). Um code abaixo disso é
 # downgrade e o instalador recusa ("pacote parece ser inválido").
 # O versionName (X.Y.Z) é o OD_VERSION — vem do core.capabilities.
-_APP_VERSION_CODE = 2087  # versionCode cru do APK publicado (v1.47.2+2087)
+_APP_VERSION_CODE = 2088  # versionCode cru do APK publicado (v1.47.3+2088)
 
 # Cache dos metadados do APK (F3, 2026-11-10): o handler de /app/version
 # relia e re-hashava ~70 MB a CADA chamada (p50 medido: 174 ms; 20 req/s com
@@ -2062,6 +2062,13 @@ _ADMIN_PAGE_HTML = """<!doctype html>
       <button id="vigia-refresh">↻ Carregar</button>
       <span class="muted msg" id="vigia-msg"></span>
     </div>
+    <div id="vigia-seg-box" style="display:none;margin-top:8px;padding:8px 10px;border:1px solid #8a4b2a;border-radius:6px;background:rgba(180,83,9,0.12);font-size:0.82rem">
+      <div class="row" style="align-items:center">
+        <span id="vigia-seg-texto"></span>
+        <span style="flex:1"></span>
+        <button data-acao="conhecer" data-alvo="seguranca">✅ Reconhecer segurança</button>
+      </div>
+    </div>
     <table style="margin-top:10px">
       <thead><tr>
         <th>#</th><th>MAC</th><th>Nome</th><th>Fabricante</th><th>IP</th>
@@ -2641,11 +2648,27 @@ async function vigiaLoad() {
     const data = await resp.json().catch(() => ({}));
     if (!resp.ok) { vigiaSetMsg(data.error || "Erro HTTP " + resp.status, "err"); return; }
     const linhas = data.pendentes || [];
+    const seg = data.pendentes_seguranca || [];
+    const segBox = document.getElementById("vigia-seg-box");
+    if (segBox) {
+      if (seg.length) {
+        const ultima = seg[seg.length - 1] || {};
+        document.getElementById("vigia-seg-texto").textContent =
+          "🛡 " + seg.length + " evento(s) de segurança pendente(s) — [" +
+          (ultima.origem || "?") + "] " + String(ultima.msg || "").slice(0, 120);
+        segBox.style.display = "block";
+      } else {
+        segBox.style.display = "none";
+      }
+    }
     document.getElementById("vigia-resumo").textContent =
       data.existe === false
         ? "vigia ainda sem inventário"
-        : (linhas.length
-            ? linhas.length + " pendente(s) · ciclo " + (data.ciclos || 0) +
+        : (linhas.length || seg.length
+            ? (linhas.length ? linhas.length + " dispositivo(s)" : "") +
+              (linhas.length && seg.length ? " · " : "") +
+              (seg.length ? seg.length + " segurança" : "") +
+              " · ciclo " + (data.ciclos || 0) +
               (data.ultima_varredura && data.ultima_varredura.ts
                 ? " · última varredura " + vigiaQuando(data.ultima_varredura.ts)
                 : "")
@@ -2676,7 +2699,9 @@ async function vigiaLoad() {
 async function vigiaAcao(acao, alvo) {
   const rotulo = acao === "conhecer" ? "Reconhecer" : "Bloquear";
   const aviso = acao === "conhecer"
-    ? "Reconhecer " + alvo + " como dispositivo da casa? Os avisos param na hora."
+    ? (alvo === "seguranca"
+        ? "Reconhecer os eventos de segurança pendentes? Os avisos param na hora."
+        : "Reconhecer " + alvo + " como dispositivo da casa? Os avisos param na hora.")
     : "Bloquear " + alvo + " na lista de negação do roteador? (pode levar até ~2 min)";
   if (!window.confirm(aviso)) return;
   vigiaSetMsg(rotulo + " " + alvo + " — processando" +
@@ -2972,10 +2997,14 @@ async function cmpComparar() {
 }
 
 document.getElementById("cmp-comparar").onclick = cmpComparar;
-document.getElementById("vigia-lista").addEventListener("click", e => {
-  const b = e.target.closest ? e.target.closest("button[data-acao]") : null;
-  if (!b) return;
-  vigiaAcao(b.dataset.acao, b.dataset.alvo);
+["vigia-lista", "vigia-seg-box"].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener("click", e => {
+    const b = e.target.closest ? e.target.closest("button[data-acao]") : null;
+    if (!b) return;
+    vigiaAcao(b.dataset.acao, b.dataset.alvo);
+  });
 });
 
 // --- Registro Mestre (peças) — cadastro do dono (item 2, 2026-10-09) ------
@@ -11024,12 +11053,17 @@ class APIHandler(BaseHTTPRequestHandler):
         if not vigia.ESTADO_FILE.exists():
             self._json(200, {
                 "ok": True, "existe": False, "pendentes": [], "total": 0,
+                "pendentes_seguranca": [], "total_seguranca": 0,
                 "ciclos": 0, "ultima_varredura": None,
             })
             return
         estado = vigia.carregar_estado()
         pendentes = [
             p for p in (estado.get("pendentes_novos") or [])
+            if isinstance(p, dict)
+        ]
+        pendentes_seg = [
+            p for p in (estado.get("pendentes_seguranca") or [])
             if isinstance(p, dict)
         ]
         ricos = vigia.pendentes_ricos(
@@ -11043,6 +11077,8 @@ class APIHandler(BaseHTTPRequestHandler):
             "existe": True,
             "pendentes": resumo_pendentes(ricos),
             "total": len(ricos),
+            "pendentes_seguranca": pendentes_seg,
+            "total_seguranca": len(pendentes_seg),
             "ciclos": int(estado.get("ciclos") or 0),
             "ultima_varredura": estado.get("ultima_varredura"),
         })

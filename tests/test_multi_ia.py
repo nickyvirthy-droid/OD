@@ -254,3 +254,114 @@ class TestCascataAteConcluir:
         assert len(prompts) == 2
         assert "test_x falhou: expect 485" in prompts[1]
         assert "preserve o que já existe" in prompts[1]
+
+
+class TestBriefResiliente:
+    """O brief nunca pode derrubar a sessão: todo caminho de erro é vazio."""
+
+    def test_rodar_engole_timeout(self, monkeypatch) -> None:
+        def estoura(*a, **k):
+            raise subprocess.TimeoutExpired(["git"], 15)
+
+        monkeypatch.setattr(brief_multi_ia.subprocess, "run", estoura)
+        assert brief_multi_ia._rodar(["git", "status"]) == ""
+
+    def test_checkpoint_ilegivel_ou_sem_entradas(self, tmp_path, monkeypatch) -> None:
+        import json
+
+        arquivo = tmp_path / "session.json"
+        monkeypatch.setattr(brief_multi_ia, "SESSION_FILE", arquivo)
+        assert brief_multi_ia._checkpoint() == {}       # arquivo ainda não existe
+
+        arquivo.write_text("{quebrado", encoding="utf-8")
+        assert brief_multi_ia._checkpoint() == {}       # JSON inválido
+
+        arquivo.write_text("[]", encoding="utf-8")
+        assert brief_multi_ia._checkpoint() == {}       # não é objeto
+
+        arquivo.write_text('{"a": 1, "b": "texto"}', encoding="utf-8")
+        assert brief_multi_ia._checkpoint() == {}       # nenhum dict interno
+
+    def test_atribuicoes_e_prioridades_sem_arquivo(self, tmp_path, monkeypatch) -> None:
+        monkeypatch.setattr(brief_multi_ia, "ATRIBUICOES_FILE", tmp_path / "nao.md")
+        monkeypatch.setattr(brief_multi_ia, "TODO_FILE", tmp_path / "nao.md")
+        assert brief_multi_ia._atribuicoes() == []
+        assert brief_multi_ia._prioridades() == []
+
+    def test_brief_com_arvore_limpa_e_sem_checkpoint(self, monkeypatch) -> None:
+        monkeypatch.setattr(brief_multi_ia, "_arvore_suja", lambda: [])
+        monkeypatch.setattr(brief_multi_ia, "_checkpoint", lambda: {})
+        monkeypatch.setattr(brief_multi_ia, "_atribuicoes", lambda n=2: [])
+        monkeypatch.setattr(brief_multi_ia, "_prioridades", lambda: [])
+
+        texto = brief_multi_ia.montar_brief()
+
+        assert "Árvore limpa." in texto
+        assert "Checkpoint vigente" not in texto
+        assert "Prioridades P0/P1" not in texto
+
+    def test_brief_trunca_no_teto(self, monkeypatch) -> None:
+        monkeypatch.setattr(brief_multi_ia, "MAX_CHARS", 80)
+        monkeypatch.setattr(brief_multi_ia, "_arvore_suja", lambda: [])
+        monkeypatch.setattr(brief_multi_ia, "_checkpoint", lambda: {})
+        monkeypatch.setattr(brief_multi_ia, "_atribuicoes", lambda n=2: [])
+        monkeypatch.setattr(brief_multi_ia, "_prioridades", lambda: [])
+
+        texto = brief_multi_ia.montar_brief()
+
+        assert texto.endswith("…(brief truncado)")
+        assert len(texto) < 200
+
+    def test_idade_s_tolera_ausencia_e_lixo(self) -> None:
+        assert brief_multi_ia._idade_s("") is None
+        assert brief_multi_ia._idade_s("nao e data") is None
+        assert brief_multi_ia._idade_s("2026-12-03T10:00:00-03:00") >= 0
+        # Sem timezone: o código assume UTC e não estoura.
+        assert brief_multi_ia._idade_s("2026-12-03T10:00:00") >= 0
+
+    def test_painel_cai_no_mtime_sem_updated_at(self, tmp_path, monkeypatch) -> None:
+        import json
+
+        arquivo = tmp_path / "session.json"
+        arquivo.write_text(json.dumps({"x": {"pedido": "p", "estado": "e"}}), encoding="utf-8")
+        monkeypatch.setattr(brief_multi_ia, "SESSION_FILE", arquivo)
+        monkeypatch.setattr(brief_multi_ia, "_rodar", lambda cmd: "abc1234")
+
+        dados = brief_multi_ia.estado_para_painel()
+
+        assert dados["ok"] is True
+        assert dados["sincronizado"] is True
+        assert dados["checkpoint"]["chave"] == "x"
+        assert dados["checkpoint"]["idade_s"] is not None
+
+    def test_painel_sem_session_nao_estoura(self, tmp_path, monkeypatch) -> None:
+        monkeypatch.setattr(brief_multi_ia, "SESSION_FILE", tmp_path / "sumiu.json")
+        monkeypatch.setattr(brief_multi_ia, "_rodar", lambda cmd: "")
+
+        dados = brief_multi_ia.estado_para_painel()
+
+        assert dados["checkpoint"]["chave"] == ""
+        assert dados["sincronizado"] is False
+        assert dados["checkpoint"]["idade_s"] is None
+
+    def test_main_json_e_texto(self, monkeypatch, capsys) -> None:
+        import json
+
+        monkeypatch.setattr(brief_multi_ia, "_versao", lambda: "9.9.9")
+        monkeypatch.setattr(brief_multi_ia, "_rodar", lambda cmd: "abc")
+        monkeypatch.setattr(brief_multi_ia, "_arvore_suja", lambda: [" M x.py"])
+        monkeypatch.setattr(brief_multi_ia, "_checkpoint", lambda: {"chave": "cp"})
+        monkeypatch.setattr(brief_multi_ia, "_atribuicoes", lambda n=2: ["entrega"])
+        monkeypatch.setattr(brief_multi_ia, "_prioridades", lambda: ["P0"])
+
+        assert brief_multi_ia.main(["--json", "--com-prioridades"]) == 0
+        dados = json.loads(capsys.readouterr().out)
+        assert dados["versao"] == "9.9.9"
+        assert dados["checkpoint"] == "cp"
+        assert dados["prioridades"] == ["P0"]
+
+        import tools.brief_multi_ia as b
+
+        monkeypatch.setattr(b, "montar_brief", lambda: "BRIEF-TEXTO")
+        assert b.main([]) == 0
+        assert capsys.readouterr().out.strip() == "BRIEF-TEXTO"

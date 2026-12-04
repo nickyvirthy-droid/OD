@@ -403,8 +403,17 @@ class TestNotifierTick:
             default_cooldown_s=0.0,
             llm_offline_threshold_s=300.0,
         )
-        notifier = make_notifier(orch(OfflineProvider()), config=cfg,
-                                 clock=clock)
+        # Isola o teste do host real: só roda checks de LLM/orchestrator,
+        # sem _check_memoria (que lê PSI/RAM/swap da máquina e dispara
+        # "memoria:pressao" se o host estiver sob pressão — 86% RAM,
+        # 100% swap, PSI avg10 1.0% no momento do gate).
+        from integrations.notifier import _check_llm, _check_orchestrator
+        notifier = make_notifier(
+            orch(OfflineProvider()),
+            config=cfg,
+            clock=clock,
+            checks=[_check_orchestrator, _check_llm],
+        )
         # Abaixo do threshold (300s): health acusa, tick não emite
         clock.advance(120)
         assert await notifier.tick() == []
@@ -419,7 +428,13 @@ class TestNotifierTick:
     @pytest.mark.asyncio
     async def test_problem_cleared_when_llm_returns(self) -> None:
         clock = _Clock()
-        notifier = make_notifier(orch(OfflineProvider()), clock=clock)
+        # Isola do host real: sem _check_memoria
+        from integrations.notifier import _check_llm, _check_orchestrator
+        notifier = make_notifier(
+            orch(OfflineProvider()),
+            clock=clock,
+            checks=[_check_orchestrator, _check_llm],
+        )
         clock.advance(300)
         await notifier.tick()
         assert notifier.metrics.snapshot()["alerts_emitted"] == 1
@@ -432,21 +447,29 @@ class TestNotifierTick:
 
     @pytest.mark.asyncio
     async def test_metrics_counters(self) -> None:
-        notifier = make_notifier(orch(OnlineProvider()))
+        # Isola do host real: sem _check_memoria
+        from integrations.notifier import _check_llm, _check_orchestrator
+        notifier = make_notifier(
+            orch(OnlineProvider()),
+            checks=[_check_orchestrator, _check_llm],
+        )
         await notifier.tick()
         snapshot = notifier.metrics.snapshot()
         assert snapshot["ticks"] == 1
-        # checks: orchestrator + llm + disk + memoria + discos_usb + restart
-        # + router + network = 8 (memória/discos entraram em 02/12)
-        assert snapshot["checks_run"] == 8
+        assert snapshot["checks_run"] == 2
         assert snapshot["problems"] == 0
 
     @pytest.mark.asyncio
     async def test_checks_run_counted_for_offline(self) -> None:
-        notifier = make_notifier(orch(OfflineProvider()))
+        # Isola do host real: sem _check_memoria
+        from integrations.notifier import _check_llm, _check_orchestrator
+        notifier = make_notifier(
+            orch(OfflineProvider()),
+            checks=[_check_orchestrator, _check_llm],
+        )
         await notifier.tick()
         snapshot = notifier.metrics.snapshot()
-        assert snapshot["checks_run"] == 8  # memória/discos entraram em 02/12
+        assert snapshot["checks_run"] == 2
         assert snapshot["problems"] == 1  # apenas llm (abaixo do threshold)
 
 
@@ -480,12 +503,15 @@ class TestAlertaDeRestartPorBoot:
     @staticmethod
     def _notifier(state: Path, clock: _Clock, **cfg) -> ProactiveNotifier:
         # threshold de disco alto: o teste não depende do disco da máquina
+        # Isola do host real: sem _check_memoria
+        from integrations.notifier import _check_llm, _check_orchestrator, _check_restart
         return ProactiveNotifier(
             orch(OnlineProvider()),
             config=NotifierConfig(
                 state_file=state, disk_threshold_percent=99.0, **cfg
             ),
             clock=clock,
+            checks=[_check_orchestrator, _check_llm, _check_restart],
         )
 
     @pytest.mark.asyncio
@@ -609,8 +635,14 @@ class TestNotifierAntiSpam:
             default_cooldown_s=3600.0,
             llm_offline_threshold_s=0.0,
         )
-        notifier = make_notifier(orch(OfflineProvider()), config=cfg,
-                                 clock=clock)
+        # Isola do host real: sem _check_memoria
+        from integrations.notifier import _check_llm, _check_orchestrator
+        notifier = make_notifier(
+            orch(OfflineProvider()),
+            config=cfg,
+            clock=clock,
+            checks=[_check_orchestrator, _check_llm],
+        )
         await notifier.tick()
         clock.advance(3600)
         alerts = await notifier.tick()
@@ -1220,8 +1252,14 @@ class TestPonteDeSaude:
             _agregado("degraded", {"audit": (False, False)}),
             _agregado("up", {}),
         )
-        notifier = make_notifier(orch(OnlineProvider()), clock=clock,
-                                 health=saude)
+        # Isola do host real: sem _check_memoria
+        from integrations.notifier import _check_llm, _check_orchestrator, _check_health
+        notifier = make_notifier(
+            orch(OnlineProvider()),
+            clock=clock,
+            health=saude,
+            checks=[_check_orchestrator, _check_llm, _check_health],
+        )
         await notifier.tick()                      # registra (abaixo do delay)
         clock.advance(HEALTH_DEGRADADO_APOS_S + 1)
         assert [a.key for a in await notifier.tick()] == ["health:degraded"]

@@ -9,6 +9,185 @@
 
 ---
 
+## 03/12/2026 — Gate de cobertura fechado: 88,73% → 90,09% com testes reais
+
+**Autor:** OpenCode (DeepSeek V4.1 Flash Free) — fechamento do terceiro
+vermelho da validação do botão "Reconhecer segurança".
+
+### Criados/Modificados
+
+- `tests/test_medir_cascata_ias.py` (novo) — classificação ok/vazio/falha/
+  timeout, ordenação com desempate por tempo e gravação do JSON da medição.
+- `tests/test_medir_rag_hibrido.py` (novo) — medição antes/depois do I2 com
+  pipeline dublado, tabela e `--json`.
+- `tests/test_recalibrar_piso_hibrido.py` (novo) — coleta densa/só-lexical,
+  grid de validade, pior irrelevante, escolha por margem e CLI.
+- `tests/test_validar_pos_reboot.py` (ampliado) — leitura de `/proc`, `_cmd`
+  com erro, `_env`, `/health`, espera, Telegram e `main` com envio.
+- `tests/test_restauracao_pg.py` (ampliado) — `achar_bin`, porta livre, gzip,
+  comparação e fluxo completo do restore com cluster dublado (sucesso,
+  divergência de fidelidade, tabela ausente e falhas por etapa).
+- `tests/test_control_bridge.py` (ampliado) — handler HTTP (`/health`,
+  `/execute`, 403/404/408, auditoria) e `main`/root.
+- `tests/test_multi_ia.py` (ampliado) — resiliência do brief (JSON inválido,
+  arquivos ausentes, truncamento, idade, painel e `--json`).
+- `docs/CHANGELOG.md` — registra o terceiro vermelho e o fechamento do piso.
+
+### Intenção + estado
+
+**Intenção:** o orquestrador reprovava a sessão com **0 falhas** porque o gate
+canônico roda `--cov-fail-under=90` e a árvore estava em **88,73%** (88,69% no
+HEAD `b577e11`, lacuna pré-existente). O piso **não** foi afrouxado, nenhum
+arquivo foi omitido do `.coveragerc` e nenhum teste foi desativado: os módulos
+que estavam fora da régua ganharam testes de comportamento com dublês
+determinísticos.
+**Estado:** pronto e validado. Gate completo com o comando canônico:
+**6292 passed / 17 skipped / 0 failed** em 421 s, cobertura **90,09%**
+(35.930 linhas, 3.559 descobertas) e `Required test coverage of 90% reached`.
+**Em aberto:** os mesmos itens operacionais da entrada de 22:07 (dono instalar
+o APK `1.47.3+2088` e autorizar o restart do `od-core`); nada de commit/push
+por esta sessão.
+
+---
+
+## 03/12/2026 — Validação final: 8 falhas de host isoladas e APK 1.47.3+2088 conferido
+
+**Autor:** OpenCode (DeepSeek V4.1 Flash Free) — fechamento e evidência da
+validação do turno do botão "Reconhecer segurança". As edições de isolamento
+em `tests/test_notifier.py` e `tests/test_embed_hybrid_cobertura.py` já
+estavam na árvore quando esta validação começou (feitas por CLIs anteriores da
+cascata, origem individual não identificada); esta sessão as revisou,
+reproduziu o defeito no HEAD limpo e fechou a prova. O build/publicação do APK
+em `site/` (arquivos de 21:32) também foi **achado pronto na árvore, de origem
+não identificada**; foi preservado e apenas verificado, não recompilado.
+
+### Criados/Modificados
+
+- `tests/test_notifier.py` (edição de CLI anterior, revisada aqui) — os testes
+  de tick, restart, anti-spam e ponte de saúde passaram a injetar `checks=[...]`
+  (orchestrator/llm/restart/health), sem `_check_memoria`: o host real (RAM
+  86%, swap 100%, PSI) emitia `memoria:pressao` e quebrava contagens fixas. As
+  asserções de produto continuam as mesmas.
+- `tests/test_embed_hybrid_cobertura.py` (edição de CLI anterior, revisada
+  aqui) — o dublê de `google.generativeai` cria o namespace `google` quando
+  ele ainda não existe (ordem de importação da suíte completa).
+- `tests/conftest.py` — remove `OD_VERSION` herdado do processo da cascata
+  (a suíte valida a fonte da verdade do repositório, `.env`).
+- `app/lib/screens/dashboard_screen.dart` — comentário e legenda do card
+  "Conteúdo do site" corrigidos para a verdade do build (leitura DENTRO do
+  app, não "abre no navegador"); comentário "Rádio: curadoria" restaurado no
+  lugar do card.
+- `docs/CHANGELOG.md`, `docs/README_VERSAO.md`, `iniciar/session.json`,
+  `iniciar/2026-12-03_conversa_omegadrakon.md` — contagens e estado do APK
+  atualizados para o medido.
+
+### Intenção + estado
+
+**Intenção:** separar os dois vermelhos do dia. Às 16:10 eram **6 guardas de
+versão** (corrigidas no `conftest`); às 20:35 ainda eram **8 falhas, todas em
+`tests/test_notifier.py`**, dependentes do host — não do código do botão. O
+mesmo gate no HEAD `b577e11` (worktree limpo) reproduz **9 falhas** (as 8 do
+notifier + `test_restauracao_pg`) e **88,69%** de cobertura, provando que a
+lacuna do piso de 90% é pré-existente (esta árvore: 88,73%).
+**Estado:** pronto e validado. Suíte completa **6214 passed / 17 skipped / 0
+failed** em três execuções (320 s, 282 s com `.env` exportado, 426 s no gate
+com `--cov`); `flutter analyze` limpo e `flutter test` **283 passed / 2
+skipped / 0 failed**. APK `site/OmegaDrakon*.apk` verificado em
+**1.47.3+2088** (`tools/verificar_apk_versao.py`: "OK: 2 APK(s)"). **Em
+aberto:** dono instalar o APK por cima e reiniciar `od-core` (MainPID 99721,
+de 02/12) para o `/admin` e o app usarem o código novo; nada de commit/push
+nem restart por esta sessão.
+
+---
+
+## 03/12/2026 — Correção do vermelho: versão herdada do ambiente derrubava 6 guardas
+
+**Autor:** OpenCode (DeepSeek V4.1 Flash Free) — continuação da validação do
+turno do botão "Reconhecer segurança".
+
+### Criados/Modificados
+
+- `tests/conftest.py` — remove `OD_VERSION` do ambiente da suíte antes dos
+  módulos de teste (mesmo padrão de `OD_ORCHESTRATOR_GRAPH`/`OD_CHAT_PROVIDERS`).
+- `docs/CHANGELOG.md`, `docs/README_VERSAO.md`,
+  `docs/ANALISE_SISTEMA_TODO.md` — registram a correção e a verdade do build
+  (APK publicado seguia `1.47.2+2087` à época; o bump `1.47.3+2088` estava só
+  nas fontes).
+
+### Intenção + estado
+
+**Intenção:** o processo que inicia a sessão exporta `OD_VERSION=1.47.2`; como
+`core/capabilities.py` prioriza `os.environ`, a suíte lia a versão velha e
+`test_version_policy` (5) + `test_docs_de_versao_completos_e_irmãos` (1)
+ficavam vermelhos mesmo com `.env`, fallback, pubspec, `_APP_VERSION_CODE`,
+site, CHANGELOG e README já em `1.47.3`. O conftest isola a variável para a
+suíte validar a fonte da verdade do repositório (regra 12), sem mudar a
+precedência de produção.
+**Estado:** pronto e validado. Gate completo **6169 passed / 24 skipped / 0
+failed** (318 s); focado das 6 guardas **10 passed**. Nada de commit/push nem
+restart (regra do orquestrador). *(Correção posterior, ver entrada acima: esse
+vermelho era só a primeira camada — às 20:35 restaram 8 falhas de host no
+notifier, e o APK já está em `1.47.3+2088`.)*
+
+---
+
+## 03/12/2026 — Botão "Reconhecer segurança" no app e no painel `/admin`
+
+**Autor:** Gemini 4 Hydrogen (via canal de desenvolvimento) — pedido do dono em
+`txt.txt`: *"onde foi parar o botão reconhece a seguranca no app"*.
+
+### Criados/Modificados
+
+- `integrations/api/server.py` — `GET /admin/vigia` passa a retornar
+  `pendentes_seguranca` e `total_seguranca`; painel `/admin` exibe alerta e
+  botão `Reconhecer segurança` via `data-acao="conhecer"` e
+  `data-alvo="seguranca"`.
+- `integrations/notifier.py` — mensagem de `net:seguranca` menciona o botão no
+  Painel do app/admin além do chat.
+- `app/lib/services/od_api.dart` — `OdEventoSeguranca`, `OdVigiaEstado`,
+  `getVigiaEstado()`, `conhecerSeguranca()` e `_tempoRelativo`.
+- `app/lib/screens/dashboard_screen.dart` — card **Vigia da Rede** mostra
+  eventos de segurança pendentes e o botão **Reconhecer segurança**.
+- `tests/test_api.py`, `app/test/vigia_rede_test.dart`, `docs/CHANGELOG.md`,
+  `iniciar/ATRIBUICOES.md`, `iniciar/session.json`,
+  `iniciar/2026-12-03_conversa_omegadrakon.md`.
+
+### Intenção + estado
+
+**Intenção:** responder por que o botão não aparecia no app (havia apenas botão
+para dispositivos desconhecidos em `pendentes_novos`, enquanto segurança só
+tinha suporte no backend/chat; no estado vivo em
+`logs/network_watchdog_estado.json` havia 2 eventos `sshd` em
+`pendentes_seguranca` com `pendentes_novos=[]`) e entregar o botão no app e no
+`/admin` reutilizando `POST /admin/vigia/conhecer`.
+**Estado:** código e testes verdes no repositório; o APK `1.47.3+2088` foi
+buildado/publicado em `site/` por origem não identificada (verificado em
+03/12 21:32) e falta reiniciar `od-core` para o `/admin` vivo usar
+`GET /admin/vigia` atualizado (não executado por regra do canal); o dono
+precisa instalar o APK por cima no celular.
+
+---
+
+## 02/12/2026 (lote anterior achado na árvore suja) — Páginas de conteúdo no app (`1.47.3+2088`)
+
+**Autor:** origem não identificada (13 arquivos encontrados não commitados na
+árvore em 03/12/2026; mantidos sem reverter conforme regra 24).
+
+### Arquivos do lote encontrado
+
+- `app/lib/screens/conteudo_screen.dart`,
+  `app/lib/screens/pagina_site_screen.dart`,
+  `app/test/conteudo_screen_test.dart` (novos),
+  `app/lib/screens/dashboard_screen.dart`, `app/pubspec.yaml`,
+  `core/capabilities.py`, `integrations/api/server.py`,
+  `docs/ANALISE_SISTEMA_TODO.md`, `docs/CHANGELOG.md`, `docs/README_VERSAO.md`,
+  `site/historico.html`, `site/index.html`.
+- **Estado:** testes Python/Flutter verdes, porém os APKs publicados em
+  `site/OmegaDrakon*.apk` ainda estavam em `1.47.2+2087` segundo
+  `tools/verificar_apk_versao.py`.
+
+---
+
 ## 02/12/2026 — Primeira mensagem após restart: 20,7 s → 915 ms (cold start do roteador)
 
 **Autor:** Freebuff (Buffy) — ordem do dono: *"sim"* para investigar a

@@ -188,3 +188,234 @@ def test_relatorio_conta_a_espera_dos_containers() -> None:
     })
 
     assert "containers: subiram em ~12.0s (espera do boot)" in texto
+
+
+# ---------------------------------------------------------------------------
+# Funções de apoio (relógio, comandos, ambiente, rede)
+# ---------------------------------------------------------------------------
+
+def test_uptime_lido_do_proc(monkeypatch) -> None:
+    class FakeProc:
+        def read_text(self):
+            return "123.45 67.89\n"
+
+    monkeypatch.setattr(v, "Path", lambda _: FakeProc())
+    assert v.uptime_s() == 123.45
+
+
+def test_uptime_ilegivel_devolve_zero(monkeypatch) -> None:
+    class FakeProc:
+        def read_text(self):
+            raise OSError("sem /proc")
+
+    monkeypatch.setattr(v, "Path", lambda _: FakeProc())
+    assert v.uptime_s() == 0.0
+
+    class FakeRuim:
+        def read_text(self):
+            return "nao-numero"
+
+    monkeypatch.setattr(v, "Path", lambda _: FakeRuim())
+    assert v.uptime_s() == 0.0
+
+
+def test_cmd_devolve_saida_ou_erro(monkeypatch) -> None:
+    class Resultado:
+        returncode = 0
+        stdout = " active \n"
+        stderr = ""
+
+    monkeypatch.setattr(v.subprocess, "run", lambda *a, **k: Resultado())
+    assert v._cmd(["systemctl", "is-active", "od-core"]) == (0, "active")
+
+    def explode(*a, **k):
+        raise OSError("sem binario")
+
+    monkeypatch.setattr(v.subprocess, "run", lambda *a, **k: Resultado())
+    monkeypatch.setattr(v.subprocess, "run", explode)
+    codigo, saida = v._cmd(["inexistente"])
+    assert codigo == 1 and "OSError" in saida
+
+
+def test_reboot_pendente_le_a_flag(monkeypatch) -> None:
+    class FakePath:
+        def __init__(self, existe: bool) -> None:
+            self.existe = existe
+
+        def exists(self) -> bool:
+            return self.existe
+
+    monkeypatch.setattr(v, "Path", lambda _: FakePath(True))
+    assert v.reboot_pendente() is True
+    monkeypatch.setattr(v, "Path", lambda _: FakePath(False))
+    assert v.reboot_pendente() is False
+
+
+def test_is_active_usuario_como_root_usa_runuser(monkeypatch) -> None:
+    chamadas = []
+    monkeypatch.setattr(v.os, "geteuid", lambda: 0)
+
+    def fake_cmd(cmd, timeout=20):
+        chamadas.append(cmd)
+        return 0, ""
+
+    monkeypatch.setattr(v, "_cmd", fake_cmd)
+
+    assert v._is_active_usuario("od-core.service") == "erro (0)"
+    assert chamadas[0][:3] == ["runuser", "-u", "alex"]
+    assert "XDG_RUNTIME_DIR=/run/user/1000" in chamadas[0]
+
+
+def test_is_active_usuario_como_alex_nao_usa_runuser(monkeypatch) -> None:
+    chamadas = []
+    monkeypatch.setattr(v.os, "geteuid", lambda: 1000)
+    monkeypatch.setattr(v, "_cmd", lambda cmd, timeout=20: chamadas.append(cmd) or (0, "active"))
+
+    assert v._is_active_usuario("od-core.service") == "active"
+    assert chamadas == [["systemctl", "--user", "is-active", "od-core.service"]]
+
+
+def test_env_prefere_ambiente_depois_arquivo(tmp_path, monkeypatch) -> None:
+    monkeypatch.setenv("OD_CHAVE_TESTE", "do-ambiente")
+    assert v._env("OD_CHAVE_TESTE") == "do-ambiente"
+
+    monkeypatch.delenv("OD_CHAVE_TESTE", raising=False)
+    monkeypatch.setattr(v, "RAIZ", tmp_path)
+    (tmp_path / ".env").write_text(
+        'OD_CHAVE_TESTE="do-arquivo"\nOUTRA=1\n', encoding="utf-8"
+    )
+    assert v._env("OD_CHAVE_TESTE") == "do-arquivo"
+    assert v._env("AUSENTE") == ""
+
+    monkeypatch.setattr(v, "RAIZ", tmp_path / "nao-existe")
+    assert v._env("OD_CHAVE_TESTE") == ""
+
+
+def test_ler_health_manda_a_chave(monkeypatch) -> None:
+    capturado = {}
+
+    class Resposta:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def read(self):
+            return b'{"status":"up"}'
+
+    def fake_urlopen(req, timeout=10):
+        capturado["req"] = req
+        capturado["timeout"] = timeout
+        return Resposta()
+
+    monkeypatch.setattr(v, "_env", lambda chave: "chave-123")
+    monkeypatch.setattr(v.urllib.request, "urlopen", fake_urlopen)
+
+    assert v._ler_health(timeout=7) == {"status": "up"}
+    assert capturado["req"].get_header("X-api-key") == "chave-123"
+    assert capturado["timeout"] == 7
+
+
+def test_esperar_health_tenta_ate_responder(monkeypatch) -> None:
+    respostas = iter([RuntimeError("subindo"), {"status": "up"}])
+    monkeypatch.setattr(v, "_ler_health", lambda: next(respostas))
+    monkeypatch.setattr(v.time, "sleep", lambda s: None)
+
+    dados = v.esperar_health(timeout_s=5)
+
+    assert dados["status"] == "up"
+    assert "_espera_s" in dados
+
+
+def test_esperar_health_esgotado_guarda_ultimo_erro(monkeypatch) -> None:
+    monkeypatch.setattr(v, "_ler_health", lambda: (_ for _ in ()).throw(RuntimeError("recusado")))
+    monkeypatch.setattr(v.time, "sleep", lambda s: None)
+    monkeypatch.setattr(v.time, "time", iter([0.0, 0.0, 9.0, 9.0]).__next__)
+
+    dados = v.esperar_health(timeout_s=5)
+
+    assert "RuntimeError: recusado" in dados["_erro"]
+    assert dados["_espera_s"] == 9.0
+
+
+def test_aguardar_transitorios_para_quando_health_cai(monkeypatch) -> None:
+    saude = {"checks": {"tool_homebox": {"ok": False}}}
+    monkeypatch.setattr(v, "_ler_health", lambda: (_ for _ in ()).throw(OSError("caiu")))
+    monkeypatch.setattr(v.time, "sleep", lambda s: None)
+    monkeypatch.setattr(v, "JANELA_TRANSITORIOS_S", 30)
+
+    # timeout_s alto: só a exceção da releitura encerra a espera.
+    resultado = v.aguardar_transitorios(saude, timeout_s=30)
+
+    assert resultado["checks"] == {"tool_homebox": {"ok": False}}
+    assert "_espera_transitorios_s" in resultado
+
+
+def test_coletar_marca_check_real_e_timer_fora(monkeypatch) -> None:
+    monkeypatch.setattr(v, "uptime_s", lambda: 60.0)
+    monkeypatch.setattr(v, "esperar_health", lambda timeout_s=180: {
+        "status": "degraded", "_espera_s": 1.0,
+        "checks": {"database": {"ok": True}, "foo": {"ok": False}},
+    })
+    monkeypatch.setattr(v, "_is_active_usuario", lambda nome: "active")
+
+    def fake_cmd(cmd, timeout=20):
+        if cmd[-1] == "od-io-probe.timer":
+            return 0, "inactive"
+        return 0, "active"
+
+    monkeypatch.setattr(v, "_cmd", fake_cmd)
+    monkeypatch.setattr(v, "reboot_pendente", lambda: False)
+
+    r = v.coletar()
+
+    assert any("check foo não está ok" in p for p in r["problemas"])
+    assert any("timer od-io-probe.timer: inactive" in p for p in r["problemas"])
+
+
+def test_enviar_telegram_sem_credencial_nao_chama_rede(monkeypatch) -> None:
+    monkeypatch.setattr(v, "_env", lambda chave: "")
+    assert v.enviar_telegram("oi") is False
+
+
+def test_enviar_telegram_sucesso_e_falha(monkeypatch) -> None:
+    monkeypatch.setattr(
+        v, "_env",
+        lambda chave: "token" if chave == "TELEGRAM_BOT_TOKEN" else "123, 456",
+    )
+
+    class Resposta:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return None
+
+        def read(self):
+            return b'{"ok": true}'
+
+    monkeypatch.setattr(v.urllib.request, "urlopen", lambda req, timeout=30: Resposta())
+    assert v.enviar_telegram("oi") is True
+
+    def explode(*a, **k):
+        raise OSError("sem internet")
+
+    monkeypatch.setattr(v.urllib.request, "urlopen", explode)
+    assert v.enviar_telegram("oi") is False
+
+
+def test_main_com_envio_registra_resultado(monkeypatch, tmp_path, capsys) -> None:
+    monkeypatch.setattr(v, "ESTADO", tmp_path / "pos_reboot.json")
+    monkeypatch.setattr(v, "coletar", lambda: {
+        "ok": True, "problemas": [], "uptime_s": 60.0, "recem_iniciado": True,
+        "health_status": "up", "checks": 5, "servicos": {}, "timers": {},
+        "kernel": "6.8", "reboot_pendente": False,
+    })
+    monkeypatch.setattr(v, "enviar_telegram", lambda texto: True)
+
+    assert v.main([]) == 0
+
+    saida = capsys.readouterr().out
+    assert "telegram: enviado" in saida
+    assert json.loads((tmp_path / "pos_reboot.json").read_text())["telegram"] is True

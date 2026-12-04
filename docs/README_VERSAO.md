@@ -7,6 +7,41 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.47.3] — CONTEÚDO DO SITE NO APP: LEGADO, ECOSSISTEMA, AVATARES, HISTÓRICO E MAPA 🜂 (2026-12-02)
+
+**Bump PATCH**, versionCode **2088**.
+
+### 1. Pedido
+
+Sequência de *"todas as opções do site no app"* — item **Páginas de
+conteúdo** do TODO, depois da Rádio e do Marketplace.
+
+### 2. App
+
+`conteudo_screen.dart` com três seções: **A marca** (Legado), **Ecossistema**
+(Marca Mãe, Systems, Living Systems, Nicoly Valentina, FAB) e **Pessoas,
+história e mapa** (Avatares da Plêiade, Histórico, ProtoMaps). Card "Conteúdo
+do site" no fim do Painel. A leitura é **dentro do app**
+(`pagina_site_screen.dart`, `webview_flutter 4.14.1`), com "Abrir no
+navegador" no menu — decisão de 19/10 (sem webview) revista a pedido do dono,
+porque ela era para a Caixa/Calibre, não para estas páginas.
+
+### 3. Prova
+
+`flutter analyze` limpo; **2/2** no teste novo; suíte do app **283/2/0**;
+Python **6214/17/0** em três execuções (a última com `--cov`). O gate de
+cobertura oficial fica em **88,73%** — **pré-existente** (o HEAD `b577e11`
+dá 88,69% e reproduz 9 falhas de host), não introduzido por esta versão. Os
+APKs em `site/` já estão em **`1.47.3+2088`** (`tools/verificar_apk_versao.py`:
+*OK: 2 APK(s)*; build de 03/12 21:32 de origem não identificada, preservado);
+falta o dono instalar por cima e reiniciar o `od-core`.
+
+### 4. Limites
+
+As páginas continuam nas do site (fonte única). O mapa nativo com MapLibre
+fica para o fim da sequência; o WebView foi validado por análise/teste, não
+visto em aparelho.
+
 ## [1.47.2] — MARKETPLACE DE PLUGINS NO APP E O SERVIÇO RELIGADO 🜂 (2026-12-02)
 
 **Bump PATCH**, versionCode **2087**.

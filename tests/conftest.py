@@ -59,6 +59,17 @@ VARS_RUNTIME = (
 for _variavel_de_runtime in VARS_RUNTIME:
     os.environ.pop(_variavel_de_runtime, None)
 
+# Guarda da versão (03/12/2026): a cascata/orquestrador também exporta o
+# `OD_VERSION` do processo que o iniciou. Se o serviço estava na versão
+# anterior quando a sessão começou, a suíte herdava um valor velho
+# (1.47.2) e as 6 guardas de versionamento ficavam vermelhas mesmo com
+# `.env`, `core/capabilities.py`, pubspec, site e CHANGELOG já no bump
+# novo — o mesmo padrão das variáveis de runtime acima. A fonte da verdade
+# do repositório é o `.env` (regra 12); o ambiente da suíte não pode
+# sobrescrevê-la. Testes que precisam simular outro valor usam
+# `monkeypatch.setenv` + reimportação local.
+os.environ.pop("OD_VERSION", None)
+
 # Janela de boot do /health (26/11/2026): `build_health()` marca `tool_*`/`mqtt`
 # falhando como `starting` nos primeiros 5 min depois do boot. A suíte não pode
 # depender do uptime da MÁQUINA — rodar o gate logo após um reboot mudaria o

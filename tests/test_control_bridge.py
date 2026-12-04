@@ -200,3 +200,171 @@ class TestExecute:
         monkeypatch.setattr(bridge, "OD_ROOT", tmp_path)
         with pytest.raises(PermissionError):
             bridge.execute("ls /home/alex/nicky", timeout=5)
+
+
+# ---------------------------------------------------------------------------
+# Handler HTTP — as duas portas e as respostas de erro
+# ---------------------------------------------------------------------------
+
+class _HandlerFalso:
+    """Instância mínima do Handler com I/O e transporte dublados."""
+
+    def __init__(self, path="/execute", corpo=b"", headers=None) -> None:
+        self.path = path
+        self.headers = headers or {}
+        self.rfile = __import__("io").BytesIO(corpo)
+        self.wfile = __import__("io").BytesIO()
+        self.status = None
+        self.headers_enviados = []
+        self.corpo_enviado = b""
+
+    def send_response(self, status):
+        self.status = status
+
+    def send_header(self, chave, valor):
+        self.headers_enviados.append((chave, valor))
+
+    def end_headers(self):
+        pass
+
+
+def _handler(corpo=b"", path="/execute", headers=None):
+    h = _HandlerFalso(path=path, corpo=corpo, headers=headers)
+    # Liga os métodos reais ao dublê de transporte.
+    for nome in ("_send", "do_GET", "do_POST", "log_message"):
+        setattr(h, nome, getattr(bridge.Handler, nome).__get__(h, type(h)))
+    return h
+
+
+def _headers_json(corpo: bytes) -> dict:
+    return {"Content-Length": str(len(corpo))}
+
+
+class TestHandlerHTTP:
+    def test_send_escreve_json_com_content_length(self) -> None:
+        h = _handler()
+
+        h._send(200, {"status": "ok"})
+
+        assert h.status == 200
+        assert ("Content-Type", "application/json") in h.headers_enviados
+        assert ("Content-Length", str(len(h.wfile.getvalue()))) in h.headers_enviados
+        assert json.loads(h.wfile.getvalue()) == {"status": "ok"}
+
+    def test_get_health_e_404(self) -> None:
+        h = _handler(path="/health")
+        h.do_GET()
+        assert h.status == 200
+        assert json.loads(h.wfile.getvalue())["service"] == "od-control-bridge"
+
+        h = _handler(path="/outro")
+        h.do_GET()
+        assert h.status == 404
+        assert json.loads(h.wfile.getvalue())["message"] == "not found"
+
+    def test_post_executa_comando(self, monkeypatch) -> None:
+        monkeypatch.setattr(bridge, "audit", lambda evento: None)
+        monkeypatch.setattr(bridge, "execute", lambda comando, timeout: {
+            "status": "ok", "command": comando, "timeout": timeout,
+        })
+        corpo = json.dumps({"command": "pwd", "timeout": 7}).encode()
+        h = _handler(corpo=corpo, headers=_headers_json(corpo))
+
+        h.do_POST()
+
+        assert h.status == 200
+        dados = json.loads(h.wfile.getvalue())
+        assert dados == {"status": "ok", "command": "pwd", "timeout": 7}
+
+    def test_post_rota_errada_e_404(self) -> None:
+        h = _handler(path="/nada")
+        h.do_POST()
+        assert h.status == 404
+
+    def test_post_tamanho_invalido_e_negado(self, monkeypatch) -> None:
+        auditados = []
+        monkeypatch.setattr(bridge, "audit", lambda evento: auditados.append(evento))
+        h = _handler(corpo=b"", headers={"Content-Length": "0"})
+
+        h.do_POST()
+
+        assert h.status == 403
+        assert json.loads(h.wfile.getvalue())["status"] == "denied"
+        assert auditados[-1]["event"] == "rejected"
+
+    def test_post_json_invalido_e_negado(self, monkeypatch) -> None:
+        monkeypatch.setattr(bridge, "audit", lambda evento: None)
+        corpo = b"{nao e json"
+        h = _handler(corpo=corpo, headers=_headers_json(corpo))
+
+        h.do_POST()
+
+        assert h.status == 403
+        assert json.loads(h.wfile.getvalue())["error"] == "JSONDecodeError"
+
+    def test_post_timeout_vira_408(self, monkeypatch) -> None:
+        auditados = []
+        monkeypatch.setattr(bridge, "audit", lambda evento: auditados.append(evento))
+
+        def estoura(comando, timeout):
+            raise __import__("subprocess").TimeoutExpired(["pwd"], timeout)
+
+        monkeypatch.setattr(bridge, "execute", estoura)
+        corpo = json.dumps({"command": "pwd"}).encode()
+        h = _handler(corpo=corpo, headers=_headers_json(corpo))
+
+        h.do_POST()
+
+        assert h.status == 408
+        assert json.loads(h.wfile.getvalue())["status"] == "timeout"
+        assert auditados[-1]["event"] == "timeout"
+
+    def test_log_message_vai_para_auditoria(self, monkeypatch) -> None:
+        auditados = []
+        monkeypatch.setattr(bridge, "audit", lambda evento: auditados.append(evento))
+        h = _handler()
+
+        h.log_message('"%s" %s', "GET /health", "200")
+
+        assert auditados == [{
+            "event": "http", "message": '"GET /health" 200',
+        }]
+
+
+# ---------------------------------------------------------------------------
+# main — root é proibido e o servidor é fechado no finally
+# ---------------------------------------------------------------------------
+
+class _ServidorFalso:
+    def __init__(self, endereco, handler) -> None:
+        self.endereco = endereco
+        self.handler = handler
+        self.fechado = False
+
+    def serve_forever(self) -> None:
+        raise KeyboardInterrupt
+
+    def server_close(self) -> None:
+        self.fechado = True
+
+
+def test_main_recusa_rodar_como_root(monkeypatch) -> None:
+    monkeypatch.setattr(bridge.os, "geteuid", lambda: 0)
+    with pytest.raises(RuntimeError):
+        bridge.main()
+
+
+def test_main_sobe_e_fecha_servidor(monkeypatch, capsys) -> None:
+    auditados = []
+    monkeypatch.setattr(bridge.os, "geteuid", lambda: 1000)
+    monkeypatch.setattr(bridge.os, "getuid", lambda: 1000)
+    monkeypatch.setattr(bridge, "audit", lambda evento: auditados.append(evento))
+    monkeypatch.setattr(bridge, "ThreadingHTTPServer", _ServidorFalso)
+    monkeypatch.setattr(bridge, "ensure_runtime", lambda: None)
+
+    with pytest.raises(KeyboardInterrupt):
+        bridge.main()
+
+    assert "OD Control Bridge listening" in capsys.readouterr().out
+    assert auditados[0]["event"] == "startup"
+    assert auditados[0]["uid"] == 1000

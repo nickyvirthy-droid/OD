@@ -761,7 +761,8 @@ def _check_network(notifier: "ProactiveNotifier") -> CheckResult:
                     f"pendente(s) — última: "
                     f"[{ultima.get('origem', '?')}] "
                     f"{str(ultima.get('msg', '?'))[:140]}. "
-                    f"Para reconhecer, responda no chat: 'reconhece a segurança'."
+                    f"Para reconhecer, use o botão no Painel do app/admin ou "
+                    f"responda no chat: 'reconhece a segurança'."
                 ),
             )
 

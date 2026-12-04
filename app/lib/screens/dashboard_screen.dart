@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../services/od_api.dart';
+import 'conteudo_screen.dart';
 import 'curadoria_screen.dart';
 import 'marketplace_screen.dart';
 
@@ -42,6 +43,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   List<OdDecisaoRadio> _decisoesRadio = const [];
   String? _erroDecisoes;
   List<OdDispositivoPendente> _vigiaPendentes = const [];
+  List<OdEventoSeguranca> _vigiaSeguranca = const [];
   String? _erroVigia;
   final TextEditingController _ideiasController = TextEditingController();
   final TextEditingController _respostaController = TextEditingController();
@@ -105,19 +107,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 : 'Não consegui carregar as decisões da rádio.';
           });
         }
-        // Vigia da Rede (19/11): o aviso "dispositivo desconhecido" chegava
-        // sem botão na tela. Best-effort — falha não derruba o painel.
+        // Vigia da Rede (19/11): dispositivos desconhecidos e eventos de
+        // segurança pendentes. Best-effort — falha não derruba o painel.
         try {
-          final pendentes = await widget.api.listVigiaPendentes();
+          final vigia = await widget.api.getVigiaEstado();
           if (!mounted) return;
           setState(() {
-            _vigiaPendentes = pendentes;
+            _vigiaPendentes = vigia.pendentes;
+            _vigiaSeguranca = vigia.pendentesSeguranca;
             _erroVigia = null;
           });
         } catch (e) {
           if (!mounted) return;
           setState(() {
             _vigiaPendentes = const [];
+            _vigiaSeguranca = const [];
             _erroVigia = e is OdApiError
                 ? e.message
                 : 'Não consegui carregar o Vigia da Rede.';
@@ -489,6 +493,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
           ),
+
           if (_isAdmin) ...[
             const SizedBox(height: 16),
             Text('Admin', style: Theme.of(context).textTheme.titleMedium),
@@ -509,6 +514,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 16),
             _buildLimitacoesCard(),
           ],
+          const SizedBox(height: 16),
+          _buildConteudoCard(),
           const SizedBox(height: 24),
         ],
       ),
@@ -973,6 +980,32 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
+  // -- Conteúdo do site (sequência, 02/12) -------------------------------
+  //
+  // Legado, ecossistema, avatares e histórico são páginas de leitura; o
+  // mapa fecha a lista. Decisão de 19/10 (sem webview) revista em 02/12: a
+  // leitura acontece DENTRO do app (ConteudoScreen/PaginaSiteScreen), com
+  // "Abrir no navegador" como saída no menu da página.
+  Widget _buildConteudoCard() => Card(
+        child: ListTile(
+          leading: const Icon(Icons.auto_stories_outlined),
+          title: const Text('Conteúdo do site'),
+          subtitle: const Text(
+            'Legado, ecossistema, avatares, histórico e mapa — leitura aqui dentro.',
+          ),
+          trailing: FilledButton.tonal(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ConteudoScreen(api: widget.api),
+                ),
+              );
+            },
+            child: const Text('Abrir'),
+          ),
+        ),
+      );
+
   // -- Rádio: curadoria do acervo (ordem do dono, 17/11) -----------------
   //
   // Mesma curadoria do painel /admin e do /radio-pro, agora no celular:
@@ -1104,11 +1137,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // -- Vigia da Rede (ordem do dono, 19/11) --------------------------------
   //
-  // O aviso de dispositivo desconhecido chega no Telegram e no app; até
-  // 19/11 não existia botão onde o aviso aparecia. Reconhecer encerra os
-  // avisos; bloquear é modo de operador (lista de negação do roteador, até
-  // ~2 min) e pede confirmação — mesma regra do painel /admin e do chat
-  // ("reconhece o 2" / "bloqueia o 2").
+  // O aviso de dispositivo desconhecido ou evento de segurança chega no
+  // Telegram e no app; Reconhecer encerra os avisos na hora; bloquear é
+  // modo de operador (lista de negação do roteador, até ~2 min) e pede
+  // confirmação — mesma regra do painel /admin e do chat ("reconhece o 2" /
+  // "bloqueia o 2" / "reconhece a segurança").
+  String _tituloVigia() {
+    if (_vigiaPendentes.isEmpty && _vigiaSeguranca.isEmpty) {
+      return 'Vigia da Rede';
+    }
+    if (_vigiaPendentes.isNotEmpty && _vigiaSeguranca.isEmpty) {
+      return 'Vigia da Rede — ${_vigiaPendentes.length} '
+          'dispositivo(s) desconhecido(s)';
+    }
+    if (_vigiaPendentes.isEmpty) {
+      return 'Vigia da Rede — ${_vigiaSeguranca.length} '
+          'evento(s) de segurança';
+    }
+    return 'Vigia da Rede — ${_vigiaPendentes.length} dispositivo(s) · '
+        '${_vigiaSeguranca.length} segurança';
+  }
+
+  String _subtituloVigia() {
+    if (_erroVigia != null) return _erroVigia!;
+    if (_vigiaPendentes.isEmpty && _vigiaSeguranca.isEmpty) {
+      return 'Nenhum dispositivo desconhecido nem evento de segurança pendente.';
+    }
+    if (_vigiaPendentes.isNotEmpty) {
+      return 'Reconhecer é da casa; bloquear põe o aparelho na '
+          'lista de negação do roteador.';
+    }
+    return 'Eventos de segurança pendentes (roteador ou SSH).';
+  }
+
   Widget _buildVigiaCard() {
     final tema = Theme.of(context);
     return Card(
@@ -1117,25 +1178,58 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           ListTile(
             leading: const Icon(Icons.router_outlined),
-            title: Text(
-              _vigiaPendentes.isEmpty
-                  ? 'Vigia da Rede'
-                  : 'Vigia da Rede — ${_vigiaPendentes.length} '
-                      'dispositivo(s) desconhecido(s)',
-            ),
-            subtitle: Text(
-              _erroVigia ??
-                  (_vigiaPendentes.isEmpty
-                      ? 'Nenhum dispositivo desconhecido pendente.'
-                      : 'Reconhecer é da casa; bloquear põe o aparelho na '
-                          'lista de negação do roteador.'),
-            ),
+            title: Text(_tituloVigia()),
+            subtitle: Text(_subtituloVigia()),
             trailing: IconButton(
               tooltip: 'Atualizar o Vigia',
               icon: const Icon(Icons.refresh),
               onPressed: _refresh,
             ),
           ),
+          if (_vigiaSeguranca.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Segurança (${_vigiaSeguranca.length} evento(s) '
+                    'pendente(s))',
+                    style: tema.textTheme.labelLarge?.copyWith(
+                      color: tema.colorScheme.error,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  for (final ev in _vigiaSeguranca.reversed.take(3))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        ev.quandoLabel.isEmpty
+                            ? ev.rotulo
+                            : '${ev.rotulo} (${ev.quandoLabel})',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: tema.textTheme.bodySmall?.copyWith(
+                          color: tema.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  if (_vigiaSeguranca.length > 3)
+                    Text(
+                      '+${_vigiaSeguranca.length - 3} evento(s) anterior(es)',
+                      style: tema.textTheme.bodySmall?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  const SizedBox(height: 6),
+                  FilledButton.tonalIcon(
+                    onPressed: _conhecerSeguranca,
+                    icon: const Icon(Icons.verified_user_outlined, size: 18),
+                    label: const Text('Reconhecer segurança'),
+                  ),
+                ],
+              ),
+            ),
           for (final p in _vigiaPendentes)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 8, 8),
@@ -1173,25 +1267,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Future<void> _conhecerVigia(OdDispositivoPendente p) async {
+  Future<void> _executarVigiaAcao(
+    Future<String> Function() acao, {
+    required String prefixo,
+    required String fallbackErro,
+  }) async {
     try {
-      final mensagem = await widget.api.conhecerDispositivo(p.mac);
+      final mensagem = await acao();
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('✓ $mensagem')),
-      );
+      _snack('$prefixo $mensagem');
       await _refresh();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e is OdApiError
-              ? e.message
-              : 'Falha ao reconhecer: tente de novo.'),
-        ),
-      );
+      _snack(e is OdApiError ? e.message : fallbackErro);
     }
   }
+
+  Future<void> _conhecerVigia(OdDispositivoPendente p) => _executarVigiaAcao(
+        () => widget.api.conhecerDispositivo(p.mac),
+        prefixo: '✓',
+        fallbackErro: 'Falha ao reconhecer: tente de novo.',
+      );
+
+  Future<void> _conhecerSeguranca() => _executarVigiaAcao(
+        widget.api.conhecerSeguranca,
+        prefixo: '✓',
+        fallbackErro: 'Falha ao reconhecer segurança: tente de novo.',
+      );
 
   Future<void> _bloquearVigia(OdDispositivoPendente p) async {
     final ok = await showDialog<bool>(
@@ -1215,23 +1317,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
     if (ok != true) return;
-    try {
-      final mensagem = await widget.api.bloquearDispositivo(p.mac);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('🛑 $mensagem')),
-      );
-      await _refresh();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e is OdApiError
-              ? e.message
-              : 'Falha ao bloquear: tente de novo.'),
-        ),
-      );
-    }
+    await _executarVigiaAcao(
+      () => widget.api.bloquearDispositivo(p.mac),
+      prefixo: '🛑',
+      fallbackErro: 'Falha ao bloquear: tente de novo.',
+    );
   }
 
   Future<void> _decidirRadio(OdDecisaoRadio item, bool permitir) async {

@@ -12,6 +12,117 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.47.3] — Conteúdo do site no app: legado, ecossistema, avatares, histórico e mapa 🜂 (2026-12-02)
+
+**Bump PATCH**, versionCode **2088**. Fontes: `.env` (`OD_VERSION`),
+`core/capabilities.py`, `app/pubspec.yaml`, `integrations/api/server.py`,
+`site/index.html`, `site/historico.html` (83 lançamentos) e
+`docs/README_VERSAO.md`.
+
+### Pedido e sequência
+
+Continuação de "todas as opções do site no app" (ordem de 02/12), no item
+**Páginas de conteúdo** do TODO — depois da Rádio (1.47.1) e do Marketplace
+(1.47.2), e antes do mapa, que exige lib nativa de tiles.
+
+### Decisão revista (ordem do dono, 02/12)
+
+O dono avisou: *"quando fala decisão do dono, verifique o que é mais viável e
+melhor, nem sempre uma decisão minha continua viável para o momento atual"*.
+A regra de 19/10 — **sem webview** — foi tomada para a **Caixa de arquivos e
+o Calibre**, que têm login e fluxo próprios; aplicá-la às páginas de conteúdo
+deixava a leitura fora do app. Reavaliado: `webview_flutter 4.14.1` está
+disponível e o app já permite HTTP (`usesCleartextTraffic`), então a leitura
+passou a ser **dentro do app**, com "Abrir no navegador" como saída. A versão
+anterior (navegador externo) chegou a ser escrita e testada, mas foi
+substituída antes do release.
+
+### O que entrou
+
+- `app/lib/screens/conteudo_screen.dart`: três seções — **A marca** (Legado),
+  **Ecossistema** (Marca Mãe, Systems, Living Systems, Nicoly Valentina, FAB)
+  e **Pessoas, história e mapa** (Avatares da Plêiade, Histórico, ProtoMaps)
+  — cada uma com título, resumo e ícone.
+- `app/lib/screens/pagina_site_screen.dart`: leitor **WebView** com progresso,
+  recarregar, erro honesto ("confere se o Tailscale está ligado") e menu
+  **Abrir no navegador**. JavaScript ligado (as páginas usam `od-nav.js`);
+  erro de recurso secundário (tile/fonte) não esconde a página.
+- Dependência nova: `webview_flutter ^4.14.1` (não havia nenhuma).
+- Card **Conteúdo do site** no fim do Painel, fora do bloco admin — o
+  conteúdo é público e o rodapé já tem 9 abas.
+
+### Prova
+
+- `app/test/conteudo_screen_test.dart` **2/2**: seções e páginas listadas e
+  URL montada sem `//site/` com baseUrl terminando em barra (o WebView em si
+  não é instanciado no teste).
+- `flutter analyze` sem issues; suíte do app **283 passed / 2 skipped / 0
+  failed**; gate Python **6214 / 17 / 0**.
+- **APK:** os dois arquivos em `site/` já estão em **`1.47.3+2088`**
+  (`tools/verificar_apk_versao.py` → *OK: 2 APK(s)*; arquivos de 03/12
+  21:32, build de origem não identificada, preservado). Falta o dono instalar
+  por cima e reiniciar o `od-core` para o `/admin` vivo usar o código novo.
+
+### Limites
+
+As páginas continuam sendo as do site (fonte única). O mapa abre no WebView,
+mas a versão nativa com MapLibre fica para o fim da sequência. O WebView não
+foi visto num aparelho (não há celular/display aqui): validado por análise e
+teste de widget.
+
+### Vigia da Rede — Reconhecer segurança no app e no painel (2026-12-03)
+
+- **Achado:** `network_conhecer(alvo="seguranca")`, `POST /admin/vigia/conhecer`
+  e o fastpath do chat (`"reconhece a segurança"`) já existiam no backend, mas
+  `GET /admin/vigia` (`integrations/api/server.py`) devolvia apenas
+  `pendentes` (`pendentes_novos`), omitindo `pendentes_seguranca`. Por isso,
+  quando havia apenas eventos de segurança (como os 2 eventos de `sshd` vivos
+  em `logs/network_watchdog_estado.json`), o card **Vigia da Rede** no app
+  (`app/lib/screens/dashboard_screen.dart`) mostrava *"Nenhum dispositivo
+  desconhecido pendente."* e nenhum botão.
+- **Mudança:**
+  - `integrations/api/server.py`: `GET /admin/vigia` agora inclui
+    `pendentes_seguranca` e `total_seguranca`; seção **Vigia da Rede** do
+    `/admin` ganhou banner condicional e botão `Reconhecer segurança` usando o
+    mesmo despacho `data-acao="conhecer"` / `data-alvo="seguranca"`.
+  - `integrations/notifier.py`: detalhe do alerta `net:seguranca` aponta o
+    botão no Painel do app/admin além do chat.
+  - `app/lib/services/od_api.dart`: `OdEventoSeguranca`, `OdVigiaEstado`,
+    `getVigiaEstado()`, `conhecerSeguranca()` (reutilizando `POST
+    /admin/vigia/conhecer`) e helper compartilhado `_tempoRelativo`.
+  - `app/lib/screens/dashboard_screen.dart`: card **Vigia da Rede** exibe
+    eventos de segurança pendentes e o botão **Reconhecer segurança** quando
+    há pendências, compartilhando `_executarVigiaAcao` com as ações de
+    dispositivo.
+- **Testes:** `tests/test_api.py` (+1 `test_seguranca_sai_no_status_e_reconhece_pelo_painel`,
+  ajustes em `TestAdminVigia`) e `app/test/vigia_rede_test.dart` (+2 testes de
+  API e widget).
+- **Correção do vermelho da suíte (03/12):** dois vermelhos distintos. O
+  primeiro (16:10, 6 falhas) era o `OD_VERSION=1.47.2` exportado pelo processo
+  que inicia a sessão: a suíte herdava o valor velho e as 6 guardas de versão
+  (`test_version_policy` + `test_docs_de_versao_completos_e_irmãos`) ficavam
+  vermelhas mesmo com todas as fontes já em `1.47.3`. `tests/conftest.py`
+  remove `OD_VERSION` do ambiente da suíte (mesmo padrão das variáveis de
+  runtime) e a versão lida é a fonte da verdade do repositório (`.env`). O
+  segundo (20:35, 8 falhas) era o HOST: com RAM/swap sob pressão,
+  `_check_memoria` emitia `memoria:pressao` e quebrava contagens fixas em
+  `tests/test_notifier.py`; esses testes agora injetam os checks de LLM/
+  orchestrator e o check de memória fica fora, sem afrouxar asserção de
+  produto. Fechamento: **6214 passed / 17 skipped / 0 failed**. O gate de
+  cobertura ficou em 88,73% (pré-existente: 88,69% no HEAD), não mascarado.
+- **Fechamento do gate de cobertura (03/12, terceiro vermelho):** o
+  orquestrador reprovava a sessão mesmo com 0 falhas porque o `--cov-fail-under=90`
+  ficava em 88,73%. A lacuna foi fechada com testes reais nas ferramentas que
+  estavam fora da régua, sem omitir arquivo nem afrouxar o piso:
+  `tests/test_medir_cascata_ias.py` (classificação/ordenação/JSON da cascata),
+  `tests/test_medir_rag_hibrido.py` (medição antes/depois do I2),
+  `tests/test_recalibrar_piso_hibrido.py` (coleta/grid/decisão do piso lexical),
+  ampliação de `tests/test_validar_pos_reboot.py`,
+  `tests/test_restauracao_pg.py`, `tests/test_control_bridge.py` e
+  `tests/test_multi_ia.py`. Gate completo: **6292 passed / 17 skipped / 0
+  failed**, cobertura **90,09%** (35930 linhas, 3559 descobertas) e
+  `--cov-fail-under=90` atingido.
+
 ## [1.47.2] — Marketplace de plugins no app (e o serviço que respondia 503) 🜂 (2026-12-02)
 
 **Bump PATCH**, versionCode **2087**.

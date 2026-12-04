@@ -33,10 +33,18 @@ const _pendente = {
   'desde': '2026-11-16T18:09:50-03:00',
 };
 
-/// Painel do DONO com o Vigia configurável. `pendentes` muda para vazio
-/// depois da ação, como o servidor faz ao resolver.
+const _eventoSeguranca = {
+  'origem': 'sshd',
+  'msg': 'Failed password for alex from 192.168.0.227 port 64838 ssh2',
+  'ts_evento': '2026-12-02T14:37:55-03:00',
+};
+
+/// Painel do DONO com o Vigia configurável. `pendentes` e
+/// `pendentes_seguranca` mudam para vazio depois da ação, como o servidor
+/// faz ao resolver.
 OdApi _apiDono({
   List<Map<String, dynamic>>? pendentes,
+  List<Map<String, dynamic>>? pendentesSeguranca,
   List<String>? posts,
   int statusAcao = 200,
   Map<String, dynamic>? corpoAcao,
@@ -69,10 +77,12 @@ OdApi _apiDono({
         case '/admin/vigia':
           chamadasVigia++;
           final lista = pendentes ?? const [_pendente];
+          final seg = pendentesSeguranca ?? const <Map<String, dynamic>>[];
           return _json({
             'ok': true,
             'existe': true,
             'pendentes': chamadasVigia == 1 ? lista : <Object>[],
+            'pendentes_seguranca': chamadasVigia == 1 ? seg : <Object>[],
           });
         case '/admin/vigia/conhecer':
         case '/admin/vigia/bloquear':
@@ -145,6 +155,27 @@ void main() {
       expect(mensagem, 'feito');
       expect(posts.single, startsWith('/admin/vigia/conhecer'));
       expect(posts.single, contains('"alvo":"A2:E5"'));
+    });
+
+    test('getVigiaEstado lê segurança e conhecerSeguranca manda alvo seguranca',
+        () async {
+      final posts = <String>[];
+      final api = _apiDono(
+        pendentes: const [],
+        pendentesSeguranca: const [_eventoSeguranca],
+        posts: posts,
+      );
+      final estado = await api.getVigiaEstado();
+      expect(estado.pendentes, isEmpty);
+      expect(estado.pendentesSeguranca, hasLength(1));
+      expect(estado.pendentesSeguranca.single.origem, 'sshd');
+      expect(estado.pendentesSeguranca.single.rotulo,
+          contains('Failed password'));
+
+      final msg = await api.conhecerSeguranca();
+      expect(msg, 'feito');
+      expect(posts.single, startsWith('/admin/vigia/conhecer'));
+      expect(posts.single, contains('"alvo":"seguranca"'));
     });
 
     test('403 tem texto de dono; erro do servidor é repassado', () async {
@@ -242,6 +273,46 @@ void main() {
 
       expect(pedidos, isNot(contains('/admin/vigia')));
       expect(find.textContaining('Vigia da Rede'), findsNothing);
+    });
+
+    testWidgets(
+        'eventos de segurança pendentes mostram o botão Reconhecer segurança',
+        (tester) async {
+      tester.view.physicalSize = const Size(1400, 1600);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      final posts = <String>[];
+      await tester.pumpWidget(MaterialApp(
+        home: Scaffold(
+          body: DashboardScreen(
+            api: _apiDono(
+              pendentes: const [],
+              pendentesSeguranca: const [_eventoSeguranca, _eventoSeguranca],
+              posts: posts,
+            ),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Vigia da Rede — 2 evento(s) de segurança'),
+          findsOneWidget);
+      expect(find.textContaining('Failed password'), findsAtLeastNWidgets(1));
+
+      await tester.ensureVisible(find.text('Reconhecer segurança'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Reconhecer segurança'));
+      await tester.pumpAndSettle();
+
+      expect(posts.single, startsWith('/admin/vigia/conhecer'));
+      expect(posts.single, contains('"alvo":"seguranca"'));
+      expect(find.textContaining('feito'), findsOneWidget);
+      expect(find.text('Reconhecer segurança'), findsNothing);
+      expect(
+        find.textContaining('Nenhum dispositivo desconhecido nem evento de'),
+        findsOneWidget,
+      );
     });
   });
 }

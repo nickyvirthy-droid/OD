@@ -5172,7 +5172,10 @@ class TestAdminVigia:
     produção nunca é tocado por estes testes)."""
 
     @staticmethod
-    def _isolado(tmp_path: Path, monkeypatch, pendentes: str = "[]"):
+    def _isolado(
+        tmp_path: Path, monkeypatch, pendentes: str = "[]",
+        pendentes_seg: str = "[]",
+    ):
         from tools.monitor import network_watchdog as vigia
         monkeypatch.setattr(vigia, "LOG_DIR", tmp_path)
         monkeypatch.setattr(
@@ -5187,7 +5190,8 @@ class TestAdminVigia:
                 "nota": "",
             }},
             "pendentes_novos": json.loads(pendentes),
-            "pendentes_seguranca": [], "ciclos": 12,
+            "pendentes_seguranca": json.loads(pendentes_seg),
+            "ciclos": 12,
             "ultima_varredura": {"ts": "2026-11-19T14:00:00"},
         }), encoding="utf-8")
 
@@ -5203,6 +5207,8 @@ class TestAdminVigia:
         assert status == 200
         assert data["ok"] is True and data["existe"] is False
         assert data["pendentes"] == []
+        assert data["pendentes_seguranca"] == []
+        assert data["total_seguranca"] == 0
 
     def test_pendente_sai_numerado_com_status(
         self, serve, tmp_path: Path, monkeypatch,
@@ -5316,8 +5322,9 @@ class TestAdminVigia:
         html = _ADMIN_PAGE_HTML
         assert "Vigia da Rede (dispositivo desconhecido)" in html
         for ident in ("vigia-lista", "vigia-resumo", "vigia-msg",
-                      "vigia-refresh"):
+                      "vigia-refresh", "vigia-seg-box", "vigia-seg-texto"):
             assert f'id="{ident}"' in html, ident
+        assert 'data-alvo="seguranca"' in html
         js = html[html.index("--- Vigia da Rede"):]
         assert 'fetch("/admin/vigia"' in js
         assert '"/admin/vigia/" + acao' in js      # conhecer | bloquear
@@ -5325,6 +5332,36 @@ class TestAdminVigia:
         assert 'data-acao="conhecer"' in js
         assert 'data-acao="bloquear"' in js
         assert "vigiaLoad()" in html            # entra no carregarTudo
+
+    def test_seguranca_sai_no_status_e_reconhece_pelo_painel(
+        self, serve, tmp_path: Path, monkeypatch,
+    ) -> None:
+        from tools.monitor import network_watchdog as vigia
+        self._isolado(
+            tmp_path, monkeypatch,
+            pendentes="[]",
+            pendentes_seg='[{"origem": "sshd", "msg": "Failed password", '
+                          '"ts_evento": "2026-12-02T14:37:55-03:00"}]',
+        )
+        monkeypatch.setattr(vigia, "vizinhos_sem_ping", lambda rede=None: {})
+        srv = serve(make_orch(tmp_path))
+        st, corpo, _h = _request(srv.bound_port, "GET", "/admin/vigia")
+        dados = _json_response((st, corpo, _h))
+        assert st == 200
+        assert dados["total"] == 0
+        assert dados["total_seguranca"] == 1
+        assert dados["pendentes_seguranca"][0]["origem"] == "sshd"
+
+        st2, corpo2, _h2 = _request(
+            srv.bound_port, "POST", "/admin/vigia/conhecer",
+            body={"alvo": "seguranca"},
+        )
+        res = _json_response((st2, corpo2, _h2))
+        assert st2 == 200 and res["ok"] is True
+        assert res["tipo"] == "seguranca"
+        salvo = json.loads(
+            (tmp_path / "network_watchdog_estado.json").read_text("utf-8"))
+        assert salvo["pendentes_seguranca"] == []
 
 
 class TestAdminCantoresIndesejados:

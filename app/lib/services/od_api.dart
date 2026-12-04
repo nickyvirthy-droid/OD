@@ -1556,16 +1556,24 @@ class OdApi {
   // Estas três rotas são as MESMAS actions do chat e do painel /admin.     //
   // ---------------------------------------------------------------------//
 
-  /// GET /admin/vigia — dispositivos desconhecidos pendentes, com nome,
-  /// última vista e se estão conectados AGORA.
-  Future<List<OdDispositivoPendente>> listVigiaPendentes() async {
+  /// GET /admin/vigia — dispositivos desconhecidos e eventos de segurança
+  /// pendentes no Vigia da Rede.
+  Future<OdVigiaEstado> getVigiaEstado() async {
     final response = await _send('GET', Uri.parse('$baseUrl/admin/vigia'));
     final data = _tryJson(response.body);
     if (response.statusCode == 200) {
-      return ((data?['pendentes'] as List?) ?? const [])
+      final pendentes = ((data?['pendentes'] as List?) ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(OdDispositivoPendente.fromJson)
           .toList();
+      final seguranca = ((data?['pendentes_seguranca'] as List?) ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(OdEventoSeguranca.fromJson)
+          .toList();
+      return OdVigiaEstado(
+        pendentes: pendentes,
+        pendentesSeguranca: seguranca,
+      );
     }
     throw OdApiError(
       response.statusCode == 403 || response.statusCode == 401
@@ -1576,9 +1584,22 @@ class OdApi {
     );
   }
 
+  /// GET /admin/vigia — dispositivos desconhecidos pendentes, com nome,
+  /// última vista e se estão conectados AGORA.
+  Future<List<OdDispositivoPendente>> listVigiaPendentes() async {
+    final estado = await getVigiaEstado();
+    return estado.pendentes;
+  }
+
   /// POST /admin/vigia/conhecer — reconhece o aparelho (os avisos param).
   Future<String> conhecerDispositivo(String mac, {String nome = ''}) async {
     return _responderVigia('conhecer', {'alvo': mac, 'nome': nome});
+  }
+
+  /// POST /admin/vigia/conhecer — reconhece os eventos de segurança pendentes
+  /// (mesmo caminho do "reconhece a segurança" no chat).
+  Future<String> conhecerSeguranca() async {
+    return _responderVigia('conhecer', {'alvo': 'seguranca'});
   }
 
   /// POST /admin/vigia/bloquear — põe o MAC na lista de negação do roteador
@@ -2443,6 +2464,54 @@ class OdDecisaoRadio {
   }
 }
 
+/// Formata um timestamp ISO-8601 como tempo relativo ("há X min").
+String _tempoRelativo(String iso, {String prefixo = ''}) {
+  final quando = DateTime.tryParse(iso);
+  if (quando == null) return '';
+  final seg = DateTime.now().difference(quando).inSeconds;
+  if (seg < 0) return 'agora';
+  if (seg < 60) return '${prefixo}agora';
+  if (seg < 3600) return '${prefixo}há ${seg ~/ 60} min';
+  if (seg < 86400) return '${prefixo}há ${seg ~/ 3600} h';
+  return '${prefixo}há ${seg ~/ 86400} d';
+}
+
+/// Evento de segurança pendente no Vigia da Rede
+/// (GET /admin/vigia → campo `pendentes_seguranca`).
+class OdEventoSeguranca {
+  final String origem;
+  final String msg;
+  final String tsEvento;
+
+  const OdEventoSeguranca({
+    required this.origem,
+    required this.msg,
+    required this.tsEvento,
+  });
+
+  factory OdEventoSeguranca.fromJson(Map<String, dynamic> json) =>
+      OdEventoSeguranca(
+        origem: (json['origem'] as String?) ?? '?',
+        msg: (json['msg'] as String?) ?? '',
+        tsEvento: (json['ts_evento'] as String?) ?? '',
+      );
+
+  String get quandoLabel => _tempoRelativo(tsEvento);
+
+  String get rotulo => msg.isEmpty ? origem : '[$origem] $msg';
+}
+
+/// Estado combinado do Vigia da Rede (GET /admin/vigia).
+class OdVigiaEstado {
+  final List<OdDispositivoPendente> pendentes;
+  final List<OdEventoSeguranca> pendentesSeguranca;
+
+  const OdVigiaEstado({
+    required this.pendentes,
+    required this.pendentesSeguranca,
+  });
+}
+
 /// Dispositivo desconhecido pendente no Vigia da Rede
 /// (GET /admin/vigia → campo `pendentes`).
 class OdDispositivoPendente {
@@ -2494,16 +2563,7 @@ class OdDispositivoPendente {
   }
 
   /// "visto há 1 min" a partir do ISO do servidor ('' se ilegível).
-  String get ultimaVezLabel {
-    final quando = DateTime.tryParse(ultimaVez);
-    if (quando == null) return '';
-    final seg = DateTime.now().difference(quando).inSeconds;
-    if (seg < 0) return 'agora';
-    if (seg < 60) return 'visto agora';
-    if (seg < 3600) return 'visto há ${seg ~/ 60} min';
-    if (seg < 86400) return 'visto há ${seg ~/ 3600} h';
-    return 'visto há ${seg ~/ 86400} d';
-  }
+  String get ultimaVezLabel => _tempoRelativo(ultimaVez, prefixo: 'visto ');
 
   /// "pendente desde 16/11" ('' quando não há data).
   String get desdeLabel {
