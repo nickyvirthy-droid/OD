@@ -9,6 +9,43 @@
 
 ---
 
+## 04/12/2026 — Higiene de arquivo: `iniciar/` e `backups/` reduzidos (pedido do dono)
+
+**Autor:** OpenCode (MiMo) — pedido do dono: *"o sistema já está começando a
+ocupar espaço, a pasta iniciar por exemplo já tem muitos arquivos, faça um
+resumo e fique apenas com os últimos. O mesmo para arquivos de backups"*.
+
+### O que foi feito (tudo com prova, nada perdido)
+
+- **`iniciar/` (72 → 15 arquivos, 3,5 M → 1,8 M):** zip das **60
+  transcrições de 11/09 a 24/11** gerado e verificado (`testzip OK`, 60
+  entradas) em `Backups:/Servidor/historico_iniciar_2026-12-04.zip`;
+  ficam as **9 recentes** (25/11 → 04/12) + `RESUMO_HISTORICO.md` novo
+  (índice por período: fundação, NOMAD, resíduo, Vigia, apps) + as
+  regras/livro-caixa de sempre.
+- **`backups/` (2,0 G → 653 M):** para `Backups:/Servidor/backups_od_2026-12-04/`
+  foram **copiados e conferidos byte a byte** (10 arquivos): APKs antigos
+  1.45.0/1.45.1 (164 M), 5 dumps de `auto/` e 2 de `auto-capturas/`
+  (1,2 G). No servidor ficou **só o último** de cada (`auto/` de 04/12 e
+  `auto-capturas/` de 04/12). Pasta é gitignore — sem efeito no repositório.
+- **Âncoras do corpus preservadas com honestidade:** a limpeza derrubou
+  **15 testes** de `tests/test_corpus_frases_dono.py` (frases verbatim do
+  dono apontando para transcrições removidas — a guarda existe para o corpus
+  não virar invenção). Medido, não contornado: os **9 arquivos âncora**
+  foram restaurados byte a byte do git para **`iniciar/corpus/`** (fora da
+  raiz, com `LEIA-ME.md` explicando) e os caminhos do teste atualizados.
+  RAG medido **128 passed** antes e depois (corpus em `docs/`+`knowledge/`
+  aguenta a remoção — `test_corpus_tem_massa_suficiente` ≥ 100 docs OK).
+  Citação em `integrations/radio_traducao.py` atualizada (só docstring).
+
+### Estado
+
+`test_corpus_frases_dono.py + test_rag.py` **160 passed**; gate completo
+rodando ao publicar. HD **Backups** montada em `/mnt/Backups` (rw, para o
+don olhar antes de desconectar — desmontar antes de puxar o cabo).
+
+---
+
 ## 04/12/2026 — Retomada pós-reboot: cópia fria provada, MIDIA restaurada e od-suplentes corrigido
 
 **Autor:** OpenCode (MiMo) — pedido do dono: *"leia iniciar"*.

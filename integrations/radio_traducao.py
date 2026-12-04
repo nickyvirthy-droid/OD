@@ -9,7 +9,7 @@ Descrição: tradução da letra da música do ar para o português do Brasil �
 Interface Viva: Nicky Virthy
 Arquiteto: Alex Projeti
 
-Decisões registradas (ver iniciar/2026-11-17_conversa_omegadrakon.md §15):
+Decisões registradas (ver iniciar/corpus/2026-11-17_conversa_omegadrakon.md §15):
   - Nada de serviço de tradução pago nem dependência nova: quem traduz é a
     cadeia de LLM do próprio OD (regra 19 — Gemini, Groq e o llama-server
     local, nessa ordem), reconfigurável em `OD_TRADUCAO_PROVIDERS`.

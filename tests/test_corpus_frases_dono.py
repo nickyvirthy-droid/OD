@@ -38,45 +38,49 @@ from core.orchestrator import detect_datetime_question
 RAIZ = Path(__file__).resolve().parents[1]
 
 #: (frase verbatim, ação esperada, arquivo de `iniciar/` onde ela está, params)
+#: Os caminhos apontam para `iniciar/corpus/` (higiene de 04/12/2026): as 9
+#: transcrições âncora ficam separadas da raiz, que guarda só as recentes —
+#: ver `iniciar/corpus/LEIA-ME.md`. O resto está no zip da HD Backups e no
+#: histórico do git.
 FRASES_REAIS: list[tuple[str, str, str, dict]] = [
     ("qual o uso de disco", "disk_usage",
-     "iniciar/2026-11-14_conversa_omegadrakon.md", {}),
+     "iniciar/corpus/2026-11-14_conversa_omegadrakon.md", {}),
     ("quais os tipos de usuários de OD", "role_list",
-     "iniciar/2026-11-14_conversa_omegadrakon.md", {}),
+     "iniciar/corpus/2026-11-14_conversa_omegadrakon.md", {}),
     ("quais portas estão abertas?", "listening_ports",
-     "iniciar/2026-09-26_conversa_omegadrakon.md", {}),
+     "iniciar/corpus/2026-09-26_conversa_omegadrakon.md", {}),
     ("qual o ip do servidor?", "ip_address",
-     "iniciar/2026-09-26_conversa_omegadrakon.md", {}),
+     "iniciar/corpus/2026-09-26_conversa_omegadrakon.md", {}),
     ("temperatura do servidor", "cpu_temp",
-     "iniciar/2026-09-28_conversa_omegadrakon.md", {}),
+     "iniciar/corpus/2026-09-28_conversa_omegadrakon.md", {}),
     ("quanto esta o dolar hoje", "exchange_rate",
-     "iniciar/2026-11-11_conversa_omegadrakon.md", {"moeda": "dolar"}),
+     "iniciar/corpus/2026-11-11_conversa_omegadrakon.md", {"moeda": "dolar"}),
     ("quanto está o dólar", "exchange_rate",
-     "iniciar/2026-10-13_conversa_omegadrakon.md", {"moeda": "dólar"}),
+     "iniciar/corpus/2026-10-13_conversa_omegadrakon.md", {"moeda": "dólar"}),
     ("clima em campo grande hoje", "weather_city",
-     "iniciar/2026-09-28_conversa_omegadrakon.md", {"city": "campo grande"}),
+     "iniciar/corpus/2026-09-28_conversa_omegadrakon.md", {"city": "campo grande"}),
     ("temperatura em são paulo", "weather_city",
-     "iniciar/2026-10-10_conversa_omegadrakon.md", {"city": "são paulo"}),
+     "iniciar/corpus/2026-10-10_conversa_omegadrakon.md", {"city": "são paulo"}),
     ("quais tomadas estão ligadas", "ha_lights",
-     "iniciar/2026-09-29_conversa_omegadrakon.md", {}),
+     "iniciar/corpus/2026-09-29_conversa_omegadrakon.md", {}),
     ("aumenta o volume", "radio_volume",
-     "iniciar/2026-11-10_conversa_omegadrakon.md", {"volume": "up"}),
+     "iniciar/corpus/2026-11-10_conversa_omegadrakon.md", {"volume": "up"}),
     ("abaixa o volume", "radio_volume",
-     "iniciar/2026-11-10_conversa_omegadrakon.md", {"volume": "down"}),
+     "iniciar/corpus/2026-11-10_conversa_omegadrakon.md", {"volume": "down"}),
     ("para a rádio", "radio_stop",
-     "iniciar/2026-11-10_conversa_omegadrakon.md", {}),
+     "iniciar/corpus/2026-11-10_conversa_omegadrakon.md", {}),
 ]
 
 #: Conversa comum — o fast path NÃO pode sequestrar (devolver None).
 FRASES_CONVERSA: list[tuple[str, str]] = [
-    ("bom dia", "iniciar/2026-11-14_conversa_omegadrakon.md"),
+    ("bom dia", "iniciar/corpus/2026-11-14_conversa_omegadrakon.md"),
     # Pergunta de acompanhamento do próprio dono (18/11): é
     # conversa/estado interno, não uma ação do catálogo. A origem aponta
     # para a TRANSCRIÇÃO, não para o `txt.txt` de onde ela veio: o canal é
     # efêmero (regra 20) e foi zerado em 19/11 — o teste não pode depender
     # de um arquivo que o dono apaga (gate vermelho real em 19/11).
     ("onde foi parar a lista de musicas do raul seixas",
-     "iniciar/2026-11-17_conversa_omegadrakon.md"),
+     "iniciar/corpus/2026-11-17_conversa_omegadrakon.md"),
 ]
 
 

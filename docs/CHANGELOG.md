@@ -12,6 +12,27 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Higiene de arquivo: `iniciar/` e `backups/` reduzidos a pedido do dono (2026-12-04, sem bump)
+
+**Sem bump:** manutenção de arquivo, nenhum código do app. Autor:
+**OpenCode (MiMo)** — pedido do dono: *"faça um resumo e fique apenas com
+os últimos. O mesmo para arquivos de backups"*.
+
+`iniciar/` **72 → 15 arquivos** (3,5 M → 1,8 M): zip das 60 transcrições de
+11/09 a 24/11 verificado (`testzip OK`) em
+`Backups:/Servidor/historico_iniciar_2026-12-04.zip`; ficam as 9 recentes +
+`RESUMO_HISTORICO.md` novo (índice por período). `backups/` **2,0 G →
+653 M**: APKs antigos e dumps velhos copiados **byte a byte** para
+`Backups:/Servidor/backups_od_2026-12-04/` (10/10 conferidos); no servidor
+só o último de cada. **Achado no caminho (regra 25):** a limpeza derrubou
+**15 testes** de `tests/test_corpus_frases_dono.py` (frases verbatim do
+dono com origem nas transcrições removidas) — medido, não contornado: os
+**9 arquivos âncora** voltaram do git para `iniciar/corpus/` (com
+`LEIA-ME.md`) e os caminhos do teste foram atualizados; RAG medido
+**128 passed** antes e depois. Prova final: `corpus + rag = 160 passed`.
+
+---
+
 ## Boot pós-HD: cópia fria provada íntegra, MIDIA restaurada e falha do od-suplentes corrigida (2026-12-04, sem bump)
 
 **Sem bump:** infraestrutura (mount + unit systemd), nenhum código do app.

@@ -550,3 +550,78 @@ A prova no boot real fica para o próximo reboot do dono.
 Gate completo rodando ao publicar; registro em `iniciar/session.json`
 (`retomada_pos_boot_2026_12_04`), `iniciar/ATRIBUICOES.md`, CHANGELOG e
 `txt.txt`. Sem bump (infra). **Pela metade:** nada.
+
+---
+
+## §14 — HD Backups na vista do dono + higiene de arquivo (16:4x–17:1x)
+
+**Pedidos do dono, em sequência:**
+
+1. *"onde esta montada a HD de Backups, quero dar uma olhada nela antes de
+   desconectar."*
+2. *"certo. pricisa guardar alguma coisa dela pra saber o estado atual caso
+   haja alteração? Existe mais alguma coisa no servidor ou nas HDs que não
+   são necessárias e podem ir pra ela?"*
+3. *"o sistema já esta começando a ocupar espaço, a pasta iniciar por
+   exemplo ja tem muitos arquivos, faça um resumo e fique apenas com os
+   ultimos. O mesmo para arquivos de backups"*
+
+### HD montada e inventário (pergunta 1)
+
+Montada em **`/mnt/Backups`** (ntfs-3g; o `remount` não pega no fuse —
+precisou `umount` + `mount` novo com `-o rw`; o processo herdava `-o ro` e
+`touch` falhava com ENOENT mesmo com `findmnt` dizendo rw — medido).
+Conteúdo: `Projeti PM` (302 G), `Servidor/backup_servidor_2026-12-04/`
+(6/6 + `.concluido`), restos do Windows. 397 G usados / 536 G livres (43%).
+
+### O que "guardar" e o que "ir para ela" (pergunta 2 — inventário medido)
+
+- Disco interno **132 G**: `omegadrakon-tools` 32 G (26 G = zim, já no
+  backup), `.local` 28 G, `OmegaDrakon` 19 G (6,6 G .venv — regenerável),
+  `llama.cpp` 15 G (já no backup), caches (`.cache` 7,2 G, `.npm-global`
+  5,2 G, `.gradle` 4,5 G) — regeneráveis.
+- **MIDIA 117 G:** `Filmes` 69 G, `od_snapshots` 24 G, `od-zim` 15 G,
+  `musicas` 3,3 G.
+- **Arquivos 775 G (90%!):** `Temp` 750 G (`Filmes` 454 G + `Series` 239 G) —
+  só 96 G livres; `od_snapshots` 24 G.
+- **Backups 397 G / 536 G livres.**
+
+**Nenhuma deleção fora do pedido** — só inventário; o que o dono mandou
+mover foi `iniciar/` e `backups/`.
+
+### Higiene executada (pedido 3)
+
+- **`iniciar/`: 72 → 15 arquivos (3,5 M → 1,8 M).** As **60 transcrições
+  de 11/09 a 24/11** viraram zip (`python zipfile` — `zip` não está
+  instalado; `testzip OK`, 60 entradas) em
+  `Backups:/Servidor/historico_iniciar_2026-12-04.zip` (656 KB), conferido
+  na HD. Ficam as **9 recentes** (25/11 → 04/12) + **`RESUMO_HISTORICO.md`**
+  novo (índice por período, títulos extraídos do git: fundação → NOMAD →
+  resíduo → Vigia → apps). Tudo também no **histórico do git**.
+- **`backups/`: 2,0 G → 653 M.** Para
+  `Backups:/Servidor/backups_od_2026-12-04/`: APKs 1.45.0/1.45.1 (164 M),
+  5 dumps de `auto/` e 2 de `auto-capturas/` (1,2 G) — **copiados e
+  conferidos byte a byte** (10/10 com `stat` igual). No servidor ficou **só
+  o último** de cada: `od-2026-12-04_0301.tar.gz` e
+  `od-capturas-2026-12-04_0401.tar.gz`. `backups/` é gitignore.
+
+### Achado no caminho (regra 25): a limpeza derrubou 15 testes
+
+`tests/test_corpus_frases_dono.py` ancora frases **verbatim do dono** em
+transcrições antigas (a guarda existe para o corpus não virar invenção).
+**Medido:** `15 failed, 17 passed`. RAG também medido: **128 passed** sem
+os 60 (corpus real mora em `docs/`+`knowledge/`, massa ≥ 100 docs OK).
+
+**Saída honesta:** os **9 arquivos âncora** restaurados byte a byte do git
+(`cmp` OK) para **`iniciar/corpus/`** — fora da raiz, com `LEIA-ME.md`
+explicando por que ficam e onde está o resto — e os 15 caminhos do teste
+atualizados. Citação de docstring em `integrations/radio_traducao.py`
+(§15 de 11/17) atualizada. `corpus + rag = 160 passed`.
+
+### Estado
+
+HD `Backups` **montada em `/mnt/Backups` (rw)** para o dono folhear —
+**desmontar antes de puxar o cabo** (aviso dado; ntfs-3g órfão foi o problema
+do reboot anterior). Gate completo com cobertura rodando ao publicar;
+registro em `session.json` (`higiene_arquivo_2026_12_04`), `ATRIBUICOES.md`,
+CHANGELOG e `txt.txt`. Sem bump. **Pela metade:** nada.
