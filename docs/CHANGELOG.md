@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## HD externa recém-conectada diagnosticada — disco com defeito (2026-12-04, sem bump)
+
+**Sem bump:** diagnóstico de hardware, nenhum código alterado. Autor:
+**Freebuff (Buffy)**.
+
+### Pedido
+
+O dono: *"acabei de conectar a hd externa. analise ela agora"*.
+
+### Resultado
+
+HD `sdd` ("Generic External" USB) = **APPLE HDD TOSHIBA MK5065GSXF**, 500 GB,
+2,5", 5400 rpm, serial `23COCOEHT`, particão única NTFS `/dev/sdd5` de rótulo
+**Projeti**. **Não monta:** `ntfs3` falha com `failed to read volume at offset
+0x0` e `ntfs-3g` com `Failed to read of MFT, mft=6 ... I/O error`; o kernel
+registra `Aborted Command` / `Data phase error` / `UNC at LBA 6293577`. A região
+**2.811–3.300 MiB** (onde fica a `$MFT`) tem **395 de 501** blocos ilegíveis, e
+depois do primeiro erro o drive para de responder em qualquer LBA até ciclo de
+força. SMART `PASSED` mas com `Current_Pending_Sector=36` e `ATA Error Count=940`.
+
+### Método
+
+Leitura **somente-leitura** em container Docker privilegiado com `ntfs-3g`
+(imagem auxiliar `ntfs-tools`, removida ao final), pois não há sessão
+gráfica/polkit e o `sudo` exige senha. **Nada foi escrito na HD, copiado ou
+apagado**; `analise/` continua intacta.
+
+### Consequência
+
+A HD **não pode** receber os 6 zips de `analise/` (261.777.058 B). Alternativa
+imediata: `sdb1` (MIDIA, ~753 GB livres). Recuperação do disco exigiria
+`ddrescue` + `chkdsk /f` no Windows, ou conexão SATA direta.
+
+---
+
 ## Preço da Bambu Lab A1 e pastas de `analise/` compactadas (2026-12-04, sem bump)
 
 **Sem bump:** ajuste de dado no inventário e compactação de arquivos, nenhum

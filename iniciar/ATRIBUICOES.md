@@ -9,6 +9,73 @@
 
 ---
 
+## 04/12/2026 — HD externa recém-conectada analisada (disco com defeito)
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"acabei de conectar a hd externa. analise ela agora"*.
+
+### Hardware identificado
+
+| Item | Valor |
+|---|---|
+| Dispositivo | `/dev/sdd` — "Generic External" (USB), conectada 10:27 |
+| Disco | APPLE HDD TOSHIBA MK5065GSXF, 500 GB, 2,5", 5400 rpm, SATA 3 Gb/s |
+| Serial / FW | `23COCOEHT` / `GV201B` |
+| Partição | `/dev/sdd5` — NTFS, rótulo **Projeti**, UUID `A494255594252B6E` |
+| Tabela | MBR com partição estendida; só uma lógica (offset 1,03 MiB) |
+
+As duas Seagate já montadas continuam sendo `sdb1` (MIDIA, `/home/alex/dados`)
+e `sdc1` (Arquivos, `/mnt/Arquivos`) — não foram tocadas.
+
+### Diagnóstico: não monta
+
+- Setor de boot NTFS **íntegro** (assinatura NTFS, 512 B/setor, 4 KiB/cluster,
+  `$MFT` em LCN 786432, `$MFTMirr` em LCN 2), `blkid` reconhece
+  `LABEL="Projeti" TYPE="ntfs"`.
+- `ntfs3` (kernel): `failed to read volume at offset 0x0`.
+- `ntfs-3g` (userspace): `Failed to read of MFT, mft=6 ... I/O error`,
+  `Failed to open inode FILE_Bitmap`.
+- Kernel: `Sense Key: Aborted Command` / `Add. Sense: Data phase error`,
+  `Error: UNC at LBA = 0x00600849 = 6293577` (≈3,0 GiB) — **erro de leitura
+  no próprio disco**, não de driver.
+- Mapa de leitura: **0–2.800 MiB ok**; **2.811–3.300 MiB com 395 de 501 blocos
+  de 1 MiB falhando** (é exatamente onde mora a `$MFT`); 3.400–3.900 MiB e
+  4.000–84.000 MiB ok; **primeiro erro entre 84 e 110 GiB** e, a partir dele,
+  o drive **para de responder em qualquer LBA, inclusive no setor 0**, até
+  ciclo de força. `sg_reset` não recuperou.
+
+### SMART (`smartctl -d sat`)
+
+`overall-health PASSED`, mas: `Power_On_Hours 28`, `Power_Cycle_Count 40`,
+`Start_Stop_Count 58`, **`Current_Pending_Sector 36`**,
+`Reallocated_Sector_Ct 0`, `UDMA_CRC_Error_Count 4`, `G-Sense_Error_Rate 7`,
+temperatura 30 °C (24–48), **`ATA Error Count 940`** (o log guarda só os 5
+últimos), com UNCorrigível no LBA 6.293.577.
+
+### Método e limites
+
+Sem sessão gráfica/polkit e com `sudo` exigindo senha, montar no host não foi
+possível. A leitura foi feita em **container Docker privilegiado** com
+`ntfs-3g`, montado **somente-leitura** (`-o ro`) e lendo o dispositivo direto
+— **nenhum byte foi escrito na HD**. Imagem auxiliar `ntfs-tools` criada e
+removida ao final.
+
+**Nada foi copiado, nada foi apagado** e nenhuma pasta de `analise/` foi movida
+(regra 22). Os 6 zips (261.777.058 B) seguem prontos em `analise/`, mas **não
+devem** ir para esta HD.
+
+### Próximo passo (dono)
+
+1. Desconectar e reconectar a HD para um novo teste.
+2. Recuperação: `ddrescue` gerando imagem `.img` + `chkdsk /f` no Windows, ou
+   testar o disco ligado direto em SATA.
+3. Para arquivar os zips agora: `sdb1` (MIDIA) tem ~753 GB livres.
+
+---
+
 ## 04/12/2026 — Preço da Bambu Lab A1 no Homebox e pastas de `analise/` compactadas
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.

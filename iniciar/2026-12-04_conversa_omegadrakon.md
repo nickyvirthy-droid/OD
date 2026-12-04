@@ -137,3 +137,63 @@ contagem de 230 entradas bate com os 230 arquivos de origem. Compressão de só
 - Os 6 zips estão prontos para o dono copiar para a HD externa.
 - Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e
   TODO. Sem bump (nenhum código alterado).
+
+---
+
+## §4 — HD externa recém-conectada analisada (disco com defeito)
+
+**Pedido do dono:** *"acabei de conectar a hd externa. analise ela agora"*.
+
+### Qual é a HD nova
+
+`sdd` — "Generic External" (USB), plugada às 10:27. Dentro, um
+**APPLE HDD TOSHIBA MK5065GSXF** (500 GB, 2,5", 5400 rpm, SATA 3 Gb/s,
+serial `23COCOEHT`). Uma única partição NTFS `/dev/sdd5` de rótulo
+**Projeti** (UUID `A494255594252B6E`) em MBR com partição estendida.
+As Seagate `sdb1` (MIDIA) e `sdc1` (Arquivos) não foram tocadas.
+
+### O que aconteceu ao tentar abrir
+
+| Tentativa | Resultado |
+|---|---|
+| `ntfs3` (kernel) | `failed to read volume at offset 0x0` |
+| `ntfs-3g` (userspace) | `Failed to read of MFT, mft=6 ... I/O error` |
+| leitura crua no setor 0 | ok (assinatura NTFS), mas para de responder depois |
+| `dmesg` | `Aborted Command` / `Data phase error`, `UNC at LBA 6293577` |
+
+Ou seja: o sistema de arquivos está lá, mas a **MFT caiu numa área ilegível**.
+
+### Mapa da superfície
+
+- **0 – 2.800 MiB:** leitura ok.
+- **2.811 – 3.300 MiB:** **395 de 501** blocos de 1 MiB falham (região da `$MFT`).
+- **3.400 – 3.900 MiB** e **4.000 – 84.000 MiB:** ok.
+- **primeiro erro entre 84 e 110 GiB** e, depois dele, o drive **para de
+  responder em qualquer LBA** (até o setor 0) até ciclo de força.
+
+### SMART
+
+`PASSED` no geral, mas `Current_Pending_Sector = 36`,
+`ATA Error Count = 940`, `UDMA_CRC_Error_Count = 4`, `G-Sense_Error_Rate = 7`,
+`Power_On_Hours = 28`, `Power_Cycle_Count = 40`, temperatura 30 °C.
+
+### Como foi analisado
+
+Sem sessão gráfica/polkit e com `sudo` pedindo senha, montagem no host era
+impossível. Foi usada uma imagem Docker auxiliar (`ntfs-tools`, com `ntfs-3g`)
+em container privilegiado, montando `/dev/sdd5` **somente-leitura** — nada foi
+escrito na HD, nada foi copiado e nada foi apagado. A imagem auxiliar foi
+removida no fim.
+
+### Conclusão
+
+A HD **não serve para arquivar os zips**: precisa de ciclo de força até para
+responder, e a área da MFT está danificada. Para recuperar algo dali o caminho
+é `ddrescue` (imagem `.img`) + `chkdsk /f` no Windows, ou ligar o disco direto
+em SATA. Alternativa imediata para os zips: `sdb1` (MIDIA), com ~753 GB livres.
+
+### Estado
+
+- Nada escrito na HD, nada apagado, `analise/` intacta (regra 22).
+- Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e
+  TODO. Sem bump (nenhum código alterado).

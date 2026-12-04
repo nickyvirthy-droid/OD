@@ -1617,6 +1617,21 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       MiB)**, todos verificados com `testzip()`; compressão baixa (~2%) por
       ser quase tudo JPEG/MP4. Pastas originais intactas (regra 22), nada
       apagado: os zips estão prontos para o dono copiar para a HD externa.
+- [x] **HD externa recém-conectada diagnosticada** — **FEITO 04/12** (autor:
+      Freebuff/Buffy; pedido: *"acabei de conectar a hd externa. analise ela
+      agora"*). HD `sdd` ("Generic External" USB) = **APPLE HDD TOSHIBA
+      MK5065GSXF**, 500 GB, 5400 rpm, serial `23COCOEHT`; particão única NTFS
+      `/dev/sdd5`, rótulo **Projeti**. **Não monta:** `ntfs3` → `failed to read
+      volume at offset 0x0`; `ntfs-3g` → `Failed to read of MFT, mft=6 ... I/O
+      error`; kernel → `Aborted Command` / `Data phase error` / `UNC at LBA
+      6293577`. Região **2.811–3.300 MiB** (área da `$MFT`) com **395 de 501**
+      blocos ilegíveis e, após o primeiro erro, o drive para de responder em
+      qualquer LBA até ciclo de força. SMART `PASSED` com `Current_Pending_Sector
+      = 36` e `ATA Error Count = 940`. Leitura feita **somente-leitura** em
+      container Docker com `ntfs-3g` (imagem auxiliar removida); **nada escrito,
+      copiado ou apagado**. Consequência: a HD **não serve** para arquivar os 6
+      zips (261.777.058 B) — usar `sdb1` (MIDIA, ~753 GB livres) ou recuperar o
+      disco com `ddrescue` + `chkdsk /f`.
 - [ ] **Inventário, próximo passo:** acrescentar o que entra da Fase Nicky
       (cabos 16 mm/fusível/terminais em dez/26, inversor 12 V→127 V 600 W em
       jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem
