@@ -12,6 +12,25 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## `od_snapshots`: analisado, dono decide manter os 13 (2026-12-04, sem bump)
+
+**Sem bump:** análise + decisão de retenção, nenhum código alterado.
+Autor: **OpenCode (MiMo)** — pedido do dono: *"agora os od_snapshots,
+deixe só a quantidade necessária, o resto transfira"*.
+
+Análise (sem tocar nos arquivos): 13 snapshots / **24 G reais**, mas são
+`rsync --link-dest` com **hardlinks compartilhados** — apagar os 12 antigos
+liberaria só **9 G**; transferir as 6 semanais custaria **19 G** de cópia
+nova na Backups para liberar **~4 G**. A política canônica
+(`_aplicar_retencao`: **7 diários + 8 semanais**) dá **`REMOVER (0)`** com
+os 13 atuais e apaga o excedente com `rmtree` **sem arquivar** no run
+seguinte. Perguntado com os números, o dono decidiu: **"Manter os 13
+(nada)"** — nenhuma transferência; a retenção segue automática. Se no
+futuro ele quiser arquivar os antigos antes do `rmtree`, a transferência
+com hardlink preservado já está mapeada (NTFS aceita, testado).
+
+---
+
 ## Imagens da HD Arquivos analisada, compactada e arquivada (2026-12-04, sem bump)
 
 **Sem bump:** movimentação de arquivo entre HDs do dono, nenhum código.

@@ -750,3 +750,44 @@ de banco, não zip.) Arquivos: 774 G / 96 G livres — agora só `Imagens`,
 `Temp`, `lost+found`) · Backups 399 G / 534 G livres. Registro em
 `session.json`, `ATRIBUICOES.md`, CHANGELOG, `txt.txt` e Telegram (regra 15).
 Commit + push. **Pela metade:** nada.
+
+---
+
+## §19 — `od_snapshots` analisados; dono decide manter os 13 (18:4x)
+
+**Pedido do dono:** *"agora os od_snapshots, deixe só a quantidade necessária,
+o resto transfira"*.
+
+### Análise (medida, sem mexer em nada)
+
+- `/mnt/Arquivos/od_snapshots`: **13 snapshots, 24 G reais** (18/10 → 04/12),
+  `rsync --link-dest` — **quase tudo é hardlink compartilhado**: manter só o
+  mais novo ainda ocupa **15 G**; apagar os outros 12 liberaria só **9 G**;
+  transferir as 6 semanais custaria **19 G** de cópia nova na Backups para
+  liberar **~4 G** na Arquivos.
+- **Política canônica** (`core/hd_backup.py`, `_aplicar_retencao` roda após
+  cada snapshot): **7 diários + 8 semanais** (`DIARIOS_PADRAO=7`,
+  `SEMANAIS_PADRAO=8`, sem override no `.env`). Rodada com os 13 atuais:
+  **`REMOVER (0)`** — todos são "necessários" pelo critério do sistema.
+  O que sobrar do limite é **apagado com `rmtree`** (sem arquivar) no run
+  seguinte. Cuidado com a política **3**+8 da docstring de
+  `core/backup.py`: é para os `.tar.gz` de `backups/auto`, alvo diferente.
+- **Cópia irmã:** os mesmos 13 existem na **MIDIA** (24 G). O
+  `checar_offsite_pg.py` usa o **snapshot mais novo** de cada HD (04/12 —
+  fica de qualquer forma). NTFS da Backups **aceita hardlink** (testado:
+  `ln` → link count 2), então transferir sem expandir seria possível.
+- Não há código que **leia** snapshots antigos do caminho da Arquivos além
+  do checker (que usa o mais novo).
+
+### Decisão do dono (pergunta 18:4x)
+
+Perguntei com os números na mão (o sistema apaga sozinho, sem arquivar) e
+ele respondeu: **"Manter os 13 (nada)"**. → **Nenhuma transferência, nenhum
+apagão.** A política de 7+8 continua no automático; quando novos snapshots
+chegarem, os mais antigos saem pelo rmtree da própria retenção — se um dia
+ele quiser que esses antigos virem arquivo antes de sumir, é só pedir (a
+transferência para Backups com hardlink preservado está mapeada e testada).
+
+**Estado:** HD Arquivos 89% / 96 G livres (inalterado) · Backups 399 G.
+Registro em `session.json`, `ATRIBUICOES.md`, CHANGELOG, `txt.txt` e
+Telegram (regra 15). Commit + push. **Pela metade:** nada.

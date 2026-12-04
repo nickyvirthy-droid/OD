@@ -44,6 +44,15 @@ resumo e fique apenas com os últimos. O mesmo para arquivos de backups"*.
   `Backups:/Servidor/imagens_hd_arquivos_2026-12-04.zip` (74.991.465 B,
   `testzip` OK, 16/16, lista nome+byte idêntica) e removido da Arquivos só
   depois da prova. **Arquivos: 89%** / 96 G livres.
+- **`od_snapshots` analisados; dono decide manter os 13 (pedido do dono,
+  18:4x):** 13 snapshots / 24 G com hardlinks compartilhados (apagar os 12
+  antigos liberaria só 9 G; política canônica **7 diários + 8 semanais**
+  dá `REMOVER (0)` hoje e apaga o excedente com `rmtree` **sem arquivar**).
+  Perguntado com os números na mão, o dono respondeu **"Manter os 13
+  (nada)"** — nenhuma transferência. Cópia irmã dos mesmos 13 na MIDIA;
+  offsite checker usa só o mais novo. Se ele quiser arquivar os antigos
+  antes do rmtree automático, a transferência com hardlink preservado já
+  está mapeada (NTFS aceita, testado).
 
 - **`iniciar/` (72 → 15 arquivos, 3,5 M → 1,8 M):** zip das **60
   transcrições de 11/09 a 24/11** gerado e verificado (`testzip OK`, 60
