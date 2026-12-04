@@ -12,6 +12,31 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## 6 zips de `analise/` arquivados na HD MIDIA com verificação (2026-12-04, sem bump)
+
+**Sem bump:** arquivamento de dados, nenhum código alterado. Autor:
+**Freebuff (Buffy)**.
+
+### Pedido
+
+O dono: *"Copie os 6 zips de analise/ para a HD MIDIA (sdb1) e verifique a
+integridade no destino"*.
+
+### Resultado
+
+Destino: `/home/alex/dados/arquivo_analise_2026-12-04` (sdb1 `MIDIA`). Cópia via
+`rsync -a` de **6 arquivos / 261.777.058 B (249,7 MiB) / 230 entradas**. Depois
+de `sync`, os **6 SHA-256 de origem e destino são idênticos**, `zipfile.testzip()`
+passa em todos e a contagem de 230 entradas bate com os 230 arquivos de origem.
+**Verificação: TUDO OK.**
+
+### Estado
+
+Zips originais mantidos em `analise/` (regra 22); nada apagado nem movido. A HD
+Projeti não foi usada por estar com defeito de leitura.
+
+---
+
 ## HD externa recém-conectada diagnosticada — disco com defeito (2026-12-04, sem bump)
 
 **Sem bump:** diagnóstico de hardware, nenhum código alterado. Autor:

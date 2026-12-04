@@ -1,4 +1,24 @@
 {
+    "zips_arquivados_midia_2026_12_04": {
+      "updated_at": "2026-12-04T10:57:00-03:00",
+      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+      "pedido": "Dono (04/12): 'Copie os 6 zips de analise/ para a HD MIDIA (sdb1) e verifique a integridade no destino'.",
+      "destino": "/home/alex/dados/arquivo_analise_2026-12-04 (sdb1, rotulo MIDIA, montada em /home/alex/dados). Pasta criada para esta entrega.",
+      "copia": "6 zips copiados com rsync -a (preserva mtime 04/12 10:07): Bateria LiFePo 67.695.889 B / 37 entradas; Conversa Meta 21.690.443 B / 144; HDs 46.008.677 B / 8; Impressora Bambu Lab A1 66.873.626 B / 14; No Break 14.114.573 B / 9; Servidor Dell 45.393.850 B / 18. Total 261.777.058 B (249,7 MiB) / 230 entradas.",
+      "verificacao": "Para cada arquivo: SHA-256 origem == destino (6/6 IGUAL), zipfile.testzip() no destino sem erro (6/6 ok) e contagem de entradas igual a 230 (bate com os 230 arquivos de origem). sync executado antes de conferir. VERIFICACAO: TUDO OK.",
+      "origem": "analise/*.zip mantidos intactos no lugar (regra 22); nada apagado nem movido.",
+      "hd_projeti": "Nao usada: o diagnostico de hoje (chave analise_hd_externa_2026_12_04) mostrou defeito de leitura; os zips foram para a MIDIA por decisao do dono.",
+      "arquivos": [
+        "/home/alex/dados/arquivo_analise_2026-12-04/*.zip (6 arquivos novos, fora do repo)",
+        "iniciar/session.json",
+        "iniciar/ATRIBUICOES.md",
+        "iniciar/2026-12-04_conversa_omegadrakon.md",
+        "docs/CHANGELOG.md",
+        "docs/ANALISE_SISTEMA_TODO.md"
+      ],
+      "intencao": "Arquivar os zips numa HD saudavel e provar que a copia chegou integra.",
+      "estado": "concluido — copia e verificacao OK"
+    },
     "analise_hd_externa_2026_12_04": {
       "updated_at": "2026-12-04T10:48:00-03:00",
       "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

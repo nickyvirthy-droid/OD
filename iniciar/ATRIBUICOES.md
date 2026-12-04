@@ -9,6 +9,44 @@
 
 ---
 
+## 04/12/2026 — 6 zips de `analise/` arquivados na HD MIDIA (com verificação)
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"Copie os 6 zips de analise/ para a HD MIDIA (sdb1) e verifique a
+integridade no destino"*.
+
+### Destino
+
+`/home/alex/dados/arquivo_analise_2026-12-04` — pasta criada para esta entrega
+na **sdb1** (rótulo `MIDIA`, montada em `/home/alex/dados`, 753 GB livres).
+
+### Cópia (`rsync -a`, mtime preservado)
+
+| Zip | Bytes | Entradas | SHA-256 origem = destino | `testzip()` |
+|---|---:|---:|---|---|
+| `Bateria LiFePo.zip` | 67.695.889 | 37 | IGUAL | ok |
+| `Conversa Meta.zip` | 21.690.443 | 144 | IGUAL | ok |
+| `HDs.zip` | 46.008.677 | 8 | IGUAL | ok |
+| `Impressora Bambu Lab A1.zip` | 66.873.626 | 14 | IGUAL | ok |
+| `No Break.zip` | 14.114.573 | 9 | IGUAL | ok |
+| `Servidor Dell.zip` | 45.393.850 | 18 | IGUAL | ok |
+| **Total** | **261.777.058** (249,7 MiB) | **230** | 6/6 | 6/6 |
+
+`sync` executado antes da conferência. Contagem de 230 entradas bate com os 230
+arquivos de origem.
+
+### Estado
+
+- **Verificação: TUDO OK.**
+- Os zips originais em `analise/` continuam no lugar — nada apagado nem movido
+  (regra 22).
+- A HD **Projeti não foi usada**: está com defeito (ver seção abaixo).
+
+---
+
 ## 04/12/2026 — HD externa recém-conectada analisada (disco com defeito)
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.

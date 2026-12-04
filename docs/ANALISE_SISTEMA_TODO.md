@@ -1632,6 +1632,14 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       copiado ou apagado**. Consequência: a HD **não serve** para arquivar os 6
       zips (261.777.058 B) — usar `sdb1` (MIDIA, ~753 GB livres) ou recuperar o
       disco com `ddrescue` + `chkdsk /f`.
+- [x] **6 zips de `analise/` arquivados na HD MIDIA** — **FEITO 04/12** (autor:
+      Freebuff/Buffy; pedido: *"Copie os 6 zips de analise/ para a HD MIDIA
+      (sdb1) e verifique a integridade no destino"*). Destino
+      `/home/alex/dados/arquivo_analise_2026-12-04` (sdb1 `MIDIA`): **6 arquivos /
+      261.777.058 B (249,7 MiB) / 230 entradas**, copiados com `rsync -a`. Depois
+      de `sync`: SHA-256 origem = destino nos 6, `testzip()` ok nos 6 e 230
+      entradas conferidas — **TUDO OK**. Originais mantidos em `analise/`
+      (regra 22). A HD Projeti ficou fora por defeito de leitura.
 - [ ] **Inventário, próximo passo:** acrescentar o que entra da Fase Nicky
       (cabos 16 mm/fusível/terminais em dez/26, inversor 12 V→127 V 600 W em
       jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem

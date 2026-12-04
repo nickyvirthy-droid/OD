@@ -197,3 +197,40 @@ em SATA. Alternativa imediata para os zips: `sdb1` (MIDIA), com ~753 GB livres.
 - Nada escrito na HD, nada apagado, `analise/` intacta (regra 22).
 - Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e
   TODO. Sem bump (nenhum código alterado).
+
+---
+
+## §5 — Os 6 zips de `analise/` arquivados na HD MIDIA
+
+**Pedido do dono:** *"Copie os 6 zips de analise/ para a HD MIDIA (sdb1) e
+verifique a integridade no destino"*.
+
+### Destino escolhido
+
+`/home/alex/dados/arquivo_analise_2026-12-04` — pasta nova na **sdb1** (rótulo
+`MIDIA`, 753 GB livres). Os zips originais ficaram em `analise/` (regra 22).
+
+### Cópia
+
+`rsync -a` (preserva data de modificação 04/12 10:07): **6 arquivos /
+261.777.058 B (249,7 MiB) / 230 entradas**.
+
+### Verificação no destino
+
+| Zip | Bytes | Entradas | SHA-256 | `testzip()` |
+|---|---:|---:|---|---|
+| `Bateria LiFePo.zip` | 67.695.889 | 37 | IGUAL | ok |
+| `Conversa Meta.zip` | 21.690.443 | 144 | IGUAL | ok |
+| `HDs.zip` | 46.008.677 | 8 | IGUAL | ok |
+| `Impressora Bambu Lab A1.zip` | 66.873.626 | 14 | IGUAL | ok |
+| `No Break.zip` | 14.114.573 | 9 | IGUAL | ok |
+| `Servidor Dell.zip` | 45.393.850 | 18 | IGUAL | ok |
+
+`sync` antes de conferir; SHA-256 de origem e destino idêntico nos 6 arquivos e
+os 230 registros abrem sem erro no destino. **Verificação: TUDO OK.**
+
+### Estado
+
+- Nada apagado nem movido; `analise/` segue intacta.
+- Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e
+  TODO. Sem bump (nenhum código alterado).
