@@ -12,6 +12,29 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Saúde das HDs conferida e segunda cópia dos zips criada (2026-12-04, sem bump)
+
+**Sem bump:** verificação de disco e redundância de dados, nenhum código
+alterado. Autor: **Freebuff (Buffy)**.
+
+### Saúde
+
+`sdb1` (MIDIA) e `sdc1` (Arquivos): ext4 **clean**, sem erro de FS, última
+checagem 08/04/2026 e 04/04/2026, 753 GB e 96 GB livres. `dmesg` sem erro, reset
+ou timeout para os dois. **SMART indisponível:** o bridge USB "Seagate Expansion"
+não repassa comandos ATA (`-d sat`, `sat,12`, `sat,16`, `usbjmicron`,
+`usbsunplus`, `auto` todos falham; `-d scsi` → `SMART support is: Unavailable`).
+
+### Segunda cópia
+
+`/mnt/Arquivos/arquivo_analise_2026-12-04` criada a partir da MIDIA com
+`rsync -a` + `sync`. **SHA-256 MIDIA == ARQUIVOS nos 6**, `testzip()` ok,
+261.777.058 B de cada lado, 230 entradas — **TUDO OK**.
+
+Os 6 zips existem agora em **duas HDs**; `analise/` continua vazia.
+
+---
+
 ## `analise/` esvaziada — arquivo só na MIDIA (2026-12-04, sem bump)
 
 **Sem bump:** limpeza de dados, nenhum código alterado. Autor:

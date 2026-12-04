@@ -9,7 +9,44 @@
 
 ---
 
-## 04/12/2026 — `analise/` esvaziada: os 6 zips existem só na MIDIA
+## 04/12/2026 — Saúde das HDs conferida e segunda cópia dos zips criada
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"prossiga"* (após a lista de próximos passos: saúde das HDs e segunda
+cópia).
+
+### Saúde: MIDIA e Arquivos
+
+| HD | FS | Estado | Última checagem | Mount count | Livre |
+|---|---|---|---|---:|---|
+| `sdb1` MIDIA | ext4 | **clean**, sem erro | 08/04/2026 | 13 | 753 GB |
+| `sdc1` Arquivos | ext4 | **clean**, sem erro | 04/04/2026 | 29 | 96 GB |
+
+`dmesg`: **nenhum** erro, falha, reset ou timeout para `sdb`/`sdc` desde o boot.
+
+**SMART indisponível nas duas:** o bridge USB "Seagate Expansion" não repassa
+comandos ATA (`-d sat` → `unsupported field`; `-d scsi` → `SMART support is:
+Unavailable`; testados também `sat,12`, `sat,16`, `usbjmicron`, `usbsunplus`).
+Para SMART real seria preciso ligar o disco em SATA ou trocar o gabinete.
+
+### Segunda cópia
+
+`/mnt/Arquivos/arquivo_analise_2026-12-04` — criada a partir da MIDIA com
+`rsync -a` + `sync`. Verificação: **SHA-256 MIDIA == ARQUIVOS nos 6**, `testzip()`
+ok nos 6, 261.777.058 B de cada lado e 230 entradas. **RESULTADO: TUDO OK.**
+
+### Estado
+
+Os 6 zips existem agora em **duas HDs** (MIDIA e Arquivos) e `analise/` segue
+vazia. Limitação registrada: sem SMART, a checagem foi de superbloco ext4, log do
+kernel e leitura integral de todos os arquivos durante o hash.
+
+---
+
+## 04/12/2026 — `analise/` esvaziada (naquele momento o arquivo ficou só na MIDIA)
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
 

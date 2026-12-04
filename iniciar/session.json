@@ -1,4 +1,26 @@
 {
+    "hd_saude_e_segunda_copia_2026_12_04": {
+      "updated_at": "2026-12-04T11:12:00-03:00",
+      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+      "pedido": "Dono (04/12): 'prossiga' depois da lista de proximos passos (saude das HDs e segunda copia).",
+      "saude_midia": "sdb1 (MIDIA, ext4): 'Filesystem state: clean', sem erro de FS, ultima checagem 08/04/2026, Mount count 13, Max mount count -1, block size 4096, 209.570.722 blocos livres; df: 916G totais, 753G livres (14% usado).",
+      "saude_arquivos": "sdc1 (Arquivos, ext4): 'Filesystem state: clean', sem erro de FS, ultima checagem 04/04/2026, Mount count 29, Max mount count -1, block size 4096, 37.584.181 blocos livres; df: 916G totais, 96G livres (90% usado).",
+      "smart": "INDISPONIVEL nas duas: o bridge USB 'Seagate Expansion' nao repassa comandos ATA SMART (-d sat -> 'scsi error unsupported field'; -d scsi -> 'SMART support is: Unavailable - device lacks SMART capability'). Tambem testados sat,12 / sat,16 / usbjmicron / usbsunplus / auto. Para SMART real seria preciso ligar o disco em SATA ou usar outro gabinete.",
+      "kernel": "dmesg sem qualquer erro, falha, reset ou timeout para sdb/sdc desde o boot (unico disco com erro de I/O e o sdd/Projeti).",
+      "segunda_copia": "Criada /mnt/Arquivos/arquivo_analise_2026-12-04 (sdc1) a partir da MIDIA com rsync -a; sync executado. Verificacao: SHA-256 MIDIA == ARQUIVOS nos 6 arquivos, zipfile.testzip() ok nos 6, 261.777.058 B em cada lado e 230 entradas. RESULTADO: TUDO OK.",
+      "redundancia": "Os 6 zips agora existem em DUAS HDs: MIDIA (/home/alex/dados/arquivo_analise_2026-12-04) e Arquivos (/mnt/Arquivos/arquivo_analise_2026-12-04), ambas com ext4 limpo e sem erro no log do kernel. analise/ continua vazia.",
+      "limitacao": "Sem SMART nas duas HDs: a checagem foi de superbloco ext4 + log do kernel + leitura integral dos arquivos durante o hash (que ja exercita a superficie onde os zips estao).",
+      "arquivos": [
+        "/mnt/Arquivos/arquivo_analise_2026-12-04/*.zip (6 arquivos novos, fora do repo)",
+        "iniciar/session.json",
+        "iniciar/ATRIBUICOES.md",
+        "iniciar/2026-12-04_conversa_omegadrakon.md",
+        "docs/CHANGELOG.md",
+        "docs/ANALISE_SISTEMA_TODO.md"
+      ],
+      "intencao": "Garantir que o arquivo nao dependa de uma unica HD e que as duas estejam saudaveis o bastante para guarda-lo.",
+      "estado": "concluido — duas copias verificadas; SMART indisponivel via USB"
+    },
     "analise_esvaziada_2026_12_04": {
       "updated_at": "2026-12-04T11:05:00-03:00",
       "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

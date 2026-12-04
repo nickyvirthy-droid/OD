@@ -280,8 +280,42 @@ mesmas entradas (37/144/8/14/9/18) e mesmo tamanho. Destino total
 ### Depois
 
 `rm -f analise/*.zip` (261.777.058 B / 249,7 MiB). `analise/` está **vazia**; os
-6 zips existem **só** em `/home/alex/dados/arquivo_analise_2026-12-04` (sdb1
-MIDIA). Remoção irreversível, autorizada pelo dono.
+6 zips passaram a existir **só** em `/home/alex/dados/arquivo_analise_2026-12-04`
+(sdb1 MIDIA). Remoção irreversível, autorizada pelo dono.
+
+### Estado
+
+Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e TODO.
+Sem bump (nenhum código alterado).
+
+---
+
+## §8 — Saúde das HDs e segunda cópia dos zips
+
+**Pedido do dono:** *"prossiga"* (após a lista de próximos passos).
+
+### Saúde
+
+| HD | FS | Estado | Última checagem | Mount count | Livre |
+|---|---|---|---|---:|---|
+| `sdb1` MIDIA | ext4 | **clean**, sem erro | 08/04/2026 | 13 | 753 GB |
+| `sdc1` Arquivos | ext4 | **clean**, sem erro | 04/04/2026 | 29 | 96 GB |
+
+`dmesg`: nenhum erro/reset/timeout para `sdb` ou `sdc` desde o boot — o único
+disco com erro de I/O continua sendo o `sdd` (Projeti).
+
+**SMART não existe nessas duas:** o bridge USB "Seagate Expansion" não repassa
+comandos ATA — `-d sat` dá `unsupported field`, `-d scsi` responde `SMART
+support is: Unavailable`, e também falharam `sat,12`, `sat,16`, `usbjmicron`,
+`usbsunplus` e `auto`. Para SMART de verdade, só ligando o disco em SATA.
+
+### Segunda cópia
+
+`/mnt/Arquivos/arquivo_analise_2026-12-04`, copiada da MIDIA com `rsync -a` +
+`sync`. Verificação: **SHA-256 MIDIA == ARQUIVOS nos 6**, `testzip()` ok nos 6,
+261.777.058 B de cada lado, 230 entradas. **TUDO OK.**
+
+Os 6 zips passaram a existir em **duas HDs** e `analise/` continua vazia.
 
 ### Estado
 

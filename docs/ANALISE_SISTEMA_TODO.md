@@ -1654,6 +1654,13 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       Removidos 261.777.058 B (249,7 MiB) de `analise/`, que agora está **vazia**;
       os 6 zips existem **só** em `/home/alex/dados/arquivo_analise_2026-12-04`.
       Remoção irreversível, autorizada pelo dono.
+- [x] **Saúde das HDs conferida e 2ª cópia dos zips** — **FEITO 04/12** (autor:
+      Freebuff/Buffy; pedido: *"prossiga"*). `sdb1` (MIDIA) e `sdc1` (Arquivos):
+      ext4 **clean**, sem erro de FS, 753 GB e 96 GB livres, `dmesg` sem erro para
+      os dois. **SMART indisponível** nas duas (bridge USB Seagate não repassa ATA;
+      só com SATA). Criada a 2ª cópia em `/mnt/Arquivos/arquivo_analise_2026-12-04`:
+      SHA-256 MIDIA == ARQUIVOS nos 6, `testzip()` ok, 261.777.058 B de cada lado,
+      230 entradas — **TUDO OK**. `analise/` segue vazia.
 - [ ] **Inventário, próximo passo:** acrescentar o que entra da Fase Nicky
       (cabos 16 mm/fusível/terminais em dez/26, inversor 12 V→127 V 600 W em
       jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem
