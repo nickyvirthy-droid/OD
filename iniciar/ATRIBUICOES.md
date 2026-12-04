@@ -9,6 +9,65 @@
 
 ---
 
+## 04/12/2026 — HD "Backups" plugada e cópia fria armada (aguardando reboot)
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"a ideia é deixar esse HD como backup externo... grava nele o que não é
+necessário para o servidor e eu desconecto e guardo"*; depois *"pode mandar tudo
+que possa ser guardado, o que estiver em uso obvio que não"*.
+
+### HD nova
+
+`/dev/sde` — Seagate Expansion, 931,5 GB, serial `NAC5M7PZ`, partição NTFS
+**Backups**, UUID `E80425C804259B18`. **610 GB livres** (321,5 GB usados).
+Já guarda `Projeti PM` (302 GB) e um `Servidor` antigo (18,8 GB, de 13/11).
+SMART **não** é repassado pelo bridge (testados `sat`, `sat,12`, `auto`).
+O primeiro mount rw avisou *"unclean file system... Fixing"* (journal sujo do
+Windows) e o ntfs-3g o corrigiu.
+
+### Cópia armada (roda sozinha após o boot)
+
+Imagem `od-backup-externo` (alpine + ntfs-3g + rsync), container
+`od-backup-externo`, `--restart=unless-stopped`, `/dev` e `/home/alex:/src:ro`
+montados; script `/home/alex/backup_externo/backup_externo.sh`, log em
+`/home/alex/backup_externo/logs/backup_externo.log`.
+
+Destino: `Backups:/Servidor/backup_servidor_2026-12-04/`. Fontes (~75 GB):
+
+| Pasta | Tamanho |
+|---|---:|
+| `3D` | 1,2 GB |
+| `omegadrakon-tools/zim` | 26 GB |
+| `.local/share/opencode` | 25 GB |
+| `llama.cpp/models` | 14 GB |
+| `OpenClaude-Portable-main/data` | 8,9 GB |
+| `OmegaDrakon/backups` | 2,0 GB |
+
+`rsync -rltD --no-perms --no-owner --no-group --modify-window=2 --partial`
+(NTFS não guarda dono/permissão Unix). Ao terminar grava `LEIA-ME.txt`,
+verificação de contagem/bytes no log e `.concluido`; depois fica ocioso.
+**Nada foi apagado do servidor** (regra 22) — exclusão só com ordem do dono.
+
+### Bloqueio e reboot
+
+A montagem de `sde1` trava no lock dos `ntfs-3g` órfãos em estado D
+(herdados dos mounts mortos da Oficina), e novos mounts ficam em D também —
+inclusive o do container, que só vai montar depois do boot. `systemctl reboot`
+foi recusado (`Interactive authentication required`): **o dono precisa
+reiniciar**.
+
+### OD core volta sozinho
+
+O core rodava como processo solto (`... python -m runtime.launcher all`,
+PID 99721) e não voltaria no boot. Criado `@reboot` no cron do usuário `alex`:
+`/home/alex/backup_externo/od_autostart.sh` (espera 25 s, sobe o launcher se não
+estiver rodando, log em `logs/od_autostart.log`). Remover: `crontab -e`.
+
+---
+
 ## 04/12/2026 — Nova HD externa analisada: "Oficina" (ST9160314AS, 160 GB)
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.

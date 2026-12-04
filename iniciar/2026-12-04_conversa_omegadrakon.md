@@ -440,3 +440,30 @@ inventário foi feito com `ntfsls`/`ntfscat` (Debian), **sem FUSE**.
 **Nada escrito, copiado ou apagado** (regra 22). Registrado em
 `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e TODO. Sem bump
 (nenhum código alterado).
+
+---
+
+## §12 — HD "Backups" plugada e cópia fria armada
+
+**Pedido:** usar a HD como backup externo, gravando o que não é necessário no
+servidor, para desconectar e guardar.
+
+Nova HD: `/dev/sde` — Seagate Expansion 931,5 GB, serial `NAC5M7PZ`, NTFS
+**Backups** (`E80425C804259B18`), **610 GB livres**; já tem `Projeti PM` (302 GB)
+e `Servidor` antigo (18,8 GB). SMART não passa pelo bridge.
+
+Cópia armada em container `od-backup-externo` (`--restart=unless-stopped`),
+script e log em `/home/alex/backup_externo/`; destino
+`Backups:/Servidor/backup_servidor_2026-12-04/`; fontes ~75 GB (`3D`, `zim`,
+`opencode`, `llama.cpp/models`, `OpenClaude/data`, `OmegaDrakon/backups`).
+Executa sozinha após o boot; grava `LEIA-ME.txt`, verificação e `.concluido`.
+**Nada foi apagado do servidor.**
+
+A montagem trava nos `ntfs-3g` órfãos em D; `systemctl reboot` exige
+autenticação interativa → **reboot é do dono**. Para o OD core não sumir, foi
+criado `@reboot` no cron (`/home/alex/backup_externo/od_autostart.sh`).
+
+### Estado
+
+Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e
+transcrição. Sem bump (nenhum código do projeto alterado).

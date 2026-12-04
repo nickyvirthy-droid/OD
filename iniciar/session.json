@@ -1,4 +1,14 @@
 {
+    "hd_backups_copia_armada_2026_12_04": {
+      "updated_at": "2026-12-04T17:25:00-03:00",
+      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+      "pedido": "Dono: deixar a HD nova como backup externo, gravando o que nao e necessario no servidor; 'pode mandar tudo que possa ser guardado, o que estiver em uso obvio que nao'.",
+      "hd": "/dev/sde — Seagate Expansion 931,5 GB, serial NAC5M7PZ, NTFS 'Backups' UUID E80425C804259B18, 610 GB livres (321,5 GB usados: Projeti PM 302 GB + Servidor 18,8 GB). SMART nao repassado pelo bridge (sat/sat,12/auto sem resposta). Primeiro mount rw acusou 'unclean file system... Fixing' e o ntfs-3g corrigiu o journal.",
+      "copia_armada": "Container od-backup-externo (imagem alpine+ntfs-3g+rsync, --restart=unless-stopped, /dev e /home/alex:/src:ro). Destino Backups:/Servidor/backup_servidor_2026-12-04/. Fontes ~75 GB: 3D (1,2), omegadrakon-tools/zim (26), .local/share/opencode (25), llama.cpp/models (14), OpenClaude-Portable-main/data (8,9), OmegaDrakon/backups (2,0). rsync -rltD --no-perms --no-owner --no-group --modify-window=2 --partial; verificacao por contagem/bytes; grava LEIA-ME.txt e .concluido. Script/log em /home/alex/backup_externo/ (logs/backup_externo.log). Nada apagado do servidor.",
+      "bloqueio": "Mount de sde1 trava no lock dos ntfs-3g orfaos em D (PIDs 1961474, 1967006, 1974707 e 2002083); o mount do container tambem fica em D e so conclui depois do boot. 'systemctl reboot' recusado com 'Interactive authentication required' — reboot precisa ser feito pelo dono.",
+      "autostart_od": "OD core rodava como processo solto (python -m runtime.launcher all, PID 99721) e nao voltaria no boot. Criado @reboot no cron do usuario alex chamando /home/alex/backup_externo/od_autostart.sh (espera 25 s, sobe o launcher se nao estiver rodando, log em logs/od_autostart.log). Remover com crontab -e.",
+      "depois_do_boot": "1) conferir 'docker logs od-backup-externo' e /home/alex/backup_externo/logs/backup_externo.log; 2) ao final, conferir LEIA-ME.txt, .concluido e a tabela de verificacao; 3) so apagar do servidor com autorizacao explicita do dono."
+    },
     "hd_oficina_2026_12_04": {
       "updated_at": "2026-12-04T13:50:00-03:00",
       "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

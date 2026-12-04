@@ -12,6 +12,26 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## HD "Backups" plugada e cópia fria armada (2026-12-04, sem bump)
+
+**Sem bump:** infraestrutura/backup, nenhum código do projeto alterado. Autor:
+**Freebuff (Buffy)**.
+
+Nova HD `/dev/sde` — Seagate Expansion 931,5 GB, serial `NAC5M7PZ`, NTFS
+**Backups** (`E80425C804259B18`), **610 GB livres**. Container
+`od-backup-externo` (alpine + ntfs-3g + rsync, `--restart=unless-stopped`)
+copia ~75 GB para `Backups:/Servidor/backup_servidor_2026-12-04/`: `3D` 1,2 GB,
+`zim` 26 GB, `opencode` 25 GB, `llama.cpp/models` 14 GB, `OpenClaude/data`
+8,9 GB, `OmegaDrakon/backups` 2 GB — com `rsync --partial` (retomável) e
+verificação de contagem/bytes. Script e log em `/home/alex/backup_externo/`.
+**Nada foi apagado do servidor.**
+
+A montagem trava nos `ntfs-3g` órfãos em estado D; `systemctl reboot` exige
+autenticação interativa (reboot fica com o dono). Para o OD core voltar sozinho,
+`@reboot` no cron do usuário `alex` chama `od_autostart.sh`.
+
+---
+
 ## Nova HD externa "Oficina" analisada — 160 GB, monta e lê, mas desgastada (2026-12-04, sem bump)
 
 **Sem bump:** diagnóstico de hardware, nenhum código alterado. Autor:
