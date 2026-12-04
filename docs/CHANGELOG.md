@@ -12,6 +12,22 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## HD Arquivos: `backup_od_2026-09-05` transferido para a HD Backups (2026-12-04, sem bump)
+
+**Sem bump:** movimentação de arquivo entre HDs do dono, nenhum código.
+Autor: **OpenCode (MiMo)** — pedido do dono: *"vamos trabalhar na HD
+Arquivos agora. A pasta backups_od... pode transferir para a HD backups"*.
+
+Identificação medida: único `*backup*od*` da Arquivos =
+`backup_od_2026-09-05` (**265 arquivos, 173.016.013 B** — `nicky/` MariaDB
+crus 163 M + `nexus/` config do HA 3 M). Copiado para
+`Backups:/Servidor/backup_od_2026-09-05/` com **lista nome+byte idêntica
+265/265** e removido da Arquivos só depois da prova. Arquivos: 774 G
+usados / 96 G livres, raiz só com `Imagens`, `lost+found`, `od_snapshots`,
+`Temp`.
+
+---
+
 ## Regra 29: o que é importante vai também para o Telegram (2026-12-04, sem bump)
 
 **Sem bump:** regra de processo, nenhum código. Autor: **OpenCode (MiMo)** —

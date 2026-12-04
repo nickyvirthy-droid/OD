@@ -30,6 +30,12 @@ resumo e fique apenas com os últimos. O mesmo para arquivos de backups"*.
   em HD só para essencial; o importante copia para o **Telegram** (regra 15)
   + `iniciar/` + CHANGELOG (regra 20); não essencial = uma cópia só; na
   dúvida, perguntar. CHANGELOG com entrada própria (padrão da regra 28).
+- **`backup_od_2026-09-05` da HD Arquivos para a Backups (pedido do dono,
+  18:0x):** único `*backup*od*` da Arquivos (medido, `find -iname`) — 265
+  arquivos / 173.016.013 B (`nicky/` MariaDB + `nexus/` HA), copiado para
+  `Backups:/Servidor/` com lista nome+byte idêntica e removido da origem
+  só depois da prova. **Arquivos:** 774 G / 96 G livres, raiz só com
+  `Imagens`, `lost+found`, `od_snapshots`, `Temp`.
 
 - **`iniciar/` (72 → 15 arquivos, 3,5 M → 1,8 M):** zip das **60
   transcrições de 11/09 a 24/11** gerado e verificado (`testzip OK`, 60

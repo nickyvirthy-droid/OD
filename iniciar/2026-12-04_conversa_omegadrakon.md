@@ -685,3 +685,28 @@ própria no CHANGELOG.
 Registro: `session.json` (`regra_29_e_copia_irma_apagada_1750`),
 `ATRIBUICOES.md`, CHANGELOG, `txt.txt` e Telegram (regra 15). Commit +
 push. **Pela metade:** nada.
+
+---
+
+## §17 — `backup_od_2026-09-05` transferido da HD Arquivos para a Backups (18:0x)
+
+**Pedido do dono:** *"vamos trabalhar na HD Arquivos agora. A pasta
+backups_od... pode transferir para a HD backups"*.
+
+**Identificação (medida, não presumida):** a HD Arquivos tem **um único**
+`*backup*od*` na raiz (varredura `find -iname` até profundidade 4, rc=0):
+**`/mnt/Arquivos/backup_od_2026-09-05`** (o dono escreveu "backups_od" — o
+nome real é esse). Conteúdo: **265 arquivos, 173.016.013 bytes** — `nicky/`
+163 M (dados MariaDB crus: `ib_logfile0` 100 M, `ibdata1`, `undo00x`) +
+`nexus/` 3 M (config do HA). Na Backups já existe um backup **de 16/10**
+(outro, mais novo) — não é duplicata desta pasta.
+
+**Transferência com prova:** copiado para
+`Backups:/Servidor/backup_od_2026-09-05/`; lista `%P\t%s` **idêntica** nos
+dois lados (265/265, mesmo total de bytes); **só depois** disso `rm -rf` na
+Arquivos → confirmado ausente. (`testzip` não se aplica: são binários crus
+de banco, não zip.) Arquivos: 774 G / 96 G livres — agora só `Imagens`,
+`lost+found`, `od_snapshots` e `Temp`.
+
+**Estado:** registro em `session.json`, `ATRIBUICOES.md`, CHANGELOG,
+`txt.txt` e Telegram (regra 15). Commit + push. **Pela metade:** nada.
