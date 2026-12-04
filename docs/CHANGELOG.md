@@ -12,6 +12,30 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Nova HD externa "Oficina" analisada — 160 GB, monta e lê, mas desgastada (2026-12-04, sem bump)
+
+**Sem bump:** diagnóstico de hardware, nenhum código alterado. Autor:
+**Freebuff (Buffy)**.
+
+O dono: *"pronto, outra HD agora"*. Disco `sdd` = Seagate **ST9160314AS**
+(Momentus 5400.6, 160 GB, serial `6VCL0TAM`) em bridge ASMedia ASM1153E,
+partição NTFS `sdd1` rótulo **Oficina** (`782CDBA82CDB6024`). **Monta em
+somente-leitura**: 149 G, 85,7 G usados (58%). **SMART `PASSED` mas
+desgastado:** `Reallocated` 292, `Pending` 21, `Offline_Uncorrectable` 21,
+`Reported_Uncorrect` 12.189, `ATA Error Count` 12.619, 10.160 h,
+`Load_Cycle` 169.118. Varredura de **150 amostras em todo o volume: 0 falhas**
+(19–26 MB/s). Conteúdo: **66.345 arquivos / 85,4 GiB** — `SO` 35,55 GiB
+(VMs e ISOs), `Programas` 22,61 GiB, `Servidor` 14,20 GiB, `Local` 13,07 GiB.
+**Nada escrito, copiado ou apagado.**
+
+**Pendência:** 3 `ntfs-3g` órfãos ficaram em estado D ao montar o mesmo volume
+duas vezes e não puderam ser mortos (containers não removem) — só saem com
+reboot; novos mounts travam no lock. Inventário feito com `ntfsls`/`ntfscat`,
+sem FUSE. Recomendação: copiar os 85,7 GB para a MIDIA e não usar como cópia
+única.
+
+---
+
 ## Recuperação da HD Projeti adiada — disco será trocado (2026-12-04, sem bump)
 
 **Sem bump:** decisão do dono, nenhum código alterado. Autor: **Freebuff

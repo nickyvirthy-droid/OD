@@ -1,4 +1,17 @@
 {
+    "hd_oficina_2026_12_04": {
+      "updated_at": "2026-12-04T13:50:00-03:00",
+      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+      "pedido": "Dono (04/12): 'pronto, outra HD agora' (a Projeti foi retirada; recuperacao adiada).",
+      "hardware": "/dev/sdd 'PI-450 USB 3.0 Superspeed' (bridge ASMedia ASM1153E, 174c:55aa); disco Seagate ST9160314AS (Momentus 5400.6), 160.041.885.696 B (149 GiB), 2,5', 5400 rpm, SATA 3 Gb/s, FW 0001SDM1, serial 6VCL0TAM, WWN 5 000c50 02b314198; particao /dev/sdd1 NTFS rotulo Oficina, UUID 782CDBA82CDB6024, 156.288.000 setores.",
+      "mount": "MONTADO em -o ro sem problema: 149 G, 85,7 G usados (58%), 63,3 G livres. Nada escrito, copiado ou apagado.",
+      "smart": "PASSED mas desgastada: Reallocated_Sector_Ct 292, Current_Pending_Sector 21, Offline_Uncorrectable 21, Reported_Uncorrect 12189, ATA Error Count 12619, Power_On_Hours 10160 (423 dias), Start_Stop_Count 2924, Power_Cycle_Count 2151, Load_Cycle_Count 169118 (normalizado 16), G-Sense 337, UDMA_CRC 0, 30 C, selftest log vazio.",
+      "conteudo": "66.345 arquivos / 85,4 GiB. SO 35,55 GiB (28 arq: WinXPFull1 9,59 com WinXPFull.vdi 9814 MiB, Windows 8,44 com Windows.vdi 8646 MiB, Linux 8,06, Raspberry 5,45, raspios-bullseye-i386.iso 3,36); Programas 22,61 GiB (19.660 arq: 000 Verificar 5,44, Drivers 5,06, Escritorio 3,03, Multimidia 2,93, Servidor 2,13, 3D 1,53); Servidor 14,20 GiB (35.247: Desenvolvimento 7,68, 3D 6,04); Local 13,07 GiB (11.398: Desenvolvimento 7,14, Projetos 2,58, Treinamento 2,47). Programas/Omega Drakon/Crono tem Crono.exe + Crono.ini (720 KB).",
+      "indice_defasado": "Oficina.txt (1.169.565 B) e um 'dir /s /b' de 24/03/2025 com 14.518 linhas: na epoca o disco tinha 3D FDM, 3D Resina, Arduino, Arquivos STL (6.917 arq), Arquivos CNC Laser/Router, CNC Laser, Contatos, Favoritos, Fotos, Grupos Sh, Imagens, Manutensao, Nicky, Projetos, Videos; hoje esta reorganizado em Local/Programas/SO/Servidor.",
+      "leitura": "Varredura de 150 amostras de 1 MiB a cada 1 GiB em todo o volume: 0 falhas; 19-26 MB/s. ntfsls -R percorreu os 66 mil arquivos sem erro e ntfscat leu Oficina.txt, Listar.bat e listar.txt.",
+      "incidente": "Dois ntfs-3g simultaneos no mesmo volume travaram em estado D ('blocked for more than 368 seconds') e os containers nao puderam ser mortos ('could not kill container'). Restaram 3 processos ntfs-3g orfaos (PIDs 1961474, 1967006, 1974707) segurando o lock do volume: novos mounts travam e eles so saem com reboot. Sem erro de I/O no kernel; inventario feito com ntfsls/ntfscat (Debian), sem FUSE.",
+      "recomendacao": "Copiar os 85,7 GB para a MIDIA (753 GB livres) preservando a estrutura antes de reusar o disco; opcional 'smartctl -t long' (~55 min); nao usar como copia unica (292 realocados, 21 pendentes)."
+    },
     "hd_projeti_recuperacao_adiada_2026_12_04": {
       "updated_at": "2026-12-04T13:25:00-03:00",
       "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

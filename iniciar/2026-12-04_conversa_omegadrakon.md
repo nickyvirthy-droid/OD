@@ -392,3 +392,51 @@ com `ddrescue` fica **adiada** por decisão do dono; o diagnóstico (SMART com
 registrado no §9 para quando houver tempo. Registrado em
 `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e TODO. Sem bump
 (nenhum código alterado).
+
+---
+
+## §11 — Nova HD externa: "Oficina" (ST9160314AS, 160 GB)
+
+**Pedido do dono:** *"pronto, outra HD agora"*.
+
+### Hardware
+
+`/dev/sdd` — "PI-450 USB 3.0 Superspeed" (bridge **ASMedia ASM1153E**,
+`174c:55aa`); disco **Seagate ST9160314AS** (Momentus 5400.6), 160.041.885.696 B
+(149 GiB), 2,5", 5400 rpm, SATA 3 Gb/s, FW `0001SDM1`, serial `6VCL0TAM`,
+WWN `5 000c50 02b314198`. Partição `/dev/sdd1` NTFS, rótulo **Oficina**,
+UUID `782CDBA82CDB6024`, 156.288.000 setores.
+
+### SMART — `PASSED`, mas desgastada
+
+`Reallocated_Sector_Ct` **292**, `Current_Pending_Sector` **21**,
+`Offline_Uncorrectable` **21**, `Reported_Uncorrect` **12.189**,
+`ATA Error Count` **12.619**, `Power_On_Hours` **10.160**, `Start_Stop_Count`
+2.924, `Load_Cycle_Count` **169.118** (normalizado 16), `G-Sense` 337,
+`UDMA_CRC` 0, 30 °C. `Selftest log` vazio.
+
+### Conteúdo e leitura
+
+Monta em `-o ro`: **149 G, 85,7 G usados, 63,3 G livres**. **66.345 arquivos /
+85,4 GiB**, por pasta: `SO` 35,55 GiB (28 arq — VMs VirtualBox `WinXPFull.vdi`
+9.814 MiB e `Windows.vdi` 8.646 MiB, ISOs), `Programas` 22,61 GiB (19.660),
+`Servidor` 14,20 GiB (35.247), `Local` 13,07 GiB (11.398). `Oficina.txt` é um
+`dir /s /b` de 24/03/2025 — **defasado** (na época havia `3D FDM`,
+`Arquivos STL` com 6.917 arquivos, `Contatos`, `Fotos` etc.).
+
+Varredura de **150 amostras de 1 MiB a cada 1 GiB: 0 falhas** (19–26 MB/s);
+`ntfsls -R` percorreu tudo sem erro.
+
+### Incidente operacional
+
+Dois `ntfs-3g` no mesmo volume travaram em **D** (`blocked for more than 368
+seconds`) e os containers não puderam ser mortos (`could not kill container`).
+Restaram **3 processos `ntfs-3g` órfãos** segurando o lock do volume — novos
+mounts travam, e eles **só saem com reboot**. Sem erro de I/O no kernel; o
+inventário foi feito com `ntfsls`/`ntfscat` (Debian), **sem FUSE**.
+
+### Estado
+
+**Nada escrito, copiado ou apagado** (regra 22). Registrado em
+`iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e TODO. Sem bump
+(nenhum código alterado).

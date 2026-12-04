@@ -1677,6 +1677,21 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       Velocidade: 26 MB/s (1 MiB isolado), 8,8–22,4 MB/s (sequencial).
       **Nada escrito, copiado ou apagado.** Próximo: autorizar `ddrescue` para
       imagem em `/home/alex/dados` (≈466 GB, 8–15 h) ou `chkdsk /f`/SATA.
+- [x] **Nova HD externa "Oficina" analisada** — **FEITO 04/12** (autor:
+      Freebuff/Buffy; pedido: *"pronto, outra HD agora"*). `sdd` = Seagate
+      **ST9160314AS** (160 GB, serial `6VCL0TAM`, bridge ASMedia ASM1153E),
+      `sdd1` NTFS **Oficina** (`782CDBA82CDB6024`). Monta em `-o ro`: 149 G,
+      **85,7 G usados (58%)**. SMART `PASSED` **mas desgastado**:
+      `Reallocated` **292**, `Pending` **21**, `Offline_Uncorrectable` **21**,
+      `Reported_Uncorrect` **12.189**, `ATA Error Count` 12.619, **10.160 h**,
+      `Load_Cycle` **169.118**. Varredura de **150 amostras: 0 falhas**.
+      Conteúdo: **66.345 arquivos / 85,4 GiB** — `SO` 35,55 GiB (VMs e ISOs),
+      `Programas` 22,61 GiB, `Servidor` 14,20 GiB, `Local` 13,07 GiB.
+      `Oficina.txt` é índice `dir /s /b` de 24/03/2025 (defasado).
+      **Nada escrito, copiado ou apagado.** **Pendência:** 3 `ntfs-3g` órfãos
+      em estado D (montagem dupla) seguram o lock do volume — só saem com
+      reboot; inventário feito com `ntfsls`/`ntfscat`. Sugestão: copiar os
+      85,7 GB para a MIDIA; não usar como cópia única.
 - [ ] **Inventário, próximo passo:** acrescentar o que entra da Fase Nicky
       (cabos 16 mm/fusível/terminais em dez/26, inversor 12 V→127 V 600 W em
       jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem

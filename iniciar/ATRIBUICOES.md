@@ -9,6 +9,85 @@
 
 ---
 
+## 04/12/2026 — Nova HD externa analisada: "Oficina" (ST9160314AS, 160 GB)
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"pronto, outra HD agora"* (a HD Projeti foi retirada; recuperação adiada).
+
+### Hardware
+
+| Item | Valor |
+|---|---|
+| Dispositivo | `/dev/sdd` — "PI-450 USB 3.0 Superspeed" (bridge ASMedia ASM1153E, `174c:55aa`) |
+| Disco | Seagate **ST9160314AS** (Momentus 5400.6), 160.041.885.696 B (149 GiB), 2,5", 5400 rpm, SATA 3 Gb/s |
+| Serial / FW / WWN | `6VCL0TAM` / `0001SDM1` / `5 000c50 02b314198` |
+| Partição | `/dev/sdd1` — NTFS, rótulo **Oficina**, UUID `782CDBA82CDB6024`, 156.288.000 setores |
+
+**Monta sem problema** (`ntfs-3g -o ro`): 149 G, **85,7 G usados (58%)**, 63,3 G
+livres. **Nada escrito, copiado ou apagado** (regra 22).
+
+### SMART (`smartctl -d sat`) — `PASSED`, mas desgastada
+
+`Reallocated_Sector_Ct` **292**, `Current_Pending_Sector` **21**,
+`Offline_Uncorrectable` **21**, `Reported_Uncorrect` **12.189**,
+`ATA Error Count` **12.619**, `Power_On_Hours` **10.160** (423 dias),
+`Start_Stop_Count` 2.924, `Load_Cycle_Count` **169.118** (normalizado 16),
+`G-Sense` 337, `UDMA_CRC` 0, 30 °C, `Selftest log` vazio (nunca rodou teste).
+Ou seja: lê tudo hoje, mas é disco antigo e com setores já remapeados — **não
+serve como única cópia** de nada.
+
+### Conteúdo (66.345 arquivos, 85,4 GiB)
+
+| Pasta | Tamanho | Arquivos |
+|---|---:|---:|
+| `SO` | 35,55 GiB | 28 |
+| `Programas` | 22,61 GiB | 19.660 |
+| `Servidor` | 14,20 GiB | 35.247 |
+| `Local` | 13,07 GiB | 11.398 |
+
+- `SO`: `WinXPFull1` 9,59 GiB (VM VirtualBox), `Windows` 8,44 GiB (`Windows.vdi`),
+  `Linux` 8,06 GiB, `Raspberry` 5,45 GiB, `raspios-bullseye-i386.iso` 3,36 GiB.
+- `Programas`: `000 Verificar` 5,44, `Drivers` 5,06, `Escritorio` 3,03,
+  `Multimidia` 2,93, `Servidor` 2,13, `3D` 1,53 GiB (instaladores).
+- `Servidor`: `Desenvolvimento` 7,68 GiB (34.218 arq), `3D` 6,04 GiB.
+- `Local`: `Desenvolvimento` 7,14 GiB (10.212 arq), `Projetos` 2,58,
+  `Treinamento` 2,47, `Equipemantos` 0,44, `3D` 0,41 GiB.
+- Maiores arquivos: `SO/WinXPFull1/WinXPFull.vdi` (9.814 MiB),
+  `SO/Windows/Windows.vdi` (8.646 MiB), `SO/2022-07-01-raspios-bullseye-i386.iso`
+  (3.440 MiB).
+- `Programas/Omega Drakon/Crono` tem `Crono.exe` + `Crono.ini` (720 KB).
+- `Oficina.txt` (1.169.565 B) é um `dir /s /b` de **24/03/2025** (14.518 linhas):
+  índice **defasado** — na época havia `3D FDM`, `Arquivos STL` (6.917 arq),
+  `Contatos`, `Fotos`, `Videos`, `Nicky` etc.; hoje o disco está reorganizado em
+  `Local`/`Programas`/`SO`/`Servidor`.
+
+### Saúde de leitura
+
+Varredura de **150 amostras de 1 MiB a cada 1 GiB em todo o volume: 0 falhas**,
+leitura a 19–26 MB/s. `ntfsls -R` percorreu os 66 mil arquivos sem erro e
+`ntfscat` leu `Oficina.txt`, `Listar.bat` e `listar.txt` normalmente.
+
+### Incidente operacional (pendente de reboot)
+
+Dois `ntfs-3g` simultâneos no mesmo volume travaram em estado **D**
+(`blocked for more than 368 seconds`) e os containers não puderam ser
+removidos (`could not kill container`). Ficaram **3 processos `ntfs-3g` órfãos**
+(1961474, 1967006, 1974707) segurando o lock do volume: novos mounts travam, e
+eles **só saem com reboot**. Não houve erro de I/O no kernel; o contorno foi
+inventariar com `ntfsls`/`ntfscat` (imagem Debian), **sem FUSE**.
+
+### Recomendação
+
+1. Copiar os 85,7 GB para a MIDIA (753 GB livres) preservando a estrutura, antes
+   de usar o disco para qualquer outra coisa.
+2. Se quiser confirmar o estado da superfície: `smartctl -t long` (≈55 min).
+3. Não usar como única cópia — 292 setores remapeados e 21 pendentes.
+
+---
+
 ## 04/12/2026 — Recuperação da HD Projeti adiada pelo dono (disco será trocado)
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
