@@ -12,6 +12,28 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Pastas originais de `analise/` apagadas após o arquivamento (2026-12-04, sem bump)
+
+**Sem bump:** limpeza de dados, nenhum código alterado. Autor:
+**Freebuff (Buffy)**.
+
+### Pedido
+
+O dono: *"Apague as pastas originais de analise/ agora que os zips estão
+arquivados e verificados na MIDIA"*.
+
+### Resultado
+
+**Antes de apagar**, o destino na MIDIA foi reconferido: 6/6 SHA-256 iguais,
+`testzip()` ok, 230 entradas. Só então as 6 pastas de primeiro nível de
+`analise/` foram removidas com `rm -rf`: **267.070.606 B (~254,7 MiB)**.
+
+`analise/` passou a conter **apenas os 6 zips** (261.777.058 B / 249,7 MiB).
+Nenhum zip apagado. Remoção irreversível, autorizada explicitamente pelo dono; a
+cópia verificada está em `/home/alex/dados/arquivo_analise_2026-12-04`.
+
+---
+
 ## 6 zips de `analise/` arquivados na HD MIDIA com verificação (2026-12-04, sem bump)
 
 **Sem bump:** arquivamento de dados, nenhum código alterado. Autor:

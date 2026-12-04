@@ -1640,6 +1640,13 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       de `sync`: SHA-256 origem = destino nos 6, `testzip()` ok nos 6 e 230
       entradas conferidas — **TUDO OK**. Originais mantidos em `analise/`
       (regra 22). A HD Projeti ficou fora por defeito de leitura.
+- [x] **Pastas originais de `analise/` apagadas** — **FEITO 04/12** (autor:
+      Freebuff/Buffy; pedido: *"Apague as pastas originais de analise/ agora que
+      os zips estão arquivados e verificados na MIDIA"*). Antes de apagar, o
+      destino foi reconferido (6/6 SHA-256 iguais, `testzip()` ok, 230 entradas).
+      Removidas as 6 pastas com `rm -rf`: **267.070.606 B (~254,7 MiB)**. Agora
+      `analise/` tem **só os 6 zips** (261.777.058 B / 249,7 MiB). Remoção
+      irreversível, autorizada pelo dono; a cópia verificada está na MIDIA.
 - [ ] **Inventário, próximo passo:** acrescentar o que entra da Fase Nicky
       (cabos 16 mm/fusível/terminais em dez/26, inversor 12 V→127 V 600 W em
       jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem

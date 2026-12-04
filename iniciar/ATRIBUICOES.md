@@ -9,6 +9,43 @@
 
 ---
 
+## 04/12/2026 — Pastas originais de `analise/` apagadas após o arquivamento
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+### Pedido
+
+O dono: *"Apague as pastas originais de analise/ agora que os zips estão
+arquivados e verificados na MIDIA"*.
+
+### Pré-condição cumprida antes de apagar
+
+O destino `/home/alex/dados/arquivo_analise_2026-12-04` foi **reconferido**:
+6/6 zips com SHA-256 idêntico ao da origem, `testzip()` ok e 230 entradas.
+Também foi conferido que `analise/` tinha exatamente as 6 pastas + os 6 zips.
+
+### Removido (`rm -rf`, só as pastas)
+
+| Pasta | Bytes |
+|---|---:|
+| `Bateria LiFePo/` | 69.229.834 |
+| `Conversa Meta/` | 22.797.382 |
+| `HDs/` | 46.755.364 |
+| `Impressora Bambu Lab A1/` | 67.518.605 |
+| `No Break/` | 14.522.321 |
+| `Servidor Dell/` | 46.247.100 |
+| **Total** | **267.070.606** (~254,7 MiB) |
+
+Esses originais correspondem aos 230 arquivos guardados nos 6 zips.
+
+### Estado final
+
+`analise/` agora tem **apenas os 6 zips** — 261.777.058 B (249,7 MiB) em 6
+arquivos. Nenhum zip apagado. A remoção é **irreversível** (sem lixeira) e foi
+explicitamente autorizada pelo dono; a cópia verificada está na MIDIA.
+
+---
+
 ## 04/12/2026 — 6 zips de `analise/` arquivados na HD MIDIA (com verificação)
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.

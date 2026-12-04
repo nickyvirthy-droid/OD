@@ -1,4 +1,23 @@
 {
+    "analise_pastas_removidas_2026_12_04": {
+      "updated_at": "2026-12-04T11:00:00-03:00",
+      "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+      "pedido": "Dono (04/12): 'Apague as pastas originais de analise/ agora que os zips estão arquivados e verificados na MIDIA'.",
+      "pre_condicao": "Antes de apagar, o destino /home/alex/dados/arquivo_analise_2026-12-04 foi reconferido: 6/6 zips com SHA-256 igual ao da origem, testzip() ok e 230 entradas. Tambem conferido que analise/ tinha exatamente as 6 pastas + os 6 zips, nada mais.",
+      "removido": "rm -rf nas 6 pastas de primeiro nivel de analise/, somente depois da verificacao: Bateria LiFePo 69.229.834 B, Conversa Meta 22.797.382 B, HDs 46.755.364 B, Impressora Bambu Lab A1 67.518.605 B, No Break 14.522.321 B, Servidor Dell 46.247.100 B — total 267.070.606 B (~254,7 MiB) de originais, que correspondem aos 230 arquivos guardados nos zips.",
+      "estado_final": "analise/ agora contem apenas os 6 zips: 261.777.058 B (249,7 MiB) em 6 arquivos. Nenhum zip foi apagado.",
+      "irreversivel": "Sim: remocao direta (sem lixeira). Autorizada explicitamente pelo dono nesta sessao; a copia verificada existe na MIDIA e em nenhum outro lugar.",
+      "arquivos": [
+        "analise/*.zip (mantidos)",
+        "iniciar/session.json",
+        "iniciar/ATRIBUICOES.md",
+        "iniciar/2026-12-04_conversa_omegadrakon.md",
+        "docs/CHANGELOG.md",
+        "docs/ANALISE_SISTEMA_TODO.md"
+      ],
+      "intencao": "Esvaziar a caixa de entrada analise/ somente depois de garantir que o conteudo ja esta arquivado e verificado em outro disco.",
+      "estado": "concluido"
+    },
     "zips_arquivados_midia_2026_12_04": {
       "updated_at": "2026-12-04T10:57:00-03:00",
       "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

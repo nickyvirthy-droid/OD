@@ -234,3 +234,32 @@ os 230 registros abrem sem erro no destino. **Verificação: TUDO OK.**
 - Nada apagado nem movido; `analise/` segue intacta.
 - Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e
   TODO. Sem bump (nenhum código alterado).
+
+---
+
+## §6 — Pastas originais de `analise/` apagadas
+
+**Pedido do dono:** *"Apague as pastas originais de analise/ agora que os zips
+estão arquivados e verificados na MIDIA"*.
+
+### Antes de apagar
+
+Releitura do destino na MIDIA: **6/6 zips com SHA-256 igual**, `testzip()` ok e
+230 entradas. Conferido também que `analise/` tinha só as 6 pastas e os 6 zips.
+
+### Removido
+
+`rm -rf` nas 6 pastas: **267.070.606 B (~254,7 MiB)** — `Bateria LiFePo`
+(69.229.834), `Conversa Meta` (22.797.382), `HDs` (46.755.364), `Impressora
+Bambu Lab A1` (67.518.605), `No Break` (14.522.321), `Servidor Dell`
+(46.247.100). Correspondem aos 230 arquivos que estão dentro dos zips.
+
+### Depois
+
+`analise/` tem **somente os 6 zips**, 261.777.058 B (249,7 MiB). Nenhum zip
+apagado. Remoção **irreversível**, autorizada pelo dono nesta sessão.
+
+### Estado
+
+Registrado em `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, CHANGELOG e TODO.
+Sem bump (nenhum código alterado).
