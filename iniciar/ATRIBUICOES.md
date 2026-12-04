@@ -36,6 +36,14 @@ resumo e fique apenas com os últimos. O mesmo para arquivos de backups"*.
   `Backups:/Servidor/` com lista nome+byte idêntica e removido da origem
   só depois da prova. **Arquivos:** 774 G / 96 G livres, raiz só com
   `Imagens`, `lost+found`, `od_snapshots`, `Temp`.
+- **`Imagens` analisada, compactada e arquivada (pedido do dono, 18:1x):**
+  16 JPGs de 02/04/2026 (73 M, documentação de hardware — Quantum Pioneer
+  2 G/Dell 1996, Seagate 400 G/2005, Dell server); **15/16 já arquivadas
+  com md5 idêntico** nos zips da analise, 1 variante diferente (EXIF
+  regravado) → conjunto completo arquivado em
+  `Backups:/Servidor/imagens_hd_arquivos_2026-12-04.zip` (74.991.465 B,
+  `testzip` OK, 16/16, lista nome+byte idêntica) e removido da Arquivos só
+  depois da prova. **Arquivos: 89%** / 96 G livres.
 
 - **`iniciar/` (72 → 15 arquivos, 3,5 M → 1,8 M):** zip das **60
   transcrições de 11/09 a 24/11** gerado e verificado (`testzip OK`, 60

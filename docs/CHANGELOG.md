@@ -12,6 +12,23 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## Imagens da HD Arquivos analisada, compactada e arquivada (2026-12-04, sem bump)
+
+**Sem bump:** movimentação de arquivo entre HDs do dono, nenhum código.
+Autor: **OpenCode (MiMo)** — pedido do dono: *"Imagens. analise, veja se é
+util, compacte e arquive"*.
+
+Análise (regra 22): 16 JPGs de 02/04/2026 (73 M) documentando hardware
+antigo (Quantum Pioneer 2 G/Dell 1996, Seagate 400 G/2005, Dell server);
+**15/16 já arquivadas com md5 idêntico** nos zips da analise, 1 variante
+diferente (mesma foto, EXIF regravado) — por isso o **conjunto completo**
+foi arquivado, para não perder nenhuma versão.
+`Backups:/Servidor/imagens_hd_arquivos_2026-12-04.zip` (74.991.465 B;
+`testzip` OK, 16/16, lista nome+byte idêntica) e removido da Arquivos só
+depois da prova. HD Arquivos: **89%** (96 G livres).
+
+---
+
 ## HD Arquivos: `backup_od_2026-09-05` transferido para a HD Backups (2026-12-04, sem bump)
 
 **Sem bump:** movimentação de arquivo entre HDs do dono, nenhum código.

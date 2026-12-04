@@ -710,3 +710,43 @@ de banco, não zip.) Arquivos: 774 G / 96 G livres — agora só `Imagens`,
 
 **Estado:** registro em `session.json`, `ATRIBUICOES.md`, CHANGELOG,
 `txt.txt` e Telegram (regra 15). Commit + push. **Pela metade:** nada.
+
+---
+
+## §18 — `Imagens` analisada, compactada e arquivada (18:1x)
+
+**Pedido do dono:** *"Imagens. analise, veja se é util, compacte e arquive"*.
+
+### Análise (regra 22: inventário → serve para o quê → equivalente → destino)
+
+- **Inventário:** `/mnt/Arquivos/Imagens` = **16 JPGs, 76.206.234 B (73 M)**,
+  todos de 02/04/2026 (celular Redmi Note 14), em `HDs/` (5) e `Servidor/`
+  (11). Nenhum `.py`/`.md`/`.html`/`.json` do repo cita esses nomes.
+- **Serve para o quê:** documentação fotográfica de hardware — exemplo
+  aberto (`HDs/IMG_20260402_145604.jpg`): HD antigo Quantum Pioneer SG 2 GB
+  (Dell 1996) e Seagate Barracuda 7200.8 400 GB (2005); as de `Servidor/`
+  são o Dell. **Útil como documentação** (mesmo papel dos zips de
+  `analise/`).
+- **Equivalente já existente:** md5 local × conteúdo dos zips da Backups:
+  **15/16 já arquivadas com md5 idêntico** (4 no `HDs.zip`, 11 no
+  `Servidor Dell.zip`) + 10 fotos extras só nos zips. **1 difere:**
+  `HDs/IMG_20260402_145604.jpg` — mesma foto 12000x9000, mas a do zip tem
+  EXIF little-endian (regravada por ferramenta, 9.031.327 B) e a local
+  big-endian original (8.987.061 B). Por isso **arquivei o conjunto
+  completo** em vez de só a diferente: nada se perde e as duas variantes
+  ficam preservadas.
+- **Destino:** HD **Backups** (arquivo do dono), conforme ordem.
+
+### Execução com prova
+
+1. `imagens_hd_arquivos_2026-12-04.zip` em `Backups:/Servidor/`
+   (ZIP_DEFLATED nível 9): **74.991.465 B** (76.206.234 → 75 M; JPG já é
+   comprimido, quase não encolhe — o valor é organização, não ganho).
+2. **Prova:** `testzip` **OK**, **16/16 entradas**, lista nome+byte
+   **idêntica** à origem.
+3. Só então `rm -rf /mnt/Arquivos/Imagens` → confirmado ausente.
+
+**Estado:** HD Arquivos **89%** (96 G livres; raiz: `od_snapshots`,
+`Temp`, `lost+found`) · Backups 399 G / 534 G livres. Registro em
+`session.json`, `ATRIBUICOES.md`, CHANGELOG, `txt.txt` e Telegram (regra 15).
+Commit + push. **Pela metade:** nada.
