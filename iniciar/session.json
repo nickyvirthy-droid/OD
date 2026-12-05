@@ -7812,15 +7812,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 932556,
-      "commit": "6c75d05",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T17:19:29-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 224905,
       "commit": "4ad9093",
       "branch": "master",
@@ -8077,6 +8068,15 @@
       "commit": "287090e",
       "branch": "master",
       "iniciado_em": "2026-12-04T20:37:24-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 1388852,
+      "commit": "11cf912",
+      "branch": "master",
+      "iniciado_em": "2026-12-05T13:39:44-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
