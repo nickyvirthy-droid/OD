@@ -9,13 +9,16 @@ O que é: um snapshot DIRETÓRIO por dia em cada HD externo, via `rsync
 enviam o que mudou, com arquivos inalterados virando HARDLINKS (mesmo
 conteúdo ⇒ mesmo inode ⇒ não duplica espaço no disco da HD).
 
-  - `Mídias`  → `/home/alex/dados/od_snapshots/`  (801 GB livres)
-  - `Arquivos` → `/mnt/Arquivos/od_snapshots/`    (120 GB livres)
+  - `Mídias`  → `/home/alex/dados/od_snapshots/`  (753 GB livres)
 
-Por que um serviço POR ALVO (e não um serviço só): as duas HDs podem
-estar plugadas em momentos diferentes (fstab tem `nofail` de propósito)
-— cada alvo tem janela, estado, falhas e check de saúde PRÓPRIOS: a
-Mídias desconectada não trava a Arquivos nem esconde a verdade.
+(04/12/2026, ordem do dono: a cópia na HD Arquivos foi removida —
+alvo único declarado em `OD_HD_ALVOS` no `.env`; a HD Arquivos segue
+montada para o `Temp` do dono, sem snapshot.)
+
+Por que um serviço POR ALVO (e não um serviço só): as HDs podem estar
+plugadas em momentos diferentes (fstab tem `nofail` de propósito) —
+cada alvo tem janela, estado, falhas e check de saúde PRÓPRIOS: uma
+HD desconectada não trava a outra nem esconde a verdade.
 
 O que entra em TODO snapshot (lista de fontes — o 3D é o PRIMEIRO por
 ser a linha vermelha do TODO, intocável):
@@ -68,11 +71,15 @@ dono intocável). Publicação atômica: monta em `.tmp_<nome>` e renomeia;
 o diretório do dia já existente (re-rodada) é substituído — artefato
 nosso, apagado só ele.
 
-Falha grita, sucesso silencioso: mesmo cooldown de 6 h de push do
-backup tar. Nomes de knob: `OD_HD_SNAPSHOT`, `OD_HD_HORA`,
-`OD_HD_CADENCIA_DIAS`, `OD_HD_INTERVALO_MIN`, `OD_HD_ALVOS`
-(`Rótulo=/caminho,...`), `OD_HD_PASTA`, `OD_HD_DIARIOS`,
-`OD_HD_SEMANAIS`, `OD_HD_EXCLUIR`.
+Falha grita no FCM (mesmo cooldown de 6 h do backup tar) e desde
+04/12/2026 a prova diária TAMBÉM SAI: o verificador do dia manda no
+Telegram do dono o ✅ da rodada (junto com o snapshot) e o ⚠️ quando a
+janela + folga passou sem snapshot de hoje — é o que fecha o silêncio
+do `alvo_ausente` (HD deslugada pulava sem avisar). Um aviso por dia
+por tipo; `OD_HD_VERIFICAR=0` desliga. Nomes de knob: `OD_HD_SNAPSHOT`,
+`OD_HD_HORA`, `OD_HD_CADENCIA_DIAS`, `OD_HD_INTERVALO_MIN`,
+`OD_HD_ALVOS` (`Rótulo=/caminho,...`), `OD_HD_PASTA`, `OD_HD_DIARIOS`,
+`OD_HD_SEMANAIS`, `OD_HD_EXCLUIR`, `OD_HD_VERIFICAR`.
 
 Baseado em:
   - core/backup.py (avaliar puro, retenção, estado atômico, health)
@@ -92,6 +99,8 @@ import subprocess
 import threading
 import time
 import unicodedata
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -110,6 +119,7 @@ from core.backup import (
     timestamp_do_nome,
 )
 from core.logger import get_logger
+from core.telegram import montar_telegram as _montar_telegram
 
 __signature__ = "OD // CORE"
 
@@ -134,7 +144,9 @@ PASTA_PADRAO = "od_snapshots"
 FSTAB_PADRAO = Path("/etc/fstab")
 # `Rótulo=/caminho` por vírgula — rótulo é o nome do dono (aparece no
 # check do /health e no stats), caminho é o ponto de montagem.
-ALVOS_PADRAO = "Mídias=/home/alex/dados,Arquivos=/mnt/Arquivos"
+# 04/12/2026 (ordem do dono): só a Mídias — a cópia na HD Arquivos foi
+# removida; `OD_HD_ALVOS` no `.env` declara o mesmo alvo por clareza.
+ALVOS_PADRAO = "Mídias=/home/alex/dados"
 # Dados voláteis: backup API do sqlite3 (arquivo único, WAL consolidado),
 # excluídos do rsync para nunca viajar pela via rasgada.
 DB_FONTES: tuple[str, ...] = (
@@ -156,6 +168,18 @@ TMP_IDADE_MAX_S = 6 * 3600.0
 # Recibo de ilegíveis (ver `_achar_ilegiveis`): só o PRIMEIRO lote vai no
 # `info.json`; o total sempre. Limite contra arquivo de log gigante.
 ILEGETIVEIS_MAX = 100
+# Verificador do dia (ordem do dono 04/12/2026): folga depois da janela
+# antes de gritar "não feito" — a rodada do dia teve que ter a chance de
+# correr (com execução PRIMEIRO no tick, catch-up de boot tarde confirma
+# no mesmo ciclo e não dispara alarme falso).
+GRACIA_VERIFICACAO_S = 45 * 60.0
+# `.tmp_` fresco (< 2 h) = rodada de OUTRO processo em curso: adia o ⚠️
+# para não acusar falta no meio de um rsync alheio. Velho = run morrido
+# (a retenção limpa), não em curso.
+TMP_ANDAMENTO_S = 2 * 3600.0
+# Ações do verificador (o AGUARDAR é o mesmo do avaliar()).
+CONFIRMAR = "confirmar"
+FALTA = "falta"
 
 
 def _curto(texto: Any) -> str:
@@ -189,6 +213,7 @@ class ConfigHD:
     """Configuração de UM alvo (interface par-a-par com ConfigBackup)."""
 
     habilitado: bool = True
+    verificar: bool = True
     nome: str = "hd"
     rotulo: str = "Snapshot HD"
     check_nome: str = "hd"
@@ -235,6 +260,7 @@ class ConfigHD:
         slug = _slug(alvo_rotulo)
         return cls(
             habilitado=env("OD_HD_SNAPSHOT", "1") != "0",
+            verificar=env("OD_HD_VERIFICAR", "1") != "0",
             nome=f"hd_{slug}",
             rotulo=f"Snapshot HD {alvo_rotulo}",
             check_nome=f"hd_{slug}",
@@ -261,6 +287,7 @@ class ConfigHD:
             "nome": self.nome,
             "rotulo": self.rotulo,
             "habilitado": self.habilitado,
+            "verificar": self.verificar,
             "hora": self.hora,
             "cadencia_dias": self.cadencia_dias,
             "intervalo_min": round(self.intervalo_s / 60.0, 1),
@@ -382,6 +409,61 @@ def avaliar(
     )
 
 
+# --- Verificação do dia (pura) ---------------------------------------------
+
+
+@dataclass(frozen=True)
+class DecisaoVerificacao:
+    """O aviso do dia: confirmar (✅), falta (⚠️) ou aguardar."""
+
+    acao: str
+    motivo: str
+
+
+def verificar_conclusao(
+    cfg: ConfigHD,
+    estado: dict[str, Any],
+    *,
+    agora_wall: float,
+    feito_hoje: bool,
+    em_andamento: bool = False,
+) -> DecisaoVerificacao:
+    """Merece aviso o snapshot do dia? Sem I/O (mesma pilha do `avaliar()`).
+
+    Camadas, cada uma com motivo:
+      1. desligado      `OD_HD_SNAPSHOT=0`/`OD_HD_VERIFICAR=0` (o dono)
+      2. já avisado     um aviso por dia por tipo — ✅ e ⚠️ são
+                        independentes (o mesmo dia pode ter os dois:
+                        falhou de manhã e o catch-up completou à tarde)
+      3. confirmar      há snapshot de HOJE — o ✅ sai junto com a
+                        rodada, sem esperar janela nenhuma
+      4. antes_da_hora  janela do dia + folga ainda não passou (com
+                        cadência > 1 dia só o dia da janela grita)
+      5. em_andamento   rodada de outro processo com `.tmp_` fresco
+      6. falta          janela + folga venceu e não há snapshot de hoje
+                        — o alarme que fecha o `alvo_ausente`
+    """
+    if not cfg.habilitado or not cfg.verificar:
+        return DecisaoVerificacao(AGUARDAR, "desligado")
+    dia = datetime.fromtimestamp(agora_wall).date().isoformat()
+    if feito_hoje:
+        if str(estado.get("verificacao_ok_dia") or "") == dia:
+            return DecisaoVerificacao(AGUARDAR, "ja_confirmado")
+        return DecisaoVerificacao(CONFIRMAR, "snapshot_do_dia")
+    if str(estado.get("verificacao_falta_dia") or "") == dia:
+        return DecisaoVerificacao(AGUARDAR, "ja_alertado")
+    agendado = proxima_janela(
+        float(estado.get("ultimo_sucesso") or 0.0) or None,
+        cadencia_dias=cfg.cadencia_dias, hora=cfg.hora,
+        agora_wall=agora_wall,
+    )
+    if agora_wall < agendado + GRACIA_VERIFICACAO_S:
+        return DecisaoVerificacao(AGUARDAR, "antes_da_hora")
+    if em_andamento:
+        return DecisaoVerificacao(AGUARDAR, "em_andamento")
+    return DecisaoVerificacao(FALTA, "janela_venceu")
+
+
 # --- Executor --------------------------------------------------------------
 
 
@@ -476,6 +558,7 @@ class HDBackupService:
         *,
         cfg: ConfigHD,
         push: Any = None,
+        telegram: Optional[Callable[[str], bool]] = None,
         clock: Callable[[], float] = time.time,
         espaco_livre_fn: Optional[Callable[[Path], Optional[int]]] = None,
         montado_fn: Optional[Callable[[Path], bool]] = None,
@@ -484,6 +567,7 @@ class HDBackupService:
     ) -> None:
         self.cfg = cfg
         self._push = push
+        self._telegram = telegram
         self._clock = clock
         self._espaco_livre_fn = espaco_livre_fn or _espaco_livre
         self._montado_fn = montado_fn or _montado_padrao
@@ -680,6 +764,114 @@ class HDBackupService:
                         critical=False)
         return self.cfg.check_nome
 
+    # -- Verificação do dia (ordem do dono 04/12/2026) -----------------------
+
+    def _snapshot_de_hoje(
+        self, estado: dict[str, Any]
+    ) -> tuple[bool, dict[str, Any]]:
+        """Há snapshot de HOJE? + resumo para a mensagem do aviso.
+
+        O estado manda primeiro: se a HD saiu DEPOIS da rodada do dia,
+        `lista()` volta vazia (não montado) e o ✅ ainda tem que sair —
+        o snapshot existia de manhã. O disco cobre o caso inverso
+        (estado perdido, artefato no lugar).
+        """
+        hoje = datetime.fromtimestamp(self._clock()).date()
+        resumo: dict[str, Any] = {
+            "arquivo": str(estado.get("ultimo_arquivo") or ""),
+            "bytes": int(estado.get("ultimo_bytes") or 0),
+            "criado": "",
+        }
+        ultimo = float(estado.get("ultimo_sucesso") or 0.0)
+        if ultimo and datetime.fromtimestamp(ultimo).date() == hoje:
+            resumo["criado"] = datetime.fromtimestamp(ultimo).strftime(
+                "%d/%m/%Y %H:%M"
+            )
+            return True, resumo
+        for nome, item in self.lista().items():
+            if datetime.fromtimestamp(
+                float(item.get("criado_wall") or 0.0)
+            ).date() == hoje:
+                return True, {
+                    "arquivo": nome,
+                    "bytes": int(item.get("bytes") or 0),
+                    "criado": str(item.get("criado") or ""),
+                }
+        return False, resumo
+
+    def _em_andamento(self) -> bool:
+        """Rodada de OUTRO processo em curso (`.tmp_` fresco)?
+
+        Idade com o relógio REAL: mtime é do FS, par coerente (mesmo
+        aviso da retenção). `.tmp_` velho = run morrido, não em curso.
+        """
+        try:
+            for filho in self.raiz_alvo().iterdir():
+                if filho.name.startswith(".tmp_") and filho.is_dir():
+                    if (time.time() - filho.stat().st_mtime) < TMP_ANDAMENTO_S:
+                        return True
+        except OSError:
+            return False
+        return False
+
+    def _mensagem_verificacao(
+        self, decisao: DecisaoVerificacao, resumo: dict[str, Any]
+    ) -> str:
+        """Texto do ✅ (prova) e do ⚠️ (falta) — curto, o dono lê no celular."""
+        if decisao.acao == CONFIRMAR:
+            gb = int(resumo.get("bytes") or 0) / 1024 ** 3
+            quando = str(resumo.get("criado") or "")
+            sufixo = f" · {quando}" if quando else ""
+            return (
+                f"✅ Snapshot do dia — {self.cfg.rotulo}\n"
+                f"{resumo.get('arquivo') or '?'} · {gb:.2f} GB{sufixo}"
+            )
+        hoje = datetime.fromtimestamp(self._clock()).strftime("%d/%m/%Y")
+        folga = int(GRACIA_VERIFICACAO_S // 60)
+        return (
+            f"⚠️ Snapshot do dia NÃO feito — {self.cfg.rotulo}\n"
+            f"Sem snapshot de {hoje} em {self.raiz_alvo()} "
+            f"(janela {self.cfg.hora} + {folga} min).\n"
+            f"{self.check_saude().get('detail', '')}"
+        )
+
+    def _verificar_conclusao(self) -> None:
+        """Prova diária no Telegram (regras 15/29 — ordem do dono 04/12).
+
+        ✅ sai junto com a rodada do dia; ⚠️ só depois da janela + folga,
+        quando não há snapshot de hoje — é o que fecha o silêncio do
+        `alvo_ausente` (HD desplugada pulava sem avisar). Um aviso por
+        dia por tipo; envio recusado NÃO marca o dia (retry no próximo
+        tick). Sem canal (`montar_telegram` → None) não faz nada.
+        """
+        if self._telegram is None:
+            return
+        estado = self.carregar_estado()
+        agora = self._clock()
+        feito, resumo = self._snapshot_de_hoje(estado)
+        decisao = verificar_conclusao(
+            self.cfg, estado, agora_wall=agora, feito_hoje=feito,
+            em_andamento=self._em_andamento(),
+        )
+        if decisao.acao == AGUARDAR:
+            log.debug("Verificação do snapshot HD: nada a fazer",
+                      alvo=self.cfg.nome, motivo=decisao.motivo)
+            return
+        if not self._telegram(self._mensagem_verificacao(decisao, resumo)):
+            log.warn("Snapshot HD: aviso do dia não enviado — repito no "
+                     "próximo tick", alvo=self.cfg.nome, acao=decisao.acao)
+            return
+        chave = (
+            "verificacao_ok_dia" if decisao.acao == CONFIRMAR
+            else "verificacao_falta_dia"
+        )
+        estado[chave] = datetime.fromtimestamp(agora).date().isoformat()
+        estado["verificacao_ultima_em"] = round(agora, 3)
+        estado["verificacao_ultima_acao"] = decisao.acao
+        self.gravar_estado(estado)
+        log.info("Verificação do snapshot HD", alvo=self.cfg.nome,
+                 acao=decisao.acao, motivo=decisao.motivo)
+
     # -- Ciclo ---------------------------------------------------------------
 
     def avaliar(self) -> DecisaoBackup:
@@ -692,18 +884,26 @@ class HDBackupService:
         )
 
     def tick(self, *, forcar: bool = False) -> ResultadoBackup:
-        """Um ciclo: avalia e, se for hora (ou `forcar`), executa."""
+        """Um ciclo: avalia, executa se for hora e fecha com a prova do dia.
+
+        A verificação vem DEPOIS da rodada de propósito: catch-up de
+        boot tarde confirma no mesmo tick (sem alarme falso) e o ⚠️ só
+        sai quando a execução do dia não produziu snapshot de hoje.
+        """
         with self._lock:
             decisao = self.avaliar()
             if not forcar and decisao.acao != RODAR:
                 log.debug("Snapshot HD: nada a fazer",
                           motivo=decisao.motivo, alvo=self.cfg.nome)
-                return ResultadoBackup(
+                resultado = ResultadoBackup(
                     acao=decisao.acao, motivo=decisao.motivo
                 )
-            return self._executar(
-                motivo="manual" if forcar else decisao.motivo
-            )
+            else:
+                resultado = self._executar(
+                    motivo="manual" if forcar else decisao.motivo
+                )
+            self._verificar_conclusao()
+            return resultado
 
     def rodar_agora(self) -> ResultadoBackup:
         """Snapshot fora da agenda (botão do painel / operação do dono)."""
@@ -1053,6 +1253,7 @@ def build_hd_services(
     repo_root: Path,
     env: Optional[Callable[[str, str], str]] = None,
     push: Any = None,
+    telegram: Optional[Callable[[str], bool]] = None,
     clock: Callable[[], float] = time.time,
     espaco_livre_fn: Optional[Callable[[Path], Optional[int]]] = None,
     montado_fn: Optional[Callable[[Path], bool]] = None,
@@ -1061,9 +1262,11 @@ def build_hd_services(
     """Um serviço POR ALVO ligado no env — [] quando desligado.
 
     Ponto ÚNICO de construção (launcher e teste usam o mesmo caminho):
-    `OD_HD_ALVOS` dá os pares `Rótulo=/caminho` (default = as duas HDs
-    do dono) e `OD_HD_SNAPSHOT=0` desliga tudo (sem loop, sem check, sem
-    bloco no stats).
+    `OD_HD_ALVOS` dá os pares `Rótulo=/caminho` (default = só a Mídias —
+    cópia da HD Arquivos removida em 04/12/2026) e `OD_HD_SNAPSHOT=0`
+    desliga tudo (sem loop, sem check, sem bloco no stats). O remetente
+    do verificador do dia nasce aqui (`montar_telegram`), salvo quando o
+    caller injeta o seu.
     """
     leitor = env or (lambda _nome, padrao: padrao)
     if leitor("OD_HD_SNAPSHOT", "1") == "0":
@@ -1072,6 +1275,9 @@ def build_hd_services(
         "OD_HD_ALVOS", ALVOS_PADRAO
     )
     fontes = fontes_do_sistema(repo_root)
+    remetente = (
+        telegram if telegram is not None else _montar_telegram(leitor)
+    )
     servicos: list[HDBackupService] = []
     for rotulo, caminho in parse_alvos(texto):
         config = ConfigHD.de_env(
@@ -1079,7 +1285,7 @@ def build_hd_services(
             repo_root=repo_root, fontes=fontes,
         )
         servicos.append(HDBackupService(
-            cfg=config, push=push, clock=clock,
+            cfg=config, push=push, telegram=remetente, clock=clock,
             espaco_livre_fn=espaco_livre_fn, montado_fn=montado_fn,
         ))
     return servicos

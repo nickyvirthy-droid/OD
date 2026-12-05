@@ -65,7 +65,7 @@ from core.dev_canal import ideia_ja_implementada
 # celular do dono está na linhagem arm64 (2016). Um code abaixo disso é
 # downgrade e o instalador recusa ("pacote parece ser inválido").
 # O versionName (X.Y.Z) é o OD_VERSION — vem do core.capabilities.
-_APP_VERSION_CODE = 2088  # versionCode cru do APK publicado (v1.47.3+2088)
+_APP_VERSION_CODE = 2089  # versionCode cru do APK publicado (v1.48.0+2089)
 
 # Cache dos metadados do APK (F3, 2026-11-10): o handler de /app/version
 # relia e re-hashava ~70 MB a CADA chamada (p50 medido: 174 ms; 20 req/s com

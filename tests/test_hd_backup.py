@@ -26,6 +26,7 @@ import json
 import os
 import sqlite3
 import time
+import urllib.error
 from datetime import datetime
 from pathlib import Path
 
@@ -40,6 +41,8 @@ from core.backup import (
     timestamp_do_nome,
 )
 from core.hd_backup import (
+    CONFIRMAR,
+    FALTA,
     ConfigHD,
     HDBackupService,
     avaliar,
@@ -48,7 +51,9 @@ from core.hd_backup import (
     fontes_excluidas,
     nome_dir,
     parse_alvos,
+    verificar_conclusao,
 )
+from core.telegram import montar_telegram
 from observability.health import HealthMonitor
 
 
@@ -80,6 +85,19 @@ class _Push:
                data: dict | None = None) -> dict:
         self.chamadas.append((title, body))
         return {"ok": True}
+
+
+class _Telegram:
+    """Sender falso que guarda os textos — e pode simular recusa."""
+
+    def __init__(self, aceitar: bool = True) -> None:
+        self.textos: list[str] = []
+        self.aceitar = aceitar
+
+    def __call__(self, texto: str) -> bool:
+        if self.aceitar:
+            self.textos.append(texto)
+        return self.aceitar
 
 
 def _env_de(valores: dict[str, str]):
@@ -158,11 +176,13 @@ class _Arvore:
     def svc(self, cfg: ConfigHD | None = None, *, relogio: _Clock | None = None,
             montado: bool = True, espaco: int = 10 ** 15,
             presente: bool | None = None,
-            push=None, rsync: str = "rsync") -> HDBackupService:
+            push=None, rsync: str = "rsync",
+            telegram=None) -> HDBackupService:
         return HDBackupService(
             cfg=cfg or self.cfg(),
             clock=relogio or _Clock(_epoch("2026-10-17 04:00")),
             push=push,
+            telegram=telegram,
             espaco_livre_fn=lambda _p: espaco,
             montado_fn=lambda _p: montado,
             presente_fn=lambda _p: presente,
@@ -194,15 +214,16 @@ class TestAlvosENomes:
             ("Arquivos", "/mnt/Arquivos"),
         ]
 
-    def test_build_padrao_sao_as_duas_hd_do_dono(self) -> None:
+    def test_build_padrao_e_so_a_hd_do_dono(self) -> None:
+        # 04/12/2026, ordem do dono: a cópia na HD Arquivos saiu — o
+        # default é o alvo único Mídias (OD_HD_ALVOS no .env repete).
         servicos = build_hd_services(repo_root=Path("/repo"),
                                      env=_env_de({}))
-        assert [s.cfg.nome for s in servicos] == ["hd_midias", "hd_arquivos"]
+        assert [s.cfg.nome for s in servicos] == ["hd_midias"]
         assert [s.cfg.check_nome for s in servicos] == [
-            "hd_midias", "hd_arquivos",
+            "hd_midias",
         ]
         assert servicos[0].cfg.alvo == "/home/alex/dados"
-        assert servicos[1].cfg.alvo == "/mnt/Arquivos"
         assert servicos[0].cfg.rotulo == "Snapshot HD Mídias"
         # a lacuna que o deploy de 17/10 expôs: as FONTES têm que viajar
         # do build pro cfg (de_env sem `fontes=` = "nenhuma fonte existe"
@@ -793,6 +814,246 @@ class TestFalhaEEstado:
 
 
 # ---------------------------------------------------------------------------
+# Verificação do dia: prova ✅ + alerta ⚠️ (ordem do dono 04/12/2026)
+# ---------------------------------------------------------------------------
+
+
+class TestVerificacaoDoDia:
+    """O dia tem aviso: `alvo_ausente` não pode mais ser silencioso."""
+
+    @staticmethod
+    def _cfg(**campos) -> ConfigHD:
+        base = dict(
+            nome="hd_midias", rotulo="Snapshot HD Mídias",
+            alvo="/home/alex/dados", hora="03:40",
+        )
+        base.update(campos)
+        return ConfigHD(**base)
+
+    @staticmethod
+    def _estado(arv: "_Arvore") -> dict:
+        """Estado persistido — `{}` quando o tick ainda não gravou nada."""
+        caminho = arv.cfg().estado_path
+        if not caminho.exists():
+            return {}
+        return json.loads(caminho.read_text(encoding="utf-8"))
+
+    # -- decisão pura --------------------------------------------------------
+
+    def test_antes_da_folga_nao_grita(self) -> None:
+        decisao = verificar_conclusao(
+            self._cfg(), {}, agora_wall=_epoch("2026-10-17 04:00"),
+            feito_hoje=False,
+        )
+        assert (decisao.acao, decisao.motivo) == (AGUARDAR, "antes_da_hora")
+
+    def test_folga_vencida_sem_snapshot_e_falta(self) -> None:
+        decisao = verificar_conclusao(
+            self._cfg(), {}, agora_wall=_epoch("2026-10-17 05:00"),
+            feito_hoje=False,
+        )
+        assert (decisao.acao, decisao.motivo) == (FALTA, "janela_venceu")
+
+    def test_confirmacao_nao_espera_janela_nenhuma(self) -> None:
+        decisao = verificar_conclusao(
+            self._cfg(), {}, agora_wall=_epoch("2026-10-17 00:05"),
+            feito_hoje=True,
+        )
+        assert (decisao.acao, decisao.motivo) == (CONFIRMAR, "snapshot_do_dia")
+
+    def test_um_aviso_por_dia_por_tipo(self) -> None:
+        decisao = verificar_conclusao(
+            self._cfg(), {"verificacao_ok_dia": "2026-10-17"},
+            agora_wall=_epoch("2026-10-17 05:00"), feito_hoje=True,
+        )
+        assert (decisao.acao, decisao.motivo) == (AGUARDAR, "ja_confirmado")
+        decisao = verificar_conclusao(
+            self._cfg(), {"verificacao_falta_dia": "2026-10-17"},
+            agora_wall=_epoch("2026-10-17 05:00"), feito_hoje=False,
+        )
+        assert (decisao.acao, decisao.motivo) == (AGUARDAR, "ja_alertado")
+
+    def test_o_mesmo_dia_pode_ter_os_dois_avisos(self) -> None:
+        # Falhou de manhã (⚠️) e o catch-up completou à tarde (✅):
+        # tipos independentes, o dono vê os dois.
+        decisao = verificar_conclusao(
+            self._cfg(), {"verificacao_falta_dia": "2026-10-17"},
+            agora_wall=_epoch("2026-10-17 18:00"), feito_hoje=True,
+        )
+        assert decisao.acao == CONFIRMAR
+
+    def test_rodada_de_outro_processo_adia_o_alerta(self) -> None:
+        decisao = verificar_conclusao(
+            self._cfg(), {}, agora_wall=_epoch("2026-10-17 05:00"),
+            feito_hoje=False, em_andamento=True,
+        )
+        assert (decisao.acao, decisao.motivo) == (AGUARDAR, "em_andamento")
+
+    def test_cadencia_semanal_so_grita_no_dia_da_janela(self) -> None:
+        cfg = self._cfg(cadencia_dias=7)
+        estado = {"ultimo_sucesso": _epoch("2026-10-16 03:40")}
+        fora_do_dia = verificar_conclusao(
+            cfg, estado, agora_wall=_epoch("2026-10-17 05:00"),
+            feito_hoje=False,
+        )
+        assert fora_do_dia.acao == AGUARDAR
+        no_dia = verificar_conclusao(
+            cfg, estado, agora_wall=_epoch("2026-10-23 05:00"),
+            feito_hoje=False,
+        )
+        assert no_dia.acao == FALTA
+
+    def test_desligado_nao_avisa(self) -> None:
+        for cfg in (self._cfg(habilitado=False), self._cfg(verificar=False)):
+            decisao = verificar_conclusao(
+                cfg, {}, agora_wall=_epoch("2026-10-17 05:00"),
+                feito_hoje=False,
+            )
+            assert (decisao.acao, decisao.motivo) == (AGUARDAR, "desligado")
+
+    # -- serviço -------------------------------------------------------------
+
+    def test_rodada_do_dia_confirma_no_telegram(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        arv = _Arvore(tmp_path, monkeypatch)
+        tg = _Telegram()
+        svc = arv.svc(relogio=_Clock(_epoch("2026-10-17 04:00")), telegram=tg)
+
+        res = svc.tick(forcar=True)
+        assert res.ok
+        assert len(tg.textos) == 1
+        assert tg.textos[0].startswith("✅")
+        assert "snapshot_od-2026-10-17_0400" in tg.textos[0]
+
+        svc.tick()  # dia já confirmado — não repete
+        assert len(tg.textos) == 1
+        assert self._estado(arv)["verificacao_ok_dia"] == "2026-10-17"
+
+    def test_falta_grita_uma_vez_quando_a_folga_passou(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        arv = _Arvore(tmp_path, monkeypatch)
+        tg = _Telegram()
+        svc = arv.svc(
+            relogio=_Clock(_epoch("2026-10-17 05:00")),
+            montado=False, telegram=tg,
+        )
+
+        res = svc.tick()
+        assert res.acao == PULAR and res.motivo == "alvo_ausente"
+        assert len(tg.textos) == 1
+        assert tg.textos[0].startswith("⚠️")
+        assert "NÃO feito" in tg.textos[0]
+
+        svc.tick()  # um alerta por dia
+        assert len(tg.textos) == 1
+        assert self._estado(arv)["verificacao_falta_dia"] == "2026-10-17"
+
+    def test_envio_recusado_nao_marca_e_repete_no_proximo_tick(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        arv = _Arvore(tmp_path, monkeypatch)
+        tg = _Telegram(aceitar=False)
+        svc = arv.svc(
+            relogio=_Clock(_epoch("2026-10-17 05:00")),
+            montado=False, telegram=tg,
+        )
+        svc.tick()
+        assert tg.textos == []
+        assert "verificacao_falta_dia" not in self._estado(arv)
+
+        tg.aceitar = True
+        svc.tick()
+        assert len(tg.textos) == 1
+        assert self._estado(arv)["verificacao_falta_dia"] == "2026-10-17"
+
+    def test_sem_canal_o_tick_sobrevive_sem_avisar(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        arv = _Arvore(tmp_path, monkeypatch)
+        svc = arv.svc(
+            relogio=_Clock(_epoch("2026-10-17 05:00")), montado=False,
+        )
+        res = svc.tick()
+        assert res.acao == PULAR
+        estado = self._estado(arv)
+        assert "verificacao_ok_dia" not in estado
+        assert "verificacao_falta_dia" not in estado
+
+    # -- canal e fiação ------------------------------------------------------
+
+    def test_sem_credenciais_nao_ha_canal(self) -> None:
+        assert montar_telegram(_env_de({})) is None
+        assert montar_telegram(_env_de({"TELEGRAM_BOT_TOKEN": "x"})) is None
+        assert montar_telegram(_env_de({"OD_TELEGRAM_ADMINS": "1"})) is None
+
+    def test_com_credenciais_envia_json_no_admin(
+        self, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        captura: dict = {}
+
+        class _Resposta:
+            status = 200
+
+            def __enter__(self) -> "_Resposta":
+                return self
+
+            def __exit__(self, *_args: object) -> bool:
+                return False
+
+        def _urlopen(requisicao, timeout=None):
+            captura["url"] = requisicao.full_url
+            captura["dados"] = json.loads(requisicao.data.decode("utf-8"))
+            captura["timeout"] = timeout
+            return _Resposta()
+
+        monkeypatch.setattr("urllib.request.urlopen", _urlopen)
+        enviar = montar_telegram(_env_de({
+            "TELEGRAM_BOT_TOKEN": "tok", "OD_TELEGRAM_ADMINS": "660518870",
+        }))
+        assert enviar is not None
+        assert enviar("✅ prova do dia") is True
+        assert captura["url"] == (
+            "https://api.telegram.org/bottok/sendMessage"
+        )
+        assert captura["dados"] == {
+            "chat_id": 660518870, "text": "✅ prova do dia",
+        }
+        assert captura["timeout"] == 25.0
+
+    def test_falha_de_rede_degrada_para_false(
+        self, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        def _explodir(*_args, **_kwargs):
+            raise urllib.error.URLError("sem rede")
+
+        monkeypatch.setattr("urllib.request.urlopen", _explodir)
+        enviar = montar_telegram(_env_de({
+            "TELEGRAM_BOT_TOKEN": "tok", "OD_TELEGRAM_ADMINS": "1",
+        }))
+        assert enviar is not None
+        assert enviar("x") is False
+
+    def test_build_liga_o_verificador_no_telegram_do_dono(self) -> None:
+        com_canal = build_hd_services(
+            repo_root=Path("/repo"),
+            env=_env_de({
+                "TELEGRAM_BOT_TOKEN": "t", "OD_TELEGRAM_ADMINS": "1",
+            }),
+        )
+        assert com_canal[0]._telegram is not None
+        sem_canal = build_hd_services(repo_root=Path("/repo"), env=_env_de({}))
+        assert sem_canal[0]._telegram is None
+
+    def test_od_hd_verificar_0_desliga_o_verificador(self) -> None:
+        servicos = build_hd_services(
+            repo_root=Path("/repo"), env=_env_de({"OD_HD_VERIFICAR": "0"}),
+        )
+        assert servicos[0].cfg.verificar is False
+
+
+# ---------------------------------------------------------------------------
 # Fiação do launcher
 # ---------------------------------------------------------------------------
 
@@ -807,10 +1068,10 @@ class TestFiaçaoDoLauncher:
         monkeypatch.setattr(launcher, "push", None, raising=False)
         servicos = launcher.build_backups(push=None)
         nomes = [s.cfg.nome for s in servicos]
-        # tar (estado + capturas) + os 2 HDs, interface intercambiável:
+        # tar (estado + capturas) + a HD Mídias, interface intercambiável:
         # mesmo .cfg/.tick/.snapshot() que o loop e o stats usam
         assert nomes[:2] == ["estado", "capturas"]
-        assert nomes[2:] == ["hd_midias", "hd_arquivos"]
+        assert nomes[2:] == ["hd_midias"]
         for svc in servicos:
             assert callable(svc.tick) and callable(svc.snapshot)
             assert callable(svc.registrar_no_health)

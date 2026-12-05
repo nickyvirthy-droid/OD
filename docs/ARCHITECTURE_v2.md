@@ -171,7 +171,9 @@ OpenAICompatProvider (llama.cpp local qwen2.5-coder-3b, :8081)
 - **Tar semanal capturas** (04:00 dom): inclui `data/captures/` → `backups/auto-capturas/` (ret 4s)
 - **pg_dump** (02:50): banco `od` → `data/pg_dumps/` (ret 14, entra no tar diário + offsite)
 - **Offsite** (Telegram): tars diário/semanal + pg_dump → canal do dono (sha256 em `data/offsite_state.json`)
-- **Snapshots HDs** (03:44): `rsync --link-dest` → `/home/alex/dados/od_snapshots` + `/mnt/Arquivos/od_snapshots` (exclui `backups/`)
+- **Snapshots HDs** (03:44): `rsync --link-dest` → `/home/alex/dados/od_snapshots` (alvo único desde 04/12 — cópia da HD Arquivos removida por ordem do dono; exclui `backups/`)
+- **Verificador do snapshot** (04:45): confirma que o snapshot do dia existe e não está em `.tmp_` — ✅ no canal quando ele fecha, ⚠️ na janela do dia se faltou (`core/hd_backup.py`, `OD_HD_VERIFICAR`)
+- **Backup quinzenal** (05:00, 14 em 14 d): **1 completa + 3 complementares** a cada 8 semanas, do mesmo snapshot da HD — o complementar leva só o diff por inode desde o envio anterior (`core/offsite_quinzenal.py`); completa medida: 10,77 GB / 215 partes de 48 MB
 - **Espelho offline** (12/11): `/home/alex/dados/od-mirror` (3.7 GB: 57 wheels + 17 docker tars + 12 configs + MANIFEST sha256)
 
 ### 4.3 Acervo Offline (12/11)

@@ -7,6 +7,69 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.48.0] — HD DAS MÍDIAS: ALVO ÚNICO DO SNAPSHOT, VERIFICADOR DO DIA E BACKUP QUINZENAL 🜂 (2026-12-05)
+
+**Bump MINOR**, versionCode **2089**. Fontes: `.env` (`OD_VERSION`),
+`core/capabilities.py`, `app/pubspec.yaml`,
+`integrations/api/server.py`, `site/index.html`, `site/historico.html`
+(84 lançamentos), `docs/CHANGELOG.md` e esta seção.
+
+### 1. Pedido
+
+Três ordens do dono no mesmo turno: **(1)** remover a cópia de snapshots
+da HD Arquivos, **(2)** verificador com alerta de que o snapshot do dia
+foi feito, **(3)** backup quinzenal para o Telegram na forma **1 completa
++ 3 complementares** ("apenas com aquilo que for diferente, assim
+cobrimos dois meses se sobrecarregar o sistema").
+
+### 2. Entrega
+
+- **Alvo único:** `OD_HD_ALVOS=Mídias=/home/alex/dados`; a cópia em
+  `/mnt/Arquivos/od_snapshots` removida com prova (`rm -rf` rc=0) e o
+  estado órfão `data/backup_hd_arquivos_estado.json` descartado.
+  **A política de retenção não foi tocada** (ordem explícita).
+- **Verificador** (`core/hd_backup.py` + `core/telegram.py`): ✅ quando
+  o snapshot do dia está lá, ⚠️ na janela se faltou; `tick()` verifica
+  depois de rodar, 1 aviso/dia por tipo, canal = admin no Telegram,
+  knob `OD_HD_VERIFICAR`.
+- **Quinzenal** (`core/offsite_quinzenal.py`): 1 completa a cada 4ª
+  janela + 3 complementares = **ciclo de 8 semanas**, do mesmo snapshot
+  da HD. Complementar = **diff por inode/tamanho/mtime** do snapshot
+  atual contra o do envio anterior (`rsync --link-dest` preserva o
+  inode; symlink compara pelo alvo). Raiz fixa `od_snapshot/`,
+  `deletados.txt` aplicado após extrair cada complementar, envio
+  retomável por parte, retry de flood, alerta no celular, check
+  `quinzenal` no `/health`, fiação no launcher.
+
+### 3. Prova
+
+**Gate canônico** (`--cov-fail-under=90`): **6363 passed / 17 skipped /
+0 failed** em 440 s, cobertura **90,15%** (piso não afrouxado). Suítes
+vizinhas: **229 passed**. Testes novos: `test_offsite_quinzenal.py`
+**53** + `test_hd_backup.py` **+16**. Medidas no snapshot real de 05/12
+(27.192 arquivos / 15 G): completa **10,77 GB = 215 partes de 48 MB**;
+diff 04→05/12 = 565 mudados / 416 deletados / 26.624 inalterados por
+inode em < 1 s; complementar estimado ~2,9 GB / ~60 partes.
+
+### 4. Decisão do dono sobre o tamanho das partes
+
+Perguntou por que as partes têm 48 MB. A nuvem do Telegram impõe
+**50 MB por arquivo** para bot (Bot API 10.5, nov/2026) — sem valor
+intermediário. Apresentei o **servidor local do Bot API** (`--local`,
+2000 MB ⇒ 6 partes em vez de 215), que exige `api_id`/`api_hash` de
+`my.telegram.org` e `logOut` de um bot: ele optou por **manter 48 MB /
+215 partes** e deixar o servidor local **para depois**.
+
+### 5. Limites
+
+- A 1ª completa sobe no primeiro tick pós-deploy (bootstrap) — **215
+  partes / 10,77 GB**, número exibido e confirmado com o dono antes do
+  primeiro upload.
+- HD Backups segue montada para o dono olhar; desmontar antes de ele
+  puxar o cabo.
+
+---
+
 ## [1.47.3] — CONTEÚDO DO SITE NO APP: LEGADO, ECOSSISTEMA, AVATARES, HISTÓRICO E MAPA 🜂 (2026-12-02)
 
 **Bump PATCH**, versionCode **2088**.

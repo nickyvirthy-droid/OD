@@ -12,6 +12,108 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.0] — HD DAS MÍDIAS: ALVO ÚNICO DO SNAPSHOT, VERIFICADOR DO DIA E BACKUP QUINZENAL 🜂 (2026-12-05)
+
+**Bump MINOR**, versionCode **2089**.
+Autor: **OpenCode (MiMo)** — três ordens do dono executadas no mesmo turno.
+
+### 1. Pedido (três ordens do dono, 04/12)
+
+1. *"remover a cópia de snapshots da HD Arquivos"*;
+2. verificador com alerta de que **o snapshot do dia foi feito**;
+3. *"o que vai para o telegram pode ser um completo e 3 complementares
+   apenas com aquilo que for diferente, assim cobrimos dois meses se
+   sobrecarregar o sistema"*.
+
+A **política de retenção não foi tocada** (ordem explícita dele): o
+`_aplicar_retencao` continua 7 diários + 8 semanais, exatamente como
+estava.
+
+### 2. O que entrou
+
+**Alvo único do snapshot (ordem 1).** `OD_HD_ALVOS=Mídias=/home/alex/dados`
+no `.env` (linha nova com default em `ALVOS_PADRAO` — sem knob novo
+obrigatório), `tools/checar_offsite_pg.py` alinhado e docs. A cópia
+`/mnt/Arquivos/od_snapshots` foi **removida com prova** (`rm -rf` rc=0)
+e o estado órfão `data/backup_hd_arquivos_estado.json` descartado junto.
+Hoje há **um** snapshot da HD, não dois — a Arquivos só guarda o que o
+dono manda para lá.
+
+**Verificador do snapshot (ordem 2).** `core/hd_backup.py` passa a
+CONFIRMAR que o snapshot do dia existe e fechou: ✅ na mesma rodada da
+manhã quando ele está lá, ⚠️ na janela do dia se faltou (`GRACIA_VERIFICACAO_S`
+para o rsync respirar, `TMP_ANDAMENTO_S` para desistir de esperar um
+`.tmp_` parado). Canal = Telegram admin via `core/telegram.py` (novo —
+o sender `sendMessage` saiu do verificador para o quinzenal reutilizar),
+1 aviso por tipo por dia, e `tick()` verifica **depois** de rodar.
+Knob `OD_HD_VERIFICAR` documentado, não exigido.
+
+**Backup quinzenal (ordem 3).** `core/offsite_quinzenal.py` (novo):
+**1 completa a cada 4ª janela + 3 complementares** ⇒ ciclo de **8
+semanas** (dois meses), do **mesmo snapshot diário** da HD. O
+complementar é um **diff por inode/tamanho/mtime** entre o snapshot
+atual e o do envio anterior — o `rsync --link-dest` mantém o INODE do
+arquivo inalterado, então `mesmo inode ⇒ não mudou` (symlink compara
+pelo **ALVO**: medido em 04/12, links criados em instantes diferentes
+guardaram o MESMO mtime neste FS). Sem índice serializado: a base tem
+14 dias e a retenção guarda 8 semanas; se a base sumir, cai para
+completa. Raiz fixa `od_snapshot/` em todos os tars da corrente,
+`deletados.txt` aplicado **logo após extrair** cada complementar e
+`info_quinzenal.json` documentando a restauração. gzip
+`compresslevel=1`, staging em `/home/alex/dados/od_quinzenal` (que
+**não é fonte do snapshot** — nunca é snapshotado), envio retomável
+por parte no estado, retry de flood 429/5xx com `retry_after`, falha
+grita no celular (cooldown 6 h), check `quinzenal` não-crítico no
+`/health` e fiação no launcher (`build_quinzenal` + loop em thread +
+`_supervise`).
+
+### 3. Decisões do dono
+
+- **Partes: manter 48 MB / 215.** Medido e **mostrado a ele antes de
+  subir** (ordem dele): a completa tem **10,77 GB = 215 partes de 48
+  MB**. Perguntou por que não eram maiores — a nuvem do Telegram impõe
+  **50 MB por arquivo** para bot (Bot API 10.5) e não há valor
+  intermediário. Apresentei o servidor local do Bot API (`--local`,
+  **2000 MB** ⇒ 6 partes), que exige `api_id`/`api_hash` da conta dele
+  e `logOut` de um bot; ele optou por **manter 48 MB agora** e deixar o
+  servidor local **para depois**.
+- **Descartado:** painel `/dashboard/stats` do quinzenal (só o check
+  `quinzenal` no `/health` + resumo ✅ no Telegram) e o `snapshot()`
+  do serviço (código morto não passa no gate).
+- **Estado órfão da HD Arquivos** (`data/backup_hd_arquivos_estado.json`,
+  203 B, gitignored) removido — era o resquício do alvo que saiu.
+
+### 4. Prova
+
+**Gate canônico** (`--cov --cov-config=.coveragerc --cov-fail-under=90`):
+**6363 passed / 17 skipped / 0 failed** em 440 s, cobertura **90,15%**
+(limiar 90, piso **não** afrouxado, nenhum arquivo omitido do
+`.coveragerc`). Suítes vizinhas do lote: **229 passed**.
+
+Testes novos: `tests/test_offsite_quinzenal.py` **53** (decisão pura,
+varredura/diff, montagem + restauração das três partes do tar, retry
+de flood, retomada por `partes_feitas`, base ausente ⇒ completa,
+`build_service`, `check_saude`, fiação do launcher) e
+`tests/test_hd_backup.py` **+16** de verificação do dia. Dois bugs
+reais pegados pela suíte no caminho: o mtime de symlink é idêntico
+neste FS (o diff passou a comparar o alvo) e `DirEntry.readlink()` é
+Windows-only (ausente no `posix.DirEntry` do 3.12).
+
+### 5. Limites
+
+- A 1ª completa sobe no primeiro tick pós-deploy (estado nasce vazio
+  ⇒ bootstrap): **215 partes de 48 MB / 10,77 GB**, número exibido e
+  confirmado com o dono antes do primeiro upload.
+- Servidor local do Bot API (2000 MB/parte) **adiado** por ordem dele:
+  precisa `api_id` + `api_hash` de `my.telegram.org` e um bot dedicado
+  (hoje o upload usa o `@nicky_monitor_bot`, que é o de alertas de
+  saúde — trocá-lo de lugar amarraria a saúde do sistema ao servidor
+  novo).
+- HD Backups segue **montada** para o dono olhar; desmontar antes de
+  ele puxar o cabo (avisado 3×).
+
+---
+
 ## `od_snapshots`: analisado, dono decide manter os 13 (2026-12-04, sem bump)
 
 **Sem bump:** análise + decisão de retenção, nenhum código alterado.

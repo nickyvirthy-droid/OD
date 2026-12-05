@@ -10,8 +10,8 @@ e o silêncio só aparece no dia do desastre.
 Caminhos verificados (medidos, não presumidos):
 
   * **HD externo** — o snapshot diário (`core/hd_backup.py`, rsync para
-    `/home/alex/dados/od_snapshots/` e `/mnt/Arquivos/od_snapshots/`, disco
-    separado do sistema) leva o repo inteiro, logo `data/pg_dumps/`;
+    `/home/alex/dados/od_snapshots/`, disco separado do sistema) leva o
+    repo inteiro, logo `data/pg_dumps/`;
   * **canal privado do Telegram** — o tar diário (`core/backup.py` 03:00 →
     `core/offsite.py`) leva `data/` junto; o que foi enviado fica registrado
     em `data/offsite_state.json` (nome + sha256).
@@ -46,7 +46,6 @@ ESTADO_OFFSITE_PADRAO = RAIZ / "data" / "offsite_state.json"
 TAR_DIR_PADRAO = RAIZ / "backups" / "auto"
 SNAPSHOTS_PADRAO = (
     "/home/alex/dados/od_snapshots",
-    "/mnt/Arquivos/od_snapshots",
 )
 # Dentro do snapshot o repo aparece no caminho absoluto completo (rsync -R).
 REPO_NO_SNAPSHOT = Path("home") / "alex" / "OmegaDrakon"
@@ -236,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dump", default="",
                     help="dump .sql.gz (padrão: o mais recente de data/pg_dumps)")
     ap.add_argument("--snapshots", default="",
-                    help="raízes dos snapshots (vírgula; padrão: as 2 HDs)")
+                    help="raízes dos snapshots (vírgula; padrão: a HD Mídias)")
     ap.add_argument("--estado", default=str(ESTADO_OFFSITE_PADRAO),
                     help="estado do offsite (padrão: data/offsite_state.json)")
     ap.add_argument("--tar-dir", default=str(TAR_DIR_PADRAO),

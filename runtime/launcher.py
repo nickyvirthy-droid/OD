@@ -811,6 +811,63 @@ async def _run_offsite_forever(svc: Any) -> None:
         await asyncio.sleep(svc.cfg.intervalo_s)
 
 
+def build_quinzenal(push: Any = None) -> Optional[Any]:
+    """Backup quinzenal para o canal (core/offsite_quinzenal.py, 04/12).
+
+    Ordem do dono: "o que vai para o telegram pode ser um completo e 3
+    complementares apenas com aquilo que for diferente, assim cobrimos
+    dois meses se sobrecarregar o sistema" — 1 completa + 3
+    complementares a cada 8 semanas, saindo do MESMO snapshot diário da
+    HD (`OD_HD_ALVOS`). A completa mede 10,77 GB / 215 partes e o número
+    é confirmado com o dono antes do primeiro envio (ordem dele).
+
+    Fora por construção quando falta config: `OD_QUINZENAL=0` desliga,
+    e sem `OD_OFFSITE_CHAT`/token o serviço não constrói — mesma
+    política do off-site: configuração ausente não grita, só fica fora.
+    """
+    try:
+        from core.offsite_quinzenal import build_service
+
+        svc = build_service(env, push=push)
+        if svc is None:
+            return None
+        log.info("Backup quinzenal no ar (1 completa + 3 complementares)",
+                 canal=svc.cfg.chat_id,
+                 snapshots=str(svc.cfg.snapshots),
+                 staging=str(svc.cfg.staging),
+                 cadencia_dias=svc.cfg.cadencia_dias,
+                 ciclo=svc.cfg.ciclo_max,
+                 fatia_mb=svc.cfg.fatia_max // 1024 ** 2,
+                 hora=svc.cfg.hora)
+        return svc
+    except Exception as exc:
+        log.warn("Backup quinzenal desabilitado", error=str(exc))
+        return None
+
+
+async def _run_quinzenal_forever(svc: Any) -> None:
+    """Loop do quinzenal: tick a cada intervalo, em thread.
+
+    O `tick()` pode montar um tar de 15 GB e subir 215 partes de 48 MB
+    — I/O de disco e de rede pesado não pode prender o event loop
+    (Telegram/WebSocket dividem o mesmo loop). O envio é retomável
+    (progresso por parte no estado), então um restart no meio do upload
+    não recomeça do zero. Exceção é contida no `_supervise`.
+    """
+    while True:
+        try:
+            resultado = await asyncio.to_thread(svc.tick)
+            for enviado in resultado.get("enviados", []):
+                log.info("Backup quinzenal enviado", artefato=enviado)
+            for erro in resultado.get("erros", []):
+                log.warn("Backup quinzenal com erro", erro=erro)
+        except asyncio.CancelledError:  # pragma: no cover — shutdown
+            raise
+        except Exception as exc:  # um ciclo ruim não mata o loop
+            log.error("Ciclo do quinzenal falhou", error=str(exc))
+        await asyncio.sleep(svc.cfg.intervalo_s)
+
+
 async def _run_auto_update_forever(svc: Any) -> None:
     """Loop do auto-update: um tick por intervalo, nunca quente.
 
@@ -2866,6 +2923,12 @@ def main() -> int:
     offsite = build_offsite(push=push)
     if offsite is not None:
         offsite.registrar_no_health(health)
+    # Backup quinzenal para o canal (ordem do dono 04/12/2026): 1 completa
+    # + 3 complementares a cada 8 semanas, do mesmo snapshot da HD. Check
+    # não-crítico no /health (fora por construção sem OD_OFFSITE_CHAT).
+    quinzenal = build_quinzenal(push=push)
+    if quinzenal is not None:
+        quinzenal.registrar_no_health(health)
 
     async def _all() -> None:
         # Event Bus único da entrega (bridge MQTT ↔ núcleo)
@@ -2910,6 +2973,12 @@ def main() -> int:
                 "offsite", lambda: _run_offsite_forever(offsite),
             ))
             log.info("Loop de off-site habilitado (canal privado Telegram)")
+        if quinzenal is not None:
+            tasks.append(_supervise(
+                "quinzenal", lambda: _run_quinzenal_forever(quinzenal),
+            ))
+            log.info("Loop do backup quinzenal habilitado "
+                     "(1 completa + 3 complementares)")
         if recovery is not None:
             tasks.append(
                 _supervise("recovery", lambda: _run_recovery_forever(recovery))

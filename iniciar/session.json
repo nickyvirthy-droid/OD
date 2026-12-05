@@ -1,4 +1,37 @@
 {
+  "hd_midias_alvo_unico_verificador_quinzenal_2026_12_05": {
+    "updated_at": "2026-12-05T13:20:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (04/12, três ordens no mesmo turno): (1) 'remover a cópia de snapshots da HD Arquivos'; (2) verificador com alerta de que o snapshot do dia foi feito; (3) 'o que vai para o telegram pode ser um completo e 3 complementares apenas com aquilo que for diferente, assim cobrimos dois meses se sobrecarregar o sistema'.",
+    "parte_1_alvo_unico": "OD_HD_ALVOS=Mídias=/home/alex/dados no .env (linha nova, ALVOS_PADRAO como default — sem knob obrigatório), core/hd_backup.py ALVOS_PADRAO, tools/checar_offsite_pg.py SNAPSHOTS_PADRAO, docs e testes. rm -rf /mnt/Arquivos/od_snapshots com rc=0 (203 B de estado órfão data/backup_hd_arquivos_estado.json removido junto). POLITICA DE RETENCAO NAO MUDADA (ordem explicita: 7 diarios + 8 semanais, como estava).",
+    "parte_2_verificador": "core/hd_backup.py: verificar_conclusao() confirma que o snapshot do dia existe e fechou — ✅ na mesma rodada quando esta la, ⚠️ na janela do dia se faltou (GRACIA_VERIFICACAO_S para o rsync respirar, TMP_ANDAMENTO_S para desistir de .tmp_ parado). Canal = Telegram admin via core/telegram.py (novo: sender sendMessage extraido do verificador para o quinzenal reutilizar), 1 aviso por tipo por dia, tick() verifica DEPOIS de rodar. Knob OD_HD_VERIFICAR so documentado (nao exigido).",
+    "parte_3_quinzenal": "core/offsite_quinzenal.py (novo): 1 completa a cada 4a janela + 3 complementares = ciclo de 8 semanas, do MESMO snapshot diario. Complementar = diff por inode/tamanho/mtime entre o snapshot atual e o do envio anterior (rsync --link-dest preserva o inode; symlink compara pelo ALVO — medido 04/12, links criados em instantes diferentes guardaram o MESMO mtime neste FS). Sem indice serializado: base tem 14 dias e a retencao guarda 8 semanas; base sumindo cai para completa. Raiz fixa od_snapshot/ em todos os tars, deletados.txt aplicado logo apos extrair cada complementar, info_quinzenal.json documentando a restauracao, gzip compresslevel=1, staging /home/alex/dados/od_quinzenal (NAO e fonte do snapshot), envio retomavel por parte no estado, retry 429/5xx com retry_after, falha grita no celular (cooldown 6 h), check quinzenal no /health, fiação build_quinzenal + loop em thread + _supervise no launcher.",
+    "decisao_dono_partes": "Medido e MOSTRADO a ele antes de subir (ordem dele): completa = 10,77 GB = 215 partes de 48 MB. Perguntou por que nao maiores — a nuvem do Telegram impoe 50 MB por arquivo para bot (Bot API 10.5), sem valor intermediario. Apresentei o servidor local do Bot API (--local, 2000 MB => 6 partes), que exige api_id/api_hash de my.telegram.org e logOut de um bot (hoje o upload usa o @nicky_monitor_bot, que e o de alertas de saude). ELE OPTOU POR MANTER 48 MB / 215 PARTES e deixar o servidor local PARA DEPOIS.",
+    "bump": "1.47.3+2088 -> 1.48.0+2089 (MINOR: capacidade nova). Fontes: .env OD_VERSION (autorizado pelo dono nesta sessao), core/capabilities.py fallback, app/pubspec.yaml, integrations/api/server.py _APP_VERSION_CODE, site/index.html, site/historico.html (84 lancamentos, era final 18), docs/CHANGELOG.md, docs/README_VERSAO.md. APK reconstruido com app/build_apk.sh (PATH=/home/alex/flutter/bin, JAVA_HOME=/home/alex/jdk, ANDROID_HOME=/home/alex/android-sdk) e publicado em site/.",
+    "gate": "Gate canonico --cov --cov-config=.coveragerc --cov-fail-under=90: 6363 passed / 17 skipped / 0 failed em 440 s, cobertura 90,15% (piso nao afrouxado). Suites vizinhas do lote: 229 passed. Testes novos: tests/test_offsite_quinzenal.py (53) e tests/test_hd_backup.py (+16).",
+    "bugs_pegos_pela_suíte": "Dois reais: (1) o mtime de symlink e identico neste FS — o diff passou a comparar o ALVO do link; (2) DirEntry.readlink() e Windows-only (ausente no posix.DirEntry do Python 3.12) — trocado por os.readlink(caminho). Um terceiro no codigo: estado['base'] guardava a base do diff em vez da FONTE do envio.",
+    "arquivos": [
+      "core/offsite_quinzenal.py (novo)",
+      "core/telegram.py (novo)",
+      "tests/test_offsite_quinzenal.py (novo)",
+      "core/hd_backup.py",
+      "tests/test_hd_backup.py",
+      "runtime/launcher.py",
+      "tools/checar_offsite_pg.py",
+      "docs/ARCHITECTURE_v2.md",
+      "docs/CHANGELOG.md",
+      "docs/README_VERSAO.md",
+      "site/index.html",
+      "site/historico.html",
+      "app/pubspec.yaml",
+      "integrations/api/server.py",
+      "core/capabilities.py",
+      ".env (OD_VERSION, autorizado)",
+      "data/backup_hd_arquivos_estado.json (removido, gitignored)"
+    ],
+    "em_aberto": "(1) Primeiro upload da completa (215 partes / 10,77 GB) dispara no restart pos-deploy — o dono ja foi informado do numero. (2) Servidor local do Bot API (2000 MB/parte) ADIADO por ordem dele: precisa api_id/api_hash e bot dedicado. (3) HD Backups segue MONTADA para o dono olhar — desmontar antes de ele puxar o cabo (avisado 3x). (4) Causa do TERM no fsck da MIDIA no boot de 04/12 segue sem confirmar.",
+    "transcricao": "iniciar/2026-12-05_conversa_omegadrakon.md"
+  },
   "higiene_arquivo_2026_12_04": {
     "updated_at": "2026-12-04T18:40:00-03:00",
     "autor": "OpenCode (MiMo)",
@@ -7779,15 +7812,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 488071,
-      "commit": "4125563",
-      "branch": "master",
-      "iniciado_em": "2026-11-26T10:29:20-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 932556,
       "commit": "6c75d05",
       "branch": "master",
@@ -8047,6 +8071,15 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 356883,
+      "commit": "287090e",
+      "branch": "master",
+      "iniciado_em": "2026-12-04T20:37:24-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -8289,5 +8322,18 @@
       "iniciar/2026-12-02_conversa_omegadrakon.md"
     ],
     "em_aberto": "Dono instalar o APK novo (1.47.2+2087) por cima; a atualizacao in-app deve passar a funcionar. Comparacao da quarentena validada por widget test, nao vista tocando no celular (sem dispositivo/display aqui). Restart do od-core FEITO: MainPID 99721, /health up 37 checks, journal -p err 0."
+  },
+  "radio_musicas_restauradas_2026_12_04": {
+    "updated_at": "2026-12-04T21:30:00-03:00",
+    "autor": "Cline (OpenCode)",
+    "pedido": "Dono (04/12): 'a radio perdeu a localizacao das musicas, esta tocando apenas as vinhetas'.",
+    "causa_raiz": "O container do AzuraCast (estação Nicky, porta 8091) tem media_storage_location_id=3 apontando para /var/azuracast/stations/nicky/media/. O bind mount /home/alex/dados/musicas/acervo -> /var/azuracast/stations/nicky/media/acervo (configurado em /home/alex/azuracast/docker-compose.yml) nao estava espalhando os arquivos dentro do container porque /home/alex/dados e um mount point separado (disco /dev/sdc1 ext4). O media:sync encontrava apenas 5 arquivos (vinhetas + anuncio). Todas as playlists de gênero tinham num_songs=0.",
+    "correcao": "Parou o container azuracast, removeu e recriou com docker compose up -d (forçando o bind mount). Após o recriar, o bind mount funcionou (513 MP3 visíveis dentro do container). Executou azuracast:media:sync nicky -> 513 músicas criadas. Configurou apply-to nas 8 playlists de gênero via API. A playlist Gospel (id=4) não populou via apply-to; inseriu diretamente 159 registros na tabela station_playlist_media no MySQL do container.",
+    "resultado": "Todas as 9 playlists de gênero populadas: Eletrônica(10), Gospel(159), Internacional(30), MPB(45), Outros(126), Pop(36), Rock(87), Sertanejo(20), vinhetas(5) = 518 músicas. Now playing tocando música do acervo (Alicia Castillo - Mi Única Virtud, playlist Outros) em vez de vinheta.",
+    "arquivos": [
+      "/home/alex/azuracast/docker-compose.yml (bind mount ja existia, necessario recriar container)",
+      "banco MySQL do container azuracast (tabela station_playlist_media: +159 registros para playlist 4/Gospel)"
+    ],
+    "provas": "GET /api/station/nicky/playlists -> todas com num_songs > 0; GET /api/nowplaying/nicky -> tocando música do acervo (não vinheta)"
   }
 }

@@ -5704,3 +5704,92 @@ Sem bump novo (1.47.2+2087). **Em aberto:** dono instalar por cima; restart do
 RAM 69%, swap 63%, PSI 0%; `discos_usb`: sem quedas nos últimos 30 min) e
 `journalctl --user -u od-core -p err` → **No entries**. HEAD `761dba0` ==
 `origin/master`.
+
+### 04/12/2026 — HDs do dono, higiene e Regra 29 (retroativo: registro que faltava)
+
+**Autor: OpenCode (MiMo)** — entrada de 04/12 que ficou só no
+`session.json` (`higiene_arquivo_2026_12_04`) e na transcrição do dia
+(`2026-12-04_conversa_omegadrakon.md` §12–§19); **`ATRIBUICOES.md` não
+foi atualizado naquele turno** — gap fechado aqui, sem reescrever o que
+já está registrado na transcrição.
+
+Pedidos do dono executados: **HD "Backups" plugada** e cópia fria armada
+(§12–§13); **higiene** de `iniciar/` (72→15 arquivos) e `backups/`
+(→653 M) com zip verificado (§14); `arquivo_analise` transferido da
+MIDIA para a Backups (§15); **Regra 29 criada** — o importante vai
+também para o Telegram (§16); `backup_od_2026-09-05` transferido da HD
+Arquivos para a Backups (§17); `Imagens` analisada, compactada e
+arquivada em `Backups:/Servidor/imagens_hd_arquivos_2026-12-04.zip`
+(16/16, `testzip` OK) e removida da Arquivos só depois da prova (§18);
+`od_snapshots` analisados e **dono decide manter os 13** — nada
+transferido, a retenção segue automática (§19). Rádio: `azuracast:media:sync`
+repopulou 513 músicas após o bind mount do container não espalhar
+(`/home/alex/dados` é mount point separado).
+
+**Sem bump** (movimentação de arquivo + higiene, nenhum código de
+produto). **HD Arquivos ficou com 89%** (96 G livres).
+
+### 05/12/2026 — HD das Mídias: alvo único, verificador do dia e backup quinzenal (1.48.0+2089)
+
+**Autor: OpenCode (MiMo)** — três ordens do dono de 04/12 fechadas no
+mesmo turno.
+
+**1) Alvo único do snapshot.** `OD_HD_ALVOS=Mídias=/home/alex/dados`
+no `.env` (linha nova com default em `ALVOS_PADRAO`, sem knob
+obrigatório), `ALVOS_PADRAO`/`SNAPSHOTS_PADRAO` alinhados, docs e
+testes. **`rm -rf /mnt/Arquivos/od_snapshots` rc=0** e o estado órfão
+`data/backup_hd_arquivos_estado.json` descartado junto. **A política de
+retenção NÃO foi tocada** (ordem explícita: 7 diários + 8 semanais,
+como estava). Restart verde PID 356883, `/health ok=True` 36 checks só
+`hd_midias`, 0 ERROR.
+
+**2) Verificador do snapshot.** `core/hd_backup.py` confirma que o
+snapshot do dia existe e fechou: ✅ na mesma rodada, ⚠️ na janela se
+faltou (`GRACIA_VERIFICACAO_S`, `TMP_ANDAMENTO_S` para `.tmp_` parado).
+Canal = admin no Telegram via **`core/telegram.py` (novo)** — o sender
+`sendMessage` saiu do verificador para o quinzenal reutilizar; 1 aviso
+por tipo por dia; `tick()` verifica **depois** de rodar; knob
+`OD_HD_VERIFICAR` só documentado. **+16 testes.**
+
+**3) Backup quinzenal.** **`core/offsite_quinzenal.py` (novo): 1
+completa a cada 4ª janela + 3 complementares = ciclo de 8 semanas**, do
+mesmo snapshot da HD. Complementar = **diff por inode/tamanho/mtime**
+do snapshot atual contra o do envio anterior (`rsync --link-dest`
+preserva o inode; **symlink compara pelo alvo** — medido 04/12: links
+criados em instantes diferentes guardaram o MESMO mtime neste FS). Sem
+índice serializado; base sumindo ⇒ cai para completa. Raiz fixa
+`od_snapshot/`, `deletados.txt` aplicado **logo após extrair** cada
+complementar, `info_quinzenal.json` documentando a restauração, gzip
+`compresslevel=1`, staging `/home/alex/dados/od_quinzenal` (não é fonte
+do snapshot), envio **retomável por parte**, retry 429/5xx com
+`retry_after`, falha grita no celular (cooldown 6 h), check `quinzenal`
+no `/health`, fiação `build_quinzenal` + `_supervise` no launcher.
+
+**Decisão do dono sobre as partes:** medido e **mostrado antes de subir**
+— completa = **10,77 GB = 215 partes de 48 MB**. Perguntou por que não
+maiores: a nuvem impõe **50 MB por arquivo** para bot (Bot API 10.5).
+Apresentei o **servidor local do Bot API** (`--local`, 2000 MB ⇒ **6
+partes**), que exige `api_id`/`api_hash` de `my.telegram.org` e `logOut`
+de um bot — o upload usa o @nicky_monitor_bot, que é o de alertas de
+saúde. **Ele optou por manter 48 MB / 215 partes** e deixar o servidor
+local **para depois**.
+
+**Bump `1.47.3+2088` → `1.48.0+2089`** (MINOR: capacidade nova),
+autorizado pelo dono para a linha `OD_VERSION` do `.env`. Todas as
+fontes do checklist §5 + APK reconstruído com `app/build_apk.sh`
+(1ª tentativa falhou por `JAVA_HOME`; JDK portátil em `/home/alex/jdk`)
+e publicado — a guarda `verificar_apk_versao.py` confere `1.48.0+2089`
+nos dois.
+
+**Prova:** gate canônico **6363 passed / 17 skipped / 0 failed** em
+440 s, cobertura **90,15%** (piso não afrouxado). Testes novos:
+`tests/test_offsite_quinzenal.py` **53** + `tests/test_hd_backup.py`
+**+16**; suítes vizinhas **229 passed**. Dois bugs reais pegos pela
+suíte: mtime de symlink idêntico neste FS (diff passou a comparar o
+alvo) e `DirEntry.readlink()` Windows-only (ausente no `posix.DirEntry`
+do 3.12).
+
+**Em aberto:** 1ª completa (215 partes / 10,77 GB) sobe no restart
+pós-deploy; servidor local do Bot API adiado; **HD Backups montada —
+desmontar antes de o dono puxar o cabo** (avisado 3×); `TERM` no fsck da
+MIDIA no boot de 04/12 sem confirmar.
