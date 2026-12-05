@@ -184,9 +184,84 @@ por era que ficou em 18).
 
 ---
 
-## §9 — Registro
+## §9 — Gate final, APK, publicação e deploy
+
+**Gate canônico com todas as mudanças:** `6363 passed / 17 skipped / 0
+failed` em 405 s — **cobertura 90,16%** (limiar 90, `EXIT=0`).
+
+**APK:** `app/build_apk.sh` — **1ª tentativa falhou** (`JAVA_HOME is not
+set`; o JDK portátil está em `/home/alex/jdk`, mesmo achado do registro
+de 02/12). Reexecutado com `PATH=/home/alex/flutter/bin`,
+`JAVA_HOME=/home/alex/jdk`, `ANDROID_HOME=/home/alex/android-sdk`: a
+guarda `tools/verificar_apk_versao.py` conferiu **`1.48.0+2089` nos dois
+APKs** antes de publicar.
+
+**Publicação:** commit **`11cf912`** + **`a07ff66`** (registro do
+restart, que o próprio serviço escreve em `session.json`) em
+`origin/master`; árvore limpa.
+
+**Deploy:** `systemctl --user restart od-core` verde — PID **1388852**,
+`NRestarts=0`. No ar, o journal prova as duas peças novas:
+
+```
+Verificação do snapshot HD | alvo=hd_midias | acao=confirmar | motivo=snapshot_do_dia
+Backup quinzenal no ar (1 completa + 3 complementares) | … | fatia_mb=48
+Loop do backup quinzenal habilitado (1 completa + 3 complementares)
+```
+
+**1ª completa em curso:** disparou 13:39:44; tar montado e fechado às
+13:49 — `od-completa-2026-12-05_1339.tar.gz` = **11.288.410.475 bytes**
+(sha256 `2ab5a876…`), **225 partes** de 48 MB.
+
+> **Correção honesta:** a estimativa que mostrei ao dono antes de subir
+> (como ele pediu) dizia **215 partes / 10,77 GB**; o tar real deu
+> **225 / 11,29 GB** — **+10 partes (+4,7%)**. Mesma fatia de 48 MB,
+> mesma conversão, só a medição prévia subestimou. Avisa-se o número
+> real, não o arredondado.
+
+**`/health` saiu `degraded`** por 1 check **não-crítico**: `quinzenal
+→ "nunca enviado"`. É **exatamente** o comportamento do `offsite` no
+primeiro uso (`core/offsite.py:251` tem o mesmo ramo `nunca enviado`);
+fica verde quando a completa terminar. Aviso proativo foi para o dono no
+Telegram, com a explicação junto.
+
+**Resumo das regras 15/29 enviado ao Telegram** via `core/telegram.py`
+(`montar_telegram` → `TELEGRAM_BOT_TOKEN` + `OD_TELEGRAM_ADMINS`), 1248
+chars — as três ordens, a prova, a correção das 225 partes e o aviso da
+HD.
+
+---
+
+## §10 — HD Backups desmontada e encerramento
+
+**Pedido do dono:** *"ok, desmonte a HD Backup e prepare tudo para
+encerrarmos essa conversa"*.
+
+**Antes de desmontar (sem processo preso):**
+
+- `fuser -vm /mnt/Backups` → **só a entrada do kernel** (`root kernel
+  mount`), nenhum processo;
+- `lsof +D /mnt/Backups` → vazio; nenhum `/proc/*/cwd` apontando para
+  lá;
+- `findmnt` → `fuseblk rw,relatime,allow_other` em `/dev/sdb1`.
+
+**Desmontagem:** `umount /mnt/Backups` → **rc=0**; `findmnt` sem
+resultado; `df /mnt/Backups` cai para `/`. `sdb1` (**931,5 G**, label
+`Backups`) **sem mountpoint** ⇒ **cabo seguro para puxar**.
+
+Estado da HD no desmonte: **399 G usados / 534 G livres / 43%**.
+
+**Registros fechados:** `session.json` (campos `publicacao`,
+`deploy_verde`, `primeira_completa`, `hd_backups_desmontada`,
+`health_degraded_explicado`, `encerramento`), `ATRIBUICOES.md` e esta
+transcrição.
+
+---
+
+## §11 — Registro
 
 - `iniciar/session.json` → entrada `hd_midias_alvo_unico_verificador_quinzenal_2026_12_05`.
-- `iniciar/ATRIBUICOES.md` → seção do dia.
+- `iniciar/ATRIBUICOES.md` → seções de 04/12 (gap fechado) e de 05/12.
 - `docs/CHANGELOG.md` → `## [1.48.0]`.
 - `docs/README_VERSAO.md` → `## [1.48.0]`.
+- Commits: `11cf912` (release) + `a07ff66` (restart) + encerramento.

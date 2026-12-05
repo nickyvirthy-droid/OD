@@ -1,6 +1,6 @@
 {
   "hd_midias_alvo_unico_verificador_quinzenal_2026_12_05": {
-    "updated_at": "2026-12-05T13:20:00-03:00",
+    "updated_at": "2026-12-05T13:55:00-03:00",
     "autor": "OpenCode (MiMo)",
     "pedido": "Dono (04/12, três ordens no mesmo turno): (1) 'remover a cópia de snapshots da HD Arquivos'; (2) verificador com alerta de que o snapshot do dia foi feito; (3) 'o que vai para o telegram pode ser um completo e 3 complementares apenas com aquilo que for diferente, assim cobrimos dois meses se sobrecarregar o sistema'.",
     "parte_1_alvo_unico": "OD_HD_ALVOS=Mídias=/home/alex/dados no .env (linha nova, ALVOS_PADRAO como default — sem knob obrigatório), core/hd_backup.py ALVOS_PADRAO, tools/checar_offsite_pg.py SNAPSHOTS_PADRAO, docs e testes. rm -rf /mnt/Arquivos/od_snapshots com rc=0 (203 B de estado órfão data/backup_hd_arquivos_estado.json removido junto). POLITICA DE RETENCAO NAO MUDADA (ordem explicita: 7 diarios + 8 semanais, como estava).",
@@ -29,8 +29,14 @@
       ".env (OD_VERSION, autorizado)",
       "data/backup_hd_arquivos_estado.json (removido, gitignored)"
     ],
-    "em_aberto": "(1) Primeiro upload da completa (215 partes / 10,77 GB) dispara no restart pos-deploy — o dono ja foi informado do numero. (2) Servidor local do Bot API (2000 MB/parte) ADIADO por ordem dele: precisa api_id/api_hash e bot dedicado. (3) HD Backups segue MONTADA para o dono olhar — desmontar antes de ele puxar o cabo (avisado 3x). (4) Causa do TERM no fsck da MIDIA no boot de 04/12 segue sem confirmar.",
-    "transcricao": "iniciar/2026-12-05_conversa_omegadrakon.md"
+    "em_aberto": "(1) Upload da completa em curso (225 partes) — o servico faz sozinho, sem intervencao. (2) Servidor local do Bot API (2000 MB => 6 partes) ADIADO por ordem dele: precisa api_id/api_hash + bot dedicado. (3) HD Backups JA DESMONTADA (ordem dele) — cabo pode ser puxado. (4) Causa do TERM no fsck da MIDIA no boot de 04/12 segue sem confirmar.",
+    "transcricao": "iniciar/2026-12-05_conversa_omegadrakon.md",
+    "publicacao": "Commit 11cf912 (feat) + a07ff66 (registro do restart) em origin/master; arvore limpa. APK 1.48.0+2089 publicado e conferido por verificar_apk_versao.py. Restart od-core verde: PID 1388852, NRestarts=0, ativo.",
+    "deploy_verde": "Parte 2 PROVADA no ar: journal 'Verificacao do snapshot HD | alvo=hd_midias | acao=confirmar | motivo=snapshot_do_dia'. Parte 3 no ar: 'Backup quinzenal no ar (1 completa + 3 complementares) ... fatia_mb=48' + 'Loop do backup quinzenal habilitado'.",
+    "primeira_completa": "Disparou 13:39:44. Tar montado e fechado as 13:49: od-completa-2026-12-05_1339.tar.gz = 11.288.410.475 bytes, sha256 2ab5a876c20847bd..., 225 partes de 48 MB. CORRECAO da estimativa mostrada ao dono: eram 215, o tar real deu 225 (+10, +4,7%). Upload em curso (14/225 as 13:53, ~3,5 partes/min => ~1 h).",
+    "hd_backups_desmontada": "ORDEM DO DONO 'desmonte a HD Backup' executada 05/12 13:5x: fuser/lsof sem nenhum processo no ponto (so a entrada do kernel), umount rc=0, findmnt sem resultado, df cai para /. sdb1 (931,5G, label Backups) SEM mountpoint => cabo seguro para puxar. Antes: 399G usados / 534G livres / 43%.",
+    "health_degraded_explicado": "/health ok=False status=degraded por 1 check NAO-critico: quinzenal 'nunca enviado'. Mesmo comportamento do offsite no 1o uso; fica verde quando a completa terminar. Aviso proativo enviado ao dono no Telegram.",
+    "encerramento": "Turno encerrado com ordem do dono 'prepare tudo para encerrarmos essa conversa'. Tudo commitado, publicado e verificado; sem processo pendulo no ponto de montagem."
   },
   "higiene_arquivo_2026_12_04": {
     "updated_at": "2026-12-04T18:40:00-03:00",

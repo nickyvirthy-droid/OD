@@ -5789,7 +5789,29 @@ suíte: mtime de symlink idêntico neste FS (diff passou a comparar o
 alvo) e `DirEntry.readlink()` Windows-only (ausente no `posix.DirEntry`
 do 3.12).
 
-**Em aberto:** 1ª completa (215 partes / 10,77 GB) sobe no restart
-pós-deploy; servidor local do Bot API adiado; **HD Backups montada —
-desmontar antes de o dono puxar o cabo** (avisado 3×); `TERM` no fsck da
-MIDIA no boot de 04/12 sem confirmar.
+**Deploy verde:** commit `11cf912` (+ `a07ff66`) em `origin/master`, árvore
+limpa, APK conferido. Restart PID **1388852**, `NRestarts=0`. No ar, o
+journal prova as duas peças novas — `Verificação do snapshot HD |
+acao=confirmar | motivo=snapshot_do_dia` e `Backup quinzenal no ar (1
+completa + 3 complementares) … fatia_mb=48`.
+
+**1ª completa em curso:** disparou 13:39:44, tar fechado às 13:49 —
+`od-completa-2026-12-05_1339.tar.gz` = **11.288.410.475 bytes** (sha256
+`2ab5a876…`), **225 partes** de 48 MB. **Correção da estimativa mostrada
+ao dono: eram 215, o tar real deu 225 (+10, +4,7%)** — mesma fatia de
+48 MB, só a medição prévia subestimou. Upload seguindo sozinho (~3,5
+partes/min ⇒ ~1 h).
+
+**HD Backups desmontada (ordem do dono):** `fuser`/`lsof` sem nenhum
+processo no ponto (só a entrada do kernel), `umount` **rc=0**, `findmnt`
+sem resultado, `df` cai para `/`. `sdb1` (931,5 G, label `Backups`) sem
+mountpoint ⇒ **cabo seguro para puxar**. Antes: 399 G usados / 534 G
+livres / 43%.
+
+**`/health` `degraded` por 1 check não-crítico** (`quinzenal: nunca
+enviado`) — mesmo comportamento do `offsite` no primeiro uso; fica verde
+quando a completa terminar. Aviso proativo mandado ao dono no Telegram.
+
+**Em aberto:** upload da completa (o serviço faz sozinho); servidor local
+do Bot API adiado por ordem dele; `TERM` no fsck da MIDIA no boot de
+04/12 sem confirmar. **HD Backups já desmontada.**
