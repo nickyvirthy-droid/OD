@@ -22,7 +22,7 @@ HD desconectada não trava a outra nem esconde a verdade.
 
 O que entra em TODO snapshot (lista de fontes — o 3D é o PRIMEIRO por
 ser a linha vermelha do TODO, intocável):
-  - `/home/alex/3D`             STLs pagos do dono (1,2 GB)
+  - `/home/alex/dados/3D`       STLs pagos do dono (1,2 GB)
   - `<repo>`                    Omega Drakon inteiro (.env, git, docs,
                                 data/ com as capturas)
   - `/home/alex/omegadrakon-tools`  dados das tools (exceto zim e
@@ -304,7 +304,7 @@ class ConfigHD:
 def fontes_do_sistema(repo_root: Path) -> tuple[str, ...]:
     """Fontes padrão: o 3D PRIMEIRO (linha vermelha do TODO), depois o resto."""
     return (
-        "/home/alex/3D",
+        "/home/alex/dados/3D",
         str(repo_root),
         "/home/alex/omegadrakon-tools",
         "/srv/omegadrakon",

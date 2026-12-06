@@ -229,7 +229,7 @@ class TestAlvosENomes:
         # do build pro cfg (de_env sem `fontes=` = "nenhuma fonte existe"
         # em produção, com todos os discos no lugar)
         assert servicos[0].cfg.fontes == fontes_do_sistema(Path("/repo"))
-        assert servicos[0].cfg.fontes[0] == "/home/alex/3D"
+        assert servicos[0].cfg.fontes[0] == "/home/alex/dados/3D"
 
     def test_master_switch_desliga_tudo(self) -> None:
         assert build_hd_services(
@@ -260,7 +260,7 @@ class TestAlvosENomes:
         """Linha vermelha do TODO: o 3D do dono entra em TODO snapshot —
         e a primeira da lista é a garantia contratual disso."""
         fontes = fontes_do_sistema(Path("/repo"))
-        assert fontes[0] == "/home/alex/3D"
+        assert fontes[0] == "/home/alex/dados/3D"
         assert "/home/alex/omegadrakon-tools" in fontes
         assert "/srv/omegadrakon" in fontes and "/etc/fstab" in fontes
         assert str(Path("/repo")) in fontes
