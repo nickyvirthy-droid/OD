@@ -2,7 +2,7 @@
   "midia_trocada_de_porta_e_override_fsck_2026_12_06": {
     "retorno_ok_11_24": "Dono plugou a MIDIA na USB traseira e o disco enumerou 11:24:02 como 'usb 2-3' no barramento SuperSpeed 2; ATENCAO: o nome do device MUDOU de sdc1 para sdb1 (motivo de fstab/udev usarem UUID). A regra 99-omega-hds.rules montou sozinha as 11:24:06 ('Mounted home-alex-dados.mount', 752G livres, 14% usado). Servicos religados: docker start od-kiwix azuracast od-backup-externo + systemctl --user start od-core. PROVA: sonda_suplentes '✓ llama' + '✓ kiwix: 14 ZIM no catalogo' + 'todos provados'; /health ok=true status=up 37 checks, 0 falhas. Sistema de volta ao estado anterior a troca de porta.",
     "achado_nao_corrigido": "runtime/setup/setup-server.sh usa /dev/sdb1 fixo (mount, mkfs.ext4 e linha do fstab por caminho de device, com grep que acrescentaria linha duplicada porque o fstab hoje e por UUID). Nao corrigido de proposito (instalador de maquina nova, nao roda no servidor em operacao; exige teste real) — virou checkbox no docs/ANALISE_SISTEMA_TODO.md §4.",
-    "updated_at": "2026-12-06T11:52:00-03:00",
+    "updated_at": "2026-12-06T12:05:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
     "pedido": "Dono: 'certo, desconecte a hd que vou transferila para a usb trazeira. a parte 2 se já puder fazer esta liberado também' — (1) desmontar a MIDIA para ele mudar de porta USB; (2) AUTORIZADO aplicar o override do systemd-fsck sem BindsTo.",
     "parte_1_hd_liberada": "Desmontagem limpa: 'docker stop od-kiwix azuracast od-backup-externo' (eram os bind mounts na HD — azuracast usa /home/alex/dados/musicas/acervo, od-kiwix usa /home/alex/dados/od-zim, od-backup-externo faz bind de /home/alex inteiro), sync, depois 'systemctl stop home-alex-dados.mount' via nsenter em container privilegiado (o sudo exige senha; o unmount como alex da rc=32 'must be superuser'). Resultado provado: findmnt sem resultado, unit inactive (dead), fuser /dev/sdc1 sem nenhum processo, lsblk sem mountpoint => CABO SEGURO. od-core parado de proposito para nao gravar em /home/alex/dados vazio enquanto o disco esta fora (foi o que criou os diretorios orfaos em 04/12); od-llm e od-azura-proxy seguem active. Estado: MIDIA fora, sistema com radio/kiwix/od-core parados ate o disco voltar.",
@@ -19,7 +19,8 @@
       "iniciar/2026-12-06_conversa_omegadrakon.md"
     ],
     "bump": "Sem bump (infra, nada no app).",
-    "transcricao": "iniciar/2026-12-06_conversa_omegadrakon.md"
+    "transcricao": "iniciar/2026-12-06_conversa_omegadrakon.md",
+    "drill_montagem": "Teste de verdade pedido pelo dono ('blz, teste'): /mnt/Arquivos desmontado de proposito (nada usa) e validador rodado como root no host => 'HDs: dados=montado, Arquivos=remontado' + problema 'HD /mnt/Arquivos nao montada no boot: remontado', exit=1, e o volume montado de novo (findmnt OK). Rodando como usuario comum o polkit responde 'Interactive authentication required' e o ponto fica 'fora do ar' — nunca sucesso falso; anotado na docstring. Rodada normal depois: dados=montado, Arquivos=montado, exit=0. Unit do fsck conferida no ar: FragmentPath=/etc/systemd/system/systemd-fsck@.service, BindsTo= vazio, DropInPaths= vazio."
   },
   "fsck_midia_causa_e_defesa_2026_12_06": {
     "updated_at": "2026-12-06T11:05:00-03:00",

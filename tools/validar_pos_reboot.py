@@ -115,6 +115,11 @@ def verificar_montagens(
     Devolve `{ponto: montado|remontado|fora do ar (motivo)}`. A tentativa de
     montagem é a mesma unit que o udev/fstab usam (`systemctl start`), então
     se o disco estiver plugado e o fsck apenas não concluiu, ele monta agora.
+
+    Precisa de root — é assim que a unit `od-pos-reboot.service` roda. Rodando
+    como usuário comum, o polkit responde `Interactive authentication required`
+    e o ponto aparece como `fora do ar` (medido no drill de 06/12), nunca como
+    sucesso falso.
     """
     resultado: dict[str, str] = {}
     for ponto, unit in pontos:

@@ -97,6 +97,18 @@ parado de propósito para não gravar em `/home/alex/dados` vazio enquanto o
 disco está fora (foi o que criou os diretórios órfãos em 04/12). **Cabo
 seguro.**
 
+**Teste de verdade da defesa (drill, 11:5x):** com o sistema todo no ar,
+desmontei `/mnt/Arquivos` (nada usa essa HD) e rodei o validador como root:
+relatório `🟠 Pós-reboot com pendências` · `/health: up · 37 checks` ·
+`HDs: dados=montado, Arquivos=remontado` + problema
+`HD /mnt/Arquivos não montada no boot: remontado`, `exit=1`, e `findmnt`
+mostrando o volume **montado de novo**. Rodando como usuário comum o polkit
+responde `Interactive authentication required` e o ponto fica `fora do ar`
+(nunca sucesso falso) — anotado na docstring. Estado final da rodada normal:
+`HDs: dados=montado, Arquivos=montado`, `exit=0`. A unit do fsck também foi
+conferida no ar: `FragmentPath=/etc/systemd/system/systemd-fsck@.service`
+(o override é o que o systemd usa), `BindsTo=` **vazio**, `DropInPaths=` vazio.
+
 **Retorno (11:24, USB traseira):** o disco enumerou como **`usb 2-3`** na
 barramento SuperSpeed e virou **`/dev/sdb1`** (antes `sdc1` — nome de device
 muda, é por isso que fstab e udev usam UUID). A regra udev montou sozinha
