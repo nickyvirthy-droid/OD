@@ -1,4 +1,33 @@
 {
+  "backup_externo_versionado_verificado_2026_12_06": {
+    "updated_at": "2026-12-06T15:10:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'traga o script para dentro do repositorio, nada deve ficar fora do controle de OD. Já conectei a HD Backups no PC.' — versionar o backup externo E fazer a verificacao real (proximo item da sequencia).",
+    "repositorio": "backup_externo/ criado no repo: backup_externo.sh (verificacao real, --verificar, rsync rc 0/24), pares.txt (manifesto nome=subcaminho usado pela copia E pela verificacao), Dockerfile (com python3), instalar.sh (build do repo + recria o container), od_autostart.sh, README.md. Imagem od-backup-externo reconstruida do repo e container recriado; cron @reboot agora aponta para /home/alex/OmegaDrakon/backup_externo/od_autostart.sh. Os 3 arquivos orfaos de /home/alex/backup_externo/ foram removidos (so logs/ fica la, montado no container).",
+    "verificador": "tools/verificar_backup_externo.py: conta arquivos comuns + soma de st_size dos dois lados; FALTA no destino = divergencia; SOBRA no destino = OK (copia fria sem --delete preserva o que saiu da origem); FONTES_VIVAS (opencode, OpenClaude-data) podem estar atras => 'viva'; rsync rc fora de 0/24 derruba o veredito; divergencia REMOVE o .concluido e grava DIVERGENCIA.txt na HD; OK grava .concluido + LEIA-ME atualizado.",
+    "prova_real": "docker run ... od-backup-externo:latest --verificar com a HD ligada, contra o backup de 04/12: 3D 277/277 e 1.276.513.789 B ok; zim 12/12 e 27.176.080.443 B ok; opencode 1551 orig vs 1229 dest 'viva'; llama 101/101 e 14.417.680.442 B ok; OpenClaude-data 17817 vs 17814 'viva' (9 arquivos novos desde a copia, medidos: 04/12 22:23+); OmegaDrakon-backups 4 vs 12 'sobra' (copia fria sem --delete; o backups/ foi reduzido depois). veredito OK, exit 0. Container recriado sobe e loga 'copia ja concluida antes; nada a copiar'.",
+    "bugs_pegos_pelo_teste": "Dois reais: (1) mount FUSE morto ('Transport endpoint is not connected') era lido como 0 arquivos — parecia 'backup vazio'; agora medir() levanta OSError e o verificador sai 2. (2) o default do manifesto era calculado no import com parents[1] e estourava IndexError dentro do container (/verificar.py); agora busca por candidato existente. Um terceiro de logica: fonte viva com sobra no destino estava sendo classificada como divergencia.",
+    "testes": "tests/test_verificar_backup_externo.py = 18 passed. Testes vizinhos (systemd_units + validar_pos_reboot) verdes na rodada anterior.",
+    "bump": "Sem bump (infra: script, imagem e ferramenta; nada no app).",
+    "arquivos": [
+      "backup_externo/backup_externo.sh (novo)",
+      "backup_externo/pares.txt (novo)",
+      "backup_externo/Dockerfile (novo)",
+      "backup_externo/instalar.sh (novo)",
+      "backup_externo/od_autostart.sh (novo)",
+      "backup_externo/README.md (novo)",
+      "tools/verificar_backup_externo.py (novo)",
+      "tests/test_verificar_backup_externo.py (novo)",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-06_conversa_omegadrakon.md"
+    ],
+    "host": "Imagem od-backup-externo reconstruida do repo; container recriado (Up); crontab @reboot alterado; /home/alex/backup_externo/ ficou so com logs/.",
+    "proximo_passo": "Sequencia: 'od-io-probe' com PermissionError intermitente no data/io_monitor.json.tmp (instrumentar a proxima ocorrencia e corrigir a causa medida).",
+    "transcricao": "iniciar/2026-12-06_conversa_omegadrakon.md"
+  },
   "midia_trocada_de_porta_e_override_fsck_2026_12_06": {
     "retorno_ok_11_24": "Dono plugou a MIDIA na USB traseira e o disco enumerou 11:24:02 como 'usb 2-3' no barramento SuperSpeed 2; ATENCAO: o nome do device MUDOU de sdc1 para sdb1 (motivo de fstab/udev usarem UUID). A regra 99-omega-hds.rules montou sozinha as 11:24:06 ('Mounted home-alex-dados.mount', 752G livres, 14% usado). Servicos religados: docker start od-kiwix azuracast od-backup-externo + systemctl --user start od-core. PROVA: sonda_suplentes '✓ llama' + '✓ kiwix: 14 ZIM no catalogo' + 'todos provados'; /health ok=true status=up 37 checks, 0 falhas. Sistema de volta ao estado anterior a troca de porta.",
     "achado_nao_corrigido": "runtime/setup/setup-server.sh usa /dev/sdb1 fixo (mount, mkfs.ext4 e linha do fstab por caminho de device, com grep que acrescentaria linha duplicada porque o fstab hoje e por UUID). Nao corrigido de proposito (instalador de maquina nova, nao roda no servidor em operacao; exige teste real) — virou checkbox no docs/ANALISE_SISTEMA_TODO.md §4.",

@@ -117,6 +117,66 @@ muda, é por isso que fstab e udev usam UUID). A regra udev montou sozinha
 suplentes `✓ llama` · `✓ kiwix: 14 ZIM` · `todos provados`; `/health`
 `ok=true status=up 37 checks`, 0 falhas.
 
+## [1.48.0] — BACKUP EXTERNO VERSIONADO E VERIFICADO POR SOMA DE BYTES 🜂 (2026-12-06)
+
+**Sem bump** — infra/ferramenta (script + imagem), nada no app.
+Autor: **Freebuff (Buffy)** — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"traga o script para dentro do repositorio, nada deve ficar fora do controle
+DE OD. Já conectei a HD Backups no PC."*
+
+### 1. O que estava errado
+
+`/home/alex/backup_externo/backup_externo.sh` (fora do repo, sem histórico nem
+teste) imprimia `du -sb` de origem e destino e **não comparava**; pior, gravava
+`.concluido` de qualquer jeito. Como `du -sb` soma o tamanho dos **diretórios**,
+o mesmo conteúdo dá números diferentes em ext4 e NTFS — foi o falso alarme de
+04/12 num backup íntegro. Uma cópia incompleta passaria por boa.
+
+### 2. O que entrou
+
+**Tudo para o repositório** (`backup_externo/`): `backup_externo.sh`,
+`pares.txt` (manifesto `nome=subcaminho` — **a mesma lista** alimenta cópia e
+verificação), `Dockerfile` (agora com `python3`), `instalar.sh`,
+`od_autostart.sh` e `README.md`. A imagem `od-backup-externo` é construída do
+repo e o container foi recriado por ela; o cron `@reboot` passou a apontar para
+`/home/alex/OmegaDrakon/backup_externo/od_autostart.sh`. Os três arquivos
+órfãos de `/home/alex/backup_externo/` foram removidos (fica só `logs/`).
+
+**Verificação real** — `tools/verificar_backup_externo.py`:
+
+- conta **arquivos comuns + soma de `st_size`** dos dois lados (nada de
+diretório, nada de symlink);
+- **falta** no destino = divergência (o rsync não terminou); **sobra** = OK,
+porque a cópia é fria e roda **sem `--delete`** (arquivo que saiu da origem
+deve continuar guardado);
+- fontes vivas (`opencode`, `OpenClaude-data`) podem estar **atrás** do retrato
+(“viva”, sem alarme);
+- `rsync` com rc fora de `0`/`24` derruba o veredito;
+- divergência **remove o `.concluido`** e grava `DIVERGENCIA.txt` na HD; OK
+grava `.concluido` + `LEIA-ME.txt` atualizado;
+- `--verificar` confere o que já está na HD sem copiar nem escrever `.concluido`.
+
+### 3. Prova (HD Backups ligada, backup real de 04/12)
+
+```
+pasta                   arq_orig  arq_dest     bytes_orig     bytes_dest  situacao
+3D                           277       277     1276513789     1276513789  ok
+omegadrakon-tools_zim         12        12    27176080443    27176080443  ok
+opencode                    1551      1229    26098473148    26073894477  viva
+llama-cpp-models             101       101    14417680442    14417680442  ok
+OpenClaude-data            17817     17814     9432701982     9432698533  viva
+OmegaDrakon-backups            4        12      688021090     2111611189  sobra
+veredito: OK (exit 0)
+```
+
+**Dois defeitos pegos pelo teste:** mount FUSE morto (`Transport endpoint is not
+connected`) era lido como **0 arquivos** — virava “backup vazio”; agora levanta
+`OSError` e o verificador sai com 2. E o default do manifesto era calculado no
+import (`parents[1]`), que **estoura `IndexError` dentro do container**
+(`/verificar.py`) — agora é busca por candidato existente.
+
+**Testes:** `tests/test_verificar_backup_externo.py` **18 passed**.
+
 ## [1.48.0] — HD DAS MÍDIAS: ALVO ÚNICO DO SNAPSHOT, VERIFICADOR DO DIA E BACKUP QUINZENAL 🜂 (2026-12-05)
 
 **Bump MINOR**, versionCode **2089**.

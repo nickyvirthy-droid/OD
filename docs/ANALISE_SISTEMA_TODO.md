@@ -2364,13 +2364,29 @@ dono. O que já existe e o que falta está em cada item.
       `tests/test_setup_script.py`. Não corrigido em 06/12 por ser instalador
       de máquina nova (não roda no servidor em operação) e por exigir teste
       real para não piorar o que hoje funciona.
-- [ ] **Verificação do backup externo comparar de verdade** — o
-      `backup_externo.sh` imprime `du -sb` de origem/destino mas **não
-      compara**: em 04/12 o log mostrou divergência (que era só o `du -sb`
-      contando diretórios diferentes entre ext4/NTFS — provado íntegro com
-      soma de bytes dos arquivos). Resolve: trocar a verificação por soma dos
-      bytes dos arquivos (`find -printf '%s'`) e falhar/avisar se divergir,
-      em vez de gravar `.concluido` silenciosamente.
+- [x] **Verificação do backup externo comparar de verdade** — **FEITO 06/12**
+      (autor: Freebuff/Buffy; pedido do dono: *"traga o script para dentro do
+      repositorio, nada deve ficar fora do controle de OD"*). O `du -sb` saiu:
+      `tools/verificar_backup_externo.py` conta **arquivos comuns + soma do
+      `st_size`** dos dois lados (a mesma grandeza em ext4 e NTFS), lê o
+      manifesto `backup_externo/pares.txt` (mesma lista que o rsync copia) e
+      devolve 0/1/2. Veredito com dente: divergência **remove o `.concluido`**
+      e escreve `DIVERGENCIA.txt` na HD (o próximo boot refaz a cópia);
+      `rsync` com rc fora de 0/24 também derruba o veredito. **Prova real**
+      (`--verificar` contra o backup de 04/12, com a HD ligada): 3D, zim e
+      llama **ok byte a byte**; `opencode` e `OpenClaude-data` **viva**
+      (fontes crescem — medido 9 arquivos novos de 04/12 22:23 em diante);
+      `OmegaDrakon-backups` **sobra** (cópia fria sem `--delete` preserva o que
+      saiu da origem) → `veredito: OK`, exit 0. **18 testes** novos/ajustados.
+      No caminho, dois defeitos reais pegos pelo teste: mount FUSE morto era
+      lido como "0 arquivos" (virou `OSError`/exit 2) e o default do manifesto
+      estourava `IndexError` dentro do container (`/verificar.py`).
+
+      **Consolidação feita:** `backup_externo/` no repo (`backup_externo.sh`,
+      `pares.txt`, `Dockerfile`, `instalar.sh`, `od_autostart.sh`, `README.md`);
+      imagem reconstruída do repo e container recriado; cron `@reboot` aponta
+      para o repo; os três arquivos órfãos de `/home/alex/backup_externo/`
+      foram **removidos** (só o `logs/` fica lá, é onde o container escreve).
 - [ ] **`od-io-probe` falha intermitente com `PermissionError` no `.tmp`**
       (medido 04/12) — 11 eventos em 10 dias (26/11 → 04/12), sempre no 2º
       `ExecStart` do unit (alvo `health`) ao escrever

@@ -170,9 +170,54 @@ O dono *"feito. prossiga"*. O disco enumerou **11:24:02** como `usb 2-3`
 linha do fstab por device). É instalador de máquina nova, não roda no servidor
 em operação; trocar por UUID exige teste real e virou checkbox no backlog.
 
+## §10 — Backup externo para o repo + verificação real (ordem do dono)
+
+*"traga o script para dentro do repositorio, nada deve ficar fora do controle de
+OD. Já conectei a HD Backups no PC."*
+
+### Consolidado no repositório
+
+`backup_externo/`: `backup_externo.sh`, `pares.txt` (manifesto `nome=subcaminho`
+usado pela **cópia e** pela verificação), `Dockerfile` (com `python3`),
+`instalar.sh`, `od_autostart.sh`, `README.md`. Imagem reconstruída **do repo**,
+container recriado por ela, cron `@reboot` →
+`/home/alex/OmegaDrakon/backup_externo/od_autostart.sh`. Os três arquivos
+órfãos de `/home/alex/backup_externo/` foram removidos (fica `logs/`).
+
+### Verificação nova
+
+`tools/verificar_backup_externo.py`: arquivos comuns + soma de `st_size` dos dois
+lados. **Falta** no destino = divergência; **sobra** = OK (cópia fria sem
+`--delete`); fontes vivas (`opencode`, `OpenClaude-data`) podem estar atrás do
+retrato; `rsync` com rc fora de 0/24 derruba o veredito. Divergência **remove o
+`.concluido`** e escreve `DIVERGENCIA.txt` na HD.
+
+### Prova real (HD ligada, `--verificar` no backup de 04/12)
+
+```
+3D                      277/277   1.276.513.789 B   ok
+omegadrakon-tools_zim    12/12   27.176.080.443 B   ok
+opencode               1551/1229 26.098.473.148 B  viva
+llama-cpp-models        101/101  14.417.680.442 B   ok
+OpenClaude-data       17817/17814  9.432.701.982 B  viva
+OmegaDrakon-backups       4/12      688.021.090 B  sobra
+veredito: OK (exit 0)
+```
+
+### Dois defeitos pegos pelo teste
+
+1. mount FUSE morto (`Transport endpoint is not connected`) era lido como **0
+   arquivos** — log diria "backup vazio"; agora `medir()` levanta `OSError` e o
+   verificador sai **2**.
+2. o default do manifesto era calculado no import (`parents[1]`) e **estourava
+   `IndexError`** dentro do container (`/verificar.py`); agora busca candidato
+   existente.
+
+`tests/test_verificar_backup_externo.py` **18 passed**.
+
 ---
 
-## §10 — Registro
+## §11 — Registro
 
 - `iniciar/session.json` → entradas `retomada_2026_12_06` e
   `fsck_midia_causa_e_defesa_2026_12_06`.
@@ -186,3 +231,6 @@ em operação; trocar por UUID exige teste real e virou checkbox no backlog.
 - `iniciar/session.json` → também `midia_trocada_de_porta_e_override_fsck_2026_12_06`.
 - **Fechado:** MIDIA na USB traseira (`sdb1`) montada pelo udev às 11:24:06,
   serviços de volta e `/health` `up` com 37 checks e 0 falhas.
+- **Backup externo** versionado em `backup_externo/` (imagem e container vêm do
+  repo; host ficou só com `logs/`) e verificado de verdade: `veredito: OK`
+  contra o backup real de 04/12, com a HD ligada.

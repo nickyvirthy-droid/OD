@@ -9,6 +9,56 @@
 
 ---
 
+## 06/12/2026 — Backup externo para o repo + verificação real por soma de bytes
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"traga o script para dentro do repositorio, nada deve ficar fora do controle de
+OD. Já conectei a HD Backups no PC."*
+
+### O que entrou
+
+`backup_externo/` no repo: `backup_externo.sh` (verificação real, modo
+`--verificar`, veredito por `rsync rc` 0/24), `pares.txt` (manifesto que alimenta
+**cópia e verificação**), `Dockerfile` (agora com `python3`), `instalar.sh`
+(build do repo + recria o container), `od_autostart.sh` e `README.md`.
+`tools/verificar_backup_externo.py` faz a conta nova: **arquivos comuns + soma de
+`st_size`** dos dois lados.
+
+**No host:** imagem reconstruída do repo e container recriado; cron `@reboot`
+aponta para o repo; os três arquivos órfãos de `/home/alex/backup_externo/` foram
+removidos (só `logs/` fica lá, é mount do container).
+
+### Prova real (HD ligada, backup de 04/12, `--verificar`)
+
+`3D`, `zim` e `llama` **ok byte a byte**; `opencode` e `OpenClaude-data` **viva**
+(fontes crescem — 9 arquivos novos desde a cópia); `OmegaDrakon-backups`
+**sobra** (cópia fria sem `--delete`) → `veredito: OK`, **exit 0**. Container
+recriado loga `copia ja concluida antes; nada a copiar`.
+
+### Dois defeitos pegos pelo próprio teste
+
+1. mount FUSE morto (`Transport endpoint is not connected`) era lido como
+   **0 arquivos** → parecia "backup vazio"; agora `medir()` levanta `OSError` e o
+   verificador sai com **2**.
+2. o default do manifesto era calculado no import (`parents[1]`) e **estourava
+   `IndexError` dentro do container** (`/verificar.py`); agora busca candidato
+   existente.
+
+### Arquivos
+
+- `backup_externo/{backup_externo.sh,pares.txt,Dockerfile,instalar.sh,od_autostart.sh,README.md}` (novos)
+- `tools/verificar_backup_externo.py`, `tests/test_verificar_backup_externo.py` (novos; **18 passed**)
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (checkbox fechado),
+  `iniciar/session.json`, esta entrada e a transcrição do dia
+
+### Estado
+
+Pronto; sem bump (infra). **Próximo da sequência:** `od-io-probe` —
+`PermissionError` intermitente no `data/io_monitor.json.tmp` (instrumentar a
+próxima ocorrência e corrigir a causa medida).
+
+---
+
 ## 06/12/2026 — MIDIA liberada para a USB traseira + override do fsck (Parte 2)
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:

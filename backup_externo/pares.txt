@@ -1,0 +1,15 @@
+# Omega Drakon — manifesto do backup externo (HD "Backups")
+#
+# Formato: nome=subcaminho
+#   nome      -> nome da pasta no destino (DEST_ROOT/<nome>)
+#   subcaminho -> caminho relativo à origem (/src, que é /home/alex no host)
+#
+# É lido pelo backup_externo.sh (para copiar) e pelo
+# tools/verificar_backup_externo.py (para conferir). Uma lista só, dois usos:
+# o que é copiado é exatamente o que é verificado.
+3D=3D
+omegadrakon-tools_zim=omegadrakon-tools/zim
+opencode=.local/share/opencode
+llama-cpp-models=llama.cpp/models
+OpenClaude-data=OpenClaude-Portable-main/data
+OmegaDrakon-backups=OmegaDrakon/backups
