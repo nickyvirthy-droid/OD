@@ -9,6 +9,53 @@
 
 ---
 
+## 06/12/2026 — Links dos HDs renomeados: rádio, kiwix, repo e sistema
+
+**Autor:** OpenCode (MiMo). Pedido do dono (sequência): *"leia iniciar e
+depois corrija os links da radio que esta apenas tocando as vinhetas"* →
+*"o link dados não deve existir mais, ele foi atualizado para o rotulo da hd
+e vai se chamar Midia"* → *"o link mnt Arquivos também não deve mais existir,
+pois tambem foi atualizado para alex Arquivos"* → *"recrie o conteiner da
+radio, azura, as vezes o link é refeito"* → *"analise o sistema e troque todos
+os links para os novos"*.
+
+### 1. Rádio — causa medida e correção
+
+O bind do `azuracast` apontava para o **device antigo `sdb1`** (8:17); a
+MIDIA hoje é `sdd1`. Dentro do container `acervo/` devolvia **EIO** e só **5
+MP3s** (vinhetas) eram visíveis; no host, **516** íntegros. Bind novo em
+`/home/alex/Midia/musicas/acervo:ro` + `docker compose up -d --force-recreate
+web` (o serviço chama-se `web`). **Prova:** `media:sync` criou **513** faixas
+(`deleted 0`), playlists de 5 → **164 faixas em 9 playlists**, `nowplaying`
+com música de verdade. `od-kiwix` recriado no mesmo movimento (bind →
+`/home/alex/Midia/od-zim:/frio`): **14 ZIMs** de volta (12 + 2).
+
+### 2. Varredura: 21 arquivos do repo + sistema
+
+`.env` (`OD_HD_ALVOS`), `core/hd_backup.py`, `core/offsite_quinzenal.py`,
+`core/saude_host.py`, `tools/` (validar_pos_reboot com as units novas,
+checar_offsite_pg, atualizar_acervo), `tools/actions/actions.py`,
+`integrations/radio_{agora,pro,cantores,quarentena,link}.py`,
+`runtime/setup/setup-server.sh`, `runtime/udev/99-omega-hds.rules`,
+`docker/tools-compose.yaml`, `backup_externo/pares.txt`, composes e testes.
+Sistema: `/etc/udev/rules.d/99-omega-hds.rules` igual ao do repo +
+`udevadm control --reload-rules`; `daemon-reload`; **`/home/alex/dados` e
+`/mnt/Arquivos` desmontados e apagados** (cada device montava 2× no mesmo
+conteúdo — zero cópia); `od-core` reiniciado com `OD_HD_ALVOS` novo.
+
+### 3. Regra dos docs
+
+Sed nos 4 docs **revertido** (`git checkout`) — docs só se acrescentam, o
+passado não é recontado. Entrada nova **por adição** no `docs/CHANGELOG.md`.
+Comentários históricos (`notifier.py`, `saude_host.py`, `systemd-fsck@.service`)
+mantidos com os caminhos antigos de propósito.
+
+**Guarda:** suíte completa **6185 passed, 17 skipped** — 1 falha
+pré-existente no HEAD (`test_version_policy`, seções repetidas de 1.48.0 no
+CHANGELOG; reproduzida com `git stash`). Commit `cf0a687` pushado.
+
+---
+
 ## 06/12/2026 — `od-io-probe` sem unit duplicada + política nova do backup
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:

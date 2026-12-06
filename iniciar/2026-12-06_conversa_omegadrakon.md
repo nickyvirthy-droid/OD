@@ -267,3 +267,67 @@ Saíram: `opencode` (25 G), `llama.cpp/models` (14 G), `OpenClaude-data`
 Régua única: `backup_externo/excluir.txt` (lida pelo `rsync` **e** pelo
 verificador). Lista no `txt.txt`. Cópia rodando desde 15:33 (~50 G); as pastas
 antigas de IA (~48 G) **continuam na HD** até ordem dele.
+
+---
+
+## §13 — Rádio só tocava vinhetas: bind no device antigo + renomeação geral dos HDs
+
+**Autor:** OpenCode (MiMo). Pedidos do dono: *"leia iniciar e depois corrija
+os links da radio que esta apenas tocando as vinhetas"* → *"o link dados não
+deve existir mais… vai se chamar Midia"* → *"o link mnt Arquivos também não
+deve mais existir… alex Arquivos"* → *"recrie o conteiner da radio, azura, às
+vezes o link é refeito"* → *"analise o sistema e troque todos os links para os
+novos"*.
+
+### Causa da rádio (medida)
+
+O bind do `azuracast` apontava para `/dev/sdb1` (8:17) — device **antigo** da
+MIDIA; o disco hoje é `sdd1`. Dentro do container, `acervo/` devolvia
+**Input/output error** e só **5 MP3s** (vinhetas) eram visíveis; no host,
+**516 MP3s** íntegros. Achado: `mountinfo` do container vs `findmnt` do host.
+
+### Correção (ordem do dono: recriar o container)
+
+`docker-compose.yml` → bind `/home/alex/Midia/musicas/acervo:ro` e `docker
+compose up -d --force-recreate web` (**o serviço chama-se `web`**, não
+`azuracast`). **Prova:** `media:sync` criou **513** faixas (`deleted 0`);
+playlists de 5 → **164 faixas em 9 playlists**; `nowplaying` passou a tocar
+Raul Seixas de verdade. `od-kiwix` recriado no mesmo movimento (bind →
+`/home/alex/Midia/od-zim:/frio`): **14 ZIMs** de volta (12 em `/data` + 2 em
+`/frio`, que estava vazio).
+
+### Troca geral dos links
+
+- **Repo (21 arquivos):** `.env` `OD_HD_ALVOS`, `core/hd_backup.py`,
+  `core/offsite_quinzenal.py`, `core/saude_host.py`, `tools/validar_pos_reboot.py`
+  (MONTAGENS → `home-alex-Midia.mount` / `home-alex-Arquivos.mount`),
+  `tools/checar_offsite_pg.py`, `tools/atualizar_acervo.py`,
+  `tools/actions/actions.py`, `integrations/radio_*.py`,
+  `runtime/setup/setup-server.sh`, `runtime/udev/99-omega-hds.rules`,
+  `docker/tools-compose.yaml`, `backup_externo/pares.txt`, composes e testes.
+- **Sistema:** `/etc/udev/rules.d/99-omega-hds.rules` sincronizado com o do
+  repo + `udevadm control --reload-rules`; `systemctl daemon-reload` (units
+  antigas sumiram); **`/home/alex/dados` e `/mnt/Arquivos` desmontados e
+  apagados** — cada HD montava **duas vezes** o mesmo device, então a troca é
+  de ponto de montagem, **zero cópia**; `od-core` reiniciado (environ com
+  `OD_HD_ALVOS=Mídias=/home/alex/Midia`); `fstab` já estava novo.
+- **Root:** `SUDO_PASSWORD` do `.env` (dono avisou: "a senha do sudo esta no
+  env"); container temporário `od-rootns` (privileged, `--pid=host`) para o
+  `nsenter -t 1` do umount — removido depois.
+
+### Regra dos docs (ordem do dono no meio do caminho)
+
+*"os arquivos dentro de docs não sofrem alteração, são apenas acrescentados"* —
+o `sed` nos 4 docs foi **revertido** na hora (`git checkout`); entrada nova no
+`docs/CHANGELOG.md` foi feita **por adição**, no topo. Comentários históricos
+(`notifier.py:482`, `saude_host.py:7`, `systemd-fsck@.service:14`) mantidos com
+os caminhos antigos de propósito: narram o incidente de 02/12, e o passado não
+é recontado. Só o que descreve **comportamento atual** foi corrigido
+(`checar_offsite_pg.py` docstring, `saude_host._montagens` exemplo).
+
+### Validação
+
+Suíte completa: **6185 passed, 17 skipped** — 1 falha **pré-existente** no
+HEAD (`test_version_policy::test_changelog_secoes_em_ordem_cronologica`:
+4 seções `## [1.48.0]` repetidas no CHANGELOG; reproduzida com `git stash`
+antes de qualquer alteração). Commit `cf0a687` pushado.

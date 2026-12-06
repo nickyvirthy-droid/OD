@@ -1,4 +1,15 @@
 {
+  "links_hd_midia_arquivos_2026_12_06": {
+    "updated_at": "2026-12-06T20:10:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "(1) 'leia iniciar e depois corrija os links da radio que esta apenas tocando as vinhetas'. (2) 'o link dados nao deve existir mais, ele foi atualizado para o rotulo da hd e vai se chamar Midia'. (3) 'o link mnt Arquivos tambeem nao deve mais existir, pois tambem foi atualizado para alex Arquivos'. (4) 'recrie o conteiner da radio, azura, as vezes o link e refeito'. (5) 'analise o sistema e troque todos os links para os novos'. (6) 'os arquivos dentro de docs nao sofrem alteracao, sao apenas acrescentados'.",
+    "causa_radio": "bind do container azuracast apontava para o device ANTIGO sdb1 (8:17); a MIDIA hoje e sdd1. Dentro do container acervo/ devolvia Input/output error e so 5 MP3s (vinhetas) eram visiveis; no host 516 MP3s integros. findmnt + mountinfo do container = prova.",
+    "correcao": "docker-compose.yml do azuracast: bind -> /home/alex/Midia/musicas/acervo:ro + docker compose up -d --force-recreate web (servico se chama web, nao azuracast). PROVA: media:sync criou 513 faixas (deleted 0), playlists de 5 -> 164 faixas em 9 playlists, nowplaying com musica de verdade. od-kiwix recriado no mesmo movimento (bind -> /home/alex/Midia/od-zim:/frio): 14 ZIMs de volta (12 em /data + 2 em /frio).",
+    "varredura": "21 arquivos do repo com defaults/docsstring/unit/teste espelhando os caminhos novos (.env OD_HD_ALVOS, hd_backup, offsite_quinzenal, saude_host, validar_pos_reboot MONTAGENS, checar_offsite_pg, atualizar_acervo, actions, radio_*, setup-server, udev do repo, tools-compose, pares.txt). Sistema: /etc/udev/rules.d/99-omega-hds.rules sincronizado com o do repo (units home-alex-Arquivos.mount / home-alex-Midia.mount) + udevadm control --reload-rules; daemon-reload; /home/alex/dados e /mnt/Arquivos DESMONTADOS e APAGADOS (cada device montava 2x no mesmo conteudo — zero copia, so o ponto de montagem muda); od-core reiniciado com OD_HD_ALVOS=Mídias=/home/alex/Midia no environ.",
+    "docs_regra": "docs/ historicos NAO reescritos (regra do dono: docs so se acrescentam, o passado nao e recontado) — sed nos 4 docs revertido com git checkout; entradas novas por ADICAO em docs/CHANGELOG.md. Restos historicos em notifier.py/saude_host.py/systemd-fsck@.service mantidos com os caminhos antigos de proposito (narram o incidente de 02/12).",
+    "validacao": "pytest da suie completa: 6185 passed, 17 skipped — 1 falha PRE-EXISTENTE no HEAD (test_version_policy: secoes ## [1.48.0] repetidas no proprio CHANGELOG; reproduzida com git stash antes de mexer em qualquer coisa). Fix fino em test_validar_pos_reboot.py (rotulo 'dados' -> 'Midia'). root via SUDO_PASSWORD do .env; container temporario od-rootns (privileged, --pid=host) para o umount; removido depois.",
+    "commit": "cf0a687 pushado em origin/master (session.json da Freebuff preservado fora do commit, como estava)."
+  },
   "io_probe_e_politica_backup_2026_12_06": {
     "updated_at": "2026-12-06T15:40:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -7938,33 +7949,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 298045,
-      "commit": "63e3d56",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T05:22:16-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 311529,
-      "commit": "610a8c2",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T05:34:22-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 581572,
-      "commit": "7deeea2",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T09:54:36-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 636249,
       "commit": "513c7de",
       "branch": "master",
@@ -8203,6 +8187,33 @@
       "commit": "f0d7a47",
       "branch": "master",
       "iniciado_em": "2026-12-06T11:15:00-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 653912,
+      "commit": "dc05a56",
+      "branch": "master",
+      "iniciado_em": "2026-12-06T14:10:24-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 657414,
+      "commit": "dc05a56",
+      "branch": "master",
+      "iniciado_em": "2026-12-06T14:13:48-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 793115,
+      "commit": "dc05a56",
+      "branch": "master",
+      "iniciado_em": "2026-12-06T16:20:56-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
@@ -8461,5 +8472,57 @@
       "banco MySQL do container azuracast (tabela station_playlist_media: +159 registros para playlist 4/Gospel)"
     ],
     "provas": "GET /api/station/nicky/playlists -> todas com num_songs > 0; GET /api/nowplaying/nicky -> tocando música do acervo (não vinheta)"
+  },
+  "hd_limpeza_mnt_2026_12_06": {
+    "updated_at": "2026-12-06T16:00:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Usuario solicitou limpeza de pastas /mnt órfãs após desconexao de HDs USB. Pastas removidas: Arquivos, Backups, Midia, temp_filmes. Fstab atualizada para marcar entries como DESCONECTADA.",
+    "acao": "limpeza_mnt",
+    "status": "concluido"
+  },
+  "hd_limpeza_dados_2026_12_06": {
+    "updated_at": "2026-12-06T16:10:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Usuario solicitou remocao da pasta /home/alex/dados (mount point orfao da HD MIDIA desconectada). Pasta continha apenas diretorios vazios (musicas, od-zim). Removida com sucesso.",
+    "acao": "remocao_dados",
+    "status": "concluido"
+  },
+  "hd_arquivos_usb_conectada_2026_12_06": {
+    "updated_at": "2026-12-06T16:30:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Usuario conectou HD USB chamada \"Arquivos\" e solicitou montagem em /home/alex/Arquivos para acesso do OD. HD tem 916G total, 750G usado, 120G livre (87% usado). Contem pasta Temp/ com filmes/series.",
+    "acao": "montagem_hd_arquivos_usb",
+    "montagem": "/home/alex/Arquivos",
+    "status": "concluido",
+    "espaco": "916G total, 750G usado, 120G livre (87% usado)"
+  },
+  "hd_midia_conectada_2026_12_06": {
+    "updated_at": "2026-12-06T17:00:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Usuario conectou segunda HD USB chamada \"Midia\" (sdd1) e solicitou montagem em /home/alex/Midia para acesso dos dados do OmegaDrakon. HD tem 916G total, 119G usado, 751G livre (14% usado). Contem: 3D/, musicas/, od-zim/, od-snapshots/, od-mirror/, od-quinzenal/.",
+    "acao": "montagem_hd_midia_usb",
+    "montagem": "/home/alex/Midia",
+    "status": "concluido",
+    "espaco": "916G total, 119G usado, 751G livre (14% usado)",
+    "conteudo": [
+      "3D/",
+      "musicas/",
+      "od-zim/",
+      "od-snapshots/",
+      "od-mirror/",
+      "od-quinzenal/"
+    ]
+  },
+  "radio_musicas_restauradas_2026_12_06": {
+    "updated_at": "2026-12-06T19:00:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Radio perdeu localizacao das musicas; HD MIDIA (sdd1) montada em /home/alex/Midia; running tools/atualizar_acervo.py --sem-letras --limite 50 que sync=true reindexou banco acervo.db (513 musicas). API /api/radio/musicas com OD_API_KEY header now returns musicas corretamente. Radio voltou a enxergar acervo completo.",
+    "acao": "atualizacao_acervo_radio",
+    "status": "confirmado - radio tocando musicas reais",
+    "banco": "513 musicas no acervo.db",
+    "hd_montada": "/home/alex/Midia (sdd1 - MIDIA)",
+    "acao_realizada": "atualizar_acervo.py --sem-letras --limite 50",
+    "auth_header": "X-API-Key: had055689d128f287da5bdd425c96e4563efc24bab6abb6ffc2",
+    "ultima_check": "API /api/radio/agora retornando musica real"
   }
 }

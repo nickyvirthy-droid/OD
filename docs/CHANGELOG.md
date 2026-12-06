@@ -12,6 +12,51 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.0] — LINKS DOS HDs RENOMEADOS: `/home/alex/dados` → `/home/alex/Midia`, `/mnt/Arquivos` → `/home/alex/Arquivos` 🜂 (2026-12-06, 4ª parte)
+
+**Sem bump** — infra/ferramenta, nada no app (precedente de 04/12).
+Autor: **OpenCode (MiMo)**. Pedido do dono: *"leia iniciar e depois corrija os
+links da radio que esta apenas tocando as vinhetas"*, depois *"analise o
+sistema e troque todos os links para os novos"* — o rótulo da HD mudou
+(`dados` → `Midia`) e o ponto do Seagate também (`/mnt/Arquivos` →
+`/home/alex/Arquivos`).
+
+### 1. Causa da rádio só tocar vinhetas (medida, não presumida)
+
+O bind do container `azuracast` apontava para o **device antigo `sdb1`**
+(8:17) — a MIDIA hoje é `sdd1`. Dentro do container, `acervo/` devolvia
+**Input/output error** e só **5 MP3s** (vinhetas) eram visíveis; no host, **516
+MP3s** íntegros. `findmnt` + `mountinfo` do container: a diferença de device
+era a prova.
+
+### 2. Correção: novo bind + recriar o container (ordem do dono)
+
+`/home/alex/azuracast/docker-compose.yml`: bind → `/home/alex/Midia/musicas/acervo:ro`
+e `docker compose up -d --force-recreate web`. **Prova:** `media:sync` criou
+**513** faixas (`deleted 0`), playlists subiram de 5 → **164 faixas em 9
+playlists**, `nowplaying` com Raul Seixas de verdade. `od-kiwix` recriado no
+mesmo movimento (bind → `/home/alex/Midia/od-zim:/frio`): **14 ZIMs** de volta
+(12 em `/data` + 2 em `/frio`).
+
+### 3. Varredura geral dos links antigos (21 arquivos + sistema)
+
+Repo: `.env` (`OD_HD_ALVOS`), `core/hd_backup.py`, `core/offsite_quinzenal.py`,
+`core/saude_host.py`, `tools/{validar_pos_reboot,checar_offsite_pg,atualizar_acervo}.py`,
+`tools/actions/actions.py`, `integrations/radio_{agora,pro,cantores,quarentena,link}.py`,
+`runtime/setup/setup-server.sh`, `runtime/udev/99-omega-hds.rules`,
+`docker/tools-compose.yaml`, `backup_externo/pares.txt` e os testes que
+espelham esses valores. Sistema: `/etc/udev/rules.d/99-omega-hds.rules`
+sincronizado com o do repo (units `home-alex-Arquivos.mount` /
+`home-alex-Midia.mount`) + `udevadm control --reload-rules`; `daemon-reload`
+sumiu com as units antigas; **`/home/alex/dados` e `/mnt/Arquivos`
+desmontados e apagados** (os dois devices já montavam DUAS vezes no mesmo
+conteúdo — zero cópia); `od-core` reiniciado com `OD_HD_ALVOS` novo.
+
+**Guarda:** suíte completa **6185 passed, 17 skipped** — 1 falha
+pré-existente no HEAD (`test_version_policy`, seções repetidas de 1.48.0 no
+próprio CHANGELOG; reproduzida com `git stash`, não veio daqui). `docs/`
+históricos não foram reescritos (regra do dono: docs só se acrescentam).
+
 ## [1.48.0] — PÓS-BOOT CONFERE E REMONTA AS HDs (causa do TERM no fsck) 🜂 (2026-12-06)
 
 **Sem bump** — infra/ferramenta, nada no app (precedente de 04/12).
