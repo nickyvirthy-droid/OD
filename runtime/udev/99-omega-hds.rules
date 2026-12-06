@@ -9,8 +9,8 @@
 #
 # Instalação: sudo bash runtime/udev/install.sh
 
-# HD "Arquivos" (ext4) → /mnt/Arquivos
-ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="81225f7d-9eff-4d9f-a51b-5ad8d0311ee7", RUN+="/usr/bin/systemctl start --no-block mnt-Arquivos.mount"
+# HD "Arquivos" (ext4) → /home/alex/Arquivos
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="81225f7d-9eff-4d9f-a51b-5ad8d0311ee7", RUN+="/usr/bin/systemctl start --no-block home-alex-Arquivos.mount"
 
-# HD "MIDIA" (ext4) → /home/alex/dados
-ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="f2c818bc-bc38-494c-8eb5-c8c291bf8fc1", RUN+="/usr/bin/systemctl start --no-block home-alex-dados.mount"
+# HD "MIDIA" (ext4) → /home/alex/Midia
+ACTION=="add", SUBSYSTEM=="block", ENV{ID_FS_UUID}=="f2c818bc-bc38-494c-8eb5-c8c291bf8fc1", RUN+="/usr/bin/systemctl start --no-block home-alex-Midia.mount"

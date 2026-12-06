@@ -22,13 +22,13 @@ Desenho (05/11):
   - O handler dispara ESTE módulo como processo DESANEXADO
     (``python -m integrations.radio_link --pedido <id>``): download e
     Gemini levam minutos e não podem prender a thread do http.server.
-  - O pipeline é o oficial (/home/alex/dados/musicas/musica.py, venv do
+  - O pipeline é o oficial (/home/alex/Midia/musicas/musica.py, venv do
     acervo — o venv do od-core não tem yt-dlp). Cada execução ganha um
     TEMP_DIR isolado para não disputar ``temp/playlist.json`` nem drenar
     ``000/``/``limpar/`` do dono; o acervo, o .m3u e o AzuraCast são os
     compartilhados de propósito.
   - Duas execuções nunca se cruzam: ``flock`` em
-    ``/home/alex/dados/musicas/.od_pipeline.lock`` (o flock morre com o
+    ``/home/alex/Midia/musicas/.od_pipeline.lock`` (o flock morre com o
     processo — não fica trava órfã).
   - "Repetida" é decidida na FONTE: o dedupe do musica.py não deixa a
     faixa entrar no acervo.db. Se nada novo apareceu, o pedido vira

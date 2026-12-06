@@ -168,7 +168,7 @@ class TestResolverFaixa:
 
     def test_caminho_absoluto(self, quarentena: Path) -> None:
         assert rq.resolver_faixa("/etc/passwd") is None
-        assert rq.resolver_faixa("/home/alex/dados/musicas/revisar/x.mp3") is None
+        assert rq.resolver_faixa("/home/alex/Midia/musicas/revisar/x.mp3") is None
 
     def test_pasta_nao_permitida(self, quarentena: Path) -> None:
         _mp3(quarentena / "acervo" / "Rock" / "A - B.mp3")

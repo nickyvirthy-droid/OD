@@ -59,7 +59,7 @@ from core.logger import get_logger
 
 log = get_logger("omega.integrations.radio_pro")
 
-BASE_MUSICAS = Path(os.environ.get("MP3_BASE_DIR", "/home/alex/dados/musicas"))
+BASE_MUSICAS = Path(os.environ.get("MP3_BASE_DIR", "/home/alex/Midia/musicas"))
 BANCO_ACERVO = BASE_MUSICAS / "acervo.db"          # Item 4 — só o link, nunca o áudio
 BANCO_PEDIDOS = Path(
     os.environ.get("OD_RADIO_PEDIDOS_DB", "data/radio_pedidos.db")
@@ -484,7 +484,7 @@ def criar_pedido(
 # "se não for repetida o sistema baixa, transforma e classifica então ela
 # passa a fazer parte do acervo. se o link for uma lista, baixa todas, mas
 # vai tocar apenas a primeira." O download/classificação é o MESMO pipeline
-# de /home/alex/dados/musicas (musica.py, venv próprio); aqui só nasce o
+# de /home/alex/Midia/musicas (musica.py, venv próprio); aqui só nasce o
 # pedido com o link e o usuário registrados. Quem roda o pipeline é o
 # worker integrations/radio_link.py — a thread do HTTP não espera minutos.
 

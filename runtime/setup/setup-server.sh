@@ -103,7 +103,7 @@ echo
 #   OD_DADOS_DISCO=/dev/sdX   disco a montar (default: o único candidato)
 #   OD_DADOS_FORMATAR=1       autoriza mkfs.ext4 (destrutivo; default: não)
 # ---------------------------------------------------------------------------
-MONTAGEM=/home/alex/dados
+MONTAGEM=/home/alex/Midia
 echo "💾 [1.10] Montando disco de dados em $MONTAGEM..."
 
 UUID_DADOS="$(findmnt -no UUID --target "$MONTAGEM" 2>/dev/null || true)"

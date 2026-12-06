@@ -116,7 +116,7 @@ def _resumo_checador(canal: str = "ok", hd: str = "ok", *, provado: bool = True,
         "ok": provado, "divergente": divergente, "dump": "od-2026-11-26_0300.sql.gz",
         "canal": {"status": canal, "tar": "od-2026-11-26_0300.tar.gz",
                   "motivo": "sha256 abc123 idêntico"},
-        "hds": [{"alvo": "/home/alex/dados/od_snapshots", "status": hd,
+        "hds": [{"alvo": "/home/alex/Midia/od_snapshots", "status": hd,
                  "motivo": "sha256 abc123 idêntico"}],
     })
 

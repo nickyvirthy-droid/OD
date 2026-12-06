@@ -32,7 +32,7 @@ from pathlib import Path
 # precisa entrar no sys.path antes de importar `integrations`.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-BASE_MUSICAS = Path("/home/alex/dados/musicas")
+BASE_MUSICAS = Path("/home/alex/Midia/musicas")
 VENV_ACERVO = BASE_MUSICAS / "venv" / "bin" / "python"
 
 # Filho roda no venv do acervo (mutagen + cliente do Gemini do pipeline) e

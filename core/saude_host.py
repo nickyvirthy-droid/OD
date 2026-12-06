@@ -294,7 +294,7 @@ def limpar_cache() -> None:
 
 
 def _montagens(caminho: str | os.PathLike[str] = MOUNTS) -> dict[str, str]:
-    """Mapa sdX → primeiro ponto de montagem (ex.: sdc → /mnt/Arquivos)."""
+    """Mapa sdX → primeiro ponto de montagem (ex.: sdc → /home/alex/Arquivos)."""
     mapa: dict[str, str] = {}
     try:
         texto = Path(caminho).read_text(encoding="utf-8", errors="replace")

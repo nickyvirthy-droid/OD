@@ -147,13 +147,13 @@ class TestDiscos:
         assert "indisponível" in r["detail"]
 
     def test_journal_abortado_vira_crit_com_montagem(self, monkeypatch) -> None:
-        monkeypatch.setattr(saude_host, "_montagens", lambda *a, **k: {"sdc": "/mnt/Arquivos"})
+        monkeypatch.setattr(saude_host, "_montagens", lambda *a, **k: {"sdc": "/home/alex/Arquivos"})
         eventos = extrair_eventos(self.LINHAS)
         r = resumo_discos(eventos)
         assert r["ok"] is False
         assert r["nivel"] == "crit"
         assert r["discos"][0]["dev"] == "sdc"
-        assert "/mnt/Arquivos" in r["detail"]
+        assert "/home/alex/Arquivos" in r["detail"]
 
     def test_um_io_isolado_vira_warn(self) -> None:
         eventos = extrair_eventos("I/O error, dev sdb, sector 42\n")
@@ -237,7 +237,7 @@ class TestSondasNotifier:
                 "nivel": "crit",
                 "detail": "x",
                 "discos": [
-                    {"dev": "sdc", "montagem": "/mnt/Arquivos", "n": 4,
+                    {"dev": "sdc", "montagem": "/home/alex/Arquivos", "n": 4,
                      "tipos": ["ext4", "journal", "offline"], "grave": True},
                 ],
             },
@@ -248,7 +248,7 @@ class TestSondasNotifier:
         assert alerta.ok is False
         assert alerta.severity == SEVERITY_CRIT
         assert alerta.key == "disco:usb:sdc"
-        assert "/mnt/Arquivos" in alerta.detail
+        assert "/home/alex/Arquivos" in alerta.detail
         assert "backup" in alerta.detail
 
     def test_disco_isolado_vira_warn(self, monkeypatch) -> None:

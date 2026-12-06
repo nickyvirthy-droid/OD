@@ -10,7 +10,7 @@ e o silêncio só aparece no dia do desastre.
 Caminhos verificados (medidos, não presumidos):
 
   * **HD externo** — o snapshot diário (`core/hd_backup.py`, rsync para
-    `/home/alex/dados/od_snapshots/`, disco separado do sistema) leva o
+    `/home/alex/Midia/od_snapshots/`, disco separado do sistema) leva o
     repo inteiro, logo `data/pg_dumps/`;
   * **canal privado do Telegram** — o tar diário (`core/backup.py` 03:00 →
     `core/offsite.py`) leva `data/` junto; o que foi enviado fica registrado
@@ -45,7 +45,7 @@ DUMPS_PADRAO = RAIZ / "data" / "pg_dumps"
 ESTADO_OFFSITE_PADRAO = RAIZ / "data" / "offsite_state.json"
 TAR_DIR_PADRAO = RAIZ / "backups" / "auto"
 SNAPSHOTS_PADRAO = (
-    "/home/alex/dados/od_snapshots",
+    "/home/alex/Midia/od_snapshots",
 )
 # Dentro do snapshot o repo aparece no caminho absoluto completo (rsync -R).
 REPO_NO_SNAPSHOT = Path("home") / "alex" / "OmegaDrakon"

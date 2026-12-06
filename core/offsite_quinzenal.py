@@ -839,7 +839,7 @@ def build_service(
                  valor=hora, default="05:00")
         hora = "05:00"
     alvos = parse_alvos(env("OD_HD_ALVOS", ALVOS_PADRAO))
-    alvo = alvos[0][1] if alvos else "/home/alex/dados"
+    alvo = alvos[0][1] if alvos else "/home/alex/Midia"
     pasta = env("OD_HD_PASTA", PASTA_PADRAO)
     raiz = Path(env("OD_REPO_ROOT", "")
                 or Path(__file__).resolve().parents[1])

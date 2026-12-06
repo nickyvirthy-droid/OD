@@ -9,7 +9,7 @@ O que é: um snapshot DIRETÓRIO por dia em cada HD externo, via `rsync
 enviam o que mudou, com arquivos inalterados virando HARDLINKS (mesmo
 conteúdo ⇒ mesmo inode ⇒ não duplica espaço no disco da HD).
 
-  - `Mídias`  → `/home/alex/dados/od_snapshots/`  (753 GB livres)
+  - `Mídias`  → `/home/alex/Midia/od_snapshots/`  (753 GB livres)
 
 (04/12/2026, ordem do dono: a cópia na HD Arquivos foi removida —
 alvo único declarado em `OD_HD_ALVOS` no `.env`; a HD Arquivos segue
@@ -22,7 +22,7 @@ HD desconectada não trava a outra nem esconde a verdade.
 
 O que entra em TODO snapshot (lista de fontes — o 3D é o PRIMEIRO por
 ser a linha vermelha do TODO, intocável):
-  - `/home/alex/dados/3D`       STLs pagos do dono (1,2 GB)
+  - `/home/alex/Midia/3D`       STLs pagos do dono (1,2 GB)
   - `<repo>`                    Omega Drakon inteiro (.env, git, docs,
                                 data/ com as capturas)
   - `/home/alex/omegadrakon-tools`  dados das tools (exceto zim e
@@ -146,7 +146,7 @@ FSTAB_PADRAO = Path("/etc/fstab")
 # check do /health e no stats), caminho é o ponto de montagem.
 # 04/12/2026 (ordem do dono): só a Mídias — a cópia na HD Arquivos foi
 # removida; `OD_HD_ALVOS` no `.env` declara o mesmo alvo por clareza.
-ALVOS_PADRAO = "Mídias=/home/alex/dados"
+ALVOS_PADRAO = "Mídias=/home/alex/Midia"
 # Dados voláteis: backup API do sqlite3 (arquivo único, WAL consolidado),
 # excluídos do rsync para nunca viajar pela via rasgada.
 DB_FONTES: tuple[str, ...] = (
@@ -304,7 +304,7 @@ class ConfigHD:
 def fontes_do_sistema(repo_root: Path) -> tuple[str, ...]:
     """Fontes padrão: o 3D PRIMEIRO (linha vermelha do TODO), depois o resto."""
     return (
-        "/home/alex/dados/3D",
+        "/home/alex/Midia/3D",
         str(repo_root),
         "/home/alex/omegadrakon-tools",
         "/srv/omegadrakon",

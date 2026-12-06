@@ -144,7 +144,7 @@ class _Arvore:
             caminho.parent.mkdir(parents=True, exist_ok=True)
             caminho.write_text(valor, encoding="utf-8")
         self.fstab.write_text(
-            "UUID=f2c8 /home/alex/dados ext4 defaults,noatime,nofail 0 2\n",
+            "UUID=f2c8 /home/alex/Midia ext4 defaults,noatime,nofail 0 2\n",
             encoding="utf-8",
         )
         con = sqlite3.connect(self.db)
@@ -208,10 +208,10 @@ class TestAlvosENomes:
     """`Rótulo=/caminho` por vírgula + o nome canônico de diretório."""
 
     def test_parse_alvos_preserva_ordem_e_ignora_lixo(self) -> None:
-        texto = "Mídias=/home/alex/dados, Bananas,Arquivos=/mnt/Arquivos,  ,X="
+        texto = "Mídias=/home/alex/Midia, Bananas,Arquivos=/home/alex/Arquivos,  ,X="
         assert parse_alvos(texto) == [
-            ("Mídias", "/home/alex/dados"),
-            ("Arquivos", "/mnt/Arquivos"),
+            ("Mídias", "/home/alex/Midia"),
+            ("Arquivos", "/home/alex/Arquivos"),
         ]
 
     def test_build_padrao_e_so_a_hd_do_dono(self) -> None:
@@ -223,13 +223,13 @@ class TestAlvosENomes:
         assert [s.cfg.check_nome for s in servicos] == [
             "hd_midias",
         ]
-        assert servicos[0].cfg.alvo == "/home/alex/dados"
+        assert servicos[0].cfg.alvo == "/home/alex/Midia"
         assert servicos[0].cfg.rotulo == "Snapshot HD Mídias"
         # a lacuna que o deploy de 17/10 expôs: as FONTES têm que viajar
         # do build pro cfg (de_env sem `fontes=` = "nenhuma fonte existe"
         # em produção, com todos os discos no lugar)
         assert servicos[0].cfg.fontes == fontes_do_sistema(Path("/repo"))
-        assert servicos[0].cfg.fontes[0] == "/home/alex/dados/3D"
+        assert servicos[0].cfg.fontes[0] == "/home/alex/Midia/3D"
 
     def test_master_switch_desliga_tudo(self) -> None:
         assert build_hd_services(
@@ -260,7 +260,7 @@ class TestAlvosENomes:
         """Linha vermelha do TODO: o 3D do dono entra em TODO snapshot —
         e a primeira da lista é a garantia contratual disso."""
         fontes = fontes_do_sistema(Path("/repo"))
-        assert fontes[0] == "/home/alex/dados/3D"
+        assert fontes[0] == "/home/alex/Midia/3D"
         assert "/home/alex/omegadrakon-tools" in fontes
         assert "/srv/omegadrakon" in fontes and "/etc/fstab" in fontes
         assert str(Path("/repo")) in fontes
@@ -731,10 +731,10 @@ class TestSaude:
     def test_unit_do_mount(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
     ) -> None:
-        assert hd_backup.unit_do_mount(Path("/mnt/Arquivos")) == \
-            "mnt-Arquivos.mount"
-        assert hd_backup.unit_do_mount(Path("/home/alex/dados")) == \
-            "home-alex-dados.mount"
+        assert hd_backup.unit_do_mount(Path("/home/alex/Arquivos")) == \
+            "home-alex-Arquivos.mount"
+        assert hd_backup.unit_do_mount(Path("/home/alex/Midia")) == \
+            "home-alex-Midia.mount"
 
     def test_registra_check_nao_critico_no_health(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
@@ -825,7 +825,7 @@ class TestVerificacaoDoDia:
     def _cfg(**campos) -> ConfigHD:
         base = dict(
             nome="hd_midias", rotulo="Snapshot HD Mídias",
-            alvo="/home/alex/dados", hora="03:40",
+            alvo="/home/alex/Midia", hora="03:40",
         )
         base.update(campos)
         return ConfigHD(**base)

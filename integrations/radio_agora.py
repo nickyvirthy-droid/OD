@@ -46,7 +46,7 @@ from core.logger import get_logger
 
 log = get_logger("omega.integrations.radio_agora")
 
-BASE_MUSICAS = Path(os.environ.get("MP3_BASE_DIR", "/home/alex/dados/musicas"))
+BASE_MUSICAS = Path(os.environ.get("MP3_BASE_DIR", "/home/alex/Midia/musicas"))
 BANCO_ACERVO = BASE_MUSICAS / "acervo.db"          # Item 4 — só o link, nunca o áudio
 TOCADAS_ARQ = BASE_MUSICAS / "tocadas.txt"         # Item 1 — últimas 5, texto puro
 AZURA_NOWPLAYING = os.environ.get(

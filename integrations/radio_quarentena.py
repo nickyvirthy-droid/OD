@@ -82,7 +82,7 @@ def base_musicas() -> Path:
     Lida a cada chamada para os testes poderem apontar para `tmp_path` sem
     recarregar o módulo. `MP3_BASE_DIR` é a variável que o pipeline usa.
     """
-    return Path(os.environ.get("MP3_BASE_DIR", "/home/alex/dados/musicas"))
+    return Path(os.environ.get("MP3_BASE_DIR", "/home/alex/Midia/musicas"))
 
 
 def _chave_motivo(pasta: str, subpasta: str, tem_parecida: bool) -> str:

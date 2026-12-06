@@ -390,15 +390,15 @@ def test_coletar_marca_check_real_e_timer_fora(monkeypatch) -> None:
 
 
 def test_verificar_montagens_remonta_hd_que_ficou_fora(monkeypatch) -> None:
-    # Boot de 04/12: fsck da MIDIA morto com TERM, /home/alex/dados vazio.
-    estado = {"/home/alex/dados": False}
+    # Boot de 04/12: fsck da MIDIA morto com TERM, /home/alex/Midia vazio.
+    estado = {"/home/alex/Midia": False}
 
     def falso_ismount(ponto):
         return estado[ponto]
 
     def fake_cmd(cmd, timeout=20):
         # O `systemctl start` monta de verdade: o ponto passa a responder.
-        estado["/home/alex/dados"] = True
+        estado["/home/alex/Midia"] = True
         return 0, ""
 
     monkeypatch.setattr(v, "verificar_montagens", _VERIFICAR_MONTAGENS_REAL)
@@ -407,10 +407,10 @@ def test_verificar_montagens_remonta_hd_que_ficou_fora(monkeypatch) -> None:
     monkeypatch.setattr(v.time, "sleep", lambda s: None)
 
     resultado = v.verificar_montagens(
-        pontos=(("/home/alex/dados", "home-alex-dados.mount"),), espera_s=1
+        pontos=(("/home/alex/Midia", "home-alex-Midia.mount"),), espera_s=1
     )
 
-    assert resultado["/home/alex/dados"] == "remontado"
+    assert resultado["/home/alex/Midia"] == "remontado"
 
 
 def test_verificar_montagens_disco_ausente_nao_mente(monkeypatch) -> None:
@@ -420,11 +420,11 @@ def test_verificar_montagens_disco_ausente_nao_mente(monkeypatch) -> None:
     monkeypatch.setattr(v.time, "sleep", lambda s: None)
 
     resultado = v.verificar_montagens(
-        pontos=(("/mnt/Arquivos", "mnt-Arquivos.mount"),), espera_s=0
+        pontos=(("/home/alex/Arquivos", "home-alex-Arquivos.mount"),), espera_s=0
     )
 
-    assert resultado["/mnt/Arquivos"].startswith("fora do ar")
-    assert "Unit not found" in resultado["/mnt/Arquivos"]
+    assert resultado["/home/alex/Arquivos"].startswith("fora do ar")
+    assert "Unit not found" in resultado["/home/alex/Arquivos"]
 
 
 def test_montagem_fora_do_ar_vira_problema_e_aparece_no_relatorio(monkeypatch) -> None:
@@ -435,7 +435,7 @@ def test_montagem_fora_do_ar_vira_problema_e_aparece_no_relatorio(monkeypatch) -
     monkeypatch.setattr(v, "_is_active_usuario", lambda nome: "active")
     monkeypatch.setattr(
         v, "verificar_montagens",
-        lambda *a, **k: {"/home/alex/dados": "fora do ar (exit 32)"},
+        lambda *a, **k: {"/home/alex/Midia": "fora do ar (exit 32)"},
     )
     monkeypatch.setattr(v, "_cmd", _fake_cmd({}))
     monkeypatch.setattr(v, "reboot_pendente", lambda: False)
@@ -443,8 +443,8 @@ def test_montagem_fora_do_ar_vira_problema_e_aparece_no_relatorio(monkeypatch) -
     r = v.coletar()
 
     assert r["ok"] is False
-    assert any("HD /home/alex/dados não montada no boot" in p for p in r["problemas"])
-    assert "HDs: dados=fora do ar (exit 32)" in v.texto_relatorio(r)
+    assert any("HD /home/alex/Midia não montada no boot" in p for p in r["problemas"])
+    assert "HDs: Midia=fora do ar (exit 32)" in v.texto_relatorio(r)
 
 
 def test_enviar_telegram_sem_credencial_nao_chama_rede(monkeypatch) -> None:

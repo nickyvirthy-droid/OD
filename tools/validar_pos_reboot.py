@@ -16,7 +16,7 @@ O que confere:
   * serviços de usuário (`od-core`, `od-llm`, `od-orchestrator`,
     `od-azura-proxy`) e de sistema (`postgresql`, `docker`);
   * timers (`od-os-updater.timer`, `od-io-probe.timer`) ativos;
-  * as HDs do fstab (`/home/alex/dados`, `/mnt/Arquivos`) — e **remonta** a que
+  * as HDs do fstab (`/home/alex/Midia`, `/home/alex/Arquivos`) — e **remonta** a que
     ficou de fora, porque o `fsck` morto no boot não é refeito sozinho;
   * `/var/run/reboot-required` (deve ter sumido) e kernel em execução.
 
@@ -69,12 +69,12 @@ INTERVALO_TRANSITORIOS_S = 5
 # falha do disco, foi um stop job do systemd (a unit tem `BindsTo=` no
 # `.device` e a corrida udev/blkid do systemd#43695 derruba o link por-label
 # no meio do replay). Como o fstab tem `nofail`, o boot passou com
-# `/home/alex/dados` vazio: kiwix caiu de 14 para 12 ZIM e o od-core encheu o
+# `/home/alex/Midia` vazio: kiwix caiu de 14 para 12 ZIM e o od-core encheu o
 # journal de WARN de `tocadas.txt`. O fsck interrompido **não** é refeito
 # sozinho no mesmo boot; então o validador confere e remonta.
 MONTAGENS = (
-    ("/home/alex/dados", "home-alex-dados.mount"),
-    ("/mnt/Arquivos", "mnt-Arquivos.mount"),
+    ("/home/alex/Midia", "home-alex-Midia.mount"),
+    ("/home/alex/Arquivos", "home-alex-Arquivos.mount"),
 )
 ESPERA_REMONTAGEM_S = 20
 

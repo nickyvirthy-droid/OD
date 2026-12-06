@@ -43,7 +43,7 @@ from core.logger import get_logger
 log = get_logger("omega.integrations.radio_cantores")
 
 RAIZ = Path(__file__).resolve().parents[1]
-BASE_MUSICAS = Path(os.environ.get("OD_BASE_MUSICAS", "/home/alex/dados/musicas"))
+BASE_MUSICAS = Path(os.environ.get("OD_BASE_MUSICAS", "/home/alex/Midia/musicas"))
 LISTA = Path(os.environ.get("OD_CANTORES_LISTA",
                             str(RAIZ / "data" / "cantores_indesejados.txt")))
 LISTA_EXCECOES = Path(os.environ.get("OD_CANTORES_EXCECOES",
