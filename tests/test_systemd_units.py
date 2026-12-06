@@ -112,6 +112,29 @@ def test_timer_dos_suplentes_nao_dispara_o_service_no_boot() -> None:
     assert any(l == "OnBootSec=10min" for l in linhas)
 
 
+def test_fsck_sem_bindsto_preserva_o_resto_da_unit() -> None:
+    """`BindsTo=%i.device` é o que deixou o systemd matar o fsck da MIDIA.
+
+    No boot de 04/12 o udev tirou o link by-uuid durante o `recovering
+    journal` e o stop job chegou pela dependência: a unit morreu com TERM no
+    meio do replay (systemd#43695) e, com `nofail`, a MIDIA ficou sem montar.
+    O override em `systemd/` remove SÓ essa linha — se ele também perder
+    `Conflicts=`, `TimeoutSec=infinity` ou o `ExecStart`, deixa de ser um
+    override fiel da unit de fábrica.
+    """
+    unit = Path(__file__).resolve().parent.parent / "systemd" / "systemd-fsck@.service"
+    linhas = [
+        l.strip()
+        for l in unit.read_text(encoding="utf-8").splitlines()
+        if not l.lstrip().startswith("#")
+    ]
+    assert not any(l.startswith("BindsTo=") for l in linhas)
+    assert "Conflicts=shutdown.target" in linhas
+    assert "TimeoutSec=infinity" in linhas
+    assert "ExecStart=/usr/lib/systemd/systemd-fsck %f" in linhas
+    assert "DefaultDependencies=no" in linhas
+
+
 def test_check_do_health_registra_status_degraded(monkeypatch, tmp_path: Path) -> None:
     from runtime import launcher
 

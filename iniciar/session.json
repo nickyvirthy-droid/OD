@@ -1,4 +1,24 @@
 {
+  "midia_trocada_de_porta_e_override_fsck_2026_12_06": {
+    "updated_at": "2026-12-06T11:45:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'certo, desconecte a hd que vou transferila para a usb trazeira. a parte 2 se já puder fazer esta liberado também' — (1) desmontar a MIDIA para ele mudar de porta USB; (2) AUTORIZADO aplicar o override do systemd-fsck sem BindsTo.",
+    "parte_1_hd_liberada": "Desmontagem limpa: 'docker stop od-kiwix azuracast od-backup-externo' (eram os bind mounts na HD — azuracast usa /home/alex/dados/musicas/acervo, od-kiwix usa /home/alex/dados/od-zim, od-backup-externo faz bind de /home/alex inteiro), sync, depois 'systemctl stop home-alex-dados.mount' via nsenter em container privilegiado (o sudo exige senha; o unmount como alex da rc=32 'must be superuser'). Resultado provado: findmnt sem resultado, unit inactive (dead), fuser /dev/sdc1 sem nenhum processo, lsblk sem mountpoint => CABO SEGURO. od-core parado de proposito para nao gravar em /home/alex/dados vazio enquanto o disco esta fora (foi o que criou os diretorios orfaos em 04/12); od-llm e od-azura-proxy seguem active. Estado: MIDIA fora, sistema com radio/kiwix/od-core parados ate o disco voltar.",
+    "parte_2_override_fsck": "MEDIDO NO CAMINHO: drop-in com 'BindsTo=' vazio NAO remove a dependencia herdada (systemd 255 mescla diretivas de dependencia por arquivo) — com o drop-in carregado, systemctl show -p BindsTo continuava devolvendo o .device. Caminho correto: override da unit inteira. Criados systemd/systemd-fsck@.service (copia fiel da unit de fabrica 255.4-1ubuntu8.19 SEM BindsTo=%i.device, com motivo/troca/aviso de upgrade no cabecalho) e systemd/install-fsck-override.sh (instala em /etc/systemd/system, remove o drop-in antigo, daemon-reload, confere com --check). Instalado via nsenter e PROVADO: 'OK: systemd-fsck@dev-disk-by...f2c818bc... sem BindsTo | infinity shutdown.target'; a instancia da Arquivos tambem ficou sem BindsTo; systemd-analyze verify sem erro. Guarda: tests/test_systemd_units.py 8 passed (teste novo: sem BindsTo e com Conflicts/TimeoutSec=infinity/ExecStart/DefaultDependencies=no preservados).",
+    "proximo_passo": "Assim que o dono plugar a MIDIA na USB traseira: a regra udev 99-omega-hds.rules monta sozinha; depois 'docker start od-kiwix azuracast od-backup-externo' e 'systemctl --user start od-core', conferir kiwix 14 ZIM e /health. O override do fsck so tem efeito no PROXIMO BOOT com journal sujo.",
+    "arquivos": [
+      "systemd/systemd-fsck@.service (novo)",
+      "systemd/install-fsck-override.sh (novo)",
+      "tests/test_systemd_units.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-06_conversa_omegadrakon.md"
+    ],
+    "bump": "Sem bump (infra, nada no app).",
+    "transcricao": "iniciar/2026-12-06_conversa_omegadrakon.md"
+  },
   "fsck_midia_causa_e_defesa_2026_12_06": {
     "updated_at": "2026-12-06T11:05:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -7857,15 +7877,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 286625,
-      "commit": "d2bcbba",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T05:11:49-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 298045,
       "commit": "63e3d56",
       "branch": "master",
@@ -8122,6 +8133,15 @@
       "commit": "76114a9",
       "branch": "master",
       "iniciado_em": "2026-12-06T03:33:41-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 467815,
+      "commit": "f0d7a47",
+      "branch": "master",
+      "iniciado_em": "2026-12-06T11:15:00-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

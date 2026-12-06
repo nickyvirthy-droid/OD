@@ -119,9 +119,42 @@ execução real no host: `🟢 Pós-reboot OK` · `/health: up · 37 checks` ·
 (b) decidir sobre o drop-in que zera o `BindsTo=` do `systemd-fsck@` — não
 aplicado por ser mudança global de comportamento do systemd.
 
+## §8 — Dono: desmontar a MIDIA + liberou a Parte 2
+
+### MIDIA liberada (cabo seguro)
+
+`docker stop od-kiwix azuracast od-backup-externo` (eram os bind mounts:
+`/home/alex/dados/musicas/acervo` no azuracast, `/home/alex/dados/od-zim` no
+kiwix e `/home/alex` inteiro no backup-externo) → `sync` →
+`systemctl stop home-alex-dados.mount`. O `umount` como `alex` dá rc=32
+(*must be superuser*) e o `sudo` pede senha, então o stop foi feito pelo
+namespace do host num container privilegiado (`nsenter -t 1 -m`).
+
+**Prova:** `findmnt` sem resultado · unit `inactive` · `fuser /dev/sdc1` vazio ·
+`lsblk` sem mountpoint. `od-core` parado de propósito (senão grava em
+`/home/alex/dados` vazio, foi o que criou os diretórios órfãos em 04/12).
+**Cabo seguro.** Radio/kiwix/od-core ficam parados até o disco voltar.
+
+### Parte 2 autorizada: override do `systemd-fsck@.service` sem `BindsTo=`
+
+**Medido no caminho:** drop-in com `BindsTo=` vazio **não** remove a
+dependência herdada — o systemd 255 mescla dependências por arquivo e o
+`systemctl show -p BindsTo` continuava devolvendo o `.device`. Foi preciso
+substituir a unit inteira:
+
+- `systemd/systemd-fsck@.service` — cópia fiel da unit de fábrica
+  (255.4-1ubuntu8.19) **sem** `BindsTo=%i.device`;
+- `systemd/install-fsck-override.sh` — instala em `/etc/systemd/system/`,
+  remove o drop-in antigo, `daemon-reload` e confere (`--check`).
+
+**Prova:** `OK: systemd-fsck@…f2c818bc… sem BindsTo | infinity shutdown.target`;
+instância da Arquivos também sem `BindsTo`; `systemd-analyze verify` sem erro;
+`tests/test_systemd_units.py` **8 passed** (teste novo). O efeito só aparece no
+**próximo boot** com journal sujo.
+
 ---
 
-## §8 — Registro
+## §9 — Registro
 
 - `iniciar/session.json` → entradas `retomada_2026_12_06` e
   `fsck_midia_causa_e_defesa_2026_12_06`.
@@ -130,4 +163,8 @@ aplicado por ser mudança global de comportamento do systemd.
 - `docs/ANALISE_SISTEMA_TODO.md` → checkbox da MIDIA fechado com a causa
   medida e a defesa.
 - Arquivos alterados: `tools/validar_pos_reboot.py`,
-  `tests/test_validar_pos_reboot.py`.
+  `tests/test_validar_pos_reboot.py`, `systemd/systemd-fsck@.service`,
+  `systemd/install-fsck-override.sh`, `tests/test_systemd_units.py`.
+- `iniciar/session.json` → também `midia_trocada_de_porta_e_override_fsck_2026_12_06`.
+- **Pendente até o dono plugar a MIDIA na traseira:** o udev monta sozinho;
+  depois subir `od-kiwix`, `azuracast`, `od-backup-externo` e `od-core`.

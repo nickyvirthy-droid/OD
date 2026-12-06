@@ -2341,11 +2341,17 @@ dono. O que já existe e o que falta está em cada item.
       vazio e ninguém era avisado. **Prova:** `tests/test_validar_pos_reboot.py`
       **27 passed** (3 testes novos: remontou / disco ausente / vira problema)
       e execução real no host `HDs: dados=montado, Arquivos=montado`.
-      **Continua com o dono:** (a) trocar a HD para a USB traseira (físico);
-      (b) decidir sobre o *workaround* de raiz — drop-in
-      `systemd-fsck@.service.d/` zerando `BindsTo=` (elimina o stop, mas
-      deixa o fsck rodar num device que pode ter saído); não aplicado por
-      ser mudança global de comportamento do systemd.
+      **Parte 2 autorizada e feita (06/12):** o dono liberou
+      (*"a parte 2 se já puder fazer está liberado também"*). Medido que drop-in
+      com `BindsTo=` vazio **não** remove a dependência herdada (systemd 255
+      mescla por arquivo); o caminho é override da unit inteira: novo
+      `systemd/systemd-fsck@.service` (fábrica sem `BindsTo=`) +
+      `systemd/install-fsck-override.sh`, instalado em `/etc/systemd/system/` e
+      provado — `systemd-fsck@…f2c818bc… sem BindsTo | infinity shutdown.target`
+      (instância da Arquivos também limpa; `systemd-analyze verify` sem erro).
+      Guarda: `tests/test_systemd_units.py` **8 passed**.
+      **Continua com o dono:** só o físico — passar a MIDIA para a USB traseira
+      (HD desmontada e liberada em 06/12, cabo seguro).
 
 - [ ] **Verificação do backup externo comparar de verdade** — o
       `backup_externo.sh` imprime `du -sb` de origem/destino mas **não

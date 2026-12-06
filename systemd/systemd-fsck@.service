@@ -1,0 +1,47 @@
+# Omega Drakon — override do systemd-fsck@.service (06/12/2026)
+#
+# Base: /lib/systemd/system/systemd-fsck@.service do systemd 255.4-1ubuntu8.19.
+# Única diferença: a linha `BindsTo=%i.device` foi REMOVIDA.
+#
+# Por que: no boot de 04/12 o systemd-fsck da MIDIA (UUID f2c818bc-…) foi
+# morto com SIGTERM 7 s depois de `MIDIA: recovering journal`. Causa medida no
+# journal: não foi timeout (TimeoutSec=infinity), não foi OOM, não houve
+# disconnect USB e o disco estava íntegro (`fsck -n` = clean). Foi um STOP JOB
+# do systemd chegando por `BindsTo=%i.device`: durante o replay do journal o
+# blkid deixa de ler o superbloco por instantes, o udev retira o link
+# /dev/disk/by-uuid/…, o `.device` sai do ar e a unit é parada no meio do fsck
+# (bug aberto do systemd, systemd#43695).
+# Com `nofail` no fstab o boot seguia com /home/alex/dados vazio: kiwix caiu de
+# 14 para 12 ZIM e o od-core encheu o journal de WARN de tocadas.txt.
+#
+# Por que substituir a unit inteira em vez de drop-in: em dependency directives
+# o `BindsTo=` vazio NÃO remove a dependência herdada da unit de fábrica — o
+# systemd mescla por arquivo (medido em 06/12 nesta máquina, systemd 255: com o
+# drop-in carregado o `systemctl show -p BindsTo` continuava devolvendo o
+# device). Override em /etc/systemd/system/ é o caminho documentado.
+#
+# Troca aceita, consciente: se um disco for realmente removido do barramento
+# durante o fsck, a checagem continua até o fim (e falha ao ler). Neste
+# servidor a MIDIA é USB fixo, sempre plugado; remoção no meio do boot é
+# coberta pelo validador de pós-reboot, que confere e remonta as HDs do fstab
+# (tools/validar_pos_reboot.py).
+#
+# ATENÇÃO em upgrade do systemd: comparar esta unit com a nova versão de
+# fábrica (o resto das diretivas deve acompanhar o upstream).
+# Instalar/conferir: sudo systemd/install-fsck-override.sh [--check]
+# Remover: apagar /etc/systemd/system/systemd-fsck@.service + daemon-reload.
+
+[Unit]
+Description=File System Check on %f
+Documentation=man:systemd-fsck@.service(8)
+DefaultDependencies=no
+Conflicts=shutdown.target
+Wants=systemd-fsckd.socket
+After=%i.device systemd-fsck-root.service local-fs-pre.target systemd-fsckd.socket
+Before=systemd-quotacheck.service shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/systemd/systemd-fsck %f
+TimeoutSec=infinity

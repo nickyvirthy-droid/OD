@@ -63,9 +63,39 @@ novo tem de ser esse validador.
 disco ausente não mente; montagem fora vira problema no relatório e no texto).
 - Execução real no host: `🟢 Pós-reboot OK — checagem manual` · `/health: up ·
 37 checks` · `HDs: dados=montado, Arquivos=montado`.
-- **Continua com o dono:** trocar a MIDIA para a USB traseira (físico) e
-  decidir sobre o drop-in que zera o `BindsTo=` (não aplicado: mudança global
-  de comportamento do systemd).
+- **Continua com o dono:** trocar a MIDIA para a USB traseira (físico).
+
+### 4. Parte 2 autorizada pelo dono: override da unit sem `BindsTo=`
+
+O dono liberou (*"a parte 2 se já puder fazer está liberado também"*).
+**Medido no caminho:** um drop-in com `BindsTo=` vazio **não** remove a
+dependência herdada — com ele carregado, `systemctl show -p BindsTo` continuava
+devolvendo o `.device` (systemd 255 mescla diretivas de dependência por
+arquivo). Caminho correto: override da unit inteira.
+
+- `systemd/systemd-fsck@.service` (novo) — cópia fiel da unit de fábrica
+  (`systemd 255.4-1ubuntu8.19`) **sem** `BindsTo=%i.device`, com o motivo,
+  a troca aceita e o aviso de revisão em upgrade do systemd no cabeçalho;
+- `systemd/install-fsck-override.sh` (novo) — instala em
+  `/etc/systemd/system/`, remove o drop-in antigo, roda `daemon-reload` e
+  confere (`--check` valida `BindsTo` vazio e mostra `Conflicts`/timeout);
+- instalado e provado: `OK: systemd-fsck@…f2c818bc… sem BindsTo | infinity
+  shutdown.target`; a instância da Arquivos também ficou sem `BindsTo`;
+  `systemd-analyze verify` sem erro.
+- guarda de regressão: `tests/test_systemd_units.py` **8 passed** (unit do repo
+  sem `BindsTo=` e com `Conflicts=`, `TimeoutSec=infinity`, `ExecStart` e
+  `DefaultDependencies=no` preservados).
+
+### 5. MIDIA liberada para a troca de porta USB
+
+Pedido do dono: *"desconecte a hd que vou transferi-la para a usb traseira"*.
+Desmontagem limpa e verificada: `docker stop od-kiwix azuracast
+od-backup-externo` (bind mounts na HD), `sync`, `systemctl stop
+home-alex-dados.mount` → `findmnt` **sem resultado**, unit `inactive`,
+`fuser /dev/sdc1` **sem nenhum processo**, `lsblk` sem mountpoint. `od-core`
+parado de propósito para não gravar em `/home/alex/dados` vazio enquanto o
+disco está fora (foi o que criou os diretórios órfãos em 04/12). **Cabo
+seguro.**
 
 ## [1.48.0] — HD DAS MÍDIAS: ALVO ÚNICO DO SNAPSHOT, VERIFICADOR DO DIA E BACKUP QUINZENAL 🜂 (2026-12-05)
 
