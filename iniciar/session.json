@@ -7949,15 +7949,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 636249,
-      "commit": "513c7de",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T10:44:39-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 639488,
       "commit": "513c7de",
       "branch": "master",
@@ -8214,6 +8205,15 @@
       "commit": "dc05a56",
       "branch": "master",
       "iniciado_em": "2026-12-06T16:20:56-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 867927,
+      "commit": "2c06e1e",
+      "branch": "master",
+      "iniciado_em": "2026-12-06T17:31:03-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
@@ -8524,5 +8524,29 @@
     "acao_realizada": "atualizar_acervo.py --sem-letras --limite 50",
     "auth_header": "X-API-Key: had055689d128f287da5bdd425c96e4563efc24bab6abb6ffc2",
     "ultima_check": "API /api/radio/agora retornando musica real"
+  },
+  "od_pastas_transferidas_arquivos_2026_12_06": {
+    "updated_at": "2026-12-06T17:45:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "transfira as pastas odxxx da HD Midia e mande para a HD Arquivos, atualize o sistema com o novo caminho.",
+    "acao": "transferencia_od_para_arquivos",
+    "status": "concluido",
+    "origem": "/home/alex/Midia",
+    "destino": "/home/alex/Arquivos",
+    "pastas": [
+      "od_snapshots",
+      "od-zim",
+      "od-mirror",
+      "od_quinzenal"
+    ],
+    "metodo": "rsync -aH + verificacao dry-run vazia; hardlinks preservados (352824 arquivos, 47411 inodes distintos nos dois lados); fontes removidas depois da verificacao",
+    "espaco": "Arquivos 798G usados / 72G livres (92%); Midia 73G usados / 797G livres (9%)",
+    "sistema": [
+      ".env OD_HD_ALVOS=Arquivos=/home/alex/Arquivos + ALVOS_PADRAO (core/hd_backup.py)",
+      "od-kiwix recriado com bind /home/alex/Arquivos/od-zim:/frio (14 ZIMs: 12 /data + 2 /frio)",
+      "estado do snapshot renomeado backup_hd_midias -> backup_hd_arquivos (historico preservado)",
+      "od-core reiniciado (PID 867927): check hd_arquivos ok no /health (37 checks, ok=true)",
+      "snapshot manual snapshot_od-2026-12-06_1732 em 64s (incremental via --link-dest) gravando em /home/alex/Arquivos/od_snapshots"
+    ]
   }
 }

@@ -13,9 +13,9 @@
 # do OpenCode), `llama.cpp/models` (14 GB de GGUF) e
 # `OpenClaude-Portable-main/data` (8,9 GB de Ollama/modelos) — os três se
 # reinstalam. Também ficam de fora `.venv` (6,6 GB), caches e `data/captures`
-# (ver excluir.txt) e `/home/alex/Midia/od_snapshots` (26 GB: são snapshots da
-# própria MIDIA, não do sistema).
+# (ver excluir.txt) e `/home/alex/Arquivos/od_snapshots` (26 GB: são snapshots
+# do sistema, não das fontes do backup).
 
 OmegaDrakon=OmegaDrakon
 omegadrakon-tools_zim=omegadrakon-tools/zim
-dados_od-zim=Midia/od-zim
+dados_od-zim=Arquivos/od-zim

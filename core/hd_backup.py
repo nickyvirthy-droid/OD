@@ -9,11 +9,12 @@ O que é: um snapshot DIRETÓRIO por dia em cada HD externo, via `rsync
 enviam o que mudou, com arquivos inalterados virando HARDLINKS (mesmo
 conteúdo ⇒ mesmo inode ⇒ não duplica espaço no disco da HD).
 
-  - `Mídias`  → `/home/alex/Midia/od_snapshots/`  (753 GB livres)
+  - `Arquivos` → `/home/alex/Arquivos/od_snapshots/`  (72 GB livres)
 
-(04/12/2026, ordem do dono: a cópia na HD Arquivos foi removida —
-alvo único declarado em `OD_HD_ALVOS` no `.env`; a HD Arquivos segue
-montada para o `Temp` do dono, sem snapshot.)
+(06/12/2026, ordem do dono: as pastas `od*` saíram da HD Mídias e
+passaram a morar na HD Arquivos — alvo único declarado em `OD_HD_ALVOS`
+no `.env`. Em 04/12/2026 a cópia na Arquivos havia sido removida e só
+a Mídias recebia; esta ordem inverte aquela.)
 
 Por que um serviço POR ALVO (e não um serviço só): as HDs podem estar
 plugadas em momentos diferentes (fstab tem `nofail` de propósito) —
@@ -144,9 +145,9 @@ PASTA_PADRAO = "od_snapshots"
 FSTAB_PADRAO = Path("/etc/fstab")
 # `Rótulo=/caminho` por vírgula — rótulo é o nome do dono (aparece no
 # check do /health e no stats), caminho é o ponto de montagem.
-# 04/12/2026 (ordem do dono): só a Mídias — a cópia na HD Arquivos foi
-# removida; `OD_HD_ALVOS` no `.env` declara o mesmo alvo por clareza.
-ALVOS_PADRAO = "Mídias=/home/alex/Midia"
+# 06/12/2026 (ordem do dono): só a Arquivos — as pastas od* migraram
+# da Mídias; `OD_HD_ALVOS` no `.env` declara o mesmo alvo por clareza.
+ALVOS_PADRAO = "Arquivos=/home/alex/Arquivos"
 # Dados voláteis: backup API do sqlite3 (arquivo único, WAL consolidado),
 # excluídos do rsync para nunca viajar pela via rasgada.
 DB_FONTES: tuple[str, ...] = (
@@ -1262,8 +1263,8 @@ def build_hd_services(
     """Um serviço POR ALVO ligado no env — [] quando desligado.
 
     Ponto ÚNICO de construção (launcher e teste usam o mesmo caminho):
-    `OD_HD_ALVOS` dá os pares `Rótulo=/caminho` (default = só a Mídias —
-    cópia da HD Arquivos removida em 04/12/2026) e `OD_HD_SNAPSHOT=0`
+    `OD_HD_ALVOS` dá os pares `Rótulo=/caminho` (default = só a Arquivos —
+    pastas od* migradas da Mídias em 06/12/2026) e `OD_HD_SNAPSHOT=0`
     desliga tudo (sem loop, sem check, sem bloco no stats). O remetente
     do verificador do dia nasce aqui (`montar_telegram`), salvo quando o
     caller injeta o seu.

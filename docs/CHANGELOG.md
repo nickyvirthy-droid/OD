@@ -12,6 +12,64 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.0] — PASTAS od* TRANSFERIDAS PARA A HD ARQUIVOS: SNAPSHOT, KIWIX E OFF-SITE NO NOVO CAMINHO 🜂 (2026-12-06, 5ª parte)
+
+**Sem bump** — infra/ferramenta, nada no app (precedente de 04/12 e das
+partes de 06/12). Autor: **OpenCode (MiMo)**. Pedido do dono: *"transfira as
+pastas odxxx da HD Midia e mande para a HD Arquivos, atualize o sistema com o
+novo caminho."*
+
+### 1. Transferência com `rsync -aH` — hardlinks preservados (medido, não presumido)
+
+`od_snapshots` (26 G), `od-zim` (15 G), `od-mirror` (5,7 G) e
+`od_quinzenal` (4 K) saíram de `/home/alex/Midia/` e passaram a morar em
+`/home/alex/Arquivos/`. **Prova:** dry-run de verificação **vazio** nos quatro
+pares; **352.824 arquivos e 47.411 inodes distintos** contados nos DOIS lados
+(idênticos), `du` = 26 G dos dois (exemplo com `link count 14`). Sem `-H` os
+hardlinks entre snapshots teriam virado **177 G lógicos** e estourado o disco
+de destino — que tinha 120 G livres. Fontes removidas da Mídias **só depois**
+da verificação: Mídias terminou com **797 G livres (9%)**, Arquivos com
+**72 G livres (92%)**.
+
+### 2. Sistema apontando para o novo caminho (mesmo critério do dia: só comportamento atual)
+
+- `.env` → `OD_HD_ALVOS=Arquivos=/home/alex/Arquivos` + `ALVOS_PADRAO` em
+  `core/hd_backup.py`: o serviço vira **`hd_arquivos`**, e o estado foi
+  renomeado `backup_hd_midias_estado.json` → `backup_hd_arquivos_estado.json`
+  (histórico das 51 rodadas preservado — sem ele o serviço reiniciaria sem
+  memória).
+- `docker/tools-compose.yaml` → bind do `od-kiwix` em
+  `/home/alex/Arquivos/od-zim:/frio`; container **recriado**: **14 ZIMs** (12
+  em `/data` + 2 em `/frio`), `kiwix-serve` respondendo no ar.
+- `tools/checar_offsite_pg.py` (`SNAPSHOTS_PADRAO` + docstring), fallback do
+  `core/offsite_quinzenal.py`, `tools/actions/actions.py` (ZIM frio do
+  readiness) e `backup_externo/pares.txt` (`dados_od-zim=Arquivos/od-zim`).
+  Comentários históricos (`launcher.py` 17/10, `validar_pos_reboot.py` boot de
+  04/12) mantidos com os caminhos antigos de propósito: narram o passado.
+- Header do `backup_externo.sh`: saíram da lista as linhas `dados_musicas` e
+  `3D`, que os commits da manhã (`76a21fb`, `cab60e7`) removeram do manifesto
+  sem acompanhar o cabeçalho.
+
+### 3. Prova de ponta a ponta
+
+`od-core` reiniciado (PID 867927): **`/health` `ok=true` com 37 checks** e o
+check novo **`hd_arquivos`** → *"Snapshot HD Arquivos ok
+(snapshot_od-2026-12-06_0349, 14.69 GB)"*. Snapshot manual (`rodar_agora()`)
+gravou **`snapshot_od-2026-12-06_1732` em 64 s** — incremental via
+`--link-dest` contra os snapshots já transferidos (sem cópia de 15 G de novo);
+a retenção 7+8 removeu `snapshot_od-2026-11-30_0350` por política. Aviso
+pré-existente segue igual: 11 ilegíveis root fora do snapshot (recibo no
+`info.json`, sem cópia sem sudo).
+
+### Validação
+
+Suíte completa: **6388 passed, 17 skipped** — 1 falha **pré-existente** no
+HEAD (`test_version_policy::test_changelog_secoes_em_ordem_cronologica`:
+seções `## [1.48.0]` repetidas — reproduzida com `git stash` antes de
+qualquer alteração; corrigir exigiria reescrever seções antigas deste
+arquivo, o que a regra do dono — *"os arquivos dentro de docs não sofrem
+alteração, são apenas acrescentados"* — proíbe).
+
 ## [1.48.0] — LINKS DOS HDs RENOMEADOS: `/home/alex/dados` → `/home/alex/Midia`, `/mnt/Arquivos` → `/home/alex/Arquivos` 🜂 (2026-12-06, 4ª parte)
 
 **Sem bump** — infra/ferramenta, nada no app (precedente de 04/12).

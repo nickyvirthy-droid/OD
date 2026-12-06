@@ -367,7 +367,7 @@ def readiness_report(
     frio = Path(
         zim_dir_frio
         or os.environ.get("OD_KIWIX_ZIM_DIR_FRIO")
-        or "/home/alex/Midia/od-zim"
+        or "/home/alex/Arquivos/od-zim"
     )
     zims: list[str] = []
     total_zim_gb = 0.0

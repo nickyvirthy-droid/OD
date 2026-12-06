@@ -111,8 +111,6 @@ Conteudo (o SISTEMA Omega Drakon e o que ele usa, copiado de /home/alex):
                              backups do projeto, historico do git) SEM .venv
   - omegadrakon-tools_zim    biblioteca Kiwix (12 ZIM do acervo)
   - dados_od-zim             2 ZIM extras servidos pelo kiwix
-  - dados_musicas            acervo da radio
-  - 3D                       STLs/modelos do dono
 
 NAO vai para o backup (ordem do dono): ferramenta de IA que se reinstala
 (OpenCode, modelos GGUF, Ollama/OpenClaude) e lixo gerado pelo sistema

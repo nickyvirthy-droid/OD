@@ -215,16 +215,17 @@ class TestAlvosENomes:
         ]
 
     def test_build_padrao_e_so_a_hd_do_dono(self) -> None:
-        # 04/12/2026, ordem do dono: a cópia na HD Arquivos saiu — o
-        # default é o alvo único Mídias (OD_HD_ALVOS no .env repete).
+        # 06/12/2026, ordem do dono: as pastas od* migraram da HD Mídias
+        # para a HD Arquivos — o default é o alvo único Arquivos
+        # (OD_HD_ALVOS no .env repete).
         servicos = build_hd_services(repo_root=Path("/repo"),
                                      env=_env_de({}))
-        assert [s.cfg.nome for s in servicos] == ["hd_midias"]
+        assert [s.cfg.nome for s in servicos] == ["hd_arquivos"]
         assert [s.cfg.check_nome for s in servicos] == [
-            "hd_midias",
+            "hd_arquivos",
         ]
-        assert servicos[0].cfg.alvo == "/home/alex/Midia"
-        assert servicos[0].cfg.rotulo == "Snapshot HD Mídias"
+        assert servicos[0].cfg.alvo == "/home/alex/Arquivos"
+        assert servicos[0].cfg.rotulo == "Snapshot HD Arquivos"
         # a lacuna que o deploy de 17/10 expôs: as FONTES têm que viajar
         # do build pro cfg (de_env sem `fontes=` = "nenhuma fonte existe"
         # em produção, com todos os discos no lugar)
@@ -1068,10 +1069,10 @@ class TestFiaçaoDoLauncher:
         monkeypatch.setattr(launcher, "push", None, raising=False)
         servicos = launcher.build_backups(push=None)
         nomes = [s.cfg.nome for s in servicos]
-        # tar (estado + capturas) + a HD Mídias, interface intercambiável:
+        # tar (estado + capturas) + a HD Arquivos, interface intercambiável:
         # mesmo .cfg/.tick/.snapshot() que o loop e o stats usam
         assert nomes[:2] == ["estado", "capturas"]
-        assert nomes[2:] == ["hd_midias"]
+        assert nomes[2:] == ["hd_arquivos"]
         for svc in servicos:
             assert callable(svc.tick) and callable(svc.snapshot)
             assert callable(svc.registrar_no_health)

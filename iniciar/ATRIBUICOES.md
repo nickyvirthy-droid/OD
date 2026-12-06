@@ -6100,3 +6100,46 @@ quando a completa terminar. Aviso proativo mandado ao dono no Telegram.
 **Em aberto:** upload da completa (o serviço faz sozinho); servidor local
 do Bot API adiado por ordem dele; `TERM` no fsck da MIDIA no boot de
 04/12 sem confirmar. **HD Backups já desmontada.**
+
+### 06/12/2026 — Pastas od* transferidas para a HD Arquivos e sistema no novo caminho (1.48.0, 5ª parte)
+
+**Autor: OpenCode (MiMo)** — ordem do dono: *"transfira as pastas odxxx da HD
+Midia e mande para a HD Arquivos, atualize o sistema com o novo caminho."*
+
+**Transferência com `rsync -aH` (o risco eram os hardlinks).** `od_snapshots`
+(26 G reais, **177 G se os hardlinks quebrassem** — a Arquivos tinha só 120 G
+livres, então `-H` era obrigatório), `od-zim` (15 G), `od-mirror` (5,7 G) e
+`od_quinzenal` (4 K) → `/home/alex/Arquivos/`. Verificação: **dry-run vazio**
+nos quatro pares, **352.824 arquivos / 47.411 inodes distintos** idênticos nos
+dois lados, `du` = 26 G nos dois. Fontes removidas da Mídias **só depois** da
+prova. **Estado final:** Mídias **797 G livres (9%)** (só `3D`, `Filmes`,
+`musicas`); Arquivos **72 G livres (92%)**.
+
+**Sistema no novo caminho (só o que descreve comportamento atual).** `.env`
+`OD_HD_ALVOS=Arquivos=/home/alex/Arquivos` + `ALVOS_PADRAO`
+(`core/hd_backup.py`) → serviço **`hd_arquivos`**; estado renomeado
+`backup_hd_arquivos_estado.json` (histórico das 51 rodadas preservado — sem
+isso o serviço reiniciaria sem memória). `od-kiwix` recriado (bind
+`/home/alex/Arquivos/od-zim:/frio`) → **14 ZIMs** no ar. `SNAPSHOTS_PADRAO` +
+docstring do `checar_offsite_pg`, fallback do `offsite_quinzenal`,
+`actions.py` (ZIM frio do readiness), `pares.txt`
+(`dados_od-zim=Arquivos/od-zim`) e header do `backup_externo.sh` (linhas
+`dados_musicas`/`3D` que os commits da manhã `76a21fb`/`cab60e7` removeram do
+manifesto sem acompanhar o cabeçalho). Comentários históricos mantidos com os
+caminhos antigos de propósito (`launcher.py` 17/10, `validar_pos_reboot.py`
+boot de 04/12).
+
+**Deploy verde.** `od-core` restart PID **867927**, `/health **ok=True** com
+**37 checks`** e `hd_arquivos` → *"Snapshot HD Arquivos ok
+(snapshot_od-2026-12-06_0349, 14.69 GB)"*. Snapshot manual de prova:
+**`snapshot_od-2026-12-06_1732` em 64 s** — incremental por `--link-dest`
+contra os snapshots já transferidos; a retenção removeu
+`snapshot_od-2026-11-30_0350` por política 7+8. `kiwix-serve` respondendo.
+
+**Suíte:** **6388 passed, 17 skipped** — 1 falha **pré-existente** no HEAD
+(`test_changelog_secoes_em_ordem_cronologica`: agora 6 seções `## [1.48.0]`
+no CHANGELOG; corrigir exigiria reescrever seções antigas — regra do dono:
+docs só se acrescentam).
+
+**Em aberto:** Arquivos em **92% (72 G livres)** — a retenção semanal do
+snapshot passa a consumir esse espaço; quando apertar, é ordem do dono.

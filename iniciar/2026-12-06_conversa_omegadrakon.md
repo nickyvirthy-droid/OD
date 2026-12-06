@@ -331,3 +331,54 @@ Suíte completa: **6185 passed, 17 skipped** — 1 falha **pré-existente** no
 HEAD (`test_version_policy::test_changelog_secoes_em_ordem_cronologica`:
 4 seções `## [1.48.0]` repetidas no CHANGELOG; reproduzida com `git stash`
 antes de qualquer alteração). Commit `cf0a687` pushado.
+
+## §14 — Pastas od* transferidas da Mídias para a Arquivos + sistema no novo caminho
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"transfira as pastas odxxx da HD
+Midia e mande para a HD Arquivos, atualize o sistema com o novo caminho."*
+
+### Transferência (`rsync -aH` — os hardlinks eram o risco)
+
+`od_snapshots` (26 G reais, **177 G se os hardlinks quebrassem** — a Arquivos
+tinha 120 G livres, então `-H` era obrigatório), `od-zim` (15 G), `od-mirror`
+(5,7 G) e `od_quinzenal` (4 K). Cópia em background, **dry-run de verificação
+vazio**, contagem depois: **352.824 arquivos / 47.411 inodes distintos**
+idênticos nos dois lados, `du` = 26 G nos dois. Fontes removidas da Mídias
+só depois da prova. Estado final: Mídias **797 G livres (9%)** com só `3D`,
+`Filmes` e `musicas`; Arquivos **72 G livres (92%)** com as quatro pastas
+`od*` (atenção: disco de destino em 92% — retenção semanal do snapshot
+continua consumindo ali).
+
+### Sistema atualizado (só o que descreve comportamento atual)
+
+- `.env` `OD_HD_ALVOS=Arquivos=/home/alex/Arquivos` + `ALVOS_PADRAO`
+  (`core/hd_backup.py`) → o serviço do snapshot vira **`hd_arquivos`**; estado
+  renomeado `backup_hd_arquivos_estado.json` (histórico das 51 rodadas
+  preservado — sem isso o serviço reiniciaria sem memória).
+- `od-kiwix` recriado com bind `/home/alex/Arquivos/od-zim:/frio` → **14 ZIMs**
+  (12 em `/data` + 2 em `/frio`) e `kiwix-serve` respondendo no ar.
+- `checar_offsite_pg` (`SNAPSHOTS_PADRAO` + docstring), fallback do
+  `offsite_quinzenal`, `actions.py` (ZIM frio do readiness), `pares.txt`
+  (`dados_od-zim=Arquivos/od-zim`) e header do `backup_externo.sh` (linhas
+  `dados_musicas`/`3D` que os commits da manhã `76a21fb`/`cab60e7`
+  removeram do manifesto sem acompanhar o cabeçalho).
+- `od-core` reiniciado (PID 867927) — o próprio serviço registrou o restart
+  em `iniciar/session.json`.
+
+### Prova de ponta a ponta
+
+`/health` **`ok=true`, 37 checks**, check `hd_arquivos` → *"Snapshot HD
+Arquivos ok (snapshot_od-2026-12-06_0349, 14.69 GB)"*. Snapshot manual
+(`rodar_agora()`): **`snapshot_od-2026-12-06_1732` em 64 s** — incremental
+via `--link-dest` contra os snapshots já transferidos (nada de copiar 15 G de
+novo); a retenção 7+8 removeu `snapshot_od-2026-11-30_0350` por política.
+Aviso pré-existente segue igual: 11 ilegíveis root fora do snapshot.
+
+### Validação
+
+Suíte completa: **6388 passed, 17 skipped** — 1 falha **pré-existente**
+(`test_changelog_secoes_em_ordem_cronologica`, a mesma do §13; com esta
+entrada o CHANGELOG tem 6 seções `1.48.0` — corrigir exigiria reescrever
+seções antigas, e docs só podem ser acrescentados). Registro por adição em
+`docs/CHANGELOG.md` (5ª parte, no topo), `iniciar/ATRIBUICOES.md` e
+`session.json`.
