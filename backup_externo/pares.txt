@@ -19,4 +19,3 @@
 OmegaDrakon=OmegaDrakon
 omegadrakon-tools_zim=omegadrakon-tools/zim
 dados_od-zim=dados/od-zim
-3D=3D

@@ -8,6 +8,7 @@
 # Critério (ordem do dono, 06/12): nada de lixo gerado pelo sistema nem de
 # dependência que se reinstala.
 #   musicas    -> acervo da rádio: o sistema tem lista no banco e pode rebaixar
+#   3D         -> arquivos de impressão: vão para outra HD externa
 .venv
 node_modules
 __pycache__

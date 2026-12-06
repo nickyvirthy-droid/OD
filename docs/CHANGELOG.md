@@ -135,13 +135,14 @@ Novo manifesto `backup_externo/pares.txt` (pasta novo
 | `OmegaDrakon/` (sistema: código, docs, site, `data/`, `backups/`, `.git`) | ~4,4 G |
 | `omegadrakon-tools/zim` (12 ZIM do acervo) | 26 G |
 | `dados/od-zim` (2 ZIM servidos) | 15 G |
-| `3D` (modelos do dono) | 1,2 G |
+| (sem `3D`: arquivos de impressão vão para outra HD externa) | — |
 
 **Saiu:** `.local/share/opencode` (25 G), `llama.cpp/models` (14 G),
 `OpenClaude-Portable-main/data` (8,9 G) — ferramentas de IA reinstaláveis — e
 `.venv` (6,6 G), caches, `data/captures` e `dados/od_snapshots` (26 G, é cópia
-da própria MIDIA), e **`dados/musicas`** (3,3 G): acervo da rádio, o sistema
-tem lista no banco e pode rebaixar. A régua é única e compartilhada:
+da própria MIDIA), **`dados/musicas`** (3,3 G): acervo da rádio, o sistema
+tem lista no banco e pode rebaixar, e **`3D`** (1,2 G): arquivos de impressão
+que vão para outra HD externa. A régua é única e compartilhada:
 `backup_externo/excluir.txt` é lido pelo `rsync --exclude-from` **e** pelo
 verificador, para a conta fechar dos dois lados. Só `OmegaDrakon` é fonte viva
 (o serviço escreve enquanto copia) e entra como `viva`, sem falso alarme.

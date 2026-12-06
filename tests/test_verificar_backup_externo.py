@@ -70,9 +70,9 @@ def test_manifesto_padrao_existe_no_repo() -> None:
 
     assert padrao.name == "pares.txt"
     assert padrao.exists()
-    assert "3D=3D" in padrao.read_text(encoding="utf-8")
     # Política de 06/12: o sistema e o que ele usa — nada de ferramenta de IA.
     # Só linhas de configuração (os comentários citam o que saiu, de propósito).
+    # 3D=3D foi removido do manifesto (acervo de impressão em HD externa).
     config = [
         l.strip()
         for l in padrao.read_text(encoding="utf-8").splitlines()
