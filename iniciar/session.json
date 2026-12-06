@@ -1,4 +1,33 @@
 {
+  "io_probe_e_politica_backup_2026_12_06": {
+    "updated_at": "2026-12-06T15:40:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "(1) 'ok, prossiga' = continuar a sequencia (od-io-probe). (2) Mensagem durante o trabalho: 'quanto ao backup, depois me mostre, pode colocar no txt, o que esta indo pra lá. A ideia é fazer o backup do sistema Omega Drakon, e tudo o que ele usa, não de ferramentas de IA que podem ser reinstaladas e de lixos gerados pelo sistema.'",
+    "io_probe_causa": "NAO era permissao de arquivo: a sonda estava instalada DUAS vezes (/etc/systemd/system/od-io-probe.service e ~/.config/systemd/user/od-io-probe.service, byte-identicos, diff rc=0). Os dois timers disparavam a cada 5 min e escreviam no MESMO data/io_monitor.json.tmp; quando um abria o temporario criado pelo outro (root:root) levava EACCES — por isso intermitente e sempre no 2o ExecStart.",
+    "io_probe_correcao": "systemctl --user disable --now od-io-probe.timer; rm das duas units de usuario; daemon-reload; Requires= removido do od-io-probe.timer (mesmo padrao do od-suplentes de 04/12) e unit do sistema reinstalada. PROVA: dois 'systemctl start od-io-probe.service' seguidos, rc=0 nos dois, nenhum .tmp sobrando, journal com 'Finished'. Guarda em tests/test_systemd_units.py (9 passed). Backlog: outros 5 timers ainda usam Requires=.",
+    "backup_politica_nova": "Manifesto novo (ROTULO backup_servidor_2026-12-06, ~50 GB): OmegaDrakon/ (sistema: codigo, docs, site, data, backups, .git), omegadrakon-tools/zim (12 ZIM, 26G), dados/od-zim (2 ZIM, 15G), dados/musicas (3,3G), 3D (1,2G). SAIU: .local/share/opencode (25G), llama.cpp/models (14G), OpenClaude-Portable-main/data (8,9G) — IA reinstalavel — e .venv (6,6G), caches, data/captures e dados/od_snapshots (26G, copia da propria MIDIA). Regua unica compartilhada: backup_externo/excluir.txt lido pelo rsync --exclude-from E pelo verificador. FONTES_VIVAS = OmegaDrakon, dados_musicas.",
+    "backup_em_curso": "Container recriado 15:33 com a imagem nova e copiando em segundo plano (~50 GB). Nada foi apagado da HD: as pastas antigas de IA (opencode/llama/OpenClaude, ~48G) continuam em /Servidor/backup_servidor_2026-12-04/ — remocao exige ordem do dono.",
+    "txt": "Lista do que vai/nao vai para o backup escrita no txt.txt (canal do dono), como ele pediu.",
+    "testes": "tests/test_verificar_backup_externo.py 20 passed; tests/test_systemd_units.py 9 passed.",
+    "bump": "Sem bump (infra).",
+    "arquivos": [
+      "backup_externo/pares.txt",
+      "backup_externo/excluir.txt (novo)",
+      "backup_externo/backup_externo.sh",
+      "backup_externo/Dockerfile",
+      "tools/verificar_backup_externo.py",
+      "tests/test_verificar_backup_externo.py",
+      "systemd/od-io-probe.timer",
+      "tests/test_systemd_units.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-06_conversa_omegadrakon.md"
+    ],
+    "proximo_passo": "1) Conferir o fim da copia do backup (o container faz sozinho; .concluido + veredito no log). 2) Sequencia: 'runtime/setup/setup-server.sh' por UUID (achado de hoje).",
+    "transcricao": "iniciar/2026-12-06_conversa_omegadrakon.md"
+  },
   "backup_externo_versionado_verificado_2026_12_06": {
     "updated_at": "2026-12-06T15:10:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

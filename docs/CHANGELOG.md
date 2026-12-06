@@ -117,6 +117,49 @@ muda, é por isso que fstab e udev usam UUID). A regra udev montou sozinha
 suplentes `✓ llama` · `✓ kiwix: 14 ZIM` · `todos provados`; `/health`
 `ok=true status=up 37 checks`, 0 falhas.
 
+## [1.48.0] — BACKUP SÓ DO SISTEMA OD + SONDA DE LATÊNCIA SEM UNIT DUPLICADA 🜂 (2026-12-06, 2ª parte)
+
+**Sem bump** — infra. Autor: **Freebuff (Buffy)** — DeepSeek V4.1 Flash Efficient.
+
+### 1. Política nova do backup (ordem do dono)
+
+*"A ideia é fazer o backup do sistema Omega Drakon, e tudo o que ele usa, não
+  de ferramentas de IA que podem ser reinstaladas e de lixos gerados pelo
+  sistema."*
+
+Novo manifesto `backup_externo/pares.txt` (pasta novo
+`backup_servidor_2026-12-06`, ~50 GB):
+
+| Vai | Tamanho |
+|---|---:|
+| `OmegaDrakon/` (sistema: código, docs, site, `data/`, `backups/`, `.git`) | ~4,4 G |
+| `omegadrakon-tools/zim` (12 ZIM do acervo) | 26 G |
+| `dados/od-zim` (2 ZIM servidos) | 15 G |
+| `dados/musicas` (acervo da rádio) | 3,3 G |
+| `3D` (modelos do dono) | 1,2 G |
+
+**Saiu:** `.local/share/opencode` (25 G), `llama.cpp/models` (14 G),
+`OpenClaude-Portable-main/data` (8,9 G) — ferramentas de IA reinstaláveis — e
+`.venv` (6,6 G), caches, `data/captures` e `dados/od_snapshots` (26 G, é cópia
+da própria MIDIA). A régua é única e compartilhada: `backup_externo/excluir.txt`
+é lido pelo `rsync --exclude-from` **e** pelo verificador, para a conta fechar
+dos dois lados. `OmegaDrakon` e `dados_musicas` são fontes vivas (o serviço
+escreve enquanto copia) e entram como `viva`, sem falso alarme.
+
+### 2. `od-io-probe`: causa do `PermissionError` medida e corrigida
+
+Não era permissão de arquivo: a sonda estava instalada **duas vezes**
+(`/etc/systemd/system/` e `~/.config/systemd/user/`, os dois arquivos
+byte-idênticos). Os dois timers disparavam a cada 5 min e brigavam pelo mesmo
+`data/io_monitor.json.tmp` — quem abria o temporizador do outro (dono
+`root:root`) levava `PermissionError`; daí ser intermitente e sempre no 2º
+`ExecStart`. Corrigido: unit de usuário desabilitada e removida; `Requires=`
+saiu do `od-io-probe.timer` (mesmo padrão do `od-suplentes`, 04/12) e a unit
+do sistema foi reinstalada sem ele. Guarda nova em `tests/test_systemd_units.py`
+para os dois timers corrigidos. **Prova:** dois `systemctl start
+od-io-probe.service` seguidos, `rc=0` nos dois, sem `.tmp` sobrando;
+`journal` fecha com `Finished`.
+
 ## [1.48.0] — BACKUP EXTERNO VERSIONADO E VERIFICADO POR SOMA DE BYTES 🜂 (2026-12-06)
 
 **Sem bump** — infra/ferramenta (script + imagem), nada no app.

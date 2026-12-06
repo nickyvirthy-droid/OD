@@ -2387,16 +2387,24 @@ dono. O que já existe e o que falta está em cada item.
       imagem reconstruída do repo e container recriado; cron `@reboot` aponta
       para o repo; os três arquivos órfãos de `/home/alex/backup_externo/`
       foram **removidos** (só o `logs/` fica lá, é onde o container escreve).
-- [ ] **`od-io-probe` falha intermitente com `PermissionError` no `.tmp`**
-      (medido 04/12) — 11 eventos em 10 dias (26/11 → 04/12), sempre no 2º
-      `ExecStart` do unit (alvo `health`) ao escrever
-      `data/io_monitor.json.tmp`; o 1º (alvo `site`) grava OK. Não reproduziu
-      em **13 runs seguidos**; dono/permissão do arquivo e do diretório
-      corretos (`alex:775/664`) e ninguém segurando o arquivo (`lsof`).
-      Das 49 falhas totais do timer, a maioria são `timeout` por carga
-      (12 em 02/12), outro assunto. Resolve: instrumentar a próxima ocorrência
-      (logar uid/dono do `.tmp` + `errno` no EACCES) e corrigir a causa medida —
-      **sem** mascarar a exceção com `except` cego.
+- [x] **`od-io-probe` falha intermitente com `PermissionError` no `.tmp`** —
+      **CAUSA MEDIDA E CORRIGIDA 06/12** (autor: Freebuff/Buffy). Não era
+      permissão de arquivo: a sonda estava instalada **duas vezes** —
+      `/etc/systemd/system/od-io-probe.service` **e**
+      `~/.config/systemd/user/od-io-probe.service` (arquivos byte-idênticos,
+      `diff` rc=0). Os dois timers disparavam a cada 5 min e escreviam no
+      **mesmo** `data/io_monitor.json.tmp`; quando um abria o temporizador que
+      o outro acabara de criar (`root:root`), levava `EACCES` — daí ser
+      intermitente e cair sempre no 2º `ExecStart`. Correção: timer de usuário
+      `disable --now`, units de usuário removidas e `daemon-reload`; saiu o
+      `Requires=` do timer (mesmo defeito do `od-suplentes`, 04/12) e a unit
+      do sistema foi reinstalada sem ele. **Prova:** dois `systemctl start
+      od-io-probe.service` seguidos, **rc=0** nos dois, nenhum `.tmp` sobrando
+      e `Finished` no journal. Guarda: `tests/test_systemd_units.py` **9
+      passed** (dois timers corrigidos sem `Requires=`).
+      **Fica no backlog:** os outros 5 timers (`od-pg-dump`, `od-os-updater`,
+      `od-ociosidade`, `od-memory-consolidate`, `od-pg-restore`) ainda usam
+      `Requires=` — mesmo padrão, fora do escopo deste lote.
 
 ---
 

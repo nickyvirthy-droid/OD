@@ -234,3 +234,36 @@ veredito: OK (exit 0)
 - **Backup externo** versionado em `backup_externo/` (imagem e container vêm do
   repo; host ficou só com `logs/`) e verificado de verdade: `veredito: OK`
   contra o backup real de 04/12, com a HD ligada.
+
+## §12 — `od-io-probe` (causa) e política nova do backup
+
+### `od-io-probe`: unit duplicada
+
+`PermissionError` no `data/io_monitor.json.tmp` não era permissão: a sonda
+estava instalada **duas vezes** — `/etc/systemd/system/` e
+`~/.config/systemd/user/`, arquivos **byte-idênticos** (`diff` rc=0). Dois
+timers a cada 5 min no mesmo temporário: quem abria o arquivo criado pelo outro
+(`root:root`) levava `EACCES` — intermitente, e sempre no 2º `ExecStart`.
+
+Corrigido: timer de usuário `disable --now`, units removidas, `daemon-reload`,
+`Requires=` fora do `od-io-probe.timer` (mesmo defeito do `od-suplentes`) e
+unit do sistema reinstalada. **Prova:** dois `systemctl start` seguidos,
+`rc=0`/`rc=0`, nenhum `.tmp` sobrando. `tests/test_systemd_units.py` **9 passed**.
+
+### Backup: só o sistema e o que ele usa
+
+Ordem do dono: sem ferramenta de IA reinstalável, sem lixo do sistema.
+
+| Vai | ~Tam |
+|---|---:|
+| `OmegaDrakon/` (código, docs, site, data, backups, `.git`) | 4,4 G |
+| `omegadrakon-tools/zim` (12 ZIM) | 26 G |
+| `dados/od-zim` (2 ZIM) | 15 G |
+| `dados/musicas` | 3,3 G |
+| `3D` (modelos do dono) | 1,2 G |
+
+Saíram: `opencode` (25 G), `llama.cpp/models` (14 G), `OpenClaude-data`
+(8,9 G), `.venv`, caches, `data/captures`, `od_snapshots`.
+Régua única: `backup_externo/excluir.txt` (lida pelo `rsync` **e** pelo
+verificador). Lista no `txt.txt`. Cópia rodando desde 15:33 (~50 G); as pastas
+antigas de IA (~48 G) **continuam na HD** até ordem dele.

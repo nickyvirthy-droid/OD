@@ -10,6 +10,7 @@ FROM alpine:latest
 RUN apk add --no-cache ntfs-3g rsync coreutils python3
 COPY backup_externo/backup_externo.sh /backup_externo.sh
 COPY backup_externo/pares.txt /pares.txt
+COPY backup_externo/excluir.txt /excluir.txt
 COPY tools/verificar_backup_externo.py /verificar.py
 RUN chmod +x /backup_externo.sh
 ENTRYPOINT ["/backup_externo.sh"]

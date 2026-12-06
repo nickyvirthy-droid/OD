@@ -1,0 +1,18 @@
+# Omega Drakon — o que NUNCA vai para o backup externo.
+#
+# Usado pelo rsync (--exclude-from) e pelo verificador, para que a conta de
+# arquivos/bytes dos dois lados use exatamente a mesma régua. Um padrão por
+# linha, casando NOME DE COMPONENTE (vale em qualquer nível da árvore), como
+# nos filtros do rsync.
+#
+# Critério (ordem do dono, 06/12): nada de lixo gerado pelo sistema nem de
+# dependência que se reinstala.
+.venv
+node_modules
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+captures
+*.pyc
+*.pyo

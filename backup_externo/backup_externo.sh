@@ -18,10 +18,14 @@ set -u
 
 UUID=E80425C804259B18
 MP=/mnt/hd
-ROTULO=backup_servidor_2026-12-04
+# 06/12: política nova do dono (sistema OD e o que ele usa; sem ferramenta de
+# IA reinstalável nem lixo). Rótulo novo = backup novo; a pasta de 04/12 fica
+# intacta como histórico até ele decidir o que fazer com ela.
+ROTULO=backup_servidor_2026-12-06
 DEST_ROOT="$MP/Servidor/$ROTULO"
 LOG=/logs/backup_externo.log
 PARES=/pares.txt
+EXCLUIR=/excluir.txt
 VERIFICADOR=/verificar.py
 
 MODO=copiar
@@ -61,7 +65,7 @@ copia() { # nome caminho_origem
   nome="$1"; orig="$2"
   log "--- $nome ($orig)"
   rsync -rltD --no-perms --no-owner --no-group --modify-window=2 \
-        --partial --info=progress2,stats1 \
+        --exclude-from="$EXCLUIR" --partial --info=progress2,stats1 \
         "$orig/" "$DEST_ROOT/$nome/" >> "$LOG" 2>&1
   rc=$?
   log "--- $nome rc=$rc"
@@ -83,7 +87,7 @@ fi
 # 3) verificação real: soma de bytes POR ARQUIVO (du -sb mentia entre ext4/NTFS)
 log "=== verificacao (soma de bytes por arquivo) ==="
 if python3 "$VERIFICADOR" --origem-base /src --destino-base "$DEST_ROOT" \
-        --pares "$PARES" >> "$LOG" 2>&1; then
+        --pares "$PARES" --excluir "$EXCLUIR" >> "$LOG" 2>&1; then
   veredito=OK
 else
   veredito=DIVERGENCIA
@@ -102,13 +106,17 @@ Backup frio do servidor Omega Drakon
 Gerado por: backup_externo (repo OmegaDrakon/backup_externo) em $(date '+%d/%m/%Y %H:%M')
 Host: $(hostname)
 
-Conteudo (copiado de /home/alex, sem apagar nada na origem):
+Conteudo (o SISTEMA Omega Drakon e o que ele usa, copiado de /home/alex):
+  - OmegaDrakon              o repositorio/sistema (codigo, docs, site, data,
+                             backups do projeto, historico do git) SEM .venv
+  - omegadrakon-tools_zim    biblioteca Kiwix (12 ZIM do acervo)
+  - dados_od-zim             2 ZIM extras servidos pelo kiwix
+  - dados_musicas            acervo da radio
   - 3D                       STLs/modelos do dono
-  - omegadrakon-tools_zim    biblioteca Kiwix (ZIM)
-  - opencode                 dados/sessoes do OpenCode
-  - llama-cpp-models         modelos GGUF
-  - OpenClaude-data          Ollama + modelos do OpenClaude
-  - OmegaDrakon-backups      backups antigos do projeto
+
+NAO vai para o backup (ordem do dono): ferramenta de IA que se reinstala
+(OpenCode, modelos GGUF, Ollama/OpenClaude) e lixo gerado pelo sistema
+(caches, __pycache__, .venv, capturas). Ver exclusoes em excluir.txt.
 
 Copia feita com rsync -rltD (NTFS nao guarda permissoes/donos Unix).
 Verificacao: soma de bytes POR ARQUIVO e contagem de arquivos dos dois lados

@@ -35,6 +35,31 @@ def _conteudo(raiz, *tamanhos: int):
     return raiz
 
 
+def test_exclusoes_podam_diretorio_e_arquivo(tmp_path) -> None:
+    """Mesma régua do rsync: `.venv`, cache e `captures` fora da conta.
+
+    O sistema vive com 6,6 GB de `.venv` e `data/captures`; se a verificação
+    contasse esses arquivos, a conta nunca fecharia com o que o rsync copiou.
+    """
+    raiz = tmp_path / "OmegaDrakon"
+    _arq(raiz, "main.py", b"123")
+    _arq(raiz, ".venv/lib/x.py", b"x" * 100)
+    _arq(raiz, "data/captures/a.png", b"x" * 100)
+    _arq(raiz, "pkg/__pycache__/m.pyc", b"x" * 100)
+
+    assert vbe.medir(raiz) == (4, 303)
+    assert vbe.medir(raiz, [".venv", "captures", "__pycache__"]) == (1, 3)
+
+
+def test_ler_excluidos_ignora_comentario(tmp_path) -> None:
+    arquivo = tmp_path / "excluir.txt"
+    arquivo.write_text("# comentario\n.venv\n\n*.pyc\n", encoding="utf-8")
+
+    assert vbe.ler_excluidos(arquivo) == [".venv", "*.pyc"]
+    assert vbe.ler_excluidos(None) == []
+    assert vbe.ler_excluidos(tmp_path / "nao-existe.txt") == []
+
+
 def test_manifesto_padrao_existe_no_repo() -> None:
     """No container o script vira `/verificar.py` (sem `parents[1]`).
 
@@ -46,6 +71,17 @@ def test_manifesto_padrao_existe_no_repo() -> None:
     assert padrao.name == "pares.txt"
     assert padrao.exists()
     assert "3D=3D" in padrao.read_text(encoding="utf-8")
+    # Política de 06/12: o sistema e o que ele usa — nada de ferramenta de IA.
+    # Só linhas de configuração (os comentários citam o que saiu, de propósito).
+    config = [
+        l.strip()
+        for l in padrao.read_text(encoding="utf-8").splitlines()
+        if l.strip() and not l.lstrip().startswith("#")
+    ]
+    assert "OmegaDrakon=OmegaDrakon" in config
+    assert not any(
+        "opencode" in l or "llama.cpp" in l or "OpenClaude" in l for l in config
+    )
 
 
 def test_ler_pares_ignora_comentario_e_linha_vazia(tmp_path) -> None:

@@ -9,6 +9,54 @@
 
 ---
 
+## 06/12/2026 — `od-io-probe` sem unit duplicada + política nova do backup
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"ok, prossiga"* (sequência) e, na mesma hora: *"a ideia é fazer o backup do
+sistema Omega Drakon, e tudo o que ele usa, não de ferramentas de IA que podem
+ser reinstaladas e de lixos gerados pelo sistema"*.
+
+### 1. `od-io-probe` — causa do `PermissionError` (fechado)
+
+A sonda estava instalada **duas vezes** (`/etc/systemd/system/` e
+`~/.config/systemd/user/`, arquivos byte-idênticos). Dois timers, mesmo
+`data/io_monitor.json.tmp`: quem abria o temporizador criado pelo outro
+(`root:root`) levava `EACCES` — daí a intermitência e o 2º `ExecStart` sempre.
+
+Correção: timer de usuário `disable --now`, units de usuário removidas,
+`daemon-reload`; `Requires=` fora do `od-io-probe.timer` (mesmo defeito do
+`od-suplentes`, 04/12) e unit do sistema reinstalada. **Prova:** dois `start`
+seguidos, `rc=0`/`rc=0`, sem `.tmp` sobrando. Guarda:
+`tests/test_systemd_units.py` **9 passed**.
+
+### 2. Backup externo — política do dono
+
+`pares.txt` novo (`backup_servidor_2026-12-06`, ~50 GB): `OmegaDrakon/`,
+`omegadrakon-tools/zim`, `dados/od-zim`, `dados/musicas`, `3D`. Saíram
+`opencode` (25 G), `llama.cpp/models` (14 G), `OpenClaude-data` (8,9 G),
+`.venv`, caches, `data/captures` e `od_snapshots`. Régua única:
+`backup_externo/excluir.txt` (novo) lida pelo `rsync --exclude-from` **e** pelo
+verificador. `FONTES_VIVAS` = `OmegaDrakon`, `dados_musicas`. Lista publicada no
+`txt.txt` para o dono.
+
+**Cópia em curso** (container recriado 15:33). Nada apagado da HD: as pastas
+antigas de IA (~48 G) continuam na pasta de 04/12 — remoção exige ordem dele.
+
+### Arquivos
+
+- `backup_externo/{pares.txt,excluir.txt(novo),backup_externo.sh,Dockerfile}`
+- `tools/verificar_backup_externo.py`, `tests/test_verificar_backup_externo.py`
+  (**20 passed**)
+- `systemd/od-io-probe.timer`, `tests/test_systemd_units.py` (**9 passed**)
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json`,
+  esta entrada e a transcrição do dia
+
+### Estado
+
+Pronto; sem bump (infra). **Próximo da sequência:** `setup-server.sh` por UUID.
+
+---
+
 ## 06/12/2026 — Backup externo para o repo + verificação real por soma de bytes
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:

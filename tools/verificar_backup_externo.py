@@ -47,10 +47,10 @@ def _pares_padrao() -> Path:
         if candidato.exists():
             return candidato
     return candidatos[-1]
-# Fontes que crescem durante a cópia (medido em 06/12: `opencode` e
-# `OpenClaude-data` ganham arquivo/log enquanto o rsync roda): comparar por
+# Fontes que crescem durante a cópia: o próprio sistema (o od-core escreve em
+# data/, o site recebe APK) e o acervo de músicas (faixas novas). Comparar por
 # igualdade daria falso alarme de "backup incompleto".
-FONTES_VIVAS = ("opencode", "OpenClaude-data")
+FONTES_VIVAS = ("OmegaDrakon", "dados_musicas")
 
 
 def ler_pares(caminho: Path) -> list[tuple[str, str]]:
@@ -70,7 +70,26 @@ def ler_pares(caminho: Path) -> list[tuple[str, str]]:
     return pares
 
 
-def medir(raiz: str | os.PathLike[str]) -> tuple[int, int]:
+def ler_excluidos(caminho: str | os.PathLike[str] | None) -> list[str]:
+    """Padrões de exclusão (um por linha, `#` comenta) — mesma régua do rsync."""
+    if not caminho or not Path(caminho).exists():
+        return []
+    padroes: list[str] = []
+    for linha in Path(caminho).read_text(encoding="utf-8").splitlines():
+        linha = linha.strip()
+        if linha and not linha.startswith("#"):
+            padroes.append(linha)
+    return padroes
+
+
+def _excluido(nome: str, padroes: list[str]) -> bool:
+    """Casa por COMPONENTE do caminho, como os filtros do rsync."""
+    import fnmatch
+
+    return any(fnmatch.fnmatch(nome, padrao) for padrao in padroes)
+
+
+def medir(raiz: str | os.PathLike[str], excluidos: list[str] | None = None) -> tuple[int, int]:
     """(arquivos comuns, soma dos bytes) — nada de diretório nem symlink.
 
     Caminho ausente devolve `(0, 0)`: quem chama decide se isso é divergência
@@ -83,13 +102,18 @@ def medir(raiz: str | os.PathLike[str]) -> tuple[int, int]:
     """
     if not os.path.exists(raiz):
         return 0, 0
+    padroes = excluidos or []
     erros: list[OSError] = []
     arquivos = 0
     total = 0
-    for dirpath, _dirs, files in os.walk(
+    for dirpath, dirs, files in os.walk(
         raiz, followlinks=False, onerror=erros.append
     ):
+        # Poda os diretórios excluídos antes de descer (rsync não entra neles).
+        dirs[:] = [d for d in dirs if not _excluido(d, padroes)]
         for nome in files:
+            if _excluido(nome, padroes):
+                continue
             caminho = os.path.join(dirpath, nome)
             try:
                 st = os.lstat(caminho)
@@ -106,10 +130,14 @@ def medir(raiz: str | os.PathLike[str]) -> tuple[int, int]:
 
 
 def comparar(
-    nome: str, origem: str, destino: str, vivo: bool = False
+    nome: str,
+    origem: str,
+    destino: str,
+    vivo: bool = False,
+    excluidos: list[str] | None = None,
 ) -> dict[str, object]:
-    arq_o, bytes_o = medir(origem)
-    arq_d, bytes_d = medir(destino)
+    arq_o, bytes_o = medir(origem, excluidos)
+    arq_d, bytes_d = medir(destino, excluidos)
     # A cópia é fria e roda SEM `--delete`: se um arquivo saiu da origem, ele
     # continua no destino de propósito (medido em 06/12 em OmegaDrakon-backups,
     # que foi reduzido depois da cópia: 12 arquivos lá, 4 cá). Sobra no destino
@@ -159,6 +187,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--destino-base", required=True, help="raiz do backup na HD")
     ap.add_argument("--pares", default=str(_pares_padrao()),
                     help="manifesto nome=subcaminho")
+    ap.add_argument("--excluir", default=str(_pares_padrao().with_name("excluir.txt")),
+                    help="padrões que não entram na conta (padrão: excluir.txt ao lado)")
     ap.add_argument("--json", action="store_true", help="saída em JSON")
     args = ap.parse_args(argv)
 
@@ -173,6 +203,7 @@ def main(argv: list[str] | None = None) -> int:
     if not os.path.isdir(args.origem_base):
         print(f"ERRO: origem inexistente: {args.origem_base}", file=sys.stderr)
         return 2
+    excluidos = ler_excluidos(args.excluir)
 
     try:
         resultados = [
@@ -181,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
                 os.path.join(args.origem_base, sub),
                 os.path.join(args.destino_base, nome),
                 vivo=nome in FONTES_VIVAS,
+                excluidos=excluidos,
             )
             for nome, sub in pares
         ]

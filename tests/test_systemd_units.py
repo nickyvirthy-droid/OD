@@ -94,6 +94,30 @@ def test_cache_de_cinco_minutos_evita_systemctl_a_cada_health(
     assert len(chamadas) == 4
 
 
+def test_timers_corrigidos_nao_disparam_o_service_na_ativacao() -> None:
+    """`Requires=` em timer faz o sistema rodar o serviço na ativação.
+
+    Casos reais: `od-suplentes` reprovava em todo boot (corrigido 04/12) e
+    `od-io-probe` disparava fora do `OnBootSec`; em 06/12 descobrimos que a
+    sonda estava instalada DUAS vezes (system + user) e as duas rodavam a cada
+    5 min brigando pelo mesmo `data/io_monitor.json.tmp` — a que perdesse levava
+    `PermissionError` na gravação.
+
+    Os demais timers (`od-pg-dump`, `od-os-updater`, `od-ociosidade`,
+    `od-memory-consolidate`, `od-pg-restore`) ainda usam `Requires=`: é o mesmo
+    padrão, mas fora do escopo deste lote (anotado no TODO, não silenciado).
+    """
+    raiz = Path(__file__).resolve().parent.parent / "systemd"
+    for nome in ("od-suplentes.timer", "od-io-probe.timer"):
+        linhas = [
+            l.strip()
+            for l in (raiz / nome).read_text(encoding="utf-8").splitlines()
+            if not l.lstrip().startswith("#")
+        ]
+        assert not any(l.startswith("Requires=") for l in linhas), nome
+        assert any(l.startswith("WantedBy=") for l in linhas), nome
+
+
 def test_timer_dos_suplentes_nao_dispara_o_service_no_boot() -> None:
     """`Requires=` no timer disparava a sonda na hora do boot.
 

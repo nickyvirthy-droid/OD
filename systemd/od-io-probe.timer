@@ -1,6 +1,10 @@
 [Unit]
 Description=Timer da sonda de latencia (a cada 5 minutos)
-Requires=od-io-probe.service
+# Sem Requires=: ao ativar o timer o systemd dispara o serviço NA HORA, sem
+# esperar o OnBootSec (mesmo defeito do od-suplentes.timer, corrigido em
+# 04/12). Instalar esta unit DUAS vezes (system e user) também é erro: as duas
+# rodavam a cada 5 min e brigavam pelo mesmo data/io_monitor.json.tmp — a que
+# perdesse levava PermissionError (causa medida em 06/12). Uma unit, um dono.
 
 [Timer]
 # 3 min após o boot (deixa o od-core subir) e a cada 5 min depois.
