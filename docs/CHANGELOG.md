@@ -12,6 +12,61 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.0] — PÓS-BOOT CONFERE E REMONTA AS HDs (causa do TERM no fsck) 🜂 (2026-12-06)
+
+**Sem bump** — infra/ferramenta, nada no app (precedente de 04/12).
+Autor: **Freebuff (Buffy)** — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"prossiga. apk ja atualizei"*.
+
+### 1. Achado: por que o `fsck` da MIDIA morreu no boot de 04/12
+
+No boot de 04/12 o `systemd-fsck` da MIDIA foi morto com **SIGTERM** 7 s
+depois de `MIDIA: recovering journal`, `/home/alex/dados` ficou sem montar
+(`nofail` engoliu) e ninguém foi avisado.
+
+**Medido agora, no journal:**
+
+- boots **-4 (06/11), -3 (26/11) e -2 (02/12)**: `MIDIA: clean` em <1 s, unit
+  `Finished` — nunca falhou;
+- boot **-1 (04/12)**: ``Starting`` 15:15:18 → `recovering journal` →
+  `15:15:25 Main process exited, code=killed, status=15/TERM` →
+  `Failed with result 'signal'` → `Stopped`, **sem** linha `Stopping`,
+  **sem** `Timed out`, **sem** OOM, **sem** disconnect USB no kernel,
+  `TimeoutStartUSec=infinity`;
+- a unit tem `BindsTo=dev-disk-by\x2duuid-<MIDIA>.device`; `Conflicts=` só
+  com `shutdown.target` (que não foi acionado).
+
+**Causa:** não é o disco nem o `fsck` falhando — é um **stop job do systemd**
+que chega pela dependência `BindsTo=` no device. Durante o replay do journal o
+`blkid` deixa de ler o superbloco por instantes, o udev remove o link
+`/dev/disk/by-uuid/…`, o `.device` sai do ar e a unit é parada. É a assinatura
+do bug aberto **systemd#43695** (relato equivalente em
+home-assistant/supervisor#7374, com o mesmo `recovering journal` →
+`status=15/TERM` → `Stopped` sem `Stopping`). Não é defeito nosso, e o único
+caminho de "consertar a causa" é um *workaround* global no systemd — fica
+como decisão do dono (registrado no TODO).
+
+### 2. Defesa implementada (o que dá para garantir daqui)
+
+`tools/validar_pos_reboot.py` (unit `od-pos-reboot.service`, roda sozinha no
+boot e avisa no Telegram) passou a **conferir as duas HDs do fstab** e, se o
+ponto não estiver montado, **tentar montar com a própria unit**
+(`systemctl start home-alex-dados.mount` / `mnt-Arquivos.mount`) e esperar até
+20 s. Resultado no relatório (`HDs: dados=montado, Arquivos=montado`) e em
+`data/pos_reboot.json`; `remontado` e `fora do ar` contam como problema — o
+fsck interrompido não é refeito sozinho no mesmo boot, então quem tenta de
+novo tem de ser esse validador.
+
+### 3. Prova
+
+- `tests/test_validar_pos_reboot.py`: **27 passed** (3 novos — remontou;
+disco ausente não mente; montagem fora vira problema no relatório e no texto).
+- Execução real no host: `🟢 Pós-reboot OK — checagem manual` · `/health: up ·
+37 checks` · `HDs: dados=montado, Arquivos=montado`.
+- **Continua com o dono:** trocar a MIDIA para a USB traseira (físico) e
+  decidir sobre o drop-in que zera o `BindsTo=` (não aplicado: mudança global
+  de comportamento do systemd).
+
 ## [1.48.0] — HD DAS MÍDIAS: ALVO ÚNICO DO SNAPSHOT, VERIFICADOR DO DIA E BACKUP QUINZENAL 🜂 (2026-12-05)
 
 **Bump MINOR**, versionCode **2089**.

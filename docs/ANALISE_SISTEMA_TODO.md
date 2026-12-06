@@ -2321,24 +2321,32 @@ dono. O que já existe e o que falta está em cada item.
         (`verificar_apk_versao.py`: OK; build de 03/12 21:32) — falta o dono
         instalar por cima. O mapa nativo com MapLibre fica para o fim, se o
         dono quiser.
-- [ ] **MIDIA (HD "Filmes") na USB frontal desconecta ao religar** (info do
-      dono 04/12: *"ela esta encaixada na usb frontal e toda vez que relo ela
-      desconecta"*) — no boot de 04/12 o fsck dela foi morto com TERM e o
-      `nofail` do fstab deixou `/home/alex/dados` sem montar (kiwix 14 → 12
-      ZIM e 74 WARNs de `tocadas.txt`; restaurado no turno). **Evidência da
-      varredura de boots (04/12, tarde):** boots -1 (02/12), -2 (26/11) e -3
-      (06/11) montaram **normais** — é intermitente, não sistemático; e no
-      boot de 04/12 o kernel registrou **0 disconnect USB** (o device
-      enumerou às 15:15:17 e nunca caiu), `TimeoutStartUSec=infinity` (não
-      foi timeout do systemd), nenhum I/O error e nenhuma linha `Stopping` —
-      o fsck estava em `MIDIA: recovering journal` e recebeu TERM 7 s depois;
-      **o remetente exato do TERM segue não confirmado** (regra: não
-      adivinhar — se recidivar, capturar com `journalctl -o verbose` +
-      `systemctl show` no momento). Resolve: **(a)** trocar a HD de porta
-      (físico, com o dono — a traseira USB 3 costuma ser mais estável) e/ou
-      **(b)** mecanismo de auto-remount quando o device aparecer (timer/udev
-      que monta se o fstab não montou), para o sistema se recuperar sozinho
-      sem depender de sessão manual.
+- [x] **MIDIA (HD "Filmes") na USB frontal desconecta ao religar** —
+      **CAUSA MEDIDA 06/12 + DEFESA IMPLEMENTADA** (autor: Freebuff/Buffy). O
+      `TERM` **não** veio do disco nem de timeout: foi um **stop job do
+      systemd**, que a unit `systemd-fsck@.service` recebe por
+      `BindsTo=<by-uuid>.device` quando o link do device sai do ar; com
+      `recovering journal` em andamento o `blkid` deixa de ler o superbloco, o
+      udev remove o `/dev/disk/by-uuid/…` e a unit é parada — assinatura
+      idêntica ao bug aberto **systemd#43695** (relato equivalente em
+      home-assistant/supervisor#7374: `recovering journal` → `status=15/TERM`
+      → `Stopped`, sem `Stopping`, sem OOM, sem timeout). Confirmado por
+      medição nos boots: -4 (06/11), -3 (26/11) e -2 (02/12) fizeram
+      `MIDIA: clean` em <1 s e nunca caíram; no boot -1 (04/12) o replay
+      levou >7 s e a unit morreu em `Failed with result 'signal'`.
+      **Defesa implementada:** `tools/validar_pos_reboot.py` agora confere as
+      duas HDs do fstab e **remonta** a que ficou de fora
+      (`systemctl start <unit>` + espera), reportando no Telegram e em
+      `data/pos_reboot.json` — antes o fsck morto deixava `/home/alex/dados`
+      vazio e ninguém era avisado. **Prova:** `tests/test_validar_pos_reboot.py`
+      **27 passed** (3 testes novos: remontou / disco ausente / vira problema)
+      e execução real no host `HDs: dados=montado, Arquivos=montado`.
+      **Continua com o dono:** (a) trocar a HD para a USB traseira (físico);
+      (b) decidir sobre o *workaround* de raiz — drop-in
+      `systemd-fsck@.service.d/` zerando `BindsTo=` (elimina o stop, mas
+      deixa o fsck rodar num device que pode ter saído); não aplicado por
+      ser mudança global de comportamento do systemd.
+
 - [ ] **Verificação do backup externo comparar de verdade** — o
       `backup_externo.sh` imprime `du -sb` de origem/destino mas **não
       compara**: em 04/12 o log mostrou divergência (que era só o `du -sb`

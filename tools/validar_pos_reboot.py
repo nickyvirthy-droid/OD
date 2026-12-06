@@ -16,6 +16,8 @@ O que confere:
   * serviços de usuário (`od-core`, `od-llm`, `od-orchestrator`,
     `od-azura-proxy`) e de sistema (`postgresql`, `docker`);
   * timers (`od-os-updater.timer`, `od-io-probe.timer`) ativos;
+  * as HDs do fstab (`/home/alex/dados`, `/mnt/Arquivos`) — e **remonta** a que
+    ficou de fora, porque o `fsck` morto no boot não é refeito sozinho;
   * `/var/run/reboot-required` (deve ter sumido) e kernel em execução.
 
 Estado em `data/pos_reboot.json` (o painel/journal conferem depois) e uma
@@ -61,6 +63,20 @@ PREFIXO_TRANSITORIO = "tool_"   # ferramentas em container
 # da unit com folga para Telegram.
 JANELA_TRANSITORIOS_S = 60
 INTERVALO_TRANSITORIOS_S = 5
+# HDs do fstab e a unit de montagem de cada uma. Motivo de existirem aqui
+# (06/12, causa medida no boot de 04/12): o `systemd-fsck` da MIDIA foi
+# parado com SIGTERM 7 s depois de começar o `recovering journal` — não foi
+# falha do disco, foi um stop job do systemd (a unit tem `BindsTo=` no
+# `.device` e a corrida udev/blkid do systemd#43695 derruba o link por-label
+# no meio do replay). Como o fstab tem `nofail`, o boot passou com
+# `/home/alex/dados` vazio: kiwix caiu de 14 para 12 ZIM e o od-core encheu o
+# journal de WARN de `tocadas.txt`. O fsck interrompido **não** é refeito
+# sozinho no mesmo boot; então o validador confere e remonta.
+MONTAGENS = (
+    ("/home/alex/dados", "home-alex-dados.mount"),
+    ("/mnt/Arquivos", "mnt-Arquivos.mount"),
+)
+ESPERA_REMONTAGEM_S = 20
 
 
 def eh_check_transitorio(nome: str) -> bool:
@@ -81,6 +97,39 @@ def _cmd(cmd: list[str], timeout: int = 20) -> tuple[int, str]:
         return r.returncode, (r.stdout or r.stderr).strip()
     except (OSError, subprocess.SubprocessError) as exc:
         return 1, f"{type(exc).__name__}: {exc}"
+
+
+def _montado(ponto: str) -> bool:
+    """Ponto está montado agora? (`ismount` não segue link simbólico.)"""
+    try:
+        return os.path.ismount(ponto)
+    except OSError:
+        return False
+
+
+def verificar_montagens(
+    pontos=MONTAGENS, espera_s: int = ESPERA_REMONTAGEM_S
+) -> dict[str, str]:
+    """Confere cada HD do fstab e tenta montar a que ficou de fora.
+
+    Devolve `{ponto: montado|remontado|fora do ar (motivo)}`. A tentativa de
+    montagem é a mesma unit que o udev/fstab usam (`systemctl start`), então
+    se o disco estiver plugado e o fsck apenas não concluiu, ele monta agora.
+    """
+    resultado: dict[str, str] = {}
+    for ponto, unit in pontos:
+        if _montado(ponto):
+            resultado[ponto] = "montado"
+            continue
+        _, saida = _cmd(["systemctl", "start", unit], timeout=60)
+        limite = time.time() + max(0, espera_s)
+        while not _montado(ponto) and time.time() < limite:
+            time.sleep(1)
+        if _montado(ponto):
+            resultado[ponto] = "remontado"
+        else:
+            resultado[ponto] = f"fora do ar ({saida or 'systemctl sem resposta'})"
+    return resultado
 
 
 def reboot_pendente() -> bool:
@@ -200,6 +249,8 @@ def coletar() -> dict[str, Any]:
         _, out = _cmd(["systemctl", "is-active", nome])
         timers[nome] = out
 
+    montagens = verificar_montagens()
+
     _, kernel = _cmd(["uname", "-r"])
     flag = reboot_pendente()
 
@@ -225,6 +276,11 @@ def coletar() -> dict[str, Any]:
     for nome, estado in timers.items():
         if estado not in ("active", "waiting"):
             problemas.append(f"timer {nome}: {estado}")
+    for ponto, estado in montagens.items():
+        # `remontado` conta como problema de propósito: a HD só ficou de fora
+        # porque o boot não conseguiu montá-la, e o dono precisa saber disso.
+        if estado != "montado":
+            problemas.append(f"HD {ponto} não montada no boot: {estado}")
     if flag:
         problemas.append("reboot ainda pendente (/var/run/reboot-required existe)")
 
@@ -240,6 +296,7 @@ def coletar() -> dict[str, Any]:
         "espera_transitorios_s": saude.get("_espera_transitorios_s"),
         "servicos": servicos,
         "timers": timers,
+        "montagens": montagens,
         "kernel": kernel,
         "reboot_pendente": flag,
         "problemas": problemas,
@@ -272,6 +329,13 @@ def texto_relatorio(r: dict[str, Any]) -> str:
         f"kernel: {r.get('kernel')} · reboot pendente: "
         + ("sim" if r.get("reboot_pendente") else "não"),
     ]
+    if r.get("montagens"):
+        linhas.append(
+            "HDs: "
+            + ", ".join(
+                f"{Path(p).name}={e}" for p, e in r["montagens"].items()
+            )
+        )
     if r.get("containers_pendentes"):
         linhas.append(
             "containers ainda fora do ar: " + ", ".join(r["containers_pendentes"])

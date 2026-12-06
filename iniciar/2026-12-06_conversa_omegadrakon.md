@@ -75,10 +75,59 @@ Dec 06 03:50:18  Verificação do snapshot HD | alvo=hd_midias
 3. USB frontal da MIDIA desconecta ao religar — hardware, com o dono.
 4. Dono instalar o APK **1.48.0+2089** quando quiser.
 
+## §7 — Segunda ordem do dono: *"prossiga. apk ja atualizei"*
+
+APK 1.48.0+2089 instalado pelo dono → pendência 4 de §6 **fechada**. Segui
+para o item 1 da sequência: a **causa do `TERM` no `systemd-fsck` da MIDIA**
+(regra 25).
+
+### Causa medida (journal, boot a boot)
+
+| Boot | Resultado do fsck da MIDIA |
+|---|---|
+| -4 (06/11) | `MIDIA: clean` <1 s → `Finished` |
+| -3 (26/11) | `MIDIA: clean` → `Finished` |
+| -2 (02/12) | `MIDIA: clean` <1 s → `Finished` |
+| **-1 (04/12)** | `recovering journal` → **`15:15:25 status=15/TERM`** → `Failed with result 'signal'` → `Stopped` |
+
+No boot -1: **sem** linha `Stopping`, **sem** `Timed out`, **sem** OOM,
+**sem** disconnect USB (device enumerou 15:15:17 e nunca caiu),
+`TimeoutStartUSec=infinity`, e `Conflicts=` só com `shutdown.target` (não
+acionado). A unit tem `BindsTo=dev-disk-by\x2duuid-<MIDIA>.device`.
+
+**Veredito:** o TERM veio de um **stop job do systemd** pela dependência
+`BindsTo=` no device — durante o replay do journal o `blkid` não lê o
+superbloco por instantes, o udev tira o link `/dev/disk/by-uuid/…`, o
+`.device` sai do ar e a unit é parada. É a assinatura do bug aberto
+**systemd#43695** (relato equivalente em home-assistant/supervisor#7374).
+Nada de defeito no disco (o `fsck -n` de 04/12 deu `clean`) nem no nosso
+código.
+
+### Defesa implementada
+
+`tools/validar_pos_reboot.py` (roda no boot via `od-pos-reboot.service` e
+avisa no Telegram) agora confere as **duas HDs do fstab** e remonta a que
+ficou de fora (`systemctl start <unit>` + espera de até 20 s). `remontado` e
+`fora do ar` contam como **problema** — antes o fsck morto deixava
+`/home/alex/dados` vazio em silêncio.
+
+**Prova:** `tests/test_validar_pos_reboot.py` **27 passed** (3 novos);
+execução real no host: `🟢 Pós-reboot OK` · `/health: up · 37 checks` ·
+`HDs: dados=montado, Arquivos=montado`.
+
+**Continua com o dono:** (a) trocar a MIDIA para a USB traseira (físico);
+(b) decidir sobre o drop-in que zera o `BindsTo=` do `systemd-fsck@` — não
+aplicado por ser mudança global de comportamento do systemd.
+
 ---
 
-## §7 — Registro
+## §8 — Registro
 
-Nada foi alterado neste turno além do registro (só leitura e medição).
-Arquivos: `iniciar/session.json` (entrada `retomada_2026_12_06`),
-`iniciar/ATRIBUICOES.md` e esta transcrição.
+- `iniciar/session.json` → entradas `retomada_2026_12_06` e
+  `fsck_midia_causa_e_defesa_2026_12_06`.
+- `iniciar/ATRIBUICOES.md` → seções de 06/12.
+- `docs/CHANGELOG.md` → seção de 06/12 (sem bump: infra, nada no app).
+- `docs/ANALISE_SISTEMA_TODO.md` → checkbox da MIDIA fechado com a causa
+  medida e a defesa.
+- Arquivos alterados: `tools/validar_pos_reboot.py`,
+  `tests/test_validar_pos_reboot.py`.

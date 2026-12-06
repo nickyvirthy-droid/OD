@@ -1,4 +1,26 @@
 {
+  "fsck_midia_causa_e_defesa_2026_12_06": {
+    "updated_at": "2026-12-06T11:05:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (06/12 10:5x): 'prossiga. apk ja atualizei' — seguir a sequencia do checkpoint; o APK 1.48.0+2089 foi instalado por ele (pendencia fechada).",
+    "causa_medida": "O TERM no systemd-fsck da MIDIA no boot de 04/12 NAO foi disco, fsck reprovando nem timeout: foi um stop job do systemd entregue pela dependencia BindsTo=dev-disk-by-uuid-<MIDIA>.device. Durante o 'recovering journal' o blkid nao consegue ler o superbloco por instantes, o udev retira o link /dev/disk/by-uuid/..., o .device sai do ar e a unit e parada. Assinatura do bug aberto systemd#43695 (relato equivalente com o mesmo padrao em home-assistant/supervisor#7374).",
+    "evidencia": "journal por boot: -4 (06/11), -3 (26/11) e -2 (02/12) = 'MIDIA: clean' em <1 s e 'Finished'; boot -1 (04/12) = Starting 15:15:18, 'recovering journal', 15:15:25 'Main process exited, code=killed, status=15/TERM', 'Failed with result signal', 'Stopped' SEM linha 'Stopping', SEM 'Timed out', SEM OOM, SEM disconnect USB (device enumerou as 15:15:17 e nunca caiu), TimeoutStartUSec=infinity, Conflicts= so shutdown.target (nao acionado). fsck -n de 04/12 = clean, ou seja o volume nao tinha defeito.",
+    "defesa_implementada": "tools/validar_pos_reboot.py (unit od-pos-reboot.service, roda no boot e avisa no Telegram) passa a conferir as duas HDs do fstab (MONTAGENS: /home/alex/dados -> home-alex-dados.mount e /mnt/Arquivos -> mnt-Arquivos.mount) e, se o ponto nao estiver montado, tenta montar com a propria unit e espera ate 20 s (ESPERA_REMONTAGEM_S). Resultado no relatorio ('HDs: dados=montado, Arquivos=montado') e em data/pos_reboot.json; 'remontado' e 'fora do ar' contam como problema, porque a HD so ficou de fora por falha do boot e o dono precisa saber. Motivo do comentario no codigo: o fsck interrompido nao e refeito sozinho no mesmo boot.",
+    "prova": "tests/test_validar_pos_reboot.py 27 passed (3 novos: remonta HD que ficou fora; disco ausente nao mente; montagem fora vira problema no relatorio/texto). Execucao real no host: '🟢 Pos-reboot OK - checagem manual, uptime 443 min', '/health: up - 37 checks', 'HDs: dados=montado, Arquivos=montado'.",
+    "bump": "Sem bump (infra/ferramenta, nada no app) — mesmo criterio de 04/12.",
+    "arquivos": [
+      "tools/validar_pos_reboot.py",
+      "tests/test_validar_pos_reboot.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-06_conversa_omegadrakon.md"
+    ],
+    "em_aberto": "(1) Dono: trocar a MIDIA para a USB traseira (fisico). (2) Dono decidir sobre o workaround de raiz: drop-in em systemd-fsck@.service.d zerando BindsTo= — elimina o stop, mas deixa o fsck rodar num device que pode ter saido; NAO aplicado por ser mudanca global do systemd. (3) Aposta a confirmar se recidivar: capturar com journalctl -o verbose. (4) Servidor local do Bot API segue adiado por decisao dele.",
+    "proximo_passo": "Sequencia: item seguinte do backlog do TODO (proximo aberto na ordem: 'Verificacao do backup externo comparar de verdade' — trocar du -sb por soma de bytes dos arquivos).",
+    "transcricao": "iniciar/2026-12-06_conversa_omegadrakon.md"
+  },
   "retomada_2026_12_06": {
     "updated_at": "2026-12-06T10:45:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

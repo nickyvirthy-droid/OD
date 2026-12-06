@@ -9,6 +9,53 @@
 
 ---
 
+## 06/12/2026 — Causa do `TERM` no fsck da MIDIA medida e defesa no pós-boot
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"prossiga. apk ja atualizei"* (APK 1.48.0+2089 instalado por ele — pendência
+fechada; seguimos para o item 1 da sequência).
+
+### Causa (medida, não suposta)
+
+No boot de 04/12 o `systemd-fsck` da MIDIA foi morto com **SIGTERM** 7 s
+depois de `MIDIA: recovering journal`. Comparando boots:
+
+| Boot | fsck da MIDIA |
+|---|---|
+| -4 (06/11), -3 (26/11), -2 (02/12) | `MIDIA: clean` <1 s → `Finished` |
+| **-1 (04/12)** | `recovering journal` → `status=15/TERM` → `Failed with result 'signal'` → `Stopped` |
+
+Sem linha `Stopping`, sem `Timed out`, sem OOM, sem disconnect USB,
+`TimeoutStartUSec=infinity`, `Conflicts=` só `shutdown.target`. A unit tem
+`BindsTo=` no `.device` do by-uuid: durante o replay o `blkid` não lê o
+superbloco por instantes, o udev tira o link, o `.device` cai e a unit é
+parada — assinatura do **systemd#43695** (equivalente em
+home-assistant/supervisor#7374). O disco estava íntegro (`fsck -n` clean).
+
+### Defesa implementada
+
+`tools/validar_pos_reboot.py` agora confere as duas HDs do fstab e **remonta**
+a que ficou de fora (`systemctl start <unit>`, espera até 20 s), reportando no
+Telegram e em `data/pos_reboot.json`. `remontado`/`fora do ar` = problema:
+o fsck interrompido não é refeito sozinho no mesmo boot.
+
+### Arquivos
+
+- `tools/validar_pos_reboot.py` (modificado: `MONTAGENS`, `_montado`,
+  `verificar_montagens`, relatório e `problemas`)
+- `tests/test_validar_pos_reboot.py` (modificado: fixture de isolamento do
+  host + 3 testes novos; **27 passed**)
+- `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md` (checkbox fechado),
+  `iniciar/session.json`, esta entrada e a transcrição do dia
+
+### Estado
+
+Pronto; sem bump (infra, nada no app). Fica com o dono: trocar a MIDIA para a
+USB traseira e decidir sobre o drop-in que zera o `BindsTo=`. **Próximo item da
+sequência:** comparação real no backup externo (`du -sb` → soma de bytes).
+
+---
+
 ## 06/12/2026 — Retomada por checkpoint: duas pendências provadas fechadas
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
