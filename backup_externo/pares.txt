@@ -1,12 +1,12 @@
 # Omega Drakon — manifesto do backup externo (HD "Backups")
-#
+
 # Formato: nome=subcaminho
 #   nome       -> pasta no destino (DEST_ROOT/<nome>)
 #   subcaminho -> relativo à origem (/src, que é /home/alex no host)
-#
+
 # É lido pelo backup_externo.sh (para copiar) e pelo
 # tools/verificar_backup_externo.py (para conferir). Uma lista só, dois usos.
-#
+
 # POLÍTICA (ordem do dono, 06/12): aqui vai o SISTEMA Omega Drakon e o que ele
 # usa para operar. NÃO vai ferramenta de IA que se reinstala nem lixo gerado
 # pelo próprio sistema. Saíram em 06/12: `.local/share/opencode` (25 GB, dados
@@ -15,8 +15,8 @@
 # reinstalam. Também ficam de fora `.venv` (6,6 GB), caches e `data/captures`
 # (ver excluir.txt) e `/home/alex/dados/od_snapshots` (26 GB: são snapshots da
 # própria MIDIA, não do sistema).
+
 OmegaDrakon=OmegaDrakon
 omegadrakon-tools_zim=omegadrakon-tools/zim
 dados_od-zim=dados/od-zim
-dados_musicas=dados/musicas
 3D=3D

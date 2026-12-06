@@ -3,6 +3,11 @@
 # OMEGA DRAKON — Setup do servidor (itens 1.7–1.10 da v1.0.0)
 # Uso: sudo bash runtime/setup/setup-server.sh
 # Executar no nicky-server como root ou com sudo.
+#
+# Disco de dados (item 1.10), opcional:
+#   OD_DADOS_DISCO=/dev/sdX   disco a montar (default: o maior sem mountpoint,
+#                             fora do disco do sistema)
+#   OD_DADOS_FORMATAR=1       autoriza mkfs.ext4 (destrutivo; default: não)
 # =============================================================================
 set -euo pipefail
 
@@ -90,26 +95,85 @@ chmod 600 "$OD_ENV"
 echo
 
 # ---------------------------------------------------------------------------
-# 1.10 — Montar disco sdb1
+# 1.10 — Montar disco de dados (SEMPRE por UUID, nunca por /dev/sdX)
+#
+# Nome de device muda com a ordem de plug: em 06/12 a MIDIA voltou como sdb
+# (era sdc) só por trocar de porta USB. Por isso o fstab é escrito com
+# UUID= e a escolha do disco é explícita:
+#   OD_DADOS_DISCO=/dev/sdX   disco a montar (default: o único candidato)
+#   OD_DADOS_FORMATAR=1       autoriza mkfs.ext4 (destrutivo; default: não)
 # ---------------------------------------------------------------------------
-echo "💾 [1.10] Montando disco sdb1 (Seagate 1 TB)..."
+MONTAGEM=/home/alex/dados
+echo "💾 [1.10] Montando disco de dados em $MONTAGEM..."
 
-if mount | grep -q '/dev/sdb1'; then
-    echo "   ✅ /dev/sdb1 já está montado"
+UUID_DADOS="$(findmnt -no UUID --target "$MONTAGEM" 2>/dev/null || true)"
+
+if [ -n "$UUID_DADOS" ]; then
+    echo "   ✅ já montado (UUID=$UUID_DADOS)"
+    linhas_fstab="$(grep -c "^UUID=$UUID_DADOS[[:space:]]" /etc/fstab || true)"
+    if [ "$linhas_fstab" -eq 0 ]; then
+        echo "UUID=$UUID_DADOS $MONTAGEM ext4 defaults,noatime,nofail 0 2" >> /etc/fstab
+        echo "   ✅ linha por UUID acrescentada ao fstab"
+    else
+        echo "   ✅ fstab já tem a entrada por UUID"
+    fi
+elif grep -qE "[[:space:]]${MONTAGEM}[[:space:]]" /etc/fstab; then
+    echo "   ⏳ fstab já aponta $MONTAGEM; montando..."
+    mkdir -p "$MONTAGEM"
+    mount "$MONTAGEM"
+    UUID_DADOS="$(findmnt -no UUID --target "$MONTAGEM" 2>/dev/null || true)"
+    echo "   ✅ montado (UUID=$UUID_DADOS)"
 else
-    mkdir -p /home/alex/dados
-    # Formata apenas se não tiver filesystem
-    if ! blkid /dev/sdb1 | grep -q 'TYPE='; then
-        mkfs.ext4 /dev/sdb1
-        echo "   ✅ Filesystem ext4 criado em /dev/sdb1"
+    # Escolhe o disco pela maior partição sem mountpoint, fora do disco do sistema.
+    if [ -z "${OD_DADOS_DISCO:-}" ]; then
+        RAIZ="$(findmnt -no SOURCE /)"
+        # A raiz aqui é LVM: o disco do sistema é a cadeia inteira (dm, sda3, sda).
+        # Sem isso, a partição LVM (sem mountpoint) entraria como candidata.
+        CADEIA_SISTEMA="$(lsblk -spno NAME "$RAIZ" | xargs -r -n1 basename | tr '\n' ' ')"
+        CANDIDATOS="$(lsblk -lpno NAME,TYPE,MOUNTPOINT \
+            | awk '$2=="part" && $3=="" {print $1}' \
+            | while read -r dev; do
+                nome="$(basename "$dev")"
+                pai="$(basename "$(lsblk -no PKNAME "$dev")")"
+                case " $CADEIA_SISTEMA " in
+                    *" $nome "*|*" $pai "*) continue ;;
+                esac
+                # tamanho por sysfs (legível sem root); blockdev como reserva
+                tam="$(cat "/sys/class/block/$nome/size" 2>/dev/null || blockdev --getsize64 "$dev" 2>/dev/null || echo 0)"
+                printf '%s %s\n' "$tam" "$dev"
+            done | sort -n | tail -1 | awk '{print $2}')"
+        if [ -z "$CANDIDATOS" ]; then
+            echo "   ❌ nenhum disco de dados desplugado/encontrado."
+            echo "      Ligue o disco e rode de novo, ou informe OD_DADOS_DISCO=/dev/sdX."
+            exit 1
+        fi
+        OD_DADOS_DISCO="$CANDIDATOS"
     fi
-    mount /dev/sdb1 /home/alex/dados
-    chown alex:alex /home/alex/dados
-    # Adiciona ao fstab para automount
-    if ! grep -q '/dev/sdb1' /etc/fstab; then
-        echo '/dev/sdb1 /home/alex/dados ext4 defaults,noatime 0 2' >> /etc/fstab
+    echo "   → disco escolhido: $OD_DADOS_DISCO"
+
+    mkdir -p "$MONTAGEM"
+    if ! blkid "$OD_DADOS_DISCO" | grep -q 'TYPE='; then
+        if [ "${OD_DADOS_FORMATAR:-0}" != "1" ]; then
+            echo "   ❌ $OD_DADOS_DISCO não tem filesystem."
+            echo "      Se for o disco certo e puder ser apagado, rode com"
+            echo "      OD_DADOS_FORMATAR=1. Nada foi tocado."
+            exit 1
+        fi
+        mkfs.ext4 "$OD_DADOS_DISCO"
+        echo "   ✅ Filesystem ext4 criado em $OD_DADOS_DISCO"
     fi
-    echo "   ✅ /dev/sdb1 montado em /home/alex/dados"
+
+    UUID_DADOS="$(blkid -s UUID -o value "$OD_DADOS_DISCO")"
+    if [ -z "$UUID_DADOS" ]; then
+        echo "   ❌ não consegui ler o UUID de $OD_DADOS_DISCO"
+        exit 1
+    fi
+    fstype="$(blkid -s TYPE -o value "$OD_DADOS_DISCO")"
+    echo "UUID=$UUID_DADOS $MONTAGEM $fstype defaults,noatime,nofail 0 2" >> /etc/fstab
+    systemctl daemon-reload
+    mount "$MONTAGEM"
+    chown alex:alex "$MONTAGEM"
+    echo "   ✅ montado (UUID=$UUID_DADOS) e no fstab por UUID"
 fi
 
 echo
@@ -130,7 +194,7 @@ echo "UFW:"
 ufw status | head -10
 echo
 echo "Disco:"
-df -h /home/alex/dados 2>/dev/null || echo "   (sdb1 não montado)"
+df -h "$MONTAGEM" 2>/dev/null || echo "   ($MONTAGEM não montado)"
 echo
 echo "💡 Lembre-se de:"
 echo "   1. Reiniciar o OD: systemctl --user restart od-core.service"

@@ -48,9 +48,9 @@ def _pares_padrao() -> Path:
             return candidato
     return candidatos[-1]
 # Fontes que crescem durante a cópia: o próprio sistema (o od-core escreve em
-# data/, o site recebe APK) e o acervo de músicas (faixas novas). Comparar por
-# igualdade daria falso alarme de "backup incompleto".
-FONTES_VIVAS = ("OmegaDrakon", "dados_musicas")
+# data/, o site recebe APK). Não há mais fonte viva de músicas pois o acervo
+# deixa de ser copiado para o backup externo — se precisar, baixa-se do repo.
+FONTES_VIVAS = ("OmegaDrakon",)
 
 
 def ler_pares(caminho: Path) -> list[tuple[str, str]]:

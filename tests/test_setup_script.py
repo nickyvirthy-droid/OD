@@ -58,13 +58,27 @@ class TestSetupScript:
         assert "OD_SELF_REPAIR_ENABLED" in script
         assert "OD_NOTIFIER_ENABLED" in script
 
-    def test_mount_sdb1(self, script: str) -> None:
-        assert "/dev/sdb1" in script
-        assert "mkfs.ext4" in script
-        assert "mount /dev/sdb1" in script
+    def test_mount_por_uuid(self, script: str) -> None:
+        # Nome de device muda com a porta USB (sdc -> sdb em 06/12): o fstab
+        # tem de ser escrito por UUID, nunca por /dev/sdX.
+        assert "findmnt -no UUID" in script
+        assert "blkid -s UUID -o value" in script
+        assert "UUID=$UUID_DADOS $MONTAGEM" in script
+        assert "/dev/sdb1" not in script
 
-    def test_fstab_sdb1(self, script: str) -> None:
-        assert "/dev/sdb1 /home/alex/dados ext4" in script
+    def test_montagem_idempotente(self, script: str) -> None:
+        # Rodar duas vezes não pode duplicar linha no fstab.
+        assert "grep -c \"^UUID=$UUID_DADOS" in script
+        assert "fstab já tem a entrada por UUID" in script
+
+    def test_mkfs_exige_autorizacao(self, script: str) -> None:
+        # Formatar apaga dados: só com OD_DADOS_FORMATAR=1 explícito.
+        assert "mkfs.ext4" in script
+        assert 'OD_DADOS_FORMATAR' in script
+        guarda = script.index('if [ "${OD_DADOS_FORMATAR:-0}" != "1" ]')
+        comando = script.rindex("\n        mkfs.ext4 \"$OD_DADOS_DISCO\"")
+        assert guarda < comando
+        assert "Nada foi tocado" in script
 
     def test_idempotent(self, script: str) -> None:
         # Script deve verificar se cada item já existe antes de criar
