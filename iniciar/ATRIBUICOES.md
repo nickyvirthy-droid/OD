@@ -9,6 +9,50 @@
 
 ---
 
+## 06/12/2026 — Retomada por checkpoint: duas pendências provadas fechadas
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"leia iniciar"*. Nenhuma mudança de código — leitura, medição e registro.
+
+### Estado medido
+
+Boot 06/12 03:33; HEAD == origin/master == `76114a9`; árvore só com
+`iniciar/session.json` (diff = registro automático do restart do od-core,
+PID 1257). `od-core` active desde 03:33:41; HD MIDIA (`sdc1`, 752 G livres)
+e Arquivos (`sdd1`, 120 G livres) montadas — o defeito de mount do boot de
+04/12 **não repetiu**. Containers todos Up 7 hours; timer do `od-suplentes`
+armado (próximo 10:45).
+
+### Fechado 1 — 1ª completa do backup quinzenal subiu
+
+Journal 05/12 **14:37:43** `Quinzenal enviado | … | partes=225 | tipo=completa
+| ciclo=1`; estado `data/offsite_quinzenal_state.json`: completa de
+**11.288.410.475 B**, sha256 `2ab5a876…`, 225 partes, base
+`snapshot_od-2026-12-05_0353`. O `/health degraded` de 05/12 ("quinzenal
+nunca enviado") fica resolvido por esse envio.
+
+### Fechado 2 — prova do `od-suplentes` em boot real (pendente desde 04/12)
+
+`journalctl -u od-suplentes.service -b`: **0 "failed"**. Primeiro run
+03:43:34 (10 min pós-boot) → `✓ llama … ✓ kiwix: 14 ZIM … todos provados`;
+runs horários seguintes idênticos. A remoção do `Requires=` do timer está
+provada em reboot de verdade. Verificador do snapshot também confirmou
+(`03:50:18 … motivo=snapshot_do_dia`).
+
+### Arquivos
+
+- `iniciar/session.json` (modificado: entrada `retomada_2026_12_06`)
+- `iniciar/ATRIBUICOES.md` (modificado: esta entrada)
+- `iniciar/2026-12-06_conversa_omegadrakon.md` (novo)
+
+### Estado
+
+Pronto — nada pela metade. **Próximo item da sequência (regra 27):** causa do
+`TERM` no `systemd-fsck` da MIDIA no boot de 04/12 (no boot de 06/12 não
+reproduziu). Segue adiado por decisão do dono: servidor local do Bot API.
+
+---
+
 ## 04/12/2026 — Higiene de arquivo: `iniciar/` e `backups/` reduzidos (pedido do dono)
 
 **Autor:** OpenCode (MiMo) — pedido do dono: *"o sistema já está começando a

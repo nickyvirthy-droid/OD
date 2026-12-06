@@ -1,4 +1,21 @@
 {
+  "retomada_2026_12_06": {
+    "updated_at": "2026-12-06T10:45:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono (06/12 10:3x): 'leia iniciar' — retomada pelo checkpoint (regras 3/4/24a), sem pedido de mudança ainda.",
+    "estado_medido": "Boot 06/12 03:33 (uptime 7h no momento da leitura); HEAD == origin/master == 76114a9 ('Encerra turno: HD Backups desmontada e registro final da release 1.48.0'); árvore com iniciar/session.json modificado — diff é só o registro automático do restart do od-core (PID 1257, commit 76114a9, 03:33:41; a entrada antiga de 29/11 saiu da janela do arquivo), nada de outra IA a preservar. od-core active desde 03:33:41 (MainPID 1257, 2,0 G, 42 tasks, /health exige X-API-Key). HDs montadas e sem repetição do defeito de 04/12: /home/alex/dados = sdc1 916G/752G livres (14%) e /mnt/Arquivos = sdd1 916G/120G livres (87%). Containers todos Up 7 hours (kiwix, backup-externo, observabilidade). Timer od-suplentes horário ativo (próximo 10:45).",
+    "pendencia_fechada_upload": "A 1ª completa do quinzenal TERMINOU: journal 05/12 14:37:43 'Quinzenal enviado | arquivo=od-completa-2026-12-05_1339.tar.gz | partes=225 | tipo=completa | ciclo=1' e 14:37:46 'Backup quinzenal enviado'. Estado em data/offsite_quinzenal_state.json: ultimo = completa 11.288.410.475 B, sha256 2ab5a876…, 225 partes, snapshot/base snapshot_od-2026-12-05_0353, ciclo 1. O /health degraded de 05/12 ('quinzenal nunca enviado') fica resolvido por esse envio.",
+    "pendencia_fechada_od_suplentes": "A prova no boot real que faltava (pedida em 04/12) está FECHADA: journalctl -u od-suplentes.service -b = 0 linhas 'failed'; primeiro run 06/12 03:43:34 (10 min pós-boot, como o OnBootSec manda) com '✓ llama: modelo carregado' + '✓ kiwix: 14 ZIM no catálogo' + 'resultado: todos provados'; runs horários seguintes idem (04:43, 07:44, 08:45, 09:45). A remoção do Requires= do timer está provada em reboot de verdade.",
+    "verificador_snapshot": "Verificação do snapshot do dia confirmada de novo no boot novo: 06/12 03:50:18 'Verificação do snapshot HD | alvo=hd_midias | acao=confirmar | motivo=snapshot_do_dia'.",
+    "em_aberto": "(1) Causa do TERM no systemd-fsck da MIDIA no boot de 04/12 segue sem confirmação (no boot de 06/12 a MIDIA montou normal, então não reproduziu). (2) Servidor local do Bot API (2000 MB => 6 partes) adiado por decisão do dono: precisa api_id/api_hash + bot dedicado. (3) USB frontal da MIDIA desconecta ao religar — hardware, com o dono. (4) Dono instalar o APK 1.48.0+2089 quando quiser.",
+    "proximo_passo": "Sequência (regra 27): investigar a causa do TERM no fsck da MIDIA de 04/12 (único item técnico aberto da lista). Nada foi alterado neste turno além do registro — só leitura e medição.",
+    "arquivos": [
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-06_conversa_omegadrakon.md (novo)"
+    ],
+    "transcricao": "iniciar/2026-12-06_conversa_omegadrakon.md"
+  },
   "hd_midias_alvo_unico_verificador_quinzenal_2026_12_05": {
     "updated_at": "2026-12-05T13:55:00-03:00",
     "autor": "OpenCode (MiMo)",
@@ -7818,15 +7835,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 224905,
-      "commit": "4ad9093",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T04:15:46-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 286625,
       "commit": "d2bcbba",
       "branch": "master",
@@ -8083,6 +8091,15 @@
       "commit": "11cf912",
       "branch": "master",
       "iniciado_em": "2026-12-05T13:39:44-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 1257,
+      "commit": "76114a9",
+      "branch": "master",
+      "iniciado_em": "2026-12-06T03:33:41-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
