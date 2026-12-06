@@ -152,9 +152,27 @@ instância da Arquivos também sem `BindsTo`; `systemd-analyze verify` sem erro;
 `tests/test_systemd_units.py` **8 passed** (teste novo). O efeito só aparece no
 **próximo boot** com journal sujo.
 
+## §9 — MIDIA de volta na USB traseira: tudo verde
+
+O dono *"feito. prossiga"*. O disco enumerou **11:24:02** como `usb 2-3`
+(barramento SuperSpeed 2 = traseira) e **mudou de nome**: agora é
+**`/dev/sdb1`**, não mais `sdc1` — motivo de fstab e udev usarem UUID.
+
+- a regra `99-omega-hds.rules` montou sozinha às **11:24:06**
+  (`Mounted home-alex-dados.mount`, 752 G livres, 14% usado);
+- `docker start od-kiwix azuracast od-backup-externo` + `systemctl --user
+  start od-core` → os quatro `Up`;
+- **prova:** `sonda_suplentes.py` → `✓ llama` · `✓ kiwix: 14 ZIM no catálogo`
+  · `todos provados`; `/health` → `ok=true status=up 37 checks`, **0 falhas**.
+
+**Achado registrado no TODO (não corrigido de propósito):**
+`runtime/setup/setup-server.sh` ainda assume `/dev/sdb1` fixo (mount, mkfs e
+linha do fstab por device). É instalador de máquina nova, não roda no servidor
+em operação; trocar por UUID exige teste real e virou checkbox no backlog.
+
 ---
 
-## §9 — Registro
+## §10 — Registro
 
 - `iniciar/session.json` → entradas `retomada_2026_12_06` e
   `fsck_midia_causa_e_defesa_2026_12_06`.
@@ -166,5 +184,5 @@ instância da Arquivos também sem `BindsTo`; `systemd-analyze verify` sem erro;
   `tests/test_validar_pos_reboot.py`, `systemd/systemd-fsck@.service`,
   `systemd/install-fsck-override.sh`, `tests/test_systemd_units.py`.
 - `iniciar/session.json` → também `midia_trocada_de_porta_e_override_fsck_2026_12_06`.
-- **Pendente até o dono plugar a MIDIA na traseira:** o udev monta sozinho;
-  depois subir `od-kiwix`, `azuracast`, `od-backup-externo` e `od-core`.
+- **Fechado:** MIDIA na USB traseira (`sdb1`) montada pelo udev às 11:24:06,
+  serviços de volta e `/health` `up` com 37 checks e 0 falhas.

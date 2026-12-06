@@ -41,8 +41,20 @@ Efeito real só no próximo boot com journal sujo.
 
 ### Estado
 
-Pronto; sem bump (infra). **Pendente:** dono plugar a MIDIA na traseira →
-udev monta → subir `od-kiwix`, `azuracast`, `od-backup-externo` e `od-core`.
+Pronto; sem bump (infra).
+
+### Retorno da HD (11:24, USB traseira) — fechado
+
+Dono: *"feito. prossiga"*. O disco enumerou **`usb 2-3`** (SuperSpeed 2) e
+mudou de nome para **`/dev/sdb1`** (era `sdc1`). A regra udev montou sozinha
+às **11:24:06** (`Mounted home-alex-dados.mount`, 752 G livres). Serviços
+religados: `od-kiwix`, `azuracast`, `od-backup-externo` + `od-core`.
+**Prova:** `✓ llama` · `✓ kiwix: 14 ZIM` · `todos provados`; `/health`
+`ok=true status=up` com **37 checks, 0 falhas**.
+
+**Achado registrado (não corrigido de propósito):** `runtime/setup/setup-server.sh`
+ainda usa `/dev/sdb1` fixo (mount/mkfs/fstab por device) — instalador de máquina
+nova, não roda no servidor em operação; virou checkbox no TODO.
 
 ---
 

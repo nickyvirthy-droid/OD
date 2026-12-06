@@ -97,6 +97,14 @@ parado de propósito para não gravar em `/home/alex/dados` vazio enquanto o
 disco está fora (foi o que criou os diretórios órfãos em 04/12). **Cabo
 seguro.**
 
+**Retorno (11:24, USB traseira):** o disco enumerou como **`usb 2-3`** na
+barramento SuperSpeed e virou **`/dev/sdb1`** (antes `sdc1` — nome de device
+muda, é por isso que fstab e udev usam UUID). A regra udev montou sozinha
+(`Mounted home-alex-dados.mount`, 752 G livres) e os serviços voltaram:
+`od-kiwix`, `azuracast` e `od-backup-externo` + `od-core`. **Prova:** sonda dos
+suplentes `✓ llama` · `✓ kiwix: 14 ZIM` · `todos provados`; `/health`
+`ok=true status=up 37 checks`, 0 falhas.
+
 ## [1.48.0] — HD DAS MÍDIAS: ALVO ÚNICO DO SNAPSHOT, VERIFICADOR DO DIA E BACKUP QUINZENAL 🜂 (2026-12-05)
 
 **Bump MINOR**, versionCode **2089**.

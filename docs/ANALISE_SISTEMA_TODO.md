@@ -2353,6 +2353,17 @@ dono. O que já existe e o que falta está em cada item.
       **Continua com o dono:** só o físico — passar a MIDIA para a USB traseira
       (HD desmontada e liberada em 06/12, cabo seguro).
 
+- [ ] **`runtime/setup/setup-server.sh` ainda assume `/dev/sdb1`** (achado
+      06/12, ao voltar a MIDIA como `sdb` em vez de `sdc`): o instalador
+      antigo faz `mount /dev/sdb1 /home/alex/dados`, `mkfs.ext4 /dev/sdb1` e
+      grava a linha do fstab pelo caminho de device. Nome de device muda com
+      a ordem de plug — o fstab e as regras udev já usam UUID, o script
+      ficou para trás (e o `grep -q '/dev/sdb1'` no fstab acrescentaria linha
+      duplicada, já que hoje a entrada é por UUID). Resolve: trocar por
+      `UUID=` (ou `by-uuid`), tornar a checagem idempotente e ajustar
+      `tests/test_setup_script.py`. Não corrigido em 06/12 por ser instalador
+      de máquina nova (não roda no servidor em operação) e por exigir teste
+      real para não piorar o que hoje funciona.
 - [ ] **Verificação do backup externo comparar de verdade** — o
       `backup_externo.sh` imprime `du -sb` de origem/destino mas **não
       compara**: em 04/12 o log mostrou divergência (que era só o `du -sb`
