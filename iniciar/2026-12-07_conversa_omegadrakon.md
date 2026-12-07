@@ -129,3 +129,37 @@ essas opções forem todas resolvidas"* — o checkbox **não é para fechar**;
 fica aberto de propósito até ele atualizar o site (aí a lista de opções muda
 e se leva o que faltar para o app). Os 3 sub-itens entregues (Rádio,
 Marketplace, Páginas) permanecem `[x]`. Anotado no próprio item do TODO.
+
+## 8. "App por papel" entregue: abas escondidas + aba Casa + APK 2090 (07/12)
+
+Fluxo do turno: o dono perguntou se a escolha das abas escondidas ainda
+valia (*"decidimos que a melhor escolha era abas escondidas. Ainda pensa
+assim?"*), ouviu a confirmação (1 app; o recorte por papel já é do
+servidor; vários apps triplicariam build/política 9/9 sem ganho de
+segurança) e ordenou **"pode fazer"**.
+
+- **Filtro no `OdHome`:** `initialIndex` → `initialTab` (chave estável —
+  índice quebra quando o recorte muda a ordem); papel do `GET /auth/me`
+  no boot: admin 10 abas (9 + **Casa**) · família 6 (com Casa) · user 5 ·
+  401/403 (modo avançado) 2 (Chat+Config) · papel fora do mapa = user.
+  `/auth/me` fora do ar mantém o admin — abas são UX, o gate é do
+  servidor (`core/security/permissions.py`).
+- **Aba "Casa"** (`app/lib/screens/casa_screen.dart`): `ha_lights` lista
+  luzes/tomadas; `ha_device_control` liga/desliga passando pela
+  **confirmação de 2 passos do servidor** (diálogo → 2ª chamada com os
+  MESMOS params; chave user+entidade+ação, TTL 120 s), `user_id` do
+  `/auth/me`, **releitura real** após cada comando, cancelar não executa,
+  erro honesto quando o HA está fora do ar. `OdApi` ganhou `_executaData`
+  (devolve o `data` cru), `getHaLights` e `controlHaDevice`.
+- **Bump 2089 → 2090 (checklist §5):** pubspec, `_APP_VERSION_CODE`,
+  card do site. `build_apk.sh`: 1ª tentativa falhou por `JAVA_HOME`
+  (mesmo caso de 05/12 — `JAVA_HOME=/home/alex/jdk` +
+  `ANDROID_HOME=/home/alex/android-sdk`); APKs publicados (`aapt`:
+  versionCode 2090 nos dois) e par 2089 arquivado em
+  `backups/apk-v1.48.0-2089/` para rollback.
+- **Prova:** `flutter analyze` No issues found · `flutter test` **293
+  passed / 2 skipped** (10 novos) · gate do servidor **6343 passed / 24
+  skipped / 0 failed** · migração Filmes em paralelo **277 OK / 0
+  falhas** (fase remux).
+- Registros: TODO `[x]`, CHANGELOG (seção "2ª parte" de 07/12),
+  README_VERSAO (nova seção no topo), session.json, ATRIBUICOES.

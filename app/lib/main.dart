@@ -15,6 +15,7 @@ import 'screens/tasks_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/radio_screen.dart';
 import 'screens/registry_screen.dart';
+import 'screens/casa_screen.dart';
 import 'screens/login_screen.dart';
 
 /// OmegaDrakon — Interface Viva no bolso 🐉
@@ -87,7 +88,10 @@ class _OdRootState extends State<OdRoot> {
   late final OdApi _api;
   bool _ready = false;
   bool _authenticated = false;
-  int _initialIndex = 0;
+  // Chave estável da aba inicial (não índice): o recorte por papel muda a
+  // ordem e a quantidade de abas — 'chat'/'config' são achados na lista
+  // filtrada do papel de quem entrou.
+  String _initialTab = 'chat';
 
   // Auto-atualização (v1.7.0): o servidor anuncia a versão publicada e o
   // app oferece a troca sem ninguém abrir o site. v1.31.0 (item B): o
@@ -267,24 +271,23 @@ class _OdRootState extends State<OdRoot> {
     unawaited(PushService.instance.attach(_api));
     setState(() {
       _authenticated = true;
-      _initialIndex = 0;
+      _initialTab = 'chat';
     });
   }
 
   void _onAdvanced() {
     // Modo avançado: vai direto às Configurações (API key do servidor).
-    // 9ª aba: Chat(0) · Ações(1) · Painel(2) · Rádio(3) · Verificar(4) ·
-    //          Status(5) · Downloads(6) · Tarefas(7) · Config(8) — a ordem
-    //          tem que casar com `screens` e com `destinations` lá embaixo.
+    // A aba 'config' é chave estável — no modo avançado (sem sessão) o
+    // recorte é [chat, config] e a entrada cai nela por construção.
     setState(() {
       _authenticated = true;
-      _initialIndex = 8;
+      _initialTab = 'config';
     });
   }
 
   void _onSettingsSaved() {
     unawaited(PushService.instance.attach(_api));
-    setState(() => _initialIndex = 0);
+    setState(() => _initialTab = 'chat');
   }
 
   @override
@@ -304,7 +307,7 @@ class _OdRootState extends State<OdRoot> {
     } else {
       home = OdHome(
         api: _api,
-        initialIndex: _initialIndex,
+        initialTab: _initialTab,
         onSettingsSaved: _onSettingsSaved,
       );
     }
@@ -314,16 +317,60 @@ class _OdRootState extends State<OdRoot> {
   }
 }
 
+/// Aba do OdHome: chave estável (sobrevive à troca de papel), rótulo,
+/// ícones e a tela correspondente.
+class _Aba {
+  const _Aba({
+    required this.chave,
+    required this.rotulo,
+    required this.icone,
+    required this.iconeSelecionado,
+    required this.tela,
+  });
+
+  final String chave;
+  final String rotulo;
+  final IconData icone;
+  final IconData iconeSelecionado;
+  final Widget tela;
+}
+
+/// Quais abas cada papel vê — o recorte é UX, quem GATE é o servidor
+/// (`core/security/permissions.py` + handlers), então esconder aqui não
+/// protege nada e mostrar a mais também não: no pior caso a ação é negada
+/// na hora com a mensagem do próprio servidor.
+///
+/// - `admin`: tudo (as 9 de sempre + Casa);
+/// - `familia`: herda as leituras do user + a única escrita do lar (Casa);
+/// - `user`: leitura (Chat, Painel, Rádio, Verificar) + Config;
+/// - `anonymous` (modo avançado, sem sessão): só o suficiente para
+///   configurar — Chat e Config.
+///
+/// Papel fora do mapa (banco editado à mão) cai em `user` — o mesmo
+/// fail-safe do `_role()` do servidor.
+const Map<String, List<String>> _abasPorPapel = <String, List<String>>{
+  'admin': [
+    'chat', 'acoes', 'painel', 'radio', 'verificar',
+    'status', 'downloads', 'tarefas', 'casa', 'config',
+  ],
+  'familia': ['chat', 'painel', 'radio', 'verificar', 'casa', 'config'],
+  'user': ['chat', 'painel', 'radio', 'verificar', 'config'],
+  'anonymous': ['chat', 'config'],
+};
+
 class OdHome extends StatefulWidget {
   const OdHome({
     super.key,
     required this.api,
-    this.initialIndex = 0,
+    this.initialTab = 'chat',
     required this.onSettingsSaved,
   });
 
   final OdApi api;
-  final int initialIndex;
+
+  /// Chave da aba inicial (`chat`, `config`, …) — resolvida DENTRO das
+  /// abas visíveis do papel; se o papel não tiver a aba, cai na primeira.
+  final String initialTab;
   final VoidCallback onSettingsSaved;
 
   @override
@@ -331,83 +378,159 @@ class OdHome extends StatefulWidget {
 }
 
 class _OdHomeState extends State<OdHome> {
-  late int _currentIndex;
+  /// Papel vindo de `GET /auth/me`.
+  ///
+  /// Padrão `admin` enquanto não responde OU quando a chamada falha: as
+  /// abas são UX e o gate é do servidor — enxugar a barra do dono por
+  /// causa de um 500 na leitura seria pior do que deixar uma aba a mais
+  /// que o servidor nega na hora. O recorte só estreita com resposta
+  /// explícita do servidor (`user`/`familia`/`anonymous`).
+  String _papel = 'admin';
+
+  /// id da conta logado (para a confirmação de 2 passos da aba Casa).
+  String _userId = '';
+
+  late String _abaAtual;
 
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex;
+    _abaAtual = widget.initialTab;
+    _carregarPapel();
   }
+
+  Future<void> _carregarPapel() async {
+    String papel;
+    String userId = '';
+    try {
+      final me = await widget.api.getMe();
+      papel = '${me['role'] ?? 'user'}';
+      final user = me['user'];
+      if (user is Map) userId = '${user['id'] ?? ''}';
+    } on OdApiError catch (e) {
+      if (e.statusCode != 401 && e.statusCode != 403) {
+        return; // 5xx/corpo estranho: mantém o padrão (gate é do servidor)
+      }
+      // 401/403: sessão inválida ou ausente = modo avançado, sem conta.
+      papel = 'anonymous';
+      userId = '';
+    } catch (_) {
+      return; // rede fora do ar: idem — as abas que dependem de servidor
+      // falham do jeito honesto de sempre
+    }
+    if (!mounted) return;
+    setState(() {
+      _papel = papel;
+      _userId = userId;
+    });
+  }
+
+  /// As 10 abas possíveis, na ordem canônica (só as do papel saem na barra).
+  List<_Aba> _todasAbas() => [
+        _Aba(
+          chave: 'chat',
+          rotulo: 'Chat',
+          icone: Icons.chat_outlined,
+          iconeSelecionado: Icons.chat,
+          tela: ChatScreen(api: widget.api),
+        ),
+        _Aba(
+          chave: 'acoes',
+          rotulo: 'Ações',
+          icone: Icons.bolt_outlined,
+          iconeSelecionado: Icons.bolt,
+          tela: ActionsScreen(api: widget.api),
+        ),
+        _Aba(
+          chave: 'painel',
+          rotulo: 'Painel',
+          icone: Icons.dashboard_outlined,
+          iconeSelecionado: Icons.dashboard,
+          tela: DashboardScreen(api: widget.api),
+        ),
+        _Aba(
+          chave: 'radio',
+          rotulo: 'Rádio',
+          icone: Icons.radio_outlined,
+          iconeSelecionado: Icons.radio,
+          tela: RadioScreen(api: widget.api),
+        ),
+        _Aba(
+          chave: 'verificar',
+          rotulo: 'Verificar',
+          icone: Icons.workspace_premium_outlined,
+          iconeSelecionado: Icons.workspace_premium,
+          tela: RegistryScreen(api: widget.api),
+        ),
+        _Aba(
+          chave: 'status',
+          rotulo: 'Status',
+          icone: Icons.monitor_heart_outlined,
+          iconeSelecionado: Icons.monitor_heart,
+          tela: StatusScreen(api: widget.api),
+        ),
+        _Aba(
+          chave: 'downloads',
+          rotulo: 'Downloads',
+          icone: Icons.download_outlined,
+          iconeSelecionado: Icons.download,
+          tela: DownloadsScreen(api: widget.api),
+        ),
+        _Aba(
+          chave: 'tarefas',
+          rotulo: 'Tarefas',
+          icone: Icons.list_alt_outlined,
+          iconeSelecionado: Icons.list_alt,
+          tela: TasksScreen(api: widget.api),
+        ),
+        _Aba(
+          chave: 'casa',
+          rotulo: 'Casa',
+          icone: Icons.home_outlined,
+          iconeSelecionado: Icons.home,
+          tela: CasaScreen(api: widget.api, userId: _userId),
+        ),
+        _Aba(
+          chave: 'config',
+          rotulo: 'Config',
+          icone: Icons.settings_outlined,
+          iconeSelecionado: Icons.settings,
+          tela: SettingsScreen(api: widget.api, onSaved: widget.onSettingsSaved),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) {
-    final screens = [
-      ChatScreen(api: widget.api),
-      ActionsScreen(api: widget.api),
-      DashboardScreen(api: widget.api),
-      RadioScreen(api: widget.api),
-      RegistryScreen(api: widget.api),
-      StatusScreen(api: widget.api),
-      DownloadsScreen(api: widget.api),
-      TasksScreen(api: widget.api),
-      SettingsScreen(api: widget.api, onSaved: widget.onSettingsSaved),
+    final todas = _todasAbas();
+    final visiveis = <_Aba>[
+      for (final chave in _abasPorPapel[_papel] ?? _abasPorPapel['user']!)
+        ...todas.where((aba) => aba.chave == chave),
     ];
+
+    var indice = 0;
+    for (var i = 0; i < visiveis.length; i++) {
+      if (visiveis[i].chave == _abaAtual) {
+        indice = i;
+        break;
+      }
+    }
 
     return Scaffold(
       body: SafeArea(
-        child: screens[_currentIndex],
+        child: visiveis[indice].tela,
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
+        selectedIndex: indice,
         onDestinationSelected: (index) {
-          setState(() => _currentIndex = index);
+          setState(() => _abaAtual = visiveis[index].chave);
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.chat_outlined),
-            selectedIcon: Icon(Icons.chat),
-            label: 'Chat',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bolt_outlined),
-            selectedIcon: Icon(Icons.bolt),
-            label: 'Ações',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard),
-            label: 'Painel',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.radio_outlined),
-            selectedIcon: Icon(Icons.radio),
-            label: 'Rádio',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.workspace_premium_outlined),
-            selectedIcon: Icon(Icons.workspace_premium),
-            label: 'Verificar',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.monitor_heart_outlined),
-            selectedIcon: Icon(Icons.monitor_heart),
-            label: 'Status',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.download_outlined),
-            selectedIcon: Icon(Icons.download),
-            label: 'Downloads',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.list_alt_outlined),
-            selectedIcon: Icon(Icons.list_alt),
-            label: 'Tarefas',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: 'Config',
-          ),
+        destinations: [
+          for (final aba in visiveis)
+            NavigationDestination(
+              icon: Icon(aba.icone),
+              selectedIcon: Icon(aba.iconeSelecionado),
+              label: aba.rotulo,
+            ),
         ],
       ),
     );

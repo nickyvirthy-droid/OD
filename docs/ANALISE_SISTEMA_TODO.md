@@ -1110,7 +1110,7 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `[AUTORIZACAO]`, gerados 09:08–10:30) e **`teste_orquestrador.py`
       (raiz)** (158 linhas, 0 `test_*`). Árvore medida depois: **0 não
       rastreados**; gate completo = **5382 passed / 19 skipped / 0 falha**.
-- [ ] **App por papel: 1 app com abas escondidas vs vários apps** — ideia do
+- [x] **App por papel: 1 app com abas escondidas vs vários apps** — ideia do
       dono (15/11): "o APP está ficando complicado para os usuários… um
       usuário comum não precisa da aba admin; um familiar seria bom ter uma
       aba de botões para ligar as luzes, outra coisa que o comum não pode
@@ -1121,7 +1121,33 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       triplicaria build/versionamento/política 9/9 sem ganho de segurança;
       entrega nova: aba **"Casa"** com botões data-driven (luzes/tomadas via
       `ha_device_control`) e filtro de abas no `OdHome` por `role`.
-      **Aguardando decisão do dono.**
+      **ENTREGUE 07/12** — o dono reafirmou a escolha (*"decidimos que a
+      melhor escolha era abas escondidas"*) e ordenou *"pode fazer"*.
+      **Filtro no `OdHome`:** seleção por **chave estável** de aba (o
+      `initialIndex` virou `initialTab` — índice quebra quando o recorte
+      muda a ordem); papel lido no `GET /auth/me` no boot. **admin** vê as
+      9 de sempre + **Casa** (10) · **família** Chat·Painel·Rádio·
+      Verificar·**Casa**·Config · **user** Chat·Painel·Rádio·Verificar·
+      Config · **sem sessão** (401/403 = modo avançado) só Chat·Config ·
+      papel fora do mapa cai em `user` (mesmo fail-safe do `_role()` do
+      servidor). Enquanto o `/auth/me` não responde (5xx/rede) mantém o
+      recorte do admin: as abas são **UX**, o **gate continua sendo do
+      servidor** — enxugar a barra do dono por um 500 na leitura seria
+      pior que uma aba a mais que o servidor nega na hora.
+      **Aba "Casa"** (`app/lib/screens/casa_screen.dart`): lista luzes e
+      tomadas com `ha_lights` e liga/desliga com `ha_device_control`
+      respeitando a **confirmação de 2 passos do próprio servidor**
+      (1ª chamada devolve `needs_confirmation` → diálogo → 2ª com os
+      MESMOS params executa; chave user+entidade+ação, TTL 120 s), com o
+      `user_id` vindo do `/auth/me` e **releitura do estado real** depois
+      de cada comando (o servidor é a fonte de verdade; cancelar não
+      executa nada). **Prova:** `flutter analyze` **No issues found**;
+      `flutter test` **293 passed / 2 skipped** (10 novos: 4 da Casa —
+      lista, 2-passos, cancelar, HA fora do ar — + 6 das abas por papel);
+      APK **1.48.0+2090** publicado em `site/` (`aapt dump badging`:
+      versionCode **2090** nos dois APKs) com o par 2089 arquivado em
+      `backups/apk-v1.48.0-2089/` (rollback). Gate do servidor: **6343
+      passed / 24 skipped / 0 failed**.
 - [x] **Rádio: excluir música e liberar músicas de cantores bloqueados**
       (pedidos 2 e 3 do `txt.txt`, 17/11) — **ENTREGUE 17/11:**
       `integrations/radio_cantores.py` (listas `data/musicas_bloqueadas.txt` e

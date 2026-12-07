@@ -6175,3 +6175,19 @@ docs só se acrescentam).
 
 **Em aberto:** Arquivos em **92% (72 G livres)** — a retenção semanal do
 snapshot passa a consumir esse espaço; quando apertar, é ordem do dono.
+
+---
+
+**App por papel — abas escondidas + aba "Casa" + APK 2090 (07/12, OpenCode/MiMo):**
+pedido do dono (*"decidimos que a melhor escolha era abas escondidas… pode
+fazer"*). `OdHome` filtra as abas por papel lido no `GET /auth/me` com chave
+estável (`initialTab`): admin 10 (9 + **Casa**) · família 6 (com Casa) ·
+user 5 · sem sessão 2 · papel fora do mapa = user; `/auth/me` fora do ar
+mantém admin (abas são UX, **gate é do servidor**). Aba **Casa**
+(`casa_screen.dart`): `ha_lights` + `ha_device_control` com a confirmação de
+2 passos do servidor, releitura real pós-comando. Bump **1.48.0+2090**
+(pubspec, `_APP_VERSION_CODE`, card do site), APKs publicados (`aapt`:
+2090), par 2089 arquivado em `backups/apk-v1.48.0-2089/`. Prova:
+`flutter analyze` limpo · `flutter test` **293/2** (10 novos) · gate
+**6343 passed / 24 skipped / 0 failed** · migração paralela 277 OK / 0
+falhas.

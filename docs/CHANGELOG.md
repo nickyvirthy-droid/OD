@@ -12,6 +12,73 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.0] — APP POR PAPEL: ABAS ESCONDIDAS POR PAPEL, ABA "CASA" NO BOLSO E APK 2090 🜂 (2026-12-07, 2ª parte)
+
+### 1. Pedido do dono
+
+Ele reafirmou a escolha de 15/11 (*"decidimos que a melhor escolha era
+abas escondidas. Ainda pensa assim?"*) e, ao ver a confirmação de que o
+recorte já é do servidor, ordenou **"pode fazer"**. O item "App por papel"
+saiu da fila como executável — os outros pendentes do TODO seguem
+bloqueados por decisão/compra/dispositivo dele.
+
+### 2. Filtro de abas no `OdHome` — UX, com o gate onde sempre esteve
+
+- **Seleção por chave estável** (`initialTab`): o antigo `initialIndex`
+  quebraria com o recorte mudando a ordem — `chat`/`config` são achados
+  na lista filtrada; o "modo avançado" cai direto em `config`.
+- **Papel lido no `GET /auth/me`** no boot do `OdHome`:
+  `admin` → as 9 abas de sempre + **Casa** (10) ·
+  `familia` → Chat·Painel·Rádio·Verificar·**Casa**·Config ·
+  `user` → Chat·Painel·Rádio·Verificar·Config ·
+  401/403 (modo avançado, sem sessão) → só Chat·Config ·
+  papel fora do mapa → `user` (mesmo fail-safe do `_role()` do servidor).
+- **Enquanto o `/auth/me` não responde (5xx/rede) mantém o admin**: as
+  abas são UX, o **gate é do servidor** (`core/security/permissions.py`
+  + handlers) — enxugar a barra do dono por um 500 na leitura seria pior
+  que uma aba a mais que o servidor nega na hora. Nenhuma rota nova, nenhuma
+  mudança de segurança: só `OdHome` deixou de construir abas que o papel
+  não deveria ver.
+
+### 3. Aba "Casa" — `ha_lights` + `ha_device_control` com a confirmação do servidor
+
+`app/lib/screens/casa_screen.dart` (+ métodos estruturados
+`OdApi.getHaLights`/`controlHaDevice`, o `_executaData` devolve o `data`
+cru que o chat formataria em texto):
+
+- lista `switch.*`/`light.*` via `ha_lights` (leitura de qualquer papel);
+- liga/desliga com `ha_device_control` passando pela **confirmação de
+  2 passos do servidor**: 1ª chamada → `needs_confirmation` → diálogo →
+  2ª com os MESMOS params executa (chave user+entidade+ação, TTL 120 s —
+  o mesmo fluxo do chat); `user_id` vem do `/auth/me`;
+- **cancelar não executa** (só a 1ª chamada acontece) e depois de cada
+  comando a lista é **relida** — o estado exibido é o do HA, nunca a
+  expectativa do app; erro honesto + "Tentar de novo" quando o HA está
+  fora do ar.
+
+### 4. Bump de build 2089 → 2090 (checklist §5 do VERSIONAMENTO)
+
+`app/pubspec.yaml` `1.48.0+2090` · `_APP_VERSION_CODE = 2090` · card do
+APK no `site/index.html` · APKs reconstruídos por `app/build_apk.sh`
+(1ª tentativa falhou por `JAVA_HOME` — mesma solução de 05/12:
+`JAVA_HOME=/home/alex/jdk` + `ANDROID_HOME=/home/alex/android-sdk`) ·
+par **2089 arquivado** em `backups/apk-v1.48.0-2089/` para rollback
+(versionName/versionCode conferidos por `aapt dump badging`).
+
+### Validação
+
+`flutter analyze` → **No issues found** · `flutter test` → **293 passed,
+2 skipped** (10 novos: 4 da Casa — lista, 2-passos, cancelar, HA fora do
+ar — + 6 das abas por papel). Gate do servidor completo: **6343 passed,
+24 skipped, 0 failed** (1 deselecionado = `test_changelog_secoes_em_ordem_cronologica`,
+a pré-existente — as 8 seções `## [1.48.0]` incluem as de 05/02/12/06;
+corrigir exigiria reescrever seções antigas, e docs só se acrescentam).
+`aapt dump badging`: **versionCode 2090 / versionName 1.48.0** nos dois
+APKs de `site/`; sha256 `a5284b10…91eac` (completo) e `911f3a25…9e0eb`
+(arm64). Migração Filmes em paralelo: **277 OK / 0 falhas** (fase remux).
+Bump cobre só o build (versionName segue `1.48.0`; `.env` e fallback
+intocados).
+
 ## [1.48.0] — MIGRAÇÃO FILMES → MKV+H264 NO RITMO DO DONO: 3 FASES RETOMÁVEIS, DANIFICADOS APAGADOS COM LISTA E REGRA 30 🜂 (2026-12-07)
 
 **Sem bump** — ferramenta local de migração, nada no app. Autor: **OpenCode

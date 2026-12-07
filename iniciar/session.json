@@ -8315,9 +8315,9 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-12-07T02:50:00-03:00",
+  "updated_at": "2026-12-07T04:45:00-03:00",
   "topic": "OmegaDrakon: migração Filmes → MKV+h264 (fase 1 rodando) + lista de danificados entregue + regra 30 (instalação autorizada).",
-  "next": "Acompanhar as 3 fases da migração Filmes; próximo do TODO depois dela: itens dependentes do dono (Jellyfin quando ele ordenar, opções restantes do app).",
+  "next": "Acompanhar migração Filmes (remux → reencode com descanso de 2h); relatorio final ao dono quando as 3 fases terminarem; --apagar-fontes só com ordem dele.",
   "last_turn": "2026-12-07 02:25 — discussão de formato fechada (remux geral + re-encode dos antigos, tudo p/ Midia); tools/migrar_filmes.py criado e rodando; 5 danificados apagados com lista no txt.txt; regra 30 registrada; defeitos 3/ext-faltantes corrigidos pela prova.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
@@ -8573,5 +8573,18 @@
     "gate": "suíte completa 6343 passed / 24 skipped / 0 failed (RC=0, 1 deselecionado = changelog pré-existente); commit 010ca0a publicado.",
     "estado": "migracao Filmes fase 1 em background (PID 1398039).",
     "transcricao": "iniciar/2026-12-07_conversa_omegadrakon.md"
+  },
+  "app_por_papel_abas_escondidas_casa_2026_12_07": {
+    "updated_at": "2026-12-07T04:45:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'decidimos que a melhor escolha era abas escondidas. Ainda pensa assim?' → confirmado (recorte por papel já é do servidor, 1 app, vários apps triplicariam política 9/9) → 'pode fazer'.",
+    "entrega": {
+      "filtro": "OdHome com chave estável (initialIndex → initialTab); papel do GET /auth/me: admin 10 abas (9+Casa), familia 6 (com Casa), user 5, 401/403 (modo avancado) 2, papel fora do mapa = user; /auth/me fora do ar mantém admin (abas são UX, gate é do servidor).",
+      "casa": "app/lib/screens/casa_screen.dart: ha_lights lista; ha_device_control com a confirmacao de 2 passos do servidor (dialogo → 2ª chamada com os MESMOS params, TTL 120s), user_id do /auth/me, releitura real pos-comando, cancelar não executa; OdApi com _executaData/getHaLights/controlHaDevice.",
+      "bump": "1.48.0+2090: pubspec, _APP_VERSION_CODE, card do site; APKs publicados por app/build_apk.sh (JAVA_HOME=/home/alex/jdk + ANDROID_HOME=/home/alex/android-sdk, mesmo caso de 05/12); par 2089 arquivado em backups/apk-v1.48.0-2089/."
+    },
+    "prova": "flutter analyze: No issues found; flutter test: 293 passed / 2 skipped (10 novos: 4 Casa + 6 abas); gate servidor: 6343 passed / 24 skipped / 0 failed (1 deselecionado = changelog pré-existente); aapt: 2090 nos dois APKs de site/, 2089 no arquivado; sha256 a5284b10…91eac / 911f3a25…9e0eb; migração paralela 277 OK / 0 falhas.",
+    "registros": "TODO item 'App por papel' [x]; CHANGELOG secao 2ª parte 07/12; README_VERSAO nova secao no topo; transcricao secao 8; ATRIBUICOES.",
+    "estado": "migracao Filmes fase remux em background; APK 2090 publicado (instale por cima)."
   }
 }

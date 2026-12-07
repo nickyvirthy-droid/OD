@@ -658,7 +658,10 @@ class OdApi {
   Future<Map<String, dynamic>> getMe() async {
     final response = await _send('GET', Uri.parse('$baseUrl/auth/me'));
     if (response.statusCode != 200) {
-      throw OdApiError('auth/me falhou: ${response.statusCode}');
+      throw OdApiError(
+        'auth/me falhou: ${response.statusCode}',
+        statusCode: response.statusCode,
+      );
     }
     return jsonDecode(response.body);
   }
@@ -1036,6 +1039,21 @@ class OdApi {
     Map<String, dynamic>? params,
     bool confirm = false,
   }) async {
+    final data = await _executaData(actionName, params: params, confirm: confirm);
+    return _formatActionResult(actionName, data);
+  }
+
+  /// POST /executa devolvendo o `data` CRUDO da action (sem formatar).
+  ///
+  /// É a base de [executeAction] e das chamadas estruturadas da aba Casa:
+  /// o `data` de `ha_lights` é um MAPA com a lista de aparelhos e o de
+  /// `ha_device_control` carrega `needs_confirmation` — serializar em
+  /// texto (como o chat faz) destruiria o contrato.
+  Future<Object?> _executaData(
+    String actionName, {
+    Map<String, dynamic>? params,
+    bool confirm = false,
+  }) async {
     final response = await _send(
       'POST',
       Uri.parse('$baseUrl/executa'),
@@ -1051,7 +1069,7 @@ class OdApi {
         : null;
     final map = data is Map<String, dynamic> ? data : null;
     if (map != null && map['status'] == 'ok') {
-      return _formatActionResult(actionName, map['data']);
+      return map['data'];
     }
     if (map != null && map['error'] != null) {
       throw OdApiError(
@@ -1060,6 +1078,48 @@ class OdApi {
       );
     }
     throw OdApiError('Ação falhou: ${response.statusCode}');
+  }
+
+  /// Luzes e tomadas do lar (action `ha_lights` — leitura de qualquer papel).
+  ///
+  /// Contrato do `data`: `{ok, lights:[{entity, name, state, on}], total,
+  /// on, off}`; `ok:false` quando o Home Assistant está fora do ar lança
+  /// [OdApiError] com a mensagem honesta do servidor.
+  Future<List<Map<String, dynamic>>> getHaLights() async {
+    final data = await _executaData('ha_lights');
+    if (data is! Map<String, dynamic>) {
+      throw OdApiError('ha_lights sem retorno');
+    }
+    if (data['ok'] == false) {
+      throw OdApiError('${data['error'] ?? 'ha_lights indisponível'}');
+    }
+    final lights = data['lights'];
+    if (lights is! List) return const [];
+    return lights.whereType<Map<String, dynamic>>().toList(growable: false);
+  }
+
+  /// Liga/desliga UM aparelho (action `ha_device_control`) com a
+  /// confirmação de 2 passos embutida no servidor.
+  ///
+  /// 1ª chamada devolve `{needs_confirmation: true}` (registrada por
+  /// user+entidade+ação, TTL de 120 s); a 2ª com os MESMOS params executa.
+  /// [userId] entra no parâmetro `user_id` — mesma chave da confirmação
+  /// que o chat usa. Devolve o mapa cru para a tela decidir o próximo passo.
+  Future<Map<String, dynamic>> controlHaDevice({
+    required String entityId,
+    required bool on,
+    String userId = '',
+  }) async {
+    final data = await _executaData(
+      'ha_device_control',
+      params: {
+        'entity_id': entityId,
+        'on': on,
+        if (userId.isNotEmpty) 'user_id': userId,
+      },
+    );
+    if (data is Map<String, dynamic>) return data;
+    throw OdApiError('ha_device_control sem retorno');
   }
 
   /// Formata o resultado de uma action para exibição no chat da tela.

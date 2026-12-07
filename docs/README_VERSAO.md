@@ -7,6 +7,54 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.48.0] — APP POR PAPEL: ABAS ESCONDIDAS POR PAPEL E ABA "CASA" 🜂 (2026-12-07)
+
+**Bump BUILD**, versionCode **2089 → 2090** (versionName segue
+`1.48.0`). Fontes: `app/pubspec.yaml`,
+`integrations/api/server.py` (`_APP_VERSION_CODE`), `site/index.html`
+(card do APK) e `docs/CHANGELOG.md` (seção "2ª parte" de 07/12).
+
+### 1. Pedido
+
+O dono reafirmou a escolha de 15/11 (*"decidimos que a melhor escolha era
+abas escondidas… Ainda pensa assim?"*) e ordenou **"pode fazer"** quando
+viu que o recorte por papel já é do servidor (`/auth/me` devolve `role`;
+`familia` herda as leituras do `user` + a única escrita do lar
+`ha_device_control`). Objetivo declarado dele: o usuário comum não vê aba
+de operação, o familiar ganha botões de luz/tomada, o admin vê tudo.
+
+### 2. Entrega
+
+- **Filtro de abas no `OdHome` por chave estável** (`initialIndex` →
+  `initialTab`; índice quebraria com o recorte mudando a ordem), papel
+  lido no `GET /auth/me` no boot: admin 10 abas · família 6 (com
+  **Casa**) · user 5 · sem sessão (401/403) 2 (Chat+Config) · papel fora
+  do mapa cai em `user`. Sem resposta do `/auth/me` (5xx/rede) mantém o
+  admin — as abas são UX, o gate é do servidor.
+- **Aba "Casa"** (`app/lib/screens/casa_screen.dart`): luzes/tomadas via
+  `ha_lights` + `ha_device_control` com a **confirmação de 2 passos do
+  servidor** (diálogo → 2ª chamada com os mesmos params; cancelar não
+  executa) e releitura do estado real após cada comando. `OdApi` ganhou
+  `_executaData` (devolve o `data` cru), `getHaLights` e `controlHaDevice`.
+- **Bump de build:** pubspec `1.48.0+2090`, `_APP_VERSION_CODE = 2090`,
+  card do site; APKs reconstruídos por `app/build_apk.sh` (JAVA_HOME do
+  `jdk` portátil, como em 05/12) e publicados; par 2089 arquivado em
+  `backups/apk-v1.48.0-2089/`.
+
+### 3. Prova
+
+```
+flutter analyze                → No issues found! (7.1s)
+flutter test                   → 293 passed, 2 skipped  (10 novos)
+pytest tests/ -q (gate)        → 6343 passed, 24 skipped, 0 failed
+  (1 deselecionado = test_changelog_secoes_em_ordem_cronologica, pré-existente)
+aapt dump badging (site/*.apk) → versionCode 2090 / versionName 1.48.0 (os 2)
+aapt dump badging (backups/)   → versionCode 2089 / versionName 1.48.0 (os 2)
+sha256 site/OmegaDrakon.apk        a5284b102731d0faa9eef5d1686d144d34fb7b7f0ca09b48e80d8d63a3b91eac
+sha256 site/OmegaDrakon-arm64.apk  911f3a2593d190bbf8b6ac8236cfd70f6f3139bde3da4a3184b2f9231249e0eb
+migração Filmes (paralelo)         277 OK / 0 falhas (fase remux)
+```
+
 ## [1.48.0] — HD DAS MÍDIAS: ALVO ÚNICO DO SNAPSHOT, VERIFICADOR DO DIA E BACKUP QUINZENAL 🜂 (2026-12-05)
 
 **Bump MINOR**, versionCode **2089**. Fontes: `.env` (`OD_VERSION`),
