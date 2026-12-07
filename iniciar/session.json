@@ -1,4 +1,18 @@
 {
+  "badblocks_midia_2026_12_07": {
+    "updated_at": "2026-12-07T19:52:00-03:00",
+    "status": "EM ANDAMENTO — iniciado 19:38, ETA ~21:45",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "'Rode um badblocks somente leitura na MIDIA para checar a superficie inteira'.",
+    "comando": "nice -n 19 ionice -c 3 badblocks -sv -b 4096 /dev/sdb1",
+    "hd_montada": "sim (/home/alex/Midia); leitura pura, sem escrita, seguro com o fs montado",
+    "log": "/var/log/badblocks-sdb1-2026-12-07.log",
+    "wrapper": "/var/tmp/badblocks_midia.sh (avisa no Telegram ao terminar com EXIT e contagem de setores ruins)",
+    "medicao_parcial": "6,13% (56,1 GiB) em 7m25s = 129,2 MB/s; restante ~114 min. Sem iowait relevante (carga ~2,3, idle 86%) — o gargalo e o proprio HDD USB, nao a concorrencia.",
+    "aceleracao": "Nao ha ganho real: os 129 MB/s ja superam os 121-128 MB/s medidos com dd direto. Desligar containers nao acelera (disco saturado, CPU ociosa).",
+    "como_conferir": "tr '\\r' '\\n' < /var/log/badblocks-sdb1-2026-12-07.log | tail -2  →  deve terminar com 'EXIT=0' e nenhuma linha de setor defeituoso; o Telegram recebe o resumo automatico.",
+    "transcricao": "iniciar/2026-12-07_conversa_omegadrakon.md (§13)"
+  },
   "e2fsck_midia_2026_12_07": {
     "updated_at": "2026-12-07T19:40:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

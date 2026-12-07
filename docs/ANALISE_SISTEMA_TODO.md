@@ -724,6 +724,12 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       faixas, `/health` ok (37 checks), zero erro novo de kernel.
       **Risco registrado:** 92 dos 414 filmes (68,4 GiB) não têm segunda
       cópia; backup integral exige o HD de Backups ligado.
+- [ ] **`badblocks` somente leitura na MIDIA — em andamento (iniciado 07/12
+      19:38).** `nice 19` + `ionice idle`, `-b 4096`, log em
+      `/var/log/badblocks-sdb1-2026-12-07.log`; a 129 MB/s (limite do
+      link/disco, acima dos 121–128 MB/s medidos no `dd`) leva ~2 h. O
+      wrapper `/var/tmp/badblocks_midia.sh` avisa no Telegram ao terminar.
+      Resultado ainda não conhecido — conferir no log se EXIT=0.
 - [ ] **Mover o cabo do HD Arquivos para USB 3.0 (hardware).** `lsusb -t`
       mostra `sdc` em **480 Mbps** e `sdb` em 5.000 Mbps; a leitura mede
       39–41 MB/s contra 121–128 MB/s. Trocar de porta deve ~triplicar a

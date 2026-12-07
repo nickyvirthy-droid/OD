@@ -304,3 +304,16 @@ filmes intactos; azuracast com **513 faixas** no acervo; `od-backup-externo`
 up; `/health` **ok (37 checks, zero falha)**; zero erro novo de `sdb`/`sdc`
 no kernel. Log: `/var/log/e2fsck-sdb1-2026-12-07.log`. O backup de 4,7 GiB em
 `/var/backups/od-midia-2026-12-07` fica até o dono autorizar a limpeza.
+
+## 13. badblocks somente leitura na MIDIA — em andamento (07/12, 19:38)
+
+Pedido: *"Rode um badblocks somente leitura na MIDIA para checar a superfície
+inteira"*. Em execução: `nice -n 19 ionice -c 3 badblocks -sv -b 4096
+/dev/sdb1` (leitura pura, seguro com o fs montado). Log em
+`/var/log/badblocks-sdb1-2026-12-07.log`; o wrapper `/var/tmp/badblocks_midia.sh`
+manda o resumo no Telegram ao terminar (EXIT + contagem de setores ruins).
+
+Medição parcial: **6,13% (56,1 GiB) em 7m25s = 129,2 MB/s**, restante ~114 min.
+Carga ~2,3 e idle 86%: o gargalo é o próprio HDD USB, não concorrência — os
+129 MB/s já superam os 121–128 MB/s medidos com `dd iflag=direct`. Por isso
+**não** vale desligar containers para acelerar; seguir com tudo no ar.
