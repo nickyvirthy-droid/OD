@@ -1,4 +1,26 @@
 {
+  "earlyoom_instalado_2026_12_07": {
+    "updated_at": "2026-12-07T18:55:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "'Instale e configure o earlyoom para evitar congelamentos por falta de memória' (dono, continuação do travamento de 07/12).",
+    "instalado": "earlyoom 1.7-2 (apt, universe). Configuração versionada no repo: systemd/earlyoom.default (instalado em /etc/default/earlyoom) e systemd/install-earlyoom.sh (idempotente; --check lê o /proc do processo, não o arquivo de config). Serviço enabled + active.",
+    "config": "EARLYOOM_ARGS='-m 8,4 -s 20,10 -r 60 --prefer llama-server --avoid ^(systemd|systemd-journald|sshd|dockerd|containerd|postgres|mariadbd|tailscaled|dbus-daemon|python|python3)$'. SIGTERM com RAM disponível <= 8% E swap livre <= 20%; SIGKILL em <= 4% / <= 10% — alinhado ao warn/crit de core/saude_host.py. O earlyoom só age com os DOIS abaixo (cenário do travamento).",
+    "decisoes": "(1) Sem -p: a unit de fábrica roda com DynamicUser=true e só recebe CAP_KILL, então nice -20/oom_score_adj -100 dão Permission denied (dois avisos no journal) — removido; earlyoom ocupa ~1 MB de RSS. (2) Sem -N (script pós-kill): a unit tem ProtectHome=true e DynamicUser, então não alcança /home/alex, e duplicar o token do Telegram em /etc seria pior; o aviso já sai pelo check memoria do OD (warn <8%, crit <4%) via notifier/Telegram.",
+    "prova": "Systemd: enabled + active, journal com 'sending SIGTERM when mem <= 8.00% and swap <= 20.00%, SIGKILL when mem <= 4.00% and swap <= 10.00%' e as duas regex carregadas; args efetivos conferidos no /proc/127231/cmdline. Teste sem matar ninguém: earlyoom --dryrun -m 99,99 -s 99,99 escolheu PID 1204 llama-server (prefer) e nenhum protegido; 'dryrun, not actually sending any signal'.",
+    "arquivos": [
+      "systemd/earlyoom.default (novo)",
+      "systemd/install-earlyoom.sh (novo)",
+      "docs/CHANGELOG.md",
+      "docs/README_VERSAO.md",
+      "docs/ANALISE_SISTEMA_TODO.md (checkbox fechado)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-07_conversa_omegadrakon.md"
+    ],
+    "em_aberto": "Se o dono quiser alerta no exato instante do kill, é preciso um drop-in na unit (ProtectHome=read-only + ReadOnlyPaths) e um arquivo de credencial fora do repo — proposto, não feito. Migração de filmes (159 arquivos) segue aguardando ordem.",
+    "proximo_passo": "Observar o earlyoom no próximo pico de memória (journal: 'sending SIGTERM ... llama-server'). Dono decidir sobre retomar a migração de filmes.",
+    "transcricao": "iniciar/2026-12-07_conversa_omegadrakon.md (§10)"
+  },
   "travamento_07_12_causa_e_correcoes_2026_12_07": {
     "updated_at": "2026-12-07T18:30:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

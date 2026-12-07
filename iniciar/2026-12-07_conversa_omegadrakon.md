@@ -213,3 +213,23 @@ build real com JVM em ~0,9 GB e memória de volta a 4,5 GB livres; APKs
 **1.48.1+2091** conferidos e publicados (a re-release anterior tinha morrido
 no meio); `od-core` reiniciado 18:11 (PID 86668), `/health` up, `/app/version`
 1.48.1/2091 e zero `Check falhou`/`UnicodeDecode` desde o restart.
+
+## 10. earlyoom instalado e configurado (07/12, 18:46)
+
+Pedido: *"Instale e configure o earlyoom para evitar congelamentos por falta
+de memória"*. Instalado o **earlyoom 1.7-2** e versionada a configuração
+(`systemd/earlyoom.default` + `systemd/install-earlyoom.sh`).
+
+- **Limiares:** SIGTERM com RAM disponível ≤ **8%** e swap livre ≤ **20%**;
+  SIGKILL em ≤ 4% / ≤ 10% (mesmos números do `saude_host.py`). Só age com os
+  dois abaixo — o cenário do travamento.
+- **Preferência:** `llama-server` (1,1 GB + swap; volta com
+  `systemctl --user start od-llm`). **Protegidos:** systemd, sshd,
+  docker/containerd, postgres, mariadbd, tailscaled, dbus e python/python3.
+- **Duas decisões medidas:** sem `-N` porque a unit de fábrica roda com
+  `ProtectHome=true` + `DynamicUser` (não alcança `/home/alex`) e o aviso já
+  sai pelo check `memoria`; sem `-p` porque `DynamicUser` só tem `CAP_KILL`
+  (nice/oom_score_adj davam `Permission denied`).
+- **Prova:** `enabled` + `active`, args efetivos lidos do `/proc/127231`, e
+  `--dryrun` com limiar artificial escolhendo **PID 1204 `llama-server`** e
+  nenhum protegido.

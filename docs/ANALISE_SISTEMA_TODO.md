@@ -695,12 +695,16 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       journal (`discos_usb`) e `latencia` ignorando amostra do boot anterior.
       Prova: gate 6427 passed / cobertura 90,15%; rebuild com JVM em ~0,9 GB e
       memória de volta a 4,5 GB livres; `/health` up; zero `Check falhou`.
-- [ ] **Instalar `earlyoom`/`systemd-oomd` (proposto, precisa do dono).**
-      Hoje a máquina não tem nenhum guardião de OOM: sob pressão extrema quem
-      escolhe a vítima é o kernel e o sintoma é o congelamento de 07/12. Um
-      `earlyoom` com `--avoid` para postgres/od-core mataria o processo mais
-      gordo ANTES do swap death spiral. Não aplicado porque mata processo sem
-      aviso — decisão do dono.
+- [x] **Instalar `earlyoom` (FEITO 07/12, ordem do dono).** earlyoom 1.7-2
+      instalado e versionado (`systemd/earlyoom.default` +
+      `systemd/install-earlyoom.sh`): SIGTERM com RAM ≤ 8% e swap ≤ 20%
+      (SIGKILL em 4%/10%), `--prefer llama-server` (religa com
+      `systemctl --user start od-llm`) e `--avoid` para systemd, sshd, docker,
+      containerd, postgres, mariadbd, tailscaled e python/python3 (cobre
+      od-core/HA). Prova em `--dryrun`: escolheu o `llama-server` (PID 1204) e
+      nenhum protegido; serviço `enabled`/`active` com args conferidos no
+      `/proc`. Sem `-N` (a unit roda com `ProtectHome=true`) e sem `-p`
+      (`DynamicUser` só tem CAP_KILL) — motivos nos comentários do arquivo.
 - [ ] **SMART dos discos (bloqueado por hardware).** `smartctl` não está
       instalado e os bridges USB "Expansion" não repassam SMART (`-d sat`
       devolve *unsupported field*). Para medir saúde real: ligar em SATA ou

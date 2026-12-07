@@ -6213,3 +6213,20 @@ gate **6427 passed / 17 skipped / 0 failed**, cobertura **90,15%**; APKs
 meio com o build morto); `od-core` reiniciado 18:11 (PID 86668), `/health`
 up 37 checks, `/app/version` 1.48.1/2091, zero `Check falhou`. **Em aberto:**
 retomar a migração (159 arquivos restantes) e decidir sobre `earlyoom`.
+
+---
+
+**earlyoom instalado e configurado (07/12, Freebuff/Buffy):** pedido do dono
+(*"Instale e configure o earlyoom para evitar congelamentos por falta de
+memória"*). Pacote **earlyoom 1.7-2**; configuração versionada em
+`systemd/earlyoom.default` (→ `/etc/default/earlyoom`) e instalador
+`systemd/install-earlyoom.sh` (idempotente, `--check` lê o `/proc`). Limiares:
+**SIGTERM** com RAM disponível ≤ 8% **e** swap livre ≤ 20%; **SIGKILL** em
+4% / 10% — os mesmos números do warn/crit de `core/saude_host.py`.
+**Vítima preferida:** `llama-server` (religa com `systemctl --user start
+od-llm`); **protegidos:** systemd, sshd, docker/containerd, postgres,
+mariadbd, tailscaled, dbus e python/python3 (cobre od-core/HA/calibre).
+**Prova:** `enabled`/`active`, args conferidos no `/proc` e `--dryrun` com
+limiar artificial escolhendo o PID 1204 `llama-server` sem tocar em
+protegido. Sem `-N` (ProtectHome bloqueia `/home`) e sem `-p` (DynamicUser
+só tem CAP_KILL) — motivos documentados no arquivo.

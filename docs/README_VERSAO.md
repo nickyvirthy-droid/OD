@@ -57,6 +57,12 @@ memória, decodificação tolerante do journal (check `discos_usb`) e `latencia`
 ignorando amostra do boot anterior. Detalhe completo no `CHANGELOG.md`
 (seção “4ª parte”).
 
+Ainda nesta release, a pedido do dono, entrou o **earlyoom 1.7**
+(`systemd/earlyoom.default` + `systemd/install-earlyoom.sh`): SIGTERM com RAM
+disponível ≤ 8% e swap livre ≤ 20% (SIGKILL em 4%/10%), preferindo encerrar
+o `llama-server` e protegendo sistema, banco, Docker e `od-core`. Provado em
+`--dryrun`: escolheu o `llama-server` e nenhum protegido.
+
 ## [1.48.0] — APP POR PAPEL: ABAS ESCONDIDAS POR PAPEL E ABA "CASA" 🜂 (2026-12-07)
 
 **Bump BUILD**, versionCode **2089 → 2090** (versionName segue

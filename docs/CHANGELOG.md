@@ -80,6 +80,32 @@ prova é a sequência acima.
   `/health` **up**, 37 checks; `/app/version` = **1.48.1 / 2091**, sha256
   `7003da7f…`; zero `Check falhou`/`UnicodeDecode` desde o restart.
 
+### 5. earlyoom instalado (pedido do dono, 07/12 18:46)
+
+*"Instale e configure o earlyoom para evitar congelamentos por falta de
+memória"*. Instalado o pacote **earlyoom 1.7-2** e versionada a configuração
+em `systemd/earlyoom.default` + `systemd/install-earlyoom.sh` (idempotente,
+com `--check` que lê o `/proc` do processo, não o arquivo).
+
+- **Limiares** alinhados ao `core/saude_host.py`: **SIGTERM** quando RAM
+disponível ≤ 8% **e** swap livre ≤ 20%; **SIGKILL** em ≤ 4% / ≤ 10%. O
+earlyoom só age com os dois abaixo — o cenário exato do travamento.
+- **Vítima preferida:** `llama-server` (LLM local, ~1,1 GB + swap; religa com
+`systemctl --user start od-llm`). **Protegidos** (`--avoid`): `systemd`,
+`systemd-journald`, `sshd`, `dockerd`, `containerd`, `postgres`, `mariadbd`,
+`tailscaled`, `dbus-daemon`, `python`, `python3` (cobre `od-core`, Home
+Assistant e calibre-web).
+- **Prova sem matar ninguém:** `earlyoom --dryrun -m 99,99 -s 99,99` escolheu
+`PID 1204 "llama-server"` e não tocou em nenhum protegido; o serviço ficou
+`enabled`/`active` com os argumentos efetivos conferidos no `/proc`.
+- **Sem `-N` (script pós-kill):** a unit de fábrica roda com
+`ProtectHome=true` + `DynamicUser`, então não alcança `/home/alex` — e
+duplicar o token do Telegram em `/etc` seria pior. O aviso continua saindo
+pelo check `memoria` do OD (warn em <8%, crítico em <4%).
+- **Sem `-p`:** com `DynamicUser` e só `CAP_KILL`, nice/oom_score_adj dão
+`Permission denied`; removido para não poluir o journal (o earlyoom ocupa
+~1 MB de RSS).
+
 ## [1.48.1] — CORREÇÃO DE BUMP A PEDIDO DO DONO: APP POR PAPEL PUBLICADO COMO 1.48.1+2091 🜂 (2026-12-07, 3ª parte)
 
 ### 1. O que o dono apontou

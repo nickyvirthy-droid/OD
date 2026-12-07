@@ -1,0 +1,32 @@
+# Omega Drakon — configuração do earlyoom (instalado em /etc/default/earlyoom)
+#
+# Por que existe (07/12/2026): o sistema congelou por exaustão de memória. O
+# kernel só escolhe vítima quando já não há memória nenhuma, e nesse ponto a
+# máquina passa minutos/horas moendo swap até o reset duro. O earlyoom mata o
+# processo mais gordo ANTES disso, quando AINDA dá para reagir.
+#
+# Limiares alinhados ao /health do OD (core/saude_host.py):
+#   RAM disponível  < 8%  → warning   |  < 4%  → crítico
+#   swap livre      < 20% → warning   |  < 10% → crítico
+# O earlyoom só age quando AMBOS estão abaixo — exatamente o cenário do
+# travamento de 07/12 (RAM esgotada + swap quase cheio).
+#
+# Quem morre primeiro:
+#   --prefer 'llama-server'  LLM local (fallback offline, ~1,1 GB + swap). É o
+#                            processo menos crítico e o que libera mais
+#                            memória; religa com `systemctl --user start od-llm`.
+#   --avoid  ...             sistema, banco, Docker e o núcleo do OD nunca são
+#                            escolhidos pelo earlyoom (python/python3 cobre
+#                            od-core, Home Assistant e calibre-web).
+#
+# -r 60  relatório de memória no journal a cada 60 s (não polui).
+#
+# Sem `-p`: a unit de fábrica roda com DynamicUser e só recebe CAP_KILL, então
+# `-p` não consegue aplicar nice -20/oom_score_adj -100 e só gera dois avisos
+# de permissão no journal. O earlyoom ocupa ~1 MB de RSS, não é alvo real.
+#
+# Sem `-N` (script após o kill): a unit de fábrica roda com ProtectHome=true e
+# DynamicUser, então não alcança nada em /home/alex — e duplicar o token do
+# Telegram em /etc seria pior. O aviso ao dono já sai pelo check `memoria` do
+# OD (core/saude_host.py → notifier → Telegram), que dispara em <8% de RAM.
+EARLYOOM_ARGS="-m 8,4 -s 20,10 -r 60 --prefer 'llama-server' --avoid '^(systemd|systemd-journald|sshd|dockerd|containerd|postgres|mariadbd|tailscaled|dbus-daemon|python|python3)$'"
