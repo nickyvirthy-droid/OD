@@ -6296,3 +6296,13 @@ real deles). Leitura do Arquivos com `dd iflag=direct`: **39,4 → 99,5 MB/s**
 Efeito colateral: os eventos de 20:24:58 (`device offline`, `Aborting journal
 on device sdc1-8`) acenderam o `discos_usb` por 30 min — alerta correto do
 reparo. Nome do disco mudou (`sdc` → `sdd`); fstab/udev por UUID.
+
+---
+
+**`sentence-transformers` = extra opcional (07/12):** verificado que
+`core/embeddings.py` importa o pacote só dentro do provider local (com
+fallback) e que os testes falseiam o módulo — nunca foi dependência dura.
+Criado `local-embeddings` no `pyproject.toml`, fora de `full` (torch 1,2 GB),
+com `tests/test_pyproject.py` travando a decisão. **badblocks** movido para
+`od-badblocks-midia.scope` (`KillMode=none`) porque rodava em escopo do tmux
+e morreria ao fechar a sessão.

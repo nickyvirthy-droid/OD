@@ -423,3 +423,34 @@ sdc1-8`, `JBD2: I/O error`), que acenderam o check `discos_usb` como
 `degraded` por 30 min. É **alerta correto** do reparo, não defeito: o FS
 remontou `clean`, mount count 39, 1.947 GB escritos. Nomes mudaram
 (`sdc` → `sdd`): fstab e udev por UUID, nunca `/dev/sdX`.
+
+## 17. `sentence-transformers` como extra opcional (07/12, 21:00)
+
+Pedido: *"Corrija o item do sentence-transformers para extra opcional no
+pyproject e ajuste o TODO"*. Antes de escrever, verifiquei o uso real:
+
+- `core/embeddings.py` linha 87 importa `SentenceTransformer` **dentro do
+  provider local**, com fallback quando o pacote falta.
+- `tests/test_embed_hybrid_cobertura.py` **falseia o módulo** via
+  `sys.modules` — os testes nunca precisaram do pacote de verdade.
+- Instalado no `.venv`: 6.3.0, com `torch` de **1,2 GB**.
+
+Ou seja: nunca foi dependência de instalação; era **opcional não declarado**.
+Criado o extra `local-embeddings = ["sentence-transformers>=6.0"]` no
+`pyproject.toml`, **fora de `full`** de propósito (não arrastar 1,2 GB de
+`torch` para quem usa só o provider remoto). Contrato travado em
+`tests/test_pyproject.py` (3 testes: extra existe, não está nas dependências
+duras, `full` não puxa torch). TODO item 6 marcado como feito com a
+correção do diagnóstico (era "declarar como dependência", virou extra).
+
+## 18. O `badblocks` foi movido para escopo do systemd (07/12, 21:02)
+
+O dono avisou que o tempo de uso estava acabando e perguntou se o serviço
+continua. Medido: o job rodava em `tmux-spawn-*.scope` (user@1000) — se a
+sessão cai, o escopo pode ser derrubado com SIGKILL e a varredura morreria
+em 55%. Corrigido **sem reiniciar a varredura**: criado o escopo
+`od-badblocks-midia.scope` com `KillMode=none` e os PIDs 170598 (wrapper) e
+170600 (`badblocks`) foram movidos para ele via `cgroup.procs`. Conferido
+em `/proc/<pid>/cgroup`: ambos em `/system.slice/od-badblocks-midia.scope`,
+varredura seguindo em 54,6%. O wrapper manda o resumo no Telegram ao
+terminar (`EXIT` + contagem de setores ruins).

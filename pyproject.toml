@@ -47,6 +47,13 @@ observability = [
     "prometheus-client>=0.19",
     "grafana-api>=1.0",
 ]
+# Provider LOCAL de embeddings (`core/embeddings.py` importa
+# `sentence_transformers` dentro do provider, com fallback se faltar) e o
+# modelo `OD_EMBEDDING_MODEL` (padrão all-MiniLM-L6-v2). NÃO entra em `full`
+# de propósito: puxa `torch` (~1,2 GB) que a maioria das instalações não usa.
+local-embeddings = [
+    "sentence-transformers>=6.0",
+]
 full = [
     "piper-tts>=1.2",
     "prometheus-client>=0.19",
