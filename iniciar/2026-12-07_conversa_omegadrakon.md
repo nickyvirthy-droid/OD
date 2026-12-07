@@ -1,0 +1,105 @@
+# Conversa Omega Drakon — 07/12/2026 (sessão contínua de 06/12)
+
+> Continuação da `2026-12-06_conversa_omegadrakon.md` (transferência das
+> pastas `od*` para a HD Arquivos, commit `42e1360`). Este arquivo cobre a
+> discussão de **formato de vídeo** e a montagem da **migração Filmes →
+> MKV+h264**. Autor: **OpenCode (MiMo)**.
+
+## 1. Pergunta do dono: o que acho do MKV e isso diminui o tamanho?
+
+O dono lembrou de um trabalho anterior que recomendou MKV (não encontrado no
+repositório — disse que provavelmente veio do Google) e perguntou: o que eu
+acho, isso diminui o tamanho dos arquivos?
+
+**Medição feita nos arquivos dele** (`Arquivos/Temp/Filmes`, 412 vídeos
+sondáveis):
+
+| faixa | n | tamanho | horas | bitrate |
+|---|---|---|---|---|
+| 1080p+ | 20 | 33,9 G | 34 | 2,35 Mbps |
+| 720p | 97 | 129,8 G | 178 | 1,74 Mbps |
+| 480p-576p | 217 | 231,2 G | 440 | 1,25 Mbps |
+| SD (<480p) | 78 | 53,3 G | 139 | 0,92 Mbps |
+| **total** | **412** | **448 G** | **791** | **1,35 Mbps** |
+
+Resposta dada: MKV é o invólucro certo para biblioteca caseira (aceita
+qualquer codec, legendas, faixas duais; troca de caixa instantânea e sem
+perda). **Só trocar a caixa não diminui nada**; re-encode para HEVC
+diminuiria ~40–50% mas custa dias de CPU e não é necessário (não há aperto
+de disco — a Mídias está com 797 G livres). Os arquivos dele já estão
+enxutos; o ganho real do trabalho é **padrão + compatibilidade + direct play
+na transmissão** (economia na hora de transmitir, que é o que o dono quer).
+
+### Teoria do dono sobre os MP4 "prontos" — testada
+
+Ele supôs que os MP4 dentro da Mídias (prontos) são os de resolução que não
+dá para melhorar. **Medição desmentiu:** os MP4 têm todas as resoluções
+(inclusive 1080p) e há MKV em SD. O padrão do trabalho anterior foi o
+**codec** (100% h264/hevc nos prontos), não a caixa.
+
+## 2. Decisões do dono (perguntas respondidas)
+
+1. **Estratégia:** "Remux geral + re-encode dos antigos" — remux de tudo que
+   não é MKV (sem perda) + re-encode só dos 78 em codec antigo
+   (mpeg4/wmv1/vp8, 57,8 G) para h264.
+2. **Organização:** "Tudo para Midia, unificado" — resultado nasce em
+   `/home/alex/Midia/Filmes`, unificando as duas árvores (Mazzaropi e Sagas
+   existem nos dois lugares; conferido: **nenhum título se repete** — a união
+   é limpa).
+3. **Ritmo:** *"o re-encode pode ser feito em partes, não precisa judiar do
+   pc, faz um filme, descansa duas horas"* → `--descanso 7200` padrão.
+4. **Danificados:** *"arquivos danificados pode apagar, crie uma lista para
+   que eu possa saber qual baixar novamente"*.
+5. **Regra nova:** *"como regra: pode instalar todos os programas ou
+   ferramentas necessários para completar o serviço"* → **regra 30** em
+   `iniciar/RULES.md`.
+6. **Jellyfin:** *"vamos montar o Jellyfin, mas não agora, coloque no TODO"*
+   → checkbox em `docs/ANALISE_SISTEMA_TODO.md` §4 (commit `00ba77b`).
+
+## 3. Ferramenta criada: `tools/migrar_filmes.py`
+
+Pipeline em 3 fases, retomável (estado em `data/migracao_filmes/state.json`):
+
+1. **mover** — MKV+h264/hevc: cópia verificada, CPU zero (119 arquivos);
+2. **remux** — codec moderno em caixa errada: `ffmpeg -c copy` para `.mkv`
+   sem reencodar (201);
+3. **reencode** — codec antigo → libx264 CRF 21 em `.mkv`, **1 filme e 2 h de
+   descanso** (147).
+
+Garantias: nada apagado (fonte vira `.migrado` ao lado; limpeza é passo
+explícito `--apagar-fontes` só com ordem do dono); cada saída verificada por
+ffprobe (duração ±1,5 s) antes de marcar pronto; espaço de destino conferido
+antes de começar; log em `data/migracao_filmes/log.txt`.
+
+**Defeitos pegos pela prova antes da fase 2** (todos corrigidos):
+`EXT_VIDEO` sem `.3gp/.vob/.rmvb/...` (69 arquivos de Filmes ficariam de
+fora — 253 `.3gp` na árvore Temp); ffmpeg não deduz formato de `.tmp`
+(adicionado `-f matroska` e saída `.mkv`); a cadeia de 3 fases pulava as
+legendas `.srt` (`lado_a_lado` agora acompanha qualquer fase); fallback de
+áudio do reencode deixaria `-c:a` órfão (troca explícita do par).
+
+## 4. Varredura de danificados e limpeza
+
+Varredura com ffprobe em **toda** a árvore `Temp` (todas as extensões:
+mp4/avi/mkv/3gp/vob/rmvb/m4v/wmv/webm/mov…) + `Midia/Filmes`:
+
+- **5 danificados** (`moov atom not found` = download truncado), **apagados
+  com prova** (stat antes → `rm -v` → find depois):
+  `10 Coisas que Eu Odeio em Você 720p.mp4` (368 MB) e 4 clipes
+  internacionais (Roxette, P!nk, Robbie Williams, Rihanna — 137 MB);
+  **~505 MB** no total. **Lista de re-download escrita no `txt.txt`**.
+- **`Macunaíma (1969).mkv` = falso positivo** (duração `N/A` no Matroska, mas
+  decodifica `rc=0` com hevc+aac+ass) — **não** apagado.
+- Corrigido no `txt.txt` também um erro antigo: as letras `sdc1`/`sdd1`
+  estavam trocadas (medido com `lsblk`/`df`: `sdc1`=Arquivos, `sdd1`=MIDIA).
+
+## 5. Estado ao fim do turno
+
+- Pipeline rodando em background (PID 1398039, fase 1 desde 02:04; 17
+  arquivos OK, 0 falhas; Mídias 73 G → 98 G).
+- Registros: `session.json` (entrada `migracao_filmes_mkvh264_2026_12_07`),
+  `ATRIBUICOES.md`, CHANGELOG (seção nova no topo, só adição), `txt.txt`,
+  este arquivo.
+- **Próximo:** acompanhar as 3 fases (~8 dias no ritmo de 2 h); ao fim,
+  relatório ao dono e `--apagar-fontes` só com ordem dele; Jellyfin fica no
+  TODO com as bibliotecas a definir.

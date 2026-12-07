@@ -8315,10 +8315,10 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-11-29T13:52:00-03:00",
-  "topic": "OmegaDrakon: sequência do TODO §4 (filtro, lote, TCON, recusadas na tela, ordenação por tamanho, aquecimento visível no /health).",
-  "next": "Próximo item da sequência: Rodar o atualizador do acervo pelo painel (§4). O dono segue decidindo as 30 faixas da quarentena.",
-  "last_turn": "2026-11-29T13:52:00-03:00 — aquecimento visível no check latencia: gate 6063/16/0, restart verde MainPID 851365, antes 'p50=12.25ms p95=14.91ms alvos=2 idade=54s' → depois '… · aquecimento 2 descartada(s), pior 52.8ms (health)'; sem bump.",
+  "updated_at": "2026-12-07T02:25:00-03:00",
+  "topic": "OmegaDrakon: migração Filmes → MKV+h264 (fase 1 rodando) + lista de danificados entregue + regra 30 (instalação autorizada).",
+  "next": "Acompanhar o pipeline (3 fases, ~8 dias no ritmo de 2 h); ao terminar: relatório ao dono, --apagar-fontes só com ordem dele, bibliotecas do Jellyfin a definir.",
+  "last_turn": "2026-12-07 02:25 — discussão de formato fechada (remux geral + re-encode dos antigos, tudo p/ Midia); tools/migrar_filmes.py criado e rodando; 5 danificados apagados com lista no txt.txt; regra 30 registrada; defeitos 3/ext-faltantes corrigidos pela prova.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",
@@ -8548,5 +8548,19 @@
       "od-core reiniciado (PID 867927): check hd_arquivos ok no /health (37 checks, ok=true)",
       "snapshot manual snapshot_od-2026-12-06_1732 em 64s (incremental via --link-dest) gravando em /home/alex/Arquivos/od_snapshots"
     ]
+  },
+  "migracao_filmes_mkvh264_2026_12_07": {
+    "updated_at": "2026-12-07T02:25:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "(1) discussão de formato de vídeo com o dono (trabalho antigo recomendava MKV; ele perguntou se diminui tamanho); (2) ordens do dono: estratégia 'Remux geral + re-encode dos antigos' + 'Tudo para Midia, unificado'; 'o re-encode pode ser feito em partes, não precisa judiar do pc, faz um filme, descansa duas horas'; (3) 'arquivos danificados pode apagar, crie uma lista para que eu possa saber qual baixar novamente'; (4) 'como regra: pode instalar todos os programas ou ferramentas necessários para completar o serviço'.",
+    "medicao_que_orientou": "412 vídeos em Arquivos/Temp/Filmes = 448 G / 791 h / 1,35 Mbps (1080p 2,35 · 720p 1,74 · 480-576p 1,25 · SD 0,92). 319 já h264 (direct play — não tocar), 78 em mpeg4/wmv1/vp8 (57,8 G) = re-encode. 201 mp4 modernos = remux. Prontos (Midia/Filmes, 89) são 100% h264/hevc — o padrão antigo foi o codec, não a caixa. MKV confirmado como invólucro (legendas/faixas, troca sem perda).",
+    "feito": "tools/migrar_filmes.py — pipeline retomável em 3 fases (mover 119 → remux 201 → reencode 147 = 467 arquivos), saída tudo .mkv, verificação por ffprobe (duração ±1,5 s) antes de marcar pronto, fonte vira .migrado (apagado só em --apagar-fontes), descanso 7200 s entre re-encodes, estado em data/migracao_filmes/{state.json,log.txt}. Rodando em background desde 07/12 02:04 (fase 1 mover).",
+    "defeitos_pegos_pela_prova": "(1) EXT_VIDEO não tinha .3gp/.vob/.rmvb/.mpeg/.mpg/.m2ts/.ogv — 69 arquivos de Filmes ficariam de fora (253 .3gp na árvore Temp, h263); (2) ffmpeg não deduz formato de .tmp — remux/reencode precisam de '-f matroska' e saída .mkv; (3) cadeia de 3 fases com --fase pulava as legendas .srt (lado_a_lado sem fase própria); (4) fallback de áudio do reencode ficaria com '-c:a' órfão (slice corrigido para troca explícita). Todos corrigidos antes da fase 2.",
+    "danificados": "Varredura completa (Temp inteiro em todas as extensões + Midia/Filmes): 5 com 'moov atom not found' = downloads truncados — 10 Coisas que Eu Odeio em Você 720p.mp4 (368 MB, Filmes) + 4 clipes internacionais (Roxette/P!nk/Robbie Williams/Rihanna, 137 MB, Clipes) = ~505 MB. Apagados em 07/12 com prova (stat antes/rm -v/find depois), lista de re-download no txt.txt. Macunaíma (1969).mkv = FALSO POSITIVO (duração N/A, mas decodifica rc=0) — não apagado.",
+    "regra_nova": "RULES.md regra 30: instalação de ferramentas autorizada por padrão (ordem do dono 07/12); não cobre conta/credencial de terceiro nem expor serviço à internet.",
+    "jellyfin": "Serviço de vídeos: dono ordenou 'não agora, coloque no TODO' — checkbox em docs/ANALISE_SISTEMA_TODO.md §4 (commit 00ba77b) com porta 8096, /dev/dri (HD 530), volumes :ro e bibliotecas a definir.",
+    "validacao": "dry-run do plano (467 arquivos, sem tocar em nada) + AST OK + 17 OK [mover] sem FALHA às 02:25; suíte completa no ar (resultado no commit).",
+    "estado": "fase 1 (mover) rodando em background PID 1398039; depois remux e reencode (2 h de descanso entre filmes). Fontes .migrado preservadas até --apagar-fontes. Midia subiu 73 G → 98 G; Arquivos segue 92%.",
+    "transcricao": "iniciar/2026-12-07_conversa_omegadrakon.md"
   }
 }

@@ -9,6 +9,38 @@
 
 ---
 
+## 07/12/2026 — Migração Filmes → MKV+h264 (ritmo do dono), danificados e regra 30
+
+**Autor:** OpenCode (MiMo). Pedido do dono (sequência): *"quero montar um
+servidor de vídeos"* → escolha **Jellyfin para o TODO** (*"não agora"*) →
+*"a hd arquivos temp possui os filmes que vou atualizar o formato, já na hd
+midia estão os arquivos prontos… vamos discutir sobre isso"* → decisão do
+dono nas perguntas: **"Remux geral + re-encode dos antigos"** + **"Tudo para
+Midia, unificado"** → *"o re-encode pode ser feito em partes… faz um filme,
+descansa duas horas"* → *"arquivos danificados pode apagar, crie uma lista
+para que eu possa saber qual baixar novamente"* → *"como regra: pode instalar
+todos os programas ou ferramentas necessários para completar o serviço"*.
+
+### Arquivos
+
+- **Criado:** `tools/migrar_filmes.py` (pipeline retomável em 3 fases);
+  `iniciar/2026-12-07_conversa_omegadrakon.md`.
+- **Modificados:** `iniciar/RULES.md` (+regra 30), `iniciar/session.json`
+  (entrada `migracao_filmes_mkvh264_2026_12_07`), `iniciar/ATRIBUICOES.md`
+  (este registro), `docs/CHANGELOG.md` (nova seção no topo — só adição),
+  `txt.txt` (correção das letras das HDs + lista dos 5 danificados).
+- **Apagados (ordem do dono, com prova):** 5 arquivos truncados (~505 MB) —
+  lista completa no `txt.txt`.
+
+### Estado
+
+Pipeline **rodando em background** (fase 1 "mover" desde 02:04, PID 1398039;
+467 arquivos, 0 falhas). Próximas fases: remux (201) e reencode (147) com
+descanso de 2 h entre filmes. Fontes preservadas como `.migrado` — apagar só
+com `--apagar-fontes` sob ordem do dono.
+
+---
+
 ## 06/12/2026 — Links dos HDs renomeados: rádio, kiwix, repo e sistema
 
 **Autor:** OpenCode (MiMo). Pedido do dono (sequência): *"leia iniciar e

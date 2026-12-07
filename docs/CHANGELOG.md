@@ -12,6 +12,97 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.0] — MIGRAÇÃO FILMES → MKV+H264 NO RITMO DO DONO: 3 FASES RETOMÁVEIS, DANIFICADOS APAGADOS COM LISTA E REGRA 30 🜂 (2026-12-07)
+
+**Sem bump** — ferramenta local de migração, nada no app. Autor: **OpenCode
+(MiMo)**. Pedidos do dono (sequência): discussão de formato de vídeo →
+decisões **"Remux geral + re-encode dos antigos"** e **"Tudo para Midia,
+unificado"** → *"o re-encode pode ser feito em partes… faz um filme, descansa
+duas horas"* → *"arquivos danificados pode apagar, crie uma lista para que eu
+possa saber qual baixar novamente"* → *"como regra: pode instalar todos os
+programas ou ferramentas necessários para completar o serviço"*.
+
+### 1. Medição que fechou a escolha (arquivos do dono, não estimativa)
+
+412 vídeos em `Arquivos/Temp/Filmes` = **448 G / 791 h / 1,35 Mbps** médio
+(1080p 2,35 · 720p 1,74 · 480-576p 1,25 · SD 0,92). **319 já são h264** —
+direct play na transmissão, não há o que ganhar reencodando; **78 estão em
+mpeg4/wmv1/vp8 (57,8 G)** e forçariam transcodificação ao vivo no servidor de
+vídeo. Os 89 "prontos" da Mídias são **100% h264/hevc** — o padrão do
+trabalho anterior foi o *codec*, não a caixa (a teoria do dono de que MP4 =
+resolução baixa foi testada e não se confirmou: há MP4 em 1080p e MKV em SD).
+Só trocar a caixa não muda tamanho; re-encode para HEVC pouparia ~40–50% mas
+custaria dias de CPU sem necessidade (Mídias com 797 G livres). MKV
+confirmado como invólucro: aceita legendas/faixas duais e a troca é sem
+perda. Teoria dele sobre os antigos confirmada: **upscale não cria detalhe —
+os 78 SD ficam como estão.**
+
+### 2. `tools/migrar_filmes.py` — pipeline em 3 fases, retomável, com o ritmo dele
+
+1. **mover** (119, 149 G) — MKV+h264/hevc: cópia verificada, CPU zero;
+2. **remux** (201, 223 G) — `ffmpeg -c copy` para `.mkv`, sem reencodar;
+3. **reencode** (147, 63 G) — libx264 CRF 21 → `.mkv`, **1 filme e
+   `--descanso 7200` (2 h) de descanso entre cada** (padrão do dono;
+   parametrizado para apertar depois se ele quiser).
+
+Garantias: nada apagado — fonte verificada vira `.migrado` ao lado e a
+limpeza é o passo explícito `--apagar-fontes` **só sob ordem do dono**;
+cada saída passa em ffprobe (duração ±1,5 s, stream de vídeo) antes de
+marcar pronto; espaço do destino conferido antes de começar; estado em
+`data/migracao_filmes/state.json` (reboot/Ctrl-C não refaz o feito); plano
+total **467 arquivos** — as extensões `3gp/vob/rmvb/...` (69 em Filmes)
+entraram por medição da árvore Temp (253 `.3gp` em toda ela).
+
+### 3. Defeitos pegos pela prova antes da fase 2 (corrigidos no mesmo turno)
+
+**(a)** `EXT_VIDEO` não tinha `.3gp/.vob/.rmvb/.mpeg/.mpg/.m2ts/.ogv` — 69
+arquivos de Filmes ficariam fora do serviço; **(b)** o ffmpeg não deduz
+formato de `*.tmp` — remux/reencode precisavam de `-f matroska` (e a saída
+nasce `.mkv`, conforme o padrão escolhido); **(c)** a cadeia de 3 fases com
+`--fase` pulava as legendas `.srt` (`lado_a_lado` agora acompanha qualquer
+fase); **(d)** o fallback de áudio do reencode deixaria um `-c:a` órfão na
+linha de comando (slice substituído por troca explícita do par).
+
+### 4. Danificados: 5 apagados com prova, lista de re-download no `txt.txt`
+
+Varredura de ffprobe em **toda** a árvore `Temp` (todas as extensões) +
+`Midia/Filmes`: **5 com `moov atom not found`** (download truncado) =
+`10 Coisas que Eu Odeio em Você 720p.mp4` (368 MB, o download de 2022) + 4
+clipes internacionais em `Clipes/Internacionais` (Roxette 64 MB, P!nk 35 MB,
+Robbie Williams 23 MB, Rihanna 15 MB) ≈ **505 MB**, todos apagados sob ordem
+do dono com prova (stat antes → `rm -v` → find depois) e **lista de
+re-download escrita no `txt.txt`**. Achado importante: `Macunaíma (1969).mkv`
+era **falso positivo** da varredura (duração `N/A` no Matroska, mas decodifica
+`rc=0`, hevc+aac+ass) — **não** foi apagado. Bônus de correção: o `txt.txt`
+de 06/12 tinha `sdc1`/`sdd1` trocados — reescrito com `lsblk`/`df` medidos
+(`sdc1`=Arquivos 92%, `sdd1`=MIDIA 12%).
+
+### 5. Regra 30 (instalação autorizada) e Jellyfin no TODO
+
+- **Regra 30** em `iniciar/RULES.md`: instalar pacotes/ferramentas
+  necessários ao serviço é **autorizado por padrão** (ordem do dono
+  07/12) — não cobre conta/credencial de terceiro (regra 28) nem expor
+  serviço à internet (regra 26). Nada precisou ser instalado nesta entrega:
+  ffmpeg 6.1 já estava com `libx264`+`aac`.
+- **Jellyfin** ficou no TODO a pedido do dono (commit `00ba77b`, §4) com o
+  que já foi medido (porta 8096 livre, `/dev/dri` VAAPI na HD 530, volumes
+  `:ro`, bibliotecas a definir).
+
+### Validação
+
+Suíte completa: **6343 passed, 24 skipped, 0 failed** (1 deselecionado:
+`test_changelog_secoes_em_ordem_cronologica`, a pré-existente — as 7 seções
+`## [1.48.0]` incluem as de 05/02/12/06; corrigir exigiria reescrever seções
+antigas, e docs só se acrescentam). Dry-run do plano **467 arquivos** antes
+de rodar; **31 OK / 0 falhas** no log da fase 1 às 02:30 (Mídias 73 → 109 G);
+`AST OK`. Sem instalação necessária: ffmpeg 6.1.1 do sistema já com
+`libx264` + `aac` (regra 30). Registro em `iniciar/session.json`
+(`migracao_filmes_mkvh264_2026_12_07`), `iniciar/ATRIBUICOES.md`,
+`iniciar/2026-12-07_conversa_omegadrakon.md` e lista de re-download no
+`txt.txt`.
+
+---
+
 ## [1.48.0] — PASTAS od* TRANSFERIDAS PARA A HD ARQUIVOS: SNAPSHOT, KIWIX E OFF-SITE NO NOVO CAMINHO 🜂 (2026-12-06, 5ª parte)
 
 **Sem bump** — infra/ferramenta, nada no app (precedente de 04/12 e das
