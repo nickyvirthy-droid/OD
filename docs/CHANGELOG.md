@@ -206,6 +206,35 @@ falso positivo). Regressões em `tests/test_saude_host.py`
 `test_ext4_error_unico_ja_e_grave`). Serviço reiniciado: `od-core` active
 (PID 197160), `/health` 37 checks, zero falha.
 
+### 9. HDs movidas para USB 3.0 — ganho medido de 2,5× no disco de backup
+
+Pedido do dono depois de perguntar se valia trocar a porta do WiFi: as duas
+HDs foram para as portas azuis **traseiras** e o WiFi + Bluetooth para a azul
+**da frente**. A topologia final, medida com `lsusb -t`:
+
+| Barramento | Dispositivo | Velocidade |
+|---|---|---|
+| 002 (xHCI, 5 Gbps) | `sdb` MIDIA · `sdd` Arquivos | **5.000 Mbps** cada |
+| 001 (2.0, 480 Mbps) | WiFi `mt7601u` · Bluetooth `btusb` · webcam | 480 / 12 / 480 Mbps |
+
+**Ganho medido no Arquivos (`sdd`), leitura direta com `dd iflag=direct`:**
+
+| Momento | Leitura |
+|---|---|
+| Antes (porta 2.0, como `sdc`) | **39–41 MB/s** |
+| Depois (porta 3.0, como `sdd`) | **99,5 MB/s** (início) · **99,4 MB/s** (meio, 200 GB) |
+
+Ou seja **2,5×**, e o teto agora é o próprio HDD de 2,5", não mais o link
+USB. O WiFi não perdeu nada: é um `mt7601u` 802.11n 1×1 que nunca passou de
+480 Mbps, e a internet principal é o cabo gigabit (`enp2s0`).
+
+**Cuidados registrados:** (a) o dispositivo **mudou de nome** (`sdc` → `sdd`)
+— só UUID/fstab importa, nunca `/dev/sdX`; (b) desmontar antes de mexer
+evitou corrupção, mas o ato de puxar o cabo ainda gerou eventos de kernel
+(`device offline`, `Aborting journal on device sdc1-8`) que acenderam o
+`discos_usb` por 30 min — **alerta correto**, consequência do reparo, não
+defeito; (c) `od-kiwix` parado e religado, HTTP 200 conferido.
+
 ## [1.48.1] — CORREÇÃO DE BUMP A PEDIDO DO DONO: APP POR PAPEL PUBLICADO COMO 1.48.1+2091 🜂 (2026-12-07, 3ª parte)
 
 ### 1. O que o dono apontou

@@ -6285,3 +6285,14 @@ error|Detected IO errors)` → `journal`). Replay do journal real: boot `-1`
 cópia; o dono decidiu que os originais ficam como estão. Nenhuma cópia estava
 em curso e nenhuma foi iniciada. Risco declarado: reparo de setor ruim no
 `sdb1` não terá de onde restaurar esses 92.
+
+---
+
+**HDs movidas para USB 3.0 (07/12, Freebuff/Buffy):** as duas HDs nas azuis
+traseiras e WiFi + Bluetooth na azul da frente, conforme o dono posicionou.
+`lsusb -t`: `sdb` e `sdd` a **5.000 Mbps**; WiFi a 480 e BT a 12 Mbps (teto
+real deles). Leitura do Arquivos com `dd iflag=direct`: **39,4 → 99,5 MB/s**
+(2,5×). `od-kiwix` parado e religado; desmontagem antes de mexer no cabo.
+Efeito colateral: os eventos de 20:24:58 (`device offline`, `Aborting journal
+on device sdc1-8`) acenderam o `discos_usb` por 30 min — alerta correto do
+reparo. Nome do disco mudou (`sdc` → `sdd`); fstab/udev por UUID.

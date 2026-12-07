@@ -384,3 +384,42 @@ Acrescentada a **fila viva de 07/12** em ordem: (1) badblocks em andamento,
 recriar container), (6) declarar `sentence-transformers`, (7) I1 bloqueado
 em Redis sem demanda. Nada foi apagado: o texto de 10/11 continua lá, com o
 status ao lado (regra de `docs/` só receber acréscimos).
+
+## 16. HDs movidas para USB 3.0 — 2,5× medido (07/12, 20:42)
+
+Pergunta: *"para colocar a HD no USB 3.0 preciso trocar com o wifi, essa troca
+vale a pena?"* — respondida com medição, não com opinião: o WiFi é um
+`mt7601u` 802.11n 1×1 que negocia 480 Mbps (é um dispositivo USB 2.0) e a
+internet principal é o cabo gigabit `enp2s0` (rota default metric 100). Ou
+seja, **a troca custa zero para a rede**. O dono então achou uma porta azul
+vazia na frente e acabou reposicionando: **as duas HDs nas azuis traseiras e
+WiFi + Bluetooth na azul da frente**.
+
+**Topologia final (`lsusb -t`):**
+
+| Barramento | Dispositivos | Velocidade |
+|---|---|---|
+| 002 (xHCI) | `sdb` MIDIA · `sdd` Arquivos | **5.000 Mbps** cada |
+| 001 (2.0) | WiFi · Bluetooth · webcam | 480 / 12 / 480 Mbps |
+
+**Procedimento:** `od-kiwix` parado → `systemctl stop home-alex-Arquivos.mount`
+(**desmontado antes de qualquer cabo**) → dono trocou as portas → remontagem
+automática pela regra udev/fstab por UUID → medição → `od-kiwix` religado
+(HTTP 200 conferido).
+
+**Ganho medido com `dd iflag=direct bs=1M count=256`:**
+
+| Momento | Leitura |
+|---|---|
+| Antes (2.0, como `sdc`) | **39,4 MB/s** |
+| Depois (3.0, como `sdd`), início | **99,5 MB/s** |
+| Depois (3.0), meio do disco (200 GB) | **99,4 MB/s** |
+
+**2,5×**, e o teto agora é o próprio HDD de 2,5", não o link USB.
+
+**Efeito colateral honesto:** puxar o cabo ainda gerou eventos de kernel às
+20:24:58 (`device offline error, dev sdc`, `Aborting journal on device
+sdc1-8`, `JBD2: I/O error`), que acenderam o check `discos_usb` como
+`degraded` por 30 min. É **alerta correto** do reparo, não defeito: o FS
+remontou `clean`, mount count 39, 1.947 GB escritos. Nomes mudaram
+(`sdc` → `sdd`): fstab e udev por UUID, nunca `/dev/sdX`.

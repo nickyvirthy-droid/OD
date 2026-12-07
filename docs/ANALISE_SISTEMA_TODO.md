@@ -742,10 +742,14 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       link/disco, acima dos 121–128 MB/s medidos no `dd`) leva ~2 h. O
       wrapper `/var/tmp/badblocks_midia.sh` avisa no Telegram ao terminar.
       Resultado ainda não conhecido — conferir no log se EXIT=0.
-- [ ] **Mover o cabo do HD Arquivos para USB 3.0 (hardware).** `lsusb -t`
-      mostra `sdc` em **480 Mbps** e `sdb` em 5.000 Mbps; a leitura mede
-      39–41 MB/s contra 121–128 MB/s. Trocar de porta deve ~triplicar a
-transferência (snapshots e backup usam esse disco).
+- [x] **HDs movidas para USB 3.0 — FEITO 07/12, ganho de 2,5× medido.** As
+      duas HDs foram para as portas azuis traseiras (5.000 Mbps cada) e o
+      WiFi + Bluetooth para a azul da frente (480/12 Mbps, que é o teto real
+      deles). Leitura do Arquivos: **39-41 → 99,5 MB/s** (início) e
+      99,4 MB/s no meio do disco, com `dd iflag=direct`. O teto agora é o
+      HDD, não o link. Nomes mudaram (`sdc` → `sdd`): fstab/udev por UUID.
+      O ato de puxar o cabo acendeu o `discos_usb` por 30 min (events de
+      `device offline`/`Aborting journal`) — alerta correto do reparo.
 - [ ] **Retomar a migração de filmes com as guardas novas.** Faltavam 159
       arquivos (147 reencode de 63 G + 12 remux de 14 G) em 07/12; o pipeline
       é retomável e agora cede a vez (nice/ionice + PSI). Comando:

@@ -1,4 +1,17 @@
 {
+  "usb3_hds_2026_12_07": {
+    "updated_at": "2026-12-07T20:42:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono perguntou se valia trocar a porta do WiFi para liberar USB 3.0; tinha porta azul vazia na frente; depois reposicionou: as duas HDs nas azuis traseiras e WiFi+Bluetooth na azul da frente.",
+    "topologia_final": "Bus 002 (xHCI 5 Gbps): sdb MIDIA na porta 003 e sdd Arquivos na porta 004, ambos 5000 Mbps. Bus 001 (480 Mbps): WiFi mt7601u (porta 001), Bluetooth btusb (porta 002, 12 Mbps) e webcam (porta 006).",
+    "ganho_medido": "Arquivos: 39,4 MB/s na porta 2.0 (sdc) -> 99,5 MB/s no inicio e 99,4 MB/s no meio (200 GB) na porta 3.0 (sdd), com dd iflag=direct bs=1M count=256. 2,5x; o teto agora e o HDD de 2,5\", nao o link.",
+    "wifi": "mt7601u e 802.11n 1x1, dispositivo USB 2.0 (sempre 480 Mbps) — mover para porta 2.0 nao custou nada. Internet principal segue no cabo enp2s0 gigabit (rota default metric 100).",
+    "procedimento": "od-kiwix parado, systemctl stop home-alex-Arquivos.mount (DESMONTADO OK antes de qualquer cabo), dono trocou as portas, remontagem automatica pela regra udev/fstab por UUID, dd para medir, od-kiwix religado (HTTP 200).",
+    "efeito_colateral": "Puxar o cabo gerou eventos de kernel em 20:24:58 (device offline, Aborting journal on device sdc1-8, JBD2 I/O error), que acenderam o check discos_usb por 30 min — alerta correto do reparo, nao defeito. FS remontou clean (state clean, mount count 39, 1947 GB escritos).",
+    "nomes": "sdc deixou de existir; o Arquivos agora e sdd. Sempre UUID/fstab (81225f7d-...).",
+    "em_aberto": "badblocks da MIDIA segue (44% no momento da troca), sem erro de sdb desde 20:20.",
+    "transcricao": "iniciar/2026-12-07_conversa_omegadrakon.md (§16)"
+  },
   "check_discos_usb_eio_2026_12_07": {
     "updated_at": "2026-12-07T20:15:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
