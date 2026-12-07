@@ -351,3 +351,13 @@ Regressões: `test_eio_do_boot_de_06_12_e_detectado`,
 `tests/test_saude_host.py + tests/test_notifier.py` → **123 passed**.
 Deploy: `od-core` reiniciado às 20:10 (motivo registrado), PID 197160,
 `/health` ok com 37 checks, `discos_usb` up, zero `Check falhou`.
+
+### Decisão do dono: os 92 filmes NÃO serão copiados (07/12, 20:25)
+
+Instrução: *"não é para fazer o backup dos 92 filmes"*. Nenhuma cópia estava
+em curso (conferido: sem `rsync`/`cp`/`tar` ativo) e **nenhuma será feita**.
+O fato medido continua registrado — 92 dos 414 arquivos de `Filmes`
+(68,4 GiB) não têm segunda cópia — mas deixou de ser pendência: os originais
+ficam onde estão. Consequência assumida: se o `badblocks` acusar setor ruim,
+o reparo (`e2fsck -cc -y`) corre sabendo que uma falha nesses 92 não tem de
+onde restaurar.

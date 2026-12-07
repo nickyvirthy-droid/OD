@@ -6277,3 +6277,11 @@ error|Detected IO errors)` → `journal`). Replay do journal real: boot `-1`
 = **105 eventos, crit** no `sdb` com `/home/alex/Midia`; boot atual = **0**,
 `ok`. Regressões em `tests/test_saude_host.py`; 123 testes focados passando;
 `od-core` reiniciado (PID 197160), `/health` 37 checks, zero falha.
+
+---
+
+**Decisão do dono (07/12, 20:25): não fazer backup dos 92 filmes.** Medido que
+92 de 414 arquivos de `/home/alex/Midia/Filmes` (68,4 GiB) não têm segunda
+cópia; o dono decidiu que os originais ficam como estão. Nenhuma cópia estava
+em curso e nenhuma foi iniciada. Risco declarado: reparo de setor ruim no
+`sdb1` não terá de onde restaurar esses 92.

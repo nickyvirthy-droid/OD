@@ -723,7 +723,10 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       com `-y`. Remontado: 5.404/277/414 arquivos intactos, azuracast com 513
       faixas, `/health` ok (37 checks), zero erro novo de kernel.
       **Risco registrado:** 92 dos 414 filmes (68,4 GiB) não têm segunda
-      cópia; backup integral exige o HD de Backups ligado.
+      cópia. **Decisão do dono (07/12, 20:25): não fazer esse backup** — os
+      arquivos ficam como estão, sem cópia de segurança. Se o `badblocks`
+      acusar setor ruim, a correção (`e2fsck -cc -y`) roda com esse risco
+      aceito e explícito.
 - [x] **`discos_usb` agora enxerga EIO de metadados (07/12).** Dos 112
       eventos reais do `sdb1` em 06/12, os padrões antigos viam só 14 — as 97
       linhas `EXT4-fs warning (device sdb1) ... error -5 reading directory

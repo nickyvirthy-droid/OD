@@ -30,7 +30,7 @@
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
     "pedido": "'Prepare e execute o e2fsck da MIDIA com backup do acervo e HD desmontada'.",
     "backup": "/var/backups/od-midia-2026-12-07 — musicas 5404 arq / 3424724233 B; 3D 277 arq / 1276513789 B; rsync -aH + diff -r IDENTICO; / ficou com 47G livres.",
-    "risco_registrado": "92 dos 414 arquivos de /home/alex/Midia/Filmes (68,4 GiB) nao tem segunda copia na Arquivos; os outros 322 estao em Arquivos/Temp/Filmes como .migrado. Backup integral exigiria o HD externo de Backups ligado.",
+    "risco_registrado": "92 dos 414 arquivos de /home/alex/Midia/Filmes (68,4 GiB) nao tem segunda copia na Arquivos; os outros 322 estao em Arquivos/Temp/Filmes como .migrado. DECISAO DO DONO (07/12 20:25): NAO fazer backup desses 92 filmes — os originais ficam como estao; se o badblocks achar setor ruim, o reparo corre com esse risco declarado.",
     "desmontagem": "docker stop azuracast od-backup-externo; fuser sem arquivo aberto (so o mount); systemctl stop home-alex-Midia.mount -> desmontado.",
     "comando": "e2fsck -f -n /dev/sdb1 (somente leitura)",
     "resultado": "EXIT=0 em ~20 s. 'MIDIA: 6621/61054976 files (6.0% non-contiguous), 121989117/244189952 blocks'. Nenhum erro, nenhuma correcao necessaria. Superbloco: Filesystem state clean, Mount count 21, Last checked 08/04 (inalterado = -n nao escreveu), Lifetime writes 433 GB.",

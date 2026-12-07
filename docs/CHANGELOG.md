@@ -153,7 +153,9 @@ HD desmontada"*. Executado na ordem: backup → parada → desmontagem → check
 **Risco conhecido e registrado:** 92 dos 414 arquivos de `Filmes` (68,4 GiB)
 não têm segunda cópia na Arquivos — os outros 322 já estão em
 `Arquivos/Temp/Filmes` como `.migrado`. O backup integral exigiria o HD
-externo de Backups (desligado).
+externo de Backups (desligado). **Decisão do dono em 07/12 20:25: não fazer
+esse backup** — os 92 ficam como estão; qualquer reparo futuro de setor ruim
+no `sdb1` corre com esse risco declarado.
 
 **Desmontagem limpa:** `docker stop azuracast od-backup-externo`, `fuser`
 sem nenhum arquivo aberto (só o próprio mount), `systemctl stop
