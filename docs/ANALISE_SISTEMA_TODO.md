@@ -1728,6 +1728,24 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       leitura real verde (51% RAM, 26% swap, PSI 0%). Resolve o ponto cego do
       sdc caindo 3× sem ninguém saber e da memória apertada antes do
       congelamento.
+- [ ] **Jellyfin: servidor de vídeos da casa** (ordem do dono 07/12: *"vamos
+      montar o Jellyfin, mas não agora, coloque no TODO"*) — montar serviço
+      `od-jellyfin` no `docker/tools-compose.yaml` (porta 8096 medida livre),
+      volumes `:ro` das pastas de vídeo (leitura só — nada escreve no disco
+      do dono), metadados/capas em `/home/alex/omegadrakon-tools/jellyfin`
+      (fora do HD Arquivos, que está em 92%) e `/dev/dri` mapeado para VAAPI
+      na Intel HD 530 do i5-6500 (QuickSync: `/dev/dri` com `card1` +
+      `renderD128` medidos em 07/12). **Bibliotecas a definir com o dono**
+      antes de montar (ele vai explicar melhor a organização): duas pastas
+      `Filmes` — `Midia/Filmes` 69 G (89 vídeos: Brasil/Chaplin/Mazzaropi/
+      Sagas) e `Arquivos/Temp/Filmes` 454 G (339 vídeos: Clássicos/DC/
+      Marvel/Mazzaropi/Sagas, com Mazzaropi e Sagas nos DOIS lugares) —,
+      `Temp/Series` 239 G, `Temp/Documentarios` 11 G, `Temp/Shows` 7,5 G +
+      `Temp/Clipes` 7,1 G e o pessoal `Temp/Nicoly` 31 G + `Temp/Alex` 1,7 G.
+      Pontos medidos a considerar: 8 GB RAM (4,1 livres — 1 transcode de
+      cada vez), i5-6500 de 4 núcleos, `h264`/`hevc` em todos os 89+339
+      vídeos dos dois Filmes (24 HEVC direto no cliente moderno), nomes de
+      arquivo com ano já no padrão do scraper (`Joker (2019).mkv`).
 
 ### Continuidade (plano de 12/11 — `docs/CONTINUIDADE.md`)
 
