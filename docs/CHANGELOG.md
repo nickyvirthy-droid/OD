@@ -142,6 +142,44 @@ USB 3.0; (c) SMART ATA real só ligando os discos em SATA ou trocando o
 gabinete. Um `badblocks -sv` (somente leitura, ~2 h no sdb) também pode ser
 agendado para varrer a superfície inteira.
 
+### 7. `e2fsck` da MIDIA executado — filesystem limpo, nada a corrigir
+
+Pedido do dono: *"Prepare e execute o e2fsck da MIDIA com backup do acervo e
+HD desmontada"*. Executado na ordem: backup → parada → desmontagem → check.
+
+**Backup do acervo (verificado byte a byte):** `/var/backups/od-midia-2026-12-07`
+— `musicas` com 5.404 arquivos / 3.424.724.233 B e `3D` com 277 arquivos /
+1.276.513.789 B (4,7 GiB), `rsync -aH` + `diff -r` **idêntico** dos dois lados.
+**Risco conhecido e registrado:** 92 dos 414 arquivos de `Filmes` (68,4 GiB)
+não têm segunda cópia na Arquivos — os outros 322 já estão em
+`Arquivos/Temp/Filmes` como `.migrado`. O backup integral exigiria o HD
+externo de Backups (desligado).
+
+**Desmontagem limpa:** `docker stop azuracast od-backup-externo`, `fuser`
+sem nenhum arquivo aberto (só o próprio mount), `systemctl stop
+home-alex-Midia.mount` → desmontado.
+
+**`e2fsck -f -n /dev/sdb1` (somente leitura, nada pode ser alterado):**
+concluiu em ~20 s com **`EXIT=0`**, sem uma única correção a fazer:
+
+```
+Pass 1..5 ... MIDIA: 6621/61054976 files (6.0% non-contiguous),
+121989117/244189952 blocks
+EXIT=0
+```
+
+Superbloco depois: `Filesystem state: clean`, `Mount count: 21`, `Last
+checked: 08/04` **inalterado** (prova de que o `-n` não escreveu nada),
+`Lifetime writes: 433 GB`. Conclusão medida: **o `error -5` de 06/12 não
+deixou inconsistência de metadados** — foi falha de I/O/transporte
+transitória (coincide com a troca de porta física às 11:23), não corrupção.
+Rodar `-y` seria inócuo: não existia defeito para consertar.
+
+**Retorno ao ar:** remontado pelo unit do fstab, contagens intactas (5.404
+músicas / 277 em 3D / 414 filmes), azuracast com **513 faixas** no acervo,
+`od-backup-externo` de volta, `/health` **ok com 37 checks** e **zero** erro
+novo de `sdb`/`sdc` no kernel.
+
 ## [1.48.1] — CORREÇÃO DE BUMP A PEDIDO DO DONO: APP POR PAPEL PUBLICADO COMO 1.48.1+2091 🜂 (2026-12-07, 3ª parte)
 
 ### 1. O que o dono apontou

@@ -261,3 +261,46 @@ USB"*. Instalado `smartmontools 7.4`.
 (azuracast/kiwix/snapshot usam o ponto; backup antes) e mover o cabo do
 Arquivos para uma porta USB 3.0. `badblocks -sv` (somente leitura, ~2 h) fica
 como alternativa para varrer a superfície inteira do sdb.
+
+## 12. e2fsck da MIDIA — executado (07/12, 19:20)
+
+Pedido: *"Prepare e execute o e2fsck da MIDIA com backup do acervo e HD
+desmontada"*.
+
+**Backup (verificado byte a byte):** `/var/backups/od-midia-2026-12-07` —
+`musicas` 5.404 arquivos / 3.424.724.233 B e `3D` 277 arquivos /
+1.276.513.789 B; `rsync -aH` e `diff -r` **idêntico** nos dois lados.
+**Antes de tocar:** 92 dos 414 arquivos de `Filmes` (68,4 GiB) **não têm
+segunda cópia** na Arquivos (os outros 322 estão como `.migrado`) — o backup
+integral exigiria o HD de Backups. Registrado como risco, seguimos porque a
+ordem foi o acervo.
+
+**Desmontagem:** `docker stop azuracast od-backup-externo`; `fuser -vm`
+mostrou só o próprio mount (nenhum arquivo aberto); `systemctl stop
+home-alex-Midia.mount` → **desmontado OK**.
+
+**Check:** `e2fsck -f -n /dev/sdb1` (somente leitura, não escreve nada):
+
+```
+e2fsck 1.47.0 (5-Feb-2023)
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+MIDIA: 6621/61054976 files (6.0% non-contiguous), 121989117/244189952 blocks
+EXIT=0
+```
+
+~20 s, **nenhum erro**. Superbloco: `Filesystem state: clean`, `Mount
+count: 21`, `Last checked: 08/04` **inalterado** (prova de que não houve
+escrita), `Lifetime writes: 433 GB`. **Conclusão medida:** o `error -5` de
+06/12 não deixou inconsistência de metadados — foi falha transitória de
+I/O/transporte, na mesma janela da troca de porta física (11:23). Não havia
+defeito para o `-y` corrigir.
+
+**Retorno:** remontado pelo unit do fstab; 5.404 músicas, 277 em 3D e 414
+filmes intactos; azuracast com **513 faixas** no acervo; `od-backup-externo`
+up; `/health` **ok (37 checks, zero falha)**; zero erro novo de `sdb`/`sdc`
+no kernel. Log: `/var/log/e2fsck-sdb1-2026-12-07.log`. O backup de 4,7 GiB em
+`/var/backups/od-midia-2026-12-07` fica até o dono autorizar a limpeza.

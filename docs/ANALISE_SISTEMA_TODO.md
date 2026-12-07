@@ -713,14 +713,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       não habilita e não há atributos). Medição indireta: sdb ext4 `clean`
       433 GB escritos, leitura 121–128 MB/s; sdc `clean`, 1.947 GB escritos,
       leitura 39–41 MB/s.
-- [ ] **`e2fsck -f` na MIDIA (proposto, precisa de janela do dono).** O boot
-      de 06/12 registrou **112 linhas de erro no sdb1** — 3 × `device
-      offline`, 1 × `Buffer I/O error`, 1 × `JBD2: I/O error`, **97 ×
-      `EXT4-fs warning ... error -5 reading directory block`** (inode
-      #28049411, lblock 0, comm php/ls/find). Neste boot: zero. A correção
-      exige HD desmontada (azuracast, kiwix e snapshot usam o ponto) e backup
-      do acervo antes. Alternativa de varredura: `badblocks -sv` (somente
-      leitura, ~2 h).
+- [x] **`e2fsck` da MIDIA executado (07/12) — filesystem limpo.** Backup
+      verificado em `/var/backups/od-midia-2026-12-07` (5.404 músicas +
+      277 arquivos 3D, `diff -r` idêntico), containers parados e HD
+      desmontada. `e2fsck -f -n /dev/sdb1` → **`EXIT=0` em ~20 s, nenhum
+      erro**, superbloco `clean` e `Last checked` inalterado: o `error -5` de
+      06/12 **não deixou inconsistência de metadados** (falha transitória de
+      I/O/transporte, na janela da troca de porta às 11:23). Nada a corrigir
+      com `-y`. Remontado: 5.404/277/414 arquivos intactos, azuracast com 513
+      faixas, `/health` ok (37 checks), zero erro novo de kernel.
+      **Risco registrado:** 92 dos 414 filmes (68,4 GiB) não têm segunda
+      cópia; backup integral exige o HD de Backups ligado.
 - [ ] **Mover o cabo do HD Arquivos para USB 3.0 (hardware).** `lsusb -t`
       mostra `sdc` em **480 Mbps** e `sdb` em 5.000 Mbps; a leitura mede
       39–41 MB/s contra 121–128 MB/s. Trocar de porta deve ~triplicar a

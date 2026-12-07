@@ -6248,3 +6248,19 @@ ext4 `clean`, 1.947 GB escritos, zero erro; leitura **39–41 MB/s** porque
 `lsusb -t` mostra o link em **480 Mbps (USB 2.0)** contra 5.000 Mbps da
 MIDIA. **Proposto (depende do dono):** `e2fsck -f` no `sdb1` com a HD
 desmontada (janela + backup) e mover o cabo do Arquivos para USB 3.0.
+
+---
+
+**`e2fsck` da MIDIA executado (07/12, Freebuff/Buffy):** pedido do dono
+(*"Prepare e execute o e2fsck da MIDIA com backup do acervo e HD desmontada"*).
+Backup conferido em `/var/backups/od-midia-2026-12-07` (5.404 músicas =
+3.424.724.233 B + 277 arquivos 3D = 1.276.513.789 B; `diff -r` idêntico).
+Containers `azuracast`/`od-backup-externo` parados, `fuser` limpo, unit
+`home-alex-Midia.mount` desmontado. `e2fsck -f -n /dev/sdb1` (somente
+leitura) → **`EXIT=0` em ~20 s, nenhum erro** (`6621/61054976 files`,
+`121989117/244189952 blocks`), superbloco `clean` com `Last checked`
+inalterado: o `error -5` de 06/12 não deixou inconsistência — falha
+transitória de I/O na janela da troca de porta. Remontado com 5.404/277/414
+arquivos intactos, azuracast com 513 faixas, `/health` ok (37 checks), zero
+erro novo de kernel. **Risco registrado:** 92 dos 414 filmes (68,4 GiB) sem
+segunda cópia; backup integral exige o HD de Backups ligado.
