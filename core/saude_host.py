@@ -70,10 +70,27 @@ _NIVEL_WARN = "warn"
 _NIVEL_CRIT = "crit"
 
 # Linhas do kernel que provam problema em um disco específico.
+#
+# 07/12/2026: o boot de 06/12 tinha 112 eventos no sdb1 e os padrões antigos
+# reconheciam só 14 deles — as 97 linhas `EXT4-fs warning (device sdb1): ...
+# error -5 reading directory block` e a `JBD2: I/O error when updating journal
+# superblock for sdb1-8` passavam invisíveis. Eram justamente as que provam
+# dano de metadados (EIO lendo bloco de diretório).
 _PADROES_DISCO: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"device offline error, dev (?P<dev>sd[a-z]+)"), "offline"),
     (re.compile(r"EXT4-fs \((?P<dev>sd[a-z]+)\d*\): shut down requested"), "ext4"),
+    # `EXT4-fs warning|error (device sdX1): ...` — inclui o `error -5 reading
+    # directory block` (06/12) e qualquer erro de metadata do ext4.
+    (re.compile(r"EXT4-fs (?:warning|error) \(device (?P<dev>sd[a-z]+)\d*\)"), "ext4"),
     (re.compile(r"Aborting journal on device (?P<dev>sd[a-z]+)\d*"), "journal"),
+    # `JBD2: I/O error when updating journal superblock for sdb1-8.` e
+    # `JBD2: Detected IO errors while flushing file data on sdb1-8.`
+    (
+        re.compile(
+            r"JBD2: (?:I/O error|Detected IO errors)[^(]*?(?P<dev>sd[a-z]+)\d*-?\d*"
+        ),
+        "journal",
+    ),
     (re.compile(r"Buffer I/O error on dev (?P<dev>sd[a-z]+)"), "io"),
     (re.compile(r"I/O error, dev (?P<dev>sd[a-z]+)"), "io"),
 )

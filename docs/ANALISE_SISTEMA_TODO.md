@@ -724,6 +724,15 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       faixas, `/health` ok (37 checks), zero erro novo de kernel.
       **Risco registrado:** 92 dos 414 filmes (68,4 GiB) não têm segunda
       cópia; backup integral exige o HD de Backups ligado.
+- [x] **`discos_usb` agora enxerga EIO de metadados (07/12).** Dos 112
+      eventos reais do `sdb1` em 06/12, os padrões antigos viam só 14 — as 97
+      linhas `EXT4-fs warning (device sdb1) ... error -5 reading directory
+      block` e a `JBD2: I/O error when updating journal superblock` passavam
+      invisíveis. Dois padrões novos em `core/saude_host.py` (`EXT4-fs
+      warning|error (device sdX)` e `JBD2: I/O error|Detected IO errors`):
+      replay do boot `-1` agora dá **105 eventos, nível crit**; boot atual,
+      0 (sem falso positivo). Regressões em `tests/test_saude_host.py`;
+      `od-core` reiniciado, `/health` 37 checks.
 - [ ] **`badblocks` somente leitura na MIDIA — em andamento (iniciado 07/12
       19:38).** `nice 19` + `ionice idle`, `-b 4096`, log em
       `/var/log/badblocks-sdb1-2026-12-07.log`; a 129 MB/s (limite do

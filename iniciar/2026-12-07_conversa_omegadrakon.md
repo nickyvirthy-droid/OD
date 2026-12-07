@@ -317,3 +317,37 @@ Medição parcial: **6,13% (56,1 GiB) em 7m25s = 129,2 MB/s**, restante ~114 min
 Carga ~2,3 e idle 86%: o gargalo é o próprio HDD USB, não concorrência — os
 129 MB/s já superam os 121–128 MB/s medidos com `dd iflag=direct`. Por isso
 **não** vale desligar containers para acelerar; seguir com tudo no ar.
+
+## 14. Buraco de alerta no `discos_usb` — fechado (07/12, 20:10)
+
+Pedido: *"Teste o check discos_usb com linhas sintéticas de erro de 06/12 e
+feche o buraco de alerta"*. Primeiro o teste, depois a correção.
+
+**Buraco medido (com as linhas reais, não inventadas):** o boot de 06/12 teve
+**112 eventos** no `sdb1`, mas os padrões de `core/saude_host.py` só
+reconheciam **14** — `device offline` e `Buffer I/O error`. Ficavam de fora:
+
+- **97 ×** `EXT4-fs warning (device sdb1): htree_dirblock_to_tree:1083:
+  inode #28049411: lblock 0: comm php: error -5 reading directory block`
+- `JBD2: I/O error when updating journal superblock for sdb1-8.`
+  (o padrão antigo só cobria `Aborting journal on device`)
+
+Ou seja: o disco podia estar cuspindo EIO de metadados e o `/health`
+continuava verde — exatamente o que aconteceu por um dia.
+
+**Correção:** dois padrões novos — `EXT4-fs (?:warning|error) \(device
+sdX\d*\)` (tipo `ext4`, que já é grave e vira `crit` mesmo isolado) e
+`JBD2: (I/O error|Detected IO errors)` (tipo `journal`).
+
+**Prova com o journal real:**
+
+| Boot | Eventos | Tipos | Nível |
+|---|---|---|---|
+| `-1` (06/12) | **105** | 4 offline · 98 ext4 · 2 journal · 1 io (todos `sdb`) | **crit** |
+| `0` (atual) | **0** | — | ok |
+
+Regressões: `test_eio_do_boot_de_06_12_e_detectado`,
+`test_eio_do_06_12_vira_crit`, `test_ext4_error_unico_ja_e_grave`.
+`tests/test_saude_host.py + tests/test_notifier.py` → **123 passed**.
+Deploy: `od-core` reiniciado às 20:10 (motivo registrado), PID 197160,
+`/health` ok com 37 checks, `discos_usb` up, zero `Check falhou`.

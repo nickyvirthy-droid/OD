@@ -161,6 +161,48 @@ class TestDiscos:
         assert r["ok"] is False
         assert r["nivel"] == "warn"
 
+    # Linhas REAIS do boot de 06/12/2026 (112 eventos no sdb1, 11:23-16:11).
+    # Os padrões antigos só reconheciam `device offline` e `Buffer I/O error`:
+    # as 97 linhas `EXT4-fs warning (device sdb1) ... error -5 reading
+    # directory block` e a de `JBD2: I/O error when updating journal
+    # superblock` não geravam evento nenhum — 98 de 112 erros invisíveis.
+    LINHAS_EIO_06_12 = (
+        "sd 4:0:0:0: [sdb] Synchronize Cache(10) failed: Result: "
+        "hostbyte=DID_ERROR driverbyte=DRIVER_OK\n"
+        "device offline error, dev sdb, sector 2048 op 0x1:(WRITE) flags 0x0\n"
+        "Buffer I/O error on dev sdb1, logical block 121667584, lost sync page write\n"
+        "JBD2: I/O error when updating journal superblock for sdb1-8.\n"
+        "EXT4-fs warning (device sdb1): htree_dirblock_to_tree:1083: "
+        "inode #28049411: lblock 0: comm php: error -5 reading directory block\n"
+        "usb 1-8: USB disconnect, device number 9\n"
+    )
+
+    def test_eio_do_boot_de_06_12_e_detectado(self) -> None:
+        eventos = extrair_eventos(self.LINHAS_EIO_06_12)
+        assert eventos is not None
+        assert {e["dev"] for e in eventos} == {"sdb"}
+        tipos = {e["tipo"] for e in eventos}
+        # offline + io + journal (JBD2) + ext4 (error -5 lendo diretório).
+        assert tipos == {"offline", "io", "journal", "ext4"}
+        # USB disconnect genérico segue fora.
+        assert len(eventos) == 4
+
+    def test_eio_do_06_12_vira_crit(self) -> None:
+        eventos = extrair_eventos(self.LINHAS_EIO_06_12)
+        r = resumo_discos(eventos)
+        assert r["ok"] is False
+        assert r["nivel"] == "crit"
+        assert r["discos"][0]["dev"] == "sdb"
+        assert r["discos"][0]["grave"] is True
+
+    def test_ext4_error_unico_ja_e_grave(self) -> None:
+        eventos = extrair_eventos(
+            "EXT4-fs error (device sdb1): ext4_lookup:1815: inode #2: "
+            "comm find: deleted inode referenced: 42\n"
+        )
+        r = resumo_discos(eventos)
+        assert r["nivel"] == "crit"
+
 
 class TestEventosCache:
     def test_falha_do_journalctl_devolve_none(self) -> None:

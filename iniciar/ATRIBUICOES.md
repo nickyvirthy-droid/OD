@@ -6264,3 +6264,16 @@ transitória de I/O na janela da troca de porta. Remontado com 5.404/277/414
 arquivos intactos, azuracast com 513 faixas, `/health` ok (37 checks), zero
 erro novo de kernel. **Risco registrado:** 92 dos 414 filmes (68,4 GiB) sem
 segunda cópia; backup integral exige o HD de Backups ligado.
+
+---
+
+**Check `discos_usb` fechado contra EIO de metadados (07/12, Freebuff/Buffy):**
+dos **112** eventos reais do `sdb1` (boot de 06/12), os padrões antigos
+reconheciam **14**. As **97** linhas `EXT4-fs warning (device sdb1) ... error
+-5 reading directory block` e a `JBD2: I/O error when updating journal
+superblock` passavam invisíveis. Dois padrões novos em `core/saude_host.py`
+(`EXT4-fs (?:warning|error) (device sdX)` → `ext4`, grave; `JBD2: (I/O
+error|Detected IO errors)` → `journal`). Replay do journal real: boot `-1`
+= **105 eventos, crit** no `sdb` com `/home/alex/Midia`; boot atual = **0**,
+`ok`. Regressões em `tests/test_saude_host.py`; 123 testes focados passando;
+`od-core` reiniciado (PID 197160), `/health` 37 checks, zero falha.

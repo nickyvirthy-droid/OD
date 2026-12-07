@@ -180,6 +180,30 @@ músicas / 277 em 3D / 414 filmes), azuracast com **513 faixas** no acervo,
 `od-backup-externo` de volta, `/health` **ok com 37 checks** e **zero** erro
 novo de `sdb`/`sdc` no kernel.
 
+### 8. Check `discos_usb` passou a ver 98 dos 112 erros que eram invisíveis
+
+Achado ao testar o monitor com as linhas reais do boot de 06/12: dos **112**
+eventos do `sdb1`, os padrões antigos reconheciam **14** — as **97** linhas
+`EXT4-fs warning (device sdb1): htree_dirblock_to_tree ... error -5 reading
+directory block` e a `JBD2: I/O error when updating journal superblock for
+sdb1-8` não geravam evento nenhum. Ou seja: o disco podia estar cuspindo EIO
+de metadados e o `/health` seguia verde.
+
+Corrigido em `core/saude_host.py` com dois padrões novos:
+
+- `EXT4-fs (?:warning|error) \(device sdX\d*\)` → tipo `ext4` (grave: vira
+  `crit` mesmo com um evento isolado);
+- `JBD2: (I/O error|Detected IO errors) ... sdX\d*-?\d*` → tipo `journal`
+  (o antigo só cobria `Aborting journal on device`).
+
+**Prova com o journal real:** boot `-1` → **105 eventos** (4 `offline`, 98
+`ext4`, 2 `journal`, 1 `io`), todos no `sdb`, nível `crit` com o ponto de
+montagem `/home/alex/Midia` no texto; boot atual → **0 eventos**, `ok` (sem
+falso positivo). Regressões em `tests/test_saude_host.py`
+(`test_eio_do_boot_de_06_12_e_detectado`, `..._vira_crit`,
+`test_ext4_error_unico_ja_e_grave`). Serviço reiniciado: `od-core` active
+(PID 197160), `/health` 37 checks, zero falha.
+
 ## [1.48.1] — CORREÇÃO DE BUMP A PEDIDO DO DONO: APP POR PAPEL PUBLICADO COMO 1.48.1+2091 🜂 (2026-12-07, 3ª parte)
 
 ### 1. O que o dono apontou

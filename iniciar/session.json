@@ -1,4 +1,16 @@
 {
+  "check_discos_usb_eio_2026_12_07": {
+    "updated_at": "2026-12-07T20:15:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "'Teste o check discos_usb com linhas sinteticas de erro de 06/12 e feche o buraco de alerta'.",
+    "buraco_medido": "Dos 112 eventos reais do sdb1 (boot de 06/12), os padroes antigos reconheciam 14. As 97 linhas 'EXT4-fs warning (device sdb1) ... error -5 reading directory block' e a 'JBD2: I/O error when updating journal superblock for sdb1-8' nao geravam evento algum — o disco podia cuspir EIO de metadados e o /health continuava verde.",
+    "correcao": "core/saude_host.py: novos padroes EXT4-fs (?:warning|error) \\(device (sd[a-z]+)\\d*\\) -> tipo ext4 (grave, vira crit ate com um evento) e JBD2: (I/O error|Detected IO errors)... -> tipo journal (o antigo so cobria 'Aborting journal on device').",
+    "prova": "Replay do journal real: boot -1 = 105 eventos (4 offline, 98 ext4, 2 journal, 1 io), todos sdb, nivel crit com /home/alex/Midia no texto; boot 0 = 0 eventos, ok (sem falso positivo).",
+    "testes": "tests/test_saude_host.py: test_eio_do_boot_de_06_12_e_detectado, test_eio_do_06_12_vira_crit, test_ext4_error_unico_ja_e_grave. Suite focada: 123 passed (test_saude_host + test_notifier).",
+    "deploy": "od-core reiniciado 20:10 (OD_RESTART_MOTIVO registrado), MainPID 197160, active; /health ok com 37 checks, discos_usb up (nenhuma queda nos ultimos 30 min); zero 'Check falhou'/Traceback.",
+    "em_aberto": "badblocks da MIDIA segue rodando (ver badblocks_midia_2026_12_07).",
+    "transcricao": "iniciar/2026-12-07_conversa_omegadrakon.md (§14)"
+  },
   "badblocks_midia_2026_12_07": {
     "updated_at": "2026-12-07T19:52:00-03:00",
     "status": "EM ANDAMENTO — iniciado 19:38, ETA ~21:45",
@@ -8055,15 +8067,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 851365,
-      "commit": "5d7251a",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T13:48:58-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2108704,
       "commit": "580ee06",
       "branch": "master",
@@ -8325,6 +8328,16 @@
       "modo": "all",
       "usuario": "alex",
       "motivo": "Correcoes do travamento de 07/12 (journal nao-UTF8, latencia no boot, heap do Gradle) e publicacao do APK 1.48.1+2091"
+    },
+    {
+      "pid": 197160,
+      "commit": "70168c0",
+      "branch": "master",
+      "iniciado_em": "2026-12-07T19:58:51-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex",
+      "motivo": "check discos_usb: reconhecer EXT4 error/warning (device sdX) e JBD2 I/O error do boot de 06/12"
     }
   ],
   "meta_whatsapp_2026_11_21": {
