@@ -21,6 +21,7 @@ from pathlib import Path
 
 import pytest
 
+from runtime import launcher
 from runtime.launcher import check_latencia
 from tools.monitor import io_probe
 
@@ -178,11 +179,21 @@ class TestCheckLatencia:
         r = check_latencia(None)
         assert "p95=30.00ms" in r["detail"] and "alvos=2" in r["detail"]
 
-    def test_sonda_velha_degrada(self, arquivo: Path) -> None:
+    def test_sonda_velha_degrada(self, arquivo: Path, monkeypatch) -> None:
+        # Máquina de pé há mais tempo que a amostra: a sonda parou neste boot.
+        monkeypatch.setattr(launcher, "_uptime_s", lambda: 10000.0)
         _gravar(arquivo, "site", 1.0, 2.0, ts=time.time() - 5000)
         r = check_latencia(None)
         assert r["ok"] is False and r["status"] == "degraded"
         assert "parada" in r["detail"]
+
+    def test_amostra_do_boot_anterior_nao_degrada(self, arquivo: Path, monkeypatch) -> None:
+        """Arquivo de antes do reboot não é "sonda parada" (boot de 07/12)."""
+        monkeypatch.setattr(launcher, "_uptime_s", lambda: 42.0)
+        _gravar(arquivo, "site", 1.0, 2.0, ts=time.time() - 5000)
+        r = check_latencia(None)
+        assert r["ok"] is True, r["detail"]
+        assert "não rodou neste boot" in r["detail"]
 
     def test_p95_acima_do_limite_degrada(self, arquivo: Path, monkeypatch) -> None:
         monkeypatch.setenv("OD_IO_MONITOR_P95_MS", "10")

@@ -6191,3 +6191,25 @@ mantém admin (abas são UX, **gate é do servidor**). Aba **Casa**
 `flutter analyze` limpo · `flutter test` **293/2** (10 novos) · gate
 **6343 passed / 24 skipped / 0 failed** · migração paralela 277 OK / 0
 falhas.
+
+---
+
+**Travamento de 07/12 — causa medida e correções (07/12, Freebuff/Buffy):**
+pedido do dono (*"leia iniciar. sistema travou, porque?"* → *"corrija todos
+os erros"*). **Causa medida, não suposta:** heap do Gradle em `-Xmx8G` numa
+máquina de 7,7 GB (log do daemon: 3º build 04:52:20, morto 04:53:20) rodando
+junto com `tools/migrar_filmes.py` e o stack inteiro. `sar`: iowait 61% às
+05:19 e idle 0%; journald morto por watchdog 05:14/05:20; `Under memory
+pressure` 05:21–05:34; PID 1 parado (timeout do `od-ociosidade` nunca
+disparou); **11 h sem log de usuário** (só blocos UFW no syslog); reset duro
+17:03 (`last -x`: crash). **Correções:** heap 2 GB + daemon 10 min;
+guarda de RAM e `trap` no `build_apk.sh`; ffmpeg em nice/ionice + `-threads 2`
++ espera por PSI em `migrar_filmes.py`; `_executar_journal` com
+`errors="replace"` (fim do `UnicodeDecodeError 0xe3` a cada minuto);
+`check_latencia` ignora amostra do boot anterior; guarda do CHANGELOG passou
+a exigir ordem descendente (repetir a mesma versão é legítimo). **Prova:**
+gate **6427 passed / 17 skipped / 0 failed**, cobertura **90,15%**; APKs
+**1.48.1+2091** publicados (a re-release do turno anterior tinha parado no
+meio com o build morto); `od-core` reiniciado 18:11 (PID 86668), `/health`
+up 37 checks, `/app/version` 1.48.1/2091, zero `Check falhou`. **Em aberto:**
+retomar a migração (159 arquivos restantes) e decidir sobre `earlyoom`.

@@ -202,12 +202,21 @@ def resumo_memoria() -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def _executar_journal(args: list[str]) -> Optional[str]:
-    """Roda o journalctl de leitura; None quando não foi possível medir."""
+    """Roda o journalctl de leitura; None quando não foi possível medir.
+
+    Decodifica como UTF-8 **com `errors="replace"`**: o journal do kernel
+    carrega bytes que não são UTF-8 válido (mensagens do firmware/driver em
+    latin-1) e `text=True` levantava `UnicodeDecodeError` a cada tick do
+    notifier — o check `discos_usb` falhava sempre com "utf-8 codec can't
+    decode byte 0xe3" (medido em 07/12/2026, erro repetido a cada minuto).
+    Um byte inválido numa linha não pode derrubar a medição inteira.
+    """
     try:
         proc = subprocess.run(
             args,
             capture_output=True,
-            text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=TIMEOUT_JOURNAL_S,
         )
     except (OSError, subprocess.SubprocessError):

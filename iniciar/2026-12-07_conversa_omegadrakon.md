@@ -174,3 +174,42 @@ a entrada com o motivo, commit `85e7eb3`, pid 1572683); `/app/version`
 passou a responder **`version_code: 2090`** com o sha256 `a5284b10…91eac`.
 O versionName segue 1.48.0 nos dois (só o código muda — o atualizador
 compara versionCode, política §5.4).
+
+## 9. "Sistema travou, porque?" — causa medida e correções (07/12, 17h–18h)
+
+O dono voltou depois do congelamento e pediu a causa, depois *"corrija todos
+os erros"*, perguntou se as quatro causas antigas (bind do azuracast,
+`BindsTo` do fsck, `od-io-probe` duplicado, HDs desmontadas/apagadas) seriam
+reavaliadas e levantou a hipótese: *"devia estar transformando uns filmes
+também, será que não aguentou?"*.
+
+**Diagnóstico (medido, não suposto):** uptime de 4 min no retorno; `last -x`
+mostra `crash`; o boot anterior registra journald morto por watchdog (05:14 e
+05:20), `Under memory pressure` repetido (05:21–05:34), `tailscaled` com salto
+de 12m52s e **11 h em que só o kernel escreveu** (blocos UFW no syslog),
+zerando o log de usuário. O `sar` mostra `%iowait` 20–30% durante a conversão
+(02:10–04:50) e **61% às 05:19 com `idle` 0%**. O log do daemon do Gradle
+fecha a conta: **3º build às 04:52:20 com `heap usage: 0% of 8 GiB`** e morto
+às 04:53:20 — numa máquina de **7,7 GB**. A hipótese do dono estava certa: a
+conversão participou, mas o golpe decisivo foi o build do APK com heap maior
+que a RAM, junto com a conversão e o stack inteiro.
+
+**Reavaliação das 4 causas antigas (todas OK):** azuracast monta
+`/home/alex/Midia/musicas/acervo`; `systemd-fsck@.service` é o override sem
+`BindsTo` e sem drop-in; `od-io-probe` só existe na unit do sistema (user
+`not-found`); `/home/alex/dados`, `/mnt/Arquivos` e `/mnt/Backups` não existem
+e as HDs montam em `/home/alex/Midia` (sdb1) e `/home/alex/Arquivos` (sdc1).
+Registro de que o device da MIDIA voltou a ser `sdb1` neste boot — a razão de
+tudo usar ponto de montagem/UUID.
+
+**Correções:** heap do Gradle 2 GB + `idletimeout` 10 min; guarda de RAM e
+`trap` que para o daemon no `build_apk.sh`; ffmpeg em `nice`/`ionice` idle +
+`-threads 2` + espera por PSI antes de cada arquivo; `_executar_journal` com
+`errors="replace"`; `check_latencia` ignora amostra do boot anterior; guarda
+do CHANGELOG aceita seções repetidas da mesma versão (docs só se acrescentam).
+
+**Prova:** gate **6427 passed / 17 skipped / 0 failed**, cobertura **90,15%**;
+build real com JVM em ~0,9 GB e memória de volta a 4,5 GB livres; APKs
+**1.48.1+2091** conferidos e publicados (a re-release anterior tinha morrido
+no meio); `od-core` reiniciado 18:11 (PID 86668), `/health` up, `/app/version`
+1.48.1/2091 e zero `Check falhou`/`UnicodeDecode` desde o restart.

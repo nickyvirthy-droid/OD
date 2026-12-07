@@ -209,6 +209,11 @@ def aguardar_transitorios(
     o orchestrator ou o backup já falham, o relatório sai na hora (misturar
     carência com falha real esconderia o problema). Se o `/health` parar de
     responder no meio, devolve a última leitura e o relatório marca o que viu.
+
+    O boot de 07/12/2026 falhou (`status=1/FAILURE`) porque o check `latencia`
+    — não transitório — respondia `degraded` com dado do boot anterior e
+    abortava esta carência em 0 s; a causa foi corrigida em
+    `runtime.launcher.check_latencia`, não aqui.
     """
     if timeout_s is None:
         timeout_s = JANELA_TRANSITORIOS_S

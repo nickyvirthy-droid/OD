@@ -5,6 +5,20 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# Guarda de memória (07/12/2026): o build já foi feito junto com a conversão
+# de filmes numa máquina de 8 GB e o sistema travou em swap/I/O. Agora, sem
+# pelo menos 2,5 GB disponíveis, o build recusa em vez de derrubar o servidor.
+DISPONIVEL_MB=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
+if [ "${DISPONIVEL_MB:-0}" -lt 2560 ]; then
+  echo "ERRO: só ${DISPONIVEL_MB} MB de RAM disponíveis (mínimo 2560)." >&2
+  echo "Feche/estacione serviços (ex.: conversão de filmes) e tente de novo." >&2
+  exit 3
+fi
+echo "==> RAM disponível: ${DISPONIVEL_MB} MB"
+
+# O daemon do Gradle segura a memória depois do build; parar no fim libera RAM.
+trap '"$(pwd)/android/gradlew" --stop >/dev/null 2>&1 || true' EXIT
+
 echo "==> flutter pub get"
 flutter pub get
 

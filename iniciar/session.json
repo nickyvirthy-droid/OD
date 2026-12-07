@@ -1,4 +1,36 @@
 {
+  "travamento_07_12_causa_e_correcoes_2026_12_07": {
+    "updated_at": "2026-12-07T18:30:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "(1) 'leia iniciar. sistema travou, porque?'. (2) 'corrija todos os erros'. (3) 'isso que falou, bind mount do azuracast, dependencia bindsto, od-io-probe rodando duas vezes e hd desmontadas e apagadas incorretamente, essas causas também vai reavaliar?'. (4) 'devia estar transformando uns filmes também, será que não aguentou?'.",
+    "causa_medida": "Exaustão de memória + tempestade de swap/I-O com três pesos simultâneos numa máquina de 7,7 GB: (a) build do APK com heap do Gradle em -Xmx8G (log do daemon: 3º build 04:52:20 'heap usage: 0% of 8 GiB', morto 04:53:20); (b) tools/migrar_filmes.py rodando junto (log para 04:58:33; sar: iowait 20-30% de 02:10 a 04:50 e 61% às 05:19 com idle 0%); (c) stack inteiro (18 containers, HA, od-core 1,0 GB, LLM local, Grafana/Tempo/OTel). Assinatura: journald morto por watchdog (05:14 e 05:20), 'Under memory pressure' repetido 05:21-05:34, tailscaled com salto de 12m52s, od-ociosidade iniciado 05:27 sem nunca disparar o timeout de 180 s (PID 1 parado), 11 h em que só o kernel registrou (blocos UFW no syslog), último log 16:32:59 e reset duro 17:03 (last -x: crash). Sem pstore e smartctl ausente; SMART dos bridges USB não é repassado — a prova é a sequência medida.",
+    "correcoes": "(1) app/android/gradle.properties: -Xmx8G -> 2G, metasspace 768m, CodeCache 256m e org.gradle.daemon.idletimeout=600000. (2) app/build_apk.sh: guarda de RAM (recusa com <2560 MB disponíveis) + trap EXIT que para o daemon (memória voltou de 1,4 GB para 4,5 GB livres). (3) tools/migrar_filmes.py: ffmpeg com nice 10 + ionice -c 3, -threads 2 no encode e espera por PSI avg10 >= 25% antes de cada arquivo (para o turno, retomável, se não aliviar em 10 min). (4) core/saude_host.py: journalctl decodifica com encoding/errors='replace' — acabou o UnicodeDecodeError 0xe3 que fazia o check discos_usb falhar a cada minuto. (5) runtime/launcher.py: check latencia ignora amostra de boot anterior (helper _uptime_s), parando o falso degraded no boot que abortava a carência do od-pos-reboot. (6) tests/test_version_policy.py: ordem do CHANGELOG passou a exigir versões descendentes (não estritamente distintas) — uma versão pode ter várias seções ('partes') e docs só recebem acréscimos; salto para cima continua barrado.",
+    "reavaliacao_4_causas": "Todas as 4 causas antigas medidas de novo e OK: (1) azuracast monta /home/alex/Midia/musicas/acervo (caminho novo, não device) e enxerga o acervo; (2) /etc/systemd/system/systemd-fsck@.service é o override SEM BindsTo e sem drop-in; (3) od-io-probe só na unit do sistema (timer enabled; user unit inexistente, is-enabled=not-found); (4) /home/alex/dados, /mnt/Arquivos e /mnt/Backups não existem mais e as HDs montam em /home/alex/Midia (sdb1) e /home/alex/Arquivos (sdc1). Nota: o device da MIDIA voltou a ser sdb1 neste boot (era sdd1) — exatamente por isso fstab/udev/binds usam ponto de montagem, não device.",
+    "release_pendente_concluida": "A re-release 1.48.1+2091 do turno anterior tinha sido interrompida pelo travamento (APK em site/ era 1.48.0+2090 enquanto /app/version anunciava 2091). Build refeito com o heap corrigido: 2 APKs 1.48.1+2091 conferidos por verificar_apk_versao.py e publicados; /app/version agora 1.48.1/2091 com sha256 novo.",
+    "validacao": "Gate completo: 6427 passed, 17 skipped, 0 failed, cobertura 90,15% (EXIT=0). Testes novos: tests/test_migrar_filmes.py (36) + regressões em test_saude_host.py e test_io_monitor.py. Deploy: od-core reiniciado 18:11 (PID 86668, OD_RESTART_MOTIVO registrado); /health up 37 checks; zero 'Check falhou'/'UnicodeDecode' desde o restart; discos_usb up, latencia up (p95 45,77 ms), memoria up. Build: JVM ~0,9 GB durante o rebuild; memória de volta a 4,5 GB livres (trap parou o daemon).",
+    "arquivos": [
+      "core/saude_host.py",
+      "runtime/launcher.py",
+      "tools/validar_pos_reboot.py (docstring do motivo)",
+      "tools/migrar_filmes.py",
+      "app/android/gradle.properties",
+      "app/build_apk.sh",
+      "tests/test_saude_host.py",
+      "tests/test_io_monitor.py",
+      "tests/test_migrar_filmes.py (novo)",
+      "tests/test_version_policy.py",
+      "docs/CHANGELOG.md",
+      "docs/README_VERSAO.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-07_conversa_omegadrakon.md",
+      "site/OmegaDrakon.apk + OmegaDrakon-arm64.apk (2091)"
+    ],
+    "em_aberto": "(1) Migração de filmes: faltam 159 arquivos (147 reencode de 63 G + 12 remux de 14 G); retomável e agora com guardas — não iniciada sozinha para não competir com o uso do dono. (2) earlyoom/systemd-oomd proposto (mata processo antes do swap death spiral) — precisa de ordem do dono. (3) smartctl não instalado e SMART dos bridges USB indisponível (hardware). (4) Dono instalar o APK 1.48.1+2091.",
+    "proximo_passo": "Dono decidir: retomar a migração de filmes (`python3 tools/migrar_filmes.py`) e/ou autorizar o earlyoom. Sequência do TODO em docs/ANALISE_SISTEMA_TODO.md §4.",
+    "transcricao": "iniciar/2026-12-07_conversa_omegadrakon.md (§9)"
+  },
   "links_hd_midia_arquivos_2026_12_06": {
     "updated_at": "2026-12-06T20:10:00-03:00",
     "autor": "OpenCode (MiMo)",
@@ -7949,33 +7981,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 711528,
-      "commit": "2abdc37",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T11:49:46-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 741891,
-      "commit": "01a8e2b",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T12:16:18-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 821454,
-      "commit": "b34a8c6",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T13:23:35-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 851365,
       "commit": "5d7251a",
       "branch": "master",
@@ -8218,6 +8223,34 @@
       "modo": "all",
       "usuario": "alex",
       "motivo": "publica APK 2090 (app por papel) - /app/version anunciava 2089 de memoria"
+    },
+    {
+      "pid": 1206,
+      "commit": "ba110a8",
+      "branch": "master",
+      "iniciado_em": "2026-12-07T17:03:21-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2342,
+      "commit": "ba110a8",
+      "branch": "master",
+      "iniciado_em": "2026-12-07T17:03:33-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 86668,
+      "commit": "ba110a8",
+      "branch": "master",
+      "iniciado_em": "2026-12-07T18:11:23-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex",
+      "motivo": "Correcoes do travamento de 07/12 (journal nao-UTF8, latencia no boot, heap do Gradle) e publicacao do APK 1.48.1+2091"
     }
   ],
   "meta_whatsapp_2026_11_21": {

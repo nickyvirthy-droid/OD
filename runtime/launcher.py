@@ -1728,6 +1728,14 @@ def _check_llm_quota(mon: Any) -> dict[str, Any]:
     return {"ok": True, "status": "up", "detail": "; ".join(detalhes)}
 
 
+def _uptime_s() -> float:
+    """Segundos desde o boot (0 se /proc/uptime não puder ser lido)."""
+    try:
+        return float(pathlib.Path("/proc/uptime").read_text().split()[0])
+    except (OSError, ValueError, IndexError):
+        return 0.0
+
+
 def check_latencia(mon: Any) -> dict[str, Any]:
     """Check `latencia`: lê o p50/p95 que a sonda periódica gravou (F3).
 
@@ -1764,6 +1772,17 @@ def check_latencia(mon: Any) -> dict[str, Any]:
     if not isinstance(alvos, dict) or not alvos:
         return {"ok": False, "status": "degraded", "detail": "sonda sem alvos"}
     idade = max(0.0, time.time() - float(dados.get("ts") or 0))
+    # Amostra de um boot ANTERIOR não é "sonda parada": logo após reiniciar o
+    # arquivo ainda é o do boot passado e o timer só roda ~5 min depois. Sem
+    # esta checagem, todo boot acendia `/health` degraded no check `latencia`
+    # (medido em 07/12/2026 com 7 s de uptime) e o od-pos-reboot acusava
+    # pendência falsa por causa disso.
+    if idade > _uptime_s():
+        return {
+            "ok": True,
+            "status": "up",
+            "detail": "sonda ainda não rodou neste boot",
+        }
     piores: list[str] = []
     pior_p95 = 0.0
     pior_p50 = 0.0

@@ -685,6 +685,32 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > As 3 sugestões mostradas ao fim de cada turno são efêmeras: só a clicada vira
 > pedido, as outras desaparecem do cliente. A partir de 10/11/2026, toda
 > sugestão não escolhida é anotada aqui para não perder a melhoria.
+
+- [x] **Travamento de 07/12 — causa medida e corrigida (07/12, 4ª parte).**
+      Heap de 8 GB do Gradle numa máquina de 7,7 GB + build do APK junto com a
+      conversão de filmes + stack inteiro → `%iowait` 61%, journald morto por
+      watchdog, 11 h sem log de usuário, reset duro. Corrigido: heap 2 GB +
+      daemon com 10 min de idle, guarda de RAM e `trap` no `build_apk.sh`,
+      ffmpeg em prioridade idle + espera por PSI, decodificação tolerante do
+      journal (`discos_usb`) e `latencia` ignorando amostra do boot anterior.
+      Prova: gate 6427 passed / cobertura 90,15%; rebuild com JVM em ~0,9 GB e
+      memória de volta a 4,5 GB livres; `/health` up; zero `Check falhou`.
+- [ ] **Instalar `earlyoom`/`systemd-oomd` (proposto, precisa do dono).**
+      Hoje a máquina não tem nenhum guardião de OOM: sob pressão extrema quem
+      escolhe a vítima é o kernel e o sintoma é o congelamento de 07/12. Um
+      `earlyoom` com `--avoid` para postgres/od-core mataria o processo mais
+      gordo ANTES do swap death spiral. Não aplicado porque mata processo sem
+      aviso — decisão do dono.
+- [ ] **SMART dos discos (bloqueado por hardware).** `smartctl` não está
+      instalado e os bridges USB "Expansion" não repassam SMART (`-d sat`
+      devolve *unsupported field*). Para medir saúde real: ligar em SATA ou
+      trocar o gabinete. Enquanto isso, o check `discos_usb` cobre as quedas
+      pelo journal do kernel.
+- [ ] **Retomar a migração de filmes com as guardas novas.** Faltavam 159
+      arquivos (147 reencode de 63 G + 12 remux de 14 G) em 07/12; o pipeline
+      é retomável e agora cede a vez (nice/ionice + PSI). Comando:
+      `python3 tools/migrar_filmes.py`. Não iniciado sozinho para não competir
+      com o uso do dono.
 - [x] **Rádio: ficar ligada ou porteiro dormir/acordar?** — **DECIDIDO
       28/11 pelo dono: "rádio ligada, deixe como está"**. Nada foi mexido
       (nem bitrate), e o "porteiro" sai do plano: a medição mostrou uso real

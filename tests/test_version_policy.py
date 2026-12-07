@@ -176,13 +176,19 @@ class TestVersionPolicy:
 
     def test_changelog_secoes_em_ordem_cronologica(self) -> None:
         """As seções ## [X.Y.Z] do CHANGELOG estão em ordem DESCENDENTE
-        (mais recente no topo).
+        (mais recente no topo), admitindo várias seções da MESMA versão.
 
         A [1.7.0] ficou desordenada — gravada ACIMA da [1.8.0] — porque a
         regra 'mais recente no topo' foi aplicada como 'última seção
         gravada no topo' nas sessões de 28/09. Ordem errada engana quem
         lê o histórico e a nota de mapeamento da [1.3.0] perde o sentido.
         Esta guarda fixa a regra do próprio arquivo como contrato.
+
+        Cabeçalho repetido é intencional: desde 05/12/2026 uma mesma
+        versão pode ter várias seções ("1ª parte", "2ª parte", …) porque
+        `docs/` só recebe ACRÉSCIMOS — a regra do dono proíbe reescrever o
+        histórico para fundir seções. O que esta guarda barra é o salto
+        para CIMA (1.7.0 acima de 1.8.0), não a repetição da mesma versão.
         """
         changelog = _read("docs/CHANGELOG.md")
         matches = re.findall(
@@ -193,10 +199,10 @@ class TestVersionPolicy:
             "deixou de casar com o formato do arquivo?"
         )
         versions = [tuple(int(p) for p in m) for m in matches]
-        estrita = all(a > b for a, b in zip(versions, versions[1:]))
-        assert estrita, (
-            "seções ## [X.Y.Z] fora da ordem cronológica ESTRITA (esperado: "
-            "mais recente no topo, sem cabeçalho repetido): "
+        descendente = all(a >= b for a, b in zip(versions, versions[1:]))
+        assert descendente, (
+            "seções ## [X.Y.Z] fora da ordem cronológica (esperado: mais "
+            "recente no topo, nunca uma versão maior abaixo de uma menor): "
             + " → ".join(f"{a}.{b}.{c}" for a, b, c in versions)
         )
 

@@ -69,6 +69,24 @@ EXT_VIDEO = {".mkv", ".mp4", ".avi", ".wmv", ".webm", ".mov", ".flv", ".ts",
 DESCANSO_PADRAO_S = 7200  # ordem do dono: "faz um filme, descansa duas horas"
 TOLERANCIA_DURACAO_S = 1.5
 
+# Proteção do host (07/12/2026): a máquina tem 8 GB e roda o stack inteiro
+# (containers, Home Assistant, od-core, LLM local). A 1ª rodada desta migração
+# rodou junto com tudo isso e a medição do boot mostrou %iowait de 20-30%
+# durante horas, `Under memory pressure` repetido e o systemd travado em I/O
+# até o reset duro. A conversão não pode competir de igual para igual:
+#   * ffmpeg em prioridade baixa (nice) e classe de I/O idle (ionice) — o
+#     sistema sempre passa na frente;
+#   * no máximo 2 threads de encode (a máquina tem 4 núcleos);
+#   * antes de cada arquivo, mede a pressão de memória (PSI avg10) e ESPERA
+#     em vez de empurrar mais página suja para o swap. Se a pressão não cair,
+#     o turno para (retomável) em vez de derrubar o servidor.
+NICE_FFMPEG = 10
+IONICE_CLASSE = 3  # idle
+THREADS_ENCODE = "2"
+PSI_LIMITE = 25.0     # % avg10 de /proc/pressure/memory (mesmo warn do /health)
+PSI_INTERVALO_S = 15
+PSI_ESPERA_MAX_S = 600.0
+
 
 # --- Estado (retomável) ----------------------------------------------------
 
@@ -198,9 +216,65 @@ def caminho_destino(t: Tarefa) -> Path:
 # --- Operações -------------------------------------------------------------
 
 
+def _prefixo_prioridade_baixa() -> list[str]:
+    """`nice`/`ionice` quando existem — a conversão nunca disputa o sistema."""
+    prefixo: list[str] = []
+    if shutil.which("ionice"):
+        prefixo += ["ionice", "-c", str(IONICE_CLASSE)]
+    if shutil.which("nice"):
+        prefixo += ["nice", "-n", str(NICE_FFMPEG)]
+    return prefixo
+
+
+def pressao_memoria(
+    caminho: Path = Path("/proc/pressure/memory"),
+) -> float:
+    """PSI avg10 de memória em %; 0.0 se o kernel não oferece a métrica."""
+    try:
+        texto = caminho.read_text(encoding="utf-8")
+    except OSError:
+        return 0.0
+    for linha in texto.splitlines():
+        if not linha.startswith("some "):
+            continue
+        for par in linha.split()[1:]:
+            if par.startswith("avg10="):
+                try:
+                    return float(par.split("=", 1)[1])
+                except ValueError:
+                    return 0.0
+    return 0.0
+
+
+def esperar_memoria(
+    limite: float = PSI_LIMITE,
+    espera_max_s: float = PSI_ESPERA_MAX_S,
+) -> bool:
+    """Espera a pressão de memória cair; False se continuar alta.
+
+    Medir ANTES de cada arquivo é o que separa "conversão que cede a vez" de
+    "conversão que trava o servidor": o swap é o último recurso e a página
+    suja de um filme inteiro enche 8 GB rapidamente.
+    """
+    inicio = time.time()
+    avisou = False
+    while True:
+        atual = pressao_memoria()
+        if atual < limite:
+            return True
+        if time.time() - inicio >= espera_max_s:
+            return False
+        if not avisou:
+            log(f"memória sob pressão ({atual:.0f}% >= {limite:.0f}%): "
+                f"esperando antes de continuar")
+            avisou = True
+        time.sleep(PSI_INTERVALO_S)
+
+
 def _ffmpeg(args: list[str]) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args],
+        [*_prefixo_prioridade_baixa(), "ffmpeg", "-hide_banner",
+         "-loglevel", "error", "-y", *args],
         capture_output=True, text=True, timeout=7200, check=False,
     )
 
@@ -248,6 +322,7 @@ def executar(t: Tarefa, destino: Path) -> str | None:
         # codec antigo → h264 (libx264), áudio copiado quando dá
         base = ["-i", str(t.fonte), "-map", "0:v:0", "-map", "0:a?",
                 "-c:v", "libx264", "-preset", "faster", "-crf", "21",
+                "-threads", THREADS_ENCODE,
                 "-pix_fmt", "yuv420p", "-c:a", "copy", "-sn",
                 "-f", "matroska"]
         r = _ffmpeg([*base, str(tmp)])
@@ -350,6 +425,10 @@ def main() -> int:
 
     feitos = 0
     for t in pendentes:
+        if not esperar_memoria():
+            log("PARADO: memória sob pressão não aliviou — turno interrompido "
+                "(nada perdido; é só rodar de novo que continua daqui)")
+            return 4
         destino = caminho_destino(t)
         destino.parent.mkdir(parents=True, exist_ok=True)
         if destino.exists():

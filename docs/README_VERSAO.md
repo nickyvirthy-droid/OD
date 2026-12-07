@@ -7,6 +7,56 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.48.1] — BUMP CORRIGIDO A PEDIDO DO DONO: APP POR PAPEL COMO 1.48.1+2091 🜂 (2026-12-07)
+
+**Bump PATCH** (`1.48.0` → **`1.48.1`**), versionCode **2090 → 2091**.
+Fontes: `.env` (`OD_VERSION`), `core/capabilities.py`,
+`app/pubspec.yaml`, `integrations/api/server.py` (`_APP_VERSION_CODE`),
+`site/index.html`, `site/historico.html` (85 lançamentos),
+`docs/CHANGELOG.md` e esta seção.
+
+### 1. Pedido
+
+O dono corrigiu a contagem da entrega do dia: *"ok, mas alguma coisa saiu
+errada na sua contagem. o certo seria 1.48.1"* — o app por papel (abas
+escondidas + aba Casa) tinha sido publicado como build-only
+`1.48.0+2090`. A política §4 manda o PATCH subir junto da entrega que
+adiciona capacidade. Re-release no mesmo turno como **`1.48.1+2091`**.
+
+### 2. Entrega
+
+- **Versão:** `.env` `1.48.1`, fallback congelado, pubspec `1.48.1+2091`,
+  `_APP_VERSION_CODE = 2091` (2091 porque o 2090 já foi publicado e pode
+  estar instalado — versionCode cresce sempre, §5.3/§5.4).
+- **Site:** badge, card do APK e contagens em `v1.48.1` / `2091` / **85
+  Lançamentos**; `historico.html` com a entrada 1.48.1 (era final: 19
+  releases, até 07 dez).
+- **APK:** rebuild + publicação (`app/build_apk.sh`); rollback arquivado
+  em `backups/apk-v1.48.0-2090/` (e o anterior em `…-2089/`).
+- **Deploy:** restart do `od-core` com motivo → `/app/version` no ar com
+  `1.48.1 / 2091`.
+
+### 3. Prova
+
+- **Build:** 2 APKs `1.48.1+2091` conferidos por `verificar_apk_versao.py`
+  (`OK: 2 APK(s)`), publicados em `site/`.
+- **Gate:** **6427 passed / 17 skipped / 0 failed** · cobertura **90,15%**.
+- **Deploy:** `od-core` 18:11 (PID 86668) · `/health` up (37 checks) ·
+  `/app/version` `1.48.1 / 2091` (sha256 `7003da7f…`).
+
+### 4. Travamento de 07/12 — causa e correções que acompanham esta release
+
+O PC congelou às 16:32 (reset duro às 17:03) por exaustão de memória + I/O:
+**heap de 8 GB** do Gradle numa máquina de **7,7 GB**, build do APK rodando
+junto com a conversão de filmes e o stack inteiro. Evidências: `%iowait` 61%,
+journald morto por watchdog, `Under memory pressure` repetido, PID 1 parado
+(o timeout do `od-ociosidade` nunca disparou) e 11 h sem log de usuário.
+Corrigido na causa: heap 2 GB + daemon morre em 10 min, guarda de RAM e
+`trap` no `build_apk.sh`, ffmpeg em prioridade idle + espera por pressão de
+memória, decodificação tolerante do journal (check `discos_usb`) e `latencia`
+ignorando amostra do boot anterior. Detalhe completo no `CHANGELOG.md`
+(seção “4ª parte”).
+
 ## [1.48.0] — APP POR PAPEL: ABAS ESCONDIDAS POR PAPEL E ABA "CASA" 🜂 (2026-12-07)
 
 **Bump BUILD**, versionCode **2089 → 2090** (versionName segue

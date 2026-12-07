@@ -271,3 +271,24 @@ class TestSondasNotifier:
         resultado = _check_discos_usb(self._notifier())[0]
         assert resultado.ok is True
         assert resultado.source == "discos_usb"
+
+
+class TestJournalDecodificacao:
+    """O journal do kernel pode ter bytes que não são UTF-8 válido.
+
+    Em 07/12/2026 o check `discos_usb` falhava a cada minuto com
+    `'utf-8' codec can't decode byte 0xe3` porque `_executar_journal` usava
+    `text=True`. Byte inválido não pode derrubar a medição inteira.
+    """
+
+    def test_byte_invalido_nao_derruba_a_leitura(self) -> None:
+        import sys
+
+        saida = saude_host._executar_journal([
+            sys.executable, "-c",
+            "import sys; sys.stdout.buffer.write(b'I/O error, dev sdc, '"
+            " + bytes([227, 10]))",
+        ])
+        assert saida is not None
+        assert "I/O error, dev sdc" in saida
+        assert isinstance(saida, str)

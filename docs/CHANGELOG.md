@@ -12,6 +12,117 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — TRAVAMENTO DE 07/12: CAUSA MEDIDA (HEAP DE 8 GB NUMA MÁQUINA DE 7,7 GB) E QUATRO CORREÇÕES 🜂 (2026-12-07, 4ª parte)
+
+### 1. O pedido
+
+*"leia iniciar. sistema travou, porque?"* → *"corrija todos os erros"*.
+Antes de responder, medir: `sar`, `syslog`/`journal` do boot anterior, `last -x`,
+PSI, log do Gradle, estado da migração e os bind mounts/units do sistema.
+
+### 2. Causa medida do travamento
+
+O PC congelou por **exaustão de memória + tempestade de swap/I-O**, com três
+pesos rodando ao mesmo tempo numa máquina de **7,7 GB**:
+
+1. **Build do APK com heap de 8 GB.** `app/android/gradle.properties` pedia
+   `-Xmx8G -XX:MaxMetaspaceSize=4G`: o daemon do Gradle podia reservar MAIS
+   memória do que a máquina tem. O log do daemon mostra o 3º build começando
+   às 04:52:20 com `heap usage: 0% of 8 GiB` e o build morrendo às 04:53:20.
+2. **Conversão de filmes** (`tools/migrar_filmes.py`) rodando junto: o log
+   para às 04:58:33 e o `sar` do dia registra `%iowait` de 20–30% por horas
+   (02:10–04:50) e **61% às 05:19**, com `idle` 0%.
+3. **Stack inteiro de pé** (18 containers, Home Assistant, `od-core` 1,0 GB,
+   LLM local, Grafana/Tempo/OTel, MariaDB) — e o `llama-server` com 1,6 GB
+   já em swap depois do reboot.
+
+Assinatura no boot anterior: `systemd-journald` morto por watchdog (05:14 e
+05:20), `Under memory pressure, flushing caches` repetido de 05:21 a 05:34,
+`tailscaled` detectando salto de 12m52s (`probably wake from sleep`), o
+`od-ociosidade` iniciado às 05:27 sem nunca concluir o timeout de 180 s (PID 1
+parado), e **11 h em que só o kernel registrou** (blocos UFW no syslog) — sem
+um único log de processo de usuário. Último log: 16:32:59; reset duro às 17:03
+(`last -x`: `crash`). O `smartctl` não está instalado e o SMART dos bridges USB
+não é repassado; não há pstore, então o congelamento não deixou pânico — a
+prova é a sequência acima.
+
+### 3. Correções (causa, não sintoma)
+
+- **Heap do Gradle:** `-Xmx8G` → `-Xmx2G`, metasspace 4G → 768m, cache de
+  código 512m → 256m e `org.gradle.daemon.idletimeout=600000` (o daemon não
+  fica 3 h segurando RAM). Medido no rebuild: o JVM ficou em ~0,9 GB.
+- **Guarda no build:** `app/build_apk.sh` recusa começar com menos de 2.560 MB
+  disponíveis (antes derrubava o servidor) e para o daemon no `trap EXIT`
+  (memória voltou de 1,4 GB para 4,5 GB livres ao terminar).
+- **Conversão de filmes:** ffmpeg em `nice 10` + `ionice -c 3` (classe idle),
+  `-threads 2` no encode e **espera por pressão de memória** antes de cada
+  arquivo (`/proc/pressure/memory` avg10 ≥ 25% espera até 10 min; se não
+  aliviar, o turno para e é retomável).
+- **Check `discos_usb` (erro real repetindo a cada minuto):**
+  `core/saude_host._executar_journal` usava `text=True` e estourava
+  `UnicodeDecodeError: 'utf-8' codec can't decode byte 0xe3` com bytes não-UTF8
+  do journal do kernel; agora decodifica com `errors="replace"`.
+- **Check `latencia` no boot:** amostra de um boot ANTERIOR não é "sonda
+  parada"; agora é ignorada (isso abortava a carência do `od-pos-reboot` e
+  fazia o boot sair `failed`).
+- **Guarda do CHANGELOG:** a ordem passou a exigir versões **descendentes**
+  (não estritamente), porque uma versão pode ter várias seções ("1ª parte",
+  "2ª parte"…) — `docs/` só recebe acréscimos por regra do dono. Salto para
+  cima (1.7.0 acima de 1.8.0) continua barrado.
+
+### 4. Validação
+
+- **Build:** `app/build_apk.sh` → 2 APKs **1.48.1+2091** (aapt), publicados em
+  `site/`; `verificar_apk_versao.py` OK.
+- **Gate do servidor:** `pytest --cov --cov-fail-under=90` = **6427 passed /
+  17 skipped / 0 failed**, cobertura **90,15%** (piso não afrouxado).
+- **Deploy:** `od-core` reiniciado 18:11 (PID 86668, motivo registrado);
+  `/health` **up**, 37 checks; `/app/version` = **1.48.1 / 2091**, sha256
+  `7003da7f…`; zero `Check falhou`/`UnicodeDecode` desde o restart.
+
+## [1.48.1] — CORREÇÃO DE BUMP A PEDIDO DO DONO: APP POR PAPEL PUBLICADO COMO 1.48.1+2091 🜂 (2026-12-07, 3ª parte)
+
+### 1. O que o dono apontou
+
+*"ok, mas alguma coisa saiu errada na sua contagem. o certo seria 1.48.1"* —
+a entrega do app (abas por papel + aba Casa) tinha saído como **build-only**
+`1.48.0+2090` (só o versionCode subiu). A política §4 do `VERSIONAMENTO.md`
+manda o contrário: *"o bump acontece no deploy da mudança — se a entrega
+adiciona capacidade, o PATCH/MINOR sobe junto da entrega. Nada de versão
+congelada recebendo features por baixo do pano."* Corrigido no mesmo turno.
+
+### 2. Re-release `1.48.1+2091` (checklist §5 inteiro)
+
+- **Fontes da versão:** `.env` `OD_VERSION=1.48.1` · fallback congelado em
+  `core/capabilities.py` · `app/pubspec.yaml` `1.48.1+2091` ·
+  `_APP_VERSION_CODE = 2091`.
+  **Por que 2091 e não reusar o 2090:** o `1.48.0+2090` já foi publicado e
+  pode estar instalado — versionCode tem que ser estritamente maior que o
+  instalado, senão o atualizador fica mudo (§5.3/§5.4, o bug de 09/10).
+- **Site:** `index.html` com badge, card do APK e as duas contagens em
+  `v1.48.1` / `versionCode 2091` / **85 Lançamentos**; `historico.html`
+  ganhou a entrada **1.48.1** (85ª da linha do tempo, era final com 19
+  releases e período até 07 dez) — a guarda `test_historico_cobre_todos_os_releases_e_contagem_verdadeira`
+  exige lista, spans e contagens batendo com os `## [x.y.z]` dos dois docs.
+- **APK:** reconstruído por `app/build_apk.sh` e publicado; pares antigos
+  arquivados para rollback: `backups/apk-v1.48.0-2090/` (o de 04:30, com o
+  bug do bump) e `backups/apk-v1.48.0-2089/` (o anterior).
+- **Deploy:** `od-core` reiniciado com motivo registrado (auto-registro) →
+  `GET /app/version` anunciando **`version: 1.48.1, version_code: 2091`**.
+
+### Validação
+
+- **Build:** `app/build_apk.sh` → 2 APKs `1.48.1+2091` (aapt), publicados em
+  `site/`; `verificar_apk_versao.py --pubspec …` → `OK: 2 APK(s)`.
+- **Gate do servidor:** `pytest --cov --cov-fail-under=90` = **6427 passed /
+  17 skipped / 0 failed**, cobertura **90,15%**.
+- **Deploy:** `od-core` reiniciado 18:11 (PID 86668) → `/health` up com 37
+  checks e `GET /app/version` = `1.48.1 / 2091` (sha256 `7003da7f…`).
+
+> A 3ª parte começou no turno anterior e parou no meio (o build foi morto pelo
+> travamento descrito na 4ª parte, acima); o build foi refeito com o heap
+> corrigido e o número real entrou aqui antes do commit.
+
 ## [1.48.0] — APP POR PAPEL: ABAS ESCONDIDAS POR PAPEL, ABA "CASA" NO BOLSO E APK 2090 🜂 (2026-12-07, 2ª parte)
 
 ### 1. Pedido do dono
