@@ -2206,12 +2206,29 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
 
 ## 8. PRÓXIMOS PASSOS IMEDIATOS (ESTA SEMANA)
 
+> **Revisado em 07/12 (Freebuff/Buffy).** A lista de 10/11 estava defasada:
+> dois itens já estavam entregues sem marcação e um terceiro virou
+> desnecessário por medição. Estado real abaixo; a fila viva do dia está no
+> fim da seção.
+
 1. ~~Criar branch `feat/arch-v2`~~ — trabalho segue em `master` com gate verde por item
 2. ~~Implementar F2 (OTel)~~ — **entregue em 10/11** (`core/telemetry.py`); resta infra do coletor
-3. **Adicionar `pyproject.toml` dependências:** `opentelemetry-sdk` (já em `requirements.txt`, import tardio), `redis`, `rank-bm25`, `sentence-transformers` — `aiohttp`/`aiosqlite`/`pybreaker` **descartados** com medição (F3/R2)
-4. **Criar `docs/ARCHITECTURE_v2.md`** com diagramas Mermaid do novo grafo
-5. **Agendar sync semanal** com dono para revisar progresso e ajustar prioridades
-6. **Bluetooth pairing:** celular emparelha mas falha na autenticação (PIN 0000) — agent D-Bus registra mas `AuthenticationFailed`; tentar outro dia com `bluetoothctl --agent` ou `bluez-test-device`
+3. ~~Adicionar `pyproject.toml` dependências~~ — **RESOLVIDO, e não do jeito previsto (verificado 07/12):** `pyproject.toml` existe desde 13/11 e declara `opentelemetry-sdk` + exporter OTLP (linhas 30-31). `rank-bm25` **não é necessário**: o I2 ligado em 25/11 usa o BM25 próprio de `memory/rag.py`. `redis` não está instalado e não tem uso. **Resta real:** `sentence-transformers` está instalado no `.venv` mas **não declarado** em `pyproject.toml`/`requirements.txt` — quem clonar o projeto não reproduz o ambiente.
+4. ~~Criar `docs/ARCHITECTURE_v2.md`~~ — **existe desde 06/12** (18 KB, 7 seções, 125 actions). **Resta:** os diagramas são ASCII em bloco de código, não Mermaid (0 ocorrências de `mermaid` no arquivo).
+5. **Agendar sync semanal** com dono para revisar progresso e ajustar prioridades — **sem registro de execução** em `iniciar/`; segue aberto.
+6. **Bluetooth pairing:** celular emparelha mas falha na autenticação (PIN 0000) — agent D-Bus registra mas `AuthenticationFailed`; tentar outro dia com `bluetoothctl --agent` ou `bluez-test-device`. **Depende do celular na mão.**
+
+### Fila viva em 07/12 (na ordem em que deve ser feita)
+
+1. **`badblocks` da MIDIA** — em andamento (iniciado 19:38, ~2 h); ver §2.
+2. **Mover o cabo do HD Arquivos para porta USB 3.0** — 5 min do dono; `sdc` está em 480 Mbps contra 5.000 da MIDIA, lendo a 39-41 MB/s contra 121-128 MB/s.
+3. **Retomar a migração dos filmes** (159 restantes: 147 reencode de 63 G + 12 remux de 14 G) — só **depois** da varredura, que usa o mesmo disco; pipeline retomável e agora cede a vez (nice/ionice + PSI).
+4. **Jellyfin** — **bloqueado em decisão do dono** (organização das bibliotecas); ele mesmo pediu "não agora".
+5. **Stirling-pdf no auto-estacionar** — precisa ligar o access log do Jetty, o que exige **recriar o container** (estado externo, só com ordem).
+6. **Declarar `sentence-transformers`** no `pyproject.toml`/`requirements.txt` (achado do item 3) — pequeno, sem risco.
+7. **I1 Semantic Cache** — módulo e testes prontos, mas **sem Redis instalado e sem demanda medida**; não acender por si.
+
+Itens de compra/hardware (nobreak com USB, 2º nó de comunicação, backup fora da máquina) seguem na fila do dono, não na da máquina.
 
 ---
 

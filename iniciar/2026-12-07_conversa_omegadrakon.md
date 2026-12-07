@@ -361,3 +361,26 @@ O fato medido continua registrado — 92 dos 414 arquivos de `Filmes`
 ficam onde estão. Consequência assumida: se o `badblocks` acusar setor ruim,
 o reparo (`e2fsck -cc -y`) corre sabendo que uma falha nesses 92 não tem de
 onde restaurar.
+
+## 15. Seção "Próximos passos imediatos" do TODO revisada (07/12, 20:40)
+
+Pedido: *"Atualize a seção 'Próximos passos imediatos' do TODO, que está
+desatualizada desde 10/11"*. Revisão feita com verificação, não de memória:
+
+- Item 3 (`pyproject.toml`): **já resolvido** desde 13/11 e declara
+  `opentelemetry-sdk` + exporter (linhas 30-31). `rank-bm25` **não é
+  necessário** — o I2 usa o BM25 próprio de `memory/rag.py`. `redis` não
+  instalado, sem uso. **Sobra real:** `sentence-transformers` está no `.venv`
+  mas **não declarado** (ambiente não reproduzível em clone novo).
+- Item 4 (`docs/ARCHITECTURE_v2.md`): **existe desde 06/12**, 18 KB, 7 seções
+  e 125 actions. **Sobra:** 0 ocorrências de `mermaid` — os diagramas são
+  ASCII em bloco de código.
+- Item 5 (sync semanal): sem registro em `iniciar/`, segue aberto.
+- Item 6 (Bluetooth): segue aberto e depende do celular na mão.
+
+Acrescentada a **fila viva de 07/12** em ordem: (1) badblocks em andamento,
+(2) cabo do Arquivos em USB 3.0, (3) retomar a migração dos 159 filmes,
+(4) Jellyfin (bloqueado em decisão do dono), (5) Stirling access log (exige
+recriar container), (6) declarar `sentence-transformers`, (7) I1 bloqueado
+em Redis sem demanda. Nada foi apagado: o texto de 10/11 continua lá, com o
+status ao lado (regra de `docs/` só receber acréscimos).
