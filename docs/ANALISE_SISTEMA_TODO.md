@@ -1082,13 +1082,19 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       aprovou 11 do Raul; o retrato antigo de 38 com 25 "Ao Vivo" ficou
       desatualizado). Por desenho o pipeline não apaga nem adivinha, então o
       que sobra é decisão do dono (checkbox abaixo).
-- [ ] **Dono decide a quarentena do acervo (30 faixas)** — `revisar/`:
+- [x] **Dono decide a quarentena do acervo (30 faixas)** — `revisar/`:
       aceitar como faixa própria as "Ao Vivo" do Raul (são gravações
       distintas, hoje fora da rádio) ou manter fora; `revisar/duplicadas/`:
       as cópias exatas que o pipeline manda o dono limpar; `reprovadas/`:
       os arquivos <60 s ou de bitrate baixo. Nada é apagado sem ordem. O
       `/radio-pro` já permite ouvir, ✎ corrigir, 🗑 apagar, filtrar por
       motivo e **aprovar em lote** as filtradas.
+      **ENCERRADO — dono disse "quarentena já acabei" (07/12) e a verificação
+      confirmou:** `revisar/` com **0 arquivos** (só a subpasta `duplicadas/`
+      vazia), `reprovadas/` **0**, `limpar/` **0**, `radio_apagar_depois.json`
+      `[]` (resumo `total: 0`, último envio 06/12); **"Ao Vivo" do Raul
+      aceitas — 16 no acervo** (62 faixas "Ao Vivo" no total, todas na
+      rádio); acervo **513 MP3s**. Nada apagado, nada pendente.
 - [x] **Auto-registro de restart do `od-core`** — **FEITO 21/11:**
       `core/registro_restart.py` roda no boot do modo `all` e acrescenta uma
       entrada em `iniciar/session.json` (chave `restarts_od_core`, últimos
@@ -2371,7 +2377,7 @@ dono. O que já existe e o que falta está em cada item.
       **Continua com o dono:** só o físico — passar a MIDIA para a USB traseira
       (HD desmontada e liberada em 06/12, cabo seguro).
 
-- [ ] **`runtime/setup/setup-server.sh` ainda assume `/dev/sdb1`** (achado
+- [x] **`runtime/setup/setup-server.sh` ainda assume `/dev/sdb1`** (achado
       06/12, ao voltar a MIDIA como `sdb` em vez de `sdc`): o instalador
       antigo faz `mount /dev/sdb1 /home/alex/dados`, `mkfs.ext4 /dev/sdb1` e
       grava a linha do fstab pelo caminho de device. Nome de device muda com
@@ -2382,6 +2388,16 @@ dono. O que já existe e o que falta está em cada item.
       `tests/test_setup_script.py`. Não corrigido em 06/12 por ser instalador
       de máquina nova (não roda no servidor em operação) e por exigir teste
       real para não piorar o que hoje funciona.
+      **CORRIGIDO — verificado 07/12:** as duas partes do plano já estavam
+      no ar pelas sessões da tarde de 06/12 e o checkbox ficou aberto por
+      descuido. `76a21fb` (12:52) converteu para **UUID com auto-descoberta**
+      (`findmnt -no UUID`), checagem **idempotente** (`grep -c
+      "^UUID=$UUID_DADOS"`) e `mkfs` só com `OD_DADOS_FORMATAR=1`; `cf0a687`
+      (16:28) levou `MONTAGEM` para **`/home/alex/Midia`** (o
+      `/home/alex/dados` nem existe mais). **Prova:** `grep -rn 'sdb1'
+      runtime/` = **0 ocorrências**; `tests/test_setup_script.py` **13
+      passed** (asserts `"/dev/sdb1" not in script`, `UUID=$UUID_DADOS
+      $MONTAGEM` e idempotência no ar).
 - [x] **Verificação do backup externo comparar de verdade** — **FEITO 06/12**
       (autor: Freebuff/Buffy; pedido do dono: *"traga o script para dentro do
       repositorio, nada deve ficar fora do controle de OD"*). O `du -sb` saiu:

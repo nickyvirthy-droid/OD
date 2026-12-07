@@ -8315,9 +8315,9 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-12-07T02:25:00-03:00",
+  "updated_at": "2026-12-07T02:50:00-03:00",
   "topic": "OmegaDrakon: migração Filmes → MKV+h264 (fase 1 rodando) + lista de danificados entregue + regra 30 (instalação autorizada).",
-  "next": "Acompanhar o pipeline (3 fases, ~8 dias no ritmo de 2 h); ao terminar: relatório ao dono, --apagar-fontes só com ordem dele, bibliotecas do Jellyfin a definir.",
+  "next": "Acompanhar as 3 fases da migração Filmes; próximo do TODO depois dela: itens dependentes do dono (Jellyfin quando ele ordenar, opções restantes do app).",
   "last_turn": "2026-12-07 02:25 — discussão de formato fechada (remux geral + re-encode dos antigos, tudo p/ Midia); tools/migrar_filmes.py criado e rodando; 5 danificados apagados com lista no txt.txt; regra 30 registrada; defeitos 3/ext-faltantes corrigidos pela prova.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
@@ -8561,6 +8561,17 @@
     "jellyfin": "Serviço de vídeos: dono ordenou 'não agora, coloque no TODO' — checkbox em docs/ANALISE_SISTEMA_TODO.md §4 (commit 00ba77b) com porta 8096, /dev/dri (HD 530), volumes :ro e bibliotecas a definir.",
     "validacao": "dry-run do plano (467 arquivos, sem tocar em nada) + AST OK + 17 OK [mover] sem FALHA às 02:25; suíte completa no ar (resultado no commit).",
     "estado": "fase 1 (mover) rodando em background PID 1398039; depois remux e reencode (2 h de descanso entre filmes). Fontes .migrado preservadas até --apagar-fontes. Midia subiu 73 G → 98 G; Arquivos segue 92%.",
+    "transcricao": "iniciar/2026-12-07_conversa_omegadrakon.md"
+  },
+  "proxima_sequencia_e_quarentena_2026_12_07": {
+    "updated_at": "2026-12-07T02:50:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "'enquanto aguarda. qual o prossimo do TODO' → depois 'faça o 1. quarentena ja acabei, pode verificar também'.",
+    "item_1_setup": "runtime/setup/setup-server.sh: JA CORRIGIDO (verificado) — 76a21fb (06/12 12:52) UUID auto-descoberto + idempotente + mkfs gated; cf0a687 MONTAGEM=/home/alex/Midia. grep sdb1 runtime/ = 0; tests/test_setup_script.py 13 passed. Checkbox fechado com prova.",
+    "quarentena": "FECHADA e verificada: revisar/ 0 arquivos (só duplicadas/ vazia), reprovadas/ 0, limpar/ 0, radio_apagar_depois [] (total 0), Raul 'Ao Vivo' aceitas (16 no acervo, 62 'Ao Vivo' total), acervo 513 MP3s. Checkbox fechado.",
+    "proximos_abertos": "Bloqueados no dono: Jellyfin (adiado), app com todas as opções do site (3 sub-itens feitos — falta ele dizer se falta opção), Stirling auto-estacionar (recriar container = ordem), Meta (token), foto da peça, nobreak/backup/2º nó (compra), app por papel, Bluetooth (físico). Estacionados: connection pools, VRAM comparador, IA local, inventário Fase Nicky.",
+    "gate": "suíte completa 6343 passed / 24 skipped / 0 failed (RC=0, 1 deselecionado = changelog pré-existente); commit 010ca0a publicado.",
+    "estado": "migracao Filmes fase 1 em background (PID 1398039).",
     "transcricao": "iniciar/2026-12-07_conversa_omegadrakon.md"
   }
 }

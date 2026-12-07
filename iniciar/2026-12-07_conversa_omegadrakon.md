@@ -103,3 +103,21 @@ mp4/avi/mkv/3gp/vob/rmvb/m4v/wmv/webm/mov…) + `Midia/Filmes`:
 - **Próximo:** acompanhar as 3 fases (~8 dias no ritmo de 2 h); ao fim,
   relatório ao dono e `--apagar-fontes` só com ordem dele; Jellyfin fica no
   TODO com as bibliotecas a definir.
+
+## 6. "Qual o próximo do TODO" + quarentena verificada (07/12, 02:4x)
+
+O dono pediu o próximo item do TODO e, em seguida, *"faça o 1. quarentena já
+acabei, pode verificar também"*.
+
+- **Item 1 (`setup-server.sh` ≠ sdb1): JÁ CORRIGIDO** — verificado com git:
+  `76a21fb` (06/12 12:52) converteu para UUID auto-descoberto, idempotente e
+  `mkfs` gated; `cf0a687` (16:28) levou `MONTAGEM=/home/alex/Midia`. Prova:
+  `grep -rn 'sdb1' runtime/` = 0; `tests/test_setup_script.py` **13 passed**.
+  Checkbox fechado com a evidência (o item tinha ficado aberto por descuido).
+- **Quarentena: VERIFICADA E FECHADA.** `revisar/` = **0 arquivos** (só
+  `duplicadas/` vazia), `reprovadas/` = 0, `limpar/` = 0,
+  `radio_apagar_depois.json` = `[]` (resumo `total: 0`), **"Ao Vivo" do Raul
+  aceitas — 16 no acervo** (62 "Ao Vivo" no total), acervo **513 MP3s**.
+  Checkbox da quarentena fechado com a medição.
+- Painel do turno: suíte completa **6343 passed / 24 skipped / 0 failed**
+  (RC=0), commit `010ca0a` publicado; migração Filmes na fase 1.
