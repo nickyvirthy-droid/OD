@@ -163,3 +163,14 @@ segurança) e ordenou **"pode fazer"**.
   falhas** (fase remux).
 - Registros: TODO `[x]`, CHANGELOG (seção "2ª parte" de 07/12),
   README_VERSAO (nova seção no topo), session.json, ATRIBUICOES.
+
+**Deploy (04:40):** o dono avisou que o app dizia *"a versão mais recente
+é a 1.48.0"* — causa medida: o `od-core` (pid antigo, 06/12 17:31) ainda
+anunciava `version_code: 2089` de memória (a constante `_APP_VERSION_CODE`
+só recarrega no boot), embora o cache do hash já tivesse invalidado e o
+binário em `site/` fosse o novo. `systemctl --user restart od-core` com
+motivo (`OD_RESTART_MOTIVO` via `set-environment` — o auto-registro gravou
+a entrada com o motivo, commit `85e7eb3`, pid 1572683); `/app/version`
+passou a responder **`version_code: 2090`** com o sha256 `a5284b10…91eac`.
+O versionName segue 1.48.0 nos dois (só o código muda — o atualizador
+compara versionCode, política §5.4).

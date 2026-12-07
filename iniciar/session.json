@@ -7949,15 +7949,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 639488,
-      "commit": "513c7de",
-      "branch": "master",
-      "iniciado_em": "2026-11-29T10:46:43-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 711528,
       "commit": "2abdc37",
       "branch": "master",
@@ -8217,6 +8208,16 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 1572683,
+      "commit": "85e7eb3",
+      "branch": "master",
+      "iniciado_em": "2026-12-07T04:40:00-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex",
+      "motivo": "publica APK 2090 (app por papel) - /app/version anunciava 2089 de memoria"
     }
   ],
   "meta_whatsapp_2026_11_21": {
