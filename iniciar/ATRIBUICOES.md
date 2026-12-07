@@ -6230,3 +6230,21 @@ mariadbd, tailscaled, dbus e python/python3 (cobre od-core/HA/calibre).
 limiar artificial escolhendo o PID 1204 `llama-server` sem tocar em
 protegido. Sem `-N` (ProtectHome bloqueia `/home`) e sem `-p` (DynamicUser
 só tem CAP_KILL) — motivos documentados no arquivo.
+
+---
+
+**SMART dos discos medido (07/12, Freebuff/Buffy):** pedido do dono
+(*"Instale o smartctl e tente medir a saúde dos discos internos e USB"*).
+`smartmontools 7.4` instalado. **`/dev/sda` (SSD interno):** `PASSED`,
+0 realocados/pendentes/não-corrigíveis, 40 °C, 6.158 h, log de erros vazio.
+**`/dev/sdb` (MIDIA):** o bridge `0bc2:2036` não repassa SMART (todos os `-d`
+testados dão *unsupported field*; `-d scsi` → *lacks SMART capability*);
+ext4 `clean`, 433 GB escritos, leitura 121–128 MB/s — **porém o boot de 06/12
+tem 112 linhas de erro do disco**: 3 × `device offline`, 1 × `Buffer I/O
+error`, 1 × `JBD2: I/O error` e **97 × `error -5 reading directory block`**
+(inode #28049411, lblock 0, comm php/ls/find, 11:23–16:11). Neste boot: zero.
+**`/dev/sdc` (Arquivos):** SMART *Available* mas `-s on` não habilita;
+ext4 `clean`, 1.947 GB escritos, zero erro; leitura **39–41 MB/s** porque
+`lsusb -t` mostra o link em **480 Mbps (USB 2.0)** contra 5.000 Mbps da
+MIDIA. **Proposto (depende do dono):** `e2fsck -f` no `sdb1` com a HD
+desmontada (janela + backup) e mover o cabo do Arquivos para USB 3.0.

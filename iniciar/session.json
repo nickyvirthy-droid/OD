@@ -1,4 +1,26 @@
 {
+  "smart_discos_medido_2026_12_07": {
+    "updated_at": "2026-12-07T19:05:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "'Instale o smartctl e tente medir a saúde dos discos internos e USB'.",
+    "instalado": "smartmontools 7.4 (apt).",
+    "sda_interno": "MV256GB (256 GB SATA, SSD): SMART Available/Enabled, PASSED, 0 Reallocated_Sector_Ct, 0 Pending, 0 Uncorrectable, 0 UDMA_CRC, 40 C, 6.158 h de uso, 24 ciclos de energia, log de erros vazio. SAUDAVEL.",
+    "sdb_midia": "Seagate Expansion 1 TB, bridge 0bc2:2036 (UAS, 5.000 Mbps): bridge NAO repassa SMART — tentados padrao/sat/sat,12/sat,16/usbjmicron/usbsunplus/auto (todos 'unsupported field') e -d scsi ('device lacks SMART capability'). Ext4 clean, 433 GB escritos, 21 montagens, last checked 08/04. Leitura direta: 128 MB/s no inicio, 121 MB/s no meio. ATENCAO: o boot -1 (06/12) tem 112 linhas de erro do sdb — 3x 'device offline error, dev sdb', 1x 'Buffer I/O error ... lost sync page write', 1x 'JBD2: I/O error when updating journal superblock for sdb1-8' e 97x 'EXT4-fs warning ... htree_dirblock_to_tree ... inode #28049411 lblock 0 ... error -5 reading directory block' (comm php/ls/find, 11:23-16:11). Boot atual: zero.",
+    "sdc_arquivos": "Seagate Expansion 1 TB, bridge 0bc2:2320: em -d scsi diz SMART Available mas -s on NAO habilita; atributos e log de erros nao suportados. Ext4 clean, 1.947 GB escritos, 38 montagens, last checked 04/04; zero erro nos boots retidos. Leitura 39-41 MB/s porque o link esta em USB 2.0 (480 Mbps) — lsusb -t: sdc 480M, sdb 5000M.",
+    "recomendacoes": "(1) e2fsck -f em sdb1 com a HD desmontada (azuracast/kiwix/snapshot usam o ponto) e backup antes — unico jeito de corrigir o bloco de diretorio com error -5; alternativa badblocks -sv (somente leitura, ~2 h). (2) Mover o cabo do Arquivos para porta USB 3.0 (~3x a transferencia). (3) SMART ATA real so via SATA ou outro gabinete.",
+    "comandos": "smartctl -i -H -A -l error /dev/sda | smartctl -d scsi -i -s on /dev/sdb1 /dev/sdc | tune2fs -l /dev/sdb1 /dev/sdc1 | lsusb -t | dd if=/dev/sdX of=/dev/null bs=1M count=256 iflag=direct",
+    "arquivos": [
+      "docs/CHANGELOG.md",
+      "docs/README_VERSAO.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-07_conversa_omegadrakon.md"
+    ],
+    "em_aberto": "e2fsck na MIDIA e troca de porta USB do Arquivos — ambos dependem do dono (janela/hardware). Migração de filmes (159 arquivos) segue aguardando ordem.",
+    "proximo_passo": "Dono escolher a janela para o e2fsck da MIDIA; enquanto isso o check discos_usb e o earlyoom seguem de guarda.",
+    "transcricao": "iniciar/2026-12-07_conversa_omegadrakon.md (§11)"
+  },
   "earlyoom_instalado_2026_12_07": {
     "updated_at": "2026-12-07T18:55:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

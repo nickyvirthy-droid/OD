@@ -106,6 +106,42 @@ pelo check `memoria` do OD (warn em <8%, crítico em <4%).
 `Permission denied`; removido para não poluir o journal (o earlyoom ocupa
 ~1 MB de RSS).
 
+### 6. SMART medido — smartmontools instalado (pedido do dono, 07/12 18:58)
+
+*"Instale o smartctl e tente medir a saúde dos discos internos e USB"*.
+Instalado `smartmontools 7.4`. O resultado não é "tudo ok":
+
+**`/dev/sda` — SSD interno MV256GB (256 GB, SATA): SAUDÁVEL.**
+`PASSED` · 0 setores realocados · 0 pendentes · 0 não-corrigíveis ·
+0 erros no log · **40 °C** · **6.158 h** (256 dias) · 24 ciclos de energia.
+O disco que hospeda o sistema e o swap está bem.
+
+**`/dev/sdb` — MIDIA (Seagate Expansion 1 TB, bridge `0bc2:2036`):** o bridge
+não repassa SMART (`Read Device Identity failed: scsi error unsupported field`
+em padrão, `sat`, `sat,12`, `sat,16`, `usbjmicron`, `usbsunplus`, `auto`;
+com `-d scsi`: *device lacks SMART capability*). Medição indireta: ext4
+**clean**, 433 GB escritos, 21 montagens, leitura direta 121–128 MB/s. **Mas o
+journal do boot de 06/12 tem 112 linhas de erro deste disco** — 3 ×
+`device offline error, dev sdb`, 1 × `Buffer I/O error ... lost sync page
+write`, 1 × `JBD2: I/O error when updating journal superblock for sdb1`, e
+**97 × `EXT4-fs warning ... error -5 reading directory block`** (inode
+#28049411, lblock 0; `comm` php/ls/find, 11:23–16:11). Neste boot: zero.
+
+**`/dev/sdc` — Arquivos (Seagate Expansion 1 TB, bridge `0bc2:2320`):** com
+`-d scsi` o SMART aparece *Available*, mas `-s on` não habilita e não há
+atributos nem log de erros. ext4 **clean**, 1.947 GB escritos, 38 montagens,
+zero erro nos boots retidos. Leitura **39–41 MB/s** — o link está em **USB
+2.0 (480 Mbps)**, enquanto a MIDIA está em 5.000 Mbps: o cabo/porta do
+Arquivos é o gargalo.
+
+**Recomendações (precisam de janela/ordem do dono):** (a) rodar `e2fsck -f`
+no `sdb1` com a HD desmontada (azuracast, kiwix e o snapshot usam o ponto) e
+ter backup do acervo antes — é o único jeito de mapear/corrigir o bloco de
+diretório com `error -5`; (b) mover o cabo do **Arquivos** para uma porta
+USB 3.0; (c) SMART ATA real só ligando os discos em SATA ou trocando o
+gabinete. Um `badblocks -sv` (somente leitura, ~2 h no sdb) também pode ser
+agendado para varrer a superfície inteira.
+
 ## [1.48.1] — CORREÇÃO DE BUMP A PEDIDO DO DONO: APP POR PAPEL PUBLICADO COMO 1.48.1+2091 🜂 (2026-12-07, 3ª parte)
 
 ### 1. O que o dono apontou

@@ -705,11 +705,26 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       nenhum protegido; serviço `enabled`/`active` com args conferidos no
       `/proc`. Sem `-N` (a unit roda com `ProtectHome=true`) e sem `-p`
       (`DynamicUser` só tem CAP_KILL) — motivos nos comentários do arquivo.
-- [ ] **SMART dos discos (bloqueado por hardware).** `smartctl` não está
-      instalado e os bridges USB "Expansion" não repassam SMART (`-d sat`
-      devolve *unsupported field*). Para medir saúde real: ligar em SATA ou
-      trocar o gabinete. Enquanto isso, o check `discos_usb` cobre as quedas
-      pelo journal do kernel.
+- [x] **SMART medido (07/12, smartmontools 7.4 instalado).** `/dev/sda`
+      (SSD interno MV256GB): **PASSED**, 0 realocados/pendentes/não-corrigíveis,
+      40 °C, 6.158 h, log de erros vazio. Bridges USB `0bc2:2036`/`0bc2:2320`
+      **não repassam SMART** (`-d sat/sat,12/sat,16/usbjmicron/usbsunplus/auto`
+      → *unsupported field*; `sdc` em `-d scsi` diz *Available* mas `-s on`
+      não habilita e não há atributos). Medição indireta: sdb ext4 `clean`
+      433 GB escritos, leitura 121–128 MB/s; sdc `clean`, 1.947 GB escritos,
+      leitura 39–41 MB/s.
+- [ ] **`e2fsck -f` na MIDIA (proposto, precisa de janela do dono).** O boot
+      de 06/12 registrou **112 linhas de erro no sdb1** — 3 × `device
+      offline`, 1 × `Buffer I/O error`, 1 × `JBD2: I/O error`, **97 ×
+      `EXT4-fs warning ... error -5 reading directory block`** (inode
+      #28049411, lblock 0, comm php/ls/find). Neste boot: zero. A correção
+      exige HD desmontada (azuracast, kiwix e snapshot usam o ponto) e backup
+      do acervo antes. Alternativa de varredura: `badblocks -sv` (somente
+      leitura, ~2 h).
+- [ ] **Mover o cabo do HD Arquivos para USB 3.0 (hardware).** `lsusb -t`
+      mostra `sdc` em **480 Mbps** e `sdb` em 5.000 Mbps; a leitura mede
+      39–41 MB/s contra 121–128 MB/s. Trocar de porta deve ~triplicar a
+transferência (snapshots e backup usam esse disco).
 - [ ] **Retomar a migração de filmes com as guardas novas.** Faltavam 159
       arquivos (147 reencode de 63 G + 12 remux de 14 G) em 07/12; o pipeline
       é retomável e agora cede a vez (nice/ionice + PSI). Comando:

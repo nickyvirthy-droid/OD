@@ -233,3 +233,31 @@ de memória"*. Instalado o **earlyoom 1.7-2** e versionada a configuração
 - **Prova:** `enabled` + `active`, args efetivos lidos do `/proc/127231`, e
   `--dryrun` com limiar artificial escolhendo **PID 1204 `llama-server`** e
   nenhum protegido.
+
+## 11. SMART dos discos — medido (07/12, 18:58)
+
+Pedido: *"Instale o smartctl e tente medir a saúde dos discos internos e
+USB"*. Instalado `smartmontools 7.4`.
+
+- **`/dev/sda` (SSD interno MV256GB):** `PASSED`, 0 setores realocados,
+  0 pendentes, 0 não-corrigíveis, 0 UDMA_CRC, **40 °C**, **6.158 h**, 24
+  ciclos, log de erros vazio. Saudável.
+- **`/dev/sdb` (MIDIA, bridge `0bc2:2036`):** bridge **não repassa SMART**
+  (padrão, `sat`, `sat,12`, `sat,16`, `usbjmicron`, `usbsunplus`, `auto` →
+  *unsupported field*; `-d scsi` → *lacks SMART capability*). ext4 `clean`,
+  433 GB escritos, 21 montagens; leitura **128 MB/s** (início) e **121 MB/s**
+  (meio). **Achado:** o boot de 06/12 tem **112 linhas de erro** do sdb —
+  3 × `device offline`, 1 × `Buffer I/O error ... lost sync page write`,
+  1 × `JBD2: I/O error ... for sdb1`, e **97 × `EXT4-fs warning ... error -5
+  reading directory block`** (inode #28049411, lblock 0, comm php/ls/find,
+  11:23–16:11). Neste boot: zero.
+- **`/dev/sdc` (Arquivos, bridge `0bc2:2320`):** `-d scsi` diz SMART
+  *Available*, mas `-s on` não habilita e não há atributos/log. ext4 `clean`,
+  1.947 GB escritos, 38 montagens, zero erro nos boots retidos. Leitura
+  **39–41 MB/s** — `lsusb -t` mostra o link em **480 Mbps (USB 2.0)**,
+  contra 5.000 Mbps da MIDIA: é o gargalo do disco de snapshots/backup.
+
+**Propostas (dependem do dono):** `e2fsck -f` no `sdb1` com a HD desmontada
+(azuracast/kiwix/snapshot usam o ponto; backup antes) e mover o cabo do
+Arquivos para uma porta USB 3.0. `badblocks -sv` (somente leitura, ~2 h) fica
+como alternativa para varrer a superfície inteira do sdb.

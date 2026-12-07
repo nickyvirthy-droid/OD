@@ -63,6 +63,19 @@ disponível ≤ 8% e swap livre ≤ 20% (SIGKILL em 4%/10%), preferindo encerrar
 o `llama-server` e protegendo sistema, banco, Docker e `od-core`. Provado em
 `--dryrun`: escolheu o `llama-server` e nenhum protegido.
 
+### 5. SMART dos discos (smartmontools 7.4, pedido do dono)
+
+- **`/dev/sda` (SSD interno):** `PASSED`, 0 realocados/pendentes, 40 °C,
+  6.158 h, log de erros vazio — o disco do sistema e do swap está bem.
+- **`/dev/sdb` (MIDIA):** o bridge USB não repassa SMART. ext4 `clean` e
+  leitura a 121–128 MB/s, **porém** o boot de 06/12 registrou 112 linhas de
+  erro do disco — `device offline`, `Buffer I/O error`, `JBD2 I/O error` e 97
+  `error -5 reading directory block` (inode #28049411). Nenhum neste boot.
+  → proposto `e2fsck -f` com a HD desmontada, em janela do dono.
+- **`/dev/sdc` (Arquivos):** SMART existe mas não habilita; ext4 `clean`, sem
+  erros. Leitura a 39–41 MB/s porque o link está em **USB 2.0 (480 Mbps)**
+  contra 5.000 Mbps da MIDIA → mover o cabo para porta USB 3.0.
+
 ## [1.48.0] — APP POR PAPEL: ABAS ESCONDIDAS POR PAPEL E ABA "CASA" 🜂 (2026-12-07)
 
 **Bump BUILD**, versionCode **2089 → 2090** (versionName segue
