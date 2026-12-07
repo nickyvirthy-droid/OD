@@ -121,3 +121,11 @@ acabei, pode verificar também"*.
   Checkbox da quarentena fechado com a medição.
 - Painel do turno: suíte completa **6343 passed / 24 skipped / 0 failed**
   (RC=0), commit `010ca0a` publicado; migração Filmes na fase 1.
+
+## 7. Decisão do dono: "App com todas as opções do site" fica aberto (07/12)
+
+*"opções do site no app pode deixar marcado, vou atualizar o site quando
+essas opções forem todas resolvidas"* — o checkbox **não é para fechar**;
+fica aberto de propósito até ele atualizar o site (aí a lista de opções muda
+e se leva o que faltar para o app). Os 3 sub-itens entregues (Rádio,
+Marketplace, Páginas) permanecem `[x]`. Anotado no próprio item do TODO.

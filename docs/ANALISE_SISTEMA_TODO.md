@@ -2312,6 +2312,11 @@ dono. O que já existe e o que falta está em cada item.
       faixa, e o PC que está usando tem problema de som). Resolve:
       decidir a tela de cada opção e levar o que falta para o app, sem
       duplicar lógica no servidor.
+      **DECISÃO DO DONO 07/12: deixe marcado (ficará aberto de propósito)** —
+      *"vou atualizar o site quando essas opções forem todas resolvidas"*.
+      Ou seja: o item NÃO é para fechar agora; quando ele atualizar o site,
+      a lista de opções muda e aí sim se leva o que faltar para o app.
+      Os 3 sub-itens abaixo já estão entregues e não se reabrem.
   - [x] **Rádio (Ao vivo + Quarentena) — FEITO 02/12:** aba nova no app
         (`app/lib/screens/radio_screen.dart`, entre Painel e Verificar; nav
         8 → 9 abas). Ao vivo: player do stream (`:8600/radio.mp3` em HTTP,
