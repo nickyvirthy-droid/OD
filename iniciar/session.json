@@ -1,5 +1,14 @@
 {
 
+  "sugestoes_no_todo_com_pros_contras_2026_12_08": {
+    "updated_at": "2026-12-08T15:05:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'coloque essas sugestoes no TODO, preciso saber os pros e contras. agora me mostre a lista de pendencias e vamos discutir sobre a primeira'.",
+    "feito": "As 3 sugestoes do turno anterior entraram no Backlog de sugestoes (docs/ANALISE_SISTEMA_TODO.md 4, regra 21) com pros e contras: (1) canal local ntfy como sink do notifier; (2) PWA offline na LAN; (3) separar pendencias por quem decide.",
+    "achado": "PWA offline tem contra medido: service worker so registra em contexto seguro — em http://192.168.0.205 o navigator.serviceWorker e undefined (MDN/W3C: excecoes https, localhost, 127.0.0.0/8). Exigiria Tailscale HTTPS ou mkcert com CA no celular.",
+    "estado": "Nada implementado. Lista das 14 lida de docs/PENDENCIAS.md (regra 32) e discussao do item 1 (Comunicacao / segundo no na LAN) aberta com o dono."
+  },
+
   "regra_32_lista_viva_de_pendencias_2026_12_08": {
     "updated_at": "2026-12-08T14:45:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

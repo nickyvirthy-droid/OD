@@ -759,6 +759,34 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > pedido, as outras desaparecem do cliente. A partir de 10/11/2026, toda
 > sugestão não escolhida é anotada aqui para não perder a melhoria.
 
+- [ ] **Canal local de avisos (`ntfy`) como sink do notifier** — resolve o
+      buraco do item 1 da lista de pendências: hoje o Telegram é o **único**
+      canal e ele morre junto com a internet. **Prós:** entrega no celular
+      dentro da LAN mesmo com a internet fora; o encaixe já existe (o
+      `ProactiveNotifier` aceita N sinks, `integrations/notifier.py:1149`);
+      imagem leve e custo zero; cobre aparelho da casa sem Tailscale.
+      **Contras:** mais **um** container para manter (hoje são 18 rodando); sem
+      auth, qualquer aparelho da LAN lê o tópico — precisa tópico secreto ou
+      token; **não substitui o Telegram** (só vale dentro de casa); exige
+      instalar o app ntfy no celular (ação do dono); se o servidor cair, o canal
+      cai junto — isso é o canal local, **não** o "segundo nó".
+- [ ] **PWA offline do site para uso na LAN** — abrir painel/inventário sem
+      internet. **Prós:** service worker + cache resolvem assets; nenhuma
+      dependência nova; útil quando o OD local está no ar e a internet não.
+      **Contras (medidos na especificação):** service worker **só existe em
+      contexto seguro** — em `http://192.168.0.205` o `navigator.serviceWorker`
+      é **undefined** (HTTPS, `localhost` e `127.0.0.0/8` são as exceções);
+      então na LAN por HTTP **não registra**, e exigiria Tailscale com HTTPS ou
+      `mkcert` com a CA instalada no celular; dados dinâmicos (API) precisariam
+      de cache com risco de mostrar dado velho; e há manutenção de versão do
+      cache.
+- [ ] **Separar as pendências por quem decide** — mostrar o que trava em
+      decisão do dono × o que é trabalho da máquina. **Prós:** acelera a escolha
+      do próximo item e deixa explícito onde eu não ando sozinho. **Contras:**
+      não resolve pendência nenhuma por si; o `docs/PENDENCIAS.md` já tem a
+      coluna "Tipo" (software / medição / decisão / credencial / segurança) —
+      vira duplicação; o tempo gasto é de documentação, não de entrega.
+
 - [x] **Cache vazava resposta entre contas — CORRIGIDO 08/12 (nasceu do
       experimento do I1).** A chave do `LLMCache` e do `SemanticCache` era
       prompt + perfil, **sem o usuário**: como `guardian` é o perfil de todo

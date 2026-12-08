@@ -6702,3 +6702,12 @@ fechadas de hoje. TODO §4 aponta para a lista. O item 1 (Comunicação, 12/11)
 teve apenas **medição**: o notifier já aceita múltiplos sinks; o plano do canal
 local ntfy (módulo + sink + serviço no compose sem subir + testes) ficou
 registrado no §17 da transcrição.
+
+---
+
+**Sugestões registradas com prós/contras (08/12, Freebuff/Buffy):** as 3 sugestões
+do turno anterior entraram no Backlog §4 do TODO (regra 21), cada uma com prós e
+contras: canal local `ntfy` como sink do notifier; PWA offline na LAN (contra
+medido: service worker só em contexto seguro — `http://192.168.0.205` não
+registra); separar pendências por quem decide. Nada implementado; discussão do
+item 1 (Comunicação) aberta.

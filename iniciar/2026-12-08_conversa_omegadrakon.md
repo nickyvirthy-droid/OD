@@ -409,3 +409,26 @@ Plano registrado para o próximo passo: `integrations/ntfy.py` (montar sink
 best-effort com `OD_NTFY_URL`/`OD_NTFY_TOPIC`), ligação em `build_notifier`, e
 serviço `od-ntfy` no `docker/tools-compose.yaml` **sem subir** (container exige
 ordem do dono), com testes. Nada foi alterado no host.
+
+## 18. Sugestões no TODO com prós/contras; item 1 em discussão (15h0x)
+
+Pedido: *"coloque essas sugestões no TODO, preciso saber os pros e contras.
+agora me mostre a lista de pendências e vamos discutir sobre a primeira"*.
+
+As 3 sugestões do turno anterior entraram no **Backlog de sugestões (§4)** do
+TODO (regra 21), cada uma com prós e contras explícitos:
+
+1. **Canal local `ntfy` como sink do notifier** — prós: entrega na LAN sem
+   internet, encaixe já existe (`integrations/notifier.py:1149` aceita N sinks),
+   custo zero; contras: +1 container, tópico exposto na LAN sem auth, não
+   substitui o Telegram, exige app no celular, cai junto com o servidor.
+2. **PWA offline na LAN** — contras **fortes e medidos**: service worker só
+   registra em contexto seguro; em `http://192.168.0.205` o
+   `navigator.serviceWorker` é `undefined` (MDN/W3C: exceções só `https`,
+   `localhost`, `127.0.0.0/8`), então exigiria Tailscale HTTPS ou `mkcert`.
+3. **Separar pendências por quem decide** — útil para escolher rápido, mas já há
+   a coluna "Tipo" em `docs/PENDENCIAS.md` (duplicação possível).
+
+**Estado:** nada implementado neste turno; a lista de pendências (14) foi
+apresentada a partir de `docs/PENDENCIAS.md` (regra 32 — leitura, não nova
+pesquisa) e a discussão do item 1 (Comunicação) aberta com o dono.
