@@ -6890,3 +6890,12 @@ transcrição §25. **Promoção do 7B: decisão do dono.**
 **Decisão do dono sobre o 7B (08/12, 17h4x):** *"manter o 3B e ir para a próxima"* —
 produção segue no 3B; `Q3_K_M` fica em disco pronto. Próxima: pendência nº 4
 (APK: foto da peça → identificar → cadastrar no Homebox).
+
+---
+
+**Pendência nº 4 — levantamento (08/12, 18h0x):** contrato apurado no swagger
+do Homebox (`POST /v1/entities/{id}/attachments`, multipart `file`+`name`) e
+**visão do Gemini provada ao vivo** (200 em 5,6 s com imagem base64; pegadinha:
+chave sem aspas e `max_tokens ≥ 1000` — 100 devolve vazio). Gaps do explorador:
+LLM texto-puro, servidor sem rota de imagem, APK sem câmera, `homebox_criar`
+sem foto nem confirmação. Próximo: desenho + Fase A (servidor).

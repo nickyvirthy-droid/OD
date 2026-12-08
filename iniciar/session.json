@@ -69,9 +69,22 @@
     "provas": "tests/test_ntfy.py 13 passed (servidor HTTP real: corpo, escape de topico, Bearer, truncamento, 500 -> False, porta fechada -> False sem excecao, sink async, build_notifier com/sem URL e com Telegram junto). Gate completo 6432 passed / 24 skipped / 0 failed (295 s). Vivo: od-ntfy Up, /v1/health 200 em 127.0.0.1 e em 192.168.0.205, publicacao e leitura de volta OK. Prova de ponta a ponta: apos restart verde (MainPID 1300671, NRestarts=0, /health up 37 checks, zero err) o topico recebeu o alerta real de restart do notifier.",
     "limites": "Topico e a unica credencial na LAN (auth-file/deny-all fica para depois); cobre internet fora, nao servidor desligado (container mora nele); PWA offline segue bloqueado (service worker so em contexto seguro).",
     "item_1_restante": "Vigia independente em outro aparelho (avisar quando o servidor cair) e decisao sobre PWA/HTTPS.",
-    "arquivos": ["integrations/ntfy.py (novo)", "tests/test_ntfy.py (novo)", "runtime/launcher.py", "docker/tools-compose.yaml", "docker/ntfy-server.yml (novo)", "vault_env_mirror.py", "docs/CHANGELOG.md", "docs/ANALISE_SISTEMA_TODO.md", "docs/PENDENCIAS.md", "iniciar/ATRIBUICOES.md", "iniciar/2026-12-08_conversa_omegadrakon.md", "iniciar/session.json", ".env (nao versionado)"]
+    "arquivos": [
+      "integrations/ntfy.py (novo)",
+      "tests/test_ntfy.py (novo)",
+      "runtime/launcher.py",
+      "docker/tools-compose.yaml",
+      "docker/ntfy-server.yml (novo)",
+      "vault_env_mirror.py",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "docs/PENDENCIAS.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-08_conversa_omegadrakon.md",
+      "iniciar/session.json",
+      ".env (nao versionado)"
+    ]
   },
-
   "sugestoes_no_todo_com_pros_contras_2026_12_08": {
     "updated_at": "2026-12-08T15:05:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -9008,5 +9021,17 @@
     "registros": "CHANGELOG 1.48.1 9a parte; IAS_DISPONIVEIS 5 (linha 2026-12-08); TODO checkbox [x] + tabela no 18; PENDENCIAS no 2; transcricao 25; txt.txt; Telegram (regra 15).",
     "decisao_dono": "08/12 ~17h40: MANTER O 3B como padrao ('Manter o 3B e ir para a proxima'); Q3_K_M permanece em disco pronto para troca a qualquer momento; proxima tarefa = pendencia no 4 (APK: foto da pecaa -> identificar -> cadastrar no Homebox).",
     "estado": "3B segue como padrao (DECIDIDO PELO DONO 08/12). Q3_K_M em disco, pronto."
+  },
+  "pendencia_4_foto_homebox_levantamento_2026_12_08": {
+    "updated_at": "2026-12-08T18:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Sequencia da regra 27 (dono: 'manter o 3B e ir para a proxima') -> pendencia no 4: APK foto da peca -> identificar -> cadastrar no Homebox.",
+    "medicoes": [
+      "Swagger do Homebox (67 rotas): POST /v1/entities/{id}/attachments = multipart/form-data com file (obrigatorio) + name (obrigatorio, com extensao) + type/primary (opcionais); GET/PUT/DELETE /attachments/{id} e /attachments/external. Nunca usado no codigo nem nos testes; _chamada de integrations/homebox.py so faz JSON -> extensao de transporte necessaria.",
+      "Gemini visao pela rota OpenAI-compat PROVA: imagem em image_url base64 -> HTTP 200 em 5,6 s com gemini-3-flash-preview (descreveu a foto da webcam). Pegadinhas: (a) chave SEM aspas do .env (com aspas -> 400 Please pass a valid API key, mesma pegadinha do ntfy); (b) max_tokens=100 devolve completion_tokens 0 (thinking come o orcabio) -> usar >= 1000. Cota free tier 20 req/dia = 1 req por foto, cabe."
+    ],
+    "gaps_explorador": "core/llm.py texto puro (nenhum provider aceita imagem); server.py sem multipart e sem rota de imagem pro chat; APK sem image_picker/camera (só mobile_scanner); homebox_criar sem foto e SEM confirmacao de 2 passos (padroes prontos: Padrão B _write_confirm_check em actions.py:2128 e Padrão C confirm:true em /executa); nenhum teste de upload p/ Homebox.",
+    "base_existente": "tools/vision/face_detector.py (captura JPEG plugavel, nao classifica peca); POST /admin/registry/{public_id}/photo (JSON base64, painel reduz no navegador); precedente de upload do APK: POST /transcribe (audio_b64); actions homebox_* ja completas (local/fabricante/modelo/serie).",
+    "estado": "Levantamento feito; desenho entregue ao dono, aguardando OK para Fase A (servidor)."
   }
 }

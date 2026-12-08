@@ -664,3 +664,33 @@ Escolha: *"Manter o 3B e ir para a próxima"* — o critério de velocidade pass
 (1,23×) mas a produção **segue no 3B**; o `Q3_K_M` (3,81 GB) fica em disco
 pronto para trocar a qualquer momento. Próxima tarefa na sequência da regra 27:
 **pendência nº 4 — APK: foto da peça → identificar → cadastrar no Homebox**.
+
+## 26. Pendência nº 4 levantada: contrato do Homebox e visão do Gemini medidos (18h0x)
+
+Exploração completa (subagente) + **duas provas ao vivo** antes de escrever
+código (regra 5):
+
+**1. Contrato de anexo do Homebox (swagger do container, 67 rotas):**
+`POST /v1/entities/{id}/attachments` — **`multipart/form-data`**, campos
+`file` (obrigatório) + `name` (obrigatório, com extensão) + `type` e `primary`
+(opcionais). Nunca usado no código (`_chamada` só faz JSON → o transporte de
+`integrations/homebox.py` precisa de extensão) nem nos testes. Existe também
+`GET/PUT/DELETE .../attachments/{attachment_id}` e `/attachments/external`.
+
+**2. Visão do Gemini pela rota OpenAI-compat:** **FUNCIONA** — imagem em
+`image_url` base64 → HTTP **200 em 5,6 s** com `gemini-3-flash-preview`
+(descreveu a foto da webcam: "ferramentas elétricas amarelas…" — acerto).
+Duas pegadinhas medidas: (a) a chave precisa ser extraída **sem aspas** do
+`.env` (com aspas → 400 `Please pass a valid API key` — a MESMA pegadinha do
+ntfy); (b) `max_tokens=100**` devolve **conteúdo vazio** (`completion_tokens: 0`
+— o thinking do Gemini 3 come o orçamento); com **≥1000** responde normal.
+Cota free tier 20 req/dia (registrada em 12/11) — 1 req por foto cabe.
+
+**Gaps confirmados (explorador):** `core/llm.py` é texto puro (nenhum provider
+aceita imagem); `server.py` sem multipart e sem rota de imagem para o chat;
+APK **sem** `image_picker`/câmera (só `mobile_scanner`); `homebox_criar` sem
+foto; `homebox_criar` **sem confirmação de 2 passos** (padrões prontos:
+Padrão B `_write_confirm_check` / Padrão C `confirm:true` em `/executa`).
+Base que já existe: `POST /admin/registry/{public_id}/photo` (JSON base64, o
+painel do site já reduz a imagem no navegador) e o precedente de upload do
+APK: `POST /transcribe` com `audio_b64`.
