@@ -107,8 +107,9 @@ embedding, `upsc` e enxugar o prompt fechados em 30/11; **OTel/Grafana e
 alertas fechados em 01/12** com a stack implantada e provada ao vivo):
 **código não tem mais nada aberto** — o que resta é decisão do dono (I1,
 quarentena de `revisar/`, app por papel, connection pools, VRAM no
-comparador) e compra/físico (medidores de energia, segundo nó, mídia off-site,
-reteste 7B, PIN do Bluetooth, Homebox, WhatsApp Cloud API).
+comparador) e compra/físico (medidores de energia, mídia off-site, segundo nó,
+reteste 7B, Homebox, WhatsApp Cloud API). O que se compra está em
+**`docs/COMPRAS.md`** (regra 31: compra não é pendência).
 
 #### P0 — esta semana (barato, risco real, evidência na mão)
 
@@ -125,14 +126,14 @@ reteste 7B, PIN do Bluetooth, Homebox, WhatsApp Cloud API).
 |---|---------|---------------|---------|
 | 5 | ~~**Ligar o I2 (Hybrid Search) no RAG com medição antes/depois**~~ **ENTREGUE E LIGADO 25/11** — fiação de 18/11 + recalibração medida: nenhum par (score, overlap) do piso denso separa (os 2 falsos positivos são **as nossas transcrições** citando a pergunta do gate, comb 0,439/0,447 acima do relevante mais fraco 0,410), então entrou um piso **só-lexical** `PISO_SCORE_LEXICAL = 0,47` (pior irrelevante + 0,023), com o piso denso **intocado**. Gate nos dois modos: **8/8 relevantes · 0/8 irrelevantes · 6/6 paráfrases · 2/2 estruturais**; resgates reais mantidos (eval 0,636, Registro Mestre 0,628). `OD_RAG_HIBRIDO` agora **ON** por padrão; medidor reprodutível em `tools/recalibrar_piso_hibrido.py`. | Médio |
 | 6 | ~~**Modo colapso declarado**~~ **ENTREGUE 21/11, FECHADO 30/11 com a prova que faltava** — `core/colapso.py`: declaração automática em 3 falhas de nuvem, declaração manual pela action `colapso`, estado persistido em `data/colapso.json`, check não-crítico `colapso` no `/health` e monitor que revoga o colapso automático quando a internet volta. **Buraco achado e corrigido em 30/11:** o aviso “⚡ modo colapso — respondendo só com a IA local” só era aplicado em `_finish` (porta REST); o streaming (WebSocket/app) entregava o frame `done` com o texto cru, então a UI token-a-token continuava mostrando a queda para o 3B **em silêncio** — justamente o defeito que o item existe para acabar. Agora `_declarar_colapso()` cobre as duas portas. **Prova viva 30/11:** ligar pela action → `/health` `degraded/ATIVO (manual)` e `/message` `route=fallback llm=gemma-local` com o prefixo, SSE `done.content` com o prefixo; desligar → `/health` `up/normal`, `route=llm llm_used=groq` sem prefixo. **Defeito colateral medido:** com o colapso real ligado a suíte quebrava (31 failed) porque lia o `data/colapso.json` do dono; fixture de isolamento no `tests/conftest.py` → **339 passed com o colapso real ligado**. Gate completo **6047 passed / 23 skipped / 0 failed**. | Médio |
-| 7 | **Backup fora da máquina + teste de restauração real** — **restauração PROVADA 19/11** e **offsite PROVADO 25/11**: o dump do dia está, com sha256 idêntico (`3bfaff1c…`), no snapshot das duas HDs (Mídias e Arquivos) e dentro do tar enviado ao canal do Telegram; a **cópia do HD** restaura (14 tabelas/604 linhas, 0,17 s) e `tools/checar_offsite_pg.py` confere isso a qualquer momento. Pendente só a **mídia física fora do local** (pendrive/SSD criptografado = ação do dono). | É o DoD do plano de continuidade: o dump do Postgres e o snapshot já existem, mas **nunca foram restaurados**. | Médio |
+| 7 | **Backup fora da máquina + teste de restauração real** — **restauração PROVADA 19/11** e **offsite PROVADO 25/11**: o dump do dia está, com sha256 idêntico (`3bfaff1c…`), no snapshot das duas HDs (Mídias e Arquivos) e dentro do tar enviado ao canal do Telegram; a **cópia do HD** restaura (14 tabelas/604 linhas, 0,17 s) e `tools/checar_offsite_pg.py` confere isso a qualquer momento. Pendente só a **mídia física fora do local** (pendrive/SSD criptografado = **compra**, `docs/COMPRAS.md` #3, regra 31). | É o DoD do plano de continuidade: o dump do Postgres e o snapshot já existem, mas **nunca foram restaurados**. | Médio |
 | 8 | **Comparador de modelos lado a lado + monitor de hardware** | Ideia do GSN Offline (17/11) e o dono já pediu para "usar a melhor IA": hoje a escolha é por log, não por comparação ao vivo. | Médio |
 
 #### P2 — depende de decisão ou compra do dono
 
 | # | Entrega | O que trava |
 |---|---------|-------------|
-| 9 | ~~**Nobreak 1200–1500 VA com USB**~~ **FECHADO 08/12** — o Attiv 1500 VA em uso fica (ordem do dono); o item vira **medidor de queda** (compra futura, só do que o inventário por foto mostrar que falta) + monitor no `readiness_report` | Compra futura do dono. `readiness_report` mede **6/9** e energia é o buraco nº 1 — sem saber da queda nada mais sobrevive ao apagão. |
+| 9 | ~~**Nobreak 1200–1500 VA com USB**~~ **FECHADO 08/12** — o Attiv 1500 VA em uso fica (ordem do dono); o item vira **medidor de queda** — **compra, não pendência**: `docs/COMPRAS.md` #2 (só o que o inventário por foto mostrar que falta) + monitor no `readiness_report` | Compra futura do dono. `readiness_report` mede **6/9** e energia é o buraco nº 1 — sem saber da queda nada mais sobrevive ao apagão. |
 | 10 | **Segundo nó na LAN / rádios LoRa** | Compra/arquitetura. Hoje o Telegram é o único canal externo. |
 | 11 | **App por papel (abas escondidas por papel)** | Decisão do dono; recomendação escrita (1 app, recorte no `role`, aba "Casa" data-driven). |
 | 12 | **OpenAI com crédito real** / **I1 definitivamente desligado** | Saldo do dono / decisão. I1: recomendação medida é manter desligado (0 acerto extra). |
@@ -1549,8 +1550,9 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       SSP/BLE), sem A2DP/HFP e `pulseaudio` inativo. `Pairable` ligado só para o
       teste e devolvido a `off`; nada pareado. Procedimento e números em
       `docs/ARCHITECTURE_v2.md` §4.4.
-      **Resolução:** compra futura de adaptador 4.0+/5.x (ver
-      `docs/CONTINUIDADE.md` §4); com este controlador nenhum PIN pareia.
+      **Resolução (regra 31):** não é mais pendência — virou **compra**.
+      `docs/COMPRAS.md` #1 (adaptador 4.0+/5.x, chip real); com este
+      controlador nenhum PIN pareia.
       — **08/12: investigação fechada, premissa derrubada.** Não existe PIN do
       adaptador: o PIN é do **aparelho** e quem o informa ao BlueZ é um agente
       D-Bus. Journal de 10/11: `new_auth() No agent available for request type
@@ -2027,6 +2029,9 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       **como está** (defeito dos containers acima) até essa decisão.
 - [ ] **Comunicação:** segundo nó na LAN (ntfy/Matrix local + PWA offline) ou
       2 rádios LoRa Meshtastic — hoje o Telegram é o único canal externo
+      — **08/12 (regra 31):** a parte que se **compra** (2 rádios LoRa) está em
+      `docs/COMPRAS.md` #4, **condicionada** à escolha do dono; o segundo nó na
+      LAN é software/custo zero e segue como pendência.
 - [x] **Acervo:** baixar ~25 GB de ZIMs (Wikipédia PT completa, WikiMed,
       WikiHow, iFixit/Appropedia) — **FEITO 12/11: 14 ZIMs, 40,3 GB (25,3 GiB
       quentes no SSD + 15,0 GiB frios no HD USB); Kiwix recriado com os 14 caminhos e
@@ -2045,8 +2050,12 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       15 exige nova extração (~4× os tiles do último zoom, ordem de +2,5–3 GB)
       e não há uso medido. Números, limites e critério para reabrir em
       `docs/MAPAS_OFFLINE.md`; `tests/test_mapa_glyphs.py` 11 casos.
-- [ ] **Backup fora da máquina:** SSD/pendrive criptografado com snapshot do
+- [x] **Backup fora da máquina:** SSD/pendrive criptografado com snapshot do
       Postgres + `data/` + cofre exportado; testar a restauração
+      — **08/12: virou COMPRA (regra 31), não pendência.** A parte de software
+      está pronta e provada (restauração do dump 19/11, offsite via HD/Telegram
+      25/11, `tools/checar_offsite_pg.py` conferindo); o que falta é **mídia
+      física fora do local** → `docs/COMPRAS.md` #3.
 - [x] **Backup do Postgres (dump automático):** hoje **nenhum** `pg_dump`
       roda em lugar algum — medido 13/11: sem crontab/timer, o tar diário
       cobre `.env` + `data/` (SQLite) e o snapshot das HDs não inclui
@@ -2394,7 +2403,7 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
 3. ~~Adicionar `pyproject.toml` dependências~~ — **RESOLVIDO, e não do jeito previsto (verificado 07/12):** `pyproject.toml` existe desde 13/11 e declara `opentelemetry-sdk` + exporter OTLP (linhas 30-31). `rank-bm25` **não é necessário**: o I2 ligado em 25/11 usa o BM25 próprio de `memory/rag.py`. `redis` não está instalado e não tem uso. **Resta real (resolvida em 07/12):** `sentence-transformers` estava instalado no `.venv` mas não declarado. **Correção do diagnóstico:** ele não é dependência do projetos — `core/embeddings.py` o importa dentro do provider local, com fallback, e os testes falseiam o módulo. O certo era um **extra opcional**, criado como `local-embeddings` (fora de `full`, porque puxa `torch` de ~1,2 GB).
 4. ~~Criar `docs/ARCHITECTURE_v2.md`~~ — **existe desde 06/12** (18 KB, 7 seções, 125 actions). **Resta:** os diagramas são ASCII em bloco de código, não Mermaid (0 ocorrências de `mermaid` no arquivo).
 5. ~~**Agendar sync semanal** com dono para revisar progresso e ajustar prioridades~~ — **ENTREGUE 08/12 a pedido do dono ("domingo às 20h")**: `tools/resumo_semanal.py` monta o retrato do estado real (versão/commit e árvore, `od-core` + `/health`, migração de filmes, HDs, commits da semana, pendências abertas no TODO e o próximo da fila) e manda no Telegram via `od-sync-semanal.service`, disparado por `od-sync-semanal.timer` (`OnCalendar=Sun *-*-* 20:00:00`, `Persistent=true`, sem `Requires=` para não rodar no boot). Prova viva: execução manual 08/12 09:25, `Result=success`, `telegram=ok`. **Ajustado a pedido do dono no mesmo dia:** agora **só avisa quando há algo fora do normal** (`avaliar_alertas`: commit não publicado, árvore suja, `od-core` parado ou `/health` ≠ `up`, disco < 10% ou 10 G, migração 6 h sem registro, destino < 20 G); semana sã fica em silêncio no Telegram e o retrato completo vai para o journal. **13** testes em `tests/test_resumo_semanal.py`.
-6. **Bluetooth pairing:** celular emparelha mas falha na autenticação (PIN 0000) — agent D-Bus registra mas `AuthenticationFailed`; tentar outro dia com `bluetoothctl --agent` ou `bluez-test-device`. **Depende do celular na mão.**
+6. ~~**Bluetooth pairing:** celular emparelha mas falha na autenticação (PIN 0000) — agent D-Bus registra mas `AuthenticationFailed`; tentar outro dia com `bluetoothctl --agent` ou `bluez-test-device`. **Depende do celular na mão.**~~ **RESOLVIDO 08/12:** testado com o celular do dono — falha **antes** do PIN (`AuthenticationFailed` em ~1 s, sem prompt, + `hci0: hardware error 0x2d`), então o limite é o dongle HCI 2.0. Virou **compra** em `docs/COMPRAS.md` #1.
 
 ### Fila viva em 07/12 (na ordem em que deve ser feita)
 
@@ -2406,7 +2415,7 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
 6. ~~**Declarar `sentence-transformers`** no `pyproject.toml`/`requirements.txt`~~ — **FEITO 07/12 como extra opcional, não dependência dura.** Verificado que `core/embeddings.py` importa o pacote **dentro do provider local** (linha 87), com fallback quando falta, e que `tests/test_embed_hybrid_cobertura.py` **falseia o módulo** — então ele nunca foi requisito de instalação. Declarar como dependência normal puxaria **`torch` (~1,2 GB)** para todo mundo, inclusive quem só usa o provider remoto. Criado o extra `local-embeddings` no `pyproject.toml`, fora do `full` de propósito.
 7. **I1 Semantic Cache** — módulo e testes prontos, mas **sem Redis instalado e sem demanda medida**; não acender por si.
 
-Itens de compra/hardware (medidores de energia — o nobreak foi fechado em 08/12 —, 2º nó de comunicação, backup fora da máquina) seguem na fila do dono, não na da máquina.
+Itens de compra/hardware (medidores de energia — o nobreak foi fechado em 08/12 —, 2º nó de comunicação, backup fora da máquina) **saíram desta fila**: desde 08/12 vivem em **`docs/COMPRAS.md`** (regra 31), como compra e não como pendência. A fila da máquina não tem item de compra.
 
 ---
 

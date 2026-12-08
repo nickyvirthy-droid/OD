@@ -1,0 +1,29 @@
+# Lista de compras — OmegaDrakon
+
+> **Regra 31 (08/12/2026, ordem do dono):** *"o que precisa comprar não vai
+> ficar mais como pendência e sim como compra"*. Este arquivo é a **lista
+> canônica** do que se compra. Item que só se resolve comprando **sai** da
+> lista de pendências do `docs/ANALISE_SISTEMA_TODO.md` e entra aqui; o
+> checkbox correspondente é fechado apontando para esta página.
+>
+> Compra é decisão do dono. A sessão **mede, justifica e registra** — não
+> compra, não reserva e não instala sem ordem dele.
+
+**Legenda:** 🟢 aberto · 🟡 condicionado/suspenso · ⚪ fechado (não se compra)
+
+| # | Item | Estado | Por que | Onde está o detalhe |
+|---|---|---|---|---|
+| 1 | **Adaptador Bluetooth 4.0+/5.x** (chip real: Realtek RTL8761BU ou similar) | 🟢 aberto | O dongle em uso não pareia com o celular: `pair` falha em ~1 s com `AuthenticationFailed` **sem pedir PIN** e o kernel registra `hci0: hardware error 0x2d`. É `0a12:0001` clone, `bcdDevice=3164`, **HCI 2.0** (sem SSP/BLE) e sem A2DP/HFP. Nenhum PIN resolve. | `docs/ARCHITECTURE_v2.md` §4.4 (teste real de 08/12 13:51 com o celular do dono) |
+| 2 | **Medidores de energia** — sensor de tomada Wi-Fi/Zigbee (~R$ 40–150) **ou** Shelly EM com alicate (~R$ 250–350) | 🟡 suspenso | O nobreak Attiv não comunica; para saber da queda é preciso um sensor numa tomada **fora** do nobreak. **Suspenso até o inventário por foto (APK → Homebox)** dizer o que o dono já tem na oficina: compra só do que faltar. | `docs/CONTINUIDADE.md` §4, "Compra futura — medidores de energia" |
+| 3 | **Mídia off-site** — SSD externo e/ou pendrive criptografado para o snapshot do Postgres + `data/` + cofre | 🟢 aberto | O backup só existe **na mesma máquina**: a restauração já foi provada e o dump viaja para o Telegram, mas não há cópia física fora do local. Faixa do plano: SSD 1 TB R$ 400–700; pendrive/SSD pequeno R$ 80–200. | `docs/CONTINUIDADE.md` §4 (Fase 1) e P1 #7 do TODO |
+| 4 | **2 rádios LoRa Meshtastic** (com antena) | 🟡 condicionado | Comunicação sem operadora. **Só entra se o dono escolher rádio** para o segundo canal; a alternativa de custo zero (segundo nó na LAN com `ntfy`/Matrix + PWA) segue em aberto no TODO. | `docs/CONTINUIDADE.md` §4 (Fase 2) |
+| 5 | ~~Nobreak 1200–1500 VA com USB~~ | ⚪ fechado | O **Intelbras Attiv 1500 VA** em uso fica; decisão do dono em 08/12: não se compra outro nobreak. | `docs/ANALISE_SISTEMA_TODO.md`, §Continuidade (item fechado) |
+
+## Como este arquivo é mantido
+
+- **Entrou uma necessidade que só se resolve comprando?** Ela vira linha aqui e
+  o checkbox do TODO é fechado com o ponteiro para cá (regra 31).
+- **O dono comprou?** Marcar ⚪/🟢 → registrar data, modelo, valor e o número de
+  série na ficha do Homebox (regra do inventário) e anotar aqui a data.
+- **Mudou o motivo?** Atualizar a linha em vez de criar outra; medição nova entra
+  com data.

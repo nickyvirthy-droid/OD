@@ -357,3 +357,30 @@ mudança de comportamento. Nada ficou pareado; `pairable` voltou a **off** e o
 `0a12:0001` se anunciam como 4.0 e respondem 2.0). O checkbox do TODO foi
 **fechado** com essa evidência; `docs/ARCHITECTURE_v2.md` §4.4 ganhou a tabela do
 teste real.
+
+## 16. Regra 31 — compra não é pendência; lista de compras criada (14h2x)
+
+Ordem do dono: *"feche essa pendência e coloque o bluetooth na lista de compras.
+o que precisa comprar não vai ficar mais como pendência e sim como compra"*.
+
+**Regra 31** gravada em `iniciar/RULES.md`: item cuja única saída é **comprar**
+sai da lista de pendências e entra em **`docs/COMPRAS.md`** (lista canônica,
+com estado, motivo medido e ponteiro técnico); no TODO o checkbox fecha com
+"virou compra (regra 31)". O que não é compra (software, medição, decisão)
+continua pendente. Compra continua sendo decisão do dono.
+
+**Criado `docs/COMPRAS.md`** (não existia lista de compras no projeto):
+1. 🟢 **Adaptador Bluetooth 4.0+/5.x** — aberto, com a medição de 08/12 (falha
+   antes do PIN + `hci0: hardware error 0x2d`, dongle HCI 2.0 clone).
+2. 🟡 **Medidores de energia** — suspenso até o inventário por foto da oficina.
+3. 🟢 **Mídia off-site** (SSD/pendrive criptografado) — saiu da pendência.
+4. 🟡 **2 rádios LoRa** — condicionado à escolha do segundo canal.
+5. ⚪ ~~Nobreak com USB~~ — fechado em 08/12.
+
+**Pendências ajustadas no TODO** (a lista aberta caiu de 16 para **14**, e
+nenhuma delas é compra): Bluetooth marcado como resolvido/compra; "Backup fora
+da máquina" fechado apontando para COMPRAS #3 (software já provado); item de
+Comunicação ganhou a distinção (rádio = compra condicionada; segundo nó na LAN =
+software, segue pendente); P2 #9, o balanço e a fila viva apontam para
+`docs/COMPRAS.md`; o item antigo "Bluetooth pairing" da revisão de 07/12 foi
+riscado com a evidência.

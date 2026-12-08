@@ -6680,3 +6680,14 @@ registrou `hci0: hardware error 0x2d` no mesmo segundo. Dongle `0a12:0001` clone
 reiniciado. Checkbox do TODO fechado com a evidência; compra futura de dongle
 4.0+/5.x registrada em `docs/CONTINUIDADE.md` §4 e tabela em
 `docs/ARCHITECTURE_v2.md` §4.4.
+
+---
+
+**Regra 31 e lista de compras (08/12, Freebuff/Buffy):** ordem do dono ("o que
+precisa comprar não vai ficar mais como pendência e sim como compra"). Regra 31
+em `iniciar/RULES.md` e **`docs/COMPRAS.md`** criado como lista canônica (5
+itens: dongle BT aberto, medidores suspensos, mídia off-site aberta, rádios LoRa
+condicionados, nobreak fechado). No TODO: Bluetooth fechado como compra, "Backup
+fora da máquina" fechado (software provado; mídia em COMPRAS #3), Comunicação
+separada entre compra condicionada (LoRa) e software (segundo nó), ponteiros no
+P2 #9, no balanço e na fila viva. Abertos: 16 → **14**, nenhum de compra.

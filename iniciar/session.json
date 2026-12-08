@@ -1,5 +1,15 @@
 {
 
+  "regra_31_compra_nao_e_pendencia_2026_12_08": {
+    "updated_at": "2026-12-08T14:25:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'feche essa pendencia e coloque o bluetooth na lista de compras. o que precisa comprar nao vai ficar mais como pendencia e sim como compra'.",
+    "regra": "Regra 31 em iniciar/RULES.md: item cuja unica saida e comprar sai da lista de pendencias e entra em docs/COMPRAS.md (lista canonica, com estado, motivo medido e ponteiro tecnico); no TODO o checkbox fecha com 'virou compra (regra 31)'. O que nao e compra (software, medicao, decisao) segue pendente. Compra continua sendo decisao do dono: a sessao mede, justifica e registra.",
+    "criado": "docs/COMPRAS.md — nao existia lista de compras no projeto. Itens: 1) adaptador Bluetooth 4.0+/5.x (aberto, com a medicao de 08/12: falha antes do PIN + hci0 hardware error 0x2d, dongle HCI 2.0 clone); 2) medidores de energia (suspenso ate o inventario por foto); 3) midia off-site SSD/pendrive criptografado (aberto); 4) 2 radios LoRa (condicionado a escolha do segundo canal); 5) nobreak com USB (fechado 08/12).",
+    "todo_ajustado": "Bluetooth marcado como resolvido/compra; 'Backup fora da maquina' fechado apontando para COMPRAS #3 (software ja provado); item de Comunicacao separado entre compra condicionada (LoRa) e software (segundo no na LAN, segue pendente); P2 #9, o balanco e a fila viva apontam para docs/COMPRAS.md; o item antigo 'Bluetooth pairing' da revisao de 07/12 foi riscado com a evidencia. Abertos no TODO: 16 -> 14, nenhum de compra.",
+    "docs_ajustados": "docs/CONTINUIDADE.md 4 ganhou o aviso de que a lista canonica e docs/COMPRAS.md e as duas secoes de compra futura (medidores, Bluetooth) apontam para os numeros 2 e 1."
+  },
+
   "bluetooth_teste_real_celular_2026_12_08": {
     "updated_at": "2026-12-08T14:05:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

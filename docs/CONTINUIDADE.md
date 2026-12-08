@@ -119,6 +119,11 @@ load -i "$f"; done`. Detalhes no README do espelho.
 ## 4. O que comprar (em ordem de risco, não de preço)
 
 > Faixas aproximadas em BRL (11/2026) só para dimensionar a decisão.
+>
+> **08/12/2026 — a lista canônica de compras passou a ser `docs/COMPRAS.md`**
+> (regra 31: compra não é pendência). As fases abaixo continuam como plano de
+> origem e dimensionamento de preço; o estado de agora (aberto/condicionado/
+> suspenso) vive naquela página.
 
 ### Fase 1 — o que dói primeiro (essencial, ~R$ 2.000–3.500)
 
@@ -154,7 +159,7 @@ load -i "$f"; done`. Detalhes no README do espelho.
 | **HD externo 4 TB** (ou 2×2 TB) | acervo completo (Wikipédia PT com imagens, mapas, Gutenberg) |
 | **Segundo SSD de backup rotativo** | ciclo 3-2-1 sem sobrescrever a única cópia |
 
-### Compra futura — medidores de energia (08/12/2026)
+### Compra futura — medidores de energia (08/12/2026) — canônico em `docs/COMPRAS.md` #2
 
 Aberto como **compra futura, não agora**: como o Attiv não comunica, o OD só
 sabe da queda por um sensor numa tomada **fora do nobreak**.
@@ -168,7 +173,7 @@ sabe da queda por um sensor numa tomada **fora do nobreak**.
 O cadastro por foto (APK → Homebox) vai dizer o que existe; a compra é só do
 que faltar. Até o inventário fechar, **nada a comprar**.
 
-### Compra futura — adaptador Bluetooth 4.0+/5.x (08/12/2026)
+### Compra futura — adaptador Bluetooth 4.0+/5.x (08/12/2026) — canônico em `docs/COMPRAS.md` #1
 
 O dongle em uso (`0a12:0001` clone, **HCI 2.0**, `bcdDevice=3164`) **não pareia
 com o celular**: o `pair` falha em ~1 s com `AuthenticationFailed` sem pedir PIN
