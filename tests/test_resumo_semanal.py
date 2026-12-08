@@ -109,3 +109,136 @@ def test_env_do_dotenv_lido_como_no_launcher(tmp_path: Path):
 
     assert env["OD_VERSION"] == "9.9.9"
     assert env["TELEGRAM_BOT_TOKEN"] == "abc:123"  # aspas fora
+
+
+def _saudavel(agora: datetime) -> dict:
+    from datetime import timedelta
+
+    return {
+        "quando": agora,
+        "versao": "1.48.1",
+        "head": "720e42a",
+        "remoto": "720e42a",
+        "publicado": True,
+        "sujeira": 0,
+        "core_ativo": True,
+        "uptime": "2d 3h",
+        "saude": "up (37 checks)",
+        "migracao": {
+            "prontos": 324,
+            "pendentes": "158",
+            "ultimo_registro": agora - timedelta(minutes=32),
+            "destino_livre_g": 418.0,
+        },
+        "discos": {"MIDIA": "418 G livres (49% usado)"},
+        "discos_livres_g": {"MIDIA": 418.0},
+        "discos_pct_livre": {"MIDIA": 45.7},
+        "commits_semana": 1,
+        "ultimos_commits": [],
+        "pendencias": ["Bluetooth"],
+        "proximo": "",
+    }
+
+
+def test_semana_sa_nao_gera_alerta_nenhum():
+    from datetime import datetime
+
+    agora = datetime(2026, 12, 13, 20, 0)
+
+    assert rs.avaliar_alertas(_saudavel(agora), agora=agora) == []
+
+
+def test_pendencias_no_todo_nao_sao_anomalia():
+    from datetime import datetime
+
+    agora = datetime(2026, 12, 13, 20, 0)
+    dados = _saudavel(agora)
+    dados["pendencias"] = [f"Item {i}" for i in range(30)]
+
+    assert rs.avaliar_alertas(dados, agora=agora) == []
+
+
+def test_cada_defeito_vira_um_alerta():
+    from datetime import datetime, timedelta
+
+    agora = datetime(2026, 12, 13, 20, 0)
+    dados = _saudavel(agora)
+    dados.update({
+        "head": "abc1234", "remoto": "720e42a", "sujeira": 3,
+        "core_ativo": False, "saude": "parado",
+        "discos_livres_g": {"Arquivos": 72.0},
+        "discos_pct_livre": {"Arquivos": 7.9},
+        "migracao": {
+            "pendentes": "158",
+            "ultimo_registro": agora - timedelta(hours=30),
+            "destino_livre_g": 4.0,
+        },
+    })
+
+    alertas = rs.avaliar_alertas(dados, agora=agora)
+    texto = " | ".join(alertas)
+
+    assert "commit abc1234 não publicado" in texto
+    assert "árvore suja: 3" in texto
+    assert "od-core parado" in texto
+    assert "disco Arquivos apertado" in texto
+    assert "destino da migração com 4 G" in texto
+    assert "migração parada há 30 h" in texto
+
+
+def test_texto_de_alerta_abre_com_o_aviso():
+    from datetime import datetime, timedelta
+
+    agora = datetime(2026, 12, 13, 20, 0)
+    dados = _saudavel(agora)
+    dados["alertas"] = rs.avaliar_alertas(
+        {**dados, "core_ativo": False, "saude": "parado"}, agora=agora
+    )
+
+    texto = rs.montar_texto(dados)
+
+    assert texto.startswith("⚠️ Sync semanal OD — 13/12/2026: 1 coisa(s) fora do normal")
+    assert "• od-core parado" in texto
+    assert "Responda aqui o que priorizar" in texto
+
+
+def test_main_fica_calado_quando_esta_tudo_normal(monkeypatch, capsys):
+    from datetime import datetime
+
+    agora = datetime(2026, 12, 13, 20, 0)
+    enviados: list[str] = []
+    monkeypatch.setattr(rs, "coletar", lambda env=None: _saudavel(agora))
+    monkeypatch.setattr(rs, "montar_telegram", lambda env: enviados.append)
+
+    assert rs.main([]) == 0
+    assert enviados == []
+    assert "nada fora do normal, sem aviso" in capsys.readouterr().out
+
+
+def test_main_avisa_quando_ha_anomalia(monkeypatch, capsys):
+    from datetime import datetime
+
+    agora = datetime(2026, 12, 13, 20, 0)
+    dados = _saudavel(agora)
+    dados["core_ativo"] = False
+    dados["saude"] = "parado"
+    enviados: list[str] = []
+    monkeypatch.setattr(rs, "coletar", lambda env=None: dados)
+    monkeypatch.setattr(rs, "montar_telegram", lambda env: enviados.append)
+
+    assert rs.main([]) == 0
+    assert len(enviados) == 1
+    assert "od-core parado" in enviados[0]
+
+
+def test_main_sempre_manda_mesmo_sem_alerta(monkeypatch):
+    from datetime import datetime
+
+    agora = datetime(2026, 12, 13, 20, 0)
+    enviados: list[str] = []
+    monkeypatch.setattr(rs, "coletar", lambda env=None: _saudavel(agora))
+    monkeypatch.setattr(rs, "montar_telegram", lambda env: enviados.append)
+
+    assert rs.main(["--sempre"]) == 0
+    assert len(enviados) == 1
+    assert enviados[0].startswith("📅 Sync semanal OD")

@@ -1,5 +1,14 @@
 {
 
+  "sync_semanal_so_alerta_2026_12_08": {
+    "updated_at": "2026-12-08T09:42:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'Ajuste o resumo semanal para só avisar quando houver algo fora do normal'.",
+    "entrega": "tools/resumo_semanal.py ganhou avaliar_alertas(): sem anomalia nao envia nada (imprime no journal e sai 0 com 'nada fora do normal, sem aviso'). Dispara com: HEAD != origin, arvore suja, od-core parado ou /health != up, disco < 10% ou < 10 G, migracao 6 h sem registro com pendentes, destino < 20 G. Pendencia do TODO nao e anomalia. Mensagem de anomalia abre com a lista e segue com o retrato inteiro; --sempre força o resumo.",
+    "prova": "Execucao real 08/12 09:37: Result=success, telegram=ok, mensagem com '2 coisa(s) fora do normal' (arvore suja + disco Arquivos em 7,9% livres). Testes do resumo 6 -> 13; rodada com tests/test_systemd_units.py = 23 passed.",
+    "proximo": "Itens por antiguidade: nº 4 Bluetooth (celular na mao), nº 5-7 compras/decisões, nº 17 analise/. O espaco do HD Arquivos (7,9% livres) agora aparece como alarme semanal."
+  },
+
   "sync_semanal_domingo_20h_2026_12_08": {
     "updated_at": "2026-12-08T09:30:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -8515,10 +8524,10 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-12-08T09:30:00-03:00",
-  "topic": "OmegaDrakon: sync semanal agendado (domingo 20h) com resumo do estado real no Telegram; descanso da migração em 30 min.",
-  "next": "Seguir a lista por antiguidade: nº 4 Bluetooth (precisa do celular na mão), nº 5-7 compras/decisões do dono, nº 17 analise/ (18 arquivos, regra 22); a migração Filmes roda com 30 min de descanso e o sync semanal já está agendado.",
-  "last_turn": "2026-12-08 09:30 — sync semanal entregue e agendado para domingo 20h (tools/resumo_semanal.py + od-sync-semanal.timer, provado com execução real: telegram=ok); item 3 do TODO fechado.",
+  "updated_at": "2026-12-08T09:42:00-03:00",
+  "topic": "OmegaDrakon: sync de domingo agora só avisa quando algo está fora do normal (semana sã fica em silêncio).",
+  "next": "Seguir a lista por antiguidade: nº 4 Bluetooth (precisa do celular na mão), nº 5-7 compras/decisões do dono, nº 17 analise/ (18 arquivos, regra 22); o HD Arquivos está em 7,9% livres e isso agora é alarme semanal.",
+  "last_turn": "2026-12-08 09:42 — resumo semanal só alerta: avaliar_alertas() silencia a semana sã e manda o retrato completo quando há anomalia; provado com execução real (telegram=ok, 2 alertas legítimos).",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

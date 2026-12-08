@@ -12,6 +12,51 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — SYNC SEMANAL AGORA É SÓ ALARME: SEMANA SÃ NÃO GERA MENSAGEM 🜂 (2026-12-08, 4ª parte)
+
+### 1. O pedido
+
+*"Ajuste o resumo semanal para só avisar quando houver algo fora do normal"* —
+40 minutos depois do resumo agendado, o dono trocou a periodicidade por
+sinal: mensagem toda semana vira ruído e o que importa perde o peso.
+
+### 2. O que mudou
+
+`tools/resumo_semanal.py` ganhou `avaliar_alertas(dados)`: o texto só sai
+quando uma destas condições aparece, cada uma com o limite medido no estado
+sadio de 08/12:
+
+| Condição | Limite |
+|---|---|
+| commit do HEAD ≠ origin | qualquer diferença |
+| árvore suja | ≥ 1 arquivo sem commit |
+| `od-core` | parado, ou `/health` diferente de `up` |
+| disco | menos de **10%** ou de **10 G** livres |
+| migração travada | **6 h** sem registro no log com pendentes |
+| destino da migração | menos de **20 G** livres |
+
+**Pendência aberta no TODO não é anomalia** — o projeto vive com elas, e
+tratá-las como alarme tornaria o alarme inútil (teste explícito para isso).
+Semana sã: nada no Telegram, retrato completo no `journal`,
+`resumo_semanal: nada fora do normal, sem aviso`. O resumo sai de qualquer
+forma com `--sempre`; a mensagem com anomalia abre com o ⚠️ e a lista de
+motivos, seguida do retrato inteiro.
+
+### 3. Prova viva (08/12 09:37)
+
+Execução manual do serviço: `Result=success`, `telegram=ok`, mensagem
+`⚠️ Sync semanal OD — 08/12/2026: 2 coisa(s) fora do normal` com
+`• árvore suja: 2 arquivo(s) sem commit` e
+`• disco Arquivos apertado: 72 G livres` (o HD está em **7,9%** livres —
+alarme legítimo, apontado pela primeira vez por este código).
+
+### 4. Testes
+
+`tests/test_resumo_semanal.py` foi de 6 para **13** testes: semana sã sem
+alerta, pendências do TODO não alarmam, cada defeito vira seu alerta, texto de
+alerta abre no aviso, `main` calado no normal, `main` avisando na anomalia e
+`--sempre` enviando mesmo sem ela.
+
 ## [1.48.1] — SYNC SEMANAL: O ESTADO REAL DO SISTEMA CHEGA SOZINHO NO DOMINGO ÀS 20H 🜂 (2026-12-08, 3ª parte)
 
 ### 1. O pedido

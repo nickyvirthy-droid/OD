@@ -9,6 +9,57 @@
 
 ---
 
+## 08/12/2026 — Sync semanal virou alarme: só avisa com algo fora do normal
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"Ajuste o resumo semanal para só avisar quando houver algo fora do normal"*.
+
+### O que mudou
+
+`tools/resumo_semanal.py` ganhou **`avaliar_alertas(dados)`**. Semana sã não
+gera mensagem — o retrato completo fica no `journal` e o processo sai com 0 e
+`resumo_semanal: nada fora do normal, sem aviso`. Com anomalia, a mensagem abre
+com `⚠️` e a lista de motivos, e depois vem o retrato inteiro.
+
+Limites do que é anormal (medidos no estado sadio de 08/12):
+
+| Condição | Limite |
+|---|---|
+| commit do HEAD ≠ origin | qualquer diferença |
+| árvore suja | ≥ 1 arquivo sem commit |
+| `od-core` | parado, ou `/health` ≠ `up` |
+| disco | < **10%** ou < **10 G** livres |
+| migração travada | **6 h** sem registro no log com pendentes |
+| destino da migração | < **20 G** livres |
+
+**Pendência aberta no TODO não é anomalia** — viver com elas é o normal do
+projeto; transformá-las em alarme esvaziaria o alarme. `--sempre` mantém a
+possibilidade de pedir o resumo completo na mão.
+
+### Prova viva (08/12 09:37)
+
+`Result=success`, `telegram=ok`, mensagem
+`⚠️ Sync semanal OD — 08/12/2026: 2 coisa(s) fora do normal` com
+`• árvore suja: 2 arquivo(s) sem commit` e
+`• disco Arquivos apertado: 72 G livres` — o HD está em **7,9%** livres, o
+primeiro alarme legítimo apontado pelo próprio código.
+
+### Testes
+
+`tests/test_resumo_semanal.py`: **6 → 13** (semana sã sem alerta, TODO não é
+anomalia, cada defeito no seu alerta, texto de alerta, `main` calado, `main`
+avisando, `--sempre`). Rodada focada com `tests/test_systemd_units.py`:
+**23 passed**.
+
+### Arquivos
+
+`tools/resumo_semanal.py`, `systemd/od-sync-semanal.service` (+ cópia
+instalada), `tests/test_resumo_semanal.py`, `docs/CHANGELOG.md` (1.48.1, 4ª
+parte), `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json`,
+`iniciar/ATRIBUICOES.md`, `iniciar/2026-12-08_conversa_omegadrakon.md`.
+
+---
+
 ## 08/12/2026 — Sync semanal no Telegram todo domingo às 20h (item 3 fechado)
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:

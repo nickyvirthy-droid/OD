@@ -2,25 +2,33 @@
 """OMEGA DRAKON • TOOLS
 Ferramenta: tools/resumo_semanal.py — sync semanal com o dono (item 3 do TODO)
 
-O que é: roda todo domingo às 20h (systemd `od-sync-semanal.timer`) e manda no
-Telegram do dono um retrato do estado REAL do sistema naquela hora — versão e
-commit publicados, saúde do od-core, migração de filmes, discos, commits da
-semana e as pendências abertas no TODO.
+O que é: roda todo domingo às 20h (systemd `od-sync-semanal.timer`) e **só
+avisa quando há algo fora do normal** (pedido do dono em 08/12: "só avisar
+quando houver algo fora do normal"). Semana sã não gera mensagem — o resumo
+completo fica no journal.
 
-Por que existe: o item "agendar sync semanal com o dono" estava aberto desde
-10/11 sem execução. O sync não é uma reunião de calendário — é o resumo que
-chega sozinho, com número, para o dono decidir a prioridade da semana.
+Anomalias que disparam aviso: commit não publicado, árvore suja, `od-core`
+parado ou `/health` diferente de `up`, disco com menos de 10% (ou 10 G) livre,
+migração de filmes sem registro há mais de 6 h com pendentes, e destino da
+migração com menos de 20 G. Qualquer uma delas manda o resumo inteiro, com os
+alertas no topo.
+
+`--seco` imprime sem enviar; `--sempre` envia o resumo mesmo sem alerta (útil
+para ver o retrato completo na mão).
 
 Regras da casa que este script respeita:
   * nada é inventado: cada linha vem de git, systemd, /proc, do `state.json`
     da migração e do próprio `docs/ANALISE_SISTEMA_TODO.md`;
+  * silêncio é o estado normal: só há mensagem quando `avaliar_alertas`
+    encontra algo fora do padrão medido abaixo;
   * é best-effort: Telegram sem canal ou fora do ar NÃO derruba o timer (sai
     com 0 e loga); o resumo também fica no stdout/journal;
   * sem dependência nova — stdlib + `core.telegram` (o mesmo sender dos
     avisos de backup e da quinzenal).
 
 Uso:
-    python3 tools/resumo_semanal.py            # monta e envia
+    python3 tools/resumo_semanal.py            # avisa só se houver anomalia
+    python3 tools/resumo_semanal.py --sempre   # manda o resumo de qualquer jeito
     python3 tools/resumo_semanal.py --seco     # só imprime (sem Telegram)
 """
 
@@ -44,6 +52,12 @@ TODO = RAIZ / "docs" / "ANALISE_SISTEMA_TODO.md"
 ESTADO_MIGRACAO = RAIZ / "data" / "migracao_filmes" / "state.json"
 LOG_MIGRACAO = RAIZ / "data" / "migracao_filmes" / "log.txt"
 SESSAO = RAIZ / "iniciar" / "session.json"
+
+# Limites do "fora do normal" — medidos no estado sadio de 08/12/2026
+LIMITE_DISCO_PCT = 10.0     # menos de 10% livre num HD já é aperto
+LIMITE_DISCO_G = 10.0       # ...e menos de 10 G é aperto em qualquer tamanho
+LIMITE_MIGRACAO_H = 6.0     # sem nenhum registro no log por 6 h = parada
+LIMITE_DESTINO_G = 20.0     # re-encode precisa de espaço para o .mkv
 
 # Pontos de montagem que o dono acompanha (nome → caminho)
 DISCOS = {
@@ -145,6 +159,25 @@ def _migracao() -> dict:
             if linha.startswith("[") and "OK [" in linha:
                 dados["ultima"] = linha.split("OK ")[-1][:80]
                 break
+        for linha in reversed(linhas):
+            if "destino com" in linha and "G livres" in linha:
+                try:
+                    parte = linha.split("destino com")[1].split("G livres")[0]
+                    dados["destino_livre_g"] = float(parte.strip())
+                except (IndexError, ValueError):
+                    pass
+                break
+        # último registro do log, em qualquer linha com carimbo [DD/MM HH:MM:SS]
+        for linha in reversed(linhas):
+            carimbo = linha[:20]
+            if carimbo.startswith("[") and "]" in carimbo:
+                try:
+                    dados["ultimo_registro"] = datetime.strptime(
+                        carimbo[1:carimbo.index("]")], "%d/%m %H:%M:%S"
+                    ).replace(year=datetime.now().year)
+                except ValueError:
+                    pass
+                break
     except OSError:
         pass
     return dados
@@ -196,13 +229,18 @@ def coletar(env: dict[str, str] | None = None) -> dict:
     dados["migracao"] = _migracao()
 
     discos = {}
+    livres: dict[str, float] = {}
     for nome, caminho in DISCOS.items():
         try:
             total, usado, livre = shutil.disk_usage(caminho)
             discos[nome] = f"{livre / 2**30:.0f} G livres ({usado / total * 100:.0f}% usado)"
+            livres[nome] = livre / 2**30
+            dados.setdefault("discos_pct_livre", {})[nome] = livre / total * 100
         except OSError:
             discos[nome] = "fora do ar"
+            livres[nome] = 0.0
     dados["discos"] = discos
+    dados["discos_livres_g"] = livres
 
     commits = _git("log", "--since=7 days ago", "--oneline")
     lista = [l for l in commits.splitlines() if l.strip()]
@@ -224,10 +262,66 @@ def coletar(env: dict[str, str] | None = None) -> dict:
     return dados
 
 
+def avaliar_alertas(d: dict, agora: datetime | None = None) -> list[str]:
+    """O que está fora do normal — lista vazia = semana sã, sem mensagem.
+
+    Só entra aqui o que pede ação do dono ou do assistente. Pendência aberta
+    no TODO NÃO é anomalia (o projeto vive com elas); commit não publicado,
+    serviço parado, disco apertado e migração travada são.
+    """
+    agora = agora or datetime.now()
+    alertas: list[str] = []
+
+    head, remoto = d.get("head"), d.get("remoto")
+    if head and remoto and head != remoto:
+        alertas.append(f"commit {head} não publicado (origin está em {remoto})")
+    sujeira = d.get("sujeira") or 0
+    if sujeira:
+        alertas.append(f"árvore suja: {sujeira} arquivo(s) sem commit")
+
+    if not d.get("core_ativo"):
+        alertas.append("od-core parado")
+    elif d.get("saude") and not str(d["saude"]).startswith("up"):
+        alertas.append(f"/health fora do normal: {d['saude']}")
+
+    pct = d.get("discos_pct_livre") or {}
+    livres = d.get("discos_livres_g") or {}
+    for nome, livre in livres.items():
+        apertado_pct = pct.get(nome, 100.0) < LIMITE_DISCO_PCT
+        if apertado_pct or livre < LIMITE_DISCO_G:
+            alertas.append(f"disco {nome} apertado: {livre:.0f} G livres")
+
+    mig = d.get("migracao") or {}
+    destino = mig.get("destino_livre_g")
+    if destino is not None and destino < LIMITE_DESTINO_G:
+        alertas.append(f"destino da migração com {destino:.0f} G livres")
+
+    registro = mig.get("ultimo_registro")
+    pendentes = str(mig.get("pendentes", "0")).strip()
+    if registro and pendentes not in ("", "0"):
+        horas = (agora - registro).total_seconds() / 3600
+        if horas > LIMITE_MIGRACAO_H:
+            alertas.append(
+                f"migração parada há {horas:.0f} h ({pendentes} pendentes)"
+            )
+
+    return alertas
+
+
 def montar_texto(d: dict) -> str:
     """Formata o resumo para o Telegram (texto puro, sem markdown)."""
     quando = d.get("quando") or datetime.now()
-    linhas = [f"📅 Sync semanal OD — {quando.strftime('%d/%m/%Y')}", ""]
+    alertas = d.get("alertas") or []
+    if alertas:
+        linhas = [
+            f"⚠️ Sync semanal OD — {quando.strftime('%d/%m/%Y')}: "
+            f"{len(alertas)} coisa(s) fora do normal",
+            "",
+        ]
+        linhas.extend(f"• {a}" for a in alertas)
+        linhas.append("")
+    else:
+        linhas = [f"📅 Sync semanal OD — {quando.strftime('%d/%m/%Y')}", ""]
 
     sujeira = d.get("sujeira") or 0
     arvore = "limpa" if not sujeira else f"com {sujeira} arquivo(s) alterado(s)"
@@ -282,11 +376,24 @@ def montar_texto(d: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--seco", action="store_true", help="só imprime, sem Telegram")
+    ap.add_argument(
+        "--sempre",
+        action="store_true",
+        help="manda o resumo mesmo sem anomalia (o padrão é só avisar)",
+    )
     args = ap.parse_args(argv)
 
     env = carregar_env()
-    texto = montar_texto(coletar(env))
+    dados = coletar(env)
+    dados["alertas"] = avaliar_alertas(dados)
+    texto = montar_texto(dados)
     print(texto)
+
+    if not dados["alertas"] and not args.sempre:
+        # Semana sã: o dono não recebe nada. O retrato completo já saiu no
+        # journal (StandardOutput) para quem for investigar.
+        print("resumo_semanal: nada fora do normal, sem aviso")
+        return 0
     if args.seco:
         return 0
 
@@ -294,6 +401,8 @@ def main(argv: list[str] | None = None) -> int:
     if enviar is None:
         print("resumo_semanal: sem canal Telegram (TELEGRAM_BOT_TOKEN/OD_TELEGRAM_ADMINS)")
         return 0  # best-effort: o resumo já está no journal
+    if not dados["alertas"]:
+        texto = montar_texto({**dados, "alertas": []})
     ok = enviar(texto)
     print(f"resumo_semanal: telegram={'ok' if ok else 'falhou'}")
     return 0

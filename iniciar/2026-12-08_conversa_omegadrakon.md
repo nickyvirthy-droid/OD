@@ -126,7 +126,31 @@ pendências abertas do TODO e o próximo da fila) e manda no Telegram.
 - 6 testes novos (`tests/test_resumo_semanal.py`) + 1 guarda do timer; 16
   passed na rodada focada.
 
-## 6. Próximo da sequência
+## 6. "Ajuste o resumo semanal para só avisar quando houver algo fora do normal"
+
+**O resumo virou alarme.** `avaliar_alertas(dados)` decide se a mensagem existe:
+
+| Condição | Limite |
+|---|---|
+| commit do HEAD ≠ origin | qualquer diferença |
+| árvore suja | ≥ 1 arquivo sem commit |
+| `od-core` | parado, ou `/health` ≠ `up` |
+| disco | < 10% ou < 10 G livres |
+| migração travada | 6 h sem registro no log com pendentes |
+| destino da migração | < 20 G livres |
+
+Semana sã: **nada no Telegram** — retrato completo no `journal` e
+`resumo_semanal: nada fora do normal, sem aviso`. Pendência do TODO **não** é
+anomalia (senão o alarme nunca cala). `--sempre` força o resumo na mão.
+
+**Prova viva 09:37:** `Result=success`, `telegram=ok`, mensagem
+`⚠️ … 2 coisa(s) fora do normal` com `árvore suja: 2 arquivo(s)` e
+`disco Arquivos apertado: 72 G livres` — o HD está em **7,9%** livres, o
+primeiro alarme real que o próprio código levantou.
+
+Testes do resumo: **6 → 13**; com as guards de units, **23 passed**.
+
+## 7. Próximo da sequência
 
 Nº 4 **Bluetooth** (precisa do celular na mão), nº 5–7 (compras/decisões do
 dono) e nº 17 (`analise/`, 18 arquivos — dá para fazer sozinho). Migração
