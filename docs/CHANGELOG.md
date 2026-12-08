@@ -55,6 +55,24 @@ o **único** canal externo e morre junto com a internet.
 - **PWA offline segue fora**: service worker não registra em
   `http://192.168.0.205` (só `https`/`localhost`/`127.0.0.0/8`).
 
+### 5. Rede registrada (`docs/PORTAS.md`)
+
+- Nova seção **"CANAL ntfy — 08/12/2026, 14h57"**: porta **`2586`** publicada
+  pelo `docker-proxy` em `127.0.0.1` **e** `192.168.0.205` (container `od-ntfy`,
+  `:80` interno), cache em `/home/alex/omegadrakon-tools/ntfy`, `/v1/health`
+  **200** nas duas rotas medidas.
+- **Correção de leitura:** estar publicado em `127.0.0.1` **não** restringe — o
+  `docker-proxy` entra na cadeia `DOCKER` antes do filtro do `ufw`, então o
+  `2586` é alcançável da LAN como os `8090`-`8480`. Registrado também que
+  **não** há rota no `tailscale serve`/`funnel` nem sub-rede anunciada
+  (`AdvertiseRoutes: null`): hoje o ntfy só existe **dentro da LAN**.
+- **Conferência das portas novas** (as que entraram depois de 29/10): `3000`,
+  `3100`, `3200`, `9090`, `14318`, `4317`, `4318`, `8888`, `8765`, `8000`,
+  `8001`, `8123` — **todas iguais ao retrato das 10h24**, nenhuma sumiu.
+  Contagem medida: **269 sockets TCP** (267 + os dois do `2586`), `200` na faixa
+  `8600-8699` do AzuraCast. `ufw` **não** pôde ser relido (`sudo -n` sem
+  credencial em cache); vale a leitura das 10h24.
+
 ---
 
 ## [1.48.1] — CAIXA DE ENTRADA `analise/` ANALISADA (18 ARQUIVOS) E INVENTÁRIO DE PORTAS VIROU DOCUMENTO 🜂 (2026-12-08, 5ª parte)

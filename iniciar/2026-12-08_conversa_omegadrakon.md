@@ -467,3 +467,34 @@ próximo passo); cobre internet fora, **não** servidor desligado; PWA offline
 segue bloqueado (service worker só em contexto seguro).
 
 **Ainda no item 1:** vigia independente em outro aparelho e o PWA.
+
+## 20. Canal ntfy e rede registrados em `docs/PORTAS.md` (14h57)
+
+Ordem: *"Registrar o canal ntfy e a rede no docs/PORTAS.md e conferir as portas
+novas"*.
+
+**Medição (leitura apenas):** `ss -tlnH` → **269 sockets TCP** (267 às 10h24);
+`200` na faixa `8600-8699`. Os **+2** são o `2586` do ntfy em `127.0.0.1` e em
+`192.168.0.205` (container `od-ntfy`, porta `80` interna). `/v1/health` **200**
+medido nas duas rotas. Nada foi aberto, fechado ou reiniciado.
+
+**Conferência das portas novas:** `3000`, `3100`, `3200`, `9090`, `14318`,
+`4317`, `4318`, `8888`, `8765`, `8000`, `8001`, `8123` — **todas iguais** ao
+retrato das 10h24; nenhuma sumiu. `9090` (Prometheus) segue em `*` **sem
+autenticação**.
+
+**O que foi acrescentado em `docs/PORTAS.md`:** seção *"CANAL ntfy —
+08/12/2026, 14h57"* (porta, binds, caminho do alerta `od-core → 127.0.0.1:2586`,
+cache, `/v1/health`) + tabela de conferência das portas novas. O histórico de
+29/10 e das 10h24 ficou intacto.
+
+**Correção registrada:** bind em `127.0.0.1` **não** protege quando o Docker
+publica — o `docker-proxy` entra na cadeia `DOCKER` antes do filtro do `ufw`;
+logo o `2586` é alcançável da LAN. Para fechar de verdade seria publicar só em
+`127.0.0.1` (e perder o celular na LAN) ou ligar auth no ntfy — decisão do dono.
+
+**Tailscale conferido:** `serve`/`funnel` sem rota para `2586` e sem sub-rede
+anunciada (`AdvertiseRoutes: null`) → o ntfy **só existe dentro da LAN**.
+
+**Limite:** `ufw` não pôde ser relido (`sudo -n` sem credencial em cache); vale
+a leitura das 10h24 (`deny incoming`; liberados `22`, `8000`, `8123`).

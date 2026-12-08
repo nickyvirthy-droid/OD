@@ -164,3 +164,80 @@ Com o `ufw` no padrão *deny incoming*, o que chega de outro aparelho é:
 **Limite desta medição:** socket e regras provam o que *pode* passar; a prova
 final é um `curl` de outro aparelho da rede (`nc -z 192.168.0.205 8001` e
 `18555`). Não há segundo aparelho disponível nesta sessão.
+
+---
+
+# CANAL ntfy — 08/12/2026, 14h57
+
+> Entrou junto com o sink de notificações (`integrations/ntfy.py`). Medição de
+> novo depois de subir o container `od-ntfy`, como manda o cabeçalho deste
+> documento. **Leitura apenas** — nada foi aberto, fechado ou reiniciado.
+
+## A porta
+
+| Porta | Onde escuta | Serviço | Container | Proteção |
+|---|---|---|---|---|
+| 2586 | `127.0.0.1` **e** `192.168.0.205` | ntfy (HTTP/WebSocket de inscrição) | `od-ntfy` (`binwiederhier/ntfy:v2.38.4`) | **só o tópico aleatório** (sem usuário/senha) |
+
+- Publicado pelo `docker-proxy` (`127.0.0.1:2586->80`, `192.168.0.205:2586->80`),
+  ou seja, **entra no bloco que passa pelo `ufw` via cadeia `DOCKER`** — igual a
+  `8090`-`8480`. Estar publicado em `127.0.0.1` **não** restringe nada aqui: é a
+  regra do Docker, não um ajuste deste documento.
+- Dentro do container o ntfy escuta em `:80`; o `2586` é só o lado de fora.
+- **Sem rota no Tailscale:** `tailscale serve status` / `funnel status` não têm
+  nada apontando para `2586`, e o servidor não anuncia rotas de sub-rede
+  (`AdvertiseRoutes: null`). Ou seja: **alcançável só de dentro da LAN** — nem
+  do Funnel, nem da tailnet. Se um dia o celular do dono precisar do ntfy fora
+  de casa, é uma rota a mais em `tailscale serve` (decisão dele).
+- Cache em `/home/alex/omegadrakon-tools/ntfy` (retenção de 48 h).
+- `GET /v1/health` responde **200** medido nas duas rotas:
+  `http://127.0.0.1:2586/v1/health` e `http://192.168.0.205:2586/v1/health`.
+
+## O caminho do alerta
+
+`od-core` (host, `8000`) → `POST http://127.0.0.1:2586/<OD_NTFY_TOPIC>` → ntfy.
+O `od-core` fala com o ntfy por `127.0.0.1`, então o canal continua de pé mesmo
+que o `ufw` passe a barrar o `2586` vindo da LAN.
+
+## O que isso muda no risco
+
+- **Novo ponto em aberto:** o tópico é a única credencial. Quem estiver na LAN e
+  souber (ou adivinhar) o tópico lê todos os alertas — inclusive os que citam
+  `restart`, `erro` e nomes de serviço. Trancar com `auth-file` +
+  `auth-default-access: deny-all` é configuração do próprio ntfy; a decisão
+  segue com o dono (item 1 de `docs/PENDENCIAS.md`).
+- **Como fechar sem quebrar nada:** `ufw deny 2586` não resolve, porque o
+  `docker-proxy` entra antes do filtro; o caminho é não publicar em
+  `192.168.0.205` (deixar só `127.0.0.1`), e aí só o `od-core` do host alcança.
+  Isso também tira o celular da LAN do ntfy — trade-off do dono.
+
+## Números desta medição
+
+- **269 sockets TCP** escutando (eram 267 às 10h24; os **+2** são exatamente o
+  `2586` das duas rotas). A faixa `8600-8699` segue com **200**.
+- Nenhum socket novo em `0.0.0.0` além do que já existia: o ntfy está em
+  endereços explícitos (`127.0.0.1` e `.205`).
+
+## Conferência das portas do retrato das 10h24
+
+Remeço das que entraram desde 29/10 (o "conferir as portas novas"):
+
+| Porta | Documento dizia | Medido às 14h57 | Situação |
+|---|---|---|---|
+| 3000 Grafana | `192.168.0.205` | `192.168.0.205:3000` | igual |
+| 3100 Loki | `.205` + local | `.205:3100` e `127.0.0.1:3100` | igual |
+| 3200 Tempo | `.205` + local | `.205:3200` e `127.0.0.1:3200` | igual |
+| 9090 Prometheus | `*` | `*:9090` | igual (segue **sem autenticação**) |
+| 14318 Tempo OTLP | local | `127.0.0.1:14318` | igual |
+| 4317 / 4318 otel | local | `127.0.0.1:4317`, `127.0.0.1:4318` | igual |
+| 8888 otel interno | local | `127.0.0.1:8888` | igual |
+| 8765 control-bridge | local | `127.0.0.1:8765` | igual |
+| 8000 / 8001 `od-core` | `0.0.0.0` | `0.0.0.0:8000`, `0.0.0.0:8001` (pid 1300671) | igual |
+| 8123 HA | `0.0.0.0` | `0.0.0.0:8123` + `[::]:8123` | igual |
+| 2586 ntfy | — | `127.0.0.1:2586`, `.205:2586` | **novo** |
+
+**Contagem:** 269 sockets TCP, 200 na faixa do AzuraCast — bate com o retrato
+das 10h24 mais os dois do ntfy. Nada divergiu; nenhuma porta documentada sumiu.
+`ufw` não pôde ser relido nesta sessão (`sudo -n` sem cache de credencial) — a
+última leitura válida continua a das 10h24: padrão *deny incoming*, liberados
+`22`, `8000`, `8123`.

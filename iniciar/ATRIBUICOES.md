@@ -9,6 +9,33 @@
 
 ---
 
+## 08/12/2026 (14h57) — Canal ntfy e rede registrados em `docs/PORTAS.md`
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"Registrar o canal ntfy e a rede no docs/PORTAS.md e conferir as portas novas"*.
+
+### O que foi feito
+
+- **`docs/PORTAS.md`** (acréscimo ao fim, histórico preservado): seção *"CANAL
+  ntfy — 08/12/2026, 14h57"* com a porta **`2586`** (`127.0.0.1` +
+  `192.168.0.205`, container `od-ntfy`, `:80` interno), caminho do alerta
+  (`od-core` → `127.0.0.1:2586`), cache de 48 h, `/v1/health` **200** nas duas
+  rotas, e a tabela **"Conferência das portas do retrato das 10h24"**.
+- **Correção de leitura:** o bind em `127.0.0.1` não protege sob Docker — o
+  `docker-proxy` entra na cadeia `DOCKER` antes do `ufw`, então o `2586` é
+  alcançável da LAN. Registrado também que `tailscale serve`/`funnel` **não**
+  têm rota para o ntfy e não há sub-rede anunciada: só LAN.
+- **Medição:** `ss -tlnH` → **269 sockets TCP** (+2 = o `2586`), `200` na faixa
+  `8600-8699`; todas as portas do retrato das 10h24 conferidas e iguais.
+
+### Estado
+
+Leitura apenas — nada aberto, fechado ou reiniciado. `ufw` não relido
+(`sudo -n` sem credencial). Item **1 (Comunicação)** segue aberto com o vigia
+externo e o PWA; auth do ntfy também pendente de decisão.
+
+---
+
 ## 08/12/2026 — Caixa de entrada `analise/` analisada (18 arquivos, 447 MB) — regra 22
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
