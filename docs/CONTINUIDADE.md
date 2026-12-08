@@ -168,6 +168,16 @@ sabe da queda por um sensor numa tomada **fora do nobreak**.
 O cadastro por foto (APK → Homebox) vai dizer o que existe; a compra é só do
 que faltar. Até o inventário fechar, **nada a comprar**.
 
+### Compra futura — adaptador Bluetooth 4.0+/5.x (08/12/2026)
+
+O dongle em uso (`0a12:0001` clone, **HCI 2.0**, `bcdDevice=3164`) **não pareia
+com o celular**: o `pair` falha em ~1 s com `AuthenticationFailed` sem pedir PIN
+e o kernel registra `hci0: hardware error 0x2d` (teste de 08/12, celular do dono).
+Um adaptador 4.0+/5.x real (Realtek RTL8761BU ou similar) resolve pareamento e
+áudio. **Antes de comprar:** conferir o chip — muitos `0a12:0001` se anunciam
+como 4.0 e respondem 2.0 no `hciconfig`. Detalhes em
+`docs/ARCHITECTURE_v2.md` §4.4.
+
 ### Não comprar ainda
 
 - Servidor reserva / mini PC extra: o gargalo hoje **não é CPU**, é energia e

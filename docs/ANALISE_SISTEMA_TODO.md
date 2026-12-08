@@ -1535,8 +1535,22 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `radio_volume`, `radio_status` com respostas PT-BR amigáveis (emoji,
       volume, PID, hint). O roteamento via `format_intent_result` já direciona
       para este formatador. Testado ao vivo 11/11.
-- [ ] Bluetooth: pareamento falha com `AuthenticationFailed` usando PIN `0000`
+- [x] Bluetooth: pareamento falha com `AuthenticationFailed` usando PIN `0000`
       (o adaptador recusa o PIN padrão; investigar e documentar o PIN real)
+      — **INVESTIGADO E TESTADO 08/12: não é PIN, é o dongle.** O journal de
+      10/11 mostrava agente ausente (`No agent available for request type 0`) e
+      um agente Python quebrado (`RequestPinCode() missing 1 required positional
+      argument: 'pin'`), mas a **prova real** foi feita hoje com o celular do
+      dono (`3C:38:24:D2:45:4B` "Celular Alex", `LegacyPairing: yes`, classe de
+      smartphone): `pair` com agente `KeyboardDisplay` registrado devolveu
+      `AuthenticationFailed` em ~1 s, **sem nenhum prompt de PIN**, e o kernel
+      registrou `Bluetooth: hci0: hardware error 0x2d` no mesmo segundo. Dongle
+      `0a12:0001` clone, `bcdDevice=3164`, sem strings USB, **HCI 2.0** (sem
+      SSP/BLE), sem A2DP/HFP e `pulseaudio` inativo. `Pairable` ligado só para o
+      teste e devolvido a `off`; nada pareado. Procedimento e números em
+      `docs/ARCHITECTURE_v2.md` §4.4.
+      **Resolução:** compra futura de adaptador 4.0+/5.x (ver
+      `docs/CONTINUIDADE.md` §4); com este controlador nenhum PIN pareia.
       — **08/12: investigação fechada, premissa derrubada.** Não existe PIN do
       adaptador: o PIN é do **aparelho** e quem o informa ao BlueZ é um agente
       D-Bus. Journal de 10/11: `new_auth() No agent available for request type

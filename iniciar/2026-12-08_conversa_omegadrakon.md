@@ -327,3 +327,33 @@ doc corrigido: `bluetoothctl --agent` sozinho **não roda** na 5.72
 **Checkbox segue aberto:** falta o teste **físico** (celular na mão). Se falhar
 mesmo com agente, o limite é o controlador 2.0 (SSP/LE) — aí a saída é dongle
 4.0+/5.x, não outro PIN. Nada foi alterado no host (bluetooth/`pairable`).
+
+## 15. Teste real de pareamento com o celular (13h51)
+
+Pedido: *"Testar o pareamento Bluetooth com o celular agora que o procedimento
+está documentado"*. Feito **no host real**, com o celular do dono no alcance.
+
+**Estado preparado:** `power on`, `pairable on` e `agent KeyboardDisplay` +
+`default-agent` numa sessão `bluetoothctl` controlada por pty (script descartável
+em `/tmp`, removido ao fim). Varredura encontrou **3C:38:24:D2:45:4B "Celular
+Alex"**, `Class 0x005a020c` (smartphone), `LegacyPairing: yes`, `Paired: no`.
+
+**Resultado: falhou, e não no PIN.**
+
+| Medida | Resultado |
+|---|---|
+| `pair` | `Attempting to pair…` → **`Failed to pair: org.bluez.Error.AuthenticationFailed`** em ~1 s |
+| Prompt de PIN | **nenhum** — o agente nunca recebeu `Request PIN code` |
+| Kernel, no mesmo segundo | `Bluetooth: hci0: hardware error 0x2d` |
+| Dongle | `0a12:0001` clone, `bcdDevice=3164`, **sem** strings USB, HCI 2.0 |
+
+Sem pedido de PIN e com erro de hardware do controlador, a falha acontece
+**antes** da autenticação. Repetido uma segunda vez (mesma sessão de teste) sem
+mudança de comportamento. Nada ficou pareado; `pairable` voltou a **off** e o
+`bluetooth.service` não foi reiniciado.
+
+**Conclusão registrada:** o dongle é o limite. Entrou em `docs/CONTINUIDADE.md`
+§4 a **compra futura de adaptador 4.0+/5.x** (conferir o chip antes: muitos
+`0a12:0001` se anunciam como 4.0 e respondem 2.0). O checkbox do TODO foi
+**fechado** com essa evidência; `docs/ARCHITECTURE_v2.md` §4.4 ganhou a tabela do
+teste real.

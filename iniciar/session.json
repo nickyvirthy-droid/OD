@@ -1,5 +1,16 @@
 {
 
+  "bluetooth_teste_real_celular_2026_12_08": {
+    "updated_at": "2026-12-08T14:05:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'Testar o pareamento Bluetooth com o celular agora que o procedimento esta documentado'.",
+    "preparo": "power on + pairable on + agent KeyboardDisplay + default-agent em sessao bluetoothctl controlada por pty (script descartavel em /tmp, removido). Varredura achou 3C:38:24:D2:45:4B 'Celular Alex', Class 0x005a020c (smartphone), LegacyPairing yes, Paired no.",
+    "resultado": "FALHOU. 'Attempting to pair' -> 'Failed to pair: org.bluez.Error.AuthenticationFailed' em ~1 s, SEM nenhum prompt de PIN (agente nunca recebeu Request PIN code). Kernel no mesmo segundo: 'Bluetooth: hci0: hardware error 0x2d'. Dongle 0a12:0001 clone, bcdDevice=3164, sem strings USB, HCI 2.0.",
+    "leitura": "A falha e anterior a autenticacao: nao e PIN nem agente, e o controlador/dongle. Segunda tentativa na mesma sessao repetiu o comportamento.",
+    "estado_final": "Nada pareado. pairable voltou a off (estava off). bluetooth.service nao foi reiniciado. /tmp limpo.",
+    "registro": "TODO: checkbox do Bluetooth fechado como [x] com a prova. docs/ARCHITECTURE_v2.md 4.4 ganhou a tabela do teste real. docs/CONTINUIDADE.md 4 ganhou 'Compra futura - adaptador Bluetooth 4.0+/5.x' (conferir chip: muitos 0a12:0001 se anunciam como 4.0 e respondem 2.0)."
+  },
+
   "bluetooth_pin_causa_medida_2026_12_08": {
     "updated_at": "2026-12-08T13:50:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

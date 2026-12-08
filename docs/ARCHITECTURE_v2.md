@@ -251,8 +251,28 @@ Para som: subir `pulseaudio` + `module-bluetooth-discover` (ou `pipewire` +
 **Limite do dongle:** aparelho que só aceita **SSP/LE** (fone e celular
 modernos) não pareia com controlador 2.0 — nenhum PIN resolve; a saída seria um
 dongle 4.0+/5.x real (muitos `0a12:0001` se anunciam como 4.0 e respondem 2.0
-no `hciconfig`, como este). Sem aparelho nesta sessão, o teste final fica para
-quando o dono estiver com o celular.
+no `hciconfig`, como este).
+
+**TESTE REAL 08/12/2026 13:51 — o PIN nunca chegou a ser pedido.**
+
+Com o celular do dono na varredura e `pairable on`:
+
+| Medida | Resultado |
+|---|---|
+| Aparelho encontrado | `3C:38:24:D2:45:4B` **Celular Alex**, `Class: 0x005a020c` (smartphone), `LegacyPairing: yes`, `Paired: no` |
+| `pair` no `bluetoothctl` (agente `KeyboardDisplay` registrado) | `Attempting to pair…` → `Failed to pair: org.bluez.Error.AuthenticationFailed` em ~1 s |
+| Prompt de PIN | **nenhum** — o agente não recebeu `Request PIN code` |
+| Kernel, mesmo segundo | `Bluetooth: hci0: hardware error 0x2d` |
+| USB do dongle | `bcdDevice=3164`, **sem** strings de produto/fabricante |
+
+Sem pedido de PIN e com erro de hardware do controlador no mesmo segundo, a
+falha é **antes da autenticação**: não é PIN, não é agente. `Pairable` foi
+ligado só para o teste e voltou a `off`; nada ficou pareado.
+
+**Conclusão:** este dongle não pareia com o celular. O caminho é **trocar o
+adaptador** por um 4.0+/5.x real (Realtek RTL8761BU ou similar) — decisão de
+compra do dono, com a ressalva de que muitos `0a12:0001` se anunciam como 4.0 e
+respondem 2.0, então vale conferir o chip antes de comprar.
 
 ---
 

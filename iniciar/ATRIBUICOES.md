@@ -6667,3 +6667,16 @@ aparelho e depende de agente D-Bus. Hardware: dongle `0a12:0001` clone, HCI 2.0
 Documentado em `docs/ARCHITECTURE_v2.md` §4.4 (+ correção de que
 `bluetoothctl --agent` sozinho não roda na 5.72) e no RESUMO para a Meta. Nada
 alterado no host; falta o teste com o celular.
+
+---
+
+**Teste de pareamento Bluetooth com o celular (08/12 13:51, Freebuff/Buffy):**
+celular `3C:38:24:D2:45:4B` ("Celular Alex", smartphone, `LegacyPairing: yes`)
+encontrado; `pair` com agente `KeyboardDisplay` devolveu
+`org.bluez.Error.AuthenticationFailed` em ~1 s, **sem prompt de PIN**, e o kernel
+registrou `hci0: hardware error 0x2d` no mesmo segundo. Dongle `0a12:0001` clone,
+`bcdDevice=3164`, HCI 2.0. Conclusão: não é PIN nem agente — é o controlador.
+`pairable` ligado só para o teste e devolvido a `off`; nada pareado; serviço não
+reiniciado. Checkbox do TODO fechado com a evidência; compra futura de dongle
+4.0+/5.x registrada em `docs/CONTINUIDADE.md` §4 e tabela em
+`docs/ARCHITECTURE_v2.md` §4.4.
