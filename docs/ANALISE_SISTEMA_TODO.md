@@ -767,7 +767,8 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       imagem leve e custo zero; cobre aparelho da casa sem Tailscale.
       **Contras:** mais **um** container para manter (hoje são 18 rodando); sem
       auth, qualquer aparelho da LAN lê o tópico — precisa tópico secreto ou
-      token; **não substitui o Telegram** (só vale dentro de casa); exige
+      token (**resolvido 08/12: auth `deny-all` + token do `od-core`**);
+      **não substitui o Telegram** (só vale dentro de casa); exige
       instalar o app ntfy no celular (ação do dono); se o servidor cair, o canal
       cai junto — isso é o canal local, **não** o "segundo nó".
 - [ ] **PWA offline do site para uso na LAN** — abrir painel/inventário sem
@@ -2071,6 +2072,13 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `docker/ntfy-server.yml`, tópico aleatório no `.env`. Prova: 13 testes em
       `tests/test_ntfy.py`, `/v1/health` 200 nas duas rotas e publicação +
       leitura de volta pelo sink real.
+      **08/12 15h0x — TRANCADO COM AUTH:** `auth-file` + `auth-default-access:
+      deny-all` + `enable-login`; usuário `alex` (admin, senha no `.env`) e
+      token `od-core` (`OD_NTFY_TOKEN`) que o sink manda em `Bearer`. Anônimo
+      → **403** na publicação e na leitura; token → 200; `-u alex:senha` → 200.
+      Prova de ponta a ponta: `od-core` reiniciado (MainPID 1325452,
+      `NRestarts=0`, `/health` 200) e o alerta real de `restart` chegou no
+      tópico com a auth ligada. App instalado no celular do dono (08/12).
       **O que AINDA falta neste item:** (a) **segundo nó de verdade** — avisar
       quando o *servidor* cair exige um vigia em outro aparelho (o container
       mora no servidor); (b) **PWA offline** — bloqueado na prática: service

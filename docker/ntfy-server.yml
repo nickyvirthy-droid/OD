@@ -6,11 +6,23 @@
 # celular mesmo com o link fora (o OD e o roteador estão no nobreak).
 #
 # Acesso: só na LAN/loopback (bind no compose). NÃO expor à internet.
-# O tópico é a única "credencial" — por isso ele é aleatório e vive no `.env`
-# (OD_NTFY_TOPIC), nunca neste arquivo.
+# Desde 08/12 15h4x o servidor exige autenticação: `auth-default-access:
+# deny-all` significa que **sem usuário/token ninguém lê nem publica**, nem
+# sabendo o tópico. O tópico continua fora deste arquivo (vive no `.env`).
+#
+# Credenciais (criadas dentro do container, gravadas em auth.db no cache):
+#   usuário  `alex`    — admin, para o app do celular
+#   token    `od-core` — o que o `.env` guarda em OD_NTFY_TOKEN (Bearer)
+# Para recriar: `NTFY_PASSWORD=... docker exec -e NTFY_PASSWORD od-ntfy \
+#                ntfy user add <nome>` e `docker exec od-ntfy ntfy token add \
+#                --label od-core alex`.
+# O auth.db é criado root:root 644 pelo container; foi apertado para 600 —
+# se o arquivo for recriado, repetir:
+#   docker exec od-ntfy chmod 600 /var/cache/ntfy/auth.db
 #
 # Para assinar no celular: app ntfy (Android/iOS) → servidor
-# http://192.168.0.205:2586 → tópico do `.env`.
+# http://192.168.0.205:2586 → usuário/senha do `.env` (OD_NTFY_USER /
+# OD_NTFY_PASSWORD) → tópico do `.env` (OD_NTFY_TOPIC).
 #
 # Documentação: https://docs.ntfy.sh/config/
 # =============================================================================
@@ -22,11 +34,13 @@ cache-duration: "48h"
 behind-proxy: false
 attachment-cache-dir: "/var/cache/ntfy/attachments"
 
-# Sem cadastro de usuário: quem está na LAN publica/assina. O tópico aleatório
-# evita descoberta acidental; para trancar de vez, ligar `auth-file` e
-# `auth-default-access: deny-all` (fica anotado como próximo passo, não feito).
+# Autenticação de verdade: sem usuário/token, `deny-all` recusa leitura e
+# publicação em qualquer tópico (401). Substitui a "segurança por tópico
+# aleatório" que valia até 08/12 15h2x.
+auth-file: "/var/cache/ntfy/auth.db"
+auth-default-access: "deny-all"
+enable-login: true
 enable-signup: false
-enable-login: false
 
 # Retenção curta: aviso não é arquivo — 48h bastam para o celular sincronizar.
 keepalive-interval: "45s"

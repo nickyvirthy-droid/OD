@@ -9,6 +9,37 @@
 
 ---
 
+## 08/12/2026 (15h0x) — ntfy trancado com auth-file, senha e token
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"Fechar o ntfy com auth-file e senha, mantendo o od-core publicando"* (e, no
+meio do turno, *"ntfy instalado no celular"*).
+
+### O que foi feito
+
+- **`docker/ntfy-server.yml`**: `auth-file: /var/cache/ntfy/auth.db`,
+  `auth-default-access: "deny-all"`, `enable-login: true`,
+  `enable-signup: false`; cabeçalho reescrito com o procedimento de recriar
+  usuário/token e o passo a passo do app.
+- **Usuário `alex`** (admin, senha de 24 chars) e **token `od-core`** criados
+  dentro do container; dois tokens criados na depuração foram removidos.
+- **`.env`** (600): `OD_NTFY_USER`, `OD_NTFY_PASSWORD`, `OD_NTFY_TOKEN`.
+  Nenhuma mudança no código de publicação (o sink já usava `Bearer`).
+- **`vault_env_mirror.py`**: token e senha do ntfy na allowlist.
+- **`tests/test_ntfy.py`**: caso novo 403 → `False` sem header `Authorization`.
+- **Docs:** `docs/PORTAS.md` (proteção da porta 2586 e seção de auth),
+  `docs/CHANGELOG.md` (1.48.1, 7ª parte), TODO §Continuidade e §Backlog,
+  `docs/PENDENCIAS.md` item 1.
+
+### Estado
+
+Auth ativa e provada no serviço e de ponta a ponta (alerta real de `restart`
+chegou no tópico com `MainPID 1325452`, `NRestarts=0`, `/health` 200).
+Testes: **21 passed**. Pendente do dono: entrar no app com `OD_NTFY_USER` /
+`OD_NTFY_PASSWORD` e assinar `OD_NTFY_TOPIC`.
+
+---
+
 ## 08/12/2026 (14h57) — Canal ntfy e rede registrados em `docs/PORTAS.md`
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:

@@ -12,6 +12,55 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — ntfy TRANCADO COM AUTENTICAÇÃO (AUTH-FILE + TOKEN DO CORE) 🜂 (2026-12-08, 7ª parte)
+
+### 1. O pedido
+
+*"Fechar o ntfy com auth-file e senha, mantendo o od-core publicando"* —
+resolver o ponto em aberto do turno anterior: o tópico aleatório era a **única**
+credencial na LAN. O dono já instalou o app ntfy no celular.
+
+### 2. Entrega
+
+- **`docker/ntfy-server.yml`**: `auth-file: /var/cache/ntfy/auth.db`,
+  `auth-default-access: "deny-all"`, `enable-login: true`,
+  `enable-signup: false` (usuário novo só é criado por dentro do container).
+- **Usuário `alex`** (admin), senha aleatória de **24** caracteres gerada aqui;
+  **token `od-core`** (32 chars, sem expiração) criado com `ntfy token add`.
+- **`.env`** (modo 600, fora do git): `OD_NTFY_USER`, `OD_NTFY_PASSWORD`,
+  `OD_NTFY_TOKEN`. O sink **já** mandava `Authorization: Bearer` quando
+  `OD_NTFY_TOKEN` existe — nenhuma linha do código de publicação mudou.
+- **`vault_env_mirror.py`**: `OD_NTFY_TOKEN` e `OD_NTFY_PASSWORD` entram na
+  allowlist; a nota de `OD_NTFY_TOPIC` deixou de dizer "única credencial".
+
+### 3. Prova
+
+- **Auth medida no serviço:** publicação anônima **403**, leitura anônima
+  **403**, `/v1/health` **200** (é estado do servidor, sem credencial);
+  publicação com `Bearer` **200**; leitura `-u alex:senha` **200** com a
+  mensagem de volta.
+- **Ponta a ponta:** `od-core` reiniciado (`MainPID 1325452`, `NRestarts=0`,
+  `/health` 200) e o alerta real de `restart` chegou no tópico **com a auth
+  ligada** — o processo novo está publicando com o token.
+- **Testes:** `tests/test_ntfy.py` ganhou
+  `test_recusa_de_autenticacao_devolve_false` (403 → `False`, sem header
+  `Authorization` quando não há token); `test_ntfy.py` +
+  `test_vault_env_mirror.py` → **21 passed**.
+
+### 4. Limites (registrados)
+
+- TCP continua aberto na LAN: sem credencial ninguém lê nem publica, mas dá
+  para ver que o serviço existe. `ufw deny 2586` **não** resolve (o
+  `docker-proxy` entra antes do filtro); isolamento de rede exigiria não
+  publicar em `192.168.0.205`, o que tiraria o celular do canal.
+- Senha/token em texto claro no `.env` (600) e no `auth.db` (bcrypt/token) —
+  mesmo padrão das outras credenciais do projeto.
+- Sem cadastro pelo navegador: usuário novo só com acesso ao servidor
+  (`NTFY_PASSWORD=... docker exec -e NTFY_PASSWORD od-ntfy ntfy user add
+  <nome>`), documentado no cabeçalho do `ntfy-server.yml`.
+
+---
+
 ## [1.48.1] — CANAL LOCAL DE AVISOS NA LAN (NTFY) COMO SINK DO NOTIFIER 🜂 (2026-12-08, 6ª parte)
 
 ### 1. O pedido

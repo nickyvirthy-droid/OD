@@ -48,9 +48,17 @@ from integrations.vault import VaultError, client_padrao
 CREDENCIAIS: dict[str, str] = {
     "TELEGRAM_BOT_TOKEN": "Bot token (Telegram do sistema).",
     "OD_NTFY_TOPIC": (
-        "Tópico do canal local ntfy (08/12/2026). É a única credencial do "
-        "canal na LAN — aleatório de propósito; o servidor está em "
-        "OD_NTFY_URL (não secreto). Se OD_NTFY_TOKEN for usado, incluir aqui."
+        "Tópico do canal local ntfy (08/12/2026). Aleatório de propósito, mas "
+        "desde 15h0x não é mais credencial: o servidor exige auth "
+        "(`auth-default-access: deny-all`) — vale para endereçar, não protege."
+    ),
+    "OD_NTFY_TOKEN": (
+        "Token do usuário ntfy `alex` (label od-core) — o que o od-core manda "
+        "em `Authorization: Bearer` ao publicar na LAN. Sem ele, 403."
+    ),
+    "OD_NTFY_PASSWORD": (
+        "Senha do usuário ntfy `alex` (admin; login do app no celular). "
+        "OD_NTFY_USER guarda o nome do usuário."
     ),
     "OD_API_KEY": "API key da REST do od-core (header X-API-Key).",
     "OD_DB_URL": "URL de conexão PostgreSQL da Database Layer (contém a senha).",

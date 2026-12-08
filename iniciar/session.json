@@ -1,4 +1,26 @@
 {
+  "ntfy_auth_2026_12_08": {
+    "updated_at": "2026-12-08T15:15:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'Fechar o ntfy com auth-file e senha, mantendo o od-core publicando' (e 'ntfy instalado no celular').",
+    "feito": "docker/ntfy-server.yml: auth-file /var/cache/ntfy/auth.db, auth-default-access deny-all, enable-login true, enable-signup false. Usuario alex (admin, senha aleatoria de 24 chars) e token od-core (32 chars) criados dentro do container; dois tokens de depuracao removidos. .env (600): OD_NTFY_USER, OD_NTFY_PASSWORD, OD_NTFY_TOKEN — o sink ja mandava Bearer, nenhuma linha do codigo de publicacao mudou. vault_env_mirror.py: token e senha na allowlist; nota do topico corrigida. tests/test_ntfy.py: caso 403 -> False sem header Authorization. auth.db apertado para 600 dentro do container.",
+    "provas": "Anonimo 403 na publicacao e na leitura; Bearer 200; -u alex:senha 200 com mensagem de volta; /v1/health 200. od-core reiniciado (MainPID 1325452, NRestarts=0, /health 200) e o alerta real de restart chegou no topico com a auth ligada. Gate completo 6433 passed / 24 skipped / 0 failed (307 s).",
+    "limites": "TCP segue aberto na LAN (sem credencial nao le nem publica, mas ve que existe); ufw deny 2586 nao resolve porque o docker-proxy entra antes do filtro; senha/token em texto claro no .env (600) e auth.db root:root 600.",
+    "item_1_restante": "Vigia independente em outro aparelho (avisar quando o servidor cair) e decisao sobre PWA/HTTPS; dono precisa logar no app com OD_NTFY_USER/OD_NTFY_PASSWORD.",
+    "arquivos": [
+      "docker/ntfy-server.yml",
+      "vault_env_mirror.py",
+      "tests/test_ntfy.py",
+      "docs/PORTAS.md",
+      "docs/CHANGELOG.md",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "docs/PENDENCIAS.md",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-08_conversa_omegadrakon.md",
+      "iniciar/session.json",
+      ".env (nao versionado)"
+    ]
+  },
   "canal_local_ntfy_2026_12_08": {
     "updated_at": "2026-12-08T15:55:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

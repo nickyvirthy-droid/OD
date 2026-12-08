@@ -88,6 +88,18 @@ class TestPublicar:
         assert publicar(url, "od", "x") is False
         assert len(captura.registros) == 1
 
+    def test_recusa_de_autenticacao_devolve_false(self, servidor) -> None:
+        """Com `auth-default-access: deny-all` o ntfy responde 403 — sem token
+
+        o aviso se perde em silêncio (best-effort), não vira exceção no loop.
+        """
+        from integrations.ntfy import publicar
+
+        url, captura = servidor
+        captura.status = 403
+        assert publicar(url, "od", "x") is False
+        assert "Authorization" not in captura.registros[0]["headers"]
+
     def test_servidor_fora_devolve_false_sem_levantar(self) -> None:
         from integrations.ntfy import publicar
 

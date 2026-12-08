@@ -177,7 +177,7 @@ final é um `curl` de outro aparelho da rede (`nc -z 192.168.0.205 8001` e
 
 | Porta | Onde escuta | Serviço | Container | Proteção |
 |---|---|---|---|---|
-| 2586 | `127.0.0.1` **e** `192.168.0.205` | ntfy (HTTP/WebSocket de inscrição) | `od-ntfy` (`binwiederhier/ntfy:v2.38.4`) | **só o tópico aleatório** (sem usuário/senha) |
+| 2586 | `127.0.0.1` **e** `192.168.0.205` | ntfy (HTTP/WebSocket de inscrição) | `od-ntfy` (`binwiederhier/ntfy:v2.38.4`) | **usuário/senha + token** (`auth-default-access: deny-all`) |
 
 - Publicado pelo `docker-proxy` (`127.0.0.1:2586->80`, `192.168.0.205:2586->80`),
   ou seja, **entra no bloco que passa pelo `ufw` via cadeia `DOCKER`** — igual a
@@ -199,17 +199,36 @@ final é um `curl` de outro aparelho da rede (`nc -z 192.168.0.205 8001` e
 O `od-core` fala com o ntfy por `127.0.0.1`, então o canal continua de pé mesmo
 que o `ufw` passe a barrar o `2586` vindo da LAN.
 
-## O que isso muda no risco
+## Fechado com autenticação — 08/12/2026, 15h0x
 
-- **Novo ponto em aberto:** o tópico é a única credencial. Quem estiver na LAN e
-  souber (ou adivinhar) o tópico lê todos os alertas — inclusive os que citam
-  `restart`, `erro` e nomes de serviço. Trancar com `auth-file` +
-  `auth-default-access: deny-all` é configuração do próprio ntfy; a decisão
-  segue com o dono (item 1 de `docs/PENDENCIAS.md`).
-- **Como fechar sem quebrar nada:** `ufw deny 2586` não resolve, porque o
-  `docker-proxy` entra antes do filtro; o caminho é não publicar em
-  `192.168.0.205` (deixar só `127.0.0.1`), e aí só o `od-core` do host alcança.
-  Isso também tira o celular da LAN do ntfy — trade-off do dono.
+O ponto em aberto da primeira medição ("o tópico é a única credencial") foi
+fechado no mesmo dia:
+
+- `docker/ntfy-server.yml`: `auth-file: /var/cache/ntfy/auth.db`,
+  `auth-default-access: "deny-all"`, `enable-login: true`,
+  `enable-signup: false`. Base de usuários em `auth.db`, no volume do cache
+  (`/home/alex/omegadrakon-tools/ntfy`), **fora do repositório**.
+- **Usuário `alex`** (admin) — login do app no celular. Senha aleatória de 24
+  caracteres, só no `.env` (`OD_NTFY_USER` / `OD_NTFY_PASSWORD`).
+- **Token `od-core`** — o que o `od-core` manda em `Authorization: Bearer`
+  (`OD_NTFY_TOKEN` no `.env`, incluído na allowlist do espelho do cofre). O
+  token do `od-core` não carrega senha nenhuma no código.
+- **Prova medida agora:** publicação e leitura **anônimas** devolvem **403**;
+  publicação com `Bearer` **200**; leitura com `-u alex:senha` **200**. O
+  `/v1/health` continua **200** sem credencial (é só o estado do servidor).
+- **Prova de ponta a ponta:** `od-core` reiniciado (MainPID 1325452,
+  `NRestarts=0`, `/health` 200) e o alerta real de `restart` chegou no tópico
+  **com a auth ligada** — o sink está publicando com o token novo.
+
+**O que a auth não resolve:** quem estiver na LAN ainda alcança a porta (TCP
+aberto); sem credencial não lê nem publica, mas vê que o serviço existe. E
+`ufw deny 2586` não vale, porque o `docker-proxy` entra na cadeia `DOCKER`
+antes do filtro — o isolamento de rede, se for desejado, teria de ser feito não
+publicando em `192.168.0.205` (o que tiraria o celular do canal).
+
+**Limite conhecido:** senha e token vivem em texto claro no `.env` (modo 600) e
+no `auth.db` em bcrypt/token — é o mesmo padrão das outras credenciais do
+projeto, não um cofre separado.
 
 ## Números desta medição
 

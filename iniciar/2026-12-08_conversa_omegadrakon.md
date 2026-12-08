@@ -498,3 +498,33 @@ anunciada (`AdvertiseRoutes: null`) → o ntfy **só existe dentro da LAN**.
 
 **Limite:** `ufw` não pôde ser relido (`sudo -n` sem credencial em cache); vale
 a leitura das 10h24 (`deny incoming`; liberados `22`, `8000`, `8123`).
+
+## 21. ntfy trancado com auth-file e senha (15h0x)
+
+Ordem: *"Fechar o ntfy com auth-file e senha, mantendo o od-core publicando"* —
+e, no meio do turno, *"ntfy instalado no celular"*.
+
+**Config:** `docker/ntfy-server.yml` ganhou `auth-file:
+/var/cache/ntfy/auth.db`, `auth-default-access: "deny-all"`,
+`enable-login: true`, `enable-signup: false`. Container reiniciado; `auth.db`
+ficou no volume do cache (`/home/alex/omegadrakon-tools/ntfy`), fora do repo.
+
+**Credenciais:** usuário **`alex`** (admin, senha aleatória de 24 caracteres —
+é o login do app no celular) e **token `od-core`** (32 chars, sem expiração).
+No `.env` (modo 600): `OD_NTFY_USER`, `OD_NTFY_PASSWORD`, `OD_NTFY_TOKEN`. O
+sink já mandava `Authorization: Bearer` quando o token existe — **nenhuma linha
+do código de publicação mudou**. Dois tokens de teste criados durante a
+depuração foram **removidos** antes de gravar o definitivo.
+
+**Provas:** publicação anônima **403**, leitura anônima **403**, `/v1/health`
+**200**; `Bearer` → **200**; `-u alex:senha` → **200** com a mensagem de volta.
+`od-core` reiniciado (`MainPID 1325452`, `NRestarts=0`, `/health` 200) e o
+alerta real de `restart` chegou no tópico **com a auth ligada**.
+
+**Código/testes:** `vault_env_mirror.py` com `OD_NTFY_TOKEN` e
+`OD_NTFY_PASSWORD` na allowlist; `tests/test_ntfy.py` ganhou o caso 403 →
+`False`; `test_ntfy.py` + `test_vault_env_mirror.py` = **21 passed**.
+
+**O que a auth não resolve:** a porta segue aberta na LAN (vê-se que existe,
+mas sem credencial não lê nem publica), e `ufw deny 2586` não vale porque o
+`docker-proxy` entra antes do filtro.
