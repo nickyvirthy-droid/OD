@@ -15,7 +15,7 @@
 | # | Entrou em | Pendência | Tipo | Onde está o detalhe |
 |---|---|---|---|---|
 | 1 | 12/11 | **Comunicação: segundo nó de verdade** — avisar quando o *servidor* cair (vigia em outro aparelho) e decidir o PWA offline, travado na falta de HTTPS na LAN. **Canal local `ntfy` ENTREGUE 08/12** (Telegram deixou de ser o único) e **trancado com auth no mesmo dia** (usuário/senha + token do `od-core`); rádio LoRa é compra condicionada | software | TODO §Continuidade |
-| 2 | 12/11 | **IA local (reteste):** 7B em `Q3_K_M` ou `-c 4096`, repetir o benchmark e só promover se o p50 ficar perto de 2× o do 3B — **MEDIÇÃO FEITA 08/12: `Q3_K_M -c4096` p50 54,07 s = 1,23× o do 3B (critério PASSOU), RAM 3,9 GiB livres; produção segue no 3B, promoção é decisão do dono** | ~~medição~~ feita | TODO §Continuidade |
+| 2 | 12/11 | **IA local (reteste):** 7B em `Q3_K_M` ou `-c 4096`, repetir o benchmark e só promover se o p50 ficar perto de 2× o do 3B — **MEDIÇÃO FEITA 08/12: `Q3_K_M -c4096` p50 54,07 s = 1,23× o do 3B (critério PASSOU), RAM 3,9 GiB livres; DECIDIDO PELO DONO 08/12: manter o 3B (Q3 em disco, pronto)** | ~~medição~~ feita + decisão | TODO §Continuidade |
 | 3 | 21/11 | **Inventário, próximo passo:** acrescentar ao Homebox o que entra da Fase Nicky (cabos, inversor, painel, casa 24 V) | software (depende do dono informar) | TODO §Inventário |
 | 4 | 21/11 | **APK: foto da peça → identificar → cadastrar no Homebox** | software | TODO §9 |
 | 5 | 21/11 | **Conexão com a Meta (WhatsApp Cloud API)** — código pronto, faltam credenciais no `.env` | credencial do dono | TODO §9 |

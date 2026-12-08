@@ -9006,6 +9006,7 @@
     "pegadinhas": "(a) p50 entre dias nao comparavel: mesmo 3B deu 16,26s em 12/11 e 44,00s hoje porque este script gerou 299 tok/resp vs ~121 de la (prompt 2.992->3.309 chars) - so razoes do mesmo dia valem; (b) criterio de acertos RECONSTRUIDO (script original nao versionado) - 6/6 de hoje nao comparavel com 3/6 de 12/11; (c) Q6 (agua em emergencia) RECUSADA pelos dois 7B hoje e acertada em 12/11 - falha de qualidade do 7B, nao do criterio (3B responde alucinando 'filtro de sopas').",
     "prova": "Producao intocada e restaurada: od-llm de volta com o 3B (MainPID 1476643, NRestarts=0, health ok, /v1/models = qwen2.5-coder-3b) e unit transiente od-migracao-filmes recriada (ativa, encode 17h29).",
     "registros": "CHANGELOG 1.48.1 9a parte; IAS_DISPONIVEIS 5 (linha 2026-12-08); TODO checkbox [x] + tabela no 18; PENDENCIAS no 2; transcricao 25; txt.txt; Telegram (regra 15).",
-    "estado": "3B segue como padrao. PROMOCAO DO 7B E DECISAO DO DONO (criterio de velocidade passou; qualidade: Q6 recusada, tok/s 2x menor)."
+    "decisao_dono": "08/12 ~17h40: MANTER O 3B como padrao ('Manter o 3B e ir para a proxima'); Q3_K_M permanece em disco pronto para troca a qualquer momento; proxima tarefa = pendencia no 4 (APK: foto da pecaa -> identificar -> cadastrar no Homebox).",
+    "estado": "3B segue como padrao (DECIDIDO PELO DONO 08/12). Q3_K_M em disco, pronto."
   }
 }

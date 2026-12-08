@@ -6886,3 +6886,7 @@ tem Q3). Q6 (água) recusada pelos dois 7B; 3B responde alucinando. **Produção
 intocada (3B, MainPID 1476643) e migração recriada.** Registro: CHANGELOG 9ª
 parte, IAS_DISPONIVEIS §5, TODO (checkbox + nº 18), PENDENCIAS nº 2,
 transcrição §25. **Promoção do 7B: decisão do dono.**
+
+**Decisão do dono sobre o 7B (08/12, 17h4x):** *"manter o 3B e ir para a próxima"* —
+produção segue no 3B; `Q3_K_M` fica em disco pronto. Próxima: pendência nº 4
+(APK: foto da peça → identificar → cadastrar no Homebox).

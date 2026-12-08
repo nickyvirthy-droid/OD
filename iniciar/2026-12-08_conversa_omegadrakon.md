@@ -657,3 +657,10 @@ script original morreu em `/tmp` não versionado) — 6/6 ≠ 3/6 de 12/11;
 NRestarts=0, health ok) e migração recriada (ativa, encode 17h29). Registro em
 CHANGELOG 9ª parte, `IAS_DISPONIVEIS` §5, TODO (checkbox + tabela nº 18),
 `PENDENCIAS` nº 2. **Promoção do 7B fica para o dono decidir.**
+
+### 25.1 — Dono decide: manter o 3B (17h4x)
+
+Escolha: *"Manter o 3B e ir para a próxima"* — o critério de velocidade passou
+(1,23×) mas a produção **segue no 3B**; o `Q3_K_M` (3,81 GB) fica em disco
+pronto para trocar a qualquer momento. Próxima tarefa na sequência da regra 27:
+**pendência nº 4 — APK: foto da peça → identificar → cadastrar no Homebox**.
