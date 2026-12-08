@@ -1,5 +1,17 @@
 {
 
+  "bluetooth_pin_causa_medida_2026_12_08": {
+    "updated_at": "2026-12-08T13:50:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'Retomar o proximo item da lista de pendencias por antiguidade'.",
+    "item": "O mais antigo aberto medido por git blame das linhas '- [ ]' no TODO (HEAD 5da0135) e o Bluetooth de 11/11: AuthenticationFailed com PIN 0000.",
+    "premissa_derrubada": "Nao existe PIN do adaptador. Journal do bluetoothd de 10/11: 22:10:51 'new_auth() No agent available for request type 0' + 'device_request_pin: Operation not permitted' (sem agente o BlueZ recusa o PIN); 22:27:35 e 22:27:48 'Agent /test/agent replied with an error: TypeError: PairingAgent.RequestPinCode() missing 1 required positional argument: pin' (agente Python de teste quebrado). AuthenticationFailed e consequencia disso.",
+    "hardware": "Dongle USB 0a12:0001 Cambridge Silicon Radio (HCI mode), clone; hci0 00:15:83:2D:51:89; HCI 2.0 / LMP 2.0 (sem SSP, so 2.1+, e sem BLE); BlueZ 5.72; Powered yes, Pairable no, Discoverable no; UUIDs apenas PnP + AVRCP Target/Remote, sem A2DP sink/source e sem HFP; pulseaudio instalado e inativo (pipewire/wireplumber tambem).",
+    "doc": "docs/ARCHITECTURE_v2.md 4.4 (tabela do journal, hardware, procedimento pairable on + agent KeyboardDisplay + PIN digitado no prompt, limite do controlador 2.0) e docs/RESUMO_PARA_META_AI.md item 3. Defeito da propria doc corrigido: 'bluetoothctl --agent' sozinho retorna 'option --agent requires an argument' na 5.72 e a flag nao aceita PIN.",
+    "estado": "Checkbox segue aberto: falta o teste fisico com o celular. Se falhar mesmo com agente, o limite e o dongle 2.0 (SSP/LE) e a saida e dongle 4.0+/5.x, nao outro PIN.",
+    "nao_alterado": "Nada no host: bluetooth.service intocado, pairable nao foi ligado, nenhum pareamento tentado (sem aparelho)."
+  },
+
   "nobreak_fechado_e_medidores_compra_futura_2026_12_08": {
     "updated_at": "2026-12-08T13:30:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

@@ -6653,3 +6653,17 @@ nota na Fase 1 + seção nova no §4 com as duas opções (sensor de tomada
 Wi-Fi/Zigbee R$ 40–150; Shelly EM com alicate R$ 250–350). A compra fica
 **suspensa** até o inventário por foto (APK → Homebox) mostrar o que o dono já
 tem na oficina. `core/energia.py` não foi tocado; nada instalado ou comprado.
+
+---
+
+**Bluetooth: causa do `AuthenticationFailed` medida (08/12, Freebuff/Buffy):** o
+item mais antigo aberto (11/11, PIN `0000`) teve a premissa derrubada. Journal do
+`bluetoothd` de 10/11: `No agent available for request type 0` +
+`device_request_pin: Operation not permitted` e, 17 min depois, um agente Python
+em `/test/agent` respondendo `TypeError: PairingAgent.RequestPinCode() missing 1
+required positional argument: 'pin'`. Não há PIN no adaptador — o PIN é do
+aparelho e depende de agente D-Bus. Hardware: dongle `0a12:0001` clone, HCI 2.0
+(sem SSP/BLE), BlueZ 5.72, `Pairable: no`, sem A2DP/HFP e `pulseaudio` inativo.
+Documentado em `docs/ARCHITECTURE_v2.md` §4.4 (+ correção de que
+`bluetoothctl --agent` sozinho não roda na 5.72) e no RESUMO para a Meta. Nada
+alterado no host; falta o teste com o celular.

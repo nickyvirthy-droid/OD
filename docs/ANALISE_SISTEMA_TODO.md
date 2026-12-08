@@ -1537,6 +1537,20 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       para este formatador. Testado ao vivo 11/11.
 - [ ] Bluetooth: pareamento falha com `AuthenticationFailed` usando PIN `0000`
       (o adaptador recusa o PIN padrão; investigar e documentar o PIN real)
+      — **08/12: investigação fechada, premissa derrubada.** Não existe PIN do
+      adaptador: o PIN é do **aparelho** e quem o informa ao BlueZ é um agente
+      D-Bus. Journal de 10/11: `new_auth() No agent available for request type
+      0` + `device_request_pin: Operation not permitted` (sem agente) e, às
+      22:27, `Agent /test/agent replied with an error: TypeError:
+      PairingAgent.RequestPinCode() missing 1 required positional argument:
+      'pin'` (agente Python quebrado) → o `AuthenticationFailed` é consequência
+      disso. Hardware medido: dongle `0a12:0001` clone, `hci0`
+      `00:15:83:2D:51:89`, **HCI 2.0** (sem SSP/BLE), BlueZ 5.72,
+      **`Pairable: no`** e sem UUID de A2DP/HFP, `pulseaudio` inativo. Regra de
+      pareamento e limites do dongle em `docs/ARCHITECTURE_v2.md` §4.4.
+      **O que falta é físico:** o teste com o celular na mão (`pairable on` +
+      `agent KeyboardDisplay` + PIN do aparelho). Se falhar mesmo com agente, o
+      limite é o controlador 2.0 — aí a saída é dongle 4.0+/5.x, não outro PIN.
 - [x] Chat: o core só tinha `gemma-local` (qwen2.5-coder-3b) na cadeia de LLM
       — **ENTREGUE 11/11: cadeia `gemini,groq,local` via `OD_CHAT_PROVIDERS`,
       `GeminiProvider`/`GroqProvider` em `core/llm.py`; local por último**

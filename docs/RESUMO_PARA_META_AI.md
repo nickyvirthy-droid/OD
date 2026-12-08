@@ -84,7 +84,12 @@ OpenAI **sem créditos**), usados como fallback — nuvem não é garantia.
    `OD_META_APP_SECRET` no `.env`; sem isso as rotas respondem 503/403.
 3. **Bluetooth:** o celular emparelha, mas a autenticação falha (`PIN 0000`,
    `AuthenticationFailed` no agent D-Bus). Pendente de novo teste com
-   `bluetoothctl --agent`.
+   `bluetoothctl --agent`. **08/12 — causa medida:** o PIN é do **aparelho**, não
+   do adaptador; o journal de 10/11 mostra `No agent available for request type
+   0` e um agente Python que respondeu `TypeError: RequestPinCode() missing 1
+   required positional argument: 'pin'`. O dongle é `0a12:0001` clone em **HCI
+   2.0** (sem SSP/BLE), `Pairable: no` e sem A2DP, com o `pulseaudio` parado.
+   Procedimento e limites em `docs/ARCHITECTURE_v2.md` §4.4.
 4. **Backup off-site físico** ainda não existe; o restore do dump foi provado,
    mas só na mesma máquina.
 5. **Ideias do dono ainda não implementadas** (`docs/ANALISE_SISTEMA_TODO.md`

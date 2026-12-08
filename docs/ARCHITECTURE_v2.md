@@ -203,7 +203,56 @@ bluez-test-device create <MAC>
 dmesg -T | grep -i bluetooth
 ```
 
+> **Correção medida (08/12):** `bluetoothctl --agent` **sozinho não roda** — a
+> 5.72 responde `option '--agent' requires an argument`. E mesmo com argumento
+> (`--agent KeyboardDisplay`) a flag só escolhe a **capacidade** do agente: não
+> existe opção de PIN na linha de comando, o PIN é **digitado no prompt**.
+
 **Status**: Documentado no backlog (regra 21: sugestão não escolhida → checkbox no TODO). Não bloqueia nenhuma funcionalidade atual.
+
+**MEDIDO 08/12/2026 — a hipótese 1 está errada e a causa apareceu no journal.**
+Não existe "PIN do adaptador": o PIN é do **aparelho remoto** (0000/1234/1111
+conforme o manual) e quem o informa ao BlueZ é um **agente D-Bus**. O que os
+logs de 10/11 mostram:
+
+| Hora | Linha do `journalctl -u bluetooth` | Leitura |
+|---|---|---|
+| 10/11 22:10:51 | `new_auth() No agent available for request type 0` + `device_request_pin: Operation not permitted` | sem agente registrado o BlueZ **recusa** o pedido de PIN |
+| 10/11 22:27:35 e 22:27:48 | `Agent /test/agent replied with an error: TypeError: PairingAgent.RequestPinCode() missing 1 required positional argument: 'pin'` | o agente Python de teste tinha assinatura errada e devolveu erro, então `pincode_reply` falhou |
+
+O `AuthenticationFailed` é **consequência** disso, não de um PIN "errado".
+
+**Hardware medido** (`hciconfig -a`, `bluetoothctl show`, `lsusb`): dongle USB
+`0a12:0001` "Cambridge Silicon Radio … (HCI mode)" (clone), `hci0`
+`00:15:83:2D:51:89`, **HCI 2.0 / LMP 2.0**, BlueZ **5.72**. Sem **SSP** (só a
+partir de 2.1) e sem BLE. Estado: `Powered: yes`, **`Pairable: no`**,
+`Discoverable: no` — sem `pairable on`, o adaptador recusa pareamento iniciado
+pelo celular. UUIDs anunciados: apenas PnP + AVRCP Target/Remote; **não há
+A2DP sink/source nem HFP**, e o `pulseaudio` está instalado porém **inativo**
+(`pipewire`/`wireplumber` também) — mesmo pareado, áudio não sairia.
+
+**Procedimento correto (com o aparelho na mão):**
+
+```bash
+bluetoothctl
+power on
+pairable on
+agent KeyboardDisplay      # NoInputNoOutput se o aparelho não tiver teclado
+default-agent
+scan on
+pair XX:XX:XX:XX:XX:XX     # aqui o prompt pede o PIN do APARELHO
+trust XX:XX:XX:XX:XX:XX
+connect XX:XX:XX:XX:XX:XX
+```
+
+Para som: subir `pulseaudio` + `module-bluetooth-discover` (ou `pipewire` +
+`wireplumber`) antes do `connect`.
+
+**Limite do dongle:** aparelho que só aceita **SSP/LE** (fone e celular
+modernos) não pareia com controlador 2.0 — nenhum PIN resolve; a saída seria um
+dongle 4.0+/5.x real (muitos `0a12:0001` se anunciam como 4.0 e respondem 2.0
+no `hciconfig`, como este). Sem aparelho nesta sessão, o teste final fica para
+quando o dono estiver com o celular.
 
 ---
 

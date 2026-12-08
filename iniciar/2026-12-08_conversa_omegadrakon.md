@@ -290,3 +290,40 @@ que faltar. O APK de catalogação já está no TODO (§9) e não foi alterado.
 **Nada executado:** `core/energia.py` intocado, nenhum sensor instalado, nenhuma
 compra, nenhuma porta. O defeito medido em 07/12 (11 das 23 âncoras ARP são
 containers) segue registrado no TODO item 2 para quando o dono quiser.
+
+## 14. Item mais antigo aberto: Bluetooth / PIN (13h4x)
+
+Pedido: *"Retomar o próximo item da lista de pendências por antiguidade"*. Medido
+por `git blame` das linhas `- [ ]` do TODO (HEAD `5da0135`), o mais antigo aberto
+é o **Bluetooth (11/11)**: `AuthenticationFailed` com PIN `0000`.
+
+**A premissa do item estava errada.** O journal do `bluetoothd` de 10/11 mostra:
+
+- `22:10:51 new_auth() No agent available for request type 0` +
+  `device_request_pin: Operation not permitted` — **sem agente**, o BlueZ recusa
+  o pedido de PIN;
+- `22:27:35` e `22:27:48` `Agent /test/agent replied with an error:
+  TypeError: PairingAgent.RequestPinCode() missing 1 required positional
+  argument: 'pin'` — o agente Python de teste tinha assinatura errada e devolveu
+  erro, derrubando o `pincode_reply`.
+
+Ou seja: **não existe "PIN do adaptador"**; o PIN é do aparelho remoto e quem o
+informa é um agente D-Bus. O `AuthenticationFailed` é consequência do agente
+ausente/quebrado.
+
+**Hardware medido** (`hciconfig -a`, `bluetoothctl show`, `lsusb`): dongle USB
+`0a12:0001` "Cambridge Silicon Radio … (HCI mode)" (clone), `hci0`
+`00:15:83:2D:51:89`, **HCI 2.0 / LMP 2.0**, BlueZ **5.72**, fabricante CSR.
+Sem **SSP** (só 2.1+) e sem BLE. `Powered: yes`, **`Pairable: no`**,
+`Discoverable: no`. UUIDs só PnP + AVRCP Target/Remote: **sem A2DP/HFP**, e
+`pulseaudio` instalado porém **inativo** (`pipewire`/`wireplumber` também).
+
+**Registrado por acréscimo:** `docs/ARCHITECTURE_v2.md` §4.4 (tabela do journal,
+hardware, procedimento `pairable on` + `agent KeyboardDisplay` + PIN no prompt,
+limite do dongle 2.0) e `docs/RESUMO_PARA_META_AI.md` item 3. Defeito da própria
+doc corrigido: `bluetoothctl --agent` sozinho **não roda** na 5.72
+(`option '--agent' requires an argument`) e a flag não aceita PIN.
+
+**Checkbox segue aberto:** falta o teste **físico** (celular na mão). Se falhar
+mesmo com agente, o limite é o controlador 2.0 (SSP/LE) — aí a saída é dongle
+4.0+/5.x, não outro PIN. Nada foi alterado no host (bluetooth/`pairable`).
