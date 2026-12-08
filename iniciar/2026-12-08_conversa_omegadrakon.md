@@ -258,3 +258,35 @@ tag rede/energia, `Alimentado por`). Inventário 20 → 22 itens.
 nobreak), então o quórum de 0,6 nunca fecha: **o vigia não desligaria numa
 queda real**. Com o AP no nobreak, celular/tablet também continuam na rede.
 Nada foi alterado no vigia; os números estão no TODO item 2.
+
+## 13. Nobreak fechado; medidores como compra futura (13h2x)
+
+Dono: *"essas informações vão ficar mais consistentes assim que o apk conseguir
+catalogar todos os objetos com foto, então vou registrar tudo o que tenho na
+oficina e na casa e o sistema vai poder criar um plano mais consistente, isso já
+foi discutido e está no histórico, vamos fechar o nobreak como concluído e
+adicionar os medidores como compra futura, mas acho que já tenho as peças, assim
+que o cadastro concluir saberemos"*.
+
+**Decisão registrada:** o **nobreak está concluído** — o Intelbras Attiv 1500 VA
+em uso fica e não se compra outro. O que faltava (saber da queda) virou
+**compra futura de medidores**, e a compra fica **suspensa** até o inventário por
+foto (APK → Homebox) dizer o que já existe na oficina; depois disso, compra só do
+que faltar. O APK de catalogação já está no TODO (§9) e não foi alterado.
+
+**Alterações (todas por acréscimo, nada reescrito):**
+
+- `docs/ANALISE_SISTEMA_TODO.md` — item "Energia: nobreak com USB" passou a
+  `[x]` com a ordem do dono e o encaminhamento para os medidores; a linha 9 da
+  tabela P2 virou "medidor de queda (compra futura)"; as duas menções a
+  "nobreak" como item de compra na fila viva e no balanço foram trocadas por
+  "medidores de energia".
+- `docs/CONTINUIDADE.md` §4 — nota de 08/12 na Fase 1 dizendo que o nobreak sai
+  da lista, e seção nova **"Compra futura — medidores de energia"** (sensor de
+  tomada Wi-Fi/Zigbee R$ 40–150 × Shelly EM com alicate R$ 250–350), com a
+  condição do inventário; nota no item 10 do §5 (`upsc` não é caminho) e decisão
+  1 do §7 atualizada.
+
+**Nada executado:** `core/energia.py` intocado, nenhum sensor instalado, nenhuma
+compra, nenhuma porta. O defeito medido em 07/12 (11 das 23 âncoras ARP são
+containers) segue registrado no TODO item 2 para quando o dono quiser.

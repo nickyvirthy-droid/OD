@@ -6641,3 +6641,15 @@ Testes: `test_homebox.py` 74 passed; com catálogo/registro 187 passed.
 no apagão; com quórum 0,6 o caso nunca fecha. Com roteador e AP no nobreak, as
 testemunhas úteis são só os aparelhos de parede. Nada alterado; números no
 TODO item 2.
+
+---
+
+**Nobreak fechado e medidores como compra futura (08/12, Freebuff/Buffy):** ordem
+do dono (*"vamos fechar o nobreak como concluído e adicionar os medidores como
+compra futura"*). O Intelbras Attiv 1500 VA em uso **fica** — nenhuma compra de
+nobreak. `docs/ANALISE_SISTEMA_TODO.md`: item de Energia marcado `[x]` e a linha
+P2 #9 trocada por "medidor de queda (compra futura)"; `docs/CONTINUIDADE.md`:
+nota na Fase 1 + seção nova no §4 com as duas opções (sensor de tomada
+Wi-Fi/Zigbee R$ 40–150; Shelly EM com alicate R$ 250–350). A compra fica
+**suspensa** até o inventário por foto (APK → Homebox) mostrar o que o dono já
+tem na oficina. `core/energia.py` não foi tocado; nada instalado ou comprado.

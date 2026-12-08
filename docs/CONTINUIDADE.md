@@ -129,6 +129,13 @@ load -i "$f"; done`. Detalhes no README do espelho.
 | **Roteador 4G/5G + chip de dados** | internet alternativa quando o cabo/ISP cair | R$ 400–900 (+ plano) |
 | **Pendrive/SSD criptografado pequeno** | cofre de senhas + documentos fora da casa | R$ 80–200 |
 
+> **08/12/2026 — o nobreak sai desta lista (decisão do dono).** O dono já tem
+> um **Intelbras Attiv 1500 VA Bivolt** (750 W, 8 tomadas) em uso, com
+> servidor, roteador e AP ligados nele, e fechou o item como **concluído**: não
+> se compra outro nobreak. O Attiv não tem USB/serial, então o que falta não é
+> mais hardware de backup — é **saber que a rede caiu**. Esse item é outro e
+> está abaixo, como compra futura.
+
 ### Fase 2 — comunicação que não depende de nuvem (~R$ 600–1.500)
 
 | Item | Por que | Faixa |
@@ -146,6 +153,20 @@ load -i "$f"; done`. Detalhes no README do espelho.
 | **Painel solar 400–600 W + controlador MPPT + bateria LiFePO4 100 Ah** | dias de autonomia para o servidor + roteador (consumo medido: ~60–100 W) |
 | **HD externo 4 TB** (ou 2×2 TB) | acervo completo (Wikipédia PT com imagens, mapas, Gutenberg) |
 | **Segundo SSD de backup rotativo** | ciclo 3-2-1 sem sobrescrever a única cópia |
+
+### Compra futura — medidores de energia (08/12/2026)
+
+Aberto como **compra futura, não agora**: como o Attiv não comunica, o OD só
+sabe da queda por um sensor numa tomada **fora do nobreak**.
+
+| Opção | O que entrega | Faixa |
+|---|---|---|
+| **Sensor de tomada Wi-Fi/Zigbee** (ESP32, Shelly Plus, Sonoff) | queda e retorno da rede da casa, por MQTT local — avisa e serve de gatilho para desligar o servidor | R$ 40–150 |
+| **Shelly EM / medidor com alicate** | corrente e consumo por circuito, além da queda | R$ 250–350 |
+
+**Antes de comprar:** o dono informou que **pode já ter as peças na oficina**.
+O cadastro por foto (APK → Homebox) vai dizer o que existe; a compra é só do
+que faltar. Até o inventário fechar, **nada a comprar**.
 
 ### Não comprar ainda
 
@@ -170,6 +191,11 @@ load -i "$f"; done`. Detalhes no README do espelho.
 | 8 | **Ponte LoRa ↔ OD** (Meshtastic → MQTT local → action de mensagem) | a fazer (depende da Fase 2) | comunicação sem operadora |
 | 9 | **Kit 72 h no app** — checklist com validade, água, comida, remédios, documentos | a fazer | o "kit de 72 horas" com inventário e alerta de vencimento |
 | 10 | **Monitor de UPS** (`upsc` → `/health` + shutdown gracioso) | a fazer (depende da Fase 1) | apagão não corrompe mais nada |
+
+> **08/12/2026:** o nobreak em uso (**Attiv 1500 VA**) não tem USB, então `upsc`
+> **não é caminho** — o monitor passa a ser por **sensor de queda** (compra
+> futura, §4) somado ao vigia local `core/energia.py`. Ver
+> `docs/ANALISE_SISTEMA_TODO.md`, §Continuidade (item fechado em 08/12).
 
 ---
 
@@ -204,8 +230,9 @@ load -i "$f"; done`. Detalhes no README do espelho.
 
 ## 7. Decisões que dependem do dono
 
-1. **Energia:** comprar o nobreak com USB (Fase 1) — sem ele, todo o resto é
-   frágil.
+1. **Energia:** **resolvida em 08/12** — o dono tem o Attiv 1500 VA em uso e
+   fechou a compra de nobreak. Falta escolher a **compra futura de medidores**
+   (sensor de tomada × Shelly EM), depois do inventário da oficina.
 2. **Comunicação:** LoRa (rádio, sem operadora) **ou** 4G/5G (depende de
    operadora, mas alcança longe)? Sugestão: os dois, LoRa primeiro pelo custo.
 3. **Acervo:** quais ZIMs entram nos 40 GB (Wikipédia PT completa + WikiMed +

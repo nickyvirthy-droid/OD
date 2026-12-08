@@ -107,8 +107,8 @@ embedding, `upsc` e enxugar o prompt fechados em 30/11; **OTel/Grafana e
 alertas fechados em 01/12** com a stack implantada e provada ao vivo):
 **código não tem mais nada aberto** — o que resta é decisão do dono (I1,
 quarentena de `revisar/`, app por papel, connection pools, VRAM no
-comparador) e compra/físico (nobreak, segundo nó, mídia off-site, reteste 7B,
-PIN do Bluetooth, Homebox, WhatsApp Cloud API).
+comparador) e compra/físico (medidores de energia, segundo nó, mídia off-site,
+reteste 7B, PIN do Bluetooth, Homebox, WhatsApp Cloud API).
 
 #### P0 — esta semana (barato, risco real, evidência na mão)
 
@@ -132,7 +132,7 @@ PIN do Bluetooth, Homebox, WhatsApp Cloud API).
 
 | # | Entrega | O que trava |
 |---|---------|-------------|
-| 9 | **Nobreak 1200–1500 VA com USB** + monitor de UPS no `readiness_report` | Compra. `readiness_report` mede **6/9** e energia é o buraco nº 1 — sem ela nada mais sobrevive ao apagão. |
+| 9 | ~~**Nobreak 1200–1500 VA com USB**~~ **FECHADO 08/12** — o Attiv 1500 VA em uso fica (ordem do dono); o item vira **medidor de queda** (compra futura, só do que o inventário por foto mostrar que falta) + monitor no `readiness_report` | Compra futura do dono. `readiness_report` mede **6/9** e energia é o buraco nº 1 — sem saber da queda nada mais sobrevive ao apagão. |
 | 10 | **Segundo nó na LAN / rádios LoRa** | Compra/arquitetura. Hoje o Telegram é o único canal externo. |
 | 11 | **App por papel (abas escondidas por papel)** | Decisão do dono; recomendação escrita (1 app, recorte no `role`, aba "Casa" data-driven). |
 | 12 | **OpenAI com crédito real** / **I1 definitivamente desligado** | Saldo do dono / decisão. I1: recomendação medida é manter desligado (0 acerto extra). |
@@ -1952,7 +1952,7 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > comunicação. Estas são as tarefas que fecham os buracos, em ordem de risco.
 
 - [x] Medir a prontidão no sistema (`readiness_report` + `docs/CONTINUIDADE.md`)
-- [ ] **Energia:** nobreak 1200–1500 VA **com USB** (shutdown gracioso) — é a
+- [x] **Energia:** nobreak 1200–1500 VA **com USB** (shutdown gracioso) — é a
       compra nº 1; sem ela nenhum outro ganho sobrevive ao apagão.
       **21/11 — o que já existe (lido de `analise/No Break/`):** há um
       **Intelbras Attiv 1500 VA Bivolt** em uso (etiqueta HS BI.A0008555344,
@@ -1987,6 +1987,16 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       Próximo passo técnico: filtrar âncoras para a LAN (fora das bridges) e
       escolher testemunhas de **parede** (impressora/TV/PC de mesa), ou sensor
       externo numa tomada fora do nobreak — a decidir com o dono.
+      **FECHADO 08/12 (ordem do dono): "vamos fechar o nobreak como concluído".**
+      O **Intelbras Attiv 1500 VA Bivolt** em uso **fica** — não se compra
+      outro nobreak. O que sobra é **saber que a energia caiu**, e isso passou a
+      ser **compra futura de medidores**, registrada em
+      `docs/CONTINUIDADE.md` §4: sensor de tomada Wi-Fi/Zigbee (~R$ 40–150) ou
+      Shelly EM com alicate (~R$ 250–350). **Não comprar agora:** o dono disse
+      que *"acho que já tenho as peças"* na oficina e o inventário por foto
+      (APK → Homebox, §9) vai dizer o que existe; a compra é só do que faltar,
+      decidida quando o cadastro fechar. O vigia de `core/energia.py` continua
+      **como está** (defeito dos containers acima) até essa decisão.
 - [ ] **Comunicação:** segundo nó na LAN (ntfy/Matrix local + PWA offline) ou
       2 rádios LoRa Meshtastic — hoje o Telegram é o único canal externo
 - [x] **Acervo:** baixar ~25 GB de ZIMs (Wikipédia PT completa, WikiMed,
@@ -2368,7 +2378,7 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
 6. ~~**Declarar `sentence-transformers`** no `pyproject.toml`/`requirements.txt`~~ — **FEITO 07/12 como extra opcional, não dependência dura.** Verificado que `core/embeddings.py` importa o pacote **dentro do provider local** (linha 87), com fallback quando falta, e que `tests/test_embed_hybrid_cobertura.py` **falseia o módulo** — então ele nunca foi requisito de instalação. Declarar como dependência normal puxaria **`torch` (~1,2 GB)** para todo mundo, inclusive quem só usa o provider remoto. Criado o extra `local-embeddings` no `pyproject.toml`, fora do `full` de propósito.
 7. **I1 Semantic Cache** — módulo e testes prontos, mas **sem Redis instalado e sem demanda medida**; não acender por si.
 
-Itens de compra/hardware (nobreak com USB, 2º nó de comunicação, backup fora da máquina) seguem na fila do dono, não na da máquina.
+Itens de compra/hardware (medidores de energia — o nobreak foi fechado em 08/12 —, 2º nó de comunicação, backup fora da máquina) seguem na fila do dono, não na da máquina.
 
 ---
 
