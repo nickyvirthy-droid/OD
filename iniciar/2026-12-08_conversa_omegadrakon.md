@@ -528,3 +528,24 @@ alerta real de `restart` chegou no tópico **com a auth ligada**.
 **O que a auth não resolve:** a porta segue aberta na LAN (vê-se que existe,
 mas sem credencial não lê nem publica), e `ufw deny 2586` não vale porque o
 `docker-proxy` entra antes do filtro.
+
+## 22. Retomada por checkpoint (15h42)
+
+Ordem: *"leia iniciar"* — regra 3, leitura antes de assumir contexto.
+
+**Estado medido:** boot de 07/12 ~17:03, up 22h39 (sem novo travamento);
+HEAD == origin/master == `0b970c8`, árvore limpa; `od-core` active
+(MainPID 1325452, `NRestarts=0`, ActiveEnter 15:08:30 — o restart do ntfy
+com auth); migração Filmes ativa com descanso de 30 min (último re-encode OK
+15:31, *A Lenda do Cavaleiro Sem Cabeça*, 541 s; próximo ~16:01); `txt.txt`
+lido (2349 B) sem pedido novo.
+
+**Pendências:** 14 abertas em `docs/PENDENCIAS.md` (regra 32). A mais antiga
+(nº 1, Comunicação) entregou o canal ntfy trancado com auth; o restante é do
+dono (login no app ntfy, vigia em outro aparelho, PWA/HTTPS).
+
+**Sequência (regra 27):** próximo item sem bloqueio de decisão = nº 2,
+reteste da IA local 7B (medição).
+
+**Correção no mesmo turno (regra 25):** `txt.txt` dizia "2 h de descanso
+entre re-encodes" — o ritmo mudou para 30 min em 08/12; linha atualizada.

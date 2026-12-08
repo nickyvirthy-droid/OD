@@ -1,4 +1,19 @@
 {
+  "retomada_2026_12_08_1542": {
+    "updated_at": "2026-12-08T15:45:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'leia iniciar' (retomada por checkpoint, regra 3).",
+    "estado_medido": {
+      "hora": "08/12 15:42",
+      "boot": "up 22h39 desde 07/12 ~17:03 (sem novo travamento; earlyoom ativo)",
+      "git": "HEAD == origin/master == 0b970c8, arvore limpa (git status vazio)",
+      "od_core": "active, MainPID 1325452, NRestarts=0, ActiveEnter 08/12 15:08:30 (restart do ntfy com auth)",
+      "migracao_filmes": "od-migracao-filmes active (descanso 30 min); ultimo re-encode OK 15:31 'A Lenda do Cavaleiro Sem Cabeca' (541 s); proximo ~16:01",
+      "txt": "txt.txt lido (2349 B) — sem pedido novo do dono, so registros de 07-08/12"
+    },
+    "pendencias": "14 abertas em docs/PENDENCIAS.md (regra 32). A mais antiga (nº 1, 12/11, Comunicacao) ja entregou o canal ntfy trancado com auth; o restante depende do dono: login no app com OD_NTFY_USER/OD_NTFY_PASSWORD, vigia em outro aparelho e decisao PWA/HTTPS.",
+    "proximo": "Sequencia (regra 27): primeiro item sem bloqueio de decisao = nº 2 (reteste da IA local 7B, medicao); nº 1, 3-14 conforme docs/PENDENCIAS.md. Nao executar item sem ordem quando for decisao do dono."
+  },
   "ntfy_auth_2026_12_08": {
     "updated_at": "2026-12-08T15:15:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

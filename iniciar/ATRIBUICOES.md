@@ -9,6 +9,36 @@
 
 ---
 
+## 08/12/2026 (15h42) — Retomada por checkpoint: estado medido, migração correndo
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"leia iniciar"*. Nenhuma mudança
+de código — leitura, medição e registro (regra 3).
+
+### Estado medido (15:42)
+
+Boot de 07/12 ~17:03, **up 22h39** (sem novo travamento; earlyoom ativo);
+HEAD == origin/master == `0b970c8`, **árvore limpa**; `od-core` **active**
+(MainPID 1325452, `NRestarts=0`, ActiveEnter 08/12 15:08:30 = o restart do
+ntfy com auth). Migração Filmes **ativa**: último re-encode OK às 15:31
+(*A Lenda do Cavaleiro Sem Cabeça*, 541 s) e descanso de 30 min → próximo
+~16:01. `txt.txt` lido (2349 B): sem pedido novo do dono.
+
+### Arquivos
+
+- **Modificados:** `iniciar/session.json` (entrada `retomada_2026_12_08_1542`),
+  `iniciar/ATRIBUICOES.md` (esta entrada),
+  `iniciar/2026-12-08_conversa_omegadrakon.md` (§22),
+  `txt.txt` (linha do descanso corrigida de 2 h para 30 min — já mudou em 08/12).
+- **Criados:** nenhum.
+
+### Estado
+
+Pronto; nada pela metade. **Sequência (regra 27):** nº 1 (Comunicação) só
+avança com o dono (login no app ntfy, vigia em outro aparelho, PWA/HTTPS);
+primeiro item sem bloqueio = **nº 2, reteste da IA local 7B (medição)**.
+
+---
+
 ## 08/12/2026 (15h0x) — ntfy trancado com auth-file, senha e token
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
