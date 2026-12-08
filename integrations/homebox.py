@@ -110,6 +110,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from typing import Any, Callable, Optional
 
 from core.logger import get_logger
@@ -203,9 +204,60 @@ def _transporte(
         raise _erro_rede(exc, url, timeout_s) from None
 
 
-def _limpar_texto(bruto: str) -> str:
+def _limpar_texto(bruto: Any) -> str:
     """Colapsa espaço simples (nomes/descrições de uma linha)."""
     return " ".join(str(bruto or "").split())
+
+
+def _nome_arquivo_seguro(nome: str) -> str:
+    """Nome de arquivo sem CR/LF nem separador de path (header injection)."""
+    bruto = str(nome or "").strip().replace("\r", "").replace("\n", "")
+    bruto = bruto.replace("/", "_").replace("\\", "_").strip()
+    # Um filename vazio ou só extensão quebra o Content-Disposition.
+    if not bruto or bruto.startswith("."):
+        bruto = f"foto{bruto}" if bruto else "foto.jpg"
+    return bruto[:120]
+
+
+def _corpo_multipart(
+    campos: dict[str, str],
+    arquivo: tuple[str, bytes, str],
+) -> tuple[bytes, str]:
+    """Monta multipart/form-data à mão (stdlib — o client é urllib puro).
+
+    Contrato apurado ao vivo no swagger do container (08/12): campos de
+    texto + `file` com filename; a rota de anexo é a única do Homebox que
+    NÃO é JSON. Devolve (corpo, Content-Type já com o boundary) pronto
+    para `_chamada(conteudo=...)`.
+    """
+    campo_arquivo, conteudo, nome_arquivo = arquivo
+    if not conteudo:
+        raise HomeboxError("homebox_parametro_invalido", "arquivo vazio.")
+    nome_arquivo = _nome_arquivo_seguro(nome_arquivo)
+    boundary = f"----od{uuid.uuid4().hex}"
+    pecas: list[bytes] = []
+    for nome, valor in campos.items():
+        chave = str(nome).replace("\r", "").replace("\n", "")
+        if not chave or '"' in chave:
+            continue  # nome de campo malformado não vira header
+        pecas.append(
+            (
+                f"--{boundary}\r\n"
+                f'Content-Disposition: form-data; name="{chave}"\r\n\r\n'
+                f"{str(valor)}\r\n"
+            ).encode("utf-8")
+        )
+    pecas.append(
+        (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="{str(campo_arquivo)}"; '
+            f'filename="{nome_arquivo}"\r\n'
+            "Content-Type: application/octet-stream\r\n\r\n"
+        ).encode("utf-8")
+    )
+    pecas.append(bytes(conteudo))
+    pecas.append(f"\r\n--{boundary}--\r\n".encode("utf-8"))
+    return b"".join(pecas), f"multipart/form-data; boundary={boundary}"
 
 
 def _chave(texto: str) -> str:
@@ -440,10 +492,25 @@ class HomeboxClient:
         payload: Optional[dict[str, Any]] = None,
         autenticado: bool = True,
         timeout_s: Optional[float] = None,
+        conteudo: Optional[tuple[bytes, str]] = None,
     ) -> tuple[int, Any]:
+        """POST/GET/PUT comum. `conteudo=(bytes, content_type)` substitui o
+        JSON por um corpo pronto (multipart do anexo de foto, 08/12) — o
+        mapa de status/erros é o MESMO de sempre, sem código duplicado.
+        """
         url = f"{self.base_url}{caminho}"
         tempo = timeout_s or self.timeout_s
-        cabec = {"Content-Type": "application/json"}
+        if conteudo is not None and payload is not None:
+            raise HomeboxError(
+                "homebox_parametro_invalido",
+                "conteudo e payload são mutuamente exclusivos.",
+            )
+        if conteudo is not None:
+            corpo, tipo_conteudo = conteudo
+            cabec = {"Content-Type": tipo_conteudo}
+        else:
+            cabec = {"Content-Type": "application/json"}
+            corpo = json.dumps(payload).encode() if payload is not None else None
         if autenticado:
             if not self.api_key:
                 raise HomeboxError(
@@ -452,7 +519,6 @@ class HomeboxClient:
                     "sistema (registro + api-keys) antes de usar.",
                 )
             cabec["Authorization"] = f"Bearer {self.api_key}"
-        corpo = json.dumps(payload).encode() if payload is not None else None
         try:
             status, _headers, body = self._transporte(
                 url, metodo=metodo, headers=cabec, corpo=corpo, timeout_s=tempo
@@ -826,6 +892,52 @@ class HomeboxClient:
             "local_criado": local_criado,
         })
         return r
+
+    def anexar_arquivo(
+        self,
+        entidade_id: str,
+        nome: str,
+        conteudo: bytes,
+        *,
+        mime: str = "image/jpeg",
+        primario: bool = True,
+    ) -> dict[str, Any]:
+        """POST /api/v1/entities/{id}/attachments — anexa UM arquivo (foto).
+
+        Contrato apurado ao vivo no swagger do container (08/12, 67 rotas):
+        `multipart/form-data` com `file` (obrigatório) + `name` (obrigatório,
+        COM extensão) e `type`/`primary` opcionais — a ÚNICA rota do Homebox
+        que não é JSON, por isso o modo `conteudo=` novo no `_chamada`.
+        Nunca usada antes no código nem nos testes.
+        """
+        if not _valida_uuid(entidade_id):
+            raise HomeboxError(
+                "homebox_parametro_invalido",
+                "id da entidade inválido para anexar.",
+            )
+        arquivo_nome = _nome_arquivo_seguro(nome)
+        corpo, ctype = _corpo_multipart(
+            {
+                "name": arquivo_nome,
+                "type": str(mime or "image/jpeg").strip().lower(),
+                "primary": "true" if primario else "false",
+            },
+            ("file", conteudo, arquivo_nome),
+        )
+        s, dados = self._chamada(
+            f"/api/v1/entities/{entidade_id}/attachments",
+            metodo="POST",
+            conteudo=(corpo, ctype),
+        )
+        if s not in (200, 201) or not isinstance(dados, dict):
+            # 204/sem corpo: anexou, mas o Homebox não devolveu a ficha —
+            # devolve honesto em vez de fingir que leu id que não veio.
+            return {"id": "", "nome": arquivo_nome, "anexado": True}
+        return {
+            "id": str(dados.get("id") or ""),
+            "nome": str(dados.get("name") or arquivo_nome),
+            "anexado": True,
+        }
 
     def atualizar(
         self,

@@ -12,6 +12,42 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — FOTO DA PEÇA VIRA PROPOSTA NO HOMEBOX: VISÃO DO GEMINI + CADASTRO EM 2 PASSOS (FASE A DO SERVIDOR) 🜂 (2026-12-08, 10ª parte)
+
+**Resumo:** pendência nº 4 (foto → identificar → cadastrar), **Fase A —
+servidor** entregue com o desenho aprovado pelo dono. A foto vai ao Gemini
+pela porta OpenAI-compat e volta como **proposta** (nome/tipo/fabricante/
+modelo/confiança) que o dono **confirma** antes de qualquer gravação; o
+cadastro em si continua sendo a action `homebox_criar` e o anexo é a rota de
+attachments do Homebox apurada ao vivo no swagger (08/12). O APK (Fase B:
+`image_picker`, tela e `od_api.dart`) fica para quando o dono pedir.
+
+| Peça | O que passou a existir |
+|---|---|
+| `core/vision_peca.py` (novo) | `identificar_peca()` — Gemini vision (`gemini-3-flash-preview`, `max_tokens ≥ 1000`) com JSON estruturado e prompt anti-alucinação (vazio é honesto); foto bruta em `data/homebox_fotos/<token>` com **TTL 1 h**, teto de 20 arquivos, token conferido por `^[0-9a-f]{32}$` antes de tocar no path (anti-traversal); disjuntor próprio `vision_peca` — **429 de cota abre o circuito na hora** (free tier 20 req/dia) |
+| `POST /homebox/identifica` (nova) | admin (mesma chave/sessão do APK): `image_b64` (base64 ou data URI) → `{foto_token, proposta, modelo, latencia_s, ttl_s}`. Input ruim → 400 tipado; modelo/rede/cota → 422/429/501/502/503 honestos. **Só lê**: nunca toca no Homebox |
+| `HomeboxClient.anexar_arquivo()` | `POST /api/v1/entities/{id}/attachments` em **multipart/form-data** montado à mão no stdlib (`_corpo_multipart`; `_chamada` ganhou o modo `conteudo=`) — `file` + `name` obrigatórios, `type`/`primary` opcionais, filename sanitizado contra CR/LF. Rota do swagger nunca usada antes no código |
+| `homebox_criar` + `foto_token` | com token a escrita vira **2 passos** (espelho do Padrão B do Google Drive): 1ª chamada devolve `needs_confirmation` sem gravar nada; a repetição idêntica em 120 s cria **e anexa** a foto, consumindo o token. Foto vencida é recusada **antes** de criar; falha no anexo não desfaz a peça (`foto_anexada: false` + `foto_erro` honesto). **Sem token, o comportamento antigo fica intocado** |
+
+**Pegadinhas medidas em 08/12** (sem elas o fluxo não anda): chave do `.env`
+**sem aspas** (com aspas → HTTP 400 `Please pass a valid API key` — a mesma
+do ntfy); `max_tokens` baixo devolve **content vazio** (`completion_tokens: 0`
+— o thinking do Gemini 3 come o orçamento; piso medido 1000).
+
+**Provas:** gate completo **6478 passed / 24 skipped / 0 failed** (era 6433 →
+**+45 testes novos**: `tests/test_vision_peca.py`, `tests/test_homebox_foto.py`
+e a rota em `tests/test_api.py`). **Prova viva** com a foto real da webcam:
+`POST /homebox/identifica` → **200 em 6,4 s**, proposta *"Martelo demolidor /
+Ferramenta elétrica / confiança 0,8"* (as ferramentas amarelas da imagem),
+token de 32 hex + arquivo guardados; sem credencial → **401**. Restart verde
+(`MainPID 1683786`, `NRestarts=0`), `/health` com todos os checks `up`.
+
+**Próximo (Fase B — APK):** `image_picker` + tela de fluxo (foto → proposta
+editável → confirma) + `od_api.dart` em `POST /homebox/identifica` e
+`POST /executa` com `foto_token`.
+
+---
+
 ## [1.48.1] — RETESTE DA IA LOCAL: 7B EM `Q3_K_M` COM `-c 4096` PASSA NO CRITÉRIO COMBINADO (1,23×) 🜂 (2026-12-08, 9ª parte)
 
 **Resumo:** item nº 2 da lista de pendências medido do jeito combinado em 12/11

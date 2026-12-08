@@ -439,6 +439,10 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # partir do /site. auth=False pelo mesmo motivo do portário — o gate
     # é a SESSÃO de dono dentro do handler (navegador não manda header).
     ("GET", "/homebox", "homebox_abrir", False),
+    # Fluxo foto → identificar → cadastrar (pendência nº 4, 08/12): a foto
+    # vai ao Gemini enxergar e volta PROPOSTA + token; o cadastro em si é a
+    # action `homebox_criar` (com foto_token ela vira 2 passos) — nunca aqui.
+    ("POST", "/homebox/identifica", "homebox_identifica", True),
     ("GET", "/api/radio/pro/dados", "api_radio_pro_dados", False),
     # Lista paralela da letra (ordem do dono, 17/11): a tradução vem da
     # cadeia de LLM do OD e fica em cache — o gate é a mesma sessão do
@@ -8754,6 +8758,63 @@ class APIHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", "0")
         self.end_headers()
+
+    def homebox_identifica(self) -> None:
+        """POST /homebox/identifica — enxerga a foto e devolve PROPOSTA (dono).
+
+        Body: {"image_b64": "<base64 ou data URI>", "mime": "image/jpeg"}.
+        Primeira metade do fluxo foto → identificar → cadastrar (pendência
+        nº 4): NÃO grava no Homebox — guarda a foto em `data/homebox_fotos`
+        (TTL de 1 h), devolve o `foto_token` que a action `homebox_criar`
+        usa no 2º passo e a proposta (nome/tipo/fabricante/modelo/confiança)
+        que o dono pode EDITAR antes de confirmar. O Gemini é o olho; a
+        decisão de cadastro é do dono — este handler nunca chama o Homebox.
+        Input ruim (base64/mime/tamanho) → 400 com o código tipado; falha
+        do modelo/rede/cota → 5xx/429 honesto, sem proposta inventada.
+        """
+        self._require_admin()
+        from core.vision_peca import (
+            FOTO_MIME_EXT,
+            FOTO_TTL_S,
+            VisionError,
+            decodificar_foto,
+            guardar_foto,
+            identificar_peca,
+        )
+
+        data = self._read_json(max_bytes=9 * 1024 * 1024)
+        b64 = str(data.get("image_b64") or "")
+        mime = str(data.get("mime") or "")
+        try:
+            raw, mime = decodificar_foto(b64, mime)
+            resultado = identificar_peca(b64, mime)
+        except VisionError as exc:
+            raise APIError(400, exc.codigo, {"message": exc.mensagem}) from None
+        if not resultado.get("ok"):
+            codigo = str(resultado.get("error") or "visao_falhou")
+            status = {
+                "visao_nao_configurado": 501,
+                "visao_nao_configurada": 501,
+                "visao_circuito_aberto": 503,
+                "visao_indisponivel": 502,
+                "visao_resposta_vazia": 502,
+                "visao_sem_proposta": 422,
+            }.get(codigo, 502)
+            if codigo == "visao_http_429":
+                status = 429
+            raise APIError(
+                status, codigo, {"message": resultado.get("message", "")}
+            )
+        token = guardar_foto(raw, mime)
+        self._json(200, {
+            "ok": True,
+            "foto_token": token,
+            "proposta": resultado.get("proposta", {}),
+            "modelo": resultado.get("modelo", ""),
+            "latencia_s": resultado.get("latencia_s", 0),
+            "ttl_s": int(FOTO_TTL_S),
+            "ext": FOTO_MIME_EXT.get(mime, ".jpg"),
+        })
 
     def ferramentas(self, nome: str, resto: Optional[str]) -> None:
         """GET/POST/PUT/DELETE /f/<nome>/* — portário atrás do login.

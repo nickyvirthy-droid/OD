@@ -3911,22 +3911,101 @@ def homebox_criar(
     criar_tag: bool = True,
     criar_local: bool = True,
     campos: str = "",
+    foto_token: str = "",
+    user_id: str = "",
 ) -> dict[str, Any]:
     """Cadastra UMA peça (tipo/tag/local inexistentes são criados e DECLARADOS).
 
     `campos` preenche a ficha técnica da peça: `"Tomadas=8; Monitorável=nao"`.
+
+    `foto_token` (fluxo foto → identificar → cadastrar, pendência nº 4 de
+    08/12): token de `data/homebox_fotos` devolvido por
+    `POST /homebox/identifica`. Com token, DUAS coisas mudam:
+      1. **confirmação de 2 passos** (espelho do Google Drive:
+         `_write_confirm_check`) — a 1ª chamada devolve `needs_confirmation`
+         com o resumo para o dono aprovar; a repetição idêntica em 120 s
+         executa. A ação é escrita no inventário do dono: sem foto segue
+         1 passo (comportamento antigo intocado), com foto NUNCA grava
+         na primeira chamada;
+      2. após criar, a foto é **anexada** à entidade
+         (`HomeboxClient.anexar_arquivo`) e o token é consumido. Foto
+         vencida/expirada é recusada ANTES de criar nada (nada de peça
+         sem foto nem foto órfã).
     """
     from integrations.homebox import campos_de_texto
+    from core.vision_peca import FOTO_MIME_EXT, apagar_foto, carregar_foto
 
-    return _homebox_op(
-        lambda c: c.criar(
+    uid = user_id or "desconhecido"
+    chave = ""
+    foto: Optional[tuple[bytes, str]] = None
+    if foto_token:
+        # Passo 0: a foto precisa existir AGORA — recusar antes de pedir
+        # confirmação evita "sim" que cadastro peça sem a foto prometida.
+        foto = carregar_foto(foto_token)
+        if foto is None:
+            return {
+                "ok": False,
+                "error": "foto_ausente",
+                "message": (
+                    "foto_token ausente ou expirado (1 h) — tire a foto de "
+                    "novo e tente cadastrar outra vez."
+                ),
+            }
+        # Chave só com params de negócio (espelho Google: user_id/alvo ficam
+        # de fora para o 'sim' reexecutar com os extras sem mudar a chave).
+        params_chave: dict[str, Any] = {
+            "nome": nome, "quantidade": int(quantidade or 0), "tipo": tipo,
+            "local": local, "fabricante": fabricante, "modelo": modelo,
+            "foto_token": foto_token,
+        }
+        chave = _write_chave("homebox_criar", params_chave)
+        stage = _write_confirm_check(
+            uid, "homebox_criar", chave, alvo=nome, params=dict(params_chave)
+        )
+        if stage == "required":
+            marca = f" ({fabricante})" if fabricante else ""
+            return {
+                "ok": True,
+                "needs_confirmation": True,
+                "alvo": nome,
+                "hint": (
+                    f"Confirmar: cadastrar '{nome}'{marca} no inventário COM "
+                    "a foto identificada? Responda 'sim' para gravar "
+                    "(a confirmação vale por 2 minutos)."
+                ),
+            }
+
+    def _cria(c: Any) -> dict[str, Any]:
+        r = c.criar(
             nome, quantidade=quantidade, tipo=tipo, descricao=descricao,
             notas=notas, tags=tags, preco=preco, local=local,
             fabricante=fabricante, modelo=modelo, serie=serie,
             criar_tipo=criar_tipo, criar_tag=criar_tag, criar_local=criar_local,
             campos=campos_de_texto(campos) if campos else None,
         )
-    )
+        if foto is not None:
+            raw, ext = foto
+            mime = next(
+                (k for k, v in FOTO_MIME_EXT.items() if v == ext), "image/jpeg"
+            )
+            try:
+                c.anexar_arquivo(
+                    r.get("id", ""), f"{nome}{ext}", raw, mime=mime, primario=True
+                )
+                r["foto_anexada"] = True
+            except Exception as exc:  # noqa: BLE001 — peça criada é fato;
+                # a foto falhada vira campo honesto, não erro do cadastro.
+                r["foto_anexada"] = False
+                r["foto_erro"] = getattr(exc, "codigo", str(exc))
+        return r
+
+    resultado = _homebox_op(_cria)
+    if foto_token and resultado.get("ok"):
+        # Consumo só após sucesso (mesma régua do Google): foto baixada e
+        # pendência de confirmação encerrada.
+        _WRITE_CONFIRMATIONS.pop((uid, "homebox_criar", chave), None)
+        apagar_foto(foto_token)
+    return resultado
 
 
 def homebox_atualizar(
@@ -4940,6 +5019,10 @@ CATALOG: list[dict[str, Any]] = [
               "serie": {**S, "default": ""},
               "criar_tipo": {**B, "default": True}, "criar_tag": {**B, "default": True},
               "criar_local": {**B, "default": True}, "campos": {**S, "default": ""},
+              # Fluxo foto→identificar→cadastrar (08/12): token de
+              # data/homebox_fotos — com ele a escrita vira 2 passos e a
+              # foto vira anexo da entidade.
+              "foto_token": {**S, "default": ""},
           }}),
     _spec("homebox_atualizar", "homebox", "Atualiza UMA peça (quantidade, notas, local, modelo, série, ficha técnica)", homebox_atualizar,
           {"required": ["id"], "properties": {

@@ -168,7 +168,7 @@ class TestAPIRoutes:
         GET estado e POST disparo, 30/11) + Homebox pelo site (/homebox,
         30/11) + religação das ferramentas Nômade (/api/nomad/estado e
         /api/nomad/religar, 30/11)."""
-        assert len(ROUTES) == 162
+        assert len(ROUTES) == 163
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -187,6 +187,8 @@ class TestAPIRoutes:
             ("GET", "/radio-pro"),
             # Homebox pelo site (30/11): mesmo portão do portário.
             ("GET", "/homebox"),
+            # Foto → identificar → cadastrar (pendência nº 4, 08/12).
+            ("POST", "/homebox/identifica"),
             ("GET", "/api/radio/pro/dados"),
             ("GET", "/api/radio/pro/traducao"),
             ("POST", "/api/radio/pro/pedido"),
@@ -360,6 +362,8 @@ class TestAPIRoutes:
             ("PUT", "/admin/registry/{public_id}"),
             ("DELETE", "/admin/registry/{public_id}"),
             ("POST", "/admin/registry/{public_id}/photo"),
+            # Foto → identificar → cadastrar (pendência nº 4, 08/12)
+            ("POST", "/homebox/identifica"),
             # Ciclo fechado da frente NV (16/10) — só o dono abre/encerra
             ("POST", "/admin/registry/collections"),
             ("POST", "/admin/registry/collections/{nome}/encerrar"),
@@ -3510,6 +3514,100 @@ class TestAPIAudio:
 # ===========================================================================
 # Rádio Nicky — webhook do AzuraCast (Etapa D, 27/10)
 # ===========================================================================
+
+class TestHomeboxIdentifica:
+    """POST /homebox/identifica — foto → proposta (pendência nº 4, 08/12).
+
+    O handler SÓ enxerga e guarda a foto: o Gemini é substituído por um
+    dublê aqui (chave/rede não entram no teste), e o cadastro em si é a
+    action homebox_criar (testada em tests/test_homebox_foto.py).
+    """
+
+    _JPEG = b"\xff\xd8\xff\xe0jpeg-payload"
+
+    def _cfg(self) -> APIConfig:
+        return APIConfig(port=0, rate_limit_max=0)
+
+    def test_identifica_ok_devolve_token_e_proposta(
+        self, serve, tmp_path: Path, monkeypatch
+    ) -> None:
+        import base64
+
+        from core import vision_peca
+
+        monkeypatch.setattr(vision_peca, "FOTO_DIR", tmp_path / "fotos")
+
+        def falso_identificar(image_b64, mime="", **kw):
+            return {
+                "ok": True,
+                "proposta": {"nome": "Furadeira", "tipo": "Ferramenta",
+                             "fabricante": "Bosch", "modelo": "",
+                             "descricao": "amarela", "confianca": 0.9},
+                "modelo": "gemini-3-flash-preview",
+                "latencia_s": 5.6,
+            }
+
+        monkeypatch.setattr(vision_peca, "identificar_peca", falso_identificar)
+        srv = serve(make_orch(tmp_path), config=self._cfg())
+        status, body, _ = _request(
+            srv.bound_port, "POST", "/homebox/identifica",
+            body={"image_b64": base64.b64encode(self._JPEG).decode(),
+                  "mime": "image/jpeg"},
+        )
+        data = _json_response((status, body, _))
+        assert status == 200 and data["ok"] is True
+        assert len(data["foto_token"]) == 32
+        assert data["proposta"]["nome"] == "Furadeira"
+        assert data["ttl_s"] == 3600
+        # a foto bruta ficou guardada para o 2º passo da action
+        assert list((tmp_path / "fotos").glob(f"{data['foto_token']}.*"))
+
+    def test_foto_ruim_e_400_tipado(self, serve, tmp_path: Path) -> None:
+        srv = serve(make_orch(tmp_path), config=self._cfg())
+        status, body, _ = _request(
+            srv.bound_port, "POST", "/homebox/identifica",
+            body={"image_b64": "!!!não-base64!!!"},
+        )
+        assert status == 400
+        assert _json_response((status, body, _))["error"] == "base64_invalido"
+
+    def test_visao_fora_e_502_sem_proposta_inventada(
+        self, serve, tmp_path: Path, monkeypatch
+    ) -> None:
+        from core import vision_peca
+
+        def caiu(image_b64, mime="", **kw):
+            return {"ok": False, "error": "visao_indisponivel",
+                    "message": "Sem resposta do Gemini."}
+
+        monkeypatch.setattr(vision_peca, "identificar_peca", caiu)
+        srv = serve(make_orch(tmp_path), config=self._cfg())
+        status, body, _ = _request(
+            srv.bound_port, "POST", "/homebox/identifica",
+            body={"image_b64": "eA=="},
+        )
+        data = _json_response((status, body, _))
+        assert status == 502 and data["error"] == "visao_indisponivel"
+        assert "foto_token" not in data
+
+    def test_cota_diaria_e_429_honesta(
+        self, serve, tmp_path: Path, monkeypatch
+    ) -> None:
+        from core import vision_peca
+
+        def sem_cota(image_b64, mime="", **kw):
+            return {"ok": False, "error": "visao_http_429",
+                    "message": "Gemini respondeu HTTP 429."}
+
+        monkeypatch.setattr(vision_peca, "identificar_peca", sem_cota)
+        srv = serve(make_orch(tmp_path), config=self._cfg())
+        status, body, _ = _request(
+            srv.bound_port, "POST", "/homebox/identifica",
+            body={"image_b64": "eA=="},
+        )
+        assert status == 429
+        assert _json_response((status, body, _))["error"] == "visao_http_429"
+
 
 class TestAPIRadioWebhook:
     """Token no path é o gate; auth_all de produção não bloqueia."""

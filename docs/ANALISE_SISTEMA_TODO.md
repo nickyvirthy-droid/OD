@@ -2510,6 +2510,17 @@ dono. O que já existe e o que falta está em cada item.
       modelo/série e `registry` com foto. Falta: modelo de reconhecimento de
       peça (ou consulta à cadeia de LLM com visão), confirmação do dono antes
       de gravar e o vínculo foto ↔ entidade do Homebox.
+      **FASE A (servidor) ENTREGUE 08/12** — desenho aprovado pelo dono:
+      `core/vision_peca.py` (Gemini vision, JSON estruturado, foto em
+      `data/homebox_fotos` com TTL 1 h), rota `POST /homebox/identifica`
+      (admin, devolve proposta + `foto_token`, nunca grava), anexo via
+      `HomeboxClient.anexar_arquivo()` (multipart do swagger, rota até então
+      sem uso) e `homebox_criar` com `foto_token` em **2 passos** (Padrão B:
+      1ª chamada só confirma, repetição idêntica cria + anexa; sem token o
+      comportamento antigo fica intocado). Gate 6478 passed (+45), prova viva
+      200 em 6,4 s ("Martelo demolidor", confiança 0,8) — detalhe no
+      CHANGELOG 10ª parte. **Falta (Fase B — APK):** `image_picker` + tela
+      do fluxo + `od_api.dart` chamando as duas rotas.
 - [x] **Abrir o Homebox pelo site.** — **FEITO 30/11.** Decisão: **link
       direto na LAN**, não túnel. Motivo medido: o Homebox é um SPA Nuxt de
       raiz (HTML pede `/_nuxt/…`, API em `/api/v1`) e sob subcaminho não

@@ -6899,3 +6899,26 @@ do Homebox (`POST /v1/entities/{id}/attachments`, multipart `file`+`name`) e
 chave sem aspas e `max_tokens ≥ 1000` — 100 devolve vazio). Gaps do explorador:
 LLM texto-puro, servidor sem rota de imagem, APK sem câmera, `homebox_criar`
 sem foto nem confirmação. Próximo: desenho + Fase A (servidor).
+
+---
+
+**Pendência nº 4 — Fase A do servidor (foto → identificar → cadastrar) entregue
+(08/12, ~20h55):** desenho aprovado pelo dono implementado nas 4 peças —
+`core/vision_peca.py` (Gemini vision pela porta OpenAI-compat, JSON
+estruturado, foto bruta em `data/homebox_fotos` com TTL 1 h + teto 20 +
+token anti-traversal, disjuntor próprio que abre no 429 da cota), rota
+`POST /homebox/identifica` (admin; devolve proposta + `foto_token`; só lê),
+`HomeboxClient.anexar_arquivo()` (multipart do swagger em `file`+`name`,
+montado no stdlib — `_chamada` ganhou o modo `conteudo=`) e `homebox_criar`
+com `foto_token` em **2 passos** (Padrão B: 1ª chamada só confirma, repetição
+idêntica cria + anexa; sem token o comportamento antigo fica intocado; foto
+vencida recusada antes de criar; falha no anexo não desfaz a peça).
+**Pegadinhas medidas:** chave do `.env` sem aspas (com aspas → 400) e
+`max_tokens ≥ 1000` (100 → conteúdo vazio). **Gate 6478 passed / 24 skipped /
+0 failed** (+45 testes novos: `test_vision_peca`, `test_homebox_foto`,
+`TestHomeboxIdentifica`). **Prova viva:** 200 em 6,4 s com a foto da webcam →
+*"Martelo demolidor / Ferramenta elétrica / confiança 0,8"*, token +
+arquivo guardados; sem credencial 401; restart verde (MainPID 1683786,
+NRestarts=0, /health todos os checks up). **Pendência nº 4 continua ABERTA**
+— falta a Fase B (APK: `image_picker`, tela, `od_api.dart`). Registro:
+CHANGELOG 10ª parte, TODO §9, PENDENCIAS nº 4, transcrição §27.

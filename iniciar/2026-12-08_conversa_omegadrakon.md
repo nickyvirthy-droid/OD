@@ -694,3 +694,56 @@ Padrão B `_write_confirm_check` / Padrão C `confirm:true` em `/executa`).
 Base que já existe: `POST /admin/registry/{public_id}/photo` (JSON base64, o
 painel do site já reduz a imagem no navegador) e o precedente de upload do
 APK: `POST /transcribe` com `audio_b64`.
+
+---
+
+## §27 — Pendência nº 4, Fase A do servidor: foto da peça vira proposta no Homebox (08/12, ~20h55)
+
+O dono aprovou o desenho (*"Sim, implementar a Fase A (Recomendado)"*) e a
+Fase A foi implementada por inteiro, na ordem combinada:
+
+1. **`core/vision_peca.py` (novo)** — `identificar_peca()` chama o Gemini
+   (`gemini-3-flash-preview`) pela **porta OpenAI-compat do `core/llm.py`**
+   com prompt que exige JSON puro (nome/tipo/fabricante/modelo/descrição/
+   confiança, *"nunca invente marca/modelo não visível"*). A foto bruta fica
+   em `data/homebox_fotos/<token>` (**TTL 1 h**, teto de 20, limpeza a cada
+   gravação) e o token só é lido depois de casar com `^[0-9a-f]{32}$` —
+   nunca se concatena entrada do usuário num path. Disjuntor próprio
+   (`vision_peca`): **429 de cota abre o circuito na hora** (free tier
+   20 req/dia), falha de rede é 5xx honesto. **Duas pegadinhas medidas:**
+   chave do `.env` **sem aspas** (com aspas → 400 `Please pass a valid API
+   key` — a mesma do ntfy) e `max_tokens ≥ 1000` (com 100 o conteúdo vem
+   **vazio**, `completion_tokens: 0` — o thinking do Gemini 3 come o
+   orçamento).
+2. **`POST /homebox/identifica`** — rota nova (admin, a mesma
+   chave/sessão do APK): recebe `image_b64` (base64 ou data URI) e devolve
+   `{foto_token, proposta, modelo, latencia_s, ttl_s}`. **Só enxerga**: nunca
+   toca no Homebox; input ruim → 400 tipado, modelo/rede/cota →
+   422/429/501/502/503 honestos, sem proposta inventada.
+3. **`HomeboxClient.anexar_arquivo()`** — a rota `POST
+   /v1/entities/{id}/attachments` apurada no swagger virou código:
+   `multipart/form-data` montado **à mão no stdlib** (`_corpo_multipart`;
+   `_chamada` ganhou o modo `conteudo=`, mutuamente exclusivo com `payload`),
+   `file` + `name` obrigatórios, filename sanitizado contra CR/LF. Era a
+   única rota do Homebox sem uso no código.
+4. **`homebox_criar` + `foto_token`** — com token a escrita vira **2 passos**
+   (espelho do Padrão B do Google Drive): a 1ª chamada devolve
+   `needs_confirmation` **sem gravar nada**; a repetição idêntica em 120 s
+   cria **e anexa**, consumindo o token. Foto vencida é recusa **antes** de
+   criar (`foto_ausente`); falha no anexo não desfaz a peça
+   (`foto_anexada: false` + `foto_erro`); **sem token, o comportamento antigo
+   fica intocado** — nenhum teste existente precisou mudar de comportamento.
+
+**Provas:** gate completo **6478 passed / 24 skipped / 0 failed** (era 6433 →
+**+45 novos**: `tests/test_vision_peca.py`, `tests/test_homebox_foto.py`,
+`TestHomeboxIdentifica` + tabelas de rota 162 → 163 e flag de auth).
+**Prova viva** pós-restart (MainPID 1683786, NRestarts=0): `POST` real com a
+foto da webcam → **200 em 6,4 s**, proposta *"Martelo demolidor / Ferramenta
+elétrica / confiança 0,8"* (as ferramentas amarelas da imagem), token de 32
+hex + arquivo guardados; sem credencial → **401**; `/health` com **todos os
+checks up**.
+
+**Pendência nº 4 continua ABERTA** (regra 32): falta a **Fase B — APK**
+(`image_picker`, tela do fluxo foto → proposta editável → confirmar, e
+`od_api.dart` chamando as duas rotas). Registro: CHANGELOG 10ª parte, TODO §9,
+PENDENCIAS nº 4, ATRIBUICOES, session.json.
