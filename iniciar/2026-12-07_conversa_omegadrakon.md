@@ -454,3 +454,39 @@ em 55%. Corrigido **sem reiniciar a varredura**: criado o escopo
 em `/proc/<pid>/cgroup`: ambos em `/system.slice/od-badblocks-midia.scope`,
 varredura seguindo em 54,6%. O wrapper manda o resumo no Telegram ao
 terminar (`EXIT` + contagem de setores ruins).
+
+## 19. Retomada de 08/12 ("leia iniciar") — badblocks limpo e migração religada
+
+Pedido: *"leia iniciar"*. Autor desta seção: **Freebuff (Buffy)** — DeepSeek
+V4.1 Flash Efficient.
+
+**Estado medido:** boot de 08/12, up 14h58 (o travamento de 07/12 não
+repetiu); `HEAD == origin/master == 0819a10`, árvore limpa; `od-core` active
+(PID 197160); HDs MIDIA/Arquivos montadas.
+
+**1. `badblocks` da MIDIA terminou às 22:11 de 07/12 com `Pass completed, 0
+bad blocks found` (EXIT=0)** — superfície inteira (244.189.952 blocos de
+4 KiB ≈ 931 GiB) sem um único setor defeituoso. Fecha a dúvida aberta pelo
+`error -5` de 06/12: era transporte, não disco. **Nada a reparar**; o
+`e2fsck -cc -y` preventivo perdeu o motivo.
+
+**Defeito achado e corrigido:** o wrapper `/var/tmp/badblocks_midia.sh`
+referencia `$TOKEN`/`$CHAT` **sem carregar o `.env`** e rodou como root — o
+resumo no Telegram nunca saiu. Reenviado agora pelo caminho normal
+(`message_id 5507`), com o resultado e a retomada.
+
+**2. Migração Filmes estava parada** desde o crash de 07/12 04:58 (322 de 481
+prontos) — o processo antigo morreu com o sistema. Religada como serviço
+transiente `od-migracao-filmes` (`systemd-run --user`, `Linger=yes`,
+`Nice=10`, I/O idle), **PID 899791 às 08:03:50**: 159 pendentes (147
+re-encode 63 G · 12 remux 14 G), 420 G livres no destino para 76 G de cópia.
+Primeiro filme em conversão (`A Vida é Bela`, libx264 crf21, 2 threads) com
+PSI de memória em 0,00%.
+
+**Falso alarme esclarecido:** a `FALHA [remux] Star Wars 6` de 04:58 não era
+arquivo ruim — o crash matou o ffmpeg no meio; a fonte está íntegra
+(8087,45 s) e sem saída no destino, então voltou sozinha para a fila.
+
+**Na sequência (regra 27):** acompanhar a migração até o fim (≈12 dias de
+calendário no ritmo de 2 h); Stirling e Jellyfin continuam bloqueados;
+`--apagar-fontes` só com ordem do dono.

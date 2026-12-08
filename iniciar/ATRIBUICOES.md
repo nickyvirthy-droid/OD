@@ -9,6 +9,62 @@
 
 ---
 
+## 08/12/2026 — Retomada por checkpoint: badblocks limpo e migração Filmes religada
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"leia iniciar"*. Nenhuma mudança de código — leitura, medição, retomada e
+registro.
+
+### Estado medido (08:01)
+
+Boot de 08/12, up 14h58 (o travamento de 07/12 **não repetiu**); HEAD ==
+origin/master == `0819a10`, árvore limpa; `od-core` **active** (PID 197160,
+ActiveEnter 07/12 19:58 — `/health` responde 401 por exigir `X-API-Key`, é o
+esperado); MIDIA e Arquivos montadas.
+
+### Fechado 1 — `badblocks` da MIDIA terminou limpo
+
+07/12 ~22:11: `Pass completed, 0 bad blocks found. (0/0/0 errors)`, **EXIT=0**,
+`/var/log/badblocks-sdb1-2026-12-07.log`. Superfície inteira (244.189.952
+blocos de 4 KiB ≈ 931 GiB) lida sem defeito → confirma que o `error -5` de
+06/12 foi falha transitória de transporte, não dano físico. **Nenhum reparo
+necessário** (o `e2fsck -cc -y` preventivo deixou de ter motivo).
+
+**Defeito achado e corrigido:** o wrapper `/var/tmp/badblocks_midia.sh` usa
+`$TOKEN`/`$CHAT` **sem carregar o `.env`** e rodou como root — o resumo do
+badblocks não foi para o Telegram. Reenviado nesta sessão pelo caminho normal
+(`message_id 5507`); a lição está no próprio script (wrapper descartável).
+
+### Fechado 2 — migração Filmes religada como serviço
+
+Estava **parada** desde o crash de 07/12 04:58 (322 de 481 prontos). Retomada
+em unidade transiente — `systemd-run --user --unit=od-migracao-filmes
+--collect`, `Linger=yes` confirmado, `Nice=10` + `IOSchedulingClass=idle`:
+sobrevive ao fim da sessão e à queda do cliente. **PID 899791** às 08:03:50;
+plano 159 pendentes (147 re-encode = 63 G · 12 remux = 14 G) com 420 G livres
+no destino para 76 G de cópia. Primeiro arquivo em conversão (`A Vida é Bela`,
+libx264 crf21, 2 threads), PSI de memória 0,00% — guardas de 07/12 ativas.
+
+**Falso alarme esclarecido:** o `FALHA [remux] Star Wars 6` de 04:58 era o
+crash matando o ffmpeg no meio; fonte íntegra (8087,45 s), sem saída no
+destino — o arquivo voltou à fila sozinho.
+
+### Arquivos
+
+- **Modificados:** `iniciar/session.json` (entrada `retomada_2026_12_08` +
+  `topic`/`next`/`last_turn`), `iniciar/ATRIBUICOES.md` (esta entrada),
+  `iniciar/2026-12-07_conversa_omegadrakon.md` (§19), `docs/CHANGELOG.md`
+  (seção nova no topo, só adição).
+- **Criados:** nenhum.
+
+### Estado
+
+Migração correndo (≈12 dias de calendário pelos 147 re-encodes com 2 h de
+descanso). Fontes `.migrado` preservadas; `--apagar-fontes` só com ordem do
+dono.
+
+---
+
 ## 07/12/2026 — Migração Filmes → MKV+h264 (ritmo do dono), danificados e regra 30
 
 **Autor:** OpenCode (MiMo). Pedido do dono (sequência): *"quero montar um

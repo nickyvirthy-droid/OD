@@ -1,4 +1,30 @@
 {
+
+  "retomada_2026_12_08": {
+    "updated_at": "2026-12-08T08:05:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'leia iniciar' (retomada por checkpoint, regra 3).",
+    "estado_medido": {
+      "boot": "08/12 08:01, up 14h58 (sem novo travamento); HEAD == origin/master == 0819a10, árvore limpa",
+      "od_core": "active, PID 197160 (ActiveEnter 07/12 19:58); /health responde 401 unauthorized (exige X-API-Key) = processo no ar",
+      "hd": "MIDIA /home/alex/Midia e Arquivos /home/alex/Arquivos montadas",
+      "travamento_07_12": "não repetiu; earlyoom ativo; sem build de APK em curso"
+    },
+    "badblocks_midia": {
+      "resultado": "CONCLUÍDO em 07/12 ~22:11 — 'Pass completed, 0 bad blocks found. (0/0/0 errors)', EXIT=0",
+      "log": "/var/log/badblocks-sdb1-2026-12-07.log",
+      "conclusao": "superfície inteira do sdb1 (244.189.952 blocos de 4 KiB = 931 GiB) lida sem defeito; o EIO de 06/12 era transitório de transporte, não dano físico"
+    },
+    "defeito_achado_corrigido": "o wrapper /var/tmp/badblocks_midia.sh usa $TOKEN/$CHAT sem carregar o .env — o resumo do badblocks NÃO foi para o Telegram (rodou como root, variáveis vazias). Resumo enviado nesta sessão pelo caminho normal (notifier/.env).",
+    "migracao_filmes": {
+      "estado_antes": "PARADA desde o travamento de 07/12 04:58 (não sobreviveu ao crash; 322 prontos de 481)",
+      "retomada": "systemd-run --user --unit=od-migracao-filmes (transiente, linger=yes, sobrevive ao fim da sessão), Nice=10 + IOSchedulingClass=idle; PID 899791 às 08:03:50",
+      "pendentes": "159 (reencode 147 = 63 G | remux 12 = 14 G); destino com 420 G livres para 76 G de cópia",
+      "em_curso": "1º arquivo 'A Vida é Bela.avi' → libx264 crf21, 2 threads; PSI de memória 0,00% (guardas de 07/12 ativas)",
+      "starwars6": "a FALHA 'ffprobe não lê a saída' de 07/12 04:58 era o crash matando o ffmpeg no meio; fonte íntegra (8087,45 s) e sem saída no destino — voltou à fila e será refeita"
+    },
+    "proximo": "Pela sequência (regra 27): acompanhar a migração (147 reencodes com 2 h de descanso ≈ 12 dias de calendário); depois Stirling (bloqueado), Jellyfin (bloqueado no dono). --apagar-fontes só com ordem dele."
+  },
   "usb3_hds_2026_12_07": {
     "updated_at": "2026-12-07T20:42:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -8449,10 +8475,10 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-12-07T04:45:00-03:00",
-  "topic": "OmegaDrakon: migração Filmes → MKV+h264 (fase 1 rodando) + lista de danificados entregue + regra 30 (instalação autorizada).",
-  "next": "Acompanhar migração Filmes (remux → reencode com descanso de 2h); relatorio final ao dono quando as 3 fases terminarem; --apagar-fontes só com ordem dele.",
-  "last_turn": "2026-12-07 02:25 — discussão de formato fechada (remux geral + re-encode dos antigos, tudo p/ Midia); tools/migrar_filmes.py criado e rodando; 5 danificados apagados com lista no txt.txt; regra 30 registrada; defeitos 3/ext-faltantes corrigidos pela prova.",
+  "updated_at": "2026-12-08T08:05:00-03:00",
+  "topic": "OmegaDrakon: retomada 08/12 — badblocks da MIDIA limpo (0 setores ruins) e migração Filmes religada como serviço (159 pendentes).",
+  "next": "Acompanhar a migração Filmes (od-migracao-filmes: 147 reencodes com 2 h de descanso + 12 remux); relatório ao dono quando as 3 fases terminarem; --apagar-fontes só com ordem dele.",
+  "last_turn": "2026-12-08 08:05 — 'leia iniciar': estado medido (HEAD 0819a10 publicado, od-core no ar, sem novo travamento); badblocks da MIDIA concluído com 0 setores ruins e resumo mandado ao Telegram (o wrapper não carregava o .env); migração Filmes religada como unit transiente com as 159 pendências.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

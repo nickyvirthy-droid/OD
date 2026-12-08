@@ -12,6 +12,51 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — MIDIA VERIFICADA POR BADBLOCKS (0 SETORES RUINS) E MIGRAÇÃO FILMES RETOMADA 🜂 (2026-12-08, 1ª parte)
+
+### 1. O pedido
+
+*"leia iniciar"* — retomada por checkpoint depois do travamento de 07/12.
+
+### 2. `badblocks` da MIDIA — concluído limpo
+
+`nice -n 19 ionice -c 3 badblocks -sv -b 4096 /dev/sdb1` terminou em 07/12
+~22:11 com **`Pass completed, 0 bad blocks found. (0/0/0 errors)`** e
+**EXIT=0** (log `/var/log/badblocks-sdb1-2026-12-07.log`). Superfície inteira
+(244.189.952 blocos de 4 KiB ≈ 931 GiB) lida sem um único setor defeituoso.
+Fecha o achado de 06/12 (`112 eventos` de EIO no `sdb1`, 97 deles
+`EXT4-fs ... error -5 reading directory block`): era falha **transitória de
+transporte**, não dano físico — o `e2fsck -f -n` de 07/12 já voltava `clean`.
+Nenhum reparo necessário.
+
+Achado operacional: o wrapper `/var/tmp/badblocks_midia.sh` usava
+`$TOKEN`/`$CHAT` sem carregar o `.env` e rodou como root — o resumo no
+Telegram não saiu. Reenviado pelo caminho normal (`message_id 5507`).
+
+### 3. Migração Filmes → MKV+h264 retomada como serviço
+
+O processo anterior morreu no travamento de 07/12 04:58 (322 de 481
+prontos). Religado como unidade transiente `od-migracao-filmes`
+(`systemd-run --user --collect`, `Linger=yes`, `Nice=10`, I/O idle) —
+sobrevive ao fim da sessão, ao contrário do escopo de `tmux` do `badblocks`:
+**PID 899791**, 08:03:50. Plano: **159 pendentes** (147 re-encode = 63 G ·
+12 remux = 14 G), 420 G livres no destino para 76 G de cópia; ritmo do dono
+preservado (1 filme + 2 h de descanso).
+
+### 4. Falso alarme esclarecido
+
+A `FALHA [remux] Star Wars - 6 (1983)` de 04:58 era o crash matando o
+`ffmpeg` no meio (fonte íntegra: 8007 s legíveis, sem saída no destino).
+O arquivo voltou sozinho à fila — nada a corrigir no script.
+
+### 5. Arquivos
+
+- `iniciar/session.json` (entrada `retomada_2026_12_08` + `topic`/`next`/`last_turn`)
+- `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-07_conversa_omegadrakon.md` (§19)
+- `docs/CHANGELOG.md` (esta seção, só adição)
+
+Sem bump (infra/dados, nada no app).
+
 ## [1.48.1] — TRAVAMENTO DE 07/12: CAUSA MEDIDA (HEAP DE 8 GB NUMA MÁQUINA DE 7,7 GB) E QUATRO CORREÇÕES 🜂 (2026-12-07, 4ª parte)
 
 ### 1. O pedido
