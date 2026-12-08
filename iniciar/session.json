@@ -1,5 +1,14 @@
 {
 
+  "regra_32_lista_viva_de_pendencias_2026_12_08": {
+    "updated_at": "2026-12-08T14:45:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'todas as vezes que eu pedir as pendencias voce vai refazer todas as pesquisas?'.",
+    "resposta": "Nao. Regra 32 em iniciar/RULES.md: a lista canonica e docs/PENDENCIAS.md, em ordem de antiguidade; pedir as pendencias e ler o arquivo, nao recalcular git blame. Atualizacao no mesmo turno em que algo abre/fecha; fechado vai para 'fechadas recentemente'; novo entra no fim (regra 27); compra vai para docs/COMPRAS.md (regra 31).",
+    "criado": "docs/PENDENCIAS.md com as 14 abertas (datas ja medidas 12/11 -> 08/12), tipo e ponteiro para a secao do TODO, mais 5 fechadas de hoje. TODO 4 aponta para a lista.",
+    "item_1_comunicacao": "Apenas medido: ProactiveNotifier aceita multiplos sinks (build_notifier, integrations/notifier.py:1149), entao o canal local entra como sink. Proximo passo registrado: integrations/ntfy.py (OD_NTFY_URL/OD_NTFY_TOPIC, best-effort), ligacao em build_notifier, servico od-ntfy no docker/tools-compose.yaml SEM subir (container exige ordem) e testes. Nenhum arquivo de codigo alterado neste turno."
+  },
+
   "regra_31_compra_nao_e_pendencia_2026_12_08": {
     "updated_at": "2026-12-08T14:25:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

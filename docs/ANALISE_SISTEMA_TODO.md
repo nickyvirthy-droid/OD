@@ -110,6 +110,9 @@ quarentena de `revisar/`, app por papel, connection pools, VRAM no
 comparador) e compra/físico (medidores de energia, mídia off-site, segundo nó,
 reteste 7B, Homebox, WhatsApp Cloud API). O que se compra está em
 **`docs/COMPRAS.md`** (regra 31: compra não é pendência).
+**A lista viva das pendências abertas, em ordem de antiguidade, é
+`docs/PENDENCIAS.md`** (regra 32) — esta seção guarda o histórico e o detalhe
+técnico; o placar de abertas se lê lá, sem refazer `git blame`.
 
 #### P0 — esta semana (barato, risco real, evidência na mão)
 

@@ -6691,3 +6691,14 @@ condicionados, nobreak fechado). No TODO: Bluetooth fechado como compra, "Backup
 fora da máquina" fechado (software provado; mídia em COMPRAS #3), Comunicação
 separada entre compra condicionada (LoRa) e software (segundo nó), ponteiros no
 P2 #9, no balanço e na fila viva. Abertos: 16 → **14**, nenhum de compra.
+
+---
+
+**Lista de pendências virou documento vivo (08/12, Freebuff/Buffy):** pergunta do
+dono sobre refazer pesquisa a cada pedido. Regra 32 em `iniciar/RULES.md` e
+**`docs/PENDENCIAS.md`** criado com as **14 abertas** em ordem de antiguidade
+(datas medidas uma vez, 12/11→08/12), tipo e ponteiro técnico, mais as 5
+fechadas de hoje. TODO §4 aponta para a lista. O item 1 (Comunicação, 12/11)
+teve apenas **medição**: o notifier já aceita múltiplos sinks; o plano do canal
+local ntfy (módulo + sink + serviço no compose sem subir + testes) ficou
+registrado no §17 da transcrição.

@@ -384,3 +384,28 @@ Comunicação ganhou a distinção (rádio = compra condicionada; segundo nó na
 software, segue pendente); P2 #9, o balanço e a fila viva apontam para
 `docs/COMPRAS.md`; o item antigo "Bluetooth pairing" da revisão de 07/12 foi
 riscado com a evidência.
+
+## 17. "Vou refazer todas as pesquisas toda vez?" — não: lista viva (14h4x)
+
+Pergunta do dono no meio do turno: *"todas as vezes que eu pedir as pendencias
+voce vai refazer todas as pesquisas?"*. **Resposta: não** — e a causa foi
+corrigida em vez de respondida só no texto (regra 25).
+
+**Regra 32** em `iniciar/RULES.md`: a lista canônica é **`docs/PENDENCIAS.md`**
+(ordem de antiguidade); pedir as pendências **é ler o arquivo**, não recalcular
+`git blame`. A lista é atualizada no mesmo turno em que algo abre/fecha; item
+fechado vai para "fechadas recentemente"; item novo entra no fim (regra 27);
+compra vai para `docs/COMPRAS.md` (regra 31).
+
+**Criado `docs/PENDENCIAS.md`** com as **14 abertas** e suas datas de entrada já
+medidas (12/11 → 08/12), tipo (software / medição / decisão / credencial /
+segurança) e o ponteiro para a seção do TODO, mais a tabela das 5 fechadas de
+hoje. O TODO ganhou o ponteiro para ela no balanço do §4.
+
+**Onde parei do item 1 (Comunicação, 12/11):** só **medi** — não escrevi código.
+O `ProactiveNotifier` aceita múltiplos sinks (`sinks=` em `build_notifier`,
+`integrations/notifier.py:1149`), então o canal local entra como sink novo.
+Plano registrado para o próximo passo: `integrations/ntfy.py` (montar sink
+best-effort com `OD_NTFY_URL`/`OD_NTFY_TOPIC`), ligação em `build_notifier`, e
+serviço `od-ntfy` no `docker/tools-compose.yaml` **sem subir** (container exige
+ordem do dono), com testes. Nada foi alterado no host.
