@@ -9,6 +9,49 @@
 
 ---
 
+## 08/12/2026 — Sync semanal no Telegram todo domingo às 20h (item 3 fechado)
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"Deixe o sync semanal agendado para domingo às 20h"*.
+
+### O que foi feito
+
+- **`tools/resumo_semanal.py`** (novo): monta do estado real — versão + HEAD e
+  se está publicado, árvore suja, `od-core` ativo com `/health`, migração de
+  filmes (prontos/pendentes), espaço dos três HDs, commits dos últimos 7 dias,
+  pendências abertas do TODO e o `next` do checkpoint — e envia no Telegram
+  pelo sender compartilhado `core.telegram` (best-effort; sem canal, imprime e
+  sai com 0).
+- **`systemd/od-sync-semanal.timer`**: `OnCalendar=Sun *-*-* 20:00:00`,
+  `Persistent=true`, `AccuracySec=1min` e **sem `Requires=`** (com Requires o
+  serviço rodaria no boot junto com o timer — defeito do `od-suplentes`, 04/12).
+- **`systemd/od-sync-semanal.service`**: oneshot, `TimeoutStartSec=180`,
+  `NoNewPrivileges`/`PrivateTmp`.
+- Instalado em `~/.config/systemd/user` (`daemon-reload` + `enable --now`).
+
+### Prova viva (08/12 09:25)
+
+`systemctl --user start od-sync-semanal.service` → `Result=success`,
+`ExecMainStatus=0`, `resumo_semanal: telegram=ok`; mensagem entregue com
+`od-core: ativo (uptime 16h) · /health up (37 checks)`,
+`Migração Filmes: 324 prontos · 158 pendentes` e **11 pendências abertas**.
+`list-timers`: **NEXT dom 13/12 20:00**, e nada disparou no boot.
+
+### Testes
+
+**6** novos em `tests/test_resumo_semanal.py` + **1** guarda em
+`tests/test_systemd_units.py`; rodada focada = **16 passed** (3,4 s).
+
+### Arquivos
+
+Novos: `tools/resumo_semanal.py`, `systemd/od-sync-semanal.service`,
+`systemd/od-sync-semanal.timer`, `tests/test_resumo_semanal.py`.
+Alterados: `tests/test_systemd_units.py`, `docs/ANALISE_SISTEMA_TODO.md`
+(item 3 fechado), `docs/CHANGELOG.md` (1.48.1, 3ª parte), `iniciar/session.json`,
+`iniciar/ATRIBUICOES.md`, `iniciar/2026-12-08_conversa_omegadrakon.md`.
+
+---
+
 ## 08/12/2026 — Descanso da migração para 30 min; itens 2 e 14 fechados por medição
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedidos do dono:

@@ -1,0 +1,15 @@
+[Unit]
+Description=Timer do sync semanal com o dono (domingo 20h)
+
+[Timer]
+# Domingo 20:00 (horário local) — pedido do dono em 08/12/2026.
+# Sem `Requires=`: ativar o timer no boot dispararia o resumo na hora (mesmo
+# defeito do od-suplentes, corrigido em 04/12). `Persistent=true` cobre a
+# máquina desligada no horário: roda na próxima subida.
+OnCalendar=Sun *-*-* 20:00:00
+AccuracySec=1min
+Persistent=true
+Unit=od-sync-semanal.service
+
+[Install]
+WantedBy=timers.target

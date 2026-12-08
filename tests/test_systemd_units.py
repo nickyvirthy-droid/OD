@@ -182,3 +182,24 @@ def test_check_do_health_registra_status_degraded(monkeypatch, tmp_path: Path) -
     assert critical is False
     assert r["ok"] is False and r["status"] == "degraded"
     assert "x.service" in r["detail"] and "1 de 2" in r["detail"]
+
+
+def test_timer_do_sync_semanal_e_domingo_20h_e_nao_dispara_no_boot() -> None:
+    """Pedido do dono em 08/12: sininho todo domingo às 20h, e só nele.
+
+    `Requires=` no timer ativaria o serviço junto com o timer (no boot) — o
+    mesmo defeito do `od-suplentes` corrigido em 04/12. `Persistent=true` é o
+    que cobre a máquina desligada no horário.
+    """
+    raiz = Path(__file__).resolve().parent.parent / "systemd"
+    timer = (raiz / "od-sync-semanal.timer").read_text(encoding="utf-8")
+    linhas = [l.strip() for l in timer.splitlines() if not l.lstrip().startswith("#")]
+
+    assert "OnCalendar=Sun *-*-* 20:00:00" in linhas
+    assert "Persistent=true" in linhas
+    assert "Unit=od-sync-semanal.service" in linhas
+    assert not any(l.startswith("Requires=") for l in linhas)
+    assert any(l.startswith("WantedBy=") for l in linhas)
+
+    servico = (raiz / "od-sync-semanal.service").read_text(encoding="utf-8")
+    assert "tools/resumo_semanal.py" in servico

@@ -1,0 +1,18 @@
+[Unit]
+Description=Omega Drakon - resumo semanal do estado real para o dono
+Documentation=https://github.com/nickyvirthy-droid/OD/blob/master/tools/resumo_semanal.py
+After=od-core.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/alex/OmegaDrakon
+# Monta o retrato do estado (versão/commit, od-core, migração, HDs, TODO) e
+# manda no Telegram. Best-effort: sem canal, imprime e sai com 0.
+ExecStart=/home/alex/OmegaDrakon/.venv/bin/python tools/resumo_semanal.py
+TimeoutStartSec=180
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=od-sync-semanal
+
+NoNewPrivileges=yes
+PrivateTmp=yes

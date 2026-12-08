@@ -108,8 +108,26 @@ Sem GPU dedicada (`lspci` = Intel HD Graphics 530; iGPU usa RAM do sistema) e
 `llama-server` sobe **sem `-ngl`** → 0 camadas em GPU. Não há VRAM a medir.
 Reabre com GPU dedicada e `-ngl > 0` (o lugar da coluna segue o `_snapshot()`).
 
-## 5. Próximo da sequência
+## 5. "Deixe o sync semanal agendado para domingo às 20h"
 
-Nº 3 **sync semanal** (depende do dono escolher dia/hora); depois nº 4
-(Bluetooth, celular na mão), nº 5–7 (compras) e nº 17 (`analise/`, 18 arquivos).
-Migração Filmes segue rodando em paralelo, agora com 30 min de descanso.
+**Entregue como resumo automático, não como lembrete de calendário:**
+`tools/resumo_semanal.py` lê o estado real (versão/HEAD e se está publicado,
+árvore suja, `od-core` + `/health`, migração, HDs, commits da semana,
+pendências abertas do TODO e o próximo da fila) e manda no Telegram.
+
+- `od-sync-semanal.timer`: `OnCalendar=Sun *-*-* 20:00:00`, `Persistent=true`,
+  `AccuracySec=1min` e **sem `Requires=`** (o `Requires` faria o serviço rodar
+  no boot junto com o timer — defeito do `od-suplentes`, corrigido em 04/12).
+- Instalado com `enable --now`; `list-timers` mostra **dom 13/12 20:00** e nada
+  disparou no boot.
+- **Prova viva 09:25:** execução manual com `Result=success`,
+  `ExecMainStatus=0` e `resumo_semanal: telegram=ok`; a mensagem chegou com
+  `health up (37 checks)`, `324 prontos · 158 pendentes`, **11 pendências**.
+- 6 testes novos (`tests/test_resumo_semanal.py`) + 1 guarda do timer; 16
+  passed na rodada focada.
+
+## 6. Próximo da sequência
+
+Nº 4 **Bluetooth** (precisa do celular na mão), nº 5–7 (compras/decisões do
+dono) e nº 17 (`analise/`, 18 arquivos — dá para fazer sozinho). Migração
+Filmes segue em paralelo com 30 min de descanso e o sync já está agendado.

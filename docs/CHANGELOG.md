@@ -12,6 +12,47 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — SYNC SEMANAL: O ESTADO REAL DO SISTEMA CHEGA SOZINHO NO DOMINGO ÀS 20H 🜂 (2026-12-08, 3ª parte)
+
+### 1. O pedido
+
+*"Deixe o sync semanal agendado para domingo às 20h"* — fechar o item 3 da
+lista de 10/11, aberto até aqui apenas como intenção ("agendar sync semanal",
+sem registro de execução).
+
+### 2. O que ficou entregue
+
+O sync não é uma reunião de calendário: é **um resumo que chega sozinho**, com
+número, para o dono decidir a prioridade da semana.
+
+- **`tools/resumo_semanal.py`** monta o retrato do estado **real** na hora:
+  versão + HEAD e se ele está publicado, árvore suja, `od-core` ativo e
+  `/health` (com a chave da casa), migração de filmes (prontos/pendentes),
+  espaço dos três HDs, commits dos últimos 7 dias e as **pendências abertas do
+  `docs/ANALISE_SISTEMA_TODO.md`** (com o `Próximo da fila` do checkpoint).
+- **`od-sync-semanal.timer`**: `OnCalendar=Sun *-*-* 20:00:00`,
+  `AccuracySec=1min`, `Persistent=true` (máquina desligada no horário → roda na
+  próxima subida) e **sem `Requires=`** — com `Requires` o serviço rodaria no
+  boot junto com o timer, o mesmo defeito do `od-suplentes` corrigido em 04/12.
+- **Telegram** pelo sender compartilhado (`core.telegram`) — best-effort: sem
+  canal ou fora do ar, o resumo continua no `journal` e o serviço sai com 0.
+
+### 3. Prova viva (08/12 09:25)
+
+Execução manual do serviço: `Result=success`, `ExecMainStatus=0`,
+`resumo_semanal: telegram=ok`; a mensagem saiu com
+`od-core: ativo (uptime 16h) · /health up (37 checks)`,
+`Migração Filmes: 324 prontos · 158 pendentes` e **11 pendências abertas**.
+Timer instalado (`~/.config/systemd/user`, `enable --now`): próxima execução
+**dom 13/12 20:00**, sem disparo no boot.
+
+### 4. Testes
+
+**6** novos em `tests/test_resumo_semanal.py` (títulos do TODO sem markdown e
+com a linha de continuação, texto com árvore suja/publicado, corte em 8 itens,
+leitor de `.env`) e **1** guarda em `tests/test_systemd_units.py`
+(`OnCalendar` do domingo 20h, `Persistent=true`, `Requires=` ausente).
+
 ## [1.48.1] — CACHE VAZAVA RESPOSTA ENTRE CONTAS (CORRIGIDO) E I1 ENCERRADO POR MEDIÇÃO 🜂 (2026-12-08, 2ª parte)
 
 ### 1. O pedido

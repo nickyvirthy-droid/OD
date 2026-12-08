@@ -1,5 +1,15 @@
 {
 
+  "sync_semanal_domingo_20h_2026_12_08": {
+    "updated_at": "2026-12-08T09:30:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'Deixe o sync semanal agendado para domingo às 20h'.",
+    "entrega": "tools/resumo_semanal.py + systemd/od-sync-semanal.service/.timer (OnCalendar=Sun *-*-* 20:00:00, Persistent=true, sem Requires= para nao rodar no boot). O resumo traz versao/HEAD e se esta publicado, arvore suja, od-core + /health, migracao de filmes, HDs, commits da semana, pendencias abertas do TODO e o proximo da fila; envia pelo core.telegram (best-effort).",
+    "instalacao": "copiado para ~/.config/systemd/user, daemon-reload, enable --now. Next: Sun 2026-12-13 20:00 -03. Nenhum disparo no boot.",
+    "prova": "Execucao manual 08/12 09:25: Result=success, ExecMainStatus=0, resumo_semanal: telegram=ok; mensagem com health up (37 checks), 324 prontos / 158 pendentes, 11 pendencias abertas. 6 testes novos em tests/test_resumo_semanal.py + 1 guarda em tests/test_systemd_units.py (16 passed).",
+    "proximo": "Itens por antiguidade: nº 4 Bluetooth (celular na mao), nº 5-7 compras/decisions, nº 17 analise/ (18 arquivos, regra 22). Migracao Filmes segue com 30 min de descanso."
+  },
+
   "descanso_30min_e_itens_2_14_2026_12_08": {
     "updated_at": "2026-12-08T09:15:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -8505,10 +8515,10 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-12-08T09:15:00-03:00",
-  "topic": "OmegaDrakon: descanso da migração para 30 min; itens 2 (pools) e 14 (VRAM) fechados por medição.",
-  "next": "Seguir a lista por antiguidade: nº 3 sync semanal (dono escolhe dia/hora), nº 4 Bluetooth (celular), nº 5-7 compras, nº 17 analise/ (18 arquivos, regra 22); acompanhar a migração Filmes com 30 min de descanso.",
-  "last_turn": "2026-12-08 09:15 — descanso da migração reduzido para 30 min e unidade reiniciada com 158 pendentes; item 2 (pools: DB já tem pool, HTTP sem volume, sem Redis) e item 14 (VRAM imensurável: llama sem -ngl) fechados com números.",
+  "updated_at": "2026-12-08T09:30:00-03:00",
+  "topic": "OmegaDrakon: sync semanal agendado (domingo 20h) com resumo do estado real no Telegram; descanso da migração em 30 min.",
+  "next": "Seguir a lista por antiguidade: nº 4 Bluetooth (precisa do celular na mão), nº 5-7 compras/decisões do dono, nº 17 analise/ (18 arquivos, regra 22); a migração Filmes roda com 30 min de descanso e o sync semanal já está agendado.",
+  "last_turn": "2026-12-08 09:30 — sync semanal entregue e agendado para domingo 20h (tools/resumo_semanal.py + od-sync-semanal.timer, provado com execução real: telegram=ok); item 3 do TODO fechado.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",
