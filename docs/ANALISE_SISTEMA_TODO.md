@@ -36,7 +36,7 @@
 
 | ID | Item | Esforço | Impacto | Referência |
 |----|------|---------|---------|------------|
-| **I1** | **Semantic Caching no RAG (Redis + vector similarity ≥0.95)** | Médio | 🔥🔥 | Vector DB optimization blog (60% latency reduction), RAGO/Harmonia |
+| **I1** | ~~Semantic Caching no RAG~~ **ENCERRADO (08/12): DESLIGADO por medição** — módulo em processo, sem Redis (nunca usou); paráfrases reais ficam abaixo de 0,95 e o cache exato já cobre a repetição (29–41 ms). Ver §4 | Médio | 🔥 | Vector DB optimization blog (60% latency reduction), RAGO/Harmonia |
 | **I2** | **Hybrid Search (BM25 + dense + reranker) + metadata filtering** | Médio | 🔥🔥 | AWS Generative AI Atlas, RAG performance tuning |
 | **I3** | **KV-Cache optimization para geração (prefix reuse, cross-layer sharing)** | Alto | 🔥 | CacheGen, FastCache, MiniCache (arXiv 2024-2025) |
 | **I4** | **Query Routing / Classificação de intenção antes do RAG** | Baixo | 🔥🔥 | RAG in Production: router decide strategy per query type |
@@ -685,6 +685,21 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > As 3 sugestões mostradas ao fim de cada turno são efêmeras: só a clicada vira
 > pedido, as outras desaparecem do cliente. A partir de 10/11/2026, toda
 > sugestão não escolhida é anotada aqui para não perder a melhoria.
+
+- [x] **Cache vazava resposta entre contas — CORRIGIDO 08/12 (nasceu do
+      experimento do I1).** A chave do `LLMCache` e do `SemanticCache` era
+      prompt + perfil, **sem o usuário**: como `guardian` é o perfil de todo
+      mundo, duas contas que fizessem a mesma pergunta compartilhavam a
+      resposta ("onde eu moro?" respondida por outra pessoa). Pior no
+      semântico, cuja busca por similaridade filtrava só por perfil. Prova:
+      `LLMCache.set/get` e `SemanticCache.set/get` devolveram "Recife" para a
+      segunda conta. Correção: `user_id` entra na chave (exato) e vira campo
+      `user` da entrada, filtrado na busca por similaridade; chamadas do
+      orquestrador passam o usuário autenticado. Guardas novas:
+      `test_cache_scoped_by_user`, `test_user_isolation`,
+      `test_user_isolation_barra_similaridade_entre_contas`. Gate
+      **6436 passed / 17 skipped / 0 failed**. Efeito colateral assumido: as
+      entradas antigas do cache (sem usuário) viram MISS e são regravadas.
 
 - [x] **Travamento de 07/12 — causa medida e corrigida (07/12, 4ª parte).**
       Heap de 8 GB do Gradle numa máquina de 7,7 GB + build do APK junto com a
@@ -2104,7 +2119,7 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
       I1 abaixo).
 
 ### Semana 9-10: RAG Otimizado
-- [ ] I1: Semantic Cache (Redis + embedding similarity ≥0.95) — **módulo e
+- [x] I1: Semantic Cache (Redis + embedding similarity ≥0.95) — **módulo e
       testes PRONTOS (conferido 13/11): `memory/semantic_cache.py`,
       threshold 0.95 (`OD_SEMANTIC_CACHE_THRESHOLD`), em processo (sem
       Redis); `tests/test_semantic_cache.py`. FALTA LIGAR: nenhum ponto da
@@ -2118,6 +2133,22 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
       embedding ~17 ms/mensagem. Fica desligado até decisão; para ganhar
       latência o `LLMCache` exato já resolve. **17/11: recomendação mantida —
       desligado (0 acerto adicional no tráfego real medido)**
+      **ENCERRADO 08/12 (ordem do dono: "instala o redis, se não melhorar
+      nada desliga") — resultado medido: DESLIGADO, e o Redis não foi
+      instalado porque o módulo NÃO o usa** (0 menções a `redis` em
+      `memory/semantic_cache.py`; a persistência é JSON em
+      `data/semantic_cache/` — o próprio texto acima já dizia "em processo
+      (sem Redis)"). Medição do dia: embedding em regime **8 ms**; paráfrases
+      reais ficam ABAIXO do corte ("me diga quem descobriu o brasil" 0,9404 ·
+      "quem foi que descobriu o brasil" 0,9252 · "me explica por que o céu é
+      azul" 0,9357) e só a quase-igual casa ("quem descobriu o Brasil mesmo"
+      0,9656); entidade diferente (previsão SP × Rio) 0,8621 e assunto
+      diferente 0,46–0,49. Prova e2e: 1º LLM 1642 ms · repetição exata 29 ms
+      (cache exato, que já existia) · hit semântico 48 ms · paráfrase 0,9404
+      pagou 12.473 ms de LLM. Ou seja: **o cache exato já entrega o ganho** e
+      o semântico só acrescenta risco. Fica no repo, ligável por
+      `OD_SEMANTIC_CACHE_ENABLED=1` (avaliar de novo se o provider de
+      embedding mudar para um modelo de frase mais moderno).
 - [x] I2: Hybrid Search (BM25 via `rank-bm25` + dense + cross-encoder
       reranker) — **módulo e testes PRONTOS (conferido 13/11):
       `core/hybrid_search.py` (BM25Index + `cross-encoder/ms-marco-MiniLM-L-6-v2`);

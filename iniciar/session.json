@@ -1,5 +1,22 @@
 {
 
+  "i1_cache_semantico_e_isolamento_2026_12_08": {
+    "updated_at": "2026-12-08T08:55:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'instala o redis, se não melhorar nada desliga' (item I1 da sequência).",
+    "medicao": {
+      "redis": "NÃO instalado: o módulo não usa Redis (grep=0 em memory/semantic_cache.py; persistência JSON em data/semantic_cache/). Instalar seria daemon ocioso.",
+      "embedding": "p50 8 ms em regime; 1ª chamada ~2 s (carga do modelo no boot).",
+      "similaridade": "paráfrases reais 0,9252 / 0,9357 / 0,9404 (< 0,95 = miss); quase-igual 0,9656 = hit; entidade diferente 0,8621; assunto diferente 0,46-0,49.",
+      "e2e_ligado": "LLM 1642 ms; repetição exata 29 ms; hit semântico 48 ms; paráfrase 0,9404 custou 12.473 ms de LLM.",
+      "e2e_desligado": "LLM 2217 ms; repetição exata 41 ms; perguntas de sistema 40 ms (fastpath, não passam pelo LLM)."
+    },
+    "veredito": "I1 DESLIGADO (cache exato já entrega o ganho; semântico só acrescenta risco). Módulo fica ligável por OD_SEMANTIC_CACHE_ENABLED=1.",
+    "defeito_achado_e_corrigido": "cache vazava resposta entre contas: chave era prompt+perfil (sem usuário) no LLMCache e no SemanticCache, e a busca por similaridade filtrava só perfil. Prova: ambas devolveram 'Recife' para a 2ª conta. Correção: user_id na chave (exato) + campo user filtrado na similaridade; 4 chamadas do orquestrador passam o usuário autenticado.",
+    "prova": "pytest tests: 6436 passed / 17 skipped / 0 failed (RC=0, 4m43s); guardas novas em test_orchestrator.py e test_semantic_cache.py; od-core reiniciado PID 942890 ('Semantic Cache desligado'), /health no ar, data/semantic_cache removido.",
+    "sem_bump": "correção de servidor; app e site intocados.",
+    "proximo": "Sequência: nº 2 (connection pools globais) e nº 3 (sync semanal) — 2 fecha por medição, 3 depende do dono."
+  },
   "retomada_2026_12_08": {
     "updated_at": "2026-12-08T08:05:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -8106,24 +8123,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2108704,
-      "commit": "580ee06",
-      "branch": "master",
-      "iniciado_em": "2026-11-30T11:02:39-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 2238674,
-      "commit": "dac8ef8",
-      "branch": "master",
-      "iniciado_em": "2026-11-30T13:10:18-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2248667,
       "commit": "dac8ef8",
       "branch": "master",
@@ -8377,6 +8376,26 @@
       "modo": "all",
       "usuario": "alex",
       "motivo": "check discos_usb: reconhecer EXT4 error/warning (device sdX) e JBD2 I/O error do boot de 06/12"
+    },
+    {
+      "pid": 930032,
+      "commit": "b7258fa",
+      "branch": "master",
+      "iniciado_em": "2026-12-08T08:34:24-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex",
+      "motivo": "experimento I1: cache semantico ligado para medir (Buffy 08/12)"
+    },
+    {
+      "pid": 942890,
+      "commit": "b7258fa",
+      "branch": "master",
+      "iniciado_em": "2026-12-08T08:46:37-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex",
+      "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -8475,10 +8494,10 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-12-08T08:05:00-03:00",
-  "topic": "OmegaDrakon: retomada 08/12 — badblocks da MIDIA limpo (0 setores ruins) e migração Filmes religada como serviço (159 pendentes).",
-  "next": "Acompanhar a migração Filmes (od-migracao-filmes: 147 reencodes com 2 h de descanso + 12 remux); relatório ao dono quando as 3 fases terminarem; --apagar-fontes só com ordem dele.",
-  "last_turn": "2026-12-08 08:05 — 'leia iniciar': estado medido (HEAD 0819a10 publicado, od-core no ar, sem novo travamento); badblocks da MIDIA concluído com 0 setores ruins e resumo mandado ao Telegram (o wrapper não carregava o .env); migração Filmes religada como unit transiente com as 159 pendências.",
+  "updated_at": "2026-12-08T08:55:00-03:00",
+  "topic": "OmegaDrakon: I1 (cache semântico) fechado DESLIGADO por medição + defeito de vazamento de cache entre contas corrigido.",
+  "next": "Seguir a lista de pendências por antiguidade: nº 2 connection pools (fechável por medição) e nº 3 sync semanal (depende do dono); acompanhar a migração Filmes em paralelo.",
+  "last_turn": "2026-12-08 08:55 — I1 testado de verdade: Redis não é usado pelo módulo (não instalado), paráfrases reais ficam abaixo de 0,95 e o cache exato já resolve a repetição em 29-41 ms; desligado. No caminho, achei e corrigi o vazamento de cache entre contas (user_id na chave e na similaridade); gate 6436/17/0.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

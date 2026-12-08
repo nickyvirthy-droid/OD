@@ -105,6 +105,42 @@ class TestSemanticCacheBasic:
         result = semantic_cache.get("Pergunta teste", profile="user2")
         assert result is None  # Isolado por perfil
 
+    def test_user_isolation(self, semantic_cache):
+        """Contas diferentes NÃO compartilham resposta (defeito de 08/12/2026).
+
+        Perfil não isola conta: `guardian` é o perfil de todo mundo. A chave
+        passou a levar `user_id`, e a busca por similaridade filtra por conta
+        — senão uma paráfrase de outra pessoa casaria pelo cosseno.
+        """
+        semantic_cache.set(
+            "onde eu moro?", "Recife", profile="guardian", user_id="maria"
+        )
+        assert semantic_cache.get(
+            "onde eu moro?", profile="guardian", user_id="tiao"
+        ) is None
+        # a conta de origem continua acertando o próprio cache
+        assert semantic_cache.get(
+            "onde eu moro?", profile="guardian", user_id="maria"
+        ) == "Recife"
+
+    def test_user_isolation_barra_similaridade_entre_contas(self, tmp_path):
+        """Mesmo com cosseno 1.0, entrada de outra conta não casa."""
+        class EmbedderIgual:
+            dimension = 4
+
+            def embed(self, _texto):
+                return [1.0, 0.0, 0.0, 0.0]
+
+        cache = SemanticCache(
+            cache_dir=tmp_path / "sc",
+            profile="guardian",
+            similarity_threshold=0.5,
+            embedding_provider=EmbedderIgual(),
+        )
+        cache.set("pergunta qualquer", "segredo de A", user_id="maria")
+        assert cache.get("outra frase", user_id="tiao") is None
+        assert cache.get("outra frase", user_id="maria") == "segredo de A"
+
     def test_ttl_expiration(self, tmp_path, mock_embedder):
         """TTL expira entradas."""
         cache = SemanticCache(

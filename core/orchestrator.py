@@ -1680,13 +1680,17 @@ class Orchestrator:
         cache_route = ROUTE_CACHE
         if self.cache is not None:
             cached = self._resposta_do_cache(
-                self.cache, self.cache.get(text, profile=profile), text, profile
+                self.cache,
+                self.cache.get(text, profile=profile, user_id=user_id),
+                text, profile,
             )
             cache_route = ROUTE_CACHE
         if cached is None and self.semantic_cache is not None:
             cached = self._resposta_do_cache(
                 self.semantic_cache,
-                self.semantic_cache.get(text, profile=profile), text, profile,
+                self.semantic_cache.get(
+                    text, profile=profile, user_id=user_id
+                ), text, profile,
             )
             cache_route = "semantic_cache"
         if cached is not None:
@@ -2368,13 +2372,17 @@ class Orchestrator:
         cache_route = ROUTE_CACHE
         if self.cache is not None and persist:
             cached = self._resposta_do_cache(
-                self.cache, self.cache.get(text, profile=profile), text, profile
+                self.cache,
+                self.cache.get(text, profile=profile, user_id=user_id),
+                text, profile,
             )
             cache_route = ROUTE_CACHE
         if cached is None and self.semantic_cache is not None and persist:
             cached = self._resposta_do_cache(
                 self.semantic_cache,
-                self.semantic_cache.get(text, profile=profile), text, profile,
+                self.semantic_cache.get(
+                    text, profile=profile, user_id=user_id
+                ), text, profile,
             )
             cache_route = "semantic_cache"
         if cached is not None:
@@ -3969,6 +3977,7 @@ class Orchestrator:
                     llm_used=llm_used,
                     response_time_ms=1.0,
                     profile=profile,
+                    user_id=user_id,
                 )
             except Exception as exc:
                 log.warn(
@@ -3985,6 +3994,7 @@ class Orchestrator:
                     tokens_used=0,
                     response_time_ms=1.0,
                     profile=profile,
+                    user_id=user_id,
                 )
             except Exception as exc:
                 log.warn(

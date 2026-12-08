@@ -12,6 +12,67 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — CACHE VAZAVA RESPOSTA ENTRE CONTAS (CORRIGIDO) E I1 ENCERRADO POR MEDIÇÃO 🜂 (2026-12-08, 2ª parte)
+
+### 1. O pedido
+
+*"instala o redis, se não melhorar nada desliga"* — fechar o item I1
+(Semantic Cache) com medição, não com opinião.
+
+### 2. Medição (antes de mexer)
+
+- **O módulo não usa Redis.** `grep -c redis memory/semantic_cache.py` = **0**;
+  a persistência é JSON em `data/semantic_cache/`. O Redis do desenho original
+  nunca foi implementado — instalar o daemon não mudaria um único acerto.
+- **Embedding custa 8 ms** em regime (p50 de 20 chamadas; a 1ª paga ~2 s de
+  carga do modelo, que acontece no boot).
+- **Paráfrases reais ficam abaixo do corte de 0,95** (MiniLM local):
+  "me diga quem descobriu o brasil" **0,9404** · "quem foi que descobriu o
+  brasil" **0,9252** · "me explica por que o céu é azul" **0,9357**. Só a
+  quase-igual casa: "quem descobriu o Brasil mesmo" **0,9656**. Entidade
+  diferente (previsão SP × Rio) **0,8621**; assunto diferente **0,46–0,49**.
+- **Ponta a ponta** (cache ligado): LLM 1642 ms → repetição exata **29 ms**
+  (cache exato, que já existia) → hit semântico **48 ms** → paráfrase 0,9404
+  pagou **12.473 ms** de LLM. Com o cache desligado, a mesma bateria deu
+  2217 ms / 41 ms e as perguntas de sistema em 40 ms (nem chegam ao LLM).
+
+**Veredito:** o ganho que existe já é entregue pelo `LLMCache` exato; o
+semântico só acrescenta superfície de erro. **Fica desligado**, montável por
+`OD_SEMANTIC_CACHE_ENABLED=1` se o provider de embeddings mudar.
+
+### 3. Defeito encontrado no caminho (corrigido)
+
+A chave de **ambos** os caches era prompt + perfil, **sem o usuário** — e
+`guardian` é o perfil de todo mundo. Duas contas que fizessem a mesma pergunta
+compartilhavam a resposta; no semântico, a busca por similaridade filtrava só
+por perfil, então até a paráfrase de outra pessoa casava. Prova: `LLMCache` e
+`SemanticCache` devolveram "Recife" para a segunda conta.
+
+Correção: `user_id` entra na chave (exato) e vira o campo `user` da entrada
+semântica, **filtrado na busca por similaridade**; as quatro chamadas do
+orquestrador (stream, pipeline e as duas escritas) passam o usuário
+autenticado. Entradas antigas (sem usuário) viram MISS e são regravadas —
+nada de resposta errada.
+
+### 4. Prova
+
+`flutter` não tocado · `.pytest tests`: **6436 passed / 17 skipped / 0 failed**
+(RC=0, 4m43s), incluindo as guardas novas `test_cache_scoped_by_user`,
+`test_user_isolation` e `test_user_isolation_barra_similaridade_entre_contas`.
+Deploy: `od-core` reiniciado com motivo registrado (PID 942890),
+`Semantic Cache desligado` no boot, `/health` no ar, resíduo do experimento
+(`data/semantic_cache/`) removido.
+
+### 5. Arquivos
+
+- `core/orchestrator.py` — `user_id` nas leituras/escritas dos caches
+- `memory/semantic_cache.py` — campo `user` + filtro na similaridade
+- `tests/test_semantic_cache.py`, `tests/test_orchestrator.py` — guardas
+- `docs/ANALISE_SISTEMA_TODO.md` (I1 fechado + achado), `docs/CHANGELOG.md`,
+  `iniciar/`
+
+Sem bump: correção de servidor, app e site intocados.
+
 ## [1.48.1] — MIDIA VERIFICADA POR BADBLOCKS (0 SETORES RUINS) E MIGRAÇÃO FILMES RETOMADA 🜂 (2026-12-08, 1ª parte)
 
 ### 1. O pedido

@@ -9,6 +9,63 @@
 
 ---
 
+## 08/12/2026 — I1 testado e desligado; cache vazava entre contas (corrigido)
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"instala o redis, se não melhorar nada desliga"* (item nº 1 da lista de
+pendências, ordem de antiguidade).
+
+### 1. Medição que decidiu
+
+- **Redis não foi instalado** porque o módulo **não o usa**: `grep -c redis`
+  em `memory/semantic_cache.py` = **0**; a persistência é JSON em
+  `data/semantic_cache/`. Instalar seria daemon ocioso — o próprio TODO já
+  dizia "em processo (sem Redis)".
+- **Embedding:** p50 **8 ms** (20 chamadas; a 1ª paga ~2 s de carga do
+  modelo).
+- **Similaridade (MiniLM local):** paráfrases reais **abaixo** de 0,95
+  ("me diga quem descobriu o brasil" 0,9404 · "quem foi que descobriu o
+  brasil" 0,9252 · "me explica por que o céu é azul" 0,9357); só a
+  quase-igual casa (0,9656). Entidade diferente 0,8621; assunto diferente
+  0,46–0,49.
+- **Ponta a ponta:** ligado — LLM 1642 ms · repetição exata 29 ms · hit
+  semântico 48 ms · paráfrase 0,9404 pagou 12.473 ms. Desligado — 2217 ms /
+  41 ms; perguntas de sistema 40 ms (fastpath, nem passam pelo LLM).
+
+**Veredito: desligado** (o cache exato já entrega o ganho; o semântico só
+acrescenta risco). Ligável por `OD_SEMANTIC_CACHE_ENABLED=1`.
+
+### 2. Defeito encontrado e corrigido (nasceu do experimento)
+
+A chave dos dois caches era prompt + perfil, **sem o usuário** — e `guardian`
+é o perfil de todo mundo. Duas contas que fizesem a mesma pergunta
+compartilhavam a resposta; no semântico a busca por similaridade filtrava só
+perfil, então até paráfrase de outra pessoa casava. **Prova:** `LLMCache` e
+`SemanticCache` devolveram "Recife" para a segunda conta.
+
+**Correção:** `user_id` na chave (exato) e campo `user` filtrado na busca por
+similaridade; as 4 chamadas do orquestrador passam o usuário autenticado.
+Entradas antigas viram MISS e são regravadas.
+
+### Arquivos
+
+- **Modificados:** `core/orchestrator.py`, `memory/semantic_cache.py`,
+  `tests/test_orchestrator.py`, `tests/test_semantic_cache.py`,
+  `docs/ANALISE_SISTEMA_TODO.md` (I1 fechado + achado registrado),
+  `docs/CHANGELOG.md` (2ª parte de 08/12), `iniciar/session.json`,
+  `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-08_conversa_omegadrakon.md`.
+- **Removido:** `data/semantic_cache/` (resíduo do experimento).
+
+### Prova
+
+`pytest tests`: **6436 passed / 17 skipped / 0 failed** (RC=0, 4m43s), com
+`test_cache_scoped_by_user`, `test_user_isolation` e
+`test_user_isolation_barra_similaridade_entre_contas`. Deploy: `od-core`
+reiniciado com motivo (PID 942890), `Semantic Cache desligado` no boot,
+`/health` no ar. Sem bump (app e site intocados).
+
+---
+
 ## 08/12/2026 — Retomada por checkpoint: badblocks limpo e migração Filmes religada
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:

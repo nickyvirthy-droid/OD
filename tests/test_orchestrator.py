@@ -172,6 +172,27 @@ class TestOrchestratorShortCircuits:
         second = await orch.process("alex", "luma", "olá mundo")
         assert second.route == "llm"  # perfil diferente = cache diferente
 
+    async def test_cache_scoped_by_user(self, tmp_path: Path) -> None:
+        """Contas diferentes NÃO compartilham resposta de cache.
+
+        Defeito medido em 08/12/2026: a chave do cache era prompt + perfil,
+        sem o usuário — a mesma pergunta feita por duas contas devolvia a
+        resposta da primeira ("onde eu moro?" de A respondia por B). Perfil
+        não isola conta: `guardian` é o perfil de todo mundo.
+        """
+        cache = _cache(tmp_path)
+        provider = RecordingProvider("qwen", "resposta")
+        orch = Orchestrator(providers=[provider], cache=cache)
+        first = await orch.process("maria", "guardian", "onde eu moro?")
+        assert first.route == "llm"
+        second = await orch.process("tiao", "guardian", "onde eu moro?")
+        assert second.route == "llm", "cache vazou entre contas"
+        assert len(provider.prompts) == 2  # o LLM foi consultado de novo
+        # e a conta de origem continua acertando o próprio cache
+        again = await orch.process("maria", "guardian", "onde eu moro?")
+        assert again.route == "cache"
+        assert again.message == "resposta"
+
     async def test_short_circuit_persiste_a_interacao_no_historico(
         self, tmp_path: Path
     ) -> None:
@@ -245,6 +266,7 @@ class TestCacheNaoServeComando:
             "qual a capital do brasil?",
             "Brasília.",
             profile="guardian",
+            user_id="alex",
             llm_used="gemma-local",
         )
         provider = RecordingProvider("qwen", "resposta do llm")
@@ -1213,7 +1235,9 @@ class TestCacheDeConversa:
         await orch.process("alex", "guardian", self.PERGUNTA)
 
         assert cache_failure_reason(resposta) == ""
-        assert cache.get(self.PERGUNTA, profile="guardian") == resposta
+        assert cache.get(
+            self.PERGUNTA, profile="guardian", user_id="alex"
+        ) == resposta
 
     async def test_aviso_do_turno_cacheado_vira_miss_e_e_apagado(
         self, tmp_path: Path
@@ -1225,7 +1249,7 @@ class TestCacheDeConversa:
             "você vê a confirmação e responde 'sim'."
         )
         cache = _cache(tmp_path)
-        cache.set(self.PERGUNTA, aviso, profile="guardian")
+        cache.set(self.PERGUNTA, aviso, profile="guardian", user_id="alex")
         provider = RecordingProvider("gemini", "resposta nova")
         orch = Orchestrator(
             providers=[provider], history=_history(tmp_path), cache=cache
@@ -1235,7 +1259,9 @@ class TestCacheDeConversa:
 
         assert result.message == "resposta nova"
         assert len(provider.prompts) == 1
-        assert cache.get(self.PERGUNTA, profile="guardian") == "resposta nova"
+        assert cache.get(
+            self.PERGUNTA, profile="guardian", user_id="alex"
+        ) == "resposta nova"
 
     async def test_guarda_nao_quebra_o_cache_normal(self, tmp_path: Path) -> None:
         """Resposta comum (inclusive do modelo local) continua cacheável.
@@ -1252,7 +1278,9 @@ class TestCacheDeConversa:
 
         await orch.process("alex", "guardian", self.PERGUNTA)
 
-        assert cache.get(self.PERGUNTA, profile="guardian") == "O mar está calmo hoje."
+        assert cache.get(
+            self.PERGUNTA, profile="guardian", user_id="alex"
+        ) == "O mar está calmo hoje."
 
     async def test_resposta_de_nuvem_continua_sendo_cacheada(
         self, tmp_path: Path
@@ -1264,7 +1292,9 @@ class TestCacheDeConversa:
         )
 
         await orch.process("alex", "guardian", self.PERGUNTA)
-        assert cache.get(self.PERGUNTA, profile="guardian") == "O mar de Ubatuba é calmo."
+        assert cache.get(
+            self.PERGUNTA, profile="guardian", user_id="alex"
+        ) == "O mar de Ubatuba é calmo."
 
         # segunda vez: não chama o modelo
         outro = RecordingProvider("gemini", "não deveria ser chamado")
@@ -1279,6 +1309,7 @@ class TestCacheDeConversa:
             self.PERGUNTA,
             "[INFO] Limpeza solicitada no dia 01",
             profile="guardian",
+            user_id="alex",
         )
         provider = RecordingProvider("gemini", "resposta nova e limpa")
         orch = Orchestrator(
@@ -1291,7 +1322,9 @@ class TestCacheDeConversa:
         assert result.cached is not True
         assert len(provider.prompts) == 1
         # a entrada inválida foi APAGADA; o cache guarda a resposta NOVA
-        guardado = cache.get(self.PERGUNTA, profile="guardian")
+        guardado = cache.get(
+            self.PERGUNTA, profile="guardian", user_id="alex"
+        )
         assert guardado == "resposta nova e limpa"
         assert "[INFO]" not in (guardado or "")
 
@@ -1301,6 +1334,7 @@ class TestCacheDeConversa:
             "crie um compromisso às 15h",
             "Compromisso criado com sucesso.",
             profile="guardian",
+            user_id="alex",
         )
         provider = RecordingProvider("gemini", "Sobre o que você quer falar?")
         orch = Orchestrator(
@@ -1332,7 +1366,8 @@ class TestCacheDeConversa:
     ) -> None:
         cache = _cache(tmp_path)
         cache.set(
-            self.PERGUNTA, "O mar de Ubatuba é calmo.", profile="guardian"
+            self.PERGUNTA, "O mar de Ubatuba é calmo.", profile="guardian",
+            user_id="alex",
         )
         provider = RecordingProvider("gemini", "não deveria ser chamado")
         orch = Orchestrator(

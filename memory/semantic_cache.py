@@ -48,6 +48,10 @@ class SemanticCacheEntry:
     prompt: str
     response: str
     profile: str = ""
+    # Conta que gerou a entrada. Perfil NÃO isola conta (todo mundo é
+    # `guardian`): sem este campo a busca por similaridade devolvia a
+    # resposta de outra pessoa (defeito medido em 08/12/2026).
+    user: str = ""
     llm_used: str = ""
     tokens_used: int = 0
     use_count: int = 1
@@ -62,6 +66,7 @@ class SemanticCacheEntry:
             "prompt": self.prompt,
             "response": self.response,
             "profile": self.profile,
+            "user": self.user,
             "llm_used": self.llm_used,
             "tokens_used": self.tokens_used,
             "use_count": self.use_count,
@@ -78,6 +83,7 @@ class SemanticCacheEntry:
             prompt=data.get("prompt", ""),
             response=data.get("response", ""),
             profile=data.get("profile", ""),
+            user=data.get("user", ""),
             llm_used=data.get("llm_used", ""),
             tokens_used=data.get("tokens_used", 0),
             use_count=data.get("use_count", 1),
@@ -167,7 +173,7 @@ class SemanticCache:
         return dot / (norm_a * norm_b)
 
     def _find_best_match(
-        self, query_embedding: list[float], profile: str
+        self, query_embedding: list[float], profile: str, user: str = ""
     ) -> Optional[SemanticCacheEntry]:
         """Busca linear por melhor match (otimizar com índice vetorial futuramente)."""
         best_entry = None
@@ -176,6 +182,8 @@ class SemanticCache:
         for entry in self._entries.values():
             if entry.profile != profile:
                 continue
+            if entry.user != user:
+                continue  # conta diferente nunca casa, nem por similaridade
             if self._is_expired(entry):
                 continue
             score = self._cosine_similarity(query_embedding, entry.embedding)
@@ -201,6 +209,7 @@ class SemanticCache:
         3. Miss
         """
         profile = str(params.get("profile") or self._profile)
+        user = str(params.get("user_id") or "")
 
         # 1. Cache exato primeiro (se disponível)
         if self._llm_cache is not None:
@@ -238,7 +247,7 @@ class SemanticCache:
                     return entry.response
 
             # Busca por similaridade
-            match = self._find_best_match(query_embedding, profile)
+            match = self._find_best_match(query_embedding, profile, user)
             if match is not None:
                 match.use_count += 1
                 match.last_used_ts = time.time()
@@ -269,6 +278,7 @@ class SemanticCache:
         """Armazena resposta com embedding do prompt."""
         key = self._make_key(prompt, **params)
         profile = str(params.get("profile") or self._profile)
+        user = str(params.get("user_id") or "")
         normalized = prompt.strip()
 
         # Gera embedding
@@ -305,6 +315,7 @@ class SemanticCache:
                 prompt=normalized,
                 response=response,
                 profile=profile,
+                user=user,
                 llm_used=llm_used,
                 tokens_used=tokens_used,
                 embedding=embedding,
