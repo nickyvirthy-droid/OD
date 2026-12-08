@@ -81,8 +81,35 @@ pipeline e as duas escritas) passam o usuário autenticado. Entradas antigas
   desligado (OD_SEMANTIC_CACHE_ENABLED=0)`, `/health` no ar.
 - Resíduo do experimento removido (`data/semantic_cache/`).
 
-## 4. Próximo da sequência
+## 4. "Continue. diminua o descanso para meia hora" (09:05)
 
-Nº 2 **connection pools globais** (fechável por medição) e nº 3 **sync
-semanal** (depende do dono escolher dia/hora). Migração Filmes segue rodando em
-paralelo (147 re-encodes com 2 h de descanso).
+**Descanso da migração:** `DESCANSO_PADRAO_S` 7200 → **1800 s** em
+`tools/migrar_filmes.py` (docstring e comentário registram a ordem). Unidade
+reiniciada com as pendências de agora — **158** (146 re-encode 62 G · 12 remux
+14 G), PID 964936; `Amores Eletronicos.avi` em conversão. Nenhum descanso
+perdido: o primeiro filme (`A Vida é Bela`, 365 s) já havia concluído.
+
+### Item nº 2 — conexões/pools: fechado por medição
+
+- **DB:** pool já existe — `storage/database.py` (`ConnectionPool` e
+  `PostgresConnectionPool`), `pool_size=5` no launcher, auto-cura desde 01/10;
+  boot loga `backend=postgres`.
+- **HTTP:** nenhuma chamada `requests.*` em produção; **6** respostas de LLM e
+  **11** mensagens em 24 h. Handshake TLS medido: 60–90 ms (groq), 130–210 ms
+  (Google) → keep-alive valeria **< 2 s/dia**. Telegram: 0,6–1,8 s por conexão
+  nova, mas fora do caminho da resposta.
+- **Redis:** não existe (I1 encerrado desligado hoje).
+- Reabre com > ~100 chamadas HTTP/min, Redis em uso, ou atraso perceptível em
+  aviso.
+
+### Item nº 14 — VRAM no comparador: fechado
+
+Sem GPU dedicada (`lspci` = Intel HD Graphics 530; iGPU usa RAM do sistema) e
+`llama-server` sobe **sem `-ngl`** → 0 camadas em GPU. Não há VRAM a medir.
+Reabre com GPU dedicada e `-ngl > 0` (o lugar da coluna segue o `_snapshot()`).
+
+## 5. Próximo da sequência
+
+Nº 3 **sync semanal** (depende do dono escolher dia/hora); depois nº 4
+(Bluetooth, celular na mão), nº 5–7 (compras) e nº 17 (`analise/`, 18 arquivos).
+Migração Filmes segue rodando em paralelo, agora com 30 min de descanso.

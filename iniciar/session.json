@@ -1,5 +1,16 @@
 {
 
+  "descanso_30min_e_itens_2_14_2026_12_08": {
+    "updated_at": "2026-12-08T09:15:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'continue. diminua o descanso para meia hora'.",
+    "descanso_migracao": "tools/migrar_filmes.py DESCANSO_PADRAO_S 7200 -> 1800 (30 min). Unidade reiniciada 09:05 com 158 pendentes (146 reencode 62 G + 12 remux 14 G), PID 964936; Amores Eletronicos.avi em conversao. Nenhum descanso perdido: o 1o filme (A Vida e Bela, 365 s) ja tinha concluido.",
+    "item2_pools": "FECHADO por medicao: (a) pool de DB ja existe (storage/database.py ConnectionPool + PostgresConnectionPool, pool_size=5, auto-cura desde 01/10, boot loga backend=postgres); (b) HTTP sem cliente de alto volume: 0 requests.* em producao, 6 respostas de LLM e 11 mensagens em 24 h, handshake TLS 60-90 ms (groq) / 130-210 ms (Google) => keep-alive < 2 s/dia; Telegram 0,6-1,8 s por conexao mas fora do caminho da resposta; (c) Redis nao existe (I1 encerrado desligado). Criterio de reabertura: >100 chamadas HTTP/min, Redis em uso, ou atraso perceptivel em aviso.",
+    "item14_vram": "FECHADO: sem GPU dedicada (lspci Intel HD Graphics 530, iGPU usa RAM) e llama-server sem -ngl (0 camadas em GPU, --ctx-size 8192 -t 4). Nao ha VRAM a medir. Reabre com GPU dedicada e -ngl > 0.",
+    "prova": "DESCANSO_PADRAO_S lido do modulo = 1800 s; unidade active com ffmpeg em conversao; AST ok.",
+    "proximo": "Nº 3 sync semanal (dono escolhe dia/hora); depois Bluetooth (celular), compras e analise/."
+  },
+
   "i1_cache_semantico_e_isolamento_2026_12_08": {
     "updated_at": "2026-12-08T08:55:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -8494,10 +8505,10 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-12-08T08:55:00-03:00",
-  "topic": "OmegaDrakon: I1 (cache semântico) fechado DESLIGADO por medição + defeito de vazamento de cache entre contas corrigido.",
-  "next": "Seguir a lista de pendências por antiguidade: nº 2 connection pools (fechável por medição) e nº 3 sync semanal (depende do dono); acompanhar a migração Filmes em paralelo.",
-  "last_turn": "2026-12-08 08:55 — I1 testado de verdade: Redis não é usado pelo módulo (não instalado), paráfrases reais ficam abaixo de 0,95 e o cache exato já resolve a repetição em 29-41 ms; desligado. No caminho, achei e corrigi o vazamento de cache entre contas (user_id na chave e na similaridade); gate 6436/17/0.",
+  "updated_at": "2026-12-08T09:15:00-03:00",
+  "topic": "OmegaDrakon: descanso da migração para 30 min; itens 2 (pools) e 14 (VRAM) fechados por medição.",
+  "next": "Seguir a lista por antiguidade: nº 3 sync semanal (dono escolhe dia/hora), nº 4 Bluetooth (celular), nº 5-7 compras, nº 17 analise/ (18 arquivos, regra 22); acompanhar a migração Filmes com 30 min de descanso.",
+  "last_turn": "2026-12-08 09:15 — descanso da migração reduzido para 30 min e unidade reiniciada com 158 pendentes; item 2 (pools: DB já tem pool, HTTP sem volume, sem Redis) e item 14 (VRAM imensurável: llama sem -ngl) fechados com números.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

@@ -9,6 +9,54 @@
 
 ---
 
+## 08/12/2026 — Descanso da migração para 30 min; itens 2 e 14 fechados por medição
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedidos do dono:
+*"continue. diminua o descanso para meia hora"*.
+
+### 1. Descanso da migração: 2 h → 30 min
+
+`tools/migrar_filmes.py`: `DESCANSO_PADRAO_S` 7200 → **1800** (docstring e
+comentário registram a ordem de 08/12). A unidade foi reiniciada às 09:05 com
+as pendências atuais — **158** (146 re-encode 62 G · 12 remux 14 G), PID
+964936; `Amores Eletronicos.avi` em conversão. O primeiro filme já tinha
+concluído (`A Vida é Bela`, 365 s), então nenhum descanso foi perdido.
+
+### 2. Item nº 2 — connection pools globais: FECHADO por medição
+
+- **DB:** o pool **já existe** (`storage/database.py`: `ConnectionPool` para
+  SQLite e `PostgresConnectionPool`), montado no launcher com `pool_size=5` e
+  auto-cura desde 01/10; o boot loga `backend=postgres`.
+- **HTTP:** **0** chamadas `requests.*` em produção (tudo em stdlib `urllib`),
+  **6** respostas de LLM e **11** mensagens em 24 h. Handshake TLS medido:
+  **60–90 ms** (groq), **130–210 ms** (Google) → keep-alive economizaria
+  **< 2 s/dia**. Telegram paga **0,6–1,8 s** por conexão nova, mas o aviso sai
+  em thread fora do caminho da resposta.
+- **Redis:** não existe; o I1 foi encerrado desligado hoje — nada a agrupar.
+- **Critério de reabertura** registrado: > ~100 chamadas HTTP/min, Redis em
+  uso, ou aviso de Telegram atrasando algo perceptível.
+
+### 3. Item nº 14 — VRAM por modelo no comparador: FECHADO
+
+Medido: sem `nvidia-smi` e sem GPU dedicada (`lspci` = **Intel HD Graphics
+530**, iGPU que usa a RAM do sistema); `llama-server` roda **sem `-ngl`**
+(0 camadas em GPU) com `--ctx-size 8192 -t 4`. Não há VRAM para medir porque o
+modelo não usa. Reabre se entrar GPU dedicada com `-ngl > 0`.
+
+### Arquivos
+
+- **Modificados:** `tools/migrar_filmes.py`,
+  `docs/ANALISE_SISTEMA_TODO.md` (itens 2 e 14 fechados, fila viva de 07/12
+  atualizada), `iniciar/session.json`, `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-08_conversa_omegadrakon.md`.
+
+### Prova
+
+`DESCANSO_PADRAO_S` lido do módulo = **1800 s (30 min)**; unidade active e
+`ffmpeg` rodando no próximo filme; AST do script OK.
+
+---
+
 ## 08/12/2026 — I1 testado e desligado; cache vazava entre contas (corrigido)
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:

@@ -644,8 +644,20 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 - [x] F3: ganhos reais encontrados e medidos: cache do APK em `/app/version`
       (215× no p50) e `request_queue_size` 5→128 (máx 1,03 s → 20 ms)
 - [x] F3: monitor contínuo de p50/p95 (timer 5 min + check `latencia` no `/health`)
-- [ ] Connection pools globais (HTTP, DB, Redis) — **sem demanda medida**;
-      reabrir quando existir cliente HTTP de alto volume ou Redis (I1/R1)
+- [x] Connection pools globais (HTTP, DB, Redis) — **FECHADO 08/12 por
+      medição.** (a) **DB: o pool já existe e está em uso** —
+      `storage/database.py` tem `ConnectionPool` (SQLite) e
+      `PostgresConnectionPool`, montado no launcher com `pool_size=5` e
+      auto-cura desde 01/10; o boot loga `backend=postgres`. (b) **HTTP: não
+      há cliente de alto volume** — 0 chamadas `requests.*` em produção (tudo
+      em stdlib `urllib`), 6 respostas de LLM e 11 mensagens nas últimas 24 h;
+      handshake TLS medido em **60–90 ms** (groq) e **130–210 ms** (Google) →
+      keep-alive economizaria **< 2 s/dia**. O Telegram paga **0,6–1,8 s** por
+      conexão nova, mas o aviso sai em thread fora do caminho da resposta.
+      (c) **Redis: não existe** e o I1 foi encerrado desligado (08/12), então
+      não há o que agrupar. **Critério de reabertura:** cliente HTTP com mais
+      de ~100 chamadas/min, Redis em uso, ou o aviso do Telegram passar a
+      atrasar algo que o dono percebe.
 
 ### Semana 5-6: Memory Layer (Fase 1) — **F4 FASE 1 ENTREGUE em 10/11**
 - [x] F4: `core/memory_layer.py` com MemoryGraph em SQLite — **sem embeddings**
@@ -1354,10 +1366,14 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       **Ressalva documentada:** as chamadas rodam em paralelo, então o número
       é do servidor inteiro (como a máquina é compartilhada com o od-core,
       ele não isola o modelo).
-- [ ] **VRAM por modelo no comparador** — não medido e hoje imensurável:
-      o LLM local roda em CPU e não há contador de GPU exposto
-      (`nvidia-smi` ausente). Reabrir quando entrar GPU; o lugar é
-      `_snapshot()`.
+- [x] **VRAM por modelo no comparador** — **FECHADO 08/12: imensurável e
+      irrelevante hoje.** Medido: não há `nvidia-smi` nem GPU dedicada
+      (`lspci` = **Intel HD Graphics 530**, iGPU que usa a RAM do sistema —
+      não existe contador de VRAM) e o `llama-server` roda **sem `-ngl`**
+      (arg linha: `-m …qwen2.5-coder-3b…gguf --ctx-size 8192 -t 4`), ou seja,
+      **0 camadas em GPU**. Não há VRAM para medir porque o modelo não usa.
+      **Critério de reabertura:** entrar GPU dedicada e subir o llama com
+      `-ngl > 0`; o lugar da coluna segue sendo o `_snapshot()`.
 - [x] Task Queue: manter as tasks **concluídas visíveis** na API com retenção
       limitada — **ENTREGUE 14/11** (histórico em `completed/`, poda automática,
       `OD_TASK_QUEUE_KEEP_COMPLETED=200`)
@@ -2264,9 +2280,9 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
 
 ### Fila viva em 07/12 (na ordem em que deve ser feita)
 
-1. **`badblocks` da MIDIA** — em andamento (iniciado 19:38, ~2 h); ver §2.
-2. **Mover o cabo do HD Arquivos para porta USB 3.0** — 5 min do dono; `sdc` está em 480 Mbps contra 5.000 da MIDIA, lendo a 39-41 MB/s contra 121-128 MB/s.
-3. **Retomar a migração dos filmes** (159 restantes: 147 reencode de 63 G + 12 remux de 14 G) — só **depois** da varredura, que usa o mesmo disco; pipeline retomável e agora cede a vez (nice/ionice + PSI).
+1. ~~**`badblocks` da MIDIA**~~ — **CONCLUÍDO 07/12 22:11: 0 setores ruins** (ver §4).
+2. ~~**Mover o cabo do HD Arquivos para porta USB 3.0**~~ — **FEITO 07/12: 39,4 → 99,5 MB/s** (2,5×, as duas HDs nas azuis traseiras).
+3. ~~**Retomar a migração dos filmes**~~ — **RODANDO desde 08/12** como `od-migracao-filmes` (158 pendentes em 09:05); o descanso caiu de 2 h para **30 min** a pedido do dono (08/12), com o gasto de CPU limitado por nice/ionice + PSI.
 4. **Jellyfin** — **bloqueado em decisão do dono** (organização das bibliotecas); ele mesmo pediu "não agora".
 5. **Stirling-pdf no auto-estacionar** — precisa ligar o access log do Jetty, o que exige **recriar o container** (estado externo, só com ordem).
 6. ~~**Declarar `sentence-transformers`** no `pyproject.toml`/`requirements.txt`~~ — **FEITO 07/12 como extra opcional, não dependência dura.** Verificado que `core/embeddings.py` importa o pacote **dentro do provider local** (linha 87), com fallback quando falta, e que `tests/test_embed_hybrid_cobertura.py` **falseia o módulo** — então ele nunca foi requisito de instalação. Declarar como dependência normal puxaria **`torch` (~1,2 GB)** para todo mundo, inclusive quem só usa o provider remoto. Criado o extra `local-embeddings` no `pyproject.toml`, fora do `full` de propósito.

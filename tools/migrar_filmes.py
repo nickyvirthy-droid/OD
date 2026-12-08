@@ -13,7 +13,8 @@ padronizando no formato escolhido pelo dono (07/12, discussão de formato):
                    vídeo, só disco.
   3. **reencode**— codec antigo (mpeg4/wmv1/vp8): libx264 → h264 em mkv.
                    É a fase PESADA e ela obedece o ritmo do dono:
-                   **um filme, descansa `--descanso` (padrão 7200 s = 2 h)**.
+                   **um filme, descansa `--descanso` (padrão 1800 s = 30 min
+                   desde 08/12/2026; era 2 h).**
 
 Por que reencodar SÓ os antigos (medido em 07/12): 319 de 412 vídeos já são
 h264 — direct play na transmissão, não há o que ganhar reencodando (e CPU
@@ -34,6 +35,7 @@ Uso:
     python3 tools/migrar_filmes.py                    # roda tudo, no ritmo
     python3 tools/migrar_filmes.py --fase reencode    # só uma fase
     python3 tools/migrar_filmes.py --descanso 3600    # 1 h entre filmes
+    python3 tools/migrar_filmes.py --descanso 0       # sem descanso
     python3 tools/migrar_filmes.py --apagar-fontes    # limpeza (final)
 
 Estado: data/migracao_filmes/{state.json,log.txt}
@@ -66,7 +68,9 @@ CODECS_MODERNOS = {"h264", "hevc"}
 # mpeg/mpg, m2ts e ogv existem na casa e também precisam entrar no pipeline.
 EXT_VIDEO = {".mkv", ".mp4", ".avi", ".wmv", ".webm", ".mov", ".flv", ".ts",
              ".m4v", ".3gp", ".vob", ".rmvb", ".mpeg", ".mpg", ".m2ts", ".ogv"}
-DESCANSO_PADRAO_S = 7200  # ordem do dono: "faz um filme, descansa duas horas"
+# Ordem do dono (07/12): "faz um filme, descansa duas horas"; reduzida em
+# 08/12 para meia hora ("diminua o descanso para meia hora").
+DESCANSO_PADRAO_S = 1800
 TOLERANCIA_DURACAO_S = 1.5
 
 # Proteção do host (07/12/2026): a máquina tem 8 GB e roda o stack inteiro
