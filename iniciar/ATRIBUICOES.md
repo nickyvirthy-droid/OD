@@ -6711,3 +6711,14 @@ contras: canal local `ntfy` como sink do notifier; PWA offline na LAN (contra
 medido: service worker só em contexto seguro — `http://192.168.0.205` não
 registra); separar pendências por quem decide. Nada implementado; discussão do
 item 1 (Comunicação) aberta.
+
+---
+
+**Canal local ntfy (08/12, Freebuff/Buffy):** `integrations/ntfy.py` novo
+(`publicar` + `montar_ntfy`), sink ligado em `build_notifier` (Telegram e ntfy
+recebem os mesmos alertas; `OD_NTFY_URL` vazio mantém tudo como era), container
+`od-ntfy` (ntfy v2.38.4) em `127.0.0.1:2586` + `192.168.0.205:2586`
+(`docker/ntfy-server.yml`, tópico aleatório no `.env` e na allowlist do espelho),
+`tests/test_ntfy.py` 13 testes. Gate **6432 passed / 24 skipped / 0 failed**;
+restart verde (MainPID 1300671, NRestarts=0, /health up 37 checks, 0 err) e o
+alerta real de `restart` chegou no tópico. Pendente no item: vigia externo e PWA.

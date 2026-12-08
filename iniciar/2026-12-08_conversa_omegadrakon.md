@@ -432,3 +432,38 @@ TODO (regra 21), cada uma com prós e contras explícitos:
 **Estado:** nada implementado neste turno; a lista de pendências (14) foi
 apresentada a partir de `docs/PENDENCIAS.md` (regra 32 — leitura, não nova
 pesquisa) e a discussão do item 1 (Comunicação) aberta com o dono.
+
+## 19. Canal local ntfy entregue (15h5x)
+
+Ordem: *"Implementar o ntfy no servidor replicando todos os alertas do
+notifier"*. O Telegram deixou de ser o único canal.
+
+**Código:** `integrations/ntfy.py` (novo) — `publicar()` bloqueante, best-effort,
+`True` só em 2xx; `montar_ntfy(env)` devolve sink assíncrono (HTTP em
+`asyncio.to_thread`), `None` sem `OD_NTFY_URL`; texto truncado em 3500 bytes;
+`Title`/`Tags` por header; `Bearer` opcional. `runtime/launcher.py`:
+`build_notifier` inclui o sink ao lado do Telegram — as sondas não mudaram.
+
+**Serviço:** `docker/tools-compose.yaml` ganhou `ntfy` → container **`od-ntfy`**
+(`binwiederhier/ntfy:v2.38.4`), bind `127.0.0.1:2586` + `192.168.0.205:2586`,
+cache em `/home/alex/omegadrakon-tools/ntfy`, 128 MB. Config em
+`docker/ntfy-server.yml` (48 h de cache, sem signup/login). Tópico **aleatório**
+(`od-` + 16 hex) só no `.env` (`OD_NTFY_URL`, `OD_NTFY_TOPIC`), incluído na
+allowlist do espelho do cofre.
+
+**Provas:**
+- `tests/test_ntfy.py` **13 passed** (servidor HTTP real: corpo, escape de
+  tópico, Bearer, truncamento, 500→False, porta fechada→False sem exceção, sink
+  async, `build_notifier` com/sem URL e com Telegram junto).
+- Gate completo: **6432 passed / 24 skipped / 0 failed** (295 s).
+- Vivo: `od-ntfy` Up; `/v1/health` **200** em `127.0.0.1` e em `192.168.0.205`;
+  publicação pelo sink real e leitura de volta OK.
+- **Prova de ponta a ponta:** depois do restart verde (`MainPID 1300671`,
+  `NRestarts=0`, `/health` up 37 checks, zero `err`), o tópico recebeu o alerta
+  real do notifier: `🟡 [WARN] restart — Sistema foi reiniciado (PID mudou…)`.
+
+**Limites:** tópico é a única credencial na LAN (auth de verdade fica como
+próximo passo); cobre internet fora, **não** servidor desligado; PWA offline
+segue bloqueado (service worker só em contexto seguro).
+
+**Ainda no item 1:** vigia independente em outro aparelho e o PWA.

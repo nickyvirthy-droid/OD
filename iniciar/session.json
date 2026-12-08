@@ -1,4 +1,14 @@
 {
+  "canal_local_ntfy_2026_12_08": {
+    "updated_at": "2026-12-08T15:55:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'Implementar o ntfy no servidor replicando todos os alertas do notifier'.",
+    "feito": "integrations/ntfy.py (novo): publicar() bloqueante best-effort (True so em 2xx) e montar_ntfy(env) devolvendo sink async (HTTP em asyncio.to_thread), None sem OD_NTFY_URL; texto truncado em 3500 bytes; Title/Tags por header; Bearer opcional. runtime/launcher.py: build_notifier inclui o sink junto do Telegram, sem mudar sondas. docker/tools-compose.yaml: servico ntfy -> container od-ntfy (binwiederhier/ntfy:v2.38.4), bind 127.0.0.1:2586 + 192.168.0.205:2586, cache em /home/alex/omegadrakon-tools/ntfy, mem_limit 128m. docker/ntfy-server.yml novo (cache 48h, sem signup/login). Topico aleatorio od-+16 hex so no .env (OD_NTFY_URL/OD_NTFY_TOPIC) e incluido na allowlist do vault_env_mirror.",
+    "provas": "tests/test_ntfy.py 13 passed (servidor HTTP real: corpo, escape de topico, Bearer, truncamento, 500 -> False, porta fechada -> False sem excecao, sink async, build_notifier com/sem URL e com Telegram junto). Gate completo 6432 passed / 24 skipped / 0 failed (295 s). Vivo: od-ntfy Up, /v1/health 200 em 127.0.0.1 e em 192.168.0.205, publicacao e leitura de volta OK. Prova de ponta a ponta: apos restart verde (MainPID 1300671, NRestarts=0, /health up 37 checks, zero err) o topico recebeu o alerta real de restart do notifier.",
+    "limites": "Topico e a unica credencial na LAN (auth-file/deny-all fica para depois); cobre internet fora, nao servidor desligado (container mora nele); PWA offline segue bloqueado (service worker so em contexto seguro).",
+    "item_1_restante": "Vigia independente em outro aparelho (avisar quando o servidor cair) e decisao sobre PWA/HTTPS.",
+    "arquivos": ["integrations/ntfy.py (novo)", "tests/test_ntfy.py (novo)", "runtime/launcher.py", "docker/tools-compose.yaml", "docker/ntfy-server.yml (novo)", "vault_env_mirror.py", "docs/CHANGELOG.md", "docs/ANALISE_SISTEMA_TODO.md", "docs/PENDENCIAS.md", "iniciar/ATRIBUICOES.md", "iniciar/2026-12-08_conversa_omegadrakon.md", "iniciar/session.json", ".env (nao versionado)"]
+  },
 
   "sugestoes_no_todo_com_pros_contras_2026_12_08": {
     "updated_at": "2026-12-08T15:05:00-03:00",
@@ -8,7 +18,6 @@
     "achado": "PWA offline tem contra medido: service worker so registra em contexto seguro — em http://192.168.0.205 o navigator.serviceWorker e undefined (MDN/W3C: excecoes https, localhost, 127.0.0.0/8). Exigiria Tailscale HTTPS ou mkcert com CA no celular.",
     "estado": "Nada implementado. Lista das 14 lida de docs/PENDENCIAS.md (regra 32) e discussao do item 1 (Comunicacao / segundo no na LAN) aberta com o dono."
   },
-
   "regra_32_lista_viva_de_pendencias_2026_12_08": {
     "updated_at": "2026-12-08T14:45:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -17,7 +26,6 @@
     "criado": "docs/PENDENCIAS.md com as 14 abertas (datas ja medidas 12/11 -> 08/12), tipo e ponteiro para a secao do TODO, mais 5 fechadas de hoje. TODO 4 aponta para a lista.",
     "item_1_comunicacao": "Apenas medido: ProactiveNotifier aceita multiplos sinks (build_notifier, integrations/notifier.py:1149), entao o canal local entra como sink. Proximo passo registrado: integrations/ntfy.py (OD_NTFY_URL/OD_NTFY_TOPIC, best-effort), ligacao em build_notifier, servico od-ntfy no docker/tools-compose.yaml SEM subir (container exige ordem) e testes. Nenhum arquivo de codigo alterado neste turno."
   },
-
   "regra_31_compra_nao_e_pendencia_2026_12_08": {
     "updated_at": "2026-12-08T14:25:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -27,7 +35,6 @@
     "todo_ajustado": "Bluetooth marcado como resolvido/compra; 'Backup fora da maquina' fechado apontando para COMPRAS #3 (software ja provado); item de Comunicacao separado entre compra condicionada (LoRa) e software (segundo no na LAN, segue pendente); P2 #9, o balanco e a fila viva apontam para docs/COMPRAS.md; o item antigo 'Bluetooth pairing' da revisao de 07/12 foi riscado com a evidencia. Abertos no TODO: 16 -> 14, nenhum de compra.",
     "docs_ajustados": "docs/CONTINUIDADE.md 4 ganhou o aviso de que a lista canonica e docs/COMPRAS.md e as duas secoes de compra futura (medidores, Bluetooth) apontam para os numeros 2 e 1."
   },
-
   "bluetooth_teste_real_celular_2026_12_08": {
     "updated_at": "2026-12-08T14:05:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -38,7 +45,6 @@
     "estado_final": "Nada pareado. pairable voltou a off (estava off). bluetooth.service nao foi reiniciado. /tmp limpo.",
     "registro": "TODO: checkbox do Bluetooth fechado como [x] com a prova. docs/ARCHITECTURE_v2.md 4.4 ganhou a tabela do teste real. docs/CONTINUIDADE.md 4 ganhou 'Compra futura - adaptador Bluetooth 4.0+/5.x' (conferir chip: muitos 0a12:0001 se anunciam como 4.0 e respondem 2.0)."
   },
-
   "bluetooth_pin_causa_medida_2026_12_08": {
     "updated_at": "2026-12-08T13:50:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -50,7 +56,6 @@
     "estado": "Checkbox segue aberto: falta o teste fisico com o celular. Se falhar mesmo com agente, o limite e o dongle 2.0 (SSP/LE) e a saida e dongle 4.0+/5.x, nao outro PIN.",
     "nao_alterado": "Nada no host: bluetooth.service intocado, pairable nao foi ligado, nenhum pareamento tentado (sem aparelho)."
   },
-
   "nobreak_fechado_e_medidores_compra_futura_2026_12_08": {
     "updated_at": "2026-12-08T13:30:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -69,7 +74,6 @@
     "nao_alterado": "core/energia.py segue intocado (defeito dos containers medido em 07/12); nenhuma compra, nenhum sensor instalado, nenhuma porta aberta.",
     "proximo": "Sequencia: aguardar o dono escolher o proximo item da lista; energia so volta quando o inventario por foto fechar (ou se ele pedir o conserto do vigia)."
   },
-
   "ordem_das_regras_e_lista_de_pendencias_2026_12_08": {
     "updated_at": "2026-12-08T11:20:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -79,7 +83,6 @@
     "entrega": "Lista das 18 pendencias abertas ordenada por antiguidade, com data de entrada no TODO medida por git blame das linhas '- [ ]' em docs/ANALISE_SISTEMA_TODO.md (HEAD ab977a2). Nada foi executado neste turno.",
     "proximo": "Aguardar o dono escolher qual pendencia da lista atacar; sem ordem, nao executar item algum."
   },
-
   "portas_regeradas_e_nobreak_sensores_2026_12_08": {
     "updated_at": "2026-12-08T10:40:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -97,7 +100,6 @@
     "nobreak": "TODO ja registrava (21/11) que o Intelbras Attiv 1500 VA em uso nao tem USB nem serial. Medido agora: lsusb sem nenhum HID de nobreak; NUT nao instalado; upsc/upsmon/nut-scanner ausentes => nao ha o que ler no aparelho. A pendencia muda de 'comprar nobreak' para 'detectar a queda de energia' (presenca de rede + tempo, nao carga de bateria). Falta o dono informar o modelo exato da etiqueta.",
     "proximo": "Dono escolher: caminho do sensor de energia (a decidir com o modelo do nobreak) ou o proximo item da lista por antiguidade (1 Bluetooth ou 6-8 inventario/APK/Meta)."
   },
-
   "homebox_ficha_tecnica_e_vigia_energia_2026_12_08": {
     "updated_at": "2026-12-08T10:55:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -130,7 +132,6 @@
     ],
     "proximo": "Dono decidir sobre o vigia (filtrar ancoras para a LAN e escolher testemunhas de parede, ou sensor externo) e confirmar modelo de roteador/AP para fechar as fichas."
   },
-
   "analise_caixa_entrada_2026_12_08": {
     "updated_at": "2026-12-08T10:05:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -140,7 +141,6 @@
     "entregue": "docs/PORTAS.md novo + 8 checkboxes no TODO (7 aguardam decisao do dono).",
     "proximo": "Regerar docs/PORTAS.md medido (retrato de 29/10); decisoes do dono sobre chaves, documentos sigilosos, binarios, marca e sobras; Bluetooth depende do celular."
   },
-
   "sync_semanal_so_alerta_2026_12_08": {
     "updated_at": "2026-12-08T09:42:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -149,7 +149,6 @@
     "prova": "Execucao real 08/12 09:37: Result=success, telegram=ok, mensagem com '2 coisa(s) fora do normal' (arvore suja + disco Arquivos em 7,9% livres). Testes do resumo 6 -> 13; rodada com tests/test_systemd_units.py = 23 passed.",
     "proximo": "Itens por antiguidade: nº 4 Bluetooth (celular na mao), nº 5-7 compras/decisões, nº 17 analise/. O espaco do HD Arquivos (7,9% livres) agora aparece como alarme semanal."
   },
-
   "sync_semanal_domingo_20h_2026_12_08": {
     "updated_at": "2026-12-08T09:30:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -159,7 +158,6 @@
     "prova": "Execucao manual 08/12 09:25: Result=success, ExecMainStatus=0, resumo_semanal: telegram=ok; mensagem com health up (37 checks), 324 prontos / 158 pendentes, 11 pendencias abertas. 6 testes novos em tests/test_resumo_semanal.py + 1 guarda em tests/test_systemd_units.py (16 passed).",
     "proximo": "Itens por antiguidade: nº 4 Bluetooth (celular na mao), nº 5-7 compras/decisions, nº 17 analise/ (18 arquivos, regra 22). Migracao Filmes segue com 30 min de descanso."
   },
-
   "descanso_30min_e_itens_2_14_2026_12_08": {
     "updated_at": "2026-12-08T09:15:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -170,7 +168,6 @@
     "prova": "DESCANSO_PADRAO_S lido do modulo = 1800 s; unidade active com ffmpeg em conversao; AST ok.",
     "proximo": "Nº 3 sync semanal (dono escolhe dia/hora); depois Bluetooth (celular), compras e analise/."
   },
-
   "i1_cache_semantico_e_isolamento_2026_12_08": {
     "updated_at": "2026-12-08T08:55:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -8294,15 +8291,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2248667,
-      "commit": "dac8ef8",
-      "branch": "master",
-      "iniciado_em": "2026-11-30T13:18:55-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2295381,
       "commit": "faf7fa3",
       "branch": "master",
@@ -8563,6 +8551,16 @@
       "commit": "b7258fa",
       "branch": "master",
       "iniciado_em": "2026-12-08T08:46:37-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex",
+      "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
+    },
+    {
+      "pid": 1300671,
+      "commit": "3861bb2",
+      "branch": "master",
+      "iniciado_em": "2026-12-08T14:44:28-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex",
