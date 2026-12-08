@@ -704,9 +704,24 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       medição (29/10), o que é LAN/local/tailnet e os dois pontos em aberto
       (go2rtc `18555` sem senha em todas as interfaces; `20220`/`8091`/`8445`
       em `0.0.0.0`).
-- [ ] **Regerar o inventário de portas medido** — `docs/PORTAS.md` é retrato de
-      **29/10**; `ss -tlnp` + `docker ps` agora e conferir diff. (Assistente
-      consegue sozinho; só precisa de um turno.)
+- [x] **Regerar o inventário de portas medido** — **FEITO 08/12 10h24** (autor:
+      Freebuff/Buffy; pedido do dono: *"12"*, na lista ordenada por antiguidade).
+      `ss -tlnpH` (root), `ss -ulnp`, `docker ps`, `docker port`, `ufw status`
+      e `nft list ruleset`. **267 sockets TCP** (eram 255), 200 deles a faixa
+      `8600-8699` do AzuraCast. Novidades: **`3000` Grafana**, **`3100` Loki**,
+      **`3200` Tempo**, **`9090` Prometheus (em `*`, sem autenticação)**, mais
+      `14318`/`4317`/`4318`/`8888` da observabilidade. Saíram: **`49374`**
+      (`opencode serve` não roda mais) e os efêmeros `37603`/`41377` do HA
+      (hoje `43139`/`34731`). **O IP da máquina trocou de papel:** `.250` é
+      hoje o Wi-Fi de reserva e o principal é **`.205`** (cabo) — é nele que o
+      `tools-compose.yaml` publica as 9 ferramentas desde 21/10.
+      **Correção da leitura de 29/10:** com o `ufw` em *deny incoming* e só
+      `22`/`8000`/`8123` liberados, o que chega da LAN é o que o Docker publica
+      (fura o filtro pela cadeia `DOCKER`/`FORWARD`); **`18555` (go2rtc) e
+      `8001` (WebSocket) estão barrados** apesar de escutarem em `0.0.0.0` — o
+      go2rtc segue sem senha, mas não está exposto hoje. Nada foi aberto,
+      fechado ou reiniciado; o retrato de 29/10 ficou intacto e a medição nova
+      foi **acrescentada** ao fim de `docs/PORTAS.md`.
 - [ ] **Chaves de API em claro em `analise/` (segurança)** — `new 1.txt`,
       `nvidia.txt` e `OpenClaude-Portable.txt` têm chaves **OpenRouter**
       (`sk-or-v1-…`) e **NVIDIA NIM** (`nvapi-…`) em texto puro, repetidas; o
@@ -1949,6 +1964,14 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       segura a queda e o religamento, mas não substitui a compra do USB.
       Os prints de 11/04 mostram o Attiv 1200 VA como referência de preço
       (R$ 792–860).
+      **08/12 — ordem do dono:** *"já tenho um nobreak, não acho que deveria
+      comprar outro; existem sensores externos que podem fazer o serviço?"*.
+      A compra de outro nobreak **deixa de ser o caminho**; o que falta é
+      **saber que a rede caiu** (e por quanto tempo) para desligar o servidor
+      antes da bateria acabar. Medido hoje: `lsusb` **não tem** nenhum
+      dispositivo HID de nobreak e o NUT **não está instalado** — não há o que
+      ler no Attiv. Falta o dono informar o **modelo exato** do nobreak em uso
+      (etiqueta) para fechar as opções de sensor.
 - [ ] **Comunicação:** segundo nó na LAN (ntfy/Matrix local + PWA offline) ou
       2 rádios LoRa Meshtastic — hoje o Telegram é o único canal externo
 - [x] **Acervo:** baixar ~25 GB de ZIMs (Wikipédia PT completa, WikiMed,

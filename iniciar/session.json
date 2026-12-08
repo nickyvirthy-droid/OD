@@ -1,5 +1,33 @@
 {
 
+  "ordem_das_regras_e_lista_de_pendencias_2026_12_08": {
+    "updated_at": "2026-12-08T11:20:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'pare de fazer o que não pedi, seja tecnico. voce ja havia criado a lista de pendencias, porque nao apresentou ela' e depois 'regra 17 vem antes, so depois que pedir e que a regra 22 vai valer, pois uma e consequencia da outra. o que ja fez pode manter. agora voltamos para o trabalho, liste todas as pendencias e ordene por antiguidade. seja tecnico e preciso'.",
+    "regra_decidida_pelo_dono": "ORDEM DE PRECEDENCIA: regra 17 (12/10) primeiro — 'analise/' e caixa de entrada e o dono PEDE a acao. A regra 22 (13/11) so vale DEPOIS desse pedido; uma e consequencia da outra. Nao iniciar analise de 'analise/' por conta propria.",
+    "mantido": "A analise de 08/12 e o commit ab977a2 ficam (ordem do dono: 'o que ja fez pode manter').",
+    "entrega": "Lista das 18 pendencias abertas ordenada por antiguidade, com data de entrada no TODO medida por git blame das linhas '- [ ]' em docs/ANALISE_SISTEMA_TODO.md (HEAD ab977a2). Nada foi executado neste turno.",
+    "proximo": "Aguardar o dono escolher qual pendencia da lista atacar; sem ordem, nao executar item algum."
+  },
+
+  "portas_regeradas_e_nobreak_sensores_2026_12_08": {
+    "updated_at": "2026-12-08T10:40:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "(1) Dono escolheu o item 12 da lista por antiguidade: '12' = regerar docs/PORTAS.md medido. (2) Durante o trabalho: 'ja tenho um nobreak, nao acho que deveria comprar outro, o que podemos fazer com isso, voce esta querendo fazer medidas, existem sensores externos que podem fazer o servico?'.",
+    "medicao_portas": {
+      "comandos": "ss -tlnpH (root), ss -ulnp, docker ps --format, docker port, ufw status verbose, nft list ruleset",
+      "total": "267 sockets TCP (eram 255 em 29/10); 200 continuam na faixa 8600-8699 do AzuraCast",
+      "ip": "principal 192.168.0.205 (enp2s0, metrica 100); .250 passou a ser o Wi-Fi de reserva (wlx000f0037acf0, metrica 600). O tools-compose.yaml publica as 9 ferramentas em .205 desde 21/10.",
+      "novas": "3000 grafana (host net, bind .205), 3100 loki, 3200 tempo, 9090 prometheus (* = todas as interfaces, host net, sem autenticacao), 14318/4317/4318/8888 (observabilidade)",
+      "saidas": "49374 (opencode serve) nao escuta mais; efemeros do HA 37603/41377 -> 43139/34731; UDP 38787/53141 -> 38385/47343",
+      "difere_do_retrato_de_29_10": "ufw ativo em deny incoming com apenas 22, 8000 e 8123 liberados. O que chega da LAN e o que o Docker publica (nat/DOCKER + FORWARD antes do filtro do ufw; ufw-docker ausente, 14 cadeias Docker no nft). 18555 (go2rtc) e 8001 (WebSocket do od-core) estao BARRADOS apesar de escutarem em 0.0.0.0 — o go2rtc segue sem senha, mas nao esta exposto hoje.",
+      "limite": "socket + regras provam o que pode passar; a prova final (nc de outro aparelho) nao foi feita, sem segundo host nesta sessao. Nada foi aberto, fechado ou reiniciado."
+    },
+    "entrega": "docs/PORTAS.md: retrato de 29/10 preservado e secao 'RETRATO MEDIDO — 08/12/2026, 10h24' acrescentada ao fim (docs so recebem acrescimo). Checkbox do item 12 fechado no TODO.",
+    "nobreak": "TODO ja registrava (21/11) que o Intelbras Attiv 1500 VA em uso nao tem USB nem serial. Medido agora: lsusb sem nenhum HID de nobreak; NUT nao instalado; upsc/upsmon/nut-scanner ausentes => nao ha o que ler no aparelho. A pendencia muda de 'comprar nobreak' para 'detectar a queda de energia' (presenca de rede + tempo, nao carga de bateria). Falta o dono informar o modelo exato da etiqueta.",
+    "proximo": "Dono escolher: caminho do sensor de energia (a decidir com o modelo do nobreak) ou o proximo item da lista por antiguidade (1 Bluetooth ou 6-8 inventario/APK/Meta)."
+  },
+
   "analise_caixa_entrada_2026_12_08": {
     "updated_at": "2026-12-08T10:05:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

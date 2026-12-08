@@ -180,3 +180,48 @@ Bluetooth (precisa do celular na mão), as compras do dono (energia, cabos,
 LoRa) e **a decisão sobre os 458 MB de binários + as chaves em claro da caixa
 de entrada**. Sozinho, o próximo passo é **regerar `docs/PORTAS.md` medido**
 (retrato de 29/10). Migração Filmes segue em paralelo com 30 min de descanso.
+## 9. "regra 17 vem antes... liste todas as pendencias e ordene por antiguidade" (11:2x)
+
+Dono corrigiu a precedência: **regra 17 primeiro** (`analise/` é caixa de
+entrada e ele pede a ação); a **regra 22 só vale depois desse pedido**. O que já
+foi feito em `analise/` e o commit `ab977a2` **ficam** ("o que já fez pode
+manter").
+
+Entreguei a lista das **18 pendências abertas** ordenada por antiguidade, com a
+data medida por `git blame` da linha `- [ ]` no TODO (HEAD `ab977a2`): 11/11
+Bluetooth; 12/11 energia, comunicação, backup off-site e IA local; 21/11
+inventário, APK e Meta; 02/12 Stirling e app; 07/12 Jellyfin; 08/12 as sete da
+caixa de entrada. Nada foi executado nesse turno além do registro.
+
+## 10. Item nº 12 — "12" (regerar inventário de portas, 10h24)
+
+Medição com `ss -tlnpH` (root), `ss -ulnp`, `docker ps`, `docker port`,
+`ufw status verbose` e `nft list ruleset`. **267 sockets TCP** (eram 255 em
+29/10; 200 continuam na faixa `8600-8699` do AzuraCast).
+
+- **IP trocou de papel:** `.250` é hoje o Wi-Fi de reserva (métrica 600) e o
+  principal é **`.205`** (cabo, métrica 100) — é nele que o
+  `docker/tools-compose.yaml` publica as 9 ferramentas desde 21/10.
+- **Entrou:** `3000` Grafana, `3100` Loki, `3200` Tempo, `9090` Prometheus
+  (em `*`, host net, sem autenticação), `14318`/`4317`/`4318`/`8888`.
+- **Saiu:** `49374` (`opencode serve` parado); efêmeros do HA agora
+  `43139`/`34731`; UDP de descoberta agora `38385`/`47343`.
+- **Correção da leitura de 29/10:** `ufw` ativo em *deny incoming* com só
+  `22`/`8000`/`8123` liberados. O que chega da LAN é o que o Docker publica
+  (cadeia `nat`/`DOCKER` + `FORWARD` antes do filtro; `ufw-docker` ausente).
+  **`18555` (go2rtc) e `8001` (WebSocket) estão barrados**, embora escutem em
+  `0.0.0.0` — o go2rtc segue sem senha, mas não está exposto hoje.
+
+Retrato de 29/10 preservado; medição nova **acrescida** ao fim de
+`docs/PORTAS.md`. Nada aberto, fechado ou reiniciado. Prova final (de outro
+aparelho) não foi feita: não há segundo host nesta sessão.
+
+## 11. Interrupção — nobreak: "já tenho um, existem sensores externos?" (10h3x)
+
+O TODO já registrava (21/11) que o **Intelbras Attiv 1500 VA** em uso **não tem
+USB nem serial**. Medido agora: `lsusb` sem nenhum HID de nobreak e **NUT não
+instalado** — não há o que ler no aparelho. A pergunta do dono desloca a
+pendência de "comprar nobreak" para "detectar a queda de energia". Resposta
+técnica dada: o que interessa não é a carga da bateria (sensor externo não lê),
+e sim **presença/ausência de rede** + tempo; as opções por custo crescente
+foram dadas na resposta do turno, e o modelo exato do nobreak ainda falta.

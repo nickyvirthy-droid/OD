@@ -6606,3 +6606,18 @@ Criado `local-embeddings` no `pyproject.toml`, fora de `full` (torch 1,2 GB),
 com `tests/test_pyproject.py` travando a decisão. **badblocks** movido para
 `od-badblocks-midia.scope` (`KillMode=none`) porque rodava em escopo do tmux
 e morreria ao fechar a sessão.
+
+---
+
+**Inventário de portas regerado (08/12, Freebuff/Buffy):** item nº 12 da lista
+por antiguidade, pedido do dono ("12"). `ss -tlnpH` com root + `ss -ulnp` +
+`docker ps`/`docker port` + `ufw status` + `nft list ruleset`: **267 sockets
+TCP** (255 em 29/10), 200 na faixa do AzuraCast. Entraram `3000` Grafana,
+`3100` Loki, `3200` Tempo e `9090` Prometheus (em `*`, sem autenticação);
+saiu `49374` (`opencode serve` parado). O IP principal é **`.205`** (cabo) e
+`.250` virou o Wi-Fi de reserva — é em `.205` que o compose publica as
+ferramentas. Correção da leitura de 29/10: com `ufw` em *deny incoming*
+(só `22`/`8000`/`8123`), quem chega da LAN são os ports publicados pelo Docker
+(cadeia `nat`/`DOCKER` antes do filtro); `18555` (go2rtc) e `8001` (WebSocket)
+ficam **barrados**. Nada foi aberto/fechado/reiniciado; `docs/PORTAS.md`
+recebeu a medição por **acréscimo** e o retrato de 29/10 ficou intacto.

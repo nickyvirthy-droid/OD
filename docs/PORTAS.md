@@ -79,3 +79,88 @@ processos de root — não dá para nomear sem `sudo`.
      porque mexe em como o Home Assistant e o app falam com as câmeras.
   2. **`20220` (SFTP)** e **`8091`/`8445` (painel Azura)** escutam em
      `0.0.0.0`: têm login, mas qualquer aparelho da rede os enxerga.
+
+---
+
+# RETRATO MEDIDO — 08/12/2026, 10h24
+
+> Regeração pedida no TODO (checkbox “Regerar o inventário de portas medido”).
+> Comandos: `ss -tlnpH` (com root, para ver dono de cada socket), `ss -ulnp`,
+> `docker ps --format '{{.Names}} {{.Ports}}'`, `docker port`, `ufw status
+> verbose`, `nft list ruleset`. **Leitura apenas** — nada foi aberto, fechado
+> ou reiniciado. O retrato de 29/10 acima fica como está (histórico).
+
+## O endereço da máquina mudou de papel
+
+Em 29/10 a medição foi feita em **192.168.0.250**. Hoje esse endereço é o
+**Wi-Fi de reserva** (`wlx000f0037acf0`, métrica 600) e o endereço principal é
+**192.168.0.205** no cabo (`enp2s0`, métrica 100) — é o que está documentado em
+`runtime/netplan/70-wifi-reserva.yaml` e o que o `docker/tools-compose.yaml`
+usa nos binds desde 21/10 (ordem do dono: “as 9 ferramentas na casa sem
+Tailscale”). Consequência prática: **o painel de ferramentas responde em
+`.205`, não em `.250`**; quem guardou `.250` em favorito/aparelho está batendo
+na interface errada.
+
+## Números
+
+- **267 sockets TCP** escutando (eram 255 em 29/10).
+- **200** deles são a faixa `8600-8699` do AzuraCast (mesmo tamanho de antes).
+- `ufw` **ativo**, padrão *deny incoming*; liberados só `22`, `8000` e `8123`
+  (IPv4 e IPv6).
+
+## O que entrou desde 29/10
+
+| Porta | Onde escuta | Serviço | Observação |
+|---|---|---|---|
+| 3000 | `192.168.0.205` | Grafana (`network_mode: host`) | tem login |
+| 3100 | `192.168.0.205` + `127.0.0.1` | Loki | sem autenticação |
+| 3200 | `192.168.0.205` + `127.0.0.1` | Tempo | sem autenticação |
+| 9090 | `*` (todas as interfaces) | Prometheus (`network_mode: host`) | **sem autenticação** |
+| 14318 | `127.0.0.1` | Tempo (OTLP HTTP) | — |
+| 4317, 4318 | `127.0.0.1` | otel-collector | — |
+| 8888 | `127.0.0.1` | otel-collector (telemetria interna) | — |
+
+O bloco de observabilidade inteiro é posterior ao retrato de 29/10.
+
+## O que saiu ou mudou de número
+
+- **`49374` (`opencode serve`)** — não escuta mais; o processo não está rodando.
+- **`37603`, `41377`** (efêmeros do Home Assistant) — hoje são **`43139`**
+  (bind em `.205`) e **`34731`** (bind em `.250`). Efêmeros por natureza.
+- UDP: os donos de descoberta mudaram — hoje `38385` e `47343` (eram `38787` e
+  `53141`). Seguem `1900`, `5353`, `41641` (WireGuard do `tailscaled`), `53`.
+- O resto da tabela de 29/10 continua válido porta por porta: `22`, `8000`,
+  `8001`, `8090`-`8480`, `8091`, `8445`, `18554`, `18555`, `20220`, `8600-8699`,
+  `5432`, `8081`, `8466`, `8765`, e a tailnet (`443`, `1883`, `8200`, `8410`,
+  `8420`, `8443`, `8446`, `40804`, `55870`).
+
+## Correção na leitura de 29/10: o que o `ufw` realmente deixa passar
+
+O retrato anterior descrevia “aberto na rede interna” olhando só o socket.
+Com o `ufw` no padrão *deny incoming*, o que chega de outro aparelho é:
+
+- **Alcançável:** tudo que o Docker publica — `8090`, `8100`, `8200`, `8400`,
+  `8410`, `8420`, `8430`, `8470`, `8480`, `8091`, `8445`, `20220`,
+  `8600-8699`, `3100`, `3200` — porque o `docker-proxy` entra na cadeia
+  `nat`/`DOCKER` + `FORWARD`, avaliada **antes** do filtro do `ufw` (14 cadeias
+  Docker no `nft`; o `ufw-docker` não está instalado). Isso é o
+  comportamento conhecido do Docker, não um ajuste feito aqui.
+- **Bloqueado pelo `ufw`, mesmo escutando em `0.0.0.0`:** `8001` (WebSocket do
+  `od-core`), `18555` (go2rtc), `9090` (Prometheus), `3000` (Grafana, host net).
+- **Liberado explicitamente:** `22` (SSH), `8000` (API/chat), `8123` (Home
+  Assistant).
+
+**Isso muda dois pontos do retrato de 29/10:**
+
+1. **`18555` (go2rtc) não está exposto na LAN hoje** — o socket escuta em todas
+   as interfaces e continua **sem senha**, mas o `ufw` barra a chegada. O risco
+   deixa de ser “qualquer aparelho da rede vê as câmeras” e passa a ser “basta
+   um `ufw allow 18555` para vazar sem senha”. A decisão de restringir o bind
+   para `127.0.0.1` continua valendo, agora com prioridade menor.
+2. **`8001` (WebSocket do chat) também está barrado na LAN.** Só `8000` está
+   liberado. Se algum cliente da casa usa `/ws` em `:8001`, ele está falhando —
+   ou o chat passa pelo `8000`, ou falta uma regra. Não alterei nada.
+
+**Limite desta medição:** socket e regras provam o que *pode* passar; a prova
+final é um `curl` de outro aparelho da rede (`nc -z 192.168.0.205 8001` e
+`18555`). Não há segundo aparelho disponível nesta sessão.
