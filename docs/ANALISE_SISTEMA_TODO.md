@@ -1972,6 +1972,21 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       dispositivo HID de nobreak e o NUT **não está instalado** — não há o que
       ler no Attiv. Falta o dono informar o **modelo exato** do nobreak em uso
       (etiqueta) para fechar as opções de sensor.
+      **08/12 — o nobreak é a única tomada da casa que segura tudo:** o dono
+      informou que ele tem **só as tomadas traseiras e um botão vermelho** e
+      que **servidor, roteador e AP** estão nele. Isso derruba a inferência
+      por perda de gateway e enfraquece a inferência por ARP: com o AP no
+      nobreak, celular/tablet continuam na rede durante o apagão. Além disso,
+      o **vigia de `core/energia.py` (21/11) não fecharia o caso**: `ler_arp()`
+      lê `/proc/net/arp` inteiro e hoje conta **23 âncoras, 11 delas containers**
+      nas bridges `172.19.x`/`172.20.x` — containers não morrem no apagão, então
+      o quórum de 0,6 exigiria 14 ausências e só existem ~12 dispositivos reais
+      (`data/energia_estado.json`: normal, 23/23 presentes, `desligar=true`).
+      Fichas de hardware (nobreak, servidor, roteador, AP) agora no Homebox com
+      campos estruturados — `Tomadas=8`, `Monitorável=false`, `Alimentado por`.
+      Próximo passo técnico: filtrar âncoras para a LAN (fora das bridges) e
+      escolher testemunhas de **parede** (impressora/TV/PC de mesa), ou sensor
+      externo numa tomada fora do nobreak — a decidir com o dono.
 - [ ] **Comunicação:** segundo nó na LAN (ntfy/Matrix local + PWA offline) ou
       2 rádios LoRa Meshtastic — hoje o Telegram é o único canal externo
 - [x] **Acervo:** baixar ~25 GB de ZIMs (Wikipédia PT completa, WikiMed,

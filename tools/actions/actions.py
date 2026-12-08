@@ -3910,14 +3910,21 @@ def homebox_criar(
     criar_tipo: bool = True,
     criar_tag: bool = True,
     criar_local: bool = True,
+    campos: str = "",
 ) -> dict[str, Any]:
-    """Cadastra UMA peça (tipo/tag/local inexistentes são criados e DECLARADOS)."""
+    """Cadastra UMA peça (tipo/tag/local inexistentes são criados e DECLARADOS).
+
+    `campos` preenche a ficha técnica da peça: `"Tomadas=8; Monitorável=nao"`.
+    """
+    from integrations.homebox import campos_de_texto
+
     return _homebox_op(
         lambda c: c.criar(
             nome, quantidade=quantidade, tipo=tipo, descricao=descricao,
             notas=notas, tags=tags, preco=preco, local=local,
             fabricante=fabricante, modelo=modelo, serie=serie,
             criar_tipo=criar_tipo, criar_tag=criar_tag, criar_local=criar_local,
+            campos=campos_de_texto(campos) if campos else None,
         )
     )
 
@@ -3932,13 +3939,21 @@ def homebox_atualizar(
     fabricante: Optional[str] = None,
     modelo: Optional[str] = None,
     serie: Optional[str] = None,
+    campos: Optional[str] = None,
 ) -> dict[str, Any]:
-    """Atualiza UMA peça (ex.: gastou resistores → nova quantidade)."""
+    """Atualiza UMA peça (ex.: gastou resistores → nova quantidade).
+
+    `campos` MESCLA na ficha técnica: `"Tomadas=3; Porta=nenhuma"` (texto
+    vazio remove o campo). Editar notas/local não apaga os campos.
+    """
+    from integrations.homebox import campos_de_texto
+
     return _homebox_op(
         lambda c: c.atualizar(
             id, quantidade=quantidade, notas=notas, descricao=descricao,
             preco=preco, local=local, fabricante=fabricante, modelo=modelo,
             serie=serie,
+            campos=campos_de_texto(campos) if campos else None,
         )
     )
 
@@ -4924,12 +4939,12 @@ CATALOG: list[dict[str, Any]] = [
               "fabricante": {**S, "default": ""}, "modelo": {**S, "default": ""},
               "serie": {**S, "default": ""},
               "criar_tipo": {**B, "default": True}, "criar_tag": {**B, "default": True},
-              "criar_local": {**B, "default": True},
+              "criar_local": {**B, "default": True}, "campos": {**S, "default": ""},
           }}),
-    _spec("homebox_atualizar", "homebox", "Atualiza UMA peça (quantidade, notas, local, modelo, série)", homebox_atualizar,
+    _spec("homebox_atualizar", "homebox", "Atualiza UMA peça (quantidade, notas, local, modelo, série, ficha técnica)", homebox_atualizar,
           {"required": ["id"], "properties": {
               "id": S, "quantidade": {"type": "int"}, "notas": S, "descricao": S, "preco": {"type": "float"},
-              "local": S, "fabricante": S, "modelo": S, "serie": S,
+              "local": S, "fabricante": S, "modelo": S, "serie": S, "campos": S,
           }}),
     # --- Modo colapso declarado (P1 nº 6, 21/11) ---
     _spec("colapso", "system", "Modo colapso: status, ligar (só IA local) ou desligar", colapso,

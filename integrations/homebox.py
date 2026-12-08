@@ -214,6 +214,122 @@ def _chave(texto: str) -> str:
     return "".join(c for c in base if not unicodedata.combining(c)).casefold()
 
 
+def _campo_homebox(nome: str, valor: Any) -> dict[str, Any]:
+    """Um campo estruturado no formato do fork (`repo.EntityFieldData`).
+
+    O tipo sai do valor: `bool` → `boolean`, número → `number` (inteiro —
+    o fork guarda `number_value` como inteiro, então fração vira texto),
+    texto → `text`. `None`/vazio é ignorado pelo chamador (apagar campo é
+    decisão de tela, não de ferramenta).
+    """
+    nome = _limpar_texto(nome)
+    if isinstance(valor, bool):
+        return {"name": nome, "type": "boolean", "booleanValue": valor}
+    if isinstance(valor, int):
+        return {"name": nome, "type": "number", "numberValue": valor}
+    if isinstance(valor, float) and valor.is_integer():
+        return {"name": nome, "type": "number", "numberValue": int(valor)}
+    return {"name": nome, "type": "text", "textValue": _limpar_texto(valor)}
+
+
+def _campos_payload(
+    campos: Optional[dict[str, Any]],
+    existentes: Optional[list[dict[str, Any]]] = None,
+) -> list[dict[str, Any]]:
+    """`{nome: valor}` → `fields`, PRESERVANDO os campos que já existem.
+
+    O PUT do fork substitui o objeto inteiro: `fields` que não vier no
+    payload é apagado. Por isso os campos atuais são normalizados para
+    envio (só nome/tipo/valor — `id`/datas são recriados pelo servidor) e
+    os de mesmo nome são sobrescritos pelo valor novo.
+    """
+    novos: dict[str, dict[str, Any]] = {}
+    for atual in existentes or []:
+        if not isinstance(atual, dict) or not _limpar_texto(atual.get("name", "")):
+            continue
+        tipo = str(atual.get("type") or "text")
+        enviado: dict[str, Any] = {"name": _limpar_texto(atual["name"]), "type": tipo}
+        if tipo == "number":
+            enviado["numberValue"] = int(atual.get("number_value") or atual.get("numberValue") or 0)
+        elif tipo == "boolean":
+            enviado["booleanValue"] = bool(
+                atual.get("boolean_value") if "boolean_value" in atual else atual.get("booleanValue")
+            )
+        elif tipo == "time":
+            enviado["timeValue"] = str(atual.get("time_value") or atual.get("timeValue") or "")
+        else:
+            enviado["textValue"] = str(atual.get("text_value") or atual.get("textValue") or "")
+        novos[_chave(enviado["name"])] = enviado
+    for nome, valor in (campos or {}).items():
+        if valor is None:
+            continue
+        enviado = _campo_homebox(nome, valor)
+        if not enviado["name"]:
+            continue
+        chave = _chave(enviado["name"])
+        if isinstance(valor, str) and not _limpar_texto(valor):
+            novos.pop(chave, None)  # texto vazio = tirar o campo
+            continue
+        # preserva o nome já cadastrado ("Tomadas" != "tomadas" na tela)
+        if chave in novos:
+            enviado["name"] = novos[chave]["name"]
+        novos[chave] = enviado
+    return list(novos.values())
+
+
+def campos_de_texto(texto: str) -> dict[str, Any]:
+    """`"Tomadas=8; Monitorável=nao; Porta=nenhuma"` → `{nome: valor}` tipado.
+
+    Forma que o catálogo de ações consegue carregar (o `_spec` só entende
+    str/int/bool/float). Número inteiro vira `int`, `sim`/`nao`/`true`/
+    `false`/`1`/`0` vira `bool`, o resto fica texto. Chave sem "=" é
+    ignorada (e declarada em `ignorados` por quem chama).
+    """
+    campos: dict[str, Any] = {}
+    for pedaco in str(texto or "").split(";"):
+        pedaco = pedaco.strip()
+        if not pedaco or "=" not in pedaco:
+            continue
+        nome, valor = pedaco.split("=", 1)
+        nome = _limpar_texto(nome)
+        valor = valor.strip()
+        if not nome:
+            continue
+        baixo = valor.casefold()
+        if baixo in ("sim", "true", "1"):
+            campos[nome] = True
+        elif baixo in ("nao", "não", "false", "0"):
+            campos[nome] = False
+        elif valor.lstrip("-").isdigit():
+            campos[nome] = int(valor)
+        else:
+            campos[nome] = valor
+    return campos
+
+
+def _campos_legiveis(brutos: list[dict[str, Any]]) -> dict[str, Any]:
+    """`fields` da API → `{nome: valor}` para o assistente ler sem ruído."""
+    campos: dict[str, Any] = {}
+    for bruto in brutos or []:
+        if not isinstance(bruto, dict):
+            continue
+        nome = _limpar_texto(bruto.get("name", ""))
+        if not nome:
+            continue
+        tipo = str(bruto.get("type") or "text")
+        if tipo == "number":
+            campos[nome] = bruto.get("number_value", bruto.get("numberValue", 0)) or 0
+        elif tipo == "boolean":
+            campos[nome] = bool(
+                bruto.get("boolean_value") if "boolean_value" in bruto else bruto.get("booleanValue")
+            )
+        elif tipo == "time":
+            campos[nome] = str(bruto.get("time_value") or bruto.get("timeValue") or "")
+        else:
+            campos[nome] = str(bruto.get("text_value") or bruto.get("textValue") or "")
+    return campos
+
+
 # ---------------------------------------------------------------------------
 # Mapeamento das respostas (EntitySummary 17 campos / EntityOut 34)
 # ---------------------------------------------------------------------------
@@ -244,6 +360,7 @@ def _detalhe(bruto: dict[str, Any]) -> dict[str, Any]:
         "modelo": _limpar_texto(bruto.get("modelNumber", "")),
         "serie": _limpar_texto(bruto.get("serialNumber", "")),
         "local": parent.get("name", "") if isinstance(parent, dict) else str(parent or ""),
+        "campos": _campos_legiveis(bruto.get("fields") or []),
         "compra_data": str(bruto.get("purchaseDate", "") or ""),
         "compra_origem": _limpar_texto(bruto.get("purchaseFrom", "")),
         "garantia_vitalicia": bool(bruto.get("lifetimeWarranty")),
@@ -529,6 +646,12 @@ class HomeboxClient:
             payload["archived"] = True
         if atual.get("insured"):
             payload["insured"] = True
+        # `fields` PRECISA ir no PUT: o fork substitui o objeto inteiro e o
+        # que não vier é apagado. Sem isso, editar a nota de uma peça
+        # apagaria os campos que o dono cadastrou na tela.
+        campos_atuais = _campos_payload(None, atual.get("fields") or [])
+        if campos_atuais:
+            payload["fields"] = campos_atuais
         payload.update({k: v for k, v in mudancas.items() if v is not None})
         _s, salvo = self._chamada(
             f"/api/v1/entities/{atual['id']}", metodo="PUT", payload=payload
@@ -652,6 +775,7 @@ class HomeboxClient:
         criar_tipo: bool = True,
         criar_tag: bool = True,
         criar_local: bool = True,
+        campos: Optional[dict[str, Any]] = None,
     ) -> dict[str, Any]:
         """Cadastra UMA peça (tipo/tags/local inexistentes são criados e declarados)."""
         nome = _limpar_texto(nome)
@@ -691,6 +815,8 @@ class HomeboxClient:
             mudancas["modelNumber"] = _limpar_texto(modelo)
         if _limpar_texto(serie):
             mudancas["serialNumber"] = _limpar_texto(serie)
+        if campos:
+            mudancas["fields"] = _campos_payload(campos)
         if mudancas:
             ent = self._entao_put(ent, mudancas)
         r = _detalhe(ent)
@@ -713,8 +839,14 @@ class HomeboxClient:
         fabricante: Optional[str] = None,
         modelo: Optional[str] = None,
         serie: Optional[str] = None,
+        campos: Optional[dict[str, Any]] = None,
     ) -> dict[str, Any]:
-        """Atualiza UMA peça: quantidade pura → PATCH; o resto → PUT cheio."""
+        """Atualiza UMA peça: quantidade pura → PATCH; o resto → PUT cheio.
+
+        `campos` é `{nome: valor}` e MESCLA com os campos atuais da peça
+        (texto vazio remove o campo). Editar outros campos não apaga
+        `fields`: o `_entao_put` reenvia os existentes.
+        """
         id_entidade = _valida_uuid(id_entidade)
         mudancas: dict[str, Any] = {}
         if quantidade is not None:
@@ -735,18 +867,20 @@ class HomeboxClient:
             id_local, _criado = self._local_id(local, criar=True)
             if id_local:
                 mudancas["parentId"] = id_local
-        if not mudancas:
+        if not mudancas and campos is None:
             raise HomeboxError(
                 "homebox_parametro_invalido",
                 "informe ao menos um campo (quantidade/notas/descricao/preco/"
-                "local/modelo/serie).",
+                "local/modelo/serie/campos).",
             )
         rota = f"/api/v1/entities/{urllib.parse.quote(id_entidade)}"
-        if set(mudancas) == {"quantity"}:
+        if set(mudancas) == {"quantity"} and campos is None:
             # PATCH parcial de verdade (só 5 campos aceitos — quantity é um deles)
             _s, ent = self._chamada(rota, metodo="PATCH", payload=mudancas)
         else:
             _s, atual = self._chamada(rota)
+            if campos is not None:
+                mudancas["fields"] = _campos_payload(campos, atual.get("fields") or [])
             ent = self._entao_put(atual, mudancas)
         return _detalhe(ent if isinstance(ent, dict) else {})
 

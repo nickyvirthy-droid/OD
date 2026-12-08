@@ -6621,3 +6621,23 @@ ferramentas. Correção da leitura de 29/10: com `ufw` em *deny incoming*
 (cadeia `nat`/`DOCKER` antes do filtro); `18555` (go2rtc) e `8001` (WebSocket)
 ficam **barrados**. Nada foi aberto/fechado/reiniciado; `docs/PORTAS.md`
 recebeu a medição por **acréscimo** e o retrato de 29/10 ficou intacto.
+
+---
+
+**Ficha técnica de hardware no Homebox (08/12, Freebuff/Buffy):** o Homebox já
+tinha `fields` por peça (`repo.EntityFieldData`, v0.26.2) — o que faltava era o
+nosso cliente escrever neles. `integrations/homebox.py` ganhou `campos=` em
+`criar`/`atualizar` (+ helpers e leitura em `_detalhe`) e as ações
+`homebox_criar`/`homebox_atualizar` aceitam `"Tomadas=8; Monitorável=nao"`.
+**Defeito corrigido:** o PUT cheio não reenviava `fields`, então editar a nota
+de uma peça apagaria a ficha digitada na tela. Dados: nobreak (10 campos,
+1500 VA/750 W, 8 tomadas, 3 em uso, sem porta de dados), servidor
+(i5-6500, 8 GB, 08YDFF, Ubuntu 24.04.5) e os novos *Roteador da casa* e
+*Ponto de acesso Wi-Fi (AP)* com `Alimentado por`. Inventário 20 → 22.
+Testes: `test_homebox.py` 74 passed; com catálogo/registro 187 passed.
+
+**Vigia de energia medido (08/12):** está no ar (`core/energia.py`, 21/11), mas
+`ler_arp()` conta as bridges Docker — 23 âncoras, 11 containers que não morrem
+no apagão; com quórum 0,6 o caso nunca fecha. Com roteador e AP no nobreak, as
+testemunhas úteis são só os aparelhos de parede. Nada alterado; números no
+TODO item 2.

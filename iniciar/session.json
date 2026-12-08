@@ -28,6 +28,39 @@
     "proximo": "Dono escolher: caminho do sensor de energia (a decidir com o modelo do nobreak) ou o proximo item da lista por antiguidade (1 Bluetooth ou 6-8 inventario/APK/Meta)."
   },
 
+  "homebox_ficha_tecnica_e_vigia_energia_2026_12_08": {
+    "updated_at": "2026-12-08T10:55:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'voce guardou as informacoes no homebox, se elas estao incompletas voce deve acrescentar ou criar no banco seu proprio sistema de armazenamento de informacoes de hardwares'. Antes: 'nobreak tem apenas as tomadas trazeiras e um botao vermelho. servidor, roteador e ap conectados nele'.",
+    "decisao": "NAO criar um segundo banco: o Homebox ja tem ficha tecnica por peca (`fields`: texto, numero inteiro, booleano, hora) — apurado no swagger vivo (repo.EntityFieldData, v0.26.2). O que faltava era o NOSSO cliente escrever nela.",
+    "codigo": {
+      "integrations/homebox.py": "campos= em criar/atualizar; _campo_homebox/_campos_payload (tipo inferido do valor, nome ja cadastrado preservado, texto vazio remove) e _campos_legiveis; '_detalhe' agora devolve 'campos'. CORRECAO DE DEFEITO: o _entao_put (PUT cheio) nao reenviava 'fields' — qualquer atualizar(notas=...) APAGARIA a ficha que o dono digitou na tela; agora reenvia normalizada (sem id/datas).",
+      "tools/actions/actions.py": "homebox_criar/homebox_atualizar ganharam 'campos' no formato 'Tomadas=8; Monitoravel=nao' (o _spec so entende str/int/bool/float) + campos_de_texto() no modulo; descricao do spec atualizada.",
+      "testes": "tests/test_homebox.py 59 -> 74 passed (TestCamposEstruturados + TestCamposDeTexto, incluindo a regressao do PUT de notas); com test_actions_catalog + test_actions_cobertura + test_action_registry = 187 passed."
+    },
+    "dados_gravados_no_homebox": {
+      "nobreak": "3d8f40fc-1638-449b-a6b9-bee83be7ce44 — 10 campos: Tomadas 8, 1500 VA, 750 W, Tomadas em uso 3, baterias 2x12V 7Ah, Porta de dados 'nenhuma (so tomadas traseiras e botao vermelho)', Monitoravel=false, Autonomia medida 'nao medida', Alimenta 'servidor, roteador, AP', Ultima medicao 08/12. Notas ganharam o paragrafo de 08/12 (lsusb sem HID, NUT ausente, 3/8 tomadas).",
+      "servidor": "cdb6bf5f... (Dell OptiPlex 3040) — CPU i5-6500, RAM 8 GB DDR3L (7,7 visiveis), placa Dell 08YDFF, Ubuntu 24.04.5, papel, Alimentado por nobreak, IP .205/.250 (dmidecode + /proc/cpuinfo).",
+      "novos": "'Roteador da casa' (bb28e273, gateway 192.168.0.1) e 'Ponto de acesso Wi-Fi (AP)' (7a1d30b7, SSID Drakon), ambos tipo 'Rede' (criado) com tag rede,energia e campo 'Alimentado por'; modelo marcado 'a confirmar (etiqueta)'. Inventario 20 -> 22 itens."
+    },
+    "achado_no_vigia_de_energia": {
+      "existe_desde": "21/11 — core/energia.py (480 linhas) + _check_energia no launcher + acoes energia_status/energia_cancelar; NO ar agora (data/energia_estado.json: normal, 23 ancoras, gateway visto, desligar=true).",
+      "defeito_medido": "ler_arp() le /proc/net/arp inteiro: das 24 entradas de agora, 11 sao containers nas bridges (172.19.x/172.20.x). Containers nao morrem no apagao (o servidor esta no nobreak), entao com 23 ancoras o quorum de 0,6 exige 14 ausencias e so existem ~12 dispositivos reais => o estado 'confirmada' NUNCA e alcancado; o vigia nao desligaria em queda real.",
+      "segundo_problema": "Com roteador E AP no nobreak, os aparelhos de parede sao as unicas testemunhas; celular/tablet continuam na rede durante o apagao e nao somem do ARP — a inferencia perde justamente as ancoras mais obvias.",
+      "nao_alterado": "Nada tocado no vigia (nao pedido). Fica anotado no TODO item 2 com os numeros."
+    },
+    "arquivos": [
+      "integrations/homebox.py",
+      "tools/actions/actions.py",
+      "tests/test_homebox.py",
+      "docs/ANALISE_SISTEMA_TODO.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-08_conversa_omegadrakon.md"
+    ],
+    "proximo": "Dono decidir sobre o vigia (filtrar ancoras para a LAN e escolher testemunhas de parede, ou sensor externo) e confirmar modelo de roteador/AP para fechar as fichas."
+  },
+
   "analise_caixa_entrada_2026_12_08": {
     "updated_at": "2026-12-08T10:05:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",

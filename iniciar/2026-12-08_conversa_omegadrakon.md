@@ -225,3 +225,36 @@ pendência de "comprar nobreak" para "detectar a queda de energia". Resposta
 técnica dada: o que interessa não é a carga da bateria (sensor externo não lê),
 e sim **presença/ausência de rede** + tempo; as opções por custo crescente
 foram dadas na resposta do turno, e o modelo exato do nobreak ainda falta.
+
+## 12. "servidor, roteador e AP no nobreak" + ficha de hardware no Homebox (10h5x)
+
+Dono: o nobreak tem **só tomadas traseiras e um botão vermelho**, e **servidor,
+roteador e AP** estão ligados nele. Depois: *"se elas estão incompletas você
+deve acrescentar ou criar no banco seu próprio sistema de armazenamento de
+informações de hardwares"*.
+
+**Decisão:** não criar um segundo banco. O Homebox já tem ficha técnica por
+peça (`fields`: texto/número/booleano/hora — `repo.EntityFieldData` no swagger
+vivo). O que faltava era **o nosso cliente escrever nela**.
+
+**Código:** `campos=` em `criar`/`atualizar` do `integrations/homebox.py`
+(+`_campo_homebox`, `_campos_payload`, `_campos_legivéis`, `campos_de_texto`;
+`_detalhe` devolve `campos`) e nas ações `homebox_criar`/`homebox_atualizar`
+no formato `"Tomadas=8; Monitorável=nao"` — o `_spec` só entende
+str/int/bool/float. **Defeito encontrado e corrigido:** o `_entao_put` (PUT
+cheio) não reenviava `fields`; qualquer `atualizar(notas=…)` apagaria a ficha
+do dono. Testes: `tests/test_homebox.py` 59 → **74 passed**; com catálogo e
+registro de ações = **187 passed**.
+
+**Dados gravados:** nobreak (10 campos, 1500 VA/750 W, 8 tomadas, 3 em uso,
+sem porta de dados, `Monitorável=false`, autonomia não medida); servidor
+(i5-6500, 8 GB, placa Dell 08YDFF, Ubuntu 24.04.5, IP `.205`/`.250`);
+criados **Roteador da casa** e **Ponto de acesso Wi-Fi (AP)** (tipo “Rede”,
+tag rede/energia, `Alimentado por`). Inventário 20 → 22 itens.
+
+**Achado no vigia de energia (21/11, está no ar):** `ler_arp()` lê
+`/proc/net/arp` inteiro — 23 âncoras hoje, **11 são containers** das bridges
+`172.19.x`/`172.20.x`. Containers não morrem no apagão (o servidor está no
+nobreak), então o quórum de 0,6 nunca fecha: **o vigia não desligaria numa
+queda real**. Com o AP no nobreak, celular/tablet também continuam na rede.
+Nada foi alterado no vigia; os números estão no TODO item 2.

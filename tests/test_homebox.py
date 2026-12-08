@@ -40,6 +40,8 @@ from integrations.homebox import (
     URL_PADRAO,
     HomeboxClient,
     HomeboxError,
+    _campos_legiveis,
+    _campos_payload,
     _detalhe,
     _resumo,
     client_padrao,
@@ -955,3 +957,165 @@ __all__ = [
     "TestCatalogoHomebox",
     "TestClienteLocal",
 ]
+
+
+# ===========================================================================
+# Campos estruturados (`fields`) — ficha técnica da peça
+# ===========================================================================
+
+class TestCamposEstruturados:
+    """`fields` do fork: texto, número inteiro, booleano e hora.
+
+    Apurado ao vivo em 08/12/2026 (od-homebox v0.26.2): o PUT aceita
+    `fields` e devolve camelCase; o objeto é substituído por inteiro, então
+    campo que não vai no payload é apagado — por isso o `_entao_put`
+    reenvia os existentes.
+    """
+
+    def test_tipo_sai_do_valor(self) -> None:
+        campos = _campos_payload({"Tomadas": 8, "Monitorável": False, "Porta": "nenhuma"})
+        por_nome = {c["name"]: c for c in campos}
+        assert por_nome["Tomadas"] == {"name": "Tomadas", "type": "number", "numberValue": 8}
+        assert por_nome["Monitorável"] == {
+            "name": "Monitorável", "type": "boolean", "booleanValue": False,
+        }
+        assert por_nome["Porta"] == {"name": "Porta", "type": "text", "textValue": "nenhuma"}
+
+    def test_float_inteiro_vira_number_e_fracao_vira_texto(self) -> None:
+        # number_value é inteiro no fork: 1500.0 cabe, 12.5 perderia precisão
+        por_nome = {c["name"]: c for c in _campos_payload({"VA": 1500.0, "Carga": 12.5})}
+        assert por_nome["VA"]["numberValue"] == 1500
+        assert por_nome["Carga"]["type"] == "text"
+        assert por_nome["Carga"]["textValue"] == "12.5"
+
+    def test_preserva_nome_ja_cadastrado(self) -> None:
+        existentes = [{"name": "Tomadas", "type": "number", "number_value": 8}]
+        campos = _campos_payload({"tomadas": 3}, existentes)
+        assert campos == [{"name": "Tomadas", "type": "number", "numberValue": 3}]
+
+    def test_texto_vazio_remove_o_campo(self) -> None:
+        existentes = [
+            {"name": "Tomadas", "type": "number", "number_value": 8},
+            {"name": "Nota", "type": "text", "text_value": "x"},
+        ]
+        assert _campos_payload({"Tomadas": ""}, existentes) == [
+            {"name": "Nota", "type": "text", "textValue": "x"},
+        ]
+
+    def test_le_de_volta_snake_e_camel(self) -> None:
+        lidos = _campos_legiveis([
+            {"name": "Tomadas", "type": "number", "number_value": 8},
+            {"name": "Carga", "type": "number", "numberValue": 12},
+            {"name": "Monitorável", "type": "boolean", "boolean_value": False},
+            {"name": "Baterias", "type": "text", "textValue": "2× 12 V 7 Ah"},
+        ])
+        assert lidos == {
+            "Tomadas": 8, "Carga": 12, "Monitorável": False, "Baterias": "2× 12 V 7 Ah",
+        }
+
+    def test_detalhe_expoe_campos(self) -> None:
+        bruto = {**ENTIDADE_BRUTA, "fields": [
+            {"name": "Tomadas", "type": "number", "number_value": 8},
+        ]}
+        assert _detalhe(bruto)["campos"] == {"Tomadas": 8}
+
+    def test_atualizar_campos_vai_no_put_completo(self) -> None:
+        atual = {**ENTIDADE_BRUTA, "fields": [
+            {"id": "f1", "name": "Tomadas", "type": "number", "number_value": 8,
+             "textValue": "", "booleanValue": False},
+        ]}
+        rotas = _base_ok()
+        rotas[("GET", f"/api/v1/entities/{ENTIDADE_BRUTA['id']}")] = (200, {}, _pct(atual))
+        rotas[("PUT", f"/api/v1/entities/{ENTIDADE_BRUTA['id']}")] = (
+            200, {}, _pct({**atual, "fields": [
+                {"name": "Tomadas", "type": "number", "number_value": 3},
+                {"name": "Monitorável", "type": "boolean", "boolean_value": False},
+            ]})
+        )
+        cliente, t = _cliente(rotas)
+        r = cliente.atualizar(ENTIDADE_BRUTA["id"], campos={"Tomadas": 3, "Monitorável": False})
+        payload = t.ultimo_payload
+        assert payload["name"] == "Raspberry Pi 4"  # PUT preservou o resto
+        por_nome = {c["name"]: c for c in payload["fields"]}
+        assert por_nome["Tomadas"]["numberValue"] == 3     # id do servidor não vai de volta
+        assert "id" not in por_nome["Tomadas"]
+        assert por_nome["Monitorável"]["booleanValue"] is False
+        assert r["campos"] == {"Tomadas": 3, "Monitorável": False}
+
+    def test_put_de_notas_preserva_fields(self) -> None:
+        """Regressão: `fields` fora do PUT é apagado pelo fork."""
+        atual = {**ENTIDADE_BRUTA, "fields": [
+            {"name": "Tomadas", "type": "number", "number_value": 8},
+        ]}
+        rotas = _base_ok()
+        rotas[("GET", f"/api/v1/entities/{ENTIDADE_BRUTA['id']}")] = (200, {}, _pct(atual))
+        rotas[("PUT", f"/api/v1/entities/{ENTIDADE_BRUTA['id']}")] = (200, {}, _pct(atual))
+        cliente, t = _cliente(rotas)
+        cliente.atualizar(ENTIDADE_BRUTA["id"], notas="gastei 2")
+        payload = t.ultimo_payload
+        assert payload["notes"] == "gastei 2"
+        assert payload["fields"] == [{"name": "Tomadas", "type": "number", "numberValue": 8}]
+
+    def test_criar_com_campos_manda_no_put(self) -> None:
+        rotas = _base_ok()
+        rotas[("POST", "/api/v1/entities")] = (201, {}, _pct(ENTIDADE_BRUTA))
+        rotas[("PUT", f"/api/v1/entities/{ENTIDADE_BRUTA['id']}")] = (
+            200, {}, _pct({**ENTIDADE_BRUTA, "fields": [
+                {"name": "Tomadas", "type": "number", "number_value": 8},
+            ]})
+        )
+        cliente, t = _cliente(rotas)
+        r = cliente.criar("Nobreak", campos={"Tomadas": 8})
+        puts = [c for c in t.chamadas if c["metodo"] == "PUT"]
+        assert len(puts) == 1
+        assert json.loads(puts[0]["corpo"].decode())["fields"] == [
+            {"name": "Tomadas", "type": "number", "numberValue": 8},
+        ]
+        assert r["campos"] == {"Tomadas": 8}
+
+    def test_campos_sozinhos_sao_mudanca_valida(self) -> None:
+        rotas = _base_ok()
+        rotas[("GET", f"/api/v1/entities/{ENTIDADE_BRUTA['id']}")] = (200, {}, _pct(ENTIDADE_BRUTA))
+        rotas[("PUT", f"/api/v1/entities/{ENTIDADE_BRUTA['id']}")] = (200, {}, _pct(ENTIDADE_BRUTA))
+        cliente, t = _cliente(rotas)
+        cliente.atualizar(ENTIDADE_BRUTA["id"], campos={"Tomadas": 8})
+        assert t.ultimo_metodo == "PUT"
+
+
+class TestCamposDeTexto:
+    """Forma que o catálogo de ações carrega (str → dict tipado)."""
+
+    def test_tipos_inferidos(self) -> None:
+        from integrations.homebox import campos_de_texto
+        c = campos_de_texto("Tomadas=8; Monitorável=nao; Porta=nenhuma; Fase=1")
+        assert c == {"Tomadas": 8, "Monitorável": False, "Porta": "nenhuma", "Fase": 1}
+
+    def test_sim_nao_e_negativo(self) -> None:
+        from integrations.homebox import campos_de_texto
+        c = campos_de_texto("Ativo=sim; Desligar=nao; Carga=-1")
+        assert c == {"Ativo": True, "Desligar": False, "Carga": -1}
+
+    def test_texto_vazio_e_pedaco_sem_igual_sao_ignorados(self) -> None:
+        from integrations.homebox import campos_de_texto
+        assert campos_de_texto("") == {}
+        assert campos_de_texto("lixo; =x; ; Tomadas=8") == {"Tomadas": 8}
+
+    def test_action_atualizar_com_campos(self, monkeypatch) -> None:
+        import integrations.homebox as mod
+        transporte = _TransporteFalso({
+            **_base_ok(),
+            ("GET", f"/api/v1/entities/{ENTIDADE_BRUTA['id']}"): (200, {}, _pct(ENTIDADE_BRUTA)),
+            ("PUT", f"/api/v1/entities/{ENTIDADE_BRUTA['id']}"): (
+                200, {}, _pct({**ENTIDADE_BRUTA, "fields": [
+                    {"name": "Tomadas", "type": "number", "number_value": 8},
+                ]})
+            ),
+        })
+        mod.resetar_cliente()
+        mod._CLIENTE = HomeboxClient(api_key="k", transporte=transporte)
+        try:
+            r = homebox_atualizar(id=ENTIDADE_BRUTA["id"], campos="Tomadas=8")
+            assert r["ok"] is True
+            assert r["campos"] == {"Tomadas": 8}
+        finally:
+            mod.resetar_cliente()
