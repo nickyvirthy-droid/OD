@@ -9,6 +9,69 @@
 
 ---
 
+## 08/12/2026 (19h1x) — Senha do ntfy corrigida para o par padrão da OD (regra 28) + bug de aspas
+
+**Autor:** OpenCode (MiMo). Pedidos do dono: *"refaça o usuário e senha do
+ntfy, o usuário está certo mas ele não usou a senha padrão"* → *"porque não
+seguiu as regras, existe email padrao e senha padrão, o usuário padrão é
+alex"* → *"ntfy dizendo que o usuário alex nao autorizado"*.
+
+### O que estava errado (duas causas medidas)
+
+1. **Regra 28 descumprida:** o `alex` foi criado no turno anterior com senha
+   aleatória de 24 chars — o padrão da OD é `OD_SENHA_PADRAO`.
+2. **Aspas (defeito introduzido na 1ª correção, regra 25):** o
+   `OD_SENHA_PADRAO` está no `.env` entre aspas (`"…"`, 13 crus / 11 internos,
+   só letras+dígitos — dispersáveis: dotenv, `ler_env` e bash já removem).
+   Copiei o valor **com aspas** para o `auth.db`, então o servidor aceitava a
+   senha errada: `grep` cru → 200, o que o dono digita no app → **401**.
+
+### Correção
+
+- `ntfy user change-pass alex` com o valor **sem aspas** (EXIT=0); usuário
+  `alex` mantido.
+- `.env` (600): `OD_SENHA_PADRAO` e `OD_NTFY_PASSWORD` **sem aspas e
+  idênticos** (provado por comparação); `OD_NTFY_USER=alex` e `OD_NTFY_TOKEN`
+  intactos — **nenhuma linha de código** mudou.
+- `docker/ntfy-server.yml`: cabeçalho documenta a regra 28 e o `change-pass`.
+- `docs/CHANGELOG.md` (1.48.1, 8ª parte), `txt.txt` com o aviso para o dono.
+
+### Prova
+
+Senha padrão **200** publica · **200** lê · senha com aspas **401** ·
+anônimo **403** · `Bearer od-core` **200** (alertas não pararam).
+Gate completo no meio do turno **6433 passed / 24 skipped / 0 failed**
+(289,91 s); pós-correção (só `.env`+container) `test_ntfy +
+test_vault_env_mirror` = **21 passed**. Espelho do cofre em curso
+(`OD_NTFY_PASSWORD`/`TOKEN`/`TOPIC` estavam fora do cofre: 28/31).
+
+### Arquivos
+
+- **Modificados:** `.env` (não versionado), `docker/ntfy-server.yml`,
+  `docs/CHANGELOG.md`, `iniciar/session.json`, esta entrada,
+  `iniciar/2026-12-08_conversa_omegadrakon.md`, `txt.txt`.
+- **Criados:** nenhum.
+
+### Estado
+
+**Fechado com a confirmação do dono (19h2x): *"agora funcionou"*** — o app
+do celular entrou com `alex` + senha padrão sem aspas. Aviso entregue também
+no Telegram (regra 15) e no `txt.txt`.
+
+### Pergunta do dono na sequência: *"o apk OD não consegue fazer o mesmo?"*
+
+**Sim, já faz** — `build_notifier` tem **3 sinks**: Telegram, ntfy local e
+**push FCM** (`core/push.py`, credencial `config/firebase-service-account.json`).
+Journal 08/12: `Push FCM inicializado | enabled=True | dispositivos=1` e
+`Push enviado | enviados=1 | falhas=0`; token do aparelho em
+`data/push_devices.json`. O que os separa é o **modo de falha**: FCM exige
+internet (servidor → Google → celular) e serve fora de casa; ntfy é LAN pura
+(sem internet/Google) e só em casa. **Nenhum** dos dois avisa com o servidor
+desligado (o container mora nele) — é o item nº 1 da lista (segundo nó).
+Veredito: **complementares, ficam as duas**. Sem mudança de código no turno.
+
+---
+
 ## 08/12/2026 (15h42) — Retomada por checkpoint: estado medido, migração correndo
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"leia iniciar"*. Nenhuma mudança

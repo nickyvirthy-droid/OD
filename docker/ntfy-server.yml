@@ -11,11 +11,16 @@
 # sabendo o tópico. O tópico continua fora deste arquivo (vive no `.env`).
 #
 # Credenciais (criadas dentro do container, gravadas em auth.db no cache):
-#   usuário  `alex`    — admin, para o app do celular
+#   usuário  `alex`    — admin, para o app do celular (é o usuário padrão da OD)
+#   senha    — é o PAR PADRÃO da OD (regra 28: OD_SENHA_PADRAO do `.env`,
+#               mesma credencial de todo sistema interno). O valor NUNCA
+#               entra neste arquivo nem em nenhum arquivo versionado.
 #   token    `od-core` — o que o `.env` guarda em OD_NTFY_TOKEN (Bearer)
-# Para recriar: `NTFY_PASSWORD=... docker exec -e NTFY_PASSWORD od-ntfy \
-#                ntfy user add <nome>` e `docker exec od-ntfy ntfy token add \
-#                --label od-core alex`.
+# Para recriar (08/12: senha aleatória de 24 chars foi substituída pela padrão,
+# ordem do dono "o usuário está certo mas ele não usou a senha padrão"):
+#   `NTFY_PASSWORD=$OD_SENHA_PADRAO docker exec -e NTFY_PASSWORD od-ntfy \
+#    ntfy user change-pass alex` e, para token novo,
+#    `docker exec od-ntfy ntfy token add --label od-core alex`.
 # O auth.db é criado root:root 644 pelo container; foi apertado para 600 —
 # se o arquivo for recriado, repetir:
 #   docker exec od-ntfy chmod 600 /var/cache/ntfy/auth.db

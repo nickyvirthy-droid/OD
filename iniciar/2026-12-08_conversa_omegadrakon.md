@@ -549,3 +549,75 @@ reteste da IA local 7B (medição).
 
 **Correção no mesmo turno (regra 25):** `txt.txt` dizia "2 h de descanso
 entre re-encodes" — o ritmo mudou para 30 min em 08/12; linha atualizada.
+
+## 23. Senha do ntfy no par padrão da OD + bug de aspas (19h)
+
+Ordens: *"refaça o usuário e senha do ntfy, o usuário está certo mas ele não
+usou a senha padrão"* → *"porque não seguiu as regras, existe email padrão e
+senha padrão, o usuário padrão é alex"* → *"ntfy dizendo que o usuário alex
+não autorizado"*.
+
+**Causa 1 (regra 28):** o `alex` tinha senha aleatória de 24 chars; o padrão
+da OD é `OD_SENHA_PADRAO` em todo sistema interno.
+
+**Causa 2 (defeito meu na 1ª correção, regra 25):** o `OD_SENHA_PADRAO` está
+no `.env` **entre aspas** (`"…"`, 13 crus / 11 internos, só letras+dígitos —
+aspas dispersáveis: `python-dotenv`, o `ler_env` do `vault_env_mirror.py` e o
+`source` do bash já as removem). Copiei o valor **com aspas** para o
+`auth.db`: o `grep` crua devolvia 200, mas a senha que o dono digita no app
+levava **401 "unauthorized"** — a prova dividida era o sintoma relatado.
+
+**Correção:** `ntfy user change-pass alex` com o valor **sem aspas**
+(`EXIT=0`); `.env` (600) com `OD_SENHA_PADRAO` **sem aspas** e
+`OD_NTFY_PASSWORD` idêntico (comparados por script); `OD_NTFY_USER=alex` e
+`OD_NTFY_TOKEN` intactos — **nenhuma linha de código** mudou.
+`docker/ntfy-server.yml` ganhou a regra 28 no cabeçalho.
+
+**Provas (5 caminhos no servidor real):** senha padrão publica **200** ·
+leitura **200** · senha com aspas **401** · anônimo **403** · `Bearer od-core`
+**200** (os alertas do `od-core` não pararam).
+
+**Testes:** gate completo no meio do turno **6433 passed / 24 skipped /
+0 failed** (289,91 s); pós-correção (só `.env`+container)
+`test_ntfy + test_vault_env_mirror` = **21 passed**.
+
+**Cofre:** `--check` mostrou `OD_NTFY_PASSWORD`/`TOKEN`/`TOPIC` fora do
+cofre (28/31) — reexecução do espelho para gravar os três.
+
+**Falta do dono:** entrar no app com `alex` + senha padrão **sem aspas**
+(se o app guardou a senha antiga, o 401 continua e é do aparelho, não do
+servidor). Aviso escrito no `txt.txt`.
+
+## 24. Dono confirmou o ntfy e perguntou se o APK faz o mesmo (19h2x)
+
+**Confirmação:** *"agora funcionou"* — a correção de senha está validada pelo
+usuário real (app do celular), não só pelo curl.
+
+**Pergunta:** *"Esse programa ntfy é necessário mesmo, o apk OD não consegue
+fazer o mesmo?"*
+
+**Resposta medida (código lido, não suposto):** o APK **já faz** — o notifier
+tem **três sinks** em `build_notifier` (`runtime/launcher.py`): Telegram,
+ntfy local e **push FCM** (`core/push.py`, FCM HTTP v1, service account
+`config/firebase-service-account.json`); journal de 08/12 prova
+`Push FCM inicializado | enabled=True | dispositivos=1` e
+`Push enviado | enviados=1 | falhas=0`, com token do aparelho registrado em
+`data/push_devices.json` (1 dispositivo, Android).
+
+**O que separa os dois canais é o modo de falha:**
+
+| | FCM (APK) | ntfy local |
+|---|---|---|
+| Caminho | od-core → fcm.googleapis.com → Google → celular | od-core → container → LAN → celular |
+| Precisa de internet | **sim** (servidor E celular) | **não** |
+| Fora de casa | sim | não (só LAN) |
+| Bateria/bonus | zero (push do sistema) | app próprio + isenção de bateria |
+| Servidor cai | morre | **morre também** (container mora nele) |
+
+**Conclusão técnica:** são **complementares** — FCM é o canal principal
+(funciona em qualquer lugar com internet) e ntfy é a via LAN que sobrevive à
+queda do link (foi exatamente o motivo da entrega: "Telegram morre com a
+internet"). O caso que **nenhum** dos dois cobre (servidor desligado) é o
+item nº 1 da lista de pendências: segundo nó em outro aparelho.
+
+**Nenhuma mudança de código neste turno** — pergunta respondida com medição.

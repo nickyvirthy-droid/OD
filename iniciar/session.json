@@ -1,4 +1,29 @@
 {
+  "ntfy_senha_padrao_corrigida_2026_12_08": {
+    "updated_at": "2026-12-08T19:30:00-03:00",
+    "confirmacao_dono": "'agora funcionou' — validado pelo app do celular, nao so pelo curl.",
+    "pergunta_dono": "'Esse programa ntfy e necessario mesmo, o apk OD nao consegue fazer o mesmo?'",
+    "resposta_medida": "O APK JA faz: build_notifier tem 3 sinks (Telegram, ntfy local, push FCM via core/push.py — FCM HTTP v1, credencial config/firebase-service-account.json). Journal 08/12: 'Push FCM inicializado enabled=True dispositivos=1' e 'Push enviado enviados=1 falhas=0'; token do aparelho em data/push_devices.json (1 dispositivo, Android). Separacao e o MODO DE FALHA: FCM exige internet (servidor -> Google -> celular) e funciona fora de casa; ntfy e LAN pura (sem internet/Google) e so em casa. NENHUM dos dois avisa com o SERVIDOR desligado (container do ntfy mora nele) — esse e o item nº 1 da lista (segundo no em outro aparelho). Veredito: complementares, manter as duas. Nenhuma mudanca de codigo neste turno.",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'refaça o usuário e senha do ntfy, o usuário esta certo mas ele não usou a senha padrão' / 'porque não seguiu as regras, existe email padrao e senha padrão, o usuário padrão é alex' / 'ntfy dizendo que o usuário alex nao autorizado'.",
+    "causas_medidas": [
+      "Regra 28 descumprida: alex foi criado com senha aleatoria de 24 chars (turno anterior); o padrao e OD_SENHA_PADRAO.",
+      "Aspas no valor: OD_SENHA_PADRAO esta no .env entre aspas (13 crus / 11 internos, so letras+digitos, aspas dispersaveis — dotenv, ler_env do vault e bash removem). A 1a correcao copiou COM aspas para o auth.db => grep cru 200, o que o dono digita no app 401."
+    ],
+    "correcao": "ntfy user change-pass alex com valor SEM aspas (EXIT=0). .env (600): OD_SENHA_PADRAO e OD_NTFY_PASSWORD sem aspas e identicos (comparados); OD_NTFY_USER=alex e OD_NTFY_TOKEN intactos; zero mudanca de codigo. docker/ntfy-server.yml: cabecalho com a regra 28 e o change-pass.",
+    "provas": "senha padrao publica 200 · le 200 · senha com aspas 401 · anonimo 403 · Bearer od-core 200. Gate completo no meio do turno: 6433 passed / 24 skipped / 0 failed (289,91 s). Pos-correcao (so .env+container): test_ntfy + test_vault_env_mirror = 21 passed.",
+    "cofre": "vault_env_mirror --check mostrou OD_NTFY_PASSWORD/TOKEN/TOPIC fora do cofre (28/31); reexecucao para espelhar em curso.",
+    "falta_dono": "Entrar no app com alex + senha padrao SEM aspas (se o app guardou a senha antiga, o 401 continua — e conta do aparelho, nao do servidor).",
+    "arquivos": [
+      ".env (nao versionado)",
+      "docker/ntfy-server.yml",
+      "docs/CHANGELOG.md (1.48.1, 8a parte)",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-08_conversa_omegadrakon.md",
+      "iniciar/session.json",
+      "txt.txt"
+    ]
+  },
   "retomada_2026_12_08_1542": {
     "updated_at": "2026-12-08T15:45:00-03:00",
     "autor": "OpenCode (MiMo)",

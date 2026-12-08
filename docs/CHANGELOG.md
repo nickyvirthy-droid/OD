@@ -12,6 +12,67 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — SENHA DO NTFY NO PAR PADRÃO DA OD (REGRA 28) + BUG DE ASPAS CORRIGIDO 🜂 (2026-12-08, 8ª parte)
+
+### 1. O pedido
+
+*"refaça o usuário e senha do ntfy, o usuário está certo mas ele não usou a
+senha padrão"* → depois *"porque não seguiu as regras, existe email padrão e
+senha padrão, o usuário padrão é alex"* → e, ao testar no celular, *"ntfy
+dizendo que o usuário alex não autorizado"*.
+
+### 2. Duas causas medidas (não supostas)
+
+1. **Regra 28 descumprida:** o usuário `alex` havia sido criado com senha
+   aleatória de 24 caracteres (turno anterior) — o padrão da OD é
+   `OD_SENHA_PADRAO` em todo sistema interno.
+2. **Aspas no valor:** `OD_SENHA_PADRAO` está gravado no `.env` **entre
+   aspas** (`"…"`) — 13 caracteres crus, 11 por dentro, só letras minúsculas
+   e dígitos (nenhum especial: aspas eram **dispersáveis**; `python-dotenv`,
+   o `ler_env` do `vault_env_mirror.py` e o `source` do bash já as removem).
+   A primeira correção copiou o valor **com aspas** para o `auth.db`:
+   `grep` cru devolvia **200**, mas a senha que o dono digita no app levava
+   **401 "unauthorized"** — a prova dividida era exatamente o sintoma relatado.
+
+### 3. Correção
+
+- **Container:** `NTFY_PASSWORD=<valor sem aspas> docker exec -e NTFY_PASSWORD
+  od-ntfy ntfy user change-pass alex` → `changed password for user alex`,
+  `EXIT=0`. Usuário `alex` (admin) **mantido** — era o que estava certo.
+- **`.env` (600, fora do git):** `OD_SENHA_PADRAO` gravado **sem aspas**
+  (valor efetivo inalterado para todos os parsers) e `OD_NTFY_PASSWORD`
+  idêntico a ele, provado por comparação. `OD_NTFY_USER=alex` e
+  `OD_NTFY_TOKEN` (32 chars) **intactos** — nenhuma linha de código mudou.
+- **`docker/ntfy-server.yml`:** cabeçalho agora documenta a regra 28 (senha =
+  par padrão da OD, valor nunca no repo) e o procedimento `change-pass`.
+
+### 4. Prova (5 caminhos, servidor real)
+
+| # | Caminho | HTTP |
+|---|---|---|
+| 1 | `alex` + senha padrão **publica** | **200** |
+| 2 | `alex` + senha padrão **lê** | **200** |
+| 3 | senha **com aspas** (erro antigo) | **401** |
+| 4 | anônimo | **403** |
+| 5 | `Bearer od-core` (sink do `od-core`) | **200** |
+
+### 5. Testes
+
+Gate completo no meio do turno: **6433 passed / 24 skipped / 0 failed**
+(289,91 s). Depois dele a mudança foi só `.env` + container (sem código);
+revalidação focada `test_ntfy.py + test_vault_env_mirror.py` = **21 passed**.
+Espelho do cofre: `OD_NTFY_PASSWORD`/`OD_NTFY_TOKEN`/`OD_NTFY_TOPIC` estavam
+**fora do cofre** (28/31) e voltaram a ser espelhados — `ler_env` grava o
+valor sem aspas, o mesmo que o app recebe.
+
+### 6. Limite (registrado)
+
+O celular precisa entrar **de novo** com `alex` + senha padrão (sem aspas);
+se o app guardar a senha antiga, o 401 continua — é a conta dele no aparelho,
+não o servidor.
+
+---
+
 ## [1.48.1] — ntfy TRANCADO COM AUTENTICAÇÃO (AUTH-FILE + TOKEN DO CORE) 🜂 (2026-12-08, 7ª parte)
 
 ### 1. O pedido
