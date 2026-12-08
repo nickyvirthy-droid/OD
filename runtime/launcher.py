@@ -2375,8 +2375,10 @@ def build_notifier(
     estado persistido em data/notifier_state.json. OD_NOTIFIER_ENABLED=0
     desliga.
 
-    Sinks: Telegram (texto ao admin) e push FCM (alerta no app — o mesmo
-    texto vira notificação no celular; push desligado não é erro).
+    Sinks: Telegram (texto ao admin), **ntfy local na LAN** (08/12: o canal
+    que continua entregando com a internet fora; `OD_NTFY_URL` vazio deixa
+    tudo como era) e push FCM (alerta no app — o mesmo texto vira notificação
+    no celular; push desligado não é erro).
 
     `nomad_tools` (monitor das 8 ferramentas do stack Nômade, ligado no
     main via register_nomad_health_checks) adiciona a sonda `tool:<nome>`
@@ -2397,10 +2399,12 @@ def build_notifier(
         ProactiveNotifier,
         nrestarts_do_systemd,
     )
+    from integrations.ntfy import montar_ntfy
 
     if env("OD_NOTIFIER_ENABLED", "1") == "0":
         return None
-    sinks = [s for s in (sink, push.sink() if push is not None else None)
+    sinks = [s for s in (sink, montar_ntfy(env),
+                         push.sink() if push is not None else None)
              if s is not None]
     config = NotifierConfig(
         state_file=DATA_DIR / "notifier_state.json",

@@ -1,0 +1,33 @@
+# =============================================================================
+# ntfy — canal local de avisos (item "Comunicação", 08/12/2026)
+# =============================================================================
+# Por que existe: o Telegram é o único canal externo e morre com a internet.
+# Com o ntfy na LAN, os alertas do ProactiveNotifier continuam chegando no
+# celular mesmo com o link fora (o OD e o roteador estão no nobreak).
+#
+# Acesso: só na LAN/loopback (bind no compose). NÃO expor à internet.
+# O tópico é a única "credencial" — por isso ele é aleatório e vive no `.env`
+# (OD_NTFY_TOPIC), nunca neste arquivo.
+#
+# Para assinar no celular: app ntfy (Android/iOS) → servidor
+# http://192.168.0.205:2586 → tópico do `.env`.
+#
+# Documentação: https://docs.ntfy.sh/config/
+# =============================================================================
+
+base-url: "http://192.168.0.205:2586"
+listen-http: ":80"
+cache-file: "/var/cache/ntfy/cache.db"
+cache-duration: "48h"
+behind-proxy: false
+attachment-cache-dir: "/var/cache/ntfy/attachments"
+
+# Sem cadastro de usuário: quem está na LAN publica/assina. O tópico aleatório
+# evita descoberta acidental; para trancar de vez, ligar `auth-file` e
+# `auth-default-access: deny-all` (fica anotado como próximo passo, não feito).
+enable-signup: false
+enable-login: false
+
+# Retenção curta: aviso não é arquivo — 48h bastam para o celular sincronizar.
+keepalive-interval: "45s"
+manager-interval: "1m"

@@ -47,6 +47,11 @@ from integrations.vault import VaultError, client_padrao
 
 CREDENCIAIS: dict[str, str] = {
     "TELEGRAM_BOT_TOKEN": "Bot token (Telegram do sistema).",
+    "OD_NTFY_TOPIC": (
+        "Tópico do canal local ntfy (08/12/2026). É a única credencial do "
+        "canal na LAN — aleatório de propósito; o servidor está em "
+        "OD_NTFY_URL (não secreto). Se OD_NTFY_TOKEN for usado, incluir aqui."
+    ),
     "OD_API_KEY": "API key da REST do od-core (header X-API-Key).",
     "OD_DB_URL": "URL de conexão PostgreSQL da Database Layer (contém a senha).",
     "GEMINI_API_KEY": "Chave de API do Google Gemini.",

@@ -12,6 +12,51 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — CANAL LOCAL DE AVISOS NA LAN (NTFY) COMO SINK DO NOTIFIER 🜂 (2026-12-08, 6ª parte)
+
+### 1. O pedido
+
+*"Implementar o ntfy no servidor replicando todos os alertas do notifier"*, na
+discussão do item **Comunicação** (12/11) da lista de pendências: o Telegram era
+o **único** canal externo e morre junto com a internet.
+
+### 2. Entrega
+
+- **`integrations/ntfy.py`** (novo): `publicar()` (primitivo bloqueante,
+  best-effort, devolve `True` só em 2xx) e `montar_ntfy(env)` (sink assíncrono,
+  `None` sem `OD_NTFY_URL`). HTTP numa thread (`asyncio.to_thread`), texto
+  truncado em **3500** bytes, título/tags por header, `Bearer` opcional.
+- **`runtime/launcher.py`**: `build_notifier` passou a incluir o sink — os
+  **mesmos alertas** que vão para o Telegram vão para a LAN, sem tocar nas
+  sondas. `OD_NTFY_URL` vazio = comportamento antigo intacto.
+- **`docker/tools-compose.yaml`**: serviço `ntfy` → container **`od-ntfy`**
+  (`binwiederhier/ntfy:v2.38.4`), bind `127.0.0.1:2586` + `192.168.0.205:2586`,
+  cache em `/home/alex/omegadrakon-tools/ntfy`, `mem_limit 128m`.
+- **`docker/ntfy-server.yml`** (novo): cache 48 h, sem signup/login, base URL da
+  LAN. O **tópico** é aleatório (`od-` + 16 hex) e vive só no `.env`
+  (`OD_NTFY_URL`/`OD_NTFY_TOPIC`), já incluído na allowlist do espelho do cofre.
+
+### 3. Prova
+
+- **Testes:** `tests/test_ntfy.py` **13 passed** (servidor HTTP real de teste:
+  corpo, tópico com espaço escapado, `Bearer`, truncamento, 500 → `False`,
+  porta fechada → `False` sem exceção; sink async; `build_notifier` com e sem
+  `OD_NTFY_URL`, e com Telegram junto).
+- **Vivo:** `od-ntfy` Up; `/v1/health` **200** em `127.0.0.1:2586` e em
+  `192.168.0.205:2586`; publicação pelo sink real e leitura de volta
+  (`/topic/json?poll=1`) devolveu a mensagem com `title=OmegaDrakon`,
+  `tags=[robot]`, `priority=3`.
+
+### 4. Limites (registrados)
+
+- O tópico é a única "credencial" na LAN — aleatório, mas sem auth de verdade
+  (`auth-file`/`auth-default-access: deny-all` fica como próximo passo).
+- Cobre **internet fora**, não **servidor desligado** (o container mora nele).
+- **PWA offline segue fora**: service worker não registra em
+  `http://192.168.0.205` (só `https`/`localhost`/`127.0.0.0/8`).
+
+---
+
 ## [1.48.1] — CAIXA DE ENTRADA `analise/` ANALISADA (18 ARQUIVOS) E INVENTÁRIO DE PORTAS VIROU DOCUMENTO 🜂 (2026-12-08, 5ª parte)
 
 ### 1. O pedido

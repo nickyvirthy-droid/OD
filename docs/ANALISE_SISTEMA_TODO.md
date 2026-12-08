@@ -2063,6 +2063,19 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       — **08/12 (regra 31):** a parte que se **compra** (2 rádios LoRa) está em
       `docs/COMPRAS.md` #4, **condicionada** à escolha do dono; o segundo nó na
       LAN é software/custo zero e segue como pendência.
+      **08/12 — CANAL LOCAL ENTREGUE (o Telegram deixou de ser o único):**
+      `integrations/ntfy.py` (`publicar` + `montar_ntfy`), sink ligado em
+      `build_notifier` (mesmos alertas do Telegram, `OD_NTFY_URL` vazio mantém
+      tudo como era), container **`od-ntfy`** (ntfy v2.38.4) em
+      `127.0.0.1:2586` + `192.168.0.205:2586`, config em
+      `docker/ntfy-server.yml`, tópico aleatório no `.env`. Prova: 13 testes em
+      `tests/test_ntfy.py`, `/v1/health` 200 nas duas rotas e publicação +
+      leitura de volta pelo sink real.
+      **O que AINDA falta neste item:** (a) **segundo nó de verdade** — avisar
+      quando o *servidor* cair exige um vigia em outro aparelho (o container
+      mora no servidor); (b) **PWA offline** — bloqueado na prática: service
+      worker só registra em contexto seguro e `http://192.168.0.205` não é
+      (exigiria Tailscale HTTPS ou `mkcert`).
 - [x] **Acervo:** baixar ~25 GB de ZIMs (Wikipédia PT completa, WikiMed,
       WikiHow, iFixit/Appropedia) — **FEITO 12/11: 14 ZIMs, 40,3 GB (25,3 GiB
       quentes no SSD + 15,0 GiB frios no HD USB); Kiwix recriado com os 14 caminhos e

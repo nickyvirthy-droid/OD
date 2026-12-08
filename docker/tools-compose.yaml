@@ -453,3 +453,29 @@ services:
       - loki
     mem_limit: 128m
     memswap_limit: 128m
+
+# =============================================================================
+# 16. ntfy — canal local de avisos na LAN (item "Comunicação", 08/12/2026)
+#     O Telegram morre junto com a internet; este continua entregando para o
+#     celular na mesma rede (OD e roteador no nobreak). Sink do notifier em
+#     `integrations/ntfy.py` (`OD_NTFY_URL`/`OD_NTFY_TOPIC` no `.env`).
+#     Config em `docker/ntfy-server.yml`; cache fora do repo.
+#     LAN only — NAO expor à internet (Funnel/túnel não cobrem este serviço).
+# ---------------------------------------------------------------------------
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.4
+    container_name: od-ntfy
+    restart: unless-stopped
+    command:
+      - "serve"
+      - "--config"
+      - "/etc/ntfy/server.yml"
+    ports:
+      - "127.0.0.1:2586:80"
+      # LAN (regra 18 / padrão 21/10): casa sem Tailscale.
+      - "192.168.0.205:2586:80"
+    volumes:
+      - ./ntfy-server.yml:/etc/ntfy/server.yml:ro
+      - /home/alex/omegadrakon-tools/ntfy:/var/cache/ntfy
+    mem_limit: 128m
+    memswap_limit: 128m
