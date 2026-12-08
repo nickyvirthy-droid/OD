@@ -736,12 +736,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       replay do boot `-1` agora dá **105 eventos, nível crit**; boot atual,
       0 (sem falso positivo). Regressões em `tests/test_saude_host.py`;
       `od-core` reiniciado, `/health` 37 checks.
-- [ ] **`badblocks` somente leitura na MIDIA — em andamento (iniciado 07/12
-      19:38).** `nice 19` + `ionice idle`, `-b 4096`, log em
-      `/var/log/badblocks-sdb1-2026-12-07.log`; a 129 MB/s (limite do
-      link/disco, acima dos 121–128 MB/s medidos no `dd`) leva ~2 h. O
-      wrapper `/var/tmp/badblocks_midia.sh` avisa no Telegram ao terminar.
-      Resultado ainda não conhecido — conferir no log se EXIT=0.
+- [x] **`badblocks` somente leitura na MIDIA — CONCLUÍDO 07/12 ~22:11,
+      nenhum setor defeituoso.** `nice 19` + `ionice idle`, `-b 4096`,
+      log em `/var/log/badblocks-sdb1-2026-12-07.log`: `Pass completed,
+      0 bad blocks found. (0/0/0 errors)`, **EXIT=0** — superfície inteira
+      (244.189.952 blocos ≈ 931 GiB) lida sem um único defeito, a 129 MB/s.
+      Isto fecha o `error -5` de 06/12 como falha transitória de
+      transporte, não dano físico — o `e2fsck -cc -y` preventivo perdeu o
+      motivo. **Defeito achado e corrigido (08/12):** o wrapper
+      `/var/tmp/badblocks_midia.sh` usava `$TOKEN`/`$CHAT` sem carregar o
+      `.env` e rodou como root, então o resumo no Telegram não saiu;
+      reenviado pelo caminho normal (`message_id 5507`).
 - [x] **HDs movidas para USB 3.0 — FEITO 07/12, ganho de 2,5× medido.** As
       duas HDs foram para as portas azuis traseiras (5.000 Mbps cada) e o
       WiFi + Bluetooth para a azul da frente (480/12 Mbps, que é o teto real
@@ -750,11 +755,15 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       HDD, não o link. Nomes mudaram (`sdc` → `sdd`): fstab/udev por UUID.
       O ato de puxar o cabo acendeu o `discos_usb` por 30 min (events de
       `device offline`/`Aborting journal`) — alerta correto do reparo.
-- [ ] **Retomar a migração de filmes com as guardas novas.** Faltavam 159
-      arquivos (147 reencode de 63 G + 12 remux de 14 G) em 07/12; o pipeline
-      é retomável e agora cede a vez (nice/ionice + PSI). Comando:
-      `python3 tools/migrar_filmes.py`. Não iniciado sozinho para não competir
-      com o uso do dono.
+- [x] **Migração de filmes retomada com as guardas novas — RODANDO desde
+      08/12 08:03.** Faltavam 159 arquivos (147 reencode de 63 G + 12 remux
+      de 14 G); religada como unidade transiente `od-migracao-filmes`
+      (`systemd-run --user --collect`, `Linger=yes`, `Nice=10`, I/O idle),
+      que **sobrevive ao fim da sessão** — o processo anterior morreu no
+      travamento de 07/12 04:58. Prova: PID 899791, `A Vida é Bela.avi`
+      convertido em 365 s e descanso de 120 min iniciado; 420 G livres no
+      destino para 76 G de cópia. Acompanhamento em
+      `data/migracao_filmes/log.txt`; `--apagar-fontes` só com ordem do dono.
 - [x] **Rádio: ficar ligada ou porteiro dormir/acordar?** — **DECIDIDO
       28/11 pelo dono: "rádio ligada, deixe como está"**. Nada foi mexido
       (nem bitrate), e o "porteiro" sai do plano: a medição mostrou uso real
