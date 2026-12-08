@@ -1,5 +1,15 @@
 {
 
+  "analise_caixa_entrada_2026_12_08": {
+    "updated_at": "2026-12-08T10:05:00-03:00",
+    "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
+    "pedido": "Dono: 'liste as pendencias, vamos para a proxima'.",
+    "analise_analise_pasta": "18 arquivos / 447 MB (23/04 a 14/11) analisados conforme regra 22; relatorio em iniciar/2026-12-08_analise_caixa_entrada.md. Nada movido nem apagado (regra 7).",
+    "achados": "(1) SEGURANCA: new 1.txt, nvidia.txt e OpenClaude-Portable.txt tem chaves OpenRouter/NVIDIA em claro (repetidas); .env sem nenhuma (grep -c = 0); pasta gitignored com 0 arquivos versionados => sem vazamento em historico. (2) documentos sigilosos: laudo IC 45.234/2026 e comprovante IRRF PMESP. (3) unico incorporavel: portas.txt -> docs/PORTAS.md (31 das 32 portas nao estavam em doc nenhum; inclui go2rtc 18555 sem senha em todas as interfaces). (4) 458 MB de binarios Windows sem uso no Linux (adb/fastboot ausentes). (5) pacote Nicky Virthy repete 15 docx do repo, mas traz manual de marca/templates/2 PNGs.",
+    "entregue": "docs/PORTAS.md novo + 8 checkboxes no TODO (7 aguardam decisao do dono).",
+    "proximo": "Regerar docs/PORTAS.md medido (retrato de 29/10); decisoes do dono sobre chaves, documentos sigilosos, binarios, marca e sobras; Bluetooth depende do celular."
+  },
+
   "sync_semanal_so_alerta_2026_12_08": {
     "updated_at": "2026-12-08T09:42:00-03:00",
     "autor": "Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient",
@@ -8524,10 +8534,10 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-12-08T09:42:00-03:00",
-  "topic": "OmegaDrakon: sync de domingo agora só avisa quando algo está fora do normal (semana sã fica em silêncio).",
-  "next": "Seguir a lista por antiguidade: nº 4 Bluetooth (precisa do celular na mão), nº 5-7 compras/decisões do dono, nº 17 analise/ (18 arquivos, regra 22); o HD Arquivos está em 7,9% livres e isso agora é alarme semanal.",
-  "last_turn": "2026-12-08 09:42 — resumo semanal só alerta: avaliar_alertas() silencia a semana sã e manda o retrato completo quando há anomalia; provado com execução real (telegram=ok, 2 alertas legítimos).",
+  "updated_at": "2026-12-08T10:05:00-03:00",
+  "topic": "OmegaDrakon: caixa de entrada analise/ analisada (18 arquivos); portas.txt virou docs/PORTAS.md e 7 decisões aguardam o dono.",
+  "next": "Regerar docs/PORTAS.md com medicao de agora; aguardar decisao do dono sobre chaves em claro, documentos sigilosos, 458 MB de binarios Windows, material de marca, sobras e fan art. Bluetooth depende do celular na mao.",
+  "last_turn": "2026-12-08 10:05 — caixa de entrada analisada (18 arquivos/447 MB, regra 22): achado de chaves em claro, documentos sigilosos, portas.txt incorporado como docs/PORTAS.md e 458 MB de binarios Windows sem uso; nada movido, 7 decisoes com o dono.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",

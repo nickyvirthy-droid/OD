@@ -9,6 +9,51 @@
 
 ---
 
+## 08/12/2026 — Caixa de entrada `analise/` analisada (18 arquivos, 447 MB) — regra 22
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:
+*"liste as pendências, vamos para a próxima"*.
+
+### O que foi feito
+
+Análise completa dos **18 arquivos / 447 MB** de `analise/`, do mais antigo
+(23/04) ao mais novo (14/11). Inventário medido, conteúdo lido de verdade (PDF,
+DOCX, ZIP, imagem), comparação com o repositório e com o Legado, e destino
+proposto por item — **nada foi movido nem apagado** (regra 7).
+
+Achados que importam:
+
+1. **Segurança:** `new 1.txt`, `nvidia.txt` e `OpenClaude-Portable.txt` guardam
+   **chaves OpenRouter e NVIDIA NIM em texto claro**, repetidas; o `.env` não
+   tem nenhuma das duas. A pasta é **gitignored** e nunca foi commitada
+   (0 arquivos versionados), então não houve vazamento em histórico.
+2. **Documentos sigilosos:** laudo pericial do IC (45.234/2026) e comprovante de
+   rendimentos/IRRF da PMESP — não são insumo do sistema.
+3. **Único incorporável:** `portas.txt` (29/10) — das **32** portas, **31 não
+   estavam em nenhum doc** (`CONTINUIDADE` tinha só uma). Virou
+   **`docs/PORTAS.md`**.
+4. **Duplicata interna:** o pacote `Nicky Virthy` repete 15 `.docx` que já
+   existem versionados; o que não existe são manual de identidade, templates e
+   2 PNGs.
+5. **458 MB de binários Windows** (Bambu Studio 429 MB, ADB, UAD, Xiaomi,
+   OpenClaude) sem uso possível no servidor Linux — `adb`/`fastboot` não
+   instalados.
+
+### Arquivos
+
+Novos: `docs/PORTAS.md`, `iniciar/2026-12-08_analise_caixa_entrada.md`.
+Alterados: `docs/ANALISE_SISTEMA_TODO.md` (seção da caixa de entrada com 8
+checkboxes), `docs/CHANGELOG.md` (1.48.1, 5ª parte), `iniciar/session.json`,
+`iniciar/ATRIBUICOES.md`, `iniciar/2026-12-08_conversa_omegadrakon.md`.
+
+### Estado
+
+Análise **concluída e registrada**; **sete** decisões aguardam o dono (chaves,
+documentos sigilosos, binários, marca, sobras, fan art e a regeneração do
+inventário de portas).
+
+---
+
 ## 08/12/2026 — Sync semanal virou alarme: só avisa com algo fora do normal
 
 **Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient. Pedido do dono:

@@ -150,8 +150,33 @@ primeiro alarme real que o próprio código levantou.
 
 Testes do resumo: **6 → 13**; com as guards de units, **23 passed**.
 
-## 7. Próximo da sequência
+## 7. "liste as pendencias, vamos para a proxima" — caixa de entrada `analise/`
 
-Nº 4 **Bluetooth** (precisa do celular na mão), nº 5–7 (compras/decisões do
-dono) e nº 17 (`analise/`, 18 arquivos — dá para fazer sozinho). Migração
-Filmes segue em paralelo com 30 min de descanso e o sync já está agendado.
+**Lista aberta (11 no TODO + a caixa):** Bluetooth (celular na mão),
+Inventário/cabos, Jellyfin (decisão), Energia (compra), Comunicação/LoRa
+(compra), Backup fora da máquina (teste), IA local (mais RAM), APK/Homebox
+(foto), Meta Cloud API (credencial), Stirling no auto-estacionar (recriar
+container), App com as opções do site, e esta caixa de entrada.
+
+**Análise da regra 22 feita** em `iniciar/2026-12-08_analise_caixa_entrada.md`:
+18 arquivos / **447 MB** (23/04 → 14/11), com (a)–(f) por item.
+
+- **Achado de segurança:** chaves OpenRouter e NVIDIA em claro em três `.txt`;
+  `.env` sem nenhuma delas; pasta **gitignored**, 0 arquivos versionados — sem
+  vazamento em histórico.
+- **Documentos sigilosos:** laudo pericial IC 45.234/2026 e comprovante de
+  IRRF da PMESP → fora do projeto.
+- **Único incorporável:** `portas.txt` → **`docs/PORTAS.md`** (31 das 32 portas
+  não estavam em doc nenhum; inclui `go2rtc 18555` sem senha em todas as
+  interfaces).
+- **458 MB de binários Windows** sem uso no servidor Linux; pacote
+  `Nicky Virthy` repete 15 `.docx` do repo, mas traz material de marca.
+
+Nada foi movido nem apagado: **sete decisões** aguardam o dono.
+
+## 8. Próximo da sequência
+
+Bluetooth (precisa do celular na mão), as compras do dono (energia, cabos,
+LoRa) e **a decisão sobre os 458 MB de binários + as chaves em claro da caixa
+de entrada**. Sozinho, o próximo passo é **regerar `docs/PORTAS.md` medido**
+(retrato de 29/10). Migração Filmes segue em paralelo com 30 min de descanso.

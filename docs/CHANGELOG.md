@@ -12,6 +12,53 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — CAIXA DE ENTRADA `analise/` ANALISADA (18 ARQUIVOS) E INVENTÁRIO DE PORTAS VIROU DOCUMENTO 🜂 (2026-12-08, 5ª parte)
+
+### 1. O pedido
+
+*"liste as pendências, vamos para a próxima"* — a próxima da fila por
+antiguidade era a caixa de entrada `analise/`, com material do dono desde
+**23/04** e nada registrado (regra 22).
+
+### 2. Inventário medido
+
+**18 arquivos, 447 MB** (6 `.zip`, 6 `.txt`, 2 `.pdf`, 2 `.exe`, 1 `.docx`,
+1 `.jpeg`); **96% do peso é um único instalador** de 429 MB (Bambu Studio
+Windows). A pasta é **gitignored** com **0 arquivos versionados** e nenhum
+commit no histórico — nada daqui vazou para o Git.
+
+### 3. O que a análise achou
+
+- **Achado de segurança:** `new 1.txt`, `nvidia.txt` e `OpenClaude-Portable.txt`
+  guardam **chaves vivas** de OpenRouter e NVIDIA NIM em texto claro,
+  repetidas entre arquivos; o `.env` **não tem** nenhuma delas (`grep -c` = 0).
+  Não houve vazamento em histórico (a pasta nunca foi commitada), mas o certo é
+  mover para `.env`/cofre, **rotacionar** e apagar os textos — **decisão do
+  dono**.
+- **Documentos sigilosos:** um **laudo pericial** do Instituto de Criminalística
+  (laudo 45.234/2026) e um **comprovante de rendimentos/IRRF da PMESP** —
+  identificados pelo conteúdo do PDF, não pelo nome. Não são insumo do sistema
+  e devem sair do projeto.
+- **Único incorporável:** `portas.txt` (29/10). Conferi porta a porta contra
+  `docs/CONTINUIDADE.md`: das **32** portas, **31 não existiam em lugar
+  nenhum** do repositório. Virou **`docs/PORTAS.md`**, com a data da medição e
+  os pontos em aberto (`go2rtc` `18555` sem senha em todas as interfaces;
+  `20220`/`8091`/`8445` em `0.0.0.0`).
+- **Duplicata interna:** o pacote `Nicky Virthy` traz 15 `.docx` que repetem
+  README/DEPLOYMENT/API_REFERENCE/ARCHITECTURE/CHANGELOG já versionados, mais
+  material de marca real (manual de identidade, templates, 2 PNGs).
+- **Sem equivalente no Legado** para ferramentas Android (ADB, UAD, Xiaomi) e
+  para o slicer da Bambu — são binários **Windows**, e o servidor é Linux sem
+  `adb`/`fastboot` instalados.
+
+### 4. O que ficou entregue
+
+- **`docs/PORTAS.md`** (novo, a partir do inventário do dono).
+- **`iniciar/2026-12-08_analise_caixa_entrada.md`** (novo): a análise completa
+  com (a)–(f) por item, tabela-resumo e o que depende do dono.
+- **8 checkboxes** no TODO, sete deles aguardando a palavra dele (nada foi
+  movido nem apagado — regra 7).
+
 ## [1.48.1] — SYNC SEMANAL AGORA É SÓ ALARME: SEMANA SÃ NÃO GERA MENSAGEM 🜂 (2026-12-08, 4ª parte)
 
 ### 1. O pedido

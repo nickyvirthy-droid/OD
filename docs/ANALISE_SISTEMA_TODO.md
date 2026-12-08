@@ -693,6 +693,48 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       texto/perfil/papel), `concluido` no checkpoint e retomada automática do
       turno interrompido após restart — sem repetir o LLM
 
+#### Caixa de entrada `analise/` — análise completa de 08/12 (regra 22)
+> 18 arquivos, 447 MB, o mais antigo de 23/04. A análise inteira está em
+> `iniciar/2026-12-08_analise_caixa_entrada.md`. **Nada foi movido nem apagado**
+> (regra 7: o destino do que é do dono só com a palavra dele).
+
+- [x] **`analise/portas.txt` → `docs/PORTAS.md`** — **FEITO 08/12.** Era a
+      **única** informação da caixa sem cópia no repo: das 32 portas citadas,
+      **31 não estavam** no `CONTINUIDADE`. Documento criado com a data da
+      medição (29/10), o que é LAN/local/tailnet e os dois pontos em aberto
+      (go2rtc `18555` sem senha em todas as interfaces; `20220`/`8091`/`8445`
+      em `0.0.0.0`).
+- [ ] **Regerar o inventário de portas medido** — `docs/PORTAS.md` é retrato de
+      **29/10**; `ss -tlnp` + `docker ps` agora e conferir diff. (Assistente
+      consegue sozinho; só precisa de um turno.)
+- [ ] **Chaves de API em claro em `analise/` (segurança)** — `new 1.txt`,
+      `nvidia.txt` e `OpenClaude-Portable.txt` têm chaves **OpenRouter**
+      (`sk-or-v1-…`) e **NVIDIA NIM** (`nvapi-…`) em texto puro, repetidas; o
+      `.env` **não tem** nenhuma das duas (`grep -c` = 0). A pasta é
+      **gitignored** e nunca foi commitada (0 arquivos versionados), então não
+      houve vazamento em histórico — mas ficaram meses no disco solto. Decisão
+      do dono: mover para `.env` (e/ou cofre), **rotacionar** nas duas
+      consoles e apagar os `.txt`.
+- [ ] **Documentos sigilosos fora do projeto** — `LAUDO IC JULIANA F DOS
+      STOS.pdf` (laudo pericial IC/PC 45.234/2026) e `USL5JGT652G.pdf`
+      (comprovante de rendimentos/IRRF da PMESP) não são insumo do sistema.
+      Sugestão: `~/Arquivos/Documentos/`; nunca em `site/`, docs ou Git.
+- [ ] **Binários Windows (458 MB)** — Bambu Studio 429 MB (slicer da A1),
+      instalador ADB, platform-tools, UAD (exe + fonte), XiaomiADB e
+      OpenClaude Portable. O servidor é Linux e não tem `adb`/`fastboot`.
+      Sugestão: `~/Arquivos/Tools/` ou descartar (downloads públicos).
+- [ ] **Pacote “Nicky Virthy” (8,8 MB)** — 15 `.docx` que **duplicam** os docs
+      versionados, mais material de marca real (manual de identidade, templates,
+      2 PNGs de 17/05). Sugestão: extrair só a marca para `docs/marca/` ou
+      `site/` e descartar os `.docx`.
+- [ ] **Sobras** — `converted.docx` (docx **vazio**, 1,4 MB),
+      `Sem Parar.txt` (dicas de `screen`) e `Novo(a) Documento de Texto.txt`
+      (recado de 17/10, v1.35.0 — hoje 1.48.1). Lixo, salvo o último como
+      histórico.
+- [ ] **Fan art Game of Thrones** (`WhatsApp Image …jpeg`) — arte-final boa,
+      mas com **marca e personagens de terceiros**: fica como referência, não
+      vai para `site/`.
+
 #### Backlog de sugestões de acompanhamento
 > As 3 sugestões mostradas ao fim de cada turno são efêmeras: só a clicada vira
 > pedido, as outras desaparecem do cliente. A partir de 10/11/2026, toda
