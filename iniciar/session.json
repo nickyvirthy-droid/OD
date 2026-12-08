@@ -8996,5 +8996,16 @@
     "prova": "flutter analyze: No issues found; flutter test: 293 passed / 2 skipped (10 novos: 4 Casa + 6 abas); gate servidor: 6343 passed / 24 skipped / 0 failed (1 deselecionado = changelog pré-existente); aapt: 2090 nos dois APKs de site/, 2089 no arquivado; sha256 a5284b10…91eac / 911f3a25…9e0eb; migração paralela 277 OK / 0 falhas.",
     "registros": "TODO item 'App por papel' [x]; CHANGELOG secao 2ª parte 07/12; README_VERSAO nova secao no topo; transcricao secao 8; ATRIBUICOES.",
     "estado": "migracao Filmes fase remux em background; APK 2090 publicado (instale por cima)."
+  },
+  "reteste_ia_local_7b_q3_2026_12_08": {
+    "updated_at": "2026-12-08T17:35:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'vamos ao proximo' -> pendencia no 2 da docs/PENDENCIAS.md (regra 27): reteste do 7B com Q3_K_M e/ou -c 4096, so promover se p50 perto de 2x o do 3B.",
+    "metodo": "Script recriado em /tmp/opencode/bench_llm.py (o original morreu em /tmp em 12/11, nao versionado): system real build_identity_prompt('drakon') 3.309 chars, mesmas 6 perguntas, max_tokens=400, flags do od-llm (temp 0,7 top_p 0,9 repeat 1,15 -t 4 parallel 1), porta 8081. Tres rodadas na mesma sessao com maquina limpa (migracao pausada durante as medições, ffmpeg 0). Modelo novo: Qwen2.5-Coder-7B-Instruct-Q3_K_M.gguf 3,81 GB do repo bartowski (oficial Qwen nao tem Q3 - Entry not found).",
+    "numeros": "3B: p50 44,00s / pior 98,5s / 6,01 tok/s / 6/6 / RAM 3,6 Gi livres. 7B Q4_K_M -c4096: p50 73,94s (1,68x) / 2,95 tok/s / 5/6 / RAM 3,0 Gi. 7B Q3_K_M -c4096: p50 54,07s (1,23x) / 3,09 tok/s / 5/6 / RAM 3,9 Gi. CRITERIO COMBINADO (<=2x) PASSOU - em 12/11 tinha dado 3,70x.",
+    "pegadinhas": "(a) p50 entre dias nao comparavel: mesmo 3B deu 16,26s em 12/11 e 44,00s hoje porque este script gerou 299 tok/resp vs ~121 de la (prompt 2.992->3.309 chars) - so razoes do mesmo dia valem; (b) criterio de acertos RECONSTRUIDO (script original nao versionado) - 6/6 de hoje nao comparavel com 3/6 de 12/11; (c) Q6 (agua em emergencia) RECUSADA pelos dois 7B hoje e acertada em 12/11 - falha de qualidade do 7B, nao do criterio (3B responde alucinando 'filtro de sopas').",
+    "prova": "Producao intocada e restaurada: od-llm de volta com o 3B (MainPID 1476643, NRestarts=0, health ok, /v1/models = qwen2.5-coder-3b) e unit transiente od-migracao-filmes recriada (ativa, encode 17h29).",
+    "registros": "CHANGELOG 1.48.1 9a parte; IAS_DISPONIVEIS 5 (linha 2026-12-08); TODO checkbox [x] + tabela no 18; PENDENCIAS no 2; transcricao 25; txt.txt; Telegram (regra 15).",
+    "estado": "3B segue como padrao. PROMOCAO DO 7B E DECISAO DO DONO (criterio de velocidade passou; qualidade: Q6 recusada, tok/s 2x menor)."
   }
 }

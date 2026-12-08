@@ -150,7 +150,7 @@ técnico; o placar de abertas se lê lá, sem refazer `git blame`.
 | 15 | ~~**R5 Eval framework no CI**~~ **ENTREGUE 28/11** — `evals/locomo.py` + `evals/locomo_subset.jsonl` (3 conversas, **69 turnos**, **27 perguntas**) e `evals/benchmarks.py` juntando ao eval de respostas existente; baseline em `evals/baseline-locomo.json`, gate rodando no CI (`python -m evals.benchmarks`). Medido: **produção recall@5 93% / MRR 0,889 / 0 falsos positivos**; turnos recall@5 100%. `tests/test_eval_locomo.py`: 27 testes. | Ganha valor junto do item 5 (comparar antes/depois sem palpite). |
 | 16 | ~~**RAG: cache de embedding de documento**~~ **ENTREGUE 28/11** — já existia (o store persiste `vector_json` e o `sync()` compara o sha), faltava prova e sobrava desperdício: `tests/test_rag.py::TestCacheDeEmbedding` (3 casos, contando chamadas do provider) prova que sync sem mudança e restart no mesmo diretório **não embedam nada** e só o chunk alterado reembeda. No caminho, 2 desperdícios corrigidos: `add_many` duplicado no `sync()` e `_listar_namespace()` pagando um embedding por sync (agora `VectorStore.list_docs()`). | Ganho local, sem risco. |
 | 17 | Mapas: rótulos não-latinos e zoom 15 urbano | Rótulos não-latinos **embutidos 26/11** (hebraico, árabe, siríaco, devanagari, tailandês, vietnamita, pontuação; CJK/hangul não existem na fonte Protomaps). z15: só com demanda medida. |
-| 18 | IA local: reteste do 7B Q3_K_M / `-c 4096` | Depende de RAM livre; 60 s × 16 s hoje. |
+| 18 | ~~IA local: reteste do 7B Q3_K_M / `-c 4096`~~ **MEDIDO 08/12** — `Q3_K_M` `-c4096` p50 **54,07 s = 1,23×** o do 3B (critério ≤2× **passou**; era 3,70× em 12/11), 3,9 GiB de RAM livre (Q4: 3,0). Q6 recusada pelos 7B. Produção segue no 3B; promoção é decisão do dono. | ~~Depende de RAM livre~~ — RAM decidida. |
 | 19 | Espelho: restauração real (venv limpo + container) | **Feito 26/11** — venv limpo offline rodou o gate (5807/17/2) e o Postgres subiu do tar com `--network none`; MANIFEST 134/134. Ver `docs/ESPELHO_RESTAURACAO.md`. |
 | 20 | NV (DAG/scheduler, security layer) e dados do Orion | Referência arquivada; **sem demanda medida** — não portar. |
 
@@ -2008,6 +2008,25 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       vídeos dos dois Filmes (24 HEVC direto no cliente moderno), nomes de
       arquivo com ano já no padrão do scraper (`Joker (2019).mkv`).
 
+- [ ] **Canal "sem internet" DENTRO do APK (ideia do dono, 08/12 —
+      *"quem sabe no futuro adicionamos essa função sem internet no apk pra não
+      precisar de vários programas"*)** — o app passaria a receber os alertas da
+      LAN sem depender do app ntfy separado. Hoje o APK **já** recebe via FCM
+      (`core/push.py`, provado: `Push enviado enviados=1 falhas=0`) e o ntfy é
+      a via que sobrevive à queda do link (od-core → container → LAN → celular);
+      o que se discute é embutir essa via no OD. **Possibilidades a medir
+      quando for discutido:** (a) WebSocket persistente do app contra o
+      `od-core` + foreground service (custo: bateria/restrições do Android 12+,
+      e não avisa se o `od-core` estiver morto); (b) **UnifiedPush** — o próprio
+      ntfy é distribuidor, o APK recebe push do sistema sem FCM (mantém
+      dependência de um app distribuidor, mas ele é único e genérico);
+      (c) polling agressivo em background (Android adormece a janela).
+      **Prós:** um app só, canal offline sem instalar nada extra. **Contras:**
+      tudo exige isenção de bateria igual à do ntfy hoje, e nenhum dos caminhos
+      cobre "servidor desligado" (continua sendo o item nº 1 da lista — segundo
+      nó). **Estado:** ideia anotada a pedido do dono; discutir as
+      possibilidades antes de qualquer implementação.
+
 ### Continuidade (plano de 12/11 — `docs/CONTINUIDADE.md`)
 
 > A `readiness_report` mediu **6/9**: reprovam energia, conhecimento e
@@ -2132,9 +2151,16 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       benchmark de 11/11) e só então trocar — **MEDIDO 12/11: 7B 5/6 × 3B 3/6,
       mas 60,15 s × 16,26 s de p50 e só 2,3 GB livres com ele no ar. NÃO trocado;
       números em `docs/IAS_DISPONIVEIS.md` §5**
-- [ ] **IA local (reteste):** 7B em quant menor (Q3_K_M) ou `-c 4096` quando
+- [x] **IA local (reteste):** 7B em quant menor (Q3_K_M) ou `-c 4096` quando
       houver mais RAM; repetir este mesmo benchmark e só promover se o p50
-      ficar perto de 2× o do 3B
+      ficar perto de 2× o do 3B — **MEDIDO 08/12 (nº 2 da lista): três rodadas
+      na mesma sessão com o script recriado — 3B p50 44,00 s · 7B Q4 `-c4096`
+      p50 73,94 s (1,68×) · 7B Q3_K_M `-c4096` p50 54,07 s (1,23× ✅) · RAM
+      livre 3,9 GiB (Q4: 3,0) · 6/6 vs 5/6. Critério combinado PASSOU; modelo
+      `Q3_K_M` (3,81 GB, bartowski) baixado. Números e pegadinhas (razão entre
+      dias não comparável; Q6 recusada pelos 7B) em `docs/IAS_DISPONIVEIS.md`
+      §5 e CHANGELOG 9ª parte. **Produção segue no 3B — promover é decisão
+      do dono.**
 - [x] **Espelho de pacotes:** `pip download` + `docker save` das 11 imagens
       — **FEITO 12/11: `/home/alex/dados/od-mirror`, 3,3 GB (47 wheels +
       12 imagens + README/MANIFEST com sha256); pip offline validado com

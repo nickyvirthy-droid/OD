@@ -12,6 +12,53 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — RETESTE DA IA LOCAL: 7B EM `Q3_K_M` COM `-c 4096` PASSA NO CRITÉRIO COMBINADO (1,23×) 🜂 (2026-12-08, 9ª parte)
+
+**Resumo:** item nº 2 da lista de pendências medido do jeito combinado em 12/11
+("7B em quant menor ou `-c 4096`; só promover se o p50 ficar perto de 2× o do
+3B"). Mesmo script do benchmark original (system prompt real
+`build_identity_prompt('drakon')` de 3.309 chars, as **mesmas 6 perguntas**,
+`max_tokens=400`, mesmas flags do `od-llm`), três rodadas em sequência na
+mesma sessão com a máquina limpa (migração de Filmes **pausada durante as
+medições**, `ffmpeg` 0). Modelo novo: `Qwen2.5-Coder-7B-Instruct-Q3_K_M.gguf`
+(**3,81 GB**, repo `bartowski` — o repo oficial Qwen **não tem** Q3_K_M,
+devolve `Entry not found`).
+
+| | 3B (hoje) | 7B `Q4_K_M` `-c 4096` (hoje) | 7B `Q3_K_M` `-c 4096` (hoje) |
+|---|---|---|---|
+| p50 | **44,00 s** | 73,94 s (1,68×) | **54,07 s (1,23×) ✅ critério ≤2×** |
+| pior caso | 98,5 s | 170,0 s | 181,9 s |
+| soma das 6 | 298,2 s | 520,5 s | 433,8 s |
+| tokens/s | **6,01** | 2,95 | 3,09 |
+| acertos (critério reconstruído) | 6/6 | 5/6 | 5/6 |
+| RAM livre com o modelo no ar | 3,6 GiB | 3,0 GiB | **3,9 GiB** |
+
+**Leitura honesta:**
+
+- **O critério combinado passou:** `Q3_K_M` dá p50 **1,23×** o do 3B (era
+  "perto de 2×"; em 12/11 havia dado 3,70×) e recupera RAM: **3,9 GiB livres**
+  (Q4: 3,0; o item travava exatamente na RAM). `Q3` é mais rápido que `Q4`
+  (0,73×) por ser menor na memória — o gargalo é banda, não cálculo.
+- **Comparação entre dias não vale:** o 3B deu 16,26 s em 12/11 e 44,00 s
+  hoje **no mesmo modelo** — meu script gerou em média 299 tok por resposta
+  contra ~121 de lá (prompt também cresceu 2.992 → 3.309 chars). As razões
+  **dentro do mesmo dia/script** (coluna "razão") é que são comparáveis.
+- **O critério de acertos foi reconstruído:** o script original morreu em
+  `/tmp` em 12/11 (não versionado); o de hoje reproduz as 6 perguntas e um
+  critério objetivo equivalente, mas **6/6 do 3B hoje não é comparável com o
+  3/6 de 12/11**.
+- **Q6 (água em emergência) foi recusada pelos dois 7B** ("não posso
+  fornecer informações…") e respondida pelo 3B (com alucinação própria:
+  "filtro de sopas"). Os 7B **acertaram** essa pergunta em 12/11 — diferença
+  de enunciado e/ou do system prompt maior (papel admin) pesando na política
+  do modelo. Falha de qualidade do 7B, não do critério.
+- **Produção intocada:** `od-llm` segue com o **3B** (MainPID 1476643,
+  NRestarts=0, health ok) e a migração de Filmes foi recriada (unit transiente,
+  ativa). A promoção do 7B é **decisão do dono** — os números estão aqui.
+
+**Artefatos:** `/tmp/opencode/bench_{3b_base,7b_c4096,7b_q3k4096}.json` +
+`bench_llm.py` (reconstrução do método). **Sem bump:** 1.48.1/2091.
+
 ## [1.48.1] — SENHA DO NTFY NO PAR PADRÃO DA OD (REGRA 28) + BUG DE ASPAS CORRIGIDO 🜂 (2026-12-08, 8ª parte)
 
 ### 1. O pedido

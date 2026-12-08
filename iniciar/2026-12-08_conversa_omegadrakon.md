@@ -621,3 +621,39 @@ internet"). O caso que **nenhum** dos dois cobre (servidor desligado) é o
 item nº 1 da lista de pendências: segundo nó em outro aparelho.
 
 **Nenhuma mudança de código neste turno** — pergunta respondida com medição.
+
+## 25. Pendência nº 2 fechada: reteste do 7B em Q3_K_M / -c 4096 (17h1x)
+
+**Pedido:** "vamos ao próximo" → nº 2 da `docs/PENDENCIAS.md` (regra 27).
+
+**Método (reprodução fiel do de 12/11):** script recriado em
+`/tmp/opencode/bench_llm.py` — system prompt real `build_identity_prompt('drakon')`
+(3.309 chars), as mesmas 6 perguntas, `max_tokens=400`, flags do `od-llm`
+(temp 0,7, top_p 0,9, repeat 1,15, `-t 4`, `--parallel 1`), endpoint 8081.
+Máquina limpa: migração de Filmes **pausada durante as 3 rodadas** (parada no
+descanso, sem encode rodando), `ffmpeg` 0. Modelo novo baixado: `Q3_K_M`
+**3,81 GB** do repo `bartowski` (o oficial Qwen não tem Q3 — `Entry not found`).
+
+**Números (mesma sessão, mesmo script):**
+
+| | 3B (produção) | 7B Q4_K_M -c4096 | 7B **Q3_K_M -c4096** |
+|---|---|---|---|
+| p50 | 44,00 s | 73,94 s (1,68×) | **54,07 s (1,23×) ✅** |
+| pior | 98,5 s | 170,0 s | 181,9 s |
+| tok/s | 6,01 | 2,95 | 3,09 |
+| acertos | 6/6 | 5/6 | 5/6 |
+| RAM livre | 3,6 GiB | 3,0 GiB | **3,9 GiB** |
+
+**Critério combinado (≤2×) PASSOU — 1,23×** (em 12/11 tinha dado 3,70×).
+
+**Pegadinhas honestas:** (a) o p50 de 16,26 s de 12/11 vs 44,00 s de hoje é
+**do mesmo 3B** — meu script gerou 299 tok/resp contra ~121 de lá; só as
+razões do mesmo dia valem; (b) o critério de acertos foi **reconstruído** (o
+script original morreu em `/tmp` não versionado) — 6/6 ≠ 3/6 de 12/11;
+(c) **Q6 (água em emergência) os dois 7B RECUSARAM** hoje e acertaram em
+12/11 — os 7B erram por segurança, o 3B responde alucinando ("filtro de sopas").
+
+**Produção intocada:** `od-llm` de volta com o 3B (MainPID 1476643,
+NRestarts=0, health ok) e migração recriada (ativa, encode 17h29). Registro em
+CHANGELOG 9ª parte, `IAS_DISPONIVEIS` §5, TODO (checkbox + tabela nº 18),
+`PENDENCIAS` nº 2. **Promoção do 7B fica para o dono decidir.**

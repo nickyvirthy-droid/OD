@@ -6873,3 +6873,16 @@ recebem os mesmos alertas; `OD_NTFY_URL` vazio mantém tudo como era), container
 `tests/test_ntfy.py` 13 testes. Gate **6432 passed / 24 skipped / 0 failed**;
 restart verde (MainPID 1300671, NRestarts=0, /health up 37 checks, 0 err) e o
 alerta real de `restart` chegou no tópico. Pendente no item: vigia externo e PWA.
+
+---
+
+**Reteste da IA local 7B — pendência nº 2 (08/12, ~17h30):** medido como
+combinado: `Q3_K_M` + `-c 4096` no mesmo benchmark (script recriado, system
+real 3.309 chars, 6 perguntas, flags do `od-llm`, migração pausada nas 3
+rodadas). **3B p50 44,00 s · 7B Q4 `-c4096` 73,94 s (1,68×) · 7B Q3_K_M
+`-c4096` 54,07 s (1,23× ✅ critério ≤2×), RAM livre 3,9 GiB** (Q4: 3,0 — era
+esse o travamento de 12/11). Modelo novo 3,81 GB (bartowski; repo oficial não
+tem Q3). Q6 (água) recusada pelos dois 7B; 3B responde alucinando. **Produção
+intocada (3B, MainPID 1476643) e migração recriada.** Registro: CHANGELOG 9ª
+parte, IAS_DISPONIVEIS §5, TODO (checkbox + nº 18), PENDENCIAS nº 2,
+transcrição §25. **Promoção do 7B: decisão do dono.**
