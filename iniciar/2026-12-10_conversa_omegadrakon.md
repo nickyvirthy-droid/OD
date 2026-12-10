@@ -194,3 +194,27 @@ vigia, quando chegar a vez) e **NodeMCU ESP8266** (sensor).
   `od-backup-externo` — este é o container que usa a **HD externa**; se o
   cabo novo não for reconhecido (`/dev/sdX` pode trocar de letra), conferir
   o mount antes de subir.
+
+---
+
+## §9 — HD de mídias com cabo novo: VERIFICADO TUDO BEM (~13h58)
+
+- **Desligamento** feito às 12h20 (gracioso: units do usuário + 19
+  containers `docker stop`, registro `ac82b3f` pushado antes do `poweroff`).
+  Dono trocou o **cabo USB da HD de mídias**.
+- **Boot 13:52** — `reboot-required` **zerado** (9 pacotes aplicados no
+  boot; `os_updater` saiu de `degraded`).
+- **HD mídias:** `sdb1` (Expansion HDD, 931,5 G) montada em
+  `/home/alex/Midia`, UUID `f2c818bc…` = fstab, **477 G usados / 393 G
+  livres**. HD `Arquivos` (`sdc1`) intacta: 796 G / 916 G.
+- **Kiwix:** 14 ZIMs (12 quentes + **2 frios na HD de mídias**) e HTTP **200**
+  em `127.0.0.1:8090`.
+- **Containers:** os 19 subiram com `docker start` (o `docker stop` manual
+  prévio faz o `unless-stopped` **não** religar sozinho — comportamento
+  esperado); `od-backup-externo` sem erros.
+- **Health:** `status: up` **sem nenhum check degraded** (primeiro vez hoje).
+- Ruído de boot: `od-loki`/`od-tempo` ("empty ring" antes do ingester) e
+  `homeassistant` com traceback do **Bluetooth `hci0`** — é o mesmo defeito
+  de hardware já registrado (COMPRAS #1, 08/12), não é da troca de cabo.
+- **Migração de Filmes** (unit transitória, morreu no desligamento):
+  religada às 13:56 — **64 pendentes, 417 feitos**, destino 393 G livres.

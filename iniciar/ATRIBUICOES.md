@@ -7001,3 +7001,15 @@ Parada graciosa (containers `docker stop` + units do usuário), registro
 pushado antes do `poweroff`. Ao religar: checar `/health`, containers,
 migração de Filmes (~70 pendentes) e o mount da HD (letra do disco pode
 mudar com o cabo novo).
+
+---
+
+**HD de mídias — cabo trocado e verificado (10/12, ~13h58):** desliguei às
+12h20 (gracioso, `ac82b3f` pushado antes), dono trocou o cabo USB da HD de
+mídias, boot 13:52 com `reboot-required` **zerado**. Conferência: `sdb1`
+montada em `/home/alex/Midia` (UUID = fstab, 477 G/916 G), Kiwix **200** com
+os 14 ZIMs (2 frios nessa HD), `od-backup-externo` sem erros, **19/19
+containers** (subi com `docker start` — `unless-stopped` não religa o que
+foi parado na mão) e **health `up` sem nenhum degraded**. Migração de
+Filmes religada (64 pendentes, 417 feitos). Traceback do HA = Bluetooth
+`hci0` conhecido (COMPRAS #1), nada a ver com o cabo.

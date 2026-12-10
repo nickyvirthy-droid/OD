@@ -8414,15 +8414,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 3942436,
-      "commit": "38f562a",
-      "branch": "master",
-      "iniciado_em": "2026-12-01T16:37:29-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 3952580,
       "commit": "38f562a",
       "branch": "master",
@@ -8692,6 +8683,15 @@
       "modo": "all",
       "usuario": "alex",
       "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
+    },
+    {
+      "pid": 1226,
+      "commit": "ac82b3f",
+      "branch": "master",
+      "iniciado_em": "2026-12-10T13:52:27-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -9109,6 +9109,7 @@
       "migracao de Filmes (~70 pendentes)",
       "od-backup-externo + mount da HD (letra pode mudar com cabo novo)"
     ],
-    "updated_at": "2026-12-10T12:20:00-03:00"
+    "updated_at": "2026-12-10T13:58:00-03:00",
+    "religado": "boot 13:52; reboot-required zerado; sdb1 montada em /home/alex/Midia (UUID=fstab, 477G/916G); kiwix 200 com 14 ZIMs (2 frios na HD); 19/19 containers via docker start (unless-stopped nao religa stop manual); health up SEM degraded; migracao religada (64 pendentes, 417 feitos); traceback HA = bluetooth hci0 conhecido (COMPRAS #1)."
   }
 }
