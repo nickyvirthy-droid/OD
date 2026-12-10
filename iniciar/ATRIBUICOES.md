@@ -7127,3 +7127,10 @@ decisão.
 `docs/CONTINUIDADE.md` §4 e acréscimo em `docs/COMPRAS.md` #3 (HD existe mas
 é NTFS sem criptografia → compra do volume criptografado segue). Montagem é
 manual (fora do fstab) — oferecido `nofail`.
+
+**Raiz limpa após re-upload do dono (10/12, ~16h44):** os arquivos da
+`analise/` reapareceram na raiz do repo às16:36:40 — investigado antes de
+mexer (SFTP do FileZilla aberto desde15:17, sem cron/sync, fora do
+gitignore = risco do laudo ir para o GitHub). Dono confirmou *"fui eu que
+subi, pode limpar"* → removidos9 itens; `git status` limpo, sigilosos fora
+do repo (cópias já na HD Backups).

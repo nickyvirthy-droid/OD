@@ -302,3 +302,15 @@ rótulo `Backups`,931,5 GB** (454 G usados /479 G livres) — montada à mão em
 `~/pendentes_para_hd/` **removida**. Ficha da HD gravada em
 `docs/CONTINUIDADE.md` §4 (acréscimo) + nota em `docs/COMPRAS.md` #3 (a
 compra do volume **criptografado** continua de pé).
+
+**§12.3 — Arquivos re-subidos na raiz pelo dono e limpos (10/12, ~16h44):**
+aos16:36:40 apareceram na **raiz do repo** os arquivos da `analise/`
+(laudo, `converted.docx`, comprovante, `Nicky Virthy/` com os6 de marca,
+`portas.txt`, recado de17/10, `Sem Parar.txt`, fonte do OpenClaude). Apurei
+antes de mexer: **sessão SFTP aberta desde15:17** (`sshd: alex@notty` +
+`sftp-server` = FileZilla), **sem** cron/timer/sync/FTP, sem outros
+processos — e **fora do `.gitignore`** (risco real de o laudo ir para o
+GitHub num `git add -A`). Perguntei ao dono: **"fui eu que subi, pode
+limpar"** → removido tudo (9 entradas), `git status` limpo, `analise/`
+continua zerada e **nenhum documento sigiloso no repo** (cópias já estão nos3
+zips na HD Backups). Registro: ATRIBUICOES, session.json.

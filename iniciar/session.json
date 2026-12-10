@@ -9182,9 +9182,10 @@
     ],
     "aviso": "OpenClaude-Portable-main/ na raiz do repo (descompactada 16:10, sem segredo) — veio do dono, nao apagada",
     "n3": "repactuada: dono cadastra no Homebox quando a compra chegar",
-    "updated_at": "2026-12-10T16:40:00-03:00",
+    "updated_at": "2026-12-10T16:44:00-03:00",
     "hd_destino": "HD Backups = terceira HD, offsite, fica na mesa do dono e so conecta quando ele quer (NAO e Arquivos nem Midia, que estao sempre plugadas). LEIA_ME.txt reescrito; dono vai pluga-la para eu conferir.",
     "chaves": "dono decidiu MANTER por agora; rotaciona se achar necessario (decisao registrada no TODO 10/12)",
-    "hd_backups": "sdd/sdd1 NTFS rotulo Backups 931,5G (454G usados), montada em /home/alex/HD_Backups (ntfs3, manual, fora do fstab); pastas Projeti PM/ e Servidor/; 3 zips movidos com unzip -t OK; staging removido; ficha em docs/CONTINUIDADE.md 4 + COMPRAS #3"
+    "hd_backups": "sdd/sdd1 NTFS rotulo Backups 931,5G (454G usados), montada em /home/alex/HD_Backups (ntfs3, manual, fora do fstab); pastas Projeti PM/ e Servidor/; 3 zips movidos com unzip -t OK; staging removido; ficha em docs/CONTINUIDADE.md 4 + COMPRAS #3",
+    "reupload_dono": "16:36:40 arquivos da analise/ re-subidos na raiz do repo pelo dono (FileZilla, sftp desde 15:17); fora do gitignore (risco do laudo no Git); dono confirmou e eu limpei 9 itens; git status limpo; sigilosos so nos zips da HD"
   }
 }
