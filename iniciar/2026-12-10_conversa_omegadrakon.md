@@ -147,3 +147,12 @@ teste. `od-core` reiniciado (`MainPID 3958977`, `NRestarts=0`).
 no Homebox; cota Gemini 1/20; pendência nº 4 segue fechada (o defeito foi
 da validação e foi corrigido no mesmo turno). Registro: CHANGELOG 11ª
 parte (acréscimo), ATRIBUICOES, session.json.
+
+**2ª rodada do dono — PROVA E2E COMPLETA (10/12, ~11h50):** fluxo inteiro
+pelo celular com o servidor corrigido — identificação *"Motor DC com caixa
+de redução"* (confiança 1,0, 4,54 s), 2 passos (5,5 ms confirmação →
+30,4 ms criação + anexo), **0 ERR** no `od-homebox`, e no banco:
+`Motor DC com caixa de redução.jpg` → `type photo` → entidade `0dd7cc68…`
++ thumbnail automático; o detalhe da entidade mostra `imageId` setado (foto
+como capa) e o anexo `primary: true, mime: image/jpeg`. **A pendência nº 4
+está validada de ponta a ponta no aparelho do dono.**

@@ -6967,3 +6967,15 @@ descartável: anexado true com id real + DELETE limpo, 0 ERR no container) e
 a **foto do dono (294 KB, EXIF Xiaomi) anexada** à entidade de teste. APK
 não mudou (o multipart é do servidor). `od-core` reiniciado (MainPID
 3958977). Detalhe na CHANGELOG 11ª parte.
+
+---
+
+**Pendência nº 4 — VALIDADA E2E no aparelho do dono (10/12, ~11h50):** 2ª
+rodada real com o servidor corrigido — *"Motor DC com caixa de redução"*
+(confiança 1,0, 4,54 s) → 2 passos (5,5 ms → 30,4 ms) → **0 ERR** no
+`od-homebox` → banco com `Motor DC com caixa de redução.jpg` (`photo`)
+vinculado à entidade `0dd7cc68` + thumbnail; detalhe com `imageId` (foto
+como capa) e anexo `primary: true / mime: image/jpeg`. **Fecho da pendência
+nº 4 de ponta a ponta:** foto no celular → Gemini → proposta editável →
+confirmação → peça + foto no Homebox. Registro: transcrição 10/12 §6,
+session.json.
