@@ -7134,3 +7134,10 @@ mexer (SFTP do FileZilla aberto desde15:17, sem cron/sync, fora do
 gitignore = risco do laudo ir para o GitHub). Dono confirmou *"fui eu que
 subi, pode limpar"* → removidos9 itens; `git status` limpo, sigilosos fora
 do repo (cópias já na HD Backups).
+
+**Inventário da HD Backups (10/12, ~17h):** 68.136 arquivos / 452,08 GB
+listados (equivalente ao `Listar.bat`, com tamanho+data). Cópias: `Servico.txt`
+na HD (viaja com o disco) + `data/inventarios/HD_Backups_2026-12-10.txt` no
+servidor — **fora do Git** (`data/` gitignored) por conter nomes de documentos
+da PM. Resumo: `Projeti PM/` 301,70 GB / `Servidor/` 150,38 GB. Registrado em
+`docs/CONTINUIDADE.md` §4, transcrição §12.4, ATRIBUICOES, session.json.

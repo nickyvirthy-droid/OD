@@ -198,6 +198,15 @@ Expansion 1 TB sempre plugadas).
 | Espaço | 932 G totais — **454 G usados / 479 G livres** |
 | Conteúdo | `Projeti PM/` (documentos da Polícia Militar) e `Servidor/` (backups do servidor, APKs, `arquivo_analise_*`) |
 
+**Inventário completo (pedido do dono em 10/12):** listagem de **68.136
+arquivos / 452,08 GB** gerada com o equivalente do `Listar.bat` da própria HD
+(`dir E:\ /s /b`). Duas cópias: **`Servico.txt` na raiz da HD** (viaja com o
+disco, como o `.bat` fazia) e **`data/inventarios/HD_Backups_2026-12-10.txt`**
+no servidor (10 MB, fora do Git por estar em `data/`) com ficha do dispositivo,
+resumo por pasta e listagem completa (caminho | tamanho | data). Resumo:
+`Projeti PM/` **301,70 GB** (25.507 arquivos) + `Servidor/` **150,38 GB**
+(42.627). Exclui `$RECYCLE.BIN` e `System Volume Information`.
+
 **Uso em10/12:** os3 zips da limpeza da `analise/` foram para cá
 (`Projeti PM/documentos_PM_…` + `Servidor/marcas_…` e `Servidor/sobras_…`),
 com `unzip -t` OK nos três. **Pendência:** se quiser montagem automática,

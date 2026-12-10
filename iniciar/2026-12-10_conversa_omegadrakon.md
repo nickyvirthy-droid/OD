@@ -314,3 +314,13 @@ GitHub num `git add -A`). Perguntei ao dono: **"fui eu que subi, pode
 limpar"** → removido tudo (9 entradas), `git status` limpo, `analise/`
 continua zerada e **nenhum documento sigiloso no repo** (cópias já estão nos3
 zips na HD Backups). Registro: ATRIBUICOES, session.json.
+
+**§12.4 — Inventário da HD Backups (10/12, ~17h):** o dono pediu a listagem
+(o `Listar.bat` da HD faz `dir E:\ /s /b > E:\Servico.txt`). Gerei o
+equivalente com tamanho e data: **68.136 arquivos / 452,08 GB** — `Projeti PM/`
+301,70 GB (25.507 arquivos) e `Servidor/` 150,38 GB (42.627). Duas cópias:
+**`Servico.txt` na raiz da HD** (viaja com o disco) e
+**`data/inventarios/HD_Backups_2026-12-10.txt`** no servidor (10 MB, **fora do
+Git** — `data/` é gitignored — porque a listagem revela nomes de documentos da
+PM). Ficha em `docs/CONTINUIDADE.md` §4. Em seguida: **desmontar** a HD para o
+dono guardar.
