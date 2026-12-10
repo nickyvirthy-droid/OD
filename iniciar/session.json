@@ -9111,5 +9111,17 @@
     ],
     "updated_at": "2026-12-10T13:58:00-03:00",
     "religado": "boot 13:52; reboot-required zerado; sdb1 montada em /home/alex/Midia (UUID=fstab, 477G/916G); kiwix 200 com 14 ZIMs (2 frios na HD); 19/19 containers via docker start (unless-stopped nao religa stop manual); health up SEM degraded; migracao religada (64 pendentes, 417 feitos); traceback HA = bluetooth hci0 conhecido (COMPRAS #1)."
+  },
+  "pendencia_5_whatsapp_meta_2026_12_10": {
+    "quando": "2026-12-10T14:05:00-03:00",
+    "estado": "lado do servidor pronto desde 21/11 (integrations/meta.py, rotas webhook/meta, OD_META_VERIFY_TOKEN gerado, challenge 200 provado pelo Funnel, 25 testes). Faltam 3 valores da Meta: OD_META_TOKEN, OD_META_PHONE_ID, OD_META_APP_SECRET.",
+    "repassado_dono": "passo a passo do painel (app Business + produto WhatsApp + phone id + token/system user + app secret + webhook no Funnel)",
+    "proximos_passos": [
+      "dono cola os 3 valores no .env (eu gravo)",
+      "reiniciar od-core e conferir log Webhook da Meta (WhatsApp) plugado",
+      "GET de conferencia do Graph (erro 190=token, 100=phone_id)",
+      "teste real: mandar msg para o numero de teste e ver a resposta"
+    ],
+    "updated_at": "2026-12-10T14:05:00-03:00"
   }
 }

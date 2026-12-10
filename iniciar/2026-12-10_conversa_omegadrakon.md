@@ -218,3 +218,21 @@ vigia, quando chegar a vez) e **NodeMCU ESP8266** (sensor).
   de hardware já registrado (COMPRAS #1, 08/12), não é da troca de cabo.
 - **Migração de Filmes** (unit transitória, morreu no desligamento):
   religada às 13:56 — **64 pendentes, 417 feitos**, destino 393 G livres.
+
+---
+
+## §10 — Pendência nº 5 escolhida: WhatsApp Cloud API (~14h05)
+
+- **Escolha do dono:** "5" (sugestão de fim de turno anterior).
+- **Leitura do TODO §9 + `docs/META_CONEXAO.md`:** código pronto desde
+  21/11 (`integrations/meta.py`, rotas `GET/POST /webhook/meta`,
+  `OD_META_VERIFY_TOKEN` já gerado, verificação de challenge **provada 200**
+  pelo Funnel, 25 testes). **Bloqueio:** 3 valores que só a Meta emite —
+  `OD_META_TOKEN`, `OD_META_PHONE_ID`, `OD_META_APP_SECRET`. Sem eles o
+  POST responde 503 (dormente por desenho).
+- **Repassado ao dono:** passo a passo do painel (app Business → produto
+  WhatsApp → phone number ID → token temporário ou system user → app
+  secret → webhook `https://nicky-server.tail1b1f51.ts.net/webhook/meta`).
+  Próximo passo: dono cola os 3 valores → eu gravo no `.env`, reinicio
+  `od-core`, confirmo `Webhook da Meta (WhatsApp) plugado` e testo o GET de
+  conferência do Graph.

@@ -7013,3 +7013,14 @@ containers** (subi com `docker start` — `unless-stopped` não religa o que
 foi parado na mão) e **health `up` sem nenhum degraded**. Migração de
 Filmes religada (64 pendentes, 417 feitos). Traceback do HA = Bluetooth
 `hci0` conhecido (COMPRAS #1), nada a ver com o cabo.
+
+---
+
+**Pendência nº 5 escolhida (10/12, ~14h05):** reli o TODO §9 +
+`docs/META_CONEXAO.md` — lado do servidor pronto desde 21/11 (verify token
+gerado, challenge 200 provado pelo Funnel, 25 testes). Entreguei ao dono o
+passo a passo do painel da Meta para os 3 valores que faltam
+(`OD_META_TOKEN`, `OD_META_PHONE_ID`, `OD_META_APP_SECRET`); sem eles o
+POST do webhook responde 503 por desenho. Quando ele colar: gravar no
+`.env`, reiniciar `od-core`, conferir o log do webhook plugado e o GET de
+verificação do Graph.
