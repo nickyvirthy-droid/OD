@@ -7036,3 +7036,9 @@ developers.facebook.com (código devolvia para a tela de login) — sem
 atividade no OD, era o lado do Facebook; sugeri anônimo + bloqueadores
 desligados/cokies liberadas e **o dono entrou pelo QR code**. Segue pelo
 Passo 2 do `txt.txt`.
+
+**Passo 1 concluído pelo dono (10/12, ~14h30):** app "OmegaDrakon"
+criado no painel (App ID 1909348087168551, tipo Empresa, produto
+WhatsApp + Webhooks adicionados); dono colou o dashboard no `txt.txt` porque
+não achou os valores dos passos 2–4 — repassei o caminho exato no menu
+lateral (WhatsApp → Configuração da API).
