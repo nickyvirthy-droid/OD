@@ -9122,6 +9122,7 @@
       "GET de conferencia do Graph (erro 190=token, 100=phone_id)",
       "teste real: mandar msg para o numero de teste e ver a resposta"
     ],
-    "updated_at": "2026-12-10T14:05:00-03:00"
+    "updated_at": "2026-12-10T14:10:00-03:00",
+    "roteiro_txt": "txt.txt (fora do git) com os 6 passos e campos em branco para os 3 valores + URL webhook + comando do verify token"
   }
 }

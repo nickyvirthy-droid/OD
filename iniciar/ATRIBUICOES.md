@@ -7024,3 +7024,9 @@ passo a passo do painel da Meta para os 3 valores que faltam
 POST do webhook responde 503 por desenho. Quando ele colar: gravar no
 `.env`, reiniciar `od-core`, conferir o log do webhook plugado e o GET de
 verificação do Graph.
+
+**Passo a passo em txt (10/12, ~14h10):** dono pediu o roteiro em txt para
+ir copiando/colando do painel da Meta → `txt.txt` (vazio, fora do git,
+criado pelo dono) recebeu os 6 passos com campos em branco para
+`OD_META_TOKEN`, `OD_META_PHONE_ID`, `OD_META_APP_SECRET`, a URL do webhook
+no Funnel e o comando que mostra o verify token.
