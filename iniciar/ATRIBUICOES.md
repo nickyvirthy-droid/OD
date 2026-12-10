@@ -7030,3 +7030,9 @@ ir copiando/colando do painel da Meta → `txt.txt` (vazio, fora do git,
 criado pelo dono) recebeu os 6 passos com campos em branco para
 `OD_META_TOKEN`, `OD_META_PHONE_ID`, `OD_META_APP_SECRET`, a URL do webhook
 no Funnel e o comando que mostra o verify token.
+
+**Login da Meta resolvido (10/12, ~14h20):** loop de login em
+developers.facebook.com (código devolvia para a tela de login) — sem
+atividade no OD, era o lado do Facebook; sugeri anônimo + bloqueadores
+desligados/cokies liberadas e **o dono entrou pelo QR code**. Segue pelo
+Passo 2 do `txt.txt`.
