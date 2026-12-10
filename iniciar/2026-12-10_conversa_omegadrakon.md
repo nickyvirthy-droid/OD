@@ -156,3 +156,23 @@ de redução"* (confiança 1,0, 4,54 s), 2 passos (5,5 ms confirmação →
 + thumbnail automático; o detalhe da entidade mostra `imageId` setado (foto
 como capa) e o anexo `primary: true, mime: image/jpeg`. **A pendência nº 4
 está validada de ponta a ponta no aparelho do dono.**
+
+---
+
+## §7 — Ordem do dono: servidor 100% primeiro, vigia por último; cadastro feito (~12h05)
+
+- **Conversa:** apresentei o PWA (service worker exige contexto seguro;
+  descobri o **Funnel do Tailscale ligado** — `https://nicky-server.tail1b1f51.ts.net`
+  já serve o site, 200 em `/app/version`, então o PWA seria possível sem
+  mkcert, mas só pela internet e com cache velho — recomendei adiar) e a
+  comparação Rasp × ESP (decisão: **Rasp como vigia**, ESP vira sensor).
+- **Ordem do dono:** *"o vigia deixa por último da lista, primeiro o servidor
+  deve estar funcionando perfeitamente, e ainda temos 13 pendências"*.
+- **Health conferido:** `status: up`; único `degraded` = `os_updater`
+  (**reboot pendente** — 9 pacotes, kernel 6.8.0-155, boot desde 07/12,
+  2 dias 20 h). PENDENCIAS atualizado no mesmo turno: nº 2 movida para
+  fechadas (registro já existia desde 08/12, nunca tinha saído da tabela),
+  **13 → 12 abertas**.
+- **Cadastro do dono no Homebox:** `NodeMCU ESP8266`, `Raspberry Pi 3 Model B`
+  (gabinete + cooler) e `Raspberry Pi 4` (26 itens no inventário) — anotado
+  na linha da pendência nº 1.

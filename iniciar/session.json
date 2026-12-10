@@ -9085,5 +9085,18 @@
     "gaps_explorador": "core/llm.py texto puro (nenhum provider aceita imagem); server.py sem multipart e sem rota de imagem pro chat; APK sem image_picker/camera (só mobile_scanner); homebox_criar sem foto e SEM confirmacao de 2 passos (padroes prontos: Padrão B _write_confirm_check em actions.py:2128 e Padrão C confirm:true em /executa); nenhum teste de upload p/ Homebox.",
     "base_existente": "tools/vision/face_detector.py (captura JPEG plugavel, nao classifica peca); POST /admin/registry/{public_id}/photo (JSON base64, painel reduz no navegador); precedente de upload do APK: POST /transcribe (audio_b64); actions homebox_* ja completas (local/fabricante/modelo/serie).",
     "estado": "Levantamento feito; desenho entregue ao dono, aguardando OK para Fase A (servidor)."
+  },
+  "turno_ordem_pendencias_2026_12_10": {
+    "quando": "2026-12-10T12:05:00-03:00",
+    "decisao_dono": "vigia (pendencia 1) POR ULTIMO; antes servidor 100% perfeito. PWA adiado (recomendado: Funnel Tailscale da HTTPS, mas cache velho e so pela internet). Rasp = vigia, ESP = sensor (decisao do assistente, dono nao objetou).",
+    "health": "status=up; unico degraded=os_updater (reboot pendente, 9 pacotes, boot 07/12)",
+    "cadastro_homebox_dono": [
+      "NodeMCU ESP8266",
+      "Raspberry Pi 3 Model B",
+      "Raspberry Pi 4"
+    ],
+    "lista": "PENDENCIAS 13 -> 12 abertas (n2 movida para fechadas)",
+    "proxima_sugestao": "reboot do servidor (limpar os_updater) e depois atacar as 12",
+    "updated_at": "2026-12-10T12:05:00-03:00"
   }
 }

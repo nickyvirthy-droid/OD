@@ -10,12 +10,11 @@
 > **O que não entra aqui:** compra (regra 31 → `docs/COMPRAS.md`) e o que já
 > foi fechado. O detalhe técnico de cada linha continua no TODO, seção indicada.
 
-## Abertas (13)
+## Abertas (12)
 
 | # | Entrou em | Pendência | Tipo | Onde está o detalhe |
 |---|---|---|---|---|
-| 1 | 12/11 | **Comunicação: segundo nó de verdade** — avisar quando o *servidor* cair (vigia em outro aparelho) e decidir o PWA offline, travado na falta de HTTPS na LAN. **Canal local `ntfy` ENTREGUE 08/12** (Telegram deixou de ser o único) e **trancado com auth no mesmo dia** (usuário/senha + token do `od-core`); rádio LoRa é compra condicionada | software | TODO §Continuidade |
-| 2 | 12/11 | **IA local (reteste):** 7B em `Q3_K_M` ou `-c 4096`, repetir o benchmark e só promover se o p50 ficar perto de 2× o do 3B — **MEDIÇÃO FEITA 08/12: `Q3_K_M -c4096` p50 54,07 s = 1,23× o do 3B (critério PASSOU), RAM 3,9 GiB livres; DECIDIDO PELO DONO 08/12: manter o 3B (Q3 em disco, pronto)** | ~~medição~~ feita + decisão | TODO §Continuidade |
+| 1 | 12/11 | **Comunicação: segundo nó de verdade** — avisar quando o *servidor* cair (vigia em outro aparelho) e decidir o PWA offline, travado na falta de HTTPS na LAN. **Canal local `ntfy` ENTREGUE 08/12** (Telegram deixou de ser o único) e **trancado com auth no mesmo dia** (usuário/senha + token do `od-core`); rádio LoRa é compra condicionada. **ORDEM DO DONO 10/12: vigia POR ÚLTIMO** — antes o servidor 100%; Rasp é a escolha (ESP vira sensor); **cadastro feito pelo dono 10/12 no Homebox:** `NodeMCU ESP8266`, `Raspberry Pi 3 Model B` (gabinete+cooler) e `Raspberry Pi 4` | software | TODO §Continuidade |
 | 3 | 21/11 | **Inventário, próximo passo:** acrescentar ao Homebox o que entra da Fase Nicky (cabos, inversor, painel, casa 24 V) | software (depende do dono informar) | TODO §Inventário |
 | 5 | 21/11 | **Conexão com a Meta (WhatsApp Cloud API)** — código pronto, faltam credenciais no `.env` | credencial do dono | TODO §9 |
 | 6 | 02/12 | **Stirling-pdf no auto-estacionar** — precisa ligar o access log do Jetty (recriar o container) | ordem do dono (estado externo) | TODO §9 |
@@ -32,7 +31,8 @@
 
 | Saiu em | Item | Como terminou |
 |---|---|---|
-| 10/12 | APK: foto da peça → identificar → cadastrar no Homebox (21/11) | Fase A (servidor, 08/12) + **Fase B (APK) publicada 10/12** em `1.48.1+2092` — Flutter 305/0, gate 6478/0, CHANGELOG 10ª+11ª partes; validação no celular do dono é o passo restante |
+| 10/12 | IA local — reteste do 7B (12/11) | `Q3_K_M -c4096` medido 08/12: p50 54,07 s = **1,23×** o do 3B (critério ≤2× passou), RAM 3,9 GiB; **dono decidiu manter o 3B** (Q3 em disco, pronto) — CHANGELOG 9ª parte |
+| 10/12 | APK: foto da peça → identificar → cadastrar no Homebox (21/11) | Fase A (servidor, 08/12) + **Fase B (APK) publicada 10/12** em `1.48.1+2092` — Flutter 305/0, gate 6478/0, CHANGELOG 10ª+11ª partes; **validado E2E no celular do dono 10/12** (2ª rodada: foto anexada de verdade, 0 ERR) |
 | 08/12 | Bluetooth / PIN `0000` (11/11) | testado com o celular: falha antes do PIN + `hci0: hardware error 0x2d` → **compra** (`docs/COMPRAS.md` #1) |
 | 08/12 | Backup fora da máquina (12/11) | software provado; falta mídia física → **compra** (`docs/COMPRAS.md` #3) |
 | 08/12 | Nobreak com USB (12/11) | dono tem o Attiv 1500 VA em uso → **concluído** |

@@ -6979,3 +6979,15 @@ como capa) e anexo `primary: true / mime: image/jpeg`. **Fecho da pendência
 nº 4 de ponta a ponta:** foto no celular → Gemini → proposta editável →
 confirmação → peça + foto no Homebox. Registro: transcrição 10/12 §6,
 session.json.
+
+---
+
+**Turno com o dono (10/12, ~12h05) — ordem e cadastro:** expliquei o PWA
+(descobri o **Funnel do Tailscale ligado** — HTTPS público já serve o site,
+`/app/version` 2092 —, mas recomendei adiar: cache velho, só pela internet)
+e comparei Rasp × ESP (**decisão minha: Rasp = vigia, ESP = sensor**).
+Decisão do dono: **vigia por último**, antes "servidor funcionando
+perfeitamente". Health: `up`, único `degraded` = `os_updater` (reboot
+pendente, 9 pacotes, boot 07/12). PENDENCIAS: nº 2 saiu para fechadas
+(nunca tinha saído da tabela) → **12 abertas**. Dono cadastrou no Homebox:
+`NodeMCU ESP8266`, `Raspberry Pi 3 Model B`, `Raspberry Pi 4`.
