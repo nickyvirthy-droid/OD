@@ -6990,4 +6990,5 @@ Decisão do dono: **vigia por último**, antes "servidor funcionando
 perfeitamente". Health: `up`, único `degraded` = `os_updater` (reboot
 pendente, 9 pacotes, boot 07/12). PENDENCIAS: nº 2 saiu para fechadas
 (nunca tinha saído da tabela) → **12 abertas**. Dono cadastrou no Homebox:
-`NodeMCU ESP8266`, `Raspberry Pi 3 Model B`, `Raspberry Pi 4`.
+`NodeMCU ESP8266` e `Raspberry Pi 3 Model B` — o `Raspberry Pi 4` foi engano
+do dono (não tem) e **removi no mesmo turno: DELETE 204, inventário = 25**.

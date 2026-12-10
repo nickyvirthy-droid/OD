@@ -173,6 +173,8 @@ está validada de ponta a ponta no aparelho do dono.**
   2 dias 20 h). PENDENCIAS atualizado no mesmo turno: nº 2 movida para
   fechadas (registro já existia desde 08/12, nunca tinha saído da tabela),
   **13 → 12 abertas**.
-- **Cadastro do dono no Homebox:** `NodeMCU ESP8266`, `Raspberry Pi 3 Model B`
-  (gabinete + cooler) e `Raspberry Pi 4` (26 itens no inventário) — anotado
-  na linha da pendência nº 1.
+- **Cadastro do dono no Homebox:** `NodeMCU ESP8266` e `Raspberry Pi 3 Model B`
+  (gabinete + cooler) — 26 itens. *Ele cadastrou por engano um `Raspberry Pi 4`
+  que não tem; aviso do dono ~12h10 e remoção no mesmo turno (DELETE 204,
+  inventário = 25).* Restam os dois aparelhos reais: **Pi 3B** (candidato a
+vigia, quando chegar a vez) e **NodeMCU ESP8266** (sensor).
