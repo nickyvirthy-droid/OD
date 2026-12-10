@@ -2502,7 +2502,7 @@ Itens de compra/hardware (medidores de energia — o nobreak foi fechado em 08/1
 Anotadas como vieram, sem inventar escopo; a ordem e o tamanho ficam com o
 dono. O que já existe e o que falta está em cada item.
 
-- [ ] **APK: foto da peça → identificar → cadastrar no Homebox.**
+- [x] **APK: foto da peça → identificar → cadastrar no Homebox.**
       Escopo: tirar foto pelo app, mandar para o OD, a visão propor
       nome/tipo/marca e o cadastro cair no Homebox com a foto anexada.
       Já existe: `tools/vision/` (detector de faces — serve de base, não de
@@ -2519,8 +2519,19 @@ dono. O que já existe e o que falta está em cada item.
       1ª chamada só confirma, repetição idêntica cria + anexa; sem token o
       comportamento antigo fica intocado). Gate 6478 passed (+45), prova viva
       200 em 6,4 s ("Martelo demolidor", confiança 0,8) — detalhe no
-      CHANGELOG 10ª parte. **Falta (Fase B — APK):** `image_picker` + tela
-      do fluxo + `od_api.dart` chamando as duas rotas.
+      CHANGELOG 10ª parte.
+      **FECHADO 10/12 — FASE B (APK) ENTREGUE E PUBLICADA** a pedido do
+      dono ("assim já entra em produção"): `image_picker` (câmera/galeria,
+      1600 px/q85, permissão de câmera em runtime), `OdApi.identificarPeca`
+      + `OdApi.criarPecaComFoto` (2 passos, params idênticos), tela
+      `FotoPecaScreen` (foto → proposta **editável** → confirmação →
+      resultado com `foto_anexada` ou falha honesta) com entry na aba
+      Verificar; seletor de foto injetável nos testes. Flutter **305
+      passed / 2 skipped** (+12), gate Python 6478/0, build `1.48.1+2092`
+      publicado em `site/` (versionCode conferido por aapt, `/app/version`
+      servindo 2092) — detalhe no CHANGELOG 11ª parte. **Validação no
+      celular do dono** é o passo restante (instalar por cima e rodar o
+      fluxo).
 - [x] **Abrir o Homebox pelo site.** — **FEITO 30/11.** Decisão: **link
       direto na LAN**, não túnel. Motivo medido: o Homebox é um SPA Nuxt de
       raiz (HTML pede `/_nuxt/…`, API em `/api/v1`) e sob subcaminho não

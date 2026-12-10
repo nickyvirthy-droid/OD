@@ -6922,3 +6922,31 @@ arquivo guardados; sem credencial 401; restart verde (MainPID 1683786,
 NRestarts=0, /health todos os checks up). **Pendência nº 4 continua ABERTA**
 — falta a Fase B (APK: `image_picker`, tela, `od_api.dart`). Registro:
 CHANGELOG 10ª parte, TODO §9, PENDENCIAS nº 4, transcrição §27.
+
+---
+
+**Pendência nº 4 — Fase B (APK) entregue e publicada, pendência FECHADA
+(10/12, ~11h):** a pedido do dono ("assim já entra em produção") foi direto
+do servidor para o APK. `image_picker ^1.1.2` (câmera/galeria, 1600 px/q85,
+`Permission.camera.request()` em runtime — o Manifest já declara CAMERA
+desde o leitor QR), `OdApi.identificarPeca` + `OdApi.criarPecaComFoto`
+(2 passos com `foto_token` sempre idêntico nos params — é o que faz a chave
+da confirmação casar), tela `FotoPecaScreen` (foto → proposta **editável**
+com chip de confiança → diálogo do servidor → resultado com `foto_anexada`
+ou falha honesta) com entry na aba **Verificar** (card "Foto → cadastrar").
+**Pegadinhas Dart:** sem espalhamento `**kwargs` (closure nos 2 passos);
+`Image.memory` decodifica no teste (JPEG 1×1 real em base64); hint igual ao
+valor faz finder achear 2; botão abaixo da dobra (`scrollUntilVisible`);
+TextField exige `Material` no pump. **Provas:** Flutter **305 passed / 2
+skipped** (+12: `foto_peca_api_test`, `foto_peca_screen_test`), gate Python
+**6478/0**, `test_version_policy` 9/9. **Build/publicação:** migração
+pausada (transiente com `--collect` some no stop — religada com
+`systemd-run` + `WorkingDirectory` explícito), `JAVA_HOME=/home/alex/jdk` +
+`ANDROID_HOME=/home/alex/android-sdk`, `build_apk.sh` → **`1.48.1+2092`**
+conferido por aapt e publicado em `site/` (74,3 MB + arm64 27,6 MB);
+`/app/version` servindo 2092 com sha novo; `site/index.html` 2092; `od-core`
+reiniciado verde (MainPID 3905905, NRestarts=0; check `mqtt` aparentou
+degraded 1× — corrida com a ponte, depois up). **Pendência nº 4 FECHADA**
+(regra 32): CHANGELOG 11ª parte, TODO §9 `[x]`, PENDENCIAS 14 → 13 abertas,
+transcrição 10/12. **Validação no celular do dono** é o passo restante
+(instalar por cima e rodar o fluxo).

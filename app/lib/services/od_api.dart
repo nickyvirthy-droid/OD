@@ -1123,6 +1123,78 @@ class OdApi {
   }
 
   /// Formata o resultado de uma action para exibição no chat da tela.
+  // -- Fluxo foto → identificar → cadastrar no Homebox (pendência nº 4) --
+
+  /// POST /homebox/identifica — enxerga a foto da peça e devolve a
+  /// PROPOSTA + `foto_token` (Fase B do fluxo foto → cadastrar, 10/12).
+  ///
+  /// Contrato: `{image_b64, mime}` → `{ok, foto_token, proposta:{nome,
+  /// tipo, fabricante, modelo, descricao, confianca}, modelo, latencia_s,
+  /// ttl_s}`. O servidor SÓ lê — nada é gravado aqui; a foto bruta morre
+  /// sozinha em 1 h (TTL do token). A identificação leva ~6 s (Gemini),
+  /// por isso o timeout folgado de 90 s.
+  ///
+  /// Erro honesto do servidor (foto ruim → 400, cota → 429, visão fora →
+  /// 502) chega como [OdApiError] com a `message` de origem.
+  Future<Map<String, dynamic>> identificarPeca({
+    required String imageB64,
+    String mime = 'image/jpeg',
+  }) async {
+    final response = await _send(
+      'POST',
+      Uri.parse('$baseUrl/homebox/identifica'),
+      body: jsonEncode({'image_b64': imageB64, 'mime': mime}),
+      timeout: const Duration(seconds: 90),
+    );
+    final data = _tryJson(response.body);
+    final map = data is Map<String, dynamic> ? data : null;
+    if (response.statusCode == 200 && map != null && map['ok'] == true) {
+      return map;
+    }
+    throw OdApiError(
+      '${map?['message'] ?? map?['error'] ?? 'identificação falhou'}',
+      statusCode: response.statusCode,
+    );
+  }
+
+  /// POST /executa `homebox_criar` com `foto_token` — devolve o mapa CRU
+  /// para a tela conduzir os 2 passos (espelho de [controlHaDevice]):
+  /// a 1ª chamada responde `{needs_confirmation: true, hint}` sem gravar
+  /// nada; a repetição com os MESMOS params cria a peça E anexa a foto
+  /// (`foto_anexada: true`). Foto vencida chega como `ok: false` +
+  /// `foto_ausente` — recusa antes de criar, nunca peça sem foto.
+  ///
+  /// [userId] entra como `user_id` (mesma chave da confirmação); sem ele o
+  /// servidor usa `desconhecido`, que também casa entre as duas chamadas.
+  Future<Map<String, dynamic>> criarPecaComFoto({
+    required String nome,
+    required String fotoToken,
+    int quantidade = 1,
+    String tipo = '',
+    String descricao = '',
+    String local = '',
+    String fabricante = '',
+    String modelo = '',
+    String userId = '',
+  }) async {
+    final data = await _executaData(
+      'homebox_criar',
+      params: {
+        'nome': nome,
+        'quantidade': quantidade,
+        if (tipo.isNotEmpty) 'tipo': tipo,
+        if (descricao.isNotEmpty) 'descricao': descricao,
+        if (local.isNotEmpty) 'local': local,
+        if (fabricante.isNotEmpty) 'fabricante': fabricante,
+        if (modelo.isNotEmpty) 'modelo': modelo,
+        'foto_token': fotoToken,
+        if (userId.isNotEmpty) 'user_id': userId,
+      },
+    );
+    if (data is Map<String, dynamic>) return data;
+    throw OdApiError('homebox_criar sem retorno');
+  }
+
   String _formatActionResult(String actionName, Object? data) {
     if (data == null) return '✅ `$actionName` executada (sem retorno)';
     if (data is String) return data;

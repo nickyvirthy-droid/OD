@@ -6,6 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../services/od_api.dart';
 import '../services/od_qr.dart';
+import 'foto_peca_screen.dart';
 
 /// Tela do Registro Mestre — aba "Verificar" (v1.24.0).
 ///
@@ -177,6 +178,14 @@ class _RegistryScreenState extends State<RegistryScreen> {
     }
   }
 
+  /// Abre o fluxo foto → identificar → cadastrar no Homebox
+  /// (pendência nº 4, Fase B — 10/12). Só sai da tela no fim do fluxo.
+  Future<void> _abrirCadastroFoto() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => FotoPecaScreen(api: widget.api)),
+    );
+  }
+
   Future<void> _carregarMsgs() async {
     final peca = _peca;
     if (peca == null) return;
@@ -279,6 +288,40 @@ class _RegistryScreenState extends State<RegistryScreen> {
         Text(
           'Sem hífen também serve: odprod20260001 acha.',
           style: Theme.of(context).textTheme.bodySmall,
+        ),
+
+        // -- Cadastro por foto (pendência nº 4, Fase B — 10/12) --
+        const SizedBox(height: 16),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Icon(Icons.photo_camera_outlined, color: scheme.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text('Cadastrar peça no inventário',
+                        style: Theme.of(context).textTheme.titleMedium),
+                  ),
+                ]),
+                const SizedBox(height: 4),
+                Text(
+                  'Tire uma foto: o OD identifica a peça (nome, tipo, '
+                  'marca), você confere, edita o que precisar e confirma — '
+                  'a peça entra no Homebox COM a foto anexada.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: _abrirCadastroFoto,
+                  icon: const Icon(Icons.add_a_photo_outlined),
+                  label: const Text('Foto → cadastrar'),
+                ),
+              ],
+            ),
+          ),
         ),
 
         if (_erro != null) ...[

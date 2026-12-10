@@ -12,6 +12,53 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — APK DO FLUXO FOTO → IDENTIFICAR → CADASTRAR (FASE B) PUBLICADO COM `1.48.1+2092` 🜂 (2026-12-10, 11ª parte)
+
+**Resumo:** pendência nº 4 **fechada** — Fase B (APK) entregue e publicada em
+produção a pedido do dono ("melhor fazer a fase B e assim já entra em
+produção"), dando continuidade à Fase A do servidor (10ª parte, 08/12). O
+dono tira/ escolhe a **foto da peça**, o Gemini propõe nome/tipo/marca, o
+dono **edita** a proposta e **confirma** — a peça entra no Homebox **COM a
+foto anexada**, em 2 passos no servidor (Padrão B, idêntico ao da Fase A).
+
+| Peça | O que passou a existir |
+|---|---|
+| `image_picker ^1.1.2` (novo no `pubspec.yaml`) | câmera/galeria com `maxWidth: 1600` + `imageQuality: 85` (compressão antes do base64); `Permission.camera.request()` em runtime para a intenção de foto (o Manifest já declara CAMERA desde o leitor QR v1.44.0 — `uses-feature required=false` mantém aparelho sem câmera instalando) |
+| `OdApi.identificarPeca()` (`od_api.dart`) | `POST /homebox/identifica` `{image_b64, mime}` → `{foto_token, proposta, ttl_s}`; timeout 90 s (visão leva ~6 s); erro honesto do servidor (400 foto ruim, 429 cota, 502 visão) vira `OdApiError` com a message de origem |
+| `OdApi.criarPecaComFoto()` (`od_api.dart`) | `POST /executa homebox_criar` com `foto_token` **sempre** nos params, idênticos entre as duas chamadas (é o que faz a chave da confirmação casar); devolve o mapa cru — `needs_confirmation` chega como dado, `foto_ausente` (ok:false) chega como dado, nunca exceção |
+| `FotoPecaScreen` (nova, `lib/screens/foto_peca_screen.dart`) | fluxo em 4 estados honestos: **foto** (câmera/galeria) → **identificação** (spinner ~6 s) → **proposta editável** (chip de confiança Alta/Média/Baixa; nada gravado sem confirmação) → **cadastro** (diálogo de confirmação do servidor, depois resultado com `foto_anexada` ou falha honesta com `foto_erro`); seletor de foto **injetável** (`SeletorDeFoto`) para os testes rodarem sem câmera/platform channel |
+| Entry na aba **Verificar** | card "Cadastrar peça no inventário" com botão *Foto → cadastrar* logo abaixo da busca do Registro Mestre — o fluxo de cadastro mora junto com o resto de gestão de peças |
+
+**Pegadinhas do Dart** (medidas no turno): Dart **não espalha `**kwargs`** em
+chamadas (closure `chamar()` para os 2 passos garantiu params idênticos);
+`Image.memory` **decodifica de verdade** no teste — bytes fake dão *"Invalid
+image data"* (JPEG 1×1 real em base64 no teste); hint de TextField igual ao
+valor pré-preenchido faz o finder achar 2; o botão de cadastro fica **abaixo
+da dobra** do ListView (`scrollUntilVisible` no teste); TextField exige
+ancestral `Material` no pump de teste.
+
+**Provas:** **Flutter 305 passed / 2 skipped** (era 293 → **+12 testes
+novos**: `foto_peca_api_test.dart` com `MockClient` — corpo do
+`/homebox/identifica`, params do `/executa`, identidade dos 2 passos,
+`foto_ausente` como dado — e `foto_peca_screen_test.dart` — caminho feliz,
+cancelamento do diálogo **sem** 2ª chamada, picker cancelado, 429 honesto,
+entry point). Gate completo Python **6478 passed / 24 skipped / 0 failed**.
+Build `app/build_apk.sh` (migração pausada durante o build e religada em
+seguida): `app-release.apk` **74,3 MB** + `app-arm64-v8a-release.apk`
+**27,6 MB**, versionCode conferido por aapt (**1.48.1+2092**) e **publicados
+em `site/`**; `/app/version` servindo `version_code 2092` com o sha256 novo;
+`od-core` reiniciado verde (`MainPID 3905905`, `NRestarts=0`), `/health`
+`up` (o `mqtt` aparentou `degraded` uma vez — corrida com a ponte subindo;
+3 checagens seguidas `up`). `site/index.html` atualizado para versionCode
+2092; `test_version_policy.py` 9/9.
+
+**Validação no celular (próximo passo do dono):** instalar por cima
+(`OmegaDrakon-arm64.apk`) e rodar o fluxo completo — a Fase A já provou a
+visão ao vivo (200 em 6,4 s); o APK cobre a UI e o contrato, que passou nos
+testes dos dois lados.
+
+---
+
 ## [1.48.1] — FOTO DA PEÇA VIRA PROPOSTA NO HOMEBOX: VISÃO DO GEMINI + CADASTRO EM 2 PASSOS (FASE A DO SERVIDOR) 🜂 (2026-12-08, 10ª parte)
 
 **Resumo:** pendência nº 4 (foto → identificar → cadastrar), **Fase A —

@@ -1,4 +1,20 @@
 {
+  "pendencia_4_fase_b_apk_2026_12_10": {
+    "updated_at": "2026-12-10T11:30:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (08/12): seguir direto para a Fase B da pendencia 4 (APK) — 'nao sei como testar isso, melhor fazer a fase B e assim ja entra em producao'; entrega = build + publicacao do APK.",
+    "entregue_fase_b_apk": {
+      "pubspec": "image_picker ^1.1.2 + bump 1.48.1+2091 -> 1.48.1+2092 (espelhado em _APP_VERSION_CODE=2092 em integrations/api/server.py)",
+      "od_api.dart": "identificarPeca() = POST /homebox/identifica {image_b64,mime} -> {foto_token,proposta,ttl_s}, timeout 90s, erro honesto vira OdApiError; criarPecaComFoto() = POST/executa homebox_criar com foto_token SEMPRE identico nos params (chave da confirmacao casa), devolve mapa cru — needs_confirmation e foto_ausente chegam como DADOS, nao excecao",
+      "foto_peca_screen.dart": "NOVA. fluxo 4 estados: foto (camera/galeria 1600px/q85, Permission.camera.request em runtime) -> identificacao (~6s) -> proposta EDITAVEL com chip de confianca (nada gravado sem confirmar) -> cadastro (dialogo do servidor, resultado com foto_anexada ou falha honesta com foto_erro); SeletorDeFoto injetavel p/ testes",
+      "entry": "aba Verificar: card 'Cadastrar pecas no inventario' + botao 'Foto -> cadastrar'",
+      "pegadinhas_dart": "sem espalhamento **kwargs (closure nos 2 passos); Image.memory decodifica no teste (JPEG 1x1 real em base64); hint igual ao valor faz finder achear 2; botao abaixo da dobra (scrollUntilVisible); TextField exige Material no pump",
+      "provas": "Flutter 305 passed / 2 skipped / 0 failed (+12: foto_peca_api_test, foto_peca_screen_test); gate Python 6478 passed / 24 skipped / 0 failed; test_version_policy 9/9",
+      "build_publicacao": "migracao pausada (transiente com --collect some no stop; religada com systemd-run + WorkingDirectory explicito), JAVA_HOME=/home/alex/jdk + ANDROID_HOME=/home/alex/android-sdk, build_apk.sh -> 1.48.1+2092 conferido por aapt e PUBLICADO em site/ (OmegaDrakon.apk 74,3 MB + OmegaDrakon-arm64.apk 27,6 MB); /app/version servindo 2092 com sha256 novo; site/index.html 2092",
+      "servicos": "od-core reiniciado MainPID 3905905 NRestarts=0; /health up (check mqtt aparentou degraded 1x — corrida com a ponte subindo, depois 3x up; os_updater segue degraded por reboot pendente do kernel, pre-existente); od-migracao-filmes religada ativa (409/481 feitos)",
+      "fechamento": "Pendencia 4 FECHADA (regra 32): CHANGELOG 11a parte, TODO §9 [x], PENDENCIAS 14 -> 13 abertas (item movido p/ 'Fechadas recentemente'), ATRIBUICOES, transcricao iniciar/2026-12-10_conversa_omegadrakon.md, Telegram; validacao no celular do dono e o passo restante"
+    }
+  },
   "pendencia_4_fase_a_foto_homebox_2026_12_08": {
     "updated_at": "2026-12-08T20:55:00-03:00",
     "autor": "OpenCode (MiMo)",
@@ -8396,24 +8412,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2319599,
-      "commit": "56cb206",
-      "branch": "master",
-      "iniciado_em": "2026-11-30T14:23:41-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 2450227,
-      "commit": "ae3b7ce",
-      "branch": "master",
-      "iniciado_em": "2026-11-30T16:26:54-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2577520,
       "commit": "f788b77",
       "branch": "master",
@@ -8667,6 +8665,26 @@
       "commit": "26d3f37",
       "branch": "master",
       "iniciado_em": "2026-12-08T20:51:01-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex",
+      "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
+    },
+    {
+      "pid": 3888798,
+      "commit": "ac67d2e",
+      "branch": "master",
+      "iniciado_em": "2026-12-10T10:19:20-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex",
+      "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
+    },
+    {
+      "pid": 3905905,
+      "commit": "ac67d2e",
+      "branch": "master",
+      "iniciado_em": "2026-12-10T10:32:25-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex",
