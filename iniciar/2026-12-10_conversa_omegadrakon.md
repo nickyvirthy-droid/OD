@@ -324,3 +324,20 @@ equivalente com tamanho e data: **68.136 arquivos / 452,08 GB** — `Projeti PM/
 Git** — `data/` é gitignored — porque a listagem revela nomes de documentos da
 PM). Ficha em `docs/CONTINUIDADE.md` §4. Em seguida: **desmontar** a HD para o
 dono guardar.
+
+---
+
+## §13 — Fim de turno (10/12, ~17h10)
+
+- Dono: *"pronto retirei. agora preciso sair, deixa pra outro dia. obrigado"* —
+  HD Backups puxada e guardada.
+- **Turno do dia fechado:** pendência nº 4 validada E2E no celular (manhã),
+  **limpeza da `analise/`** com 6 pendências (nº 9–14) fechadas, **HD
+  Backups** identificada (`sdd1` NTFS `Backups`), 3 zips entregues, inventário
+  de 68.136 arquivos/452 GB em duas cópias, raiz do repo limpa de re-upload.
+- **Pendências: 6 abertas** (nº 1 e nº 5 no fim da fila por decisão dele);
+  nº 3 repactuada (ele cadastra no Homebox quando a compra chegar).
+- **Resta do dono (sem prazo):** rotacionar chaves OpenRouter/NVIDIA se
+  achar necessário (decisão: manter por agora); informar senha do Facebook
+  quando quiser retomar a nº 5.
+- **Próximo turno sugerido:** nº 6 (Stirling-pdf com access log do Jetty).

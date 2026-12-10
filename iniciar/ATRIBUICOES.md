@@ -7141,3 +7141,10 @@ na HD (viaja com o disco) + `data/inventarios/HD_Backups_2026-12-10.txt` no
 servidor — **fora do Git** (`data/` gitignored) por conter nomes de documentos
 da PM. Resumo: `Projeti PM/` 301,70 GB / `Servidor/` 150,38 GB. Registrado em
 `docs/CONTINUIDADE.md` §4, transcrição §12.4, ATRIBUICOES, session.json.
+
+**Fim de turno (10/12, ~17h10):** HD Backups puxada e guardada pelo dono.
+Dia fechado com nº 4 validada E2E, limpeza da `analise/` (6 pendências 9–14),
+HD Backups identificada/inventariada (68.136 arquivos/452 GB) e raiz limpa.
+Lista viva: **6 abertas** (nº 1 e nº 5 no fim). Resta do dono (sem prazo):
+rotação de chaves se achar necessário; senha do Facebook para a nº 5.
+Próximo turno sugerido: nº 6 (Stirling-pdf + access log do Jetty).

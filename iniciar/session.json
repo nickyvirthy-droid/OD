@@ -9188,5 +9188,23 @@
     "hd_backups": "sdd/sdd1 NTFS rotulo Backups 931,5G (454G usados), montada em /home/alex/HD_Backups (ntfs3, manual, fora do fstab); pastas Projeti PM/ e Servidor/; 3 zips movidos com unzip -t OK; staging removido; ficha em docs/CONTINUIDADE.md 4 + COMPRAS #3",
     "reupload_dono": "16:36:40 arquivos da analise/ re-subidos na raiz do repo pelo dono (FileZilla, sftp desde 15:17); fora do gitignore (risco do laudo no Git); dono confirmou e eu limpei 9 itens; git status limpo; sigilosos so nos zips da HD",
     "inventario_hd_backups": "68.136 arquivos / 452,08 GB (Projeti PM 301,70 GB + Servidor 150,38 GB); Servico.txt escrito NA HD (viaja com o disco) + copia em data/inventarios/HD_Backups_2026-12-10.txt (10 MB, fora do git) com ficha, resumo por pasta e listagem completa; ficha em docs/CONTINUIDADE.md 4; em seguida HD desmontada"
+  },
+  "fim_de_turno_2026_12_10": {
+    "quando": "2026-12-10T17:10:00-03:00",
+    "dono": "saiu; HD Backups puxada e guardada; \"deixa pra outro dia\"",
+    "turno": [
+      "n4 validada E2E (mais cedo)",
+      "limpeza da analise/ (pendencias 9-14)",
+      "HD Backups identificada + inventario 68.136 arquivos/452 GB",
+      "raiz do repo limpa"
+    ],
+    "pendencias_abertas": 6,
+    "ordem": "1 (vigia) e 5 (Meta/WhatsApp) no fim da fila; 3 repactuada (dono cadastra no Homebox)",
+    "resta_dono": [
+      "rotacionar chaves se achar necessario (decisao: manter)",
+      "senha do Facebook quando quiser retomar a 5"
+    ],
+    "proximo_turno_sugerido": "n6 Stirling-pdf com access log do Jetty",
+    "updated_at": "2026-12-10T17:10:00-03:00"
   }
 }
