@@ -9098,5 +9098,17 @@
     "proxima_sugestao": "reboot do servidor (limpar os_updater) e depois atacar as 12",
     "updated_at": "2026-12-10T12:10:00-03:00",
     "correcao_cadastro": "'Raspberry Pi 4' foi engano do dono (nao tem); removido no Homebox no mesmo turno (DELETE 204, inventario=25)."
+  },
+  "desligamento_troca_cabo_hd_2026_12_10": {
+    "quando": "2026-12-10T12:20:00-03:00",
+    "motivo": "dono vai trocar o cabo da HD externa por um maior",
+    "parada": "docker stop nos containers + systemctl --user stop (migracao, core, llm, azura-proxy) antes do poweroff; registro pushado antes",
+    "ao_religar": [
+      "/health deve sair up (reboot pendente aplicado no boot)",
+      "containers Up",
+      "migracao de Filmes (~70 pendentes)",
+      "od-backup-externo + mount da HD (letra pode mudar com cabo novo)"
+    ],
+    "updated_at": "2026-12-10T12:20:00-03:00"
   }
 }

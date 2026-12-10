@@ -178,3 +178,19 @@ está validada de ponta a ponta no aparelho do dono.**
   que não tem; aviso do dono ~12h10 e remoção no mesmo turno (DELETE 204,
   inventário = 25).* Restam os dois aparelhos reais: **Pi 3B** (candidato a
 vigia, quando chegar a vez) e **NodeMCU ESP8266** (sensor).
+
+---
+
+## §8 — DESLIGAMENTO do servidor para trocar o cabo da HD externa (~12h20)
+
+- **Ordem do dono:** *"desligue o servidor, vou aproveitar e trocar o cabo da
+  HD externa por outro maior"*.
+- **Antes do poweroff:** registro commitado e pushado (precisa de rede);
+  parada graciosa na ordem — containers (`docker stop`, SIGTERM) e units do
+  usuário (`od-migracao-filmes`, `od-core`, `od-llm`, `od-azura-proxy`).
+- **Retomada quando religar:** verificar `/health` (deve sair `up` sem
+  `os_updater` degraded, se o reboot pendente tiver sido aplicado no boot),
+  containers `Up`, migração de Filmes (estava em ~70 pendentes) e
+  `od-backup-externo` — este é o container que usa a **HD externa**; se o
+  cabo novo não for reconhecido (`/dev/sdX` pode trocar de letra), conferir
+  o mount antes de subir.

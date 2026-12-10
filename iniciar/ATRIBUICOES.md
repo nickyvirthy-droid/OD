@@ -6992,3 +6992,12 @@ pendente, 9 pacotes, boot 07/12). PENDENCIAS: nº 2 saiu para fechadas
 (nunca tinha saído da tabela) → **12 abertas**. Dono cadastrou no Homebox:
 `NodeMCU ESP8266` e `Raspberry Pi 3 Model B` — o `Raspberry Pi 4` foi engano
 do dono (não tem) e **removi no mesmo turno: DELETE 204, inventário = 25**.
+
+---
+
+**Desligamento sob medida do dono (10/12, ~12h20):** ordem do dono para
+desligar o servidor — vai trocar o **cabo da HD externa** por um maior.
+Parada graciosa (containers `docker stop` + units do usuário), registro
+pushado antes do `poweroff`. Ao religar: checar `/health`, containers,
+migração de Filmes (~70 pendentes) e o mount da HD (letra do disco pode
+mudar com o cabo novo).
