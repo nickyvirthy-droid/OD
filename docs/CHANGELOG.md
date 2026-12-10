@@ -12,6 +12,39 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — PASTA `analise/` LIMPA:6 PENDÊNCIAS FECHADAS EM UM TURNO (sem bump) 🜄 (2026-12-10, 12ª parte)
+
+**Resumo:** ordem do dono *"vamos limpar a pasta analise… faça agora a
+análise"* — análise completa (18 arquivos / **447 MB**), plano apresentado
+com o destino de cada item e executado com as6 decisões dele no mesmo
+turno. **`analise/` zerada, ~444 MB liberados** e as pendências **nº 9 a 14**
+fechadas (a lista viva foi de12 → **6 abertas**).
+
+| Nº | Decisão do dono | O que foi feito |
+|---|---|---|
+| 9 — chaves em claro | "pode gravar" | **3 chaves no cofre** (`CHAVE_NVIDIA_ANALISE_1/2` + `CHAVE_OPENROUTER_ANALISE_1`); `.txt` apagados. **Recuperação:** as chaves só existiam nos arquivos apagados — resgatadas do **snapshot `od-2026-12-10_0354`** (a OpenRouter `sk-or-v1-…` não foi pega no1º filtro e só o snapshot salvou). **Resta: rotacionar** nas consoles (dono) |
+| 10 — sigilosos | "compacta e coloca numa pasta… parte de PM no HD externo" | laudo pericial + `converted.docx` (**as4 páginas escaneadas do MESMO laudo** — descoberta na análise) + comprovante IRRF → `~/pendentes_para_hd/documentos_PM_analise_2026-12-10.zip` |
+| 11 — binários Windows | "apague" | **~435 MB**: Bambu Studio (410 MB), ADB installer, platform-tools, UAD exe+fonte, XiaomiADB |
+| 12 — pacote Nicky | "extrai, compacta… vamos mandar para o Backup Externo" | **6 itens únicos → `docs/marca/`** (manual de identidade, templates, pacote de marca,2 PNGs, PDF) + `marcas_pacote_nicky_2026-12-10.zip` para o Backup Externo; zip original (21 itens, maioria duplicando o repo) apagado |
+| 13 — sobras | "compacta para o HD Externo" | `portas.txt` (origem do `docs/PORTAS.md`), recado de17/10, `Sem Parar.txt` (dicas de `screen`), fonte do OpenClaude → `sobras_analise_2026-12-10.zip` |
+| 14 — fan art | "é arte para laser, vai para a pasta 3D" | JPEG do Game of Thrones → **`/home/alex/Midia/3D/Laser/Projeti Artes/Game of Thrones/`** |
+
+**Pasta intermediária (ordem do dono):** `~/pendentes_para_hd/` com os3 zips
++ `LEIA_ME.txt` dizendo o destino final de cada um (PM no HD, Backup
+Externo, HD externo). As duas HDs **estavam montadas** na medição (`sdc1`
+Arquivos74 G livres, `sdb1` Midia392 G livres) — a arte já foi para o HD
+direto, o resto espera a confirmação dele.
+
+**Correções apuradas durante a análise:** `Sem Parar.txt` **não** era conta
+de pedágio (eram dicas de `screen`); `portas.txt` já estava superado pelo
+`docs/PORTAS.md` (61 →262 linhas).
+
+**Provas:** `ls analise/` vazio; cofre listando os3 nomes novos; `docs/marca/`
+com6 arquivos; `Midia/3D/Laser/Projeti Artes/Game of Thrones/` com o JPEG;
+TODO §4 com6 itens `[x]`; `docs/PENDENCIAS.md` de12 →6 abertas. Nenhum teste
+afetado (só remoção de dados soltos; `analise/` é gitignored). Registro nos3
+lugares + Telegram.
+
 ## [1.48.1] — APK DO FLUXO FOTO → IDENTIFICAR → CADASTRAR (FASE B) PUBLICADO COM `1.48.1+2092` 🜂 (2026-12-10, 11ª parte)
 
 **Resumo:** pendência nº 4 **fechada** — Fase B (APK) entregue e publicada em

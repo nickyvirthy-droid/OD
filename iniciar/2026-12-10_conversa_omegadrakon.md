@@ -255,3 +255,29 @@ vigia, quando chegar a vez) e **NodeMCU ESP8266** (sensor).
 - **ORDEM DO DONO:** *"coloque no fim da fila e vamos ao próximo"* →
   **PENDENCIAS reordenada** (nº 5 e nº 1 para o fim, com nota da ordem;
   cabeçalho explicando as duas exceções). Próxima da fila: **nº 3**.
+
+---
+
+## §12 — Limpeza da pasta `analise/`:6 pendências fechadas (~16h15)
+
+- **Ordem do dono:** nº3 vira *"eu cadastro quando chegar a compra, você
+  verifica"*; depois *"vamos limpar a pasta analise… faça agora a análise"*.
+- **Análise (18 arquivos /447 MB):** mapeei tudo nas pendências nº9–14 e
+  apresentei o destino de cada item. **Decisões dele:** 1) gravar as chaves;
+  2) sigilosos → zip na **parte de PM** do HD externo; 3) apagar os binários;
+  4) pacote Nicky → extrair a marca e mandar para o **Backup Externo**;
+  5) sobras → zip para o HD externo; 6) fan art → **pasta 3D** (arte para laser).
+- **Execução:** `analise/` **zerada**, ~**444 MB liberados**; cofre com **3
+  chaves** (a **OpenRouter** só existia no arquivo apagado — **recuperada do
+  snapshot `od-2026-12-10_0354`**); `docs/marca/` com6 itens únicos; arte em
+  `Midia/3D/Laser/Projeti Artes/Game of Thrones/`; pasta intermediária
+  `~/pendentes_para_hd/` com3 zips + `LEIA_ME.txt`.
+- **Achados da análise:** `converted.docx` = **as4 páginas escaneadas do
+  MESMO laudo** (duplicata sigilosa); `Sem Parar.txt` eram dicas de `screen`;
+  `portas.txt` superado pelo `docs/PORTAS.md`.
+- **Registros:** TODO §4 com6 `[x]`, PENDENCIAS **12 →6 abertas**, CHANGELOG
+  12ª parte, ATRIBUICOES, session.json, Telegram.
+- **Pendente do dono:** **rotacionar** as chaves OpenRouter/NVIDIA nas
+  consoles; confirmar a transferência dos3 zips quando o HD estiver no lugar.
+  Aviso: existe `OpenClaude-Portable-main/` (descompactada, sem segredo) na
+  raiz do repo — veio do dono, não apaguei.

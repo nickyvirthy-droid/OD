@@ -7097,3 +7097,19 @@ Texto.txt` (cópia do recado de17/10) + o `converted.docx`; **nº14** =
 imagem confirmada como **fan art Game of Thrones** (Jon Snow + Daenerys +
 Trono de Ferro). `Sem Parar.txt` **não** é conta de pedágio — é anotação
 sobre `screen` (sobra). Nada apagado: plano apresentado ao dono.
+
+---
+
+**Limpeza da `analise/` —6 pendências fechadas (10/12, ~16h15):** análise
+completa (18 arquivos/447 MB) → plano com destino por item →6 decisões do
+dono → executado no mesmo turno. **Pasta zerada, ~444 MB liberados:**
+chaves no cofre (3, sendo1 **OpenRouter resgatada do snapshot** porque o
+1º filtro não pegou `sk-or-v1-…`); sigilosos compactados em
+`~/pendentes_para_hd/documentos_PM_analise_2026-12-10.zip` (destino: pasta PM
+no HD); binários **435 MB apagados**; pacote Nicky → `docs/marca/` (6
+arquivos) + zip para o Backup Externo; sobras → zip para o HD; fan art →
+`Midia/3D/Laser/Projeti Artes/Game of Thrones/`. Pasta intermediária
+`~/pendentes_para_hd/` com `LEIA_ME.txt` (destino de cada zip). TODO §4 com6
+`[x]`, **PENDENCIAS12 →6 abertas**, CHANGELOG12ª parte. Resta do dono:
+**rotacionar** as chaves nas consoles. Achados: `converted.docx` =4 páginas
+escaneadas do mesmo laudo; `Sem Parar.txt` = dicas de `screen`.

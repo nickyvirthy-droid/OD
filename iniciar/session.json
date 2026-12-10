@@ -9154,5 +9154,34 @@
     "apagado": "nada — plano apresentado ao dono para aprovacao",
     "n3": "repactuada: dono cadastra no Homebox quando a compra chegar, assistente verifica",
     "updated_at": "2026-12-10T16:00:00-03:00"
+  },
+  "limpeza_analise_2026_12_10": {
+    "quando": "2026-12-10T16:15:00-03:00",
+    "medido": "18 arquivos / 447 MB -> pasta ZERADA, ~444 MB liberados",
+    "decisoes_dono": {
+      "9": "gravar chaves no cofre",
+      "10": "zip na parte de PM do HD externo",
+      "11": "apagar binarios",
+      "12": "extrair marca + zip para o Backup Externo",
+      "13": "sobras em zip para o HD externo",
+      "14": "fan art para a pasta 3D (arte para laser)"
+    },
+    "feito": [
+      "cofre: CHAVE_NVIDIA_ANALISE_1/2 + CHAVE_OPENROUTER_ANALISE_1 (OpenRouter resgatada do snapshot od-2026-12-10_0354)",
+      "documentos_PM_analise_2026-12-10.zip em ~/pendentes_para_hd/",
+      "435 MB de binarios apagados",
+      "docs/marca/ com 6 itens + marcas_pacote_nicky_2026-12-10.zip",
+      "sobras_analise_2026-12-10.zip",
+      "arte em Midia/3D/Laser/Projeti Artes/Game of Thrones/",
+      "LEIA_ME.txt no staging com destino de cada zip"
+    ],
+    "pendencias": "9-14 FECHADAS (lista 12 -> 6 abertas); TODO 6x [x]; CHANGELOG 12a parte",
+    "resta_dono": [
+      "rotacionar chaves OpenRouter/NVIDIA nas consoles",
+      "confirmar transferencia dos 3 zips"
+    ],
+    "aviso": "OpenClaude-Portable-main/ na raiz do repo (descompactada 16:10, sem segredo) — veio do dono, nao apagada",
+    "n3": "repactuada: dono cadastra no Homebox quando a compra chegar",
+    "updated_at": "2026-12-10T16:15:00-03:00"
   }
 }

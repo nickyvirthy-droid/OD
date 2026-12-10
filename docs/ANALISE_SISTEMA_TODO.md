@@ -726,7 +726,7 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       go2rtc segue sem senha, mas não está exposto hoje. Nada foi aberto,
       fechado ou reiniciado; o retrato de 29/10 ficou intacto e a medição nova
       foi **acrescentada** ao fim de `docs/PORTAS.md`.
-- [ ] **Chaves de API em claro em `analise/` (segurança)** — `new 1.txt`,
+- [x] **Chaves de API em claro em `analise/` (segurança)** — `new 1.txt`,
       `nvidia.txt` e `OpenClaude-Portable.txt` têm chaves **OpenRouter**
       (`sk-or-v1-…`) e **NVIDIA NIM** (`nvapi-…`) em texto puro, repetidas; o
       `.env` **não tem** nenhuma das duas (`grep -c` = 0). A pasta é
@@ -734,26 +734,32 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       houve vazamento em histórico — mas ficaram meses no disco solto. Decisão
       do dono: mover para `.env` (e/ou cofre), **rotacionar** nas duas
       consoles e apagar os `.txt`.
-- [ ] **Documentos sigilosos fora do projeto** — `LAUDO IC JULIANA F DOS
+      **FEITO 10/12:** chaves recuperadas do snapshot `od-2026-12-10_0354` e gravadas no cofre (`CHAVE_NVIDIA_ANALISE_1/2` + `CHAVE_OPENROUTER_ANALISE_1`); os3 `.txt` apagados. **RESTA: rotacionar** as duas chaves nas consoles (dono).
+- [x] **Documentos sigilosos fora do projeto** — `LAUDO IC JULIANA F DOS
       STOS.pdf` (laudo pericial IC/PC 45.234/2026) e `USL5JGT652G.pdf`
       (comprovante de rendimentos/IRRF da PMESP) não são insumo do sistema.
       Sugestão: `~/Arquivos/Documentos/`; nunca em `site/`, docs ou Git.
-- [ ] **Binários Windows (458 MB)** — Bambu Studio 429 MB (slicer da A1),
+      **FEITO 10/12:** laudo + `converted.docx` (as4 páginas escaneadas do MESMO laudo) + comprovante IRRF compactados em `~/pendentes_para_hd/documentos_PM_analise_2026-12-10.zip` — destino final: pasta PM no HD externo (fora do projeto, nunca em `site/`, docs ou Git).
+- [x] **Binários Windows (458 MB)** — Bambu Studio 429 MB (slicer da A1),
       instalador ADB, platform-tools, UAD (exe + fonte), XiaomiADB e
       OpenClaude Portable. O servidor é Linux e não tem `adb`/`fastboot`.
       Sugestão: `~/Arquivos/Tools/` ou descartar (downloads públicos).
-- [ ] **Pacote “Nicky Virthy” (8,8 MB)** — 15 `.docx` que **duplicam** os docs
+      **FEITO 10/12:** apagados (Bambu Studio410 MB + ADB installer + platform-tools + UAD exe/fonte + XiaomiADB) — ~435 MB liberados; são downloads públicos.
+- [x] **Pacote “Nicky Virthy” (8,8 MB)** — 15 `.docx` que **duplicam** os docs
       versionados, mais material de marca real (manual de identidade, templates,
       2 PNGs de 17/05). Sugestão: extrair só a marca para `docs/marca/` ou
       `site/` e descartar os `.docx`.
-- [ ] **Sobras** — `converted.docx` (docx **vazio**, 1,4 MB),
+      **FEITO 10/12:** os6 itens únicos extraídos para `docs/marca/` (manual de identidade, templates oficiais, pacote de marca,2 PNGs e o PDF) + cópia compactada para o Backup Externo; zip original apagado.
+- [x] **Sobras** — `converted.docx` (docx **vazio**, 1,4 MB),
       `Sem Parar.txt` (dicas de `screen`) e `Novo(a) Documento de Texto.txt`
       (recado de 17/10, v1.35.0 — hoje 1.48.1). Lixo, salvo o último como
       histórico.
-- [ ] **Fan art Game of Thrones** (`WhatsApp Image …jpeg`) — arte-final boa,
+      **FEITO 10/12:** `portas.txt` (origem do `docs/PORTAS.md`), `Novo(a) Documento de Texto.txt`, `Sem Parar.txt` e `OpenClaude-Portable-main.zip` em `~/pendentes_para_hd/sobras_analise_2026-12-10.zip`; `converted.docx` foi para o zip do PM. **Pasta `analise/` zerada** (18 arquivos /447 MB).
+- [x] **Fan art Game of Thrones** (`WhatsApp Image …jpeg`) — arte-final boa,
       mas com **marca e personagens de terceiros**: fica como referência, não
       vai para `site/`.
 
+      **FEITO 10/12:** movida para `/home/alex/Midia/3D/Laser/Projeti Artes/Game of Thrones/` (HD Midia montado) — não vai para `site/`, como previsto.
 #### Backlog de sugestões de acompanhamento
 > As 3 sugestões mostradas ao fim de cada turno são efêmeras: só a clicada vira
 > pedido, as outras desaparecem do cliente. A partir de 10/11/2026, toda
