@@ -9182,8 +9182,9 @@
     ],
     "aviso": "OpenClaude-Portable-main/ na raiz do repo (descompactada 16:10, sem segredo) — veio do dono, nao apagada",
     "n3": "repactuada: dono cadastra no Homebox quando a compra chegar",
-    "updated_at": "2026-12-10T16:30:00-03:00",
+    "updated_at": "2026-12-10T16:40:00-03:00",
     "hd_destino": "HD Backups = terceira HD, offsite, fica na mesa do dono e so conecta quando ele quer (NAO e Arquivos nem Midia, que estao sempre plugadas). LEIA_ME.txt reescrito; dono vai pluga-la para eu conferir.",
-    "chaves": "dono decidiu MANTER por agora; rotaciona se achar necessario (decisao registrada no TODO 10/12)"
+    "chaves": "dono decidiu MANTER por agora; rotaciona se achar necessario (decisao registrada no TODO 10/12)",
+    "hd_backups": "sdd/sdd1 NTFS rotulo Backups 931,5G (454G usados), montada em /home/alex/HD_Backups (ntfs3, manual, fora do fstab); pastas Projeti PM/ e Servidor/; 3 zips movidos com unzip -t OK; staging removido; ficha em docs/CONTINUIDADE.md 4 + COMPRAS #3"
   }
 }

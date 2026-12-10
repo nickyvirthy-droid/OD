@@ -7120,3 +7120,10 @@ demanda) — as duas montadas são `Arquivos` e `Midia`. `LEIA_ME.txt`
 reescrito com esse destino; ele vai plugá-la para eu conferir. **Chaves
 (sem rotação por ora):** dono decidiu manter — TODO §4 atualizado com a
 decisão.
+
+**HD Backups entregue (10/12, ~16h40):** `sdd1` NTFS `Backups` montada em
+`/home/alex/HD_Backups`; 3 zips da limpeza movidos para `Projeti PM/` e
+`Servidor/` com teste de integridade OK; staging removido. Ficha técnica em
+`docs/CONTINUIDADE.md` §4 e acréscimo em `docs/COMPRAS.md` #3 (HD existe mas
+é NTFS sem criptografia → compra do volume criptografado segue). Montagem é
+manual (fora do fstab) — oferecido `nofail`.

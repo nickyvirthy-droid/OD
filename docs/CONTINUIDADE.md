@@ -183,6 +183,26 @@ Um adaptador 4.0+/5.x real (Realtek RTL8761BU ou similar) resolve pareamento e
 como 4.0 e respondem 2.0 no `hciconfig`. Detalhes em
 `docs/ARCHITECTURE_v2.md` §4.4.
 
+### HD Backups — a terceira HD, identificada ao vivo (10/12/2026)
+
+O dono a tem e usa como mídia de backup; **fica fora da máquina** (na mesa
+dele, conectada sob demanda) — por isso some das listas de discos quando ele
+está sem ela. Não é a HD `Arquivos` nem a HD `Midia` (as duas Seagate
+Expansion 1 TB sempre plugadas).
+
+| Campo | Valor medido em 10/12/2026 |
+|---|---|
+| Dispositivo | `sdd` — Seagate Expansion HDD, 931,5 GB, USB (porta frontal preta, mais lenta) |
+| Partição | `sdd1` — **NTFS**, rótulo **`Backups`**, UUID `E80425C804259B18` |
+| Montagem | **manual** (não está no `fstab`): `sudo mount -t ntfs3 -o uid=alex,gid=alex,umask=022 /dev/sdd1 /home/alex/HD_Backups` |
+| Espaço | 932 G totais — **454 G usados / 479 G livres** |
+| Conteúdo | `Projeti PM/` (documentos da Polícia Militar) e `Servidor/` (backups do servidor, APKs, `arquivo_analise_*`) |
+
+**Uso em10/12:** os3 zips da limpeza da `analise/` foram para cá
+(`Projeti PM/documentos_PM_…` + `Servidor/marcas_…` e `Servidor/sobras_…`),
+com `unzip -t` OK nos três. **Pendência:** se quiser montagem automática,
+entra no `fstab` com `nofail` (recomendado para quem conecta/desconecta).
+
 ### Não comprar ainda
 
 - Servidor reserva / mini PC extra: o gargalo hoje **não é CPU**, é energia e

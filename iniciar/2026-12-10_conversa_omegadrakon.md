@@ -290,3 +290,15 @@ Ele vai plugá-la só para eu ver e registrar. `LEIA_ME.txt` da pasta
 `~/pendentes_para_hd/` **reescrito** apontando os3 zips para a HD Backups
 (pasta PM, pasta Backup Externo). **Chaves:** dono decidiu **manter por
 agora** e rotacionar se achar necessário — TODO atualizado.
+
+**§12.2 — HD Backups conectada e zips entregues (10/12, ~16h40):** o dono
+conectou na porta frontal preta; reconhecida como **`sdd`/`sdd1` NTFS,
+rótulo `Backups`,931,5 GB** (454 G usados /479 G livres) — montada à mão em
+`/home/alex/HD_Backups` (`ntfs3`, uid=alex). Pastas **`Projeti PM/`** e
+**`Servidor/`** confirmadas como destino. Os **3 zips movidos e testados**
+(`unzip -t` OK): `Projeti PM/documentos_PM_analise_2026-12-10.zip`,
+`Servidor/marcas_pacote_nicky_2026-12-10.zip` e
+`Servidor/sobras_analise_2026-12-10.zip`. Pasta intermediária
+`~/pendentes_para_hd/` **removida**. Ficha da HD gravada em
+`docs/CONTINUIDADE.md` §4 (acréscimo) + nota em `docs/COMPRAS.md` #3 (a
+compra do volume **criptografado** continua de pé).
