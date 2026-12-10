@@ -211,3 +211,4 @@ site/maps/*.pmtiles
 
 # JDK portátil de build do app (baixado 02/12, fora do git)
 .tools/
+prints/
