@@ -7058,3 +7058,12 @@ simplificar com **FileZilla** — conferido no servidor: `ssh` **active**,
 porta22 em `0.0.0.0`, `PasswordAuthentication yes`,
 `Subsystem sftp /usr/openssh/sftp-server`. Pasta criada:
 `/home/alex/OmegaDrakon/prints/`.
+
+**Senhas do dono (10/12, ~15h35):** prints enviados via FileZilla para
+`prints/` (3 arquivos, legíveis — caminho novo de envio confirmado).
+Conferido: **cofre não tem** a senha do Facebook (busca `facebook` vazia;
+só `OD_META_VERIFY_TOKEN`), Google Gerenciador **também não** (lista
+alfabética sem facebook.com) e o navegador é **Edge InPrivate** (não salva).
+Sobre o Git: o servidor faz push por **SSH** (`git@github.com:nickyvirthy-droid/OD.git`
++ `~/.ssh/id_ed25519`), sem senha — para o dono clonar no PC dele ele
+precisa de PAT (HTTPS) ou levar a chave SSH dele para o GitHub.
