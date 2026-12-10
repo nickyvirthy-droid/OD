@@ -81,7 +81,12 @@ def _cliente(rotas: dict[tuple[str, str], Any]) -> tuple[HomeboxClient, _Transpo
     return HomeboxClient(api_key="chave-teste", transporte=transporte), transporte
 
 
-def _rotas_criacao_com_foto() -> dict[tuple[str, str], Any]:
+def _rotas_criacao_com_foto(
+    titulo: str = "Furadeira de impacto.jpg",
+) -> dict[tuple[str, str], Any]:
+    # Resposta do POST de anexo no formato MEDIDO ao vivo (10/12): o
+    # Homebox devolve a ENTIDADE com a lista `attachments` atualizada —
+    # é essa lista que prova que o vínculo existe (o 201 sozinho mente).
     return {
         ("POST", "/api/v1/entities"): (
             201, {},
@@ -89,7 +94,10 @@ def _rotas_criacao_com_foto() -> dict[tuple[str, str], Any]:
                   "quantity": 1}),
         ),
         ("POST", f"/api/v1/entities/{ENTIDADE_ID}/attachments"): (
-            201, {}, _pct({"id": "anexo-1", "name": "Furadeira.jpg"}),
+            201, {},
+            _pct({"id": ENTIDADE_ID, "name": "Furadeira de impacto",
+                  "attachments": [{"id": "anexo-1", "title": titulo,
+                                   "type": "photo", "primary": True}]}),
         ),
     }
 
@@ -168,7 +176,9 @@ class TestChamadaBinaria:
 
 class TestAnexarArquivo:
     def test_multipart_com_contrato_do_swagger(self) -> None:
-        cliente, transporte = _cliente(_rotas_criacao_com_foto())
+        cliente, transporte = _cliente(
+            _rotas_criacao_com_foto(titulo="Furadeira.jpg")
+        )
         r = cliente.anexar_arquivo(
             ENTIDADE_ID, "Furadeira.jpg", _JPEG, mime="image/jpeg"
         )
@@ -182,8 +192,36 @@ class TestAnexarArquivo:
         assert b'name="file"' in corpo and b'filename="Furadeira.jpg"' in corpo
         assert b'name="primary"' in corpo and b"true" in corpo
         assert _JPEG in corpo
+        # `type` é a CATEGORIA do enum (photo), NUNCA o MIME — mandar
+        # "image/jpeg" passava no 201 mas o save falhava no banco e a
+        # foto ficava órfã (bug medido ao vivo em 10/12).
+        i = corpo.index(b'name="type"')
+        assert b"\r\n\r\nphoto\r\n" in corpo[i : i + 80]
         # Bearer continua sendo a API key estática (session não vale).
         assert chamada["headers"]["Authorization"] == "Bearer chave-teste"
+
+    def test_201_sem_vinculo_nao_minte(self) -> None:
+        # O 201 do Homebox MENTE (medido 10/12): com o save falhando ele
+        # devolve a entidade com `attachments` vazio — o cliente tem que
+        # dizer `anexado: False` em vez de comemorar.
+        cliente, _ = _cliente({
+            ("POST", f"/api/v1/entities/{ENTIDADE_ID}/attachments"): (
+                201, {}, _pct({"id": ENTIDADE_ID, "attachments": []}),
+            ),
+        })
+        r = cliente.anexar_arquivo(ENTIDADE_ID, "x.jpg", _JPEG)
+        assert r["anexado"] is False
+        assert r["motivo"] == "vinculo_nao_confirmado"
+
+    def test_resposta_sem_lista_de_anexos_tambem_e_honesta(self) -> None:
+        cliente, _ = _cliente({
+            ("POST", f"/api/v1/entities/{ENTIDADE_ID}/attachments"): (
+                201, {}, _pct({"id": "anexo-1", "name": "x.jpg"}),
+            ),
+        })
+        r = cliente.anexar_arquivo(ENTIDADE_ID, "x.jpg", _JPEG)
+        assert r["anexado"] is False
+        assert r["motivo"] == "resposta_sem_anexos"
 
     def test_id_invalido_nem_chama_rede(self) -> None:
         cliente, transporte = _cliente({})
@@ -292,6 +330,28 @@ class TestHomeboxCriarComFoto:
         assert r["ok"] is True
         assert r["foto_anexada"] is False
         assert r["foto_erro"] == "homebox_falhou"
+        assert any(c["caminho"] == "/api/v1/entities" for c in transporte.chamadas)
+
+    def test_falso_201_sem_vinculo_vira_foto_honesta(
+        self, monkeypatch: pytest.MonkeyPatch, foto_dir: Path
+    ) -> None:
+        # Cenário medido ao vivo em 10/12: o Homebox devolve 201 com a
+        # entidade mas SEM o vínculo (save falhou em silêncio) — a action
+        # não pode comemorar `foto_anexada: True` sem prova.
+        rotas = _rotas_criacao_com_foto()
+        rotas[("POST", f"/api/v1/entities/{ENTIDADE_ID}/attachments")] = (
+            201, {}, _pct({"id": ENTIDADE_ID, "attachments": []}),
+        )
+        cliente, transporte = _cliente(rotas)
+        _com_fabrica(cliente, monkeypatch)
+        token = vision_peca.guardar_foto(_JPEG, "image/jpeg")
+        uid = self._uid()
+        kwargs = dict(nome="Furadeira de impacto", foto_token=token, user_id=uid)
+        homebox_criar(**kwargs)
+        r = homebox_criar(**kwargs)
+        assert r["ok"] is True  # peça criada é fato consumado
+        assert r["foto_anexada"] is False
+        assert r["foto_erro"] == "vinculo_nao_confirmado"
         assert any(c["caminho"] == "/api/v1/entities" for c in transporte.chamadas)
 
     def test_spec_declarada_para_o_app(self) -> None:

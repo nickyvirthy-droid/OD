@@ -1,6 +1,6 @@
 {
   "pendencia_4_fase_b_apk_2026_12_10": {
-    "updated_at": "2026-12-10T11:30:00-03:00",
+    "updated_at": "2026-12-10T11:45:00-03:00",
     "autor": "OpenCode (MiMo)",
     "pedido": "Dono (08/12): seguir direto para a Fase B da pendencia 4 (APK) — 'nao sei como testar isso, melhor fazer a fase B e assim ja entra em producao'; entrega = build + publicacao do APK.",
     "entregue_fase_b_apk": {
@@ -13,7 +13,8 @@
       "build_publicacao": "migracao pausada (transiente com --collect some no stop; religada com systemd-run + WorkingDirectory explicito), JAVA_HOME=/home/alex/jdk + ANDROID_HOME=/home/alex/android-sdk, build_apk.sh -> 1.48.1+2092 conferido por aapt e PUBLICADO em site/ (OmegaDrakon.apk 74,3 MB + OmegaDrakon-arm64.apk 27,6 MB); /app/version servindo 2092 com sha256 novo; site/index.html 2092",
       "servicos": "od-core reiniciado MainPID 3905905 NRestarts=0; /health up (check mqtt aparentou degraded 1x — corrida com a ponte subindo, depois 3x up; os_updater segue degraded por reboot pendente do kernel, pre-existente); od-migracao-filmes religada ativa (409/481 feitos)",
       "fechamento": "Pendencia 4 FECHADA (regra 32): CHANGELOG 11a parte, TODO §9 [x], PENDENCIAS 14 -> 13 abertas (item movido p/ 'Fechadas recentemente'), ATRIBUICOES, transcricao iniciar/2026-12-10_conversa_omegadrakon.md, Telegram; validacao no celular do dono e o passo restante"
-    }
+    },
+    "validacao_ao_vivo_10_12": "1o fluxo real do dono: identificacao perfeita (Placa microcontroladora, confianca 1,0, 4,6 s) mas a foto NAO anexou. Causa medida nos logs do od-homebox: type do multipart e ENUM de categoria (photo/...), nao MIME — mandavamos 'image/jpeg' -> 'invalid enum value' -> e o Homebox devolve 201 MESMO ASSIM (engoliu o erro) -> cliente comemorou anexado:true falso. Correcao: anexar_arquivo com type='photo' + anexado:True SO com o vinculo confirmado na lista attachments da resposta (title == filename); action propaga o retorno honesto (foto_erro com o motivo). Enum lido no /swagger/doc.json vivo. Provas: +3 testes (gate 6481 passed / 24 skipped / 0 failed), probe ao vivo com o cliente corrigido (entidade descartavel: anexado true com id real + vinculo no detalhe + DELETE 204, 0 ERR no container) e a foto do dono (294 KB, 1600x2133, EXIF Xiaomi) anexada a entidade de teste. APK nao mudou (multipart e do servidor); od-core reiniciado MainPID 3958977. Pendencia 4 segue FECHADA (defeito da validacao, corrigido no mesmo turno)."
   },
   "pendencia_4_fase_a_foto_homebox_2026_12_08": {
     "updated_at": "2026-12-08T20:55:00-03:00",
@@ -8412,15 +8413,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2577520,
-      "commit": "f788b77",
-      "branch": "master",
-      "iniciado_em": "2026-11-30T18:24:59-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 3942436,
       "commit": "38f562a",
       "branch": "master",
@@ -8685,6 +8677,16 @@
       "commit": "ac67d2e",
       "branch": "master",
       "iniciado_em": "2026-12-10T10:32:25-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex",
+      "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
+    },
+    {
+      "pid": 3958977,
+      "commit": "28236b2",
+      "branch": "master",
+      "iniciado_em": "2026-12-10T11:21:40-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex",

@@ -6950,3 +6950,20 @@ degraded 1× — corrida com a ponte, depois up). **Pendência nº 4 FECHADA**
 (regra 32): CHANGELOG 11ª parte, TODO §9 `[x]`, PENDENCIAS 14 → 13 abertas,
 transcrição 10/12. **Validação no celular do dono** é o passo restante
 (instalar por cima e rodar o fluxo).
+
+---
+
+**Validação ao vivo com o dono (10/12, ~11h) — bug do anexo pego e
+corrigido:** o 1º fluxo real criou a peça ("Placa microcontroladora",
+confiança 1,0) mas a foto NÃO anexou. Causa medida nos logs do `od-homebox`:
+`type` do multipart é **enum de categoria** (`photo`, …), não MIME —
+mandávamos `image/jpeg` → `invalid enum value` → e o Homebox devolve **201
+mesmo assim** (engoliu o erro) → cliente comemorou `anexado: true` falso.
+Correção em `anexar_arquivo` (`type: "photo"` + vínculo confirmado na lista
+`attachments` da resposta) e na action (propaga o retorno honesto com
+`foto_erro`); enum lido no `/swagger/doc.json` vivo. **Provas:** +3 testes
+(gate **6481/0**), probe ao vivo com o cliente corrigido (entidade
+descartável: anexado true com id real + DELETE limpo, 0 ERR no container) e
+a **foto do dono (294 KB, EXIF Xiaomi) anexada** à entidade de teste. APK
+não mudou (o multipart é do servidor). `od-core` reiniciado (MainPID
+3958977). Detalhe na CHANGELOG 11ª parte.

@@ -52,6 +52,27 @@ em `site/`**; `/app/version` servindo `version_code 2092` com o sha256 novo;
 3 checagens seguidas `up`). `site/index.html` atualizado para versionCode
 2092; `test_version_policy.py` 9/9.
 
+**Validação ao vivo com o dono (10/12, depois do build) — bug pego e
+corrigido:** o primeiro fluxo real criou a peça (*"Placa microcontroladora"*,
+confiança 1,0 em 4,6 s) mas a foto **não anexou**. Causa raiz medida nos logs
+do `od-homebox`: o campo `type` do multipart é **enum de categoria**
+(`photo/manual/warranty/receipt/thumbnail/attachment`), não MIME — mandávamos
+`image/jpeg` → `validator failed … invalid enum value` → e o Homebox
+**devolve 201 mesmo assim** (engoliu o erro), fazendo o cliente comemorar
+`anexado: true` falso. Correção: `type: "photo"` (enum lido no
+`/swagger/doc.json` vivo) + `anexar_arquivo` só devolve `anexado: True` com
+o **vínculo confirmado** na lista `attachments` da resposta (casando o
+`title` com o filename); a action passou a propagar o retorno honesto
+(`foto_erro` com o motivo). **Provas:** +3 testes (201 mentiroso →
+`anexado: False`/`vinculo_nao_confirmado`, `type=photo` no corpo do
+multipart, action com falso 201 → `foto_anexada: False`), gate **6481
+passed / 24 skipped / 0 failed**, probe ao vivo com o cliente corrigido
+(entidade descartável: `anexado: true` com id real, vínculo visível no
+detalhe, DELETE 204, **0 ERR** no log do container) e a **foto original do
+dono (294 KB, 1600×2133, EXIF Xiaomi 10:56) anexada** à entidade de teste.
+O multipart é montado no **servidor** — o APK `1.48.1+2092` não mudou.
+`od-core` reiniciado (`MainPID 3958977`).
+
 **Validação no celular (próximo passo do dono):** instalar por cima
 (`OmegaDrakon-arm64.apk`) e rodar o fluxo completo — a Fase A já provou a
 visão ao vivo (200 em 6,4 s); o APK cobre a UI e o contrato, que passou nos

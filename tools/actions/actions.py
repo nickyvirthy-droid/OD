@@ -3989,10 +3989,16 @@ def homebox_criar(
                 (k for k, v in FOTO_MIME_EXT.items() if v == ext), "image/jpeg"
             )
             try:
-                c.anexar_arquivo(
+                res_anexo = c.anexar_arquivo(
                     r.get("id", ""), f"{nome}{ext}", raw, mime=mime, primario=True
                 )
-                r["foto_anexada"] = True
+                # anexar_arquivo CONFIRMA o vínculo na resposta (o 201 do
+                # Homebox mente — medido 10/12); sem prova, honestidade.
+                r["foto_anexada"] = bool(res_anexo.get("anexado"))
+                if not r["foto_anexada"]:
+                    r["foto_erro"] = str(
+                        res_anexo.get("motivo") or "anexo_nao_confirmado"
+                    )
             except Exception as exc:  # noqa: BLE001 — peça criada é fato;
                 # a foto falhada vira campo honesto, não erro do cadastro.
                 r["foto_anexada"] = False

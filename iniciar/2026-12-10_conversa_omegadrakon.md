@@ -102,3 +102,48 @@ recentemente" (14 → 13 abertas), ATRIBUICOES, session.json
 (`pendencia_4_fase_b_apk_2026_12_10`), Telegram. **Validação no celular do
 dono** é o passo restante: instalar `OmegaDrakon-arm64.apk` por cima e rodar
 o fluxo foto → cadastrar (a Fase A já provou a visão ao vivo).
+
+## 6. Validação ao vivo com o dono — bug do anexo pego e corrigido (10/12, ~11h)
+
+O dono instalou o `1.48.1+2092` e rodou o fluxo real: **identificação
+perfeita** (*"Placa microcontroladora"*, confiança 1,0, 4,6 s, Gemini) e a
+peça criada — mas a foto **não anexou** (`attachments: []` no detalhe).
+
+**Causa raiz medida** nos logs do `od-homebox`:
+
+```
+ERR failed to save attachment to database
+error= "validator failed for field Attachment.type:
+        invalid enum value for type field: image/jpeg"
+→ status=201 mesmo assim (engoliu o erro)
+```
+
+O campo `type` do multipart é **enum de categoria** (`photo`, `manual`,
+`warranty`, `receipt`, `thumbnail`, `attachment` — lido no
+`/swagger/doc.json` vivo), não o MIME; mandávamos `image/jpeg`. E o Homebox
+**devolve 201 mesmo com o save falhando** — o cliente comemorou
+`anexado: true` falso e a foto ficou órfã no disco (bytes lá, vínculo
+nenhum). A Fase A tinha fixado o contrato pelo swagger ("`type` opcional")
+sem cruzar com o enum — a prova ao vivo pegou.
+
+**Correção (servidor, o APK não muda):**
+
+- `integrations/homebox.py::anexar_arquivo`: `type: "photo"` no multipart e
+  `anexado: True` **só** com o vínculo confirmado na lista `attachments` da
+  resposta (casando o `title` com o filename); sem prova → `anexado: False`
+  + `motivo` (`vinculo_nao_confirmado` / `resposta_sem_anexos`).
+- `tools/actions/actions.py::homebox_criar`: propaga o retorno honesto —
+  `foto_anexada` espelha o `anexado` e `foto_erro` carrega o motivo.
+
+**Provas:** +3 testes (201 mentiroso → honesto; `type=photo` no corpo do
+multipart; action com falso 201 → `foto_anexada: False`) — gate completo
+**6481 passed / 24 skipped / 0 failed**; probe ao vivo com o cliente
+corrigido (entidade descartável: `anexado: true` com id real, vínculo
+visível no detalhe, DELETE 204, **0 ERR** no container) e a **foto original
+do dono (294 KB, 1600×2133, EXIF Xiaomi, 10:56) anexada** à entidade de
+teste. `od-core` reiniciado (`MainPID 3958977`, `NRestarts=0`).
+
+**Estado no fim:** entidade *"Placa microcontroladora"* com foto + thumbnail
+no Homebox; cota Gemini 1/20; pendência nº 4 segue fechada (o defeito foi
+da validação e foi corrigido no mesmo turno). Registro: CHANGELOG 11ª
+parte (acréscimo), ATRIBUICOES, session.json.

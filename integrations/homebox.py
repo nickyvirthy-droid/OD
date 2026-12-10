@@ -908,7 +908,10 @@ class HomeboxClient:
         `multipart/form-data` com `file` (obrigatório) + `name` (obrigatório,
         COM extensão) e `type`/`primary` opcionais — a ÚNICA rota do Homebox
         que não é JSON, por isso o modo `conteudo=` novo no `_chamada`.
-        Nunca usada antes no código nem nos testes.
+        Validado ao vivo no fluxo real (10/12): `type` é enum de CATEGORIA
+        (`photo`) — MIME no campo era recusado em silêncio pelo 201
+        mentiroso — e `anexado: True` só sai com o vínculo confirmado na
+        lista `attachments` da resposta.
         """
         if not _valida_uuid(entidade_id):
             raise HomeboxError(
@@ -916,26 +919,55 @@ class HomeboxClient:
                 "id da entidade inválido para anexar.",
             )
         arquivo_nome = _nome_arquivo_seguro(nome)
+        # `type` é CATEGORIA (enum do Homebox: photo/manual/warranty/
+        # receipt/thumbnail/attachment), NÃO o MIME — mandar "image/jpeg"
+        # passa no 201 mas o save falha no banco ("invalid enum value",
+        # medido ao vivo 10/12) e a foto fica órfã no disco. O MIME real o
+        # Homebox sniffa do conteúdo sozinho.
         corpo, ctype = _corpo_multipart(
             {
                 "name": arquivo_nome,
-                "type": str(mime or "image/jpeg").strip().lower(),
+                "type": "photo",
                 "primary": "true" if primario else "false",
             },
             ("file", conteudo, arquivo_nome),
         )
-        s, dados = self._chamada(
+        _s, dados = self._chamada(
             f"/api/v1/entities/{entidade_id}/attachments",
             metodo="POST",
             conteudo=(corpo, ctype),
         )
-        if s not in (200, 201) or not isinstance(dados, dict):
-            # 204/sem corpo: anexou, mas o Homebox não devolveu a ficha —
-            # devolve honesto em vez de fingir que leu id que não veio.
-            return {"id": "", "nome": arquivo_nome, "anexado": True}
+        # O 201 do Homebox MENTE: com o save falhando ele devolve 201 com a
+        # entidade mesmo assim (medido 10/12) — a única prova de anexo é o
+        # vínculo na lista `attachments` da resposta, casando o `title`
+        # com o filename enviado. Sem prova, `anexado: False` honesto.
+        anexos = dados.get("attachments") if isinstance(dados, dict) else None
+        if not isinstance(anexos, list):
+            return {
+                "id": "",
+                "nome": arquivo_nome,
+                "anexado": False,
+                "motivo": "resposta_sem_anexos",
+            }
+        nosso = next(
+            (
+                a
+                for a in anexos
+                if isinstance(a, dict)
+                and str(a.get("title") or "") == arquivo_nome
+            ),
+            None,
+        )
+        if nosso is None:
+            return {
+                "id": "",
+                "nome": arquivo_nome,
+                "anexado": False,
+                "motivo": "vinculo_nao_confirmado",
+            }
         return {
-            "id": str(dados.get("id") or ""),
-            "nome": str(dados.get("name") or arquivo_nome),
+            "id": str(nosso.get("id") or ""),
+            "nome": arquivo_nome,
             "anexado": True,
         }
 
