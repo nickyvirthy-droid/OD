@@ -9122,7 +9122,7 @@
       "GET de conferencia do Graph (erro 190=token, 100=phone_id)",
       "teste real: mandar msg para o numero de teste e ver a resposta"
     ],
-    "updated_at": "2026-12-10T15:35:00-03:00",
+    "updated_at": "2026-12-10T15:40:00-03:00",
     "roteiro_txt": "txt.txt (fora do git) com os 6 passos e campos em branco para os 3 valores + URL webhook + comando do verify token",
     "login_meta": "loop de codigo no login do developers.facebook.com resolvido com QR code (14h20)",
     "app_criado": "OmegaDrakon, App ID 1909348087168551, tipo Empresa, produtos WhatsApp + Webhooks adicionados (14h30)",
@@ -9130,6 +9130,13 @@
     "print_filezilla": "filebrowser deu 409 (upload vazio); ssh/sftp ativo porta22, senha auth ligada; dono vai subir o print via FileZilla em /home/alex/OmegaDrakon/prints/",
     "senha_facebook": "nao achada: cofre (busca facebook vazia), Google manager (sem facebook.com), Edge InPrivate nao salva; proximo: celular (autofill) ou redefinir pela opcao Esqueci minha senha",
     "prints": "3 prints em prints/ via FileZilla (caminho de envio confirmado); Passo 4 (app secret) na tela certa",
-    "git_dono": "servidor usa SSH (id_ed25519), sem senha; PC do dono precisa de PAT ou chave propria no GitHub"
+    "git_dono": "servidor usa SSH (id_ed25519), sem senha; PC do dono precisa de PAT ou chave propria no GitHub",
+    "status_15_40": "FIM DA FILA por ordem do dono; travada na senha do Facebook (cofre/google sem; Edge InPrivate). App criado, resto pronto."
+  },
+  "fila_reordenada_2026_12_10": {
+    "quando": "2026-12-10T15:40:00-03:00",
+    "ordem_dono": "n5 (Meta/WhatsApp) e n1 (vigia) para o fim da fila; restantes por antiguidade",
+    "proxima": "n3 — inventario da Fase Nicky no Homebox",
+    "updated_at": "2026-12-10T15:40:00-03:00"
   }
 }

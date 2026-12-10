@@ -236,3 +236,22 @@ vigia, quando chegar a vez) e **NodeMCU ESP8266** (sensor).
   Próximo passo: dono cola os 3 valores → eu gravo no `.env`, reinicio
   `od-core`, confirmo `Webhook da Meta (WhatsApp) plugado` e testo o GET de
   conferência do Graph.
+
+---
+
+## §11 — Fila reordenada pelo dono e fim do Passo 4 (~15h40)
+
+- **Prints recebidos via FileZilla** em `prints/` (caminho novo de envio,
+  confirmado): o dono está na tela certa do **Passo 4**
+  (Configurações do app → Básico → Chave Secreta → Mostrar), mas o
+  Facebook pede a senha da conta.
+- **Procura da senha:** cofre **não tem** (busca `facebook` vazia), Google
+  Gerenciador **não tem** (`facebook.com` ausente da lista alfabética) e o
+  navegador é **Edge InPrivate** (não salva). Sobraram celular ou redefinir.
+- **"Também vou precisar da senha do Git":** esclarecido — o servidor pusha
+  por **SSH** (`git@github.com:nickyvirthy-droid/OD.git` + `id_ed25519`),
+  sem senha; para o PC dele: **PAT** (HTTPS, escopo `repo`) ou chave SSH
+  própria no GitHub.
+- **ORDEM DO DONO:** *"coloque no fim da fila e vamos ao próximo"* →
+  **PENDENCIAS reordenada** (nº 5 e nº 1 para o fim, com nota da ordem;
+  cabeçalho explicando as duas exceções). Próxima da fila: **nº 3**.

@@ -7067,3 +7067,14 @@ alfabética sem facebook.com) e o navegador é **Edge InPrivate** (não salva).
 Sobre o Git: o servidor faz push por **SSH** (`git@github.com:nickyvirthy-droid/OD.git`
 + `~/.ssh/id_ed25519`), sem senha — para o dono clonar no PC dele ele
 precisa de PAT (HTTPS) ou levar a chave SSH dele para o GitHub.
+
+---
+
+**Fila reordenada (10/12, ~15h40):** dono mandou a pendência nº 5 (Meta/
+WhatsApp) para o **fim da fila** — travada na senha do Facebook para revelar
+o App secret (cofre e Google Gerenciador não têm; Edge InPrivate não salva).
+`docs/PENDENCIAS.md` reordenado no mesmo turno: nº 5 e nº 1 (vigia) no fim,
+com nota da ordem do dono e o progresso da nº5 registrado (app OmegaDrakon
+criado, App ID 1909348087168551). Esclarecido também o "senha do Git": o
+servidor usa SSH (sem senha); PC dele pediria PAT ou chave própria.
+Próxima da fila: **nº 3 — Inventário da Fase Nicky**.

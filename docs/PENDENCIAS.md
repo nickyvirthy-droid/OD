@@ -12,11 +12,13 @@
 
 ## Abertas (12)
 
+> **Ordem de execução (10/12):** por antiguidade, com **duas exceções do
+> dono**: nº 1 (vigia) e nº 5 (WhatsApp/Meta) vão **para o fim da fila** —
+> as duas estão travadas em algo dele (senha do Facebook / outro aparelho).
+
 | # | Entrou em | Pendência | Tipo | Onde está o detalhe |
 |---|---|---|---|---|
-| 1 | 12/11 | **Comunicação: segundo nó de verdade** — avisar quando o *servidor* cair (vigia em outro aparelho) e decidir o PWA offline, travado na falta de HTTPS na LAN. **Canal local `ntfy` ENTREGUE 08/12** (Telegram deixou de ser o único) e **trancado com auth no mesmo dia** (usuário/senha + token do `od-core`); rádio LoRa é compra condicionada. **ORDEM DO DONO 10/12: vigia POR ÚLTIMO** — antes o servidor 100%; Rasp é a escolha (ESP vira sensor); **cadastro feito pelo dono 10/12 no Homebox:** `NodeMCU ESP8266` e `Raspberry Pi 3 Model B` (gabinete+cooler) — *o dono errou e cadastrou um "Raspberry Pi 4" que não existe; removido no mesmo turno (DELETE 204)* | software | TODO §Continuidade |
 | 3 | 21/11 | **Inventário, próximo passo:** acrescentar ao Homebox o que entra da Fase Nicky (cabos, inversor, painel, casa 24 V) | software (depende do dono informar) | TODO §Inventário |
-| 5 | 21/11 | **Conexão com a Meta (WhatsApp Cloud API)** — código pronto, faltam credenciais no `.env` | credencial do dono | TODO §9 |
 | 6 | 02/12 | **Stirling-pdf no auto-estacionar** — precisa ligar o access log do Jetty (recriar o container) | ordem do dono (estado externo) | TODO §9 |
 | 7 | 02/12 | **App com todas as opções do site** — 3 sub-itens feitos, falta o dono dizer o que ainda falta | decisão do dono | TODO §9 |
 | 8 | 07/12 | **Jellyfin: servidor de vídeos da casa** — bloqueado na definição das bibliotecas | decisão do dono | TODO §9 |
@@ -26,6 +28,8 @@
 | 12 | 08/12 | **Pacote "Nicky Virthy" (8,8 MB)** — 15 `.docx` que duplicam o repo, mas trazem manual de marca/templates | decisão do dono | TODO §4 |
 | 13 | 08/12 | **Sobras** — `converted.docx` vazio, entre outros | decisão do dono | TODO §4 |
 | 14 | 08/12 | **Fan art Game of Thrones** — arte-final boa, decidir destino | decisão do dono | TODO §4 |
+| 1 | 12/11 | **Comunicação: segundo nó de verdade** — avisar quando o *servidor* cair (vigia em outro aparelho) e decidir o PWA offline. **Canal local `ntfy` ENTREGUE 08/12** (Telegram deixou de ser o único) e **trancado com auth no mesmo dia**; rádio LoRa é compra condicionada. **FIM DA FILA por ordem do dono 10/12** — antes, servidor 100%; Rasp é a escolha (ESP vira sensor); **cadastro no Homebox feito pelo dono 10/12:** `NodeMCU ESP8266` + `Raspberry Pi 3 Model B` *(o "Raspberry Pi 4" era engano — removido, DELETE 204)*; PWA: Funnel do Tailscale já dá HTTPS (decisão: adiar) | software | TODO §Continuidade |
+| 5 | 21/11 | **Conexão com a Meta (WhatsApp Cloud API)** — código pronto desde 21/11; app **OmegaDrakon criado 10/12** (App ID 1909348087168551, WhatsApp + Webhooks adicionados), verify token pronto e challenge 200 provado. **FIM DA FILA por ordem do dono 10/12** — travada na **senha do Facebook** para revelar o App secret (não achada em cofre nem no Google Gerenciador; caminhos: autofill do celular ou redefinir) e depois faltam os 3 valores no `.env` | credencial do dono | TODO §9 + `txt.txt` |
 
 ## Fechadas recentemente (para não reabrir por engano)
 
