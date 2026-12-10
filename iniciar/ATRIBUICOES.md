@@ -7078,3 +7078,22 @@ com nota da ordem do dono e o progresso da nº5 registrado (app OmegaDrakon
 criado, App ID 1909348087168551). Esclarecido também o "senha do Git": o
 servidor usa SSH (sem senha); PC dele pediria PAT ou chave própria.
 Próxima da fila: **nº 3 — Inventário da Fase Nicky**.
+
+---
+
+**nº3 repactuada + ANÁLISE da pasta `analise/` (10/12, ~16h00):** ordem do
+dono — *"quando chegar algo eu cadastro no Homebox e você verifica se
+podemos prosseguir"* (nº3 vira espera da compra) e **"limpar a pasta
+analise... faça agora a análise"**. Medido: **18 arquivos / 447 MB**, raiz
+plana. Achados: **nº9** =3 `.txt` com **4 chaves NVIDIA** (`new 1.txt`2,
+`nvidia.txt`1 +1 Bearer, `OpenClaude-Portable.txt`1); **nº10** = laudo
+pericial (171 KB) + **`converted.docx` = as4 páginas escaneadas DESSE MESMO
+laudo** (0 texto,4 PNGs A4 — vi a capa) + comprovante IRRF da PMESP;
+**nº11** =5 binários/zip Windows **435 MB** (Bambu Studio410 MB);
+**nº12** = zip de21 itens (docs que duplicam o repo + manual/templates de
+marca +2 imagens ChatGPT); **nº13** = `portas.txt` (origem do
+`docs/PORTAS.md`, já superado:61→262 linhas) + `Novo(a) Documento de
+Texto.txt` (cópia do recado de17/10) + o `converted.docx`; **nº14** =
+imagem confirmada como **fan art Game of Thrones** (Jon Snow + Daenerys +
+Trono de Ferro). `Sem Parar.txt` **não** é conta de pedágio — é anotação
+sobre `screen` (sobra). Nada apagado: plano apresentado ao dono.

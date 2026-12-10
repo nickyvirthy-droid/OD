@@ -9138,5 +9138,21 @@
     "ordem_dono": "n5 (Meta/WhatsApp) e n1 (vigia) para o fim da fila; restantes por antiguidade",
     "proxima": "n3 — inventario da Fase Nicky no Homebox",
     "updated_at": "2026-12-10T15:40:00-03:00"
+  },
+  "analise_pasta_analise_2026_12_10": {
+    "quando": "2026-12-10T16:00:00-03:00",
+    "medido": "18 arquivos / 447 MB, raiz plano",
+    "achados": {
+      "n9_segredos": "new1.txt (2 chaves nvapi), nvidia.txt (1 nvapi + 1 Bearer), OpenClaude-Portable.txt (1 nvapi)",
+      "n10_sigilosos": "LAUDO IC JULIANA.pdf (171K) + converted.docx (=4 paginas escaneadas do MESMO laudo) + USL5JGT652G.pdf (comprovante IRRF PMESP)",
+      "n11_binarios": "5 itens Windows = 435 MB (Bambu Studio 410 MB)",
+      "n12_pacote_nicky": "zip 8,5 MB / 21 itens (docs duplicando repo + manual/templates marca + 2 imagens ChatGPT)",
+      "n13_sobras": "portas.txt (origem do docs/PORTAS.md), Novo(a) Documento de Texto.txt (recado 17/10), converted.docx",
+      "n14_fanart": "WhatsApp Image ...jpeg = Game of Thrones (Jon Snow + Daenerys + Trono de Ferro) CONFIRMADO",
+      "correcao": "Sem Parar.txt NAO e conta de pedagio: anotacao sobre screen (sobra)"
+    },
+    "apagado": "nada — plano apresentado ao dono para aprovacao",
+    "n3": "repactuada: dono cadastra no Homebox quando a compra chegar, assistente verifica",
+    "updated_at": "2026-12-10T16:00:00-03:00"
   }
 }
