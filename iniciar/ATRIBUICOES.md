@@ -7113,3 +7113,10 @@ arquivos) + zip para o Backup Externo; sobras → zip para o HD; fan art →
 `[x]`, **PENDENCIAS12 →6 abertas**, CHANGELOG12ª parte. Resta do dono:
 **rotacionar** as chaves nas consoles. Achados: `converted.docx` =4 páginas
 escaneadas do mesmo laudo; `Sem Parar.txt` = dicas de `screen`.
+
+**HD Backups registrada (10/12, ~16h30):** o "HD externo" das instruções é
+a **HD Backups** (terceira HD, offsite, na mesa do dono, conectada sob
+demanda) — as duas montadas são `Arquivos` e `Midia`. `LEIA_ME.txt`
+reescrito com esse destino; ele vai plugá-la para eu conferir. **Chaves
+(sem rotação por ora):** dono decidiu manter — TODO §4 atualizado com a
+decisão.

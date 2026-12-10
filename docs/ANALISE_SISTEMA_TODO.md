@@ -734,7 +734,7 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       houve vazamento em histórico — mas ficaram meses no disco solto. Decisão
       do dono: mover para `.env` (e/ou cofre), **rotacionar** nas duas
       consoles e apagar os `.txt`.
-      **FEITO 10/12:** chaves recuperadas do snapshot `od-2026-12-10_0354` e gravadas no cofre (`CHAVE_NVIDIA_ANALISE_1/2` + `CHAVE_OPENROUTER_ANALISE_1`); os3 `.txt` apagados. **RESTA: rotacionar** as duas chaves nas consoles (dono).
+      **FEITO 10/12:** chaves recuperadas do snapshot `od-2026-12-10_0354` e gravadas no cofre (`CHAVE_NVIDIA_ANALISE_1/2` + `CHAVE_OPENROUTER_ANALISE_1`); os3 `.txt` apagados. **Rotacao ADIADA por decisao do dono em 10/12** (*"pode manter por agora, rotaciono se achar necessário"*).
 - [x] **Documentos sigilosos fora do projeto** — `LAUDO IC JULIANA F DOS
       STOS.pdf` (laudo pericial IC/PC 45.234/2026) e `USL5JGT652G.pdf`
       (comprovante de rendimentos/IRRF da PMESP) não são insumo do sistema.

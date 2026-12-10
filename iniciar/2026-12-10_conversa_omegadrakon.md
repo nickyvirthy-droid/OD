@@ -281,3 +281,12 @@ vigia, quando chegar a vez) e **NodeMCU ESP8266** (sensor).
   consoles; confirmar a transferência dos3 zips quando o HD estiver no lugar.
   Aviso: existe `OpenClaude-Portable-main/` (descompactada, sem segredo) na
   raiz do repo — veio do dono, não apaguei.
+
+**§12.1 — Esclarecimento da HD (10/12, ~16h30):** o "HD externo" do dono é
+a **HD Backups** — a terceira HD, de backup/offsite, que **fica na mesa dele
+e só é conectada quando ele quer** (não é `Arquivos` nem `Midia`, que estão
+sempre plugadas — essas duas estavam montadas, por isso a arte foi direto).
+Ele vai plugá-la só para eu ver e registrar. `LEIA_ME.txt` da pasta
+`~/pendentes_para_hd/` **reescrito** apontando os3 zips para a HD Backups
+(pasta PM, pasta Backup Externo). **Chaves:** dono decidiu **manter por
+agora** e rotacionar se achar necessário — TODO atualizado.
