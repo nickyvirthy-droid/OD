@@ -7049,3 +7049,12 @@ celular). Orientação: recuperar a senha salva (Chrome do celular →
 Configurações → Senhas → facebook.com, ou passwords.google.com) ou
 redefinir pela opção "Esqueci minha senha"; sem o `OD_META_APP_SECRET` o
 POST do webhook fica 403 por desenho (assinatura X-Hub-Signature).
+
+**Upload por FileZilla (10/12, ~15h20):** Filebrowser dava 409 (upload
+chegava **0 bytes** → thumb `unsupported image format` → arquivo vazio
+bloqueava a re-tentativa; limpei o `Captura de tela …151047.png` vazio e
+testei por cima da API, `401` na autenticação do teste). Dono pediu para
+simplificar com **FileZilla** — conferido no servidor: `ssh` **active**,
+porta22 em `0.0.0.0`, `PasswordAuthentication yes`,
+`Subsystem sftp /usr/openssh/sftp-server`. Pasta criada:
+`/home/alex/OmegaDrakon/prints/`.
