@@ -7042,3 +7042,10 @@ criado no painel (App ID 1909348087168551, tipo Empresa, produto
 WhatsApp + Webhooks adicionados); dono colou o dashboard no `txt.txt` porque
 não achou os valores dos passos 2–4 — repassei o caminho exato no menu
 lateral (WhatsApp → Configuração da API).
+
+**Trava no Passo 4 (10/12, ~14h55):** ao pedir "Mostrar" o App secret o
+Facebook pede a senha da conta e o dono não digita (está no automático do
+celular). Orientação: recuperar a senha salva (Chrome do celular →
+Configurações → Senhas → facebook.com, ou passwords.google.com) ou
+redefinir pela opção "Esqueci minha senha"; sem o `OD_META_APP_SECRET` o
+POST do webhook fica 403 por desenho (assinatura X-Hub-Signature).
