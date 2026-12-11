@@ -1,4 +1,20 @@
 {
+  "site_reorganizado_fases_1_2_3_2026_12_11": {
+    "updated_at": "2026-12-11T02:15:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono escolheu no menu de opcoes: 'Fases 1+2+3 primeiro (Recomendado)' — reorganizar o site apos a comparacao 'estou achando o site bem embaralhado'",
+    "entregue": {
+      "fase_1_menu_unico": "16 paginas x 11 menus -> UM MENU canônico (17 itens) no od-nav.js (secao 0 + menuMontar); paginas so guardam o contêiner VAZIO <div class=\"nav-panel\" id=\"navPanel\"></div>; ancora #anc na landing e /site#anc fora; icone novo para /site/legado.html",
+      "fase_2_orfas": "Marketplace e Legado entraram no menu; site/teste-tema.html -> tests/fixtures/ (404 ao vivo, era pagina de teste)",
+      "fase_3_unificacao": "UM rodape byte a byte em todas (fonte: RODAPE do gerar_ecossistema.py; loja/verificacao perderam footer.rodape, classe que NAO existia no od.css; marketplace ganhou rodape; CSS morto removido do verificacao); <title> com padrao unico terminado em '— Omega Drakon'; badge do marketplace v1.44.0 -> v1.48.1",
+      "gerador": "tools/gerar_ecossistema.py: NAV sem links + RODAPE canonico + 5 titulos novos; regenerou as 5 ecossistema-* BYTE A BYTE igual a transformacao (fonte unica confirmada por diff)"
+    },
+    "testes": "test_api.py: test_tabela_cobre_todos_os_menus_do_site REESCRITA (o antigo documentava a divergencia 'os menus JA divergem'); harness do menu ganhou modo 'vazio' + location; novo test_menu_canonico_preenche_o_painel_vazio; nova classe TestSiteUnificado (titulo/badge/rodape). test_tools_diversos_cobertura: ge.NAV cobrado sem links. Alvo: 265 passed",
+    "ao_vivo": "servidor :8000 servindo do repo: /site e /site/radio.html com contêiner vazio + rodape canonico + titulo novo; /site/teste-tema.html -> 404; /site/legado.html -> 200; node --check od-nav.js ok",
+    "registro": "CHANGELOG 14ª parte (sem bump), TODO backlog [x] com restantes (fase 4 legado, fase 5 opcional), ATRIBUICOES, session.json, transcricao §6, Telegram",
+    "proximo": "Fase 4 (consertar legado.html: fonte Inter nao importada, link morto, botao quebrado, ganhar menu) e fase 5 opcional (reduzir radio-pro, decidir as 5 ecossistema-*) SO COM ORDEM DO DONO. Fila: nº 7 ou o que ele escolher.",
+    "gate": "6539 passed / 17 skipped / 0 failed (293,34 s)"
+  },
   "comparacao_site_x_app_2026_12_11": {
     "updated_at": "2026-12-11T01:55:00-03:00",
     "autor": "OpenCode (MiMo)",

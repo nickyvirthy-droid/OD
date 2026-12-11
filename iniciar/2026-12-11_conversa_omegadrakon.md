@@ -186,3 +186,72 @@ servidor e das páginas HTML embutidas no `server.py`. Nada foi alterado.
    para o design system comum.
 5. Opcional (decisão dele): reduzir `radio-pro` (25% do site) e decidir
    se as 5 `ecossistema-*` viram 1 página com seções.
+
+---
+
+## §6 — Site reorganizado: fases 1+2+3 executadas (~02h15)
+
+**Pedido do dono:** depois da comparação (§5), ele escolheu no menu de
+opções: **"Fases 1+2+3 primeiro (Recomendado)"** — reorganizar o site.
+
+### O que foi feito
+
+**Fase 1 — menu único (a raiz do "embaralhado"):**
+- `site/od-nav.js` ganhou a **seção 0** com o `MENU` canônico (17 itens)
+  e o `menuMontar()`: o painel ⋮ é **gerado**, não copiado. Âncoras
+  `#anc` na landing e `/site#anc` em qualquer outra página.
+- As **15 páginas** de `site/` perderam o bloco HTML do menu — hoje só
+  guardam `<div class="nav-panel" id="navPanel"></div>` **vazio**.
+  (Sem JS o menu já não funcionava antes: o painel era oculto e só o
+  `od-nav.js` abria — nada se perdeu.)
+- Ícone 📜 novo para `/site/legado.html`; `acessoInserir` ganhou fallback
+  para `a[href="/site#download"]` (o CTA canônico fora da landing).
+
+**Fase 2 — órfãs fechadas:**
+- Marketplace e Legado entraram no menu (antes: nenhuma página linkava
+  as duas).
+- `site/teste-tema.html` → **`tests/fixtures/teste-tema.html`** (era
+  página de teste órfã; ao vivo agora devolve **404**).
+
+**Fase 3 — rodapé, título e versão unificados:**
+- **UM rodapé byte a byte** em todas (menos `legado`, fase 4): fonte
+  compartilhada = `RODAPE` do `tools/gerar_ecossistema.py`. Loja e
+  Verificação perderam o `footer.rodape` — classe que **nem existia no
+  `od.css`** (rodapé da loja era HTML cru sem estilo); Marketplace ganhou
+  rodapé; CSS morto removido do verificação.
+- **`<title>` com padrão único** terminado em `— Omega Drakon` (antes:
+  3 padrões; 5 seguíam `Omega Drakon · X`, 3 caixa-alta, outras sem
+  marca).
+- **Versão escrita uma só:** badge do marketplace `v1.44.0` → `v1.48.1`
+  (o chip vivo já corrigia em runtime; o estático mentia offline).
+
+### Guardas novas (teste = contrato)
+
+1. `test_menu_unico_gerado_e_icones_cobrem_tudo` — MENU no JS com as
+   órfãs, **zero link estático** voltando, ícone real p/ todo href
+   (o teste antigo só *documentava* a divergência: "os menus JÁ
+   divergem" — virou trava).
+2. `test_menu_canonico_preenche_o_painel_vazio` — harness de node com o
+   painel **vazio** + `location`: landing monta `#anc`, subpágina monta
+   `/site#anc`, 18 itens sem duplicar, barra lateral clona.
+3. `TestSiteUnificado` — título, badge de versão único e rodapé idêntico
+   em todas as páginas.
+
+### Provas
+
+- `test_api.py` + `test_tools_diversos_cobertura.py`: **265 passed**;
+  `node --check site/od-nav.js` ok.
+- Gerador regenerou as 5 `ecossistema-*` **byte a byte igual** à
+  transformação (diff vazio = fonte única confirmada).
+- **Ao vivo (`:8000`, servidor lê do repo):** `/site` e `/site/radio.html`
+  com contêiner vazio + rodapé canônico + título novo;
+  `/site/teste-tema.html` → **404**; `/site/legado.html` → 200.
+- Gate completo: **6539 passed / 17 skipped / 0 failed (293,34 s)**.
+
+### Ficam (só com ordem dele — regra 26)
+
+- **Fase 4:** consertar `legado.html` — fonte `Inter` não importada,
+  link morto `/site/legado_consolidado.md`, botão ↑ vencido por
+  `display:none`, e ganhar o menu (única página sem contêiner).
+- **Fase 5 (opcional):** reduzir `radio-pro.html` (1328 linhas = 25% do
+  site) e decidir se as 5 `ecossistema-*` viram 1 página com seções.

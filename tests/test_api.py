@@ -1949,12 +1949,21 @@ function achar(raiz, sel) { return varredura(raiz, sel)[0] || null; }
 
 const navPanel = novoEl('div');
 navPanel.id = 'navPanel';
-[ ['/site/loja.html', 'Loja'], ['/chat', 'Chat'],
-  ['/site/radio.html', 'Rádio Nicky'], ['#download', 'Baixar APK'] ]
-  .forEach(([href, rot]) => {
-    const a = novoEl('a'); a.setAttribute('href', href); a.textContent = rot;
-    navPanel.appendChild(a);
-  });
+// argv[4] === 'vazio': painel SEM links = o caso REAL das páginas desde
+// 11/12 (reorganização: o contêiner é vazio e o MENU canônico do
+// od-nav.js preenche). Sem argv[4], o painel vem montado à mão como
+// sempre — os testes existentes seguem intactos.
+if (process.argv[4] !== 'vazio') {
+  [ ['/site/loja.html', 'Loja'], ['/chat', 'Chat'],
+    ['/site/radio.html', 'Rádio Nicky'], ['#download', 'Baixar APK'] ]
+    .forEach(([href, rot]) => {
+      const a = novoEl('a'); a.setAttribute('href', href); a.textContent = rot;
+      navPanel.appendChild(a);
+    });
+}
+// pathname do MENU canônico (seção 0 do od-nav.js): '/site' = landing
+// (âncora "#ancora"); qualquer outra página = "/site#ancora".
+const location = { pathname: process.argv[5] || '/site' };
 
 const document = {
   readyState: 'complete',
@@ -1990,7 +1999,7 @@ const window = {
   scrollY: 0,
 };
 const ctx = { document, window, localStorage, fetch, console, Promise,
-              setTimeout, setInterval: () => 0 };
+              setTimeout, setInterval: () => 0, location };
 vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(arquivo, 'utf8'), ctx, { filename: arquivo });
 
@@ -2013,7 +2022,8 @@ setTimeout(() => {
 }, 30);
 """
 
-    def _menu_no_node(self, tmp_path: Path, dono: bool) -> dict:
+    def _menu_no_node(self, tmp_path: Path, dono: bool,
+                      *extra: str) -> dict:
         import shutil as _shutil
         import subprocess as _subprocess
 
@@ -2025,7 +2035,7 @@ setTimeout(() => {
         har = tmp_path / "har_menu.js"
         har.write_text(self._HARNESS_MENU, encoding="utf-8")
         r = _subprocess.run(
-            [node, str(har), str(js), "1" if dono else "0"],
+            [node, str(har), str(js), "1" if dono else "0", *extra],
             capture_output=True, text=True, encoding="utf-8",
             timeout=30)
         assert r.returncode == 0, r.stderr[:800]
@@ -2094,6 +2104,32 @@ setTimeout(() => {
         for menu in (anon["menu"], anon["barra"]):
             assert "/site/radio.html" in menu, menu
             assert "/radio-pro" not in menu, menu
+
+    def test_menu_canonico_preenche_o_painel_vazio(self, tmp_path: Path) -> None:
+        """Fase 1 da reorganização (11/12): a página guarda só o contêiner
+        VAZIO e o MENU canônico nasce do od-nav.js — na landing as âncoras
+        são "#ancora"; em qualquer outra página viram "/site#ancora"."""
+        vazio = self._menu_no_node(tmp_path, False,
+                                   "vazio", "/site/radio.html")
+        if not vazio:               # node ausente: harness opcional
+            return
+        menu = vazio["menu"]
+        assert "/site#marca" in menu and "#marca" not in menu, menu
+        assert "/site#download" in menu, menu         # o CTA também é canônico
+        # as órfãs fechadas pela fase 2 estão no menu gerado
+        assert "/site/marketplace.html" in menu and "/site/legado.html" in menu
+        # 17 canônicos + Painel injetado (anônimo não ganha Admin/Homebox)
+        assert len(menu) == 18, menu
+        assert len(menu) == len(set(menu)), menu      # sem duplicado
+        # a barra lateral clonou a MESMA lista (primeiro = Marca)
+        barra = vazio["barra"]
+        assert barra and barra[0] == "/site#marca", barra
+        assert "/site/legado.html" in barra, barra
+        # na landing a âncora fica relativa à própria página
+        landing = self._menu_no_node(tmp_path, False, "vazio", "/site")
+        menu_l = landing["menu"]
+        assert "#marca" in menu_l and "/site#marca" not in menu_l, menu_l
+        assert len(menu_l) == 18, menu_l
 
 
 class TestIconesDoMenuLateral:
@@ -2166,30 +2202,44 @@ class TestIconesDoMenuLateral:
         assert "font-size" not in fb.group(1)
         assert "html.od-lateral-recolhido .od-lateral-links a .od-rot { display: none; }" in _FORMATO_ORION_CSS
 
-    def test_tabela_cobre_todos_os_menus_do_site(self) -> None:
-        """Guarda contra divergência: os menus das 12 páginas JÁ divergem
-        (12/13/14 links) e as variações "/site#anc" existem — TODOS os
-        hrefs de TODAS as páginas precisam de ícone de verdade. Avalia o
-        iconeDe() REAL no node (sem espelho da lógica no teste)."""
+    def test_menu_unico_gerado_e_icones_cobrem_tudo(self) -> None:
+        """Reorganização do site — fases 1+2 (ordem do dono 11/12: "estou
+        achando o site bem embaralhado").
+
+        Medido antes: 16 páginas com **11 menus diferentes** (12/13/14
+        itens, ordens distintas) e 4 órfãs (marketplace, legado,
+        teste-tema, radio-pro). Agora o painel ⋮ é contêiner VAZIO em
+        todas e o conteúdo nasce do **MENU canônico do od-nav.js** (fonte
+        única) — esta trava cobra (a) o MENU presente e fechando as
+        órfãs, (b) nenhum link estático de volta, (c) ícone de verdade
+        para todo href (iconeDe() REAL no node, sem espelho lógico)."""
         import re
+        js = self._js()
+        bloco = re.search(r"var MENU = \[(.*?)\n\s*\];", js, re.S)
+        assert bloco, "MENU canônico ausente do od-nav.js"
+        hrefs = set(re.findall(r"href: '([^']+)'", bloco.group(1)))
+        # as órfãs fechadas pela fase 2 estão no menu
+        assert {"/site/marketplace.html", "/site/legado.html"} <= hrefs, hrefs
+        assert len(hrefs) >= 16, len(hrefs)
+        assert "rot: 'Baixar APK'" in bloco.group(1)   # o CTA é item, não sobra
+        # …e NENHUMA página tem link de menu estático (fonte única)
+        paginas = 0
+        for pagina in sorted((self._raiz() / "site").glob("*.html")):
+            html = pagina.read_text(encoding="utf-8")
+            m = re.search(r'<div class="nav-panel"[^>]*>(.*?)</div>', html, re.S)
+            if not m:
+                continue        # legado: sem contêiner (fase 4 cuida dele)
+            paginas += 1
+            assert "<a" not in m.group(1), f"{pagina.name}: menu estático voltou"
+            assert "od-nav.js" in html and "nav-toggle" in html, pagina.name
+        assert paginas >= 14, paginas       # 15 páginas − legado
+        # glifos: MENU + os injetados (Painel/Admin/Homebox)
         import shutil as _shutil
         import subprocess as _subprocess
         node = _shutil.which("node")
         if not node:
             return
-        js = self._js()
-        hrefs = set()
-        paginas = 0
-        for pagina in sorted((self._raiz() / "site").glob("*.html")):
-            h = pagina.read_text(encoding="utf-8")
-            bloco = re.search(r'<div class="nav-panel"[^>]*>(.*?)</div>\s*</div>',
-                              h, re.S)
-            if not bloco:
-                continue
-            paginas += 1
-            hrefs.update(re.findall(r'<a[^>]*href="([^"]+)"', bloco.group(1)))
-        hrefs.update(["/dashboard", "/admin"])   # injetados pelo od-nav.js
-        assert paginas >= 11 and len(hrefs) >= 14, (paginas, len(hrefs))
+        hrefs.update(["/dashboard", "/admin", "/homebox"])
         trecho = js[js.index("var ICONES ="):js.index("function lateralItem")]
         import json as _json
         import tempfile as _tempfile
@@ -2258,6 +2308,61 @@ class TestIconesDoMenuLateral:
         assert html.count("<script>") == 1 and html.count("</script>") == 2
 
 
+class TestSiteUnificado:
+    """Reorganização do site — fases 1+2+3 (ordem do dono 11/12: *"estou
+    achando o site bem embaralhado"*).
+
+    Medido antes: 16 páginas com **11 menus diferentes**, **4 órfãs**,
+    **4 rodapés** (a classe `rodape` nem existia no od.css — o da loja era
+    HTML cru), **3 padrões de `<title>`** e **3 versões escritas à mão**
+    (`v1.48.1` real × `v1.44.0` no marketplace × `v1.32.0` no teste).
+    As três travas abaixo são o contrato da unificação.
+    """
+
+    @staticmethod
+    def _raiz() -> Path:
+        return Path(__file__).resolve().parents[1]
+
+    def test_titulo_com_o_mesmo_padrao(self) -> None:
+        import re
+        for pagina in sorted((self._raiz() / "site").glob("*.html")):
+            html = pagina.read_text(encoding="utf-8")
+            m = re.search(r"<title>([^<]+)</title>", html)
+            assert m, pagina.name
+            assert m.group(1).endswith(" — Omega Drakon"), (
+                pagina.name, m.group(1))
+
+    def test_versao_escrita_uma_só(self) -> None:
+        """O badge do topo (odSiteVer) e o anúncio do download do index
+        falam a MESMA versão — antes o marketplace anunciava v1.44.0."""
+        import re
+        raiz = self._raiz() / "site"
+        versoes = set()
+        for pagina in sorted(raiz.glob("*.html")):
+            html = pagina.read_text(encoding="utf-8")
+            versoes |= set(re.findall(r'odSiteVer">v([\d.]+)<', html))
+        assert len(versoes) == 1, f"badges divergentes: {versoes}"
+        badge = versoes.pop()
+        index = (raiz / "index.html").read_text(encoding="utf-8")
+        anunciadas = set(re.findall(r"v\d+\.\d+\.\d+", index))
+        assert anunciadas == {f"v{badge}"}, (badge, anunciadas)
+
+    def test_rodape_identico_em_todas_as_paginas(self) -> None:
+        """UM rodapé só, byte a byte. O canônico vive no gerador do
+        ecossistema (fonte compartilhada com as 5 páginas geradas);
+        `legado.html` fica de fora até a fase 4 (design próprio)."""
+        import re
+        from tools.gerar_ecossistema import RODAPE
+        m = re.search(r'<footer class="site">.*?</footer>', RODAPE, re.S)
+        assert m, "RODAPE sem bloco canônico"
+        bloco = m.group(0)
+        for pagina in sorted((self._raiz() / "site").glob("*.html")):
+            if pagina.name == "legado.html":
+                continue
+            html = pagina.read_text(encoding="utf-8")
+            assert bloco in html, f"{pagina.name}: rodapé ≠ canônico"
+
+
 class TestRespiroDoMainAbaixoDaNav:
     """Defeito reportado pelo dono (20/10): "página verificação está
     muito alta, está cortando o texto" — e ele confirmou "loja também".
@@ -2291,7 +2396,8 @@ class TestRespiroDoMainAbaixoDaNav:
             assert colisao is None, (
                 f"{pagina.name}: regra 'main {{ padding ... }}' perde para "
                 f".wrap do od.css (classe vence elemento) — use main.wrap")
-        assert com_wrap >= 2, com_wrap      # verificacao + loja + teste-tema
+        assert com_wrap >= 2, com_wrap      # verificacao + loja (teste-tema
+        # saiu de site/ em 11/12 — virou fixture em tests/fixtures/)
 
     def test_respiro_de_topo_passa_a_nav_fixa(self) -> None:
         import re
@@ -2302,7 +2408,7 @@ class TestRespiroDoMainAbaixoDaNav:
                 r"main\.wrap\s*\{\s*padding:\s*(\d+)px\s+(\d+)px\s+(\d+)px",
                 html)
             if not regra:
-                continue                    # teste-tema usa style inline
+                continue                    # página sem regra main.wrap
             com_regra += 1
             topo, laterais = int(regra.group(1)), int(regra.group(2))
             assert topo >= 100, (pagina.name, topo)     # nav = 63px no render

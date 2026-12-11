@@ -676,7 +676,11 @@ class TestGerarEcossistema:
         assert len(set(nomes)) == 5
         assert all(nome.endswith(".html") for nome in nomes)
         assert ge.SITE.name == "site"
-        assert '<div class="nav-panel" id="navPanel">' in ge.NAV
+        # 11/12 (reorganização): o painel do menu virou contêiner vazio —
+        # o link nasce do MENU canônico do site/od-nav.js, não do HTML.
+        assert '<div class="nav-panel" id="navPanel"></div>' in ge.NAV
+        assert ge.NAV.count('<div class="nav-panel"') == 1
+        assert '<a href="/site#marca">' not in ge.NAV   # sem link estático
         assert 'id="toTop"' in ge.RODAPE
         for _nome, titulo, kicker, h1, tagline, corpo in ge.PAGINAS:
             assert titulo and kicker and h1 and tagline

@@ -9,6 +9,66 @@
 
 ---
 
+## 11/12/2026 (02h1x) — Site reorganizado (fases 1+2+3): menu único, órfãs fechadas, rodapé/título/versão unificados
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"7 faça uma comparação do que
+existe nos dois. acho que ainda temos muito o que fazer, estou achando o
+site bem embaralhado"* → comparação entregue (entrada anterior) → ele
+escolheu no menu de opções: **"Fases 1+2+3 primeiro (Recomendado)"**.
+
+### Arquivos
+
+- **Modificados (15 páginas em `site/`):** todas ganharam (a) o bloco do
+  menu vira contêiner vazio `<div class="nav-panel" id="navPanel"></div>`,
+  (b) o MESMO rodapé canônico byte a byte (loja e verificacao perderam o
+  `footer.rodape`, cuja classe **não existia no od.css** — era HTML cru;
+  marketplace ganhou rodapé), (c) `<title>` no padrão único terminado em
+  `— Omega Drakon`. `marketplace.html`: badge `v1.44.0` → `v1.48.1`.
+  `verificacao.html`: CSS morto `footer.rodape` removido.
+- **`site/od-nav.js`:** nova **seção 0** com o `MENU` canônico (17 itens,
+  incluindo Marketplace e Legado) + `menuMontar()` (preenche o contêiner
+  vazio; âncora `#anc` na landing, `/site#anc` fora); ícone 📜 para
+  `/site/legado.html`; `acessoInserir` ganhou fallback
+  `a[href="/site#download"]`; comentários atualizados.
+- **`tools/gerar_ecossistema.py`:** `NAV` sem links (contêiner vazio),
+  `RODAPE` = rodapé canônico, 5 títulos no padrão novo — regenerou as 5
+  `ecossistema-*` **byte a byte igual** à transformação (fonte única
+  confirmada por diff).
+- **`site/teste-tema.html` → `tests/fixtures/teste-tema.html`** (fase 2;
+  era página de teste órfã — 404 ao vivo).
+- **Testes:** `tests/test_api.py` — `test_tabela_cobre_todos_os_menus_do_site`
+  **reescrita** como `test_menu_unico_gerado_e_icones_cobrem_tudo` (o
+  antigo *documentava* a divergência: *"os menus JÁ divergem"*); harness
+  do menu ganhou modo `vazio` + `location`; novo
+  `test_menu_canonico_preenche_o_painel_vazio`; nova classe
+  `TestSiteUnificado` (título/badge/rodapé); comentários do `teste-tema`
+  atualizados. `tests/test_tools_diversos_cobertura.py`: `ge.NAV` agora é
+  cobrado SEM links.
+
+### O que ficou pronto e validado
+
+1. **Menu fonte única** — 16 páginas × 11 menus → UM `MENU` no JS.
+2. **Órfãs fechadas** — marketplace e legado acessíveis pelo menu;
+   `teste-tema` fora do ar (era teste).
+3. **Rodapé/título/versão únicos** — 4 rodapés → 1; 3 títulos → 1;
+   3 versões → 1 (travas novas impedem voltar a divergir).
+4. **Provas:** `test_api.py` + `test_tools_diversos_cobertura.py` **265
+   passed**; `node --check` ok; ao vivo no `:8000` — `/site` e
+   `/site/radio.html` com contêiner vazio + rodapé canônico + título novo,
+   `/site/teste-tema.html` → 404, `/site/legado.html` → 200; gate
+   completo: **6539 passed / 17 skipped / 0 failed (293,34 s)**.
+
+### Próximo passo
+
+**Fase 4** (consertar `legado.html`: fonte `Inter` não importada, link
+morto `/site/legado_consolidado.md`, botão ↑ quebrado, ganhar menu) e
+**fase 5 opcional** (reduzir `radio-pro`, decidir as 5 `ecossistema-*`)
+— **ambas só com ordem do dono** (regra 26). Sequência da fila (regra 27):
+nº 7 (app × site continua — agora com a comparação no chat) ou o que ele
+escolher.
+
+---
+
 ## 11/12/2026 (01h5x) — Comparação site × app: diagnóstico do site "embaralhado"
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"7 faça uma comparação do que

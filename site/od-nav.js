@@ -3,6 +3,11 @@
    ---------------------------------------------------------------------------
    Três comportamentos, sem dependência externa:
 
+   0. MENU CANÔNICO (2026-12-11, reorganização do site) — os links do
+      painel ⋮ nascem do MENU desta seção, não do HTML da página: eram 16
+      páginas com 11 menus divergentes e 4 órfãs. A página só guarda o
+      contêiner vazio; um teste cobra que nenhum link estático volte.
+
    1. MENU ⋮ — o mesmo ícone de três pontos do app. A nav antiga era uma
       fileira de 10 links que estourava a altura fixa e CORTAVA o texto
       (pedido do dono: "Divisória NAV está cortando os textos do Menu").
@@ -11,14 +16,72 @@
    2. VOLTAR AO TOPO — círculo que aparece só depois de rolar.
 
    3. TEMA claro/escuro (2026-10-16, TODO §3.8) — o botão é INJETADO aqui
-      (e não nas 11 páginas) de propósito: o HTML do menu já se duplicou
-      uma vez e as páginas divergiram. O ciclo é segue-o-aparelho →
+      (e não nas páginas) de propósito: o HTML do menu já se duplicou uma
+      vez e as páginas divergiram — e em 11/12 a duplicação inteira foi
+      removida (seção 0). O ciclo é segue-o-aparelho →
       claro → escuro, a preferência vive no PERFIL (servidor, via
       /auth/me e /profile/preferences) com cópia em localStorage para o
       site abrir certo mesmo sem rede/sem conta.
    --------------------------------------------------------------------------- */
 (function () {
   'use strict';
+
+  /* --- 0. MENU CANÔNICO (reorganização do site, fases 1+2, 11/12) -------
+     ÚNICA fonte dos links do menu ⋮. Antes cada página trazia o próprio
+     bloco HTML: 16 páginas com 11 menus DIFERENTES (12/13/14 itens, ordens
+     distintas) e páginas órfãs que ninguém linkava (marketplace, legado,
+     teste-tema, radio-pro). Agora a página só tem o contêiner VAZIO
+     <div class="nav-panel" id="navPanel"></div> e o conteúdo nasce aqui.
+
+     Âncoras: na landing valem "#marca"; em qualquer outra página do site
+     vira "/site#marca" (site multipágina). Itens injetados DEPOIS pelas
+     seções 6: Painel, Homebox e Admin — sempre antes do Chat.
+     ---------------------------------------------------------------------- */
+  var MENU = [
+    { href: '#marca', rot: 'Marca' },
+    { href: '#ecossistema', rot: 'Ecossistema' },
+    { href: '#sistemas', rot: 'Sistemas' },
+    { href: '#produtos', rot: 'Produtos' },
+    { href: '#autenticidade', rot: 'Autenticidade' },
+    { href: '/site/loja.html', rot: 'Loja' },
+    { href: '/site/marketplace.html', rot: 'Marketplace' },
+    { href: '#historico', rot: 'Histórico' },
+    { href: '/site/protomaps.html', rot: 'ProtoMaps' },
+    { href: '/site/radio.html', rot: 'Rádio Nicky' },
+    { href: '/site/verificacao.html', rot: 'Verificar peça' },
+    { href: '/site/legado.html', rot: 'Legado' },
+    { href: '#pleiade', rot: 'Plêiade' },
+    { href: '/site/avatares.html', rot: 'Avatares' },
+    { href: '#sobre', rot: 'Sobre' },
+    { href: '/chat', rot: 'Chat' },
+    { href: '#download', rot: 'Baixar APK', cta: true }
+  ];
+
+  function menuMontar() {
+    var painel = document.getElementById('navPanel');
+    if (!painel) return;                 // sem contêiner não há menu
+    // Já tem link? Ou é o harness de teste (painel montado à mão) ou o
+    // script rodou duas vezes — nos DOIS casos não se mexe.
+    if (painel.querySelector && painel.querySelector('a')) return;
+    var caminho = (typeof location !== 'undefined' && location)
+      ? (location.pathname || '') : '';
+    var naLanding = caminho === '' || /\/site\/?$/.test(caminho) ||
+      /\/site\/index\.html$/.test(caminho) || /(^|\/)index\.html?$/.test(caminho);
+    var raiz = naLanding ? '' : '/site';
+    var wrap = document.createElement('div');
+    wrap.className = 'wrap';
+    for (var i = 0; i < MENU.length; i++) {
+      var item = MENU[i];
+      var href = item.href.charAt(0) === '#' ? raiz + item.href : item.href;
+      var link = document.createElement('a');
+      link.setAttribute('href', href);
+      if (item.cta) link.className = 'cta';
+      link.textContent = item.rot;
+      wrap.appendChild(link);
+    }
+    painel.appendChild(wrap);
+  }
+  menuMontar();
 
   /* --- 1. Menu ⋮ ------------------------------------------------------- */
   var toggle = document.querySelector('.nav-toggle');
@@ -257,19 +320,19 @@
      A referência dele (Sistema Órion, analisada na v1.39.0) traz barra
      fixa à esquerda: marca em cima, itens embaixo, botão de recolher.
      Este bloco MONTA essa barra clonando os MESMOS links do painel ⋮ —
-     o HTML do menu continua existindo num lugar só, o que mata a
-     divergência que já aconteceu entre as páginas. Só monta onde há
-     menu (as 11 páginas); sem elementos, sai sem erro (o harness de
-     teste do tema segue limpo). Telas estreitas ficam com o ⋮ de
-     sempre; o estado recolhido fica no localStorage.
+     que desde 11/12 nasce do MENU canônico (seção 0): UM lugar só, o que
+     mata a divergência que já aconteceu entre as páginas. Só monta onde
+     há menu (as páginas com contêiner); sem elementos, sai sem erro (o
+     harness de teste do tema segue limpo). Telas estreitas ficam com o ⋮
+     de sempre; o estado recolhido fica no localStorage.
      ---------------------------------------------------------------------- */
   /* Ícones dos itens (pedido do dono 20/10: "quando o menu retrai fica
      pedaços de palavras, seria melhor ícones"). Tabela POR HREF na MESMA
      fonte única dos links; o resolvedor manda no "#ancora" (as variações
-     "/site#anc" e "/site/pag.html#anc" são o MESMO item — as 12 páginas
-     têm menus divergentes de propósito). Fora da tabela: "•", nunca
-     palavra cortada — e a guarda de cobertura (test_api) obriga a tabela
-     a cobrir TODOS os hrefs de TODOS os menus + Painel/Admin. */
+     "/site#anc" e "/site/pag.html#anc" são o MESMO item). Fora da
+     tabela: "•", nunca palavra cortada — e a guarda de cobertura
+     (test_api) obriga a tabela a cobrir TODOS os hrefs do MENU canônico
+     + Painel/Admin/Homebox (injetados). */
   var ICONES = {
     '#marca': '🐉', '#ecossistema': '🌌', '#sistemas': '⚙️',
     '#produtos': '📦', '#autenticidade': '🔐', '#historico': '🕰️',
@@ -278,7 +341,7 @@
     '/site/verificacao.html': '🔍', '/site/avatares.html': '🎭',
     '/site/radio.html': '📻', '/radio-pro': '📻',
     '/site/historico.html': '🕰️', '/site/index.html': '🐉',
-    '/site/marketplace.html': '🏪',
+    '/site/marketplace.html': '🏪', '/site/legado.html': '📜',
     '/site': '🌐', '/dashboard': '🖥️', '/chat': '💬',
     '/admin': '🛡️', '/homebox': '📦'
   };
@@ -377,11 +440,11 @@
     var link = document.createElement('a');
     link.setAttribute('href', href);
     link.textContent = rotulo;
-    // Fica junto dos vizinhos de sistema (Chat) — ou no fim, se a
-    // página divergiu e não tem os links padrão (a divergência do menu
-    // já aconteceu; o item NUNCA some por causa disso).
+    // Fica junto dos vizinhos de sistema (Chat) — ou no fim, se a página
+    // não tiver os links padrão (o item NUNCA some por causa disso).
     var antes = container.querySelector('a[href="/chat"]') ||
-      container.querySelector('a[href="#download"]');
+      container.querySelector('a[href="#download"]') ||
+      container.querySelector('a[href="/site#download"]');
     if (antes && antes.parentNode) antes.parentNode.insertBefore(link, antes);
     else container.appendChild(link);
   }

@@ -20,6 +20,9 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parents[1] / "site"
 
 #: O mesmo cabeçalho/rodapé de todas as páginas do site.
+#: MENU: o painel ⋮ é um contêiner VAZIO — o link vem do MENU canônico do
+#: site/od-nav.js (reorganização 11/12: as 16 páginas tinham 11 menus
+#: divergentes; a fonte única agora é o JavaScript).
 NAV = """<nav>
   <div class="wrap">
     <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
@@ -27,23 +30,12 @@ NAV = """<nav>
     <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navPanel"><span class="dots">&#8942;</span></button>
   </div>
 </nav>
-<div class="nav-panel" id="navPanel">
-  <div class="wrap">
-    <a href="/site#marca">Marca</a>
-    <a href="/site#ecossistema">Ecossistema</a>
-    <a href="/site#sistemas">Sistemas</a>
-    <a href="/site#produtos">Produtos</a>
-    <a href="/site#autenticidade">Autenticidade</a>
-    <a href="/site/verificacao.html">Verificar peça</a>
-    <a href="/site#historico">Histórico</a>
-    <a href="/site#pleiade">Plêiade</a>
-    <a href="/site#sobre">Sobre</a>
-    <a href="/chat">Chat</a>
-    <a class="cta" href="/site#download">Baixar APK</a>
-  </div>
-</div>
+<div class="nav-panel" id="navPanel"></div>
 """
 
+#: Rodapé CANÔNICO — o mesmo bloco byte a byte em TODAS as páginas (o
+#: teste do rodapé importa este arquivo e cobra igualdade; antes havia 4
+#: formas de rodapé e a classe `rodape` nem existia no od.css).
 RODAPE = """<footer class="site">
   <div class="wrap">
     <div class="f-brand">
@@ -54,8 +46,12 @@ RODAPE = """<footer class="site">
     <div class="f-links">
       <a href="/site#marca">Marca</a>
       <a href="/site#ecossistema">Ecossistema</a>
-      <a href="/site/historico.html#historico">Histórico</a>
+      <a href="/site#historico">Histórico</a>
+      <a href="/site/protomaps.html">ProtoMaps</a>
+      <a href="/site/loja.html">Loja</a>
+      <a href="/site/marketplace.html">Marketplace</a>
       <a href="/site/verificacao.html">Verificar peça</a>
+      <a href="/site/avatares.html">Avatares</a>
       <a href="/chat">Chat</a>
     </div>
     <p class="f-slogan">Tecnologia que respira.</p>
@@ -72,7 +68,7 @@ RODAPE = """<footer class="site">
 PAGINAS: list[tuple[str, str, str, str, str, str]] = [
     (
         "ecossistema-omega-drakon.html",
-        "Omega Drakon — A Marca Mãe",
+        "A Marca Mãe — Omega Drakon",
         "Ecossistema · Marca Mãe",
         "Omega Drakon",
         "O sistema que governa o ecossistema",
@@ -145,7 +141,7 @@ PAGINAS: list[tuple[str, str, str, str, str, str]] = [
     ),
     (
         "ecossistema-systems.html",
-        "Omega Drakon · Systems — A Plataforma Soberana",
+        "Systems — A Plataforma Soberana — Omega Drakon",
         "Ecossistema · Systems",
         "Omega Drakon · Systems",
         "Software, servidores, automação e IoT",
@@ -247,7 +243,7 @@ PAGINAS: list[tuple[str, str, str, str, str, str]] = [
     ),
     (
         "ecossistema-fab.html",
-        "Omega Drakon · FAB — Manufatura de Precisão",
+        "FAB — Manufatura de Precisão — Omega Drakon",
         "Ecossistema · FAB",
         "Omega Drakon · FAB",
         "Do bit ao átomo, com o mesmo rigor",
@@ -314,7 +310,7 @@ PAGINAS: list[tuple[str, str, str, str, str, str]] = [
     ),
     (
         "ecossistema-living-systems.html",
-        "Omega Drakon · Living Systems — Sistemas Vivos",
+        "Living Systems — Sistemas Vivos — Omega Drakon",
         "Ecossistema · Living Systems",
         "Omega Drakon · Living Systems",
         "A expressão literal de “tecnologia que respira”",
@@ -375,7 +371,7 @@ PAGINAS: list[tuple[str, str, str, str, str, str]] = [
     ),
     (
         "ecossistema-nicoly-valentina.html",
-        "Nicoly Valentina — Arte, Design e Semi-Joias Autorais",
+        "Nicoly Valentina — Arte, Design e Semi-Joias Autorais — Omega Drakon",
         "Ecossistema · Nicoly Valentina",
         "Nicoly Valentina",
         "Ciclos fechados. Encerrados, nunca reeditados.",

@@ -12,6 +12,47 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — SITE REORGANIZADO: MENU ÚNICO, ÓRFÃS FECHADAS, RODAPÉ/TÍTULO/VERSÃO UNIFICADOS (sem bump) 🜄 (2026-12-11, 14ª parte)
+
+**Resumo:** pedido do dono *"7 faça uma comparação do que existe nos dois…
+estou achando o site bem embaralhado"* → diagnóstico medido (16 páginas,
+11 menus, 4 órfãs) e, na ordem dele (*"Fases 1+2+3 primeiro"*), execução
+das três primeiras fases.
+
+| Fase | Antes (medido) | Depois |
+|---|---|---|
+| 1 — menu único | 16 páginas com **11 menus diferentes** (12/13/14 itens, ordens distintas — até o mesmo trio em ordens trocadas) | `od-nav.js` gera o painel a partir do **MENU canônico** (17 itens); a página só guarda `<div class="nav-panel" id="navPanel"></div>` vazio |
+| 2 — órfãs | **4 páginas sem entrada nenhuma** (`marketplace`, `legado`, `teste-tema`, `radio-pro` por nome) | Marketplace e Legado no menu; `teste-tema.html` **saiu de `site/`** → `tests/fixtures/` (404 ao vivo, era página de teste) |
+| 3 — unificação | **4 rodapés** (a classe `rodape` **nem existia no od.css** — o da loja era HTML cru), **3 padrões de `<title>`**, **3 versões escritas à mão** (`v1.48.1` × `v1.44.0` no marketplace × `v1.32.0` no teste) | UM rodapé byte a byte (fonte: `RODAPE` do gerador, compartilhado com as 5 `ecossistema-*`), um padrão de `<title>` (termina em `— Omega Drakon`), badge do marketplace na versão real |
+
+**Guardas novas (teste = contrato):** `test_menu_unico_gerado_e_icones_cobrem_tudo`
+(MENU presente, órfãs fechadas, **zero link estático** de volta, ícone p/
+todo href via `iconeDe()` real no node) ·
+`test_menu_canonico_preenche_o_painel_vazio` (node: landing usa `#anc`,
+outra página vira `/site#anc`, 18 itens sem duplicar, barra lateral
+clona) · `TestSiteUnificado` (título, badge de versão único, rodapé
+idêntico em todas — menos `legado`).
+
+**No caminho (regra 25):** o teste antigo **documentava** a divergência
+em vez de impedi-la (`test_api.py:2168` — *"os menus JÁ divergem"*); virou
+trava. `acessoInserir` ganhou fallback `a[href="/site#download"]` (o CTA
+canônico fora da landing), e o CSS morto `footer.rodape` saiu do
+`verificacao.html`.
+
+**Provas:** `test_api.py` + `test_tools_diversos_cobertura.py` **265
+passed**; gate completo: **6539 passed / 17 skipped / 0 failed (293,34 s)**; ao vivo — `/site` e
+`/site/radio.html` servem contêiner vazio + rodapé canônico + título novo,
+`/site/teste-tema.html` → **404**, `legado.html` → 200; o gerador
+regenera as 5 `ecossistema-*` **byte a byte igual** à transformação.
+
+**Ficam (fases 4 e 5, só com ordem dele):** fase 4 — consertar
+`legado.html` (design system paralelo com fonte `Inter` não importada,
+link morto, botão ↑ quebrado, ainda sem menu); fase 5 (opcional) —
+reduzir `radio-pro.html` (1328 linhas = 25% do site) e decidir as 5
+`ecossistema-*`.
+
+---
+
 ## [1.48.1] — PENDÊNCIA Nº 6 FECHADA: STIRLING DORME SOZINHO + 2 DEFEITOS NO AUTO-ESTACIONAR (sem bump) 🜄 (2026-12-11, 13ª parte)
 
 **Resumo:** ordem do dono *"numero 6 mesmo, stirling"* — ligar o access log
