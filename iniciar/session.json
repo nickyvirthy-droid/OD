@@ -1,4 +1,12 @@
 {
+  "comparacao_site_x_app_2026_12_11": {
+    "updated_at": "2026-12-11T01:55:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: '7 faca uma comparacao do que existe nos dois. acho que ainda temos muito o que fazer, estou achando o site bem embaralhado'",
+    "entregue": "Analise comparativa (NADA alterado, regra 26): varredura das 16 paginas de site/ (agente explore) + mapeamento das 10 abas do app, 163 rotas do servidor e paginas HTML embutidas no server.py (11.345 linhas). Diagnostico medido do 'embaralhado': 16 paginas com 11 menus diferentes; 4 orfas (marketplace, legado, teste-tema, radio-pro por nome); 4 rodapes / 3 layouts / 3 titulos / 3 versoes escritas as maos (v1.48.1 x v1.44.0 x v1.32.0); legado.html com design system paralelo (Inter nao importada), link morto (/site/legado_consolidado.md) e botao quebrado; 0 x 58/59 styles inline (duas geracoes); radio-pro.html = 1328 linhas = 25% do site; a desordem esta ACEITA em teste (test_api.py:2168, od-nav.js:269); o app (ConteudoScreen, 9 paginas) e hoje o melhor navegador das paginas do site.",
+    "proximo": "Plano de 5 fases proposto no chat (indice unico de menu via od-nav.js, fechar orfas, unificar rodape/titulo/versao, consertar legado.html, opcional reduzir radio-pro/ecossistema-*). AGUARDANDO ORDEM DO DONO — anotado no backlog do TODO §4.",
+    "registro": "transcrição iniciar/2026-12-11_conversa_omegadrakon.md §5, ATRIBUICOES, session.json, TODO backlog"
+  },
   "pendencia_6_stirling_auto_estacionar_2026_12_11": {
     "updated_at": "2026-12-11T01:45:00-03:00",
     "autor": "OpenCode (MiMo)",

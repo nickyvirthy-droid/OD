@@ -809,6 +809,28 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       depende do botão no `/admin` (ou do chat). Decisão de produto dele
       (regra 26); só o que ele dispensar entra em `CANDIDATOS_PADRAO`.
 
+- [ ] **Reorganizar o site — "estou achando o site bem embaralhado"
+      (dono, 11/12; comparação site × app entregue sem mexer, regra 26)**
+      — medido: **16 páginas com 11 menus diferentes**, **4 órfãs**
+      (`marketplace`, `legado`, `teste-tema`, `radio-pro` por nome),
+      **4 rodapés / 3 layouts / 3 títulos / 3 versões escritas à mão**
+      (`v1.48.1` real × `v1.44.0` no marketplace × `v1.32.0` no teste),
+      `legado.html` com design system paralelo (fonte `Inter` não
+      importada), **link morto** (`/site/legado_consolidado.md` não existe)
+      e botão ↑ vencido por `display:none`, 0 × 58/59 atributos `style`
+      inline (duas gerações), `radio-pro.html` = **1328 linhas = 25% do
+      site**. A desordem está *aceita* em teste (`test_api.py:2168`, `od-nav.js:269`).
+      **Plano de 5 fases:** (1) índice único — o `od-nav.js` já clona/injeta;
+      gerar o menu de **uma só fonte** e apagar os 11 HTMLs duplicados;
+      (2) fechar órfãs (marketplace e legado no menu, `teste-tema` sai de
+      `site/`); (3) unificar rodapé/título/versão (uma constante);
+      (4) consertar `legado.html`; (5) opcional: reduzir `radio-pro` e as 5
+      `ecossistema-*`. **Prós:** navegação previsível, 25% do site órfão
+      volta a ser achável, uma versão só, fim da duplicação que já gerou
+      bug. **Contras:** tocar em 16 páginas de uma vez = risco de regressão
+      visual (mitigável: fase 1-3 primeiro, com o gate de links); e o app
+      já cobre a leitura (aba Conteúdo) — quem fica perdido é o navegador.
+
 - [x] **Cache vazava resposta entre contas — CORRIGIDO 08/12 (nasceu do
       experimento do I1).** A chave do `LLMCache` e do `SemanticCache` era
       prompt + perfil, **sem o usuário**: como `guardian` é o perfil de todo

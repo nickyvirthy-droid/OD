@@ -107,3 +107,82 @@ contrato antes de tocar no produção:
   seguida (`healthy`, HTTP 200); sandbox removida.
 - `docs/CHANGELOG.md` 13ª parte (sem bump), TODO §9 `[x]`, `PENDENCIAS.md`
   **5 abertas**, `README_VERSAO.md`, ATRIBUICOES, session.json, Telegram.
+
+---
+
+## §5 — Comparação site × app: o site está mesmo embaralhado (~01h50)
+
+**Pedido do dono:** *"7 faça uma comparação do que existe nos dois. acho que
+ainda temos muito o que fazer, estou achando o site bem embaralhado"*.
+
+**Como foi feito:** varredura das 16 páginas de `site/` (agente explore,
+muito minucioso) + mapeamento das 10 abas do app, das 163 rotas do
+servidor e das páginas HTML embutidas no `server.py`. Nada foi alterado.
+
+### Os dois lados (números)
+
+- **Site:** 16 páginas em `site/` — 1 landing (`index`), 5 fichas
+  `ecossistema-*`, `avatares`, `historico`, `legado`, `loja`, `verificacao`,
+  `protomaps`, `radio`, `radio-pro`, `marketplace`, `teste-tema`.
+  Dessas, **13 são HTML estático/leitura** e 5 funcionais (loja,
+  verificação, protomaps, rádio, rádio-pro, marketplace = 6, contando).
+- **App:** 10 abas (Chat, Ações, Painel, Rádio, Verificar, Status,
+  Downloads, Tarefas, Casa, Config) + 5 telas internas (Curadoria,
+  Marketplace, Conteúdo, Foto→peça, Login). A aba **Conteúdo** é um índice
+  de **9 páginas do site** abertas dentro do app.
+- **O "site" do navegador é maior que a pasta `site/`:** `/chat`,
+  `/dashboard` e `/admin` são HTML **embutido no `server.py`** (11.345
+  linhas) — o admin tem dezenas de seções.
+
+### Diagnóstico do "embaralhado" (evidência medida)
+
+1. **16 páginas → 11 menus diferentes** (medido): index tem 15 itens,
+   `radio-pro` 4, `teste-tema` 3, `legado` nenhum; e até a **ordem** dos
+   mesmos itens difere entre páginas.
+2. **4 páginas órfãs** (25% do site): `marketplace.html` (só entrada morta
+   no `od-nav.js`), `legado.html` (só o app abre), `teste-tema.html`
+   (página de teste) e `radio-pro.html` por nome.
+3. **O index é hub incompleto:** não lista marketplace, legado, radio-pro
+   nem as 5 `ecossistema-*`; o rodapé dele omite a Rádio que o menu dele
+   mesmo tem.
+4. **4 formas de rodapé, 3 estruturas de layout, 3 padrões de `<title>`,
+   3 valores de versão** (`v1.48.1` real, `v1.44.0` no marketplace,
+   `v1.32.0` no teste-tema).
+5. **`legado.html` roda um design system paralelo** (fonte `Inter` que
+   nem é importada, CSS próprio de 55 linhas), com **link morto**
+   (`/site/legado_consolidado.md` não existe) e **botão ↑ quebrado**
+   (`display:none` inline vence).
+6. **Duas gerações de código:** 0 atributos `style` inline nas 7 páginas
+   antigas × **58/59** em `marketplace`/`radio-pro`.
+7. **`radio-pro.html` sozinha têm 1328 linhas = 25% do site inteiro.**
+8. A desordem é **conhecida e aceita**: `od-nav.js:13` ("o HTML do menu já
+   se duplicou uma vez"), `od-nav.js:269` ("menus divergem de propósito"),
+   `test_api.py:2168` existe só para conter a divergência.
+9. **O app é hoje o melhor navegador das páginas do site** — o
+   `ConteudoScreen` tem índice canônico de 9 páginas; o site não tem
+   índice equivalente.
+
+### O que existe de um lado e não do outro
+
+- **Só no site:** landing institucional, `legado`, `loja` (vitrine de
+  peças), as 5 `ecossistema-*`, `avatares`, `historico` (o app lê tudo
+  isso pela aba Conteúdo, então na prática só a **loja** e a **landing**
+  são exclusivas de navegador).
+- **Só no app:** Ações, Tarefas, Casa, Downloads, Status, Curadoria,
+  Config (o dono tem no `/admin`, mas o usuário comum não tem no site).
+- **Duplicados nos dois:** Chat, Painel, Rádio (Ao vivo + Quarentena),
+  Verificar, Marketplace.
+
+### Plano proposto (aguardando ordem — regra 26)
+
+1. **Índice único do site:** o `od-nav.js` já clona/injeta menu — fazer o
+   `nav-panel` ser gerado a partir de **uma só fonte** e apagar os 11 HTMLs
+   de menu duplicados (resolve item 1 e 3 de uma vez).
+2. **Fechar órfãs:** `marketplace` entra no menu; `legado` vira item do
+   menu (ou seção do index); `teste-tema.html` sai de `site/` (é teste).
+3. **Unificar rodapé/título/versão** (uma constante de versão, que o chip
+   vivo já corrige em runtime — parar de escrever à mão).
+4. **Consertar `legado.html`** (fonte, link morto, botão ↑) — ou migrar
+   para o design system comum.
+5. Opcional (decisão dele): reduzir `radio-pro` (25% do site) e decidir
+   se as 5 `ecossistema-*` viram 1 página com seções.

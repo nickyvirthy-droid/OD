@@ -9,6 +9,57 @@
 
 ---
 
+## 11/12/2026 (01h5x) — Comparação site × app: diagnóstico do site "embaralhado"
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"7 faça uma comparação do que
+existe nos dois. acho que ainda temos muito o que fazer, estou achando o
+site bem embaralhado"*.
+
+### Arquivos
+
+- **Modificados:** `iniciar/2026-12-11_conversa_omegadrakon.md` (§5 com a
+  comparação e o diagnóstico), `iniciar/ATRIBUICOES.md`,
+  `iniciar/session.json`, `docs/ANALISE_SISTEMA_TODO.md` (backlog: reorganizar
+  o site).
+- **Criados / alterados no site: NENHUM** — foi análise (regra 26: a
+  reorganização é decisão de produto do dono).
+
+### Como foi feito
+
+Varredura das **16 páginas** de `site/` com agente explore (conteúdo, menu,
+funcional × estático, órfãs, duplicações, CSS) + mapeamento das **10 abas
+do app**, das **163 rotas** do servidor e das páginas HTML embutidas no
+`server.py`.
+
+### Achados principais (medidos)
+
+1. **16 páginas → 11 menus diferentes** — conjuntos e ordens de itens
+   distintos (index 15 itens; radio-pro 4; teste-tema 3; legado nenhum).
+2. **4 órfãs (25%):** `marketplace.html`, `legado.html`, `teste-tema.html`
+   e `radio-pro.html` por nome — nenhuma linka para elas.
+3. **4 rodapés, 3 layouts, 3 padrões de título, 3 versões escritas à mão**
+   (`v1.48.1` real × `v1.44.0` marketplace × `v1.32.0` teste-tema).
+4. **`legado.html` com design system paralelo** (fonte `Inter` não
+   importada), **link morto** (`/site/legado_consolidado.md` inexistente) e
+   **botão ↑** vencido por `display:none` inline.
+5. **Duas gerações de código:** 0 styles inline (páginas antigas) × 58/59
+   (`marketplace`, `radio-pro`); `radio-pro` = **1328 linhas = 25% do site**.
+6. A desordem é **aceita em teste**: `test_api.py:2168` documenta que os
+   menus "JÁ divergem"; `od-nav.js:269` chama de "de propósito".
+7. **O app é o melhor navegador das páginas do site** (`ConteudoScreen` com
+   índice canônico de 9; o site não tem índice equivalente).
+8. O "site" do navegador inclui `/chat`, `/dashboard` e `/admin` — HTML
+   embutido no `server.py` (11.345 linhas), fora da pasta `site/`.
+
+### Estado / próximo passo
+
+Plano de reorganização em 5 fases proposto no chat (índice único de menu,
+fechar órfãs, unificar rodapé/título/versão, consertar `legado.html`,
+opcional: reduzir `radio-pro` e as 5 `ecossistema-*`). **Aguardando ordem
+do dono** — anotado no backlog do TODO §4.
+
+---
+
 ## 11/12/2026 (01h3x) — Pendência nº 6: Stirling no auto-estacionar + 2 defeitos corrigidos no mecanismo
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"leia iniciar"* (retomada, regra
