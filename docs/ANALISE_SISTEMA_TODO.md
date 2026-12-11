@@ -794,6 +794,21 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       coluna "Tipo" (software / medição / decisão / credencial / segurança) —
       vira duplicação; o tempo gasto é de documentação, não de entrega.
 
+- [ ] **Estacionar mais serviços quando o dono dispensar (pergunta dele
+      11/12: "não deveriam estar adormecidos?")** — o mecanismo de 24 h já
+      cobre `it-tools,cyberchef,flatnotes,stirling-pdf` (a partir de 11/12 ele
+      **funciona de verdade** — 2 defeitos corrigidos). **Prós:** candidatos
+      óbvios com sinal medido: `calibre-web` (166 MiB), `kiwix` (12 MiB),
+      `filebrowser` (17 MiB) — uso esporádico dele; a pilha de observabilidade
+      (`tempo+loki+grafana+otel+prometheus+promtail` = **~486 MiB**) só serve
+      quando alguém olha; `homeassistant` (**341 MiB**) e `azuracast`
+      (**330 MiB**, 10% de CPU) também pesam. **Contras:** `ntfy` dormindo =
+      sem aviso, `homebox` = sem inventário, `vaultwarden` = sem senhas,
+      observabilidade dormindo = sem métricas no período, HA dormindo =
+      automações param, AzuraCast dormindo = **rádio sai do ar** — e religar
+      depende do botão no `/admin` (ou do chat). Decisão de produto dele
+      (regra 26); só o que ele dispensar entra em `CANDIDATOS_PADRAO`.
+
 - [x] **Cache vazava resposta entre contas — CORRIGIDO 08/12 (nasceu do
       experimento do I1).** A chave do `LLMCache` e do `SemanticCache` era
       prompt + perfil, **sem o usuário**: como `guardian` é o perfil de todo
@@ -2686,16 +2701,26 @@ dono. O que já existe e o que falta está em cada item.
       alarme permanente para parada permanente (antes: `/health`
       `ok=false · degraded` e "Ferramenta fora" no Telegram ~2 min depois).
 
-- [ ] **Stirling-pdf entra no auto-estacionar quando tiver sinal de uso**
-      (achado 02/12, regra 27: anotado no fim, não na frente) — medido que o
-      Stirling **não grava requisição nenhuma** (dois `curl` reais, zero
-      linha; o log só tem o cleanup agendado), então não há como provar
-      ociosidade. É a ferramenta que mais ocupa RAM (~396 MiB), então é a
-      que mais ganharia: ligar o access log do Jetty/Spring
-      (`server.tomcat.accesslog.enabled` ou equivalente da imagem) e incluir
-      `stirling-pdf` em `OD_ESTACIONAR_AUTO`. Exige recriar o container —
-      estado externo, só com ordem. Resolve: parar o maior consumidor sem
-      precisar de fé.
+- [x] **Stirling-pdf entra no auto-estacionar quando tiver sinal de uso**
+      (achado 02/12, regra 27: anotado no fim, não na frente) — **FEITO
+      11/12, pendência nº 6 fechada (ordem do dono "numero 6 mesmo,
+      stirling"):** o access log do Jetty está **ligado no compose**
+      (`SERVER_JETTY_ACCESSLOG_ENABLED` + `FILENAME=/logs/access.log` +
+      formato com User-Agent) e `stirling-pdf` entrou em `CANDIDATOS_PADRAO`
+      (hoje `it-tools,cyberchef,flatnotes,stirling-pdf`). Três pegadinhas
+      medidas na sandbox antes de recriar o container: (a) sem `filename` o
+      Spring 4 manda para `System.err`, misturando com o ruído de aplicação;
+      (b) Jetty 12.1 recusa `%b`/`%h` (`Unsupported code %b`); (c) sem
+      `%{User-Agent}i` a sonda do OD contaria como uso. **No caminho, 2
+      defeitos medidos no próprio auto-estacionar (regra 25):** o `min(último
+      uso, start)` fazia a janela voltar até o start a cada ciclo e as
+      **linhas de boot** do container viravam "uso" para sempre (journal
+      marcava `uso` a cada 15 min — **nada estacionava em produção**); e o
+      **healthcheck do próprio Stirling** (`curl localhost:8080/api/v1/info/
+      status`, 30 s, vindo de `::1`) cairia no access log — origem interna
+      agora filtrada. Provas: `test_ociosidade.py` **40 passed** (31 → +9),
+      ensaio ao vivo `estacionada=True` + `Exited (0)` e religado `healthy`.
+      Resolve: parar o maior consumidor (~880 MiB) sem precisar de fé.
 
 - [x] **Primeira mensagem após restart levava ~20 s** (achado 02/12 no item
       "perguntar ao vivo qual modelo respondeu") — **FEITO 02/12:** o provedor

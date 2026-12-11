@@ -1,4 +1,18 @@
 {
+  "pendencia_6_stirling_auto_estacionar_2026_12_11": {
+    "updated_at": "2026-12-11T01:45:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'numero 6 mesmo, stirling' — ordem explicita para a pendencia nº 6 (exigia recriar o container = estado externo). Pergunta junto: 'quanto aos conteiners, nao deveriam estar adormecidos?'",
+    "entregue": {
+      "compose": "docker/tools-compose.yaml: 3 envs no stirling-pdf (SERVER_JETTY_ACCESSLOG_ENABLED / FILENAME=/logs/access.log / CUSTOM_FORMAT com %{User-Agent}i). Sandbox antes (regra 10) com a mesma imagem 2.13.1: sem filename o Spring 4 manda para System.err; Jetty 12.1 recusa %b ('Unsupported code %b'); formato deles e %{client}a - %u %t \"%r\" %s %O ...",
+      "ociosidade": "CANDIDATOS_PADRAO += stirling-pdf (hoje it-tools,cyberchef,flatnotes,stirling-pdf); ARQUIVO_LOG + _ler_sinal lendo /logs/access.log com filtro temporal pela data do %t (mes por mapa, sem strptime %b do locale); arquivo ausente = None = nunca estaciona",
+      "defeito_1_corrigido": "o ciclo usava min(ultimo_uso, start) -> a janela do docker logs --since voltava ate o START a cada 15 min e as LINHAS DE BOOT do container (entrypoint nginx, banner flatnotes) contavam como uso -> journal marcava 'uso' para sempre e NENHUMA ferramenta estacionava em producao. Corrigido para max(...): agora as 3 dão 'ociosa' de verdade (antes/ depois medidos no journal e no --json)",
+      "defeito_2_corrigido": "healthcheck do proprio Stirling (curl localhost:8080/api/v1/info/status, 30 s, vindo de [0:0:0:0:0:0:0:1] com UA curl/8.5.0) cairia no access log e nunca deixaria estacionar; RE_ORIGEM_INTERNA filtra ::1 / [0:0:0:0:0:0:0:1] / 127.0.0.1. Dos 9 candidatos so o Stirling tem healthcheck que cai no log (medido em todos)"
+    },
+    "provas": "tests/test_ociosidade.py 31 -> 40 passed; ao vivo: container recriado (Up healthy, HTTP 200), curl real gerando linha com UA no access.log, ciclo com as 4 'ociosa', ensaio de estacionar 'estacionada=True' + container Exited (0), religado (healthy, HTTP 200); sandbox od-stirling-sandbox REMOVIDA; gate completo 6535 passed / 17 skipped / 0 failed (288,92 s)",
+    "registro": "CHANGELOG 13ª parte (sem bump), TODO §9 [x], PENDENCIAS nº 6 -> fechadas (6 -> 5 abertas), README_VERSAO, ATRIBUICOES, transcricao iniciar/2026-12-11_conversa_omegadrakon.md, Telegram",
+    "proximo": "Sequencia (regra 27): nº 7 (app com todas as opcoes do site — dono diz o que falta); nº 1 e nº 5 no fim da fila. Resposta sobre containers adormecidos dada no chat com numeros medidos (2,3 GB em 19 containers, swap 3,1 GB)."
+  },
   "retomada_2026_12_11_0102": {
     "updated_at": "2026-12-11T01:05:00-03:00",
     "autor": "OpenCode (MiMo)",

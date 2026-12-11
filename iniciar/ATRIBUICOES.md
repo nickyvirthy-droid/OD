@@ -9,6 +9,49 @@
 
 ---
 
+## 11/12/2026 (01h3x) — Pendência nº 6: Stirling no auto-estacionar + 2 defeitos corrigidos no mecanismo
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"leia iniciar"* (retomada, regra
+3) e depois *"numero 6 mesmo, stirling"* — ordem explícita para a pendência
+que exigia **recriar o container** (estado externo).
+
+### Arquivos
+
+- **Modificados:** `docker/tools-compose.yaml` (3 envs de access log no
+  `stirling-pdf`, comentadas); `tools/monitor/ociosidade.py`
+  (`CANDIDATOS_PADRAO` += `stirling-pdf`, `ARQUIVO_LOG` + leitor por arquivo,
+  correção `min`→`max`, filtro de origem interna);
+  `tests/test_ociosidade.py` (**31 → 40 passed**);
+  `docs/CHANGELOG.md` (13ª parte, sem bump); `docs/ANALISE_SISTEMA_TODO.md`
+  (§9 `[x]`); `docs/PENDENCIAS.md` (nº 6 → fechadas, **5 abertas**);
+  `docs/README_VERSAO.md`; `iniciar/` (checkpoint + transcrição).
+- **Criados:** nenhum.
+- **Estado externo:** `od-stirling-pdf` **recriado** com as envs (ordem do
+  dono); ensaio de estacionar (`Exited (0)`) e religado (`healthy`, HTTP 200).
+  Sandbox `od-stirling-sandbox` criada para medir e **removida**.
+
+### O que ficou pronto e validado
+
+1. **Access log do Jetty ligado** → `/logs/access.log` com User-Agent
+   (arquivo, porque sem `filename` o Spring 4 manda para `System.err`).
+2. **`stirling-pdf` no auto-estacionar** (candidato padrão, 24 h).
+3. **Defeito 1 (medido):** a janela era `min(último uso, start)` → relia o
+   start a cada ciclo e o **boot do container** contava como uso → journal
+   marcava `uso` a cada 15 min e **nada estacionava em produção**. Corrigido
+   para `max(...)`: agora as 3 ferramentas dão `ociosa` de verdade.
+4. **Defeito 2 (medido):** o healthcheck do próprio Stirling (`curl
+   localhost:8080/api/v1/info/status`, 30 s, de `::1`) cairia no access log;
+   origem interna agora não conta.
+
+### Próximo passo
+
+Nenhum pendente no item. Sequência (regra 27): próxima da fila = **nº 7
+(app com todas as opções do site — depende do dono dizer o que falta)**;
+nº 1 e nº 5 seguem no fim da fila por ordem dele. A resposta sobre
+"containers adormecidos" foi dada no chat com os números medidos.
+
+---
+
 ## 08/12/2026 (19h1x) — Senha do ntfy corrigida para o par padrão da OD (regra 28) + bug de aspas
 
 **Autor:** OpenCode (MiMo). Pedidos do dono: *"refaça o usuário e senha do

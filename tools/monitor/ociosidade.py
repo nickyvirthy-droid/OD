@@ -18,16 +18,21 @@ Sinal de uso — MEDIDO, não inventado (02/12):
                   gera linha fora de `GET /` (dono, 02/12: pode hibernar)
     stirling-pdf→ **não grava requisição nenhuma** (dois `curl` reais em 02/12
                   não produziram uma linha; o log só tem o cleanup agendado)
+                  → **11/12: access log do Jetty ligado no compose** (arquivo
+                  `/logs/access.log`, formato com User-Agent); o sinal dele
+                  mora em ARQUIVO_LOG e não no `docker logs` — o stdout do
+                  Stirling é ruído de aplicação (cleanup a cada 30 min,
+                  resource monitor) que passaria por "uso" e nunca o
+                  estacionaria.
     O OD sonda as ferramentas a cada 10 s com o UA `OmegaDrakon-Health/1.0`;
     essas linhas NÃO são uso e são descartadas na leitura.
 
 Consequência honesta: só entra no auto-estacionamento quem tem sinal
-confiável (`OD_ESTACIONAR_AUTO`, padrão `it-tools,cyberchef,flatnotes`; o
-caderno entrou em 02/12 por ordem do dono — *"se ele ficar mais de 24 horas
-sem uso então não tenho tanta necessidade dele"*). O uso frequente mantém o
-relógio zerado e ele **não** hiberna. Ferramenta
-sem sinal — como o Stirling, justamente a que mais ocupa RAM — NUNCA é
-parada por suposição; abrir o access log dele é item registrado no TODO.
+confiável (`OD_ESTACIONAR_AUTO`, padrão `it-tools,cyberchef,flatnotes,
+stirling-pdf`; o caderno entrou em 02/12 por ordem do dono — *"se ele ficar
+mais de 24 horas sem uso então não tenho tanta necessidade dele"* e o
+Stirling em 11/12, pendência nº 6). O uso frequente mantém o relógio zerado e
+ele **não** hiberna.
 
 Como decide (por ferramenta a cada ciclo):
     1. não está `running` → nada a fazer, o relógio zera;
@@ -63,7 +68,7 @@ import tempfile
 import time
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -81,13 +86,40 @@ NOSSO_UA = "OmegaDrakon-Health/1.0"
 #: o acesso log do nginx continua depois do status (`200 2787 "-" "UA"`).
 PROBE_SEM_UA = re.compile(r'"(?:GET|HEAD) / HTTP/1\.[01]" 200\s*$')
 
+#: Requisição que nasceu DENTRO do próprio container não é uso de ninguém de
+#: fora. No Stirling é o healthcheck do docker (`curl localhost:8080/api/v1/
+#: info/status`) a cada 30 s, que cai no access log vindo de `::1` — sem
+#: essa checagem ele nunca estacionaria, mesmo com o log ligado (medido em
+#: 11/12: a linha nasce de `[0:0:0:0:0:0:0:1]` e tem UA `curl/8.5.0`).
+RE_ORIGEM_INTERNA = re.compile(
+    r"^(?:\[0:0:0:0:0:0:0:1\]|\[::1\]|127\.0\.0\.1)(?:\s|$)")
+
 #: Padrão do dono (02/12): parar depois de 24 h sem uso.
 HORAS_PADRAO = 24.0
 
 #: Só quem tem sinal confiável entra por padrão (ver docstring).
 #: `flatnotes` entrou em 02/12 por ordem do dono: caderno parado 24 h pode
-#: hibernar; uso frequente nunca chega no limite.
-CANDIDATOS_PADRAO = ("it-tools", "cyberchef", "flatnotes")
+#: hibernar; uso frequente nunca chega no limite. `stirling-pdf` entrou em
+#: 11/12 (pendência nº 6): é o que mais ocupa RAM (~880 MiB) e passou a ter
+#: sinal com o access log do Jetty no compose.
+CANDIDATOS_PADRAO = ("it-tools", "cyberchef", "flatnotes", "stirling-pdf")
+
+#: Ferramentas cujo sinal de uso mora em ARQUIVO, não no `docker logs`.
+#: O `docker logs` continua valendo para as demais (nginx/flatnotes gravam no
+#: stdout do container).
+ARQUIVO_LOG: dict[str, Path] = {
+    "stirling-pdf": Path(os.environ.get(
+        "OD_STIRLING_ACCESS_LOG",
+        "/home/alex/omegadrakon-tools/stirling-pdf/logs/access.log")),
+}
+
+#: Data do access log do Jetty: `[11/Dec/2026:04:24:49 +0000]` (`%t`).
+#: Mês lido por mapa (sem `strptime %b`, que depende do locale da máquina).
+RE_DATA_ACESSO = re.compile(
+    r"\[(\d{2})/([A-Za-z]{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\]")
+
+MESES = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4, "May": 5, "Jun": 6,
+         "Jul": 7, "Aug": 8, "Sep": 9, "Oct": 10, "Nov": 11, "Dec": 12}
 
 #: Serious do catálogo (o comando nunca é montado com texto de fora).
 SERVICOS_CONHECIDOS = frozenset({
@@ -143,7 +175,8 @@ def linhas_de_uso(texto_log: str) -> int:
     """Quantas linhas do log são uso de verdade (não são nossa sonda).
 
     Filtra: (a) qualquer linha com o UA do OD; (b) a linha crua de sondas
-    sem UA no formato do flatnotes (`"GET / HTTP/1.1" 200`).
+    sem UA no formato do flatnotes (`"GET / HTTP/1.1" 200`); (c) requisição
+    de dentro do próprio container (healthcheck do docker).
     """
     uso = 0
     for linha in (texto_log or "").splitlines():
@@ -153,8 +186,73 @@ def linhas_de_uso(texto_log: str) -> int:
             continue
         if PROBE_SEM_UA.search(linha):
             continue
+        if RE_ORIGEM_INTERNA.match(linha):
+            continue
         uso += 1
     return uso
+
+
+def epoch_da_linha_acesso(linha: str) -> Optional[float]:
+    """Epoch da data do access log do Jetty numa linha, ou None.
+
+    Linha sem data reconhecida devolve None e **nunca** conta como uso —
+    inventar tempo em linha que não tem seria pior que ignorá-la.
+    """
+    achou = RE_DATA_ACESSO.search(linha)
+    if achou is None:
+        return None
+    dia, mes_txt, ano, hora, minuto, seg, fuso = achou.groups()
+    mes = MESES.get(mes_txt.title())
+    if mes is None:
+        return None
+    sinal = 1 if fuso[0] == "+" else -1
+    tz = timezone(timedelta(hours=sinal * int(fuso[1:3]),
+                            minutes=sinal * int(fuso[3:5])))
+    try:
+        return datetime(int(ano), mes, int(dia), int(hora), int(minuto),
+                        int(seg), tzinfo=tz).timestamp()
+    except ValueError:
+        return None
+
+
+def linhas_de_uso_desde(texto_arquivo: str, desde_epoch: float) -> str:
+    """Só as linhas de uso do arquivo **desde** `desde_epoch` (com sonda fora).
+
+    O arquivo de access log não é cortado pelo `--since` do docker: o filtro
+    temporal é aqui, pela data de cada linha. Linha sem data parseável é
+    descartada (não vira uso nem vira "ilegível").
+    """
+    validas: list[str] = []
+    for linha in (texto_arquivo or "").splitlines():
+        if not linha.strip():
+            continue
+        epoch = epoch_da_linha_acesso(linha)
+        if epoch is None or epoch < desde_epoch:
+            continue
+        if linhas_de_uso(linha):
+            validas.append(linha)
+    return "\n".join(validas)
+
+
+def _ler_sinal(servico: str, *, desde_epoch: float,
+               runner: Runner) -> Optional[str]:
+    """Texto do sinal de uso de `servico` desde `desde_epoch`.
+
+    `None` = sinal ilegível (arquivo apagado/docker fora) e nunca autoriza
+    parar. Ferramenta em ARQUIVO_LOG lê o arquivo; as demais usam o
+    `docker logs --since`.
+    """
+    arquivo = ARQUIVO_LOG.get(servico)
+    if arquivo is None:
+        rc, out, _err = runner(
+            ["docker", "logs", "--since", _inicio_iso(desde_epoch),
+             f"od-{servico}"], 30.0)
+        return out if rc == 0 else None
+    try:
+        texto = arquivo.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    return linhas_de_uso_desde(texto, desde_epoch)
 
 
 def _inicio_iso(epoch: float) -> str:
@@ -315,14 +413,18 @@ def ciclo(
         ultimo = anterior.get("ultimo_uso")
         inicio = _iniciado_em(servico, runner)
         if ultimo is not None:
-            # Janela desde o último uso conhecido (ou do start, se mais novo);
-            # cobre também o tempo em que o timer ficou parado.
-            desde = _inicio_iso(
-                min(float(ultimo), inicio) if inicio else float(ultimo))
+            # Janela desde o último uso conhecido — salvo quando o container
+            # religou DEPOIS desse uso (aí o relógio recomeça no start).
+            # REGRESSÃO 11/12: aqui era `min(...)`, que voltava até o start a
+            # cada ciclo; as linhas de BOOT do próprio container (entrypoint
+            # do nginx, banner do flatnotes) contavam como uso e o relógio
+            # zerava pra nada — journal mostrava "uso" a cada 15 min e
+            # NENHUMA ferramenta estacionava em produção.
+            desde_epoch = max(float(ultimo), inicio) if inicio else float(ultimo)
         else:
             # Sem histórico: o passado não interessa (startup/uso antigo).
             # Começa a contar agora, sem ler para trás.
-            desde = _inicio_iso(agora)
+            desde_epoch = agora
 
         if inicio is None:
             estado_container = "desconhecido"
@@ -337,9 +439,8 @@ def ciclo(
 
         texto_log: Optional[str] = None
         if estado_container == "running":
-            rc, out, _err = runner(
-                ["docker", "logs", "--since", desde, f"od-{servico}"], 30.0)
-            texto_log = out if rc == 0 else None
+            texto_log = _ler_sinal(servico, desde_epoch=desde_epoch,
+                                   runner=runner)
 
         decisao = avaliar(
             servico, estado_container, texto_log,

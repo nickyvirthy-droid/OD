@@ -42,3 +42,68 @@ recentes lidos antes de assumir contexto (regra 3).
   aparece.
 - Cadastrar no Homebox o que entrar da Fase Nicky quando a compra chegar
   (nº 3 repactuada).
+
+---
+
+## §4 — Pendência nº 6 executada: Stirling no auto-estacionar (~01h30)
+
+**Pedido do dono:** *"numero 6 mesmo, stirling"* — ordem explícita para
+recriar o container (estado externo, o que a pendência exigia).
+
+### O que a pendência pedia
+
+Ligar o access log do Jetty do `stirling-pdf` para ele entrar no
+auto-estacionar (`tools/monitor/ociosidade.py`, 24 h sem uso → `docker compose
+stop` + aviso no Telegram + botão Religar no `/admin`). É o maior consumidor
+de RAM: **~850–880 MiB**.
+
+### Sandbox antes do sistema real (regra 10)
+
+Container descartável com a mesma imagem `2.13.1` e as envs novas, medindo o
+contrato antes de tocar no produção:
+
+1. **Sem `filename` o Spring 4 manda para `System.err`** (descrição da própria
+   propriedade) — se misturaria ao ruído de aplicação no `stdout`
+   (cleanup a cada 30 min, resource monitor) e passaria por "uso".
+   Solução: arquivo no volume `/logs`, que o ociosidade lê.
+2. **Jetty 12.1 recusa o formato antigo:** `%b` → `Unsupported code %b`
+   (exceção real na sandbox). O padrão deles é
+   `%{client}a - %u %t "%r" %s %O "%{Referer}i" "%{User-Agent}i"` — e `%h`
+   também não existe mais.
+3. **Sem `%{User-Agent}i` a sonda do OD contaria como uso** e nada
+   estacionaria.
+
+### Dois defeitos medidos no próprio mecanismo (regra 25, corrigidos no turno)
+
+- **`min(ultimo_uso, start)`** no `ciclo`: a janela do `docker logs --since`
+  voltava até o **start** a cada 15 min, e as **linhas de boot** do container
+  (entrypoint do nginx, banner do flatnotes) contavam como uso →
+  `ultimo_uso = agora` para sempre → **journal mostrava `uso` a cada ciclo e
+  NENHUMA ferramenta estacionava em produção**. Corrigido para `max(...)`
+  (a janela começa no último uso real; religar continua zera a contagem).
+- **Healthcheck interno do Stirling:** `curl localhost:8080/api/v1/info/status`
+  a cada 30 s cai no access log vindo de `[0:0:0:0:0:0:0:1]` com UA
+  `curl/8.5.0` — sem filtrar, ele nunca estacionaria mesmo com o log ligado.
+  Agora a **origem interna** (`::1`, `[0:0:0:0:0:0:0:1]`, `127.0.0.1`) não
+  conta como uso. Dos9 candidatos, só o Stirling tem healthcheck que cai no
+  log (medido em todos).
+
+### Entrega e provas
+
+- `docker/tools-compose.yaml`: 3 envs no `stirling-pdf` (comentadas com as 3
+  pegadinhas).
+- `tools/monitor/ociosidade.py`: `CANDIDATOS_PADRAO` += `stirling-pdf`;
+  `ARQUIVO_LOG` (leitor por arquivo com filtro temporal por data do `%t`,
+  mês lido por mapa — sem `strptime %b`, que depende do locale); correção
+  `min`→`max`; filtro de origem interna.
+- **Testes: 31 → 40 passed** (`test_ociosidade.py`) — regressão da janela,
+  boot que não zera o relógio, arquivo de acesso (data/filtro/sonda),
+  arquivo apagado nunca estaciona, healthcheck, candidato padrão.
+  **Gate completo: 6535 passed / 17 skipped / 0 failed** (288,92 s).
+- **Ao vivo:** container recriado com as envs (`Up … healthy`, HTTP 200);
+  `curl` real gerando linha com UA no `/logs/access.log`; ciclo real com as
+  **4 ferramentas `ociosa`** (antes: 3 em `uso` eterno); **ensaio de
+  estacionar `estacionada=True` + container `Exited (0)`**; religado em
+  seguida (`healthy`, HTTP 200); sandbox removida.
+- `docs/CHANGELOG.md` 13ª parte (sem bump), TODO §9 `[x]`, `PENDENCIAS.md`
+  **5 abertas**, `README_VERSAO.md`, ATRIBUICOES, session.json, Telegram.

@@ -286,6 +286,12 @@ som. Depois: *"Gere o APK novo do app para eu instalar no celular"*.
   `OD_ESTACIONAR_AUTO` (padrão `it-tools,cyberchef,flatnotes`). O sinal já
   existia — abrir uma nota gera linha fora de `GET /`, e a sonda do OD era
   descartada. Uso frequente nunca chega no limite; 24 h sem uso estaciona.
+  **11/12 (pendência nº 6):** o `stirling-pdf` entrou no padrão
+  (`it-tools,cyberchef,flatnotes,stirling-pdf`) com o access log do Jetty
+  ligado no compose; **2 defeitos corrigidos no mecanismo** — a janela do
+  `docker logs` voltava até o start e o boot do container virava "uso" para
+  sempre (nada estacionava em produção) e o healthcheck interno do Stirling
+  (`curl localhost:8080`, 30 s, vindo de `::1`) seria contado como uso.
 - Cliente e modelos em `app/lib/services/od_api.dart` (`getRadioAgora`,
   `getQuarentena`, `getQuarentenaAudio`, `getAcervoAudio`, `aprovarQuarentena`,
   `apagarQuarentena`, `editarQuarentena`, `radioStreamUri`).

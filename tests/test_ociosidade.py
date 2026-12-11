@@ -66,6 +66,28 @@ class _DockerFalso:
         return [c[-1] for c in self.chamadas if c[1] == "compose"]
 
 
+_BOOT_NGINX = (
+    "/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt "
+    "to perform configuration\n"
+    "/docker-entrypoint.sh: Launching /docker-entrypoint.d/"
+    "10-listen-on-ipv6-by-default.sh\n"
+)
+
+
+class _ComBoot(_DockerFalso):
+    """Reproduz o `docker logs` real: se a janela voltar até o start, as
+    linhas de boot do próprio container aparecem (era isso que zerava o
+    relógio em produção — regressão de 11/12)."""
+
+    def __call__(self, argv, timeout_s):
+        if argv[1] == "logs":
+            self.chamadas.append(list(argv))
+            if argv[3] <= oc._inicio_iso(self.iniciado_em):
+                return 0, _BOOT_NGINX, ""
+            return 0, "", ""
+        return super().__call__(argv, timeout_s)
+
+
 # ---------------------------------------------------------------------------
 #  Sinal de uso
 # ---------------------------------------------------------------------------
@@ -109,9 +131,83 @@ class TestLinhasDeUso:
         )
         assert oc.linhas_de_uso(log) == 2
 
+    def test_healthcheck_de_dentro_do_container_nao_e_uso(self) -> None:
+        # Medido em 11/12 no Stirling: o healthcheck do docker curla
+        # `/api/v1/info/status` a cada 30 s e cai no access log vindo de
+        # `::1` com UA `curl/8.5.0` — sem filtrar, ele nunca estacionaria.
+        log = (
+            '[0:0:0:0:0:0:0:1] - - [11/Dec/2026:04:36:33 +0000] "GET '
+            '/api/v1/info/status HTTP/1.1" 200 34 "" "curl/8.5.0"\n'
+            '127.0.0.1 - - [11/Dec/2026:04:36:34 +0000] "GET /health HTTP/1.1"'
+            ' 200 34 "" "curl/8.5.0"\n'
+            '172.19.0.1 - - [11/Dec/2026:04:36:35 +0000] "GET /api HTTP/1.1" '
+            '200 34 "" "Mozilla/5.0"\n'
+        )
+        assert oc.linhas_de_uso(log) == 1
+
     def test_log_vazio_ou_none_nao_conta(self) -> None:
         assert oc.linhas_de_uso("") == 0
         assert oc.linhas_de_uso(None) == 0  # type: ignore[arg-type]
+
+
+# ---------------------------------------------------------------------------
+#  Access log do Stirling em ARQUIVO (pendência nº 6, 11/12)
+# ---------------------------------------------------------------------------
+
+def _linha_access(epoch: float, ua: str = "Mozilla/5.0", *,
+                  origem: str = "172.17.0.1",
+                  caminho: str = "/api") -> str:
+    """Uma linha no formato do access log do Jetty (`%t` em UTC)."""
+    dt = datetime.fromtimestamp(epoch, tz=timezone.utc)
+    mes = list(oc.MESES)[dt.month - 1]
+    return (f'{origem} - - [{dt.day:02d}/{mes}/{dt.year}:'
+            f'{dt:%H:%M:%S} +0000] "GET {caminho} HTTP/1.1" 200 155 "" '
+            f'"{ua}"')
+
+
+class TestArquivoDeAcesso:
+    def test_data_do_access_log_vira_epoch(self) -> None:
+        esperado = datetime(2026, 12, 11, 4, 24, 49,
+                            tzinfo=timezone.utc).timestamp()
+        linha = ('172.17.0.1 - - [11/Dec/2026:04:24:49 +0000] '
+                 '"GET / HTTP/1.1" 200 155 "" "Mozilla/5.0"')
+        assert oc.epoch_da_linha_acesso(linha) == esperado
+        assert oc.epoch_da_linha_acesso("sem data nenhuma") is None
+        assert oc.epoch_da_linha_acesso(
+            "[31/Fev/2026:00:00:00 +0000] x") is None  # data impossível
+
+    def test_filtro_temporal_e_sonda_no_arquivo(self) -> None:
+        agora = datetime(2026, 12, 11, 12, 0, 0,
+                         tzinfo=timezone.utc).timestamp()
+        texto = "\n".join([
+            _linha_access(agora - 7200, "Mozilla/5.0"),   # velha: fica fora
+            _linha_access(agora - 60, "OmegaDrakon-Health/1.0"),  # sonda
+            _linha_access(agora - 30, "Mozilla/5.0"),     # uso de verdade
+            "linha sem data nenhuma",                      # descartada
+        ])
+        desde = agora - 3600
+        saida = oc.linhas_de_uso_desde(texto, desde)
+        assert "Mozilla/5.0" in saida
+        assert "OmegaDrakon-Health" not in saida
+        assert "sem data" not in saida
+        assert saida.count("\n") == 0  # só a linha de uso sobrou
+
+    def test_arquivo_apagado_nao_estaciona(self, tmp_path, monkeypatch) -> None:
+        # Sem arquivo não há prova de uso — e sem prova não se para nada,
+        # mesmo com 48 h de relógio rodando.
+        monkeypatch.setitem(oc.ARQUIVO_LOG, "stirling-pdf",
+                            tmp_path / "nao-existe.log")
+        caminho = tmp_path / "estado.json"
+        oc.gravar_estado({"stirling-pdf": {"ultimo_uso": AGORA - 48 * 3600}},
+                         caminho)
+        docker = _DockerFalso(iniciado_em=AGORA - 3 * 86400)
+        laudo = oc.ciclo(
+            runner=docker, agora=AGORA, caminho=caminho,
+            limite_horas=24.0, nomes=["stirling-pdf"],
+            enviar=lambda _t: None,
+        )
+        assert laudo["ferramentas"]["stirling-pdf"]["acao"] == "ociosa"
+        assert docker.stops() == []
 
 
 # ---------------------------------------------------------------------------
@@ -134,6 +230,12 @@ class TestConfiguracao:
         # Ordem do dono (02/12): caderno parado 24 h também estaciona.
         monkeypatch.delenv("OD_ESTACIONAR_AUTO", raising=False)
         assert "flatnotes" in oc.candidatos()
+
+    def test_padrao_inclui_o_stirling(self, monkeypatch) -> None:
+        # Pendência nº 6 (11/12): Stirling é o que mais ocupa RAM e passou a
+        # ter sinal de uso (access log do Jetty no compose).
+        monkeypatch.delenv("OD_ESTACIONAR_AUTO", raising=False)
+        assert "stirling-pdf" in oc.candidatos()
 
     def test_candidato_fora_do_catalogo_e_ignorado(self) -> None:
         assert oc.candidatos("it-tools, hacker-tool") == ["it-tools"]
@@ -329,6 +431,83 @@ class TestCiclo:
         stop = next(c for c in docker.chamadas if c[1] == "compose")
         assert stop == ["docker", "compose", "-f", str(oc.COMPOSE_FILE),
                         "stop", "it-tools"]
+
+    # -- regressão 11/12: a janela voltava até o start e o boot contava ---
+
+    def test_janela_comeca_no_ultimo_uso_nao_no_start(self, tmp_path) -> None:
+        # REGRESSÃO (medida em 11/12): era `min(ultimo_uso, start)` e o
+        # `--since` voltava até o start a cada ciclo.
+        caminho = self._estado(tmp_path, AGORA - 3600)
+        docker = _DockerFalso(iniciado_em=AGORA - 3 * 86400)
+        oc.ciclo(
+            runner=docker, agora=AGORA, caminho=caminho, limite_horas=24.0,
+            nomes=["it-tools"], enviar=lambda _t: None,
+        )
+        logs = next(c for c in docker.chamadas if c[1] == "logs")
+        assert logs[3] == oc._inicio_iso(AGORA - 3600)
+
+    def test_boot_do_container_nao_zera_o_relogio(self, tmp_path) -> None:
+        # O journal real mostrava "uso" a cada 15 min: com a janela no start,
+        # o entrypoint do nginx/banner do flatnotes viravam "uso" para sempre
+        # e NADA estacionava em produção.
+        caminho = self._estado(tmp_path, AGORA - 3600)
+        docker = _ComBoot(iniciado_em=AGORA - 3 * 86400)
+        laudo = oc.ciclo(
+            runner=docker, agora=AGORA, caminho=caminho, limite_horas=24.0,
+            nomes=["it-tools"], enviar=lambda _t: None,
+        )
+        assert laudo["ferramentas"]["it-tools"]["acao"] == "ociosa"
+        assert docker.stops() == []
+        # e o relógio continua valendo o uso antigo, sem pular para agora
+        gravado = oc.ler_estado(caminho)["it-tools"]
+        assert gravado["ultimo_uso"] == AGORA - 3600
+
+    def test_stirling_lido_pelo_arquivo_e_nao_pelo_docker(
+        self, tmp_path, monkeypatch
+    ) -> None:
+        # Uso de verdade no access log recente = relógio zera, sem stop.
+        acesso = tmp_path / "access.log"
+        acesso.write_text(
+            _linha_access(AGORA - 60, "Mozilla/5.0") + "\n"
+            + _linha_access(AGORA - 30, "OmegaDrakon-Health/1.0") + "\n"
+            + _linha_access(AGORA - 15, "curl/8.5.0",
+                           origem="[0:0:0:0:0:0:0:1]",
+                           caminho="/api/v1/info/status") + "\n",
+            encoding="utf-8")
+        monkeypatch.setitem(oc.ARQUIVO_LOG, "stirling-pdf", acesso)
+        caminho = tmp_path / "estado.json"
+        oc.gravar_estado({"stirling-pdf": {"ultimo_uso": AGORA - 3600}},
+                         caminho)
+        docker = _DockerFalso(iniciado_em=AGORA - 3 * 86400)
+        laudo = oc.ciclo(
+            runner=docker, agora=AGORA, caminho=caminho, limite_horas=24.0,
+            nomes=["stirling-pdf"], enviar=lambda _t: None,
+        )
+        assert laudo["ferramentas"]["stirling-pdf"]["acao"] == "uso"
+        assert docker.stops() == []
+        # o sinal veio do ARQUIVO: o `docker logs` nem foi chamado
+        assert not any(c[1] == "logs" for c in docker.chamadas)
+
+    def test_stirling_ociosa_por_24h_no_arquivo_e_estacionada(
+        self, tmp_path, monkeypatch
+    ) -> None:
+        # Só linha velha no access log (a sonda, inclusive) = 24 h sem uso.
+        acesso = tmp_path / "access.log"
+        acesso.write_text(
+            _linha_access(AGORA - 40 * 3600, "Mozilla/5.0") + "\n"
+            + _linha_access(AGORA - 41 * 3600, "OmegaDrakon-Health/1.0") + "\n",
+            encoding="utf-8")
+        monkeypatch.setitem(oc.ARQUIVO_LOG, "stirling-pdf", acesso)
+        caminho = tmp_path / "estado.json"
+        oc.gravar_estado({"stirling-pdf": {"ultimo_uso": AGORA - 30 * 3600}},
+                         caminho)
+        docker = _DockerFalso(iniciado_em=AGORA - 3 * 86400)
+        laudo = oc.ciclo(
+            runner=docker, agora=AGORA, caminho=caminho, limite_horas=24.0,
+            nomes=["stirling-pdf"], enviar=lambda _t: None,
+        )
+        assert laudo["ferramentas"]["stirling-pdf"]["acao"] == "estacionar"
+        assert docker.stops() == ["stirling-pdf"]
 
 
 # ---------------------------------------------------------------------------

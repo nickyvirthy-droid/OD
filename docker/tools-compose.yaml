@@ -164,6 +164,20 @@ services:
     environment:
       - SECURITY_ENABLELOGIN=false
       - LANGS=pt_BR,en_GB
+      # 11/12 (pendência nº 6, ordem do dono): access log do Jetty ligado —
+      # sem ele o Stirling não grava requisição nenhuma (medido em 02/12) e
+      # não há como provar ociosidade para o auto-estacionar.
+      # Três pegadinhas medidas na sandbox com a mesma imagem 2.13.1:
+      #   (a) sem `filename` o Spring 4 manda para System.err, que se mistura
+      #       ao ruído de aplicação no stdout (cleanup a cada 30 min contaria
+      #       como uso) → arquivo no volume /logs, que o ociosidade lê;
+      #   (b) Jetty 12.1 recusa o formato antigo: "Unsupported code %b" — o
+      #       padrão deles é `%{client}a - %u %t "%r" %s %O ...`;
+      #   (c) sem `%{User-Agent}i` a sonda do OD (`OmegaDrakon-Health/1.0`)
+      #       contaria como uso e nada estacionaria.
+      - SERVER_JETTY_ACCESSLOG_ENABLED=true
+      - SERVER_JETTY_ACCESSLOG_FILENAME=/logs/access.log
+      - 'SERVER_JETTY_ACCESSLOG_CUSTOM_FORMAT=%{client}a - %u %t "%r" %s %O "%{Referer}i" "%{User-Agent}i"'
       # 2026-10-12: crash loop (1917 restarts) por java.lang.OutOfMemoryError:
       # Metaspace — o MaxMetaspaceSize=128m do entrypoint não segura a 2.13.1.
       # Lista igual à do entrypoint com MaxMetaspaceSize=256m; mem cgroup

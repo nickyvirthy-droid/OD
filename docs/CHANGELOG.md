@@ -12,6 +12,38 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — PENDÊNCIA Nº 6 FECHADA: STIRLING DORME SOZINHO + 2 DEFEITOS NO AUTO-ESTACIONAR (sem bump) 🜄 (2026-12-11, 13ª parte)
+
+**Resumo:** ordem do dono *"numero 6 mesmo, stirling"* — ligar o access log
+do Jetty para o `stirling-pdf` entrar no auto-estacionar (é o que mais
+ocupa RAM, **~880 MiB**). No caminho, **duas medições derrubaram o que estava
+escrito**: o auto-estacionamento **nunca tinha funcionado em produção**.
+
+| O que | Estado antes | Depois |
+|---|---|---|
+| Sinal do Stirling | nenhuma requisição no log (02/12) | `SERVER_JETTY_ACCESSLOG_*` no compose → `/logs/access.log` com User-Agent |
+| Relógio das ferramentas | `min(ultimo_uso, start)` relia o **start** a cada 15 min → **linhas de boot** (entrypoint nginx, banner flatnotes) viravam "uso" → journal marcava `uso` **para sempre** e nada estacionava | `max(...)`: a janela começa no último uso real → journal: `ociosa` nas 3 |
+| Healthcheck do Stirling | — | `curl localhost:8080/api/v1/info/status` a cada 30 s caía no access log vindo de `::1` → nunca estacionaria; origem interna agora é filtrada |
+
+**Pegadinhas medidas na sandbox (mesma imagem `2.13.1`, antes de mexer no
+produção):** sem `filename` o Spring 4 manda para `System.err` (mistura com o
+ruído de aplicação no stdout); o Jetty 12.1 **recusa** o formato antigo
+(`Unsupported code %b` — o padrão deles é `%{client}a - %u %t "%r" %s %O …`);
+sem `%{User-Agent}i` a sonda do OD contaria como uso.
+
+**Provas:** `tests/test_ociosidade.py` **31 → 40 passed** (regressão da
+janela, boot, arquivo de acesso, healthcheck, candidato padrão); ao vivo —
+`docker compose up -d stirling-pdf` recriado com as 3 envs, `curl` real
+gerando linha com UA, ciclo com as 4 `ociosa`, **ensaio de estacionar
+`estacionada=True` + container `Exited (0)`** e religado (`Up … healthy`,
+HTTP 200). **Gate completo: 6535 passed / 17 skipped / 0 failed** (288,92 s).
+
+**Efeito:** a partir do próximo ciclo (15 min), `it-tools`, `cyberchef`,
+`flatnotes` e `stirling-pdf` **dormem sozinhos** após 24 h sem uso, com aviso
+no Telegram e botão Religar no `/admin`.
+
+---
+
 ## [1.48.1] — PASTA `analise/` LIMPA:6 PENDÊNCIAS FECHADAS EM UM TURNO (sem bump) 🜄 (2026-12-10, 12ª parte)
 
 **Resumo:** ordem do dono *"vamos limpar a pasta analise… faça agora a
