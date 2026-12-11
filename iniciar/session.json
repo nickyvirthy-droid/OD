@@ -1,4 +1,21 @@
 {
+  "retomada_2026_12_11_0102": {
+    "updated_at": "2026-12-11T01:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'leia iniciar' (retomada por checkpoint, regra 3).",
+    "estado_medido": {
+      "hora": "11/12 01:02",
+      "boot": "up 11h10 desde 10/12 ~13:52 (desligamento para troca de cabo da HD de midias; reboot-required zerado)",
+      "git": "HEAD == origin/master == 1015d00, arvore limpa (git status vazio)",
+      "od_core": "active; /health status=up com TODOS os checks up (nenhum degraded — nem os_updater, reboot pendente aplicado no boot)",
+      "od_llm": "active",
+      "migracao_filmes": "od-migracao-filmes ativa (transiente, MainPID 11090, desde 10/12 13:56, 11 h, 638 MB)",
+      "containers": "19 up (od-ntfy, od-homebox, od-stirling-pdf healthy, etc.) — Up 11 hours",
+      "txt": "txt.txt (4070 B, 10/12 14:57) = colagem do dono com a tela de configuracoes do app OmegaDrakon no Facebook (Passo 4 da Meta). Sem pedido novo do dono depois do fim de turno 10/12."
+    },
+    "pendencias": "6 abertas em docs/PENDENCIAS.md (regra 32): nº 3 (Fase Nicky no Homebox), nº 6 (Stirling-pdf access log), nº 7 (app x site), nº 8 (Jellyfin) — e no FIM da fila nº 1 (vigia) e nº 5 (Meta/WhatsApp) por ordem dele.",
+    "proximo": "Sequencia (regra 27): proximo turno = nº 6 (Stirling-pdf: ligar o access log do Jetty, exige recriar o container = estado externo, ordem do dono). Antes de agir, confirmar com ele. Registro: iniciar/2026-12-11_conversa_omegadrakon.md (criado na retomada)."
+  },
   "pendencia_4_fase_b_apk_2026_12_10": {
     "updated_at": "2026-12-10T11:55:00-03:00",
     "autor": "OpenCode (MiMo)",
