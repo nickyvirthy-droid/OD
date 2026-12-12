@@ -809,6 +809,21 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       depende do botão no `/admin` (ou do chat). Decisão de produto dele
       (regra 26); só o que ele dispensar entra em `CANDIDATOS_PADRAO`.
 
+- [ ] **Site ainda confuso (dono, 12/12) — modo "uma página por vez"**
+      (reabertura do item "Reorganizar o site" abaixo): *"ainda acho o
+      site confuso, com muitas informações por página"* — medido: **3
+      páginas = 64% do texto do site** (`historico` 2726 · `index` 1682 ·
+      `avatares` 1647); ele marcou **"muitos blocos/seções"** + **"tudo
+      junto (conteúdo que deveria ser página interna)"** e escolheu o
+      fluxo: ele aponta → medição + proposta → ordem dele → reescrever →
+      gate + registro. **ENTREGUE 12/12: a home** (4 grupos numerados +
+      duplicidades retiradas frase a frase, prévia aprovada — CHANGELOG
+      16ª). **Falta:** a próxima página (candidatas medidas: `historico`
+      2726, `avatares` 1647, `ecossistema-systems` 356, `radio-pro` 1333
+      linhas) e a **fase 5** (`radio-pro` + 5 `ecossistema-*`), que
+      continua **só com ordem dele** (regra 26). **Decisão do dono** —
+      sem ordem não se reescreve página.
+
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases
       1+2+3 primeiro") — FEITO 11/12 (fases 1+2+3):** medido antes: **16
