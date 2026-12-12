@@ -12,6 +12,62 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — MENU LATERAL ORGANIZADO EM DOIS GRUPOS: ÂNCORAS DA HOME NA ORDEM DA PÁGINA, OUTRAS PÁGINAS ABAIXO (sem bump) 🜄 (2026-12-12, 17ª parte)
+
+**Pedido:** dono *"o menu lateral quero uma organização melhor. os links da
+pagina principal devem ficar na ordem. exemplo: site#marca,
+site#ecossistema....autenticidade e historico... loja e markeplace são
+outra pagina, vão para baixo."* — continuação do modo **"uma página por
+vez"** (a home tinha saído na 16ª parte).
+
+**O que era (medido no MENU canônico):** 17 itens em fila única, com as
+âncoras da home INTERCALADAS com outras páginas — Loja e Marketplace
+entravam no meio (entre Autenticidade e Histórico) e Plêiade/Sobre
+vinham depois de Legado/Avatares. Não havia rótulo nenhum: tudo parecia
+a mesma coisa.
+
+**O que é agora:** os **mesmos 17 itens** (nenhum link entrou ou saiu),
+em **2 grupos com rótulo**, e a ordem das âncoras **lida do próprio
+`index.html`** (não decorada):
+
+| Grupo | Itens (na ordem) |
+|---|---|
+| **Página principal** | Marca · Ecossistema · Sistemas · Produtos · Autenticidade · **Histórico** · **Plêiade** · **Sobre** |
+| **Outras páginas** | **Loja** · **Marketplace** · ProtoMaps · Rádio Nicky · Verificar peça · Legado · Avatares · Chat |
+| (CTA) | Baixar APK — botão, continua por último |
+
+Antes: `Marca → Ecossistema → Sistemas → Produtos → Autenticidade →
+**Loja → Marketplace** → Histórico → ProtoMaps → Rádio → Verificar peça →
+Legado → **Plêiade** → Avatares → **Sobre** → Chat → Baixar APK`.
+
+**Onde os rótulos aparecem:** nos **DOIS menus** — no painel ⋮ e na
+**barra lateral** (clonados junto dos links, mesma fonte). Recolhida a
+barra, os rótulos somem junto com os rótulos dos itens (contrato do
+`.od-rot`: sobra o ícone). Fonte única: o `grupo` nasce no array `MENU`
+do `site/od-nav.js`; o CSS entrou no `site/od.css`
+(`.od-lateral-links .grupo` + `html.od-lateral-recolhido … { display:none }`
++ `.nav-panel .grupo:first-child`).
+
+**Guardas novas (3 travas + 2 ampliadas):**
+
+- `test_menu_ordenado_pagina_principal_depois_outras` (NOVA) — (a) as
+  âncoras do MENU == as `<section id>` do `index.html` na ordem do
+  arquivo (sem `#download` no meio); (b) **nenhuma outra página antes da
+  última âncora**, e Loja/Marketplace são as duas primeiras outras
+  páginas; (c) os dois rótulos exatos e o CTA por último.
+- `test_site_menu_lateral_injetado_pelo_od_nav` (AMPLIADA) — o array MENU
+  tem `grupo: 'Página principal'` e `grupo: 'Outras páginas'`, o rótulo
+  nasce como `span.grupo` e as 3 regras de CSS existem.
+- `test_menu_canonico_preenche_o_painel_vazio` (AMPLIADA) — o harness do
+  node agora devolve `rotulos_menu`/`rotulos_barra`: **os dois menus
+  renderizam exatamente os 2 rótulos** e a barra segue a ordem pedida
+  (`#sobre` → Loja → Marketplace → Chat → CTA).
+
+**Provas:** `tests/test_api.py` **237 passed**; gate completo: **6548
+passed / 17 skipped / 0 failed (266,92 s)**; ao vivo (`:8000`) —
+`/site/od-nav.js` e `/site/od.css` **200** já com os grupos (o servidor
+lê o repositório direto).
+
 ## [1.48.1] — HOME ENXAGUADA: 9 SEÇÕES CLASSIFICADAS EM 4 GRUPOS + DUPLICIDADES RETIRADAS (sem bump) 🜄 (2026-12-12, 16ª parte)
 
 **Pedido:** dono *"ainda acho o site confuso, com muitas informações por

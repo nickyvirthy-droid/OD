@@ -1131,6 +1131,7 @@ class TestMenuLateralOrion:
         return Path(__file__).resolve().parents[1]
 
     def test_site_menu_lateral_injetado_pelo_od_nav(self) -> None:
+        import re
         raiz = self._raiz()
         css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
         js = (raiz / "site" / "od-nav.js").read_text(encoding="utf-8")
@@ -1138,7 +1139,18 @@ class TestMenuLateralOrion:
         # marca e itens são CLONADOS, não reescritos)
         assert "odLateral" in js and "navPanel" in js
         assert "marca.cloneNode(true)" in js
-        assert "itens[i].cloneNode(true)" in js
+        assert "orig.cloneNode(true)" in js
+        # 12/12 (pedido do dono: "o menu lateral quero uma organização
+        # melhor… os links da pagina principal devem ficar na ordem…
+        # loja e marketplace são outra pagina, vão para baixo"): o MENU
+        # canônico tem os DOIS grupos e o rótulo viaja junto na clonagem.
+        bloco = re.search(r"var MENU = \[(.*?)\n\s*\];", js, re.S)
+        assert bloco, "MENU canônico ausente do od-nav.js"
+        rotulos = re.findall(r"grupo: '([^']+)'", bloco.group(1))
+        assert rotulos == ["Página principal", "Outras páginas"], rotulos
+        assert "rotulo.className = 'grupo'" in js
+        assert ".od-lateral-links .grupo" in css
+        assert "html.od-lateral-recolhido .od-lateral-links .grupo" in css
         assert "od_lateral" in js
         assert "od-com-lateral" in js and "od-lateral-recolhido" in js
         # o CSS estiliza só em tela larga (no celular o ⋮ continua)
@@ -2008,10 +2020,16 @@ setTimeout(() => {
   const barra = registro['odLateral'];
   const hrefs = (el) => el
     ? el.querySelectorAll('a').map((a) => a.getAttribute('href')) : null;
+  // rótulos de grupo (12/12): o span.grupo nasce no MENU canônico e tem
+  // de aparecer nos DOIS menus — no ⋮ e clonado na barra lateral.
+  const rotulos = (el) => el
+    ? el.querySelectorAll('.grupo').map((g) => g.textContent) : null;
   console.log(JSON.stringify({
     auth_me: chamadas.filter((u) => u === '/auth/me').length,
     menu: hrefs(nav),
     barra: hrefs(barra),
+    rotulos_menu: rotulos(nav),
+    rotulos_barra: rotulos(barra),
     itens: barra ? barra.querySelectorAll('a').map((a) => ({
       href: a.getAttribute('href'),
       title: a.title || null,
@@ -2125,6 +2143,21 @@ setTimeout(() => {
         barra = vazio["barra"]
         assert barra and barra[0] == "/site#marca", barra
         assert "/site/legado.html" in barra, barra
+        # 12/12 (pedido do dono): os rótulos de grupo aparecem nos DOIS
+        # menus — nasceram no MENU canônico e viajaram na clonagem.
+        esperado = ["Página principal", "Outras páginas"]
+        assert vazio["rotulos_menu"] == esperado, vazio["rotulos_menu"]
+        assert vazio["rotulos_barra"] == esperado, vazio["rotulos_barra"]
+        # …e a ordem que ele pediu: âncoras da home primeiro (na ordem da
+        # página), loja/marketplace depois; os rótulos não são links.
+        idx = {h: i for i, h in enumerate(barra)}
+        for anc in ("/site#marca", "/site#ecossistema", "/site#sistemas",
+                    "/site#produtos", "/site#autenticidade",
+                    "/site#historico", "/site#pleiade", "/site#sobre"):
+            assert anc in idx, anc
+        assert idx["/site#sobre"] < idx["/site/loja.html"], barra
+        assert idx["/site/loja.html"] < idx["/site/marketplace.html"], barra
+        assert idx["/site#sobre"] < idx["/chat"] < idx["/site#download"], barra
         # na landing a âncora fica relativa à própria página
         landing = self._menu_no_node(tmp_path, False, "vazio", "/site")
         menu_l = landing["menu"]
@@ -2258,6 +2291,49 @@ class TestIconesDoMenuLateral:
         glifos = _json.loads(r.stdout.strip().splitlines()[-1])
         for href, glifo in zip(sorted(hrefs), glifos):
             assert glifo != "•", f"href sem ícone: {href}"
+
+    def test_menu_ordenado_pagina_principal_depois_outras(self) -> None:
+        """12/12, pedido do dono: *"o menu lateral quero uma organização
+        melhor. os links da pagina principal devem ficar na ordem. exemplo:
+        site#marca, site#ecossistema....autenticidade e historico... loja e
+        marketplace são outra pagina, vão para baixo"*.
+
+        Três contratos:
+          (a) as âncoras da home aparecem NA ORDEM DAS SEÇÕES do
+              `index.html` (medido, não decorado) — sem elas no meio;
+          (b) tudo que é OUTRA PÁGINA fica depois de todas as âncoras;
+          (c) os dois rótulos de grupo nascem do MENU (fonte única) e o
+              CTA "Baixar APK" segue sendo o último item."""
+        import re
+        js = self._js()
+        bloco = re.search(r"var MENU = \[(.*?)\n\s*\];", js, re.S)
+        assert bloco, "MENU canônico ausente do od-nav.js"
+        itens = re.findall(
+            r"\{ href: '([^']+)'(?:, rot: '[^']+')?(?:, grupo: '[^']+')?"
+            r"(?:, cta: true)? \}", bloco.group(1))
+        assert len(itens) >= 16, itens
+        # (c, antes) o CTA "Baixar APK" segue sendo o último item
+        assert itens[-1] == "#download", itens[-3:]
+        corpo = itens[:-1]
+        # (a) a ordem das seções do index, lida do arquivo
+        index = (self._raiz() / "site" / "index.html").read_text(
+            encoding="utf-8")
+        secoes = re.findall(r'<section id="([^"]+)">', index)
+        anc = [h[1:] for h in corpo if h.startswith("#")]
+        assert anc == [s for s in secoes if s != "download"], (anc, secoes)
+        # (b) nenhuma página no meio das âncoras: tudo que não é '#' vem
+        #     depois da última âncora
+        pos_ultima_anc = max(i for i, h in enumerate(corpo)
+                             if h.startswith("#"))
+        paginas = [i for i, h in enumerate(corpo) if not h.startswith("#")]
+        assert all(i > pos_ultima_anc for i in paginas), corpo
+        # loja e marketplace (o exemplo dele) são as PRIMEIRAS outras páginas
+        outras = [h for h in corpo if not h.startswith("#")]
+        assert outras[:2] == ["/site/loja.html",
+                              "/site/marketplace.html"], outras
+        # (c) rótulos no MENU, um por bloco
+        rotulos = re.findall(r"grupo: '([^']+)'", bloco.group(1))
+        assert rotulos == ["Página principal", "Outras páginas"], rotulos
 
     def test_icone_do_painel_igual_ao_do_site(self) -> None:
         """Os 4 itens compartilhados (Painel/Chat/Site/Admin) falam a
@@ -2450,7 +2526,7 @@ class TestLegadoFase4:
 
 
 class TestHomeEnxaguada:
-    """Home enxagoad (ordem do dono 12/12: *"ainda acho o site confuso,
+    """Home enxaguada (ordem do dono 12/12: *"ainda acho o site confuso,
     com muitas informações por página"* → *"vou analisar uma página por
     vez"*, *"me mostra antes… não é para perder nenhuma informação, ela só
     precisa ser melhor classificada e retirar as duplicidades"*).

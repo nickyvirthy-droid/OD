@@ -90,7 +90,7 @@ mesmos seletores do od.css).
 CHANGELOG 15ª parte (sem bump), TODO backlog (fase 4 `[x]`; resta só a
 fase 5 opcional), ATRIBUICOES, session.json, esta transcrição, Telegram.
 
-## 3. "ainda acho o site confuso" — modo página a página + home enxagoad (13h4x–14h)
+## 3. "ainda acho o site confuso" — modo página a página + home enxaguada (13h4x–14h)
 
 Pedido do dono: **"ainda acho o site confuso, com muitas informações por
 página"**. Medição das 15 páginas (palavras/títulos): `historico` **2726**,
@@ -148,3 +148,51 @@ ela só precisa ser melhor classificada e retirar as duplicidades"*.
 
 CHANGELOG 16ª parte (sem bump), TODO (modo página a página + home
 fechada), ATRIBUICOES, session.json, esta transcrição, Telegram.
+
+## 4. Menu lateral: âncoras da home na ordem, outras páginas abaixo (14h4x)
+
+Pedido: *"o menu lateral quero uma organização melhor. os links da pagina
+principal devem ficar na ordem. exemplo: site#marca,
+site#ecossistema....autenticidade e historico... loja e markeplace são
+outra pagina, vão para baixo."*
+
+### Como estava (medido)
+
+O MENU canônico (`site/od-nav.js` — fonte única do painel ⋮ **e** da
+barra lateral) tinha **17 itens em fila única, sem rótulo nenhum**, com
+as âncoras da home **intercaladas** com outras páginas:
+
+`Marca → Ecossistema → Sistemas → Produtos → Autenticidade → **Loja →
+Marketplace** → Histórico → ProtoMaps → Rádio → Verificar peça → Legado →
+**Plêiade** → Avatares → **Sobre** → Chat → Baixar APK`
+
+### Como ficou
+
+- **Dois grupos com rótulo**, mesmos 17 itens (nenhum entrou, nenhum
+  saiu): **`Página principal`** (âncoras na ordem das `<section>` do
+  `index.html`: marca, ecossistema, sistemas, produtos, autenticidade,
+  histórico, plêiade, sobre) e **`Outras páginas`** (loja, marketplace,
+  protomaps, rádio, verificação, legado, avatares, chat). CTA "Baixar
+  APK" segue por último.
+- Os rótulos aparecem **nos dois menus** (painel ⋮ e barra lateral,
+  clonados junto dos links) e **somem na barra recolhida** (mesmo
+  contrato do `.od-rot`).
+- Arquivos: `site/od-nav.js` (array `MENU` com `grupo` + reordenação;
+  `menuMontar()` cria o `span.grupo`; `lateralMontar()` percorre os
+  filhos do wrap para clonar rótulo e link juntos) e `site/od.css`
+  (`.od-lateral-links .grupo`, recolhida, `.nav-panel .grupo:first-child`).
+
+### Provas
+
+- `tests/test_api.py` **237 passed** (+1 novo
+  `test_menu_ordenado_pagina_principal_depois_outras` — a ordem é lida do
+  `index.html`, não decorada; +2 ampliados, incluindo o harness do node
+  que agora devolve `rotulos_menu`/`rotulos_barra`).
+- Gate completo: **6548 passed / 17 skipped / 0 failed (266,92 s)**.
+- Ao vivo (`:8000`): `od-nav.js` **200** com os 2 grupos, `od.css` **200**
+  com as 3 regras novas.
+
+### Registro
+
+CHANGELOG 17ª parte (sem bump), ATRIBUICOES, session.json, esta
+transcrição, Telegram.

@@ -18,14 +18,15 @@
 > **nº 3 repactuada 10/12:** o **dono cadastra no Homebox quando a compra
 > chegar** e o assistente verifica se dá para prosseguir.
 > **nº 9 (novo, 12/12):** ele aponta a página — reaberto no mesmo turno do
-> pedido *"ainda acho o site confuso"*; a home já saiu (CHANGELOG 16ª).
+> pedido *"ainda acho o site confuso"*; **já saíram a home (CHANGELOG 16ª)
+> e o menu lateral em 2 grupos (17ª)**.
 
 | # | Entrou em | Pendência | Tipo | Onde está o detalhe |
 |---|---|---|---|---|
 | 3 | 21/11 | **Inventário, próximo passo:** acrescentar ao Homebox o que entra da Fase Nicky (cabos, inversor, painel, casa 24 V) | software (depende do dono informar) | TODO §Inventário |
 | 7 | 02/12 | **App com todas as opções do site** — 3 sub-itens feitos, falta o dono dizer o que ainda falta | decisão do dono | TODO §9 |
 | 8 | 07/12 | **Jellyfin: servidor de vídeos da casa** — bloqueado na definição das bibliotecas | decisão do dono | TODO §9 |
-| 9 | 12/12 | **Site ainda confuso — modo "uma página por vez"** — home (index) **ENTREGUE 12/12** (4 grupos + duplicidades frase a frase, prévia aprovada); falta ele apontar a próxima e a fase 5 (`radio-pro` + 5 `ecossistema-*`) continua só com ordem dele | decisão do dono | TODO §9 (item "Site ainda confuso") |
+| 9 | 12/12 | **Site ainda confuso — modo "uma página por vez"** — home (index) **ENTREGUE 12/12** (4 grupos + duplicidades frase a frase, prévia aprovada) e **menu lateral em 2 grupos** (âncoras da home na ordem da página, outras páginas abaixo — CHANGELOG 16ª+17ª); falta ele apontar a próxima e a fase 5 (`radio-pro` + 5 `ecossistema-*`) continua só com ordem dele | decisão do dono | TODO §9 (item "Site ainda confuso") |
 | 1 | 12/11 | **Comunicação: segundo nó de verdade** — avisar quando o *servidor* cair (vigia em outro aparelho) e decidir o PWA offline. **Canal local `ntfy` ENTREGUE 08/12** (Telegram deixou de ser o único) e **trancado com auth no mesmo dia**; rádio LoRa é compra condicionada. **FIM DA FILA por ordem do dono 10/12** — antes, servidor 100%; Rasp é a escolha (ESP vira sensor); **cadastro no Homebox feito pelo dono 10/12:** `NodeMCU ESP8266` + `Raspberry Pi 3 Model B` *(o "Raspberry Pi 4" era engano — removido, DELETE 204)*; PWA: Funnel do Tailscale já dá HTTPS (decisão: adiar) | software | TODO §Continuidade |
 | 5 | 21/11 | **Conexão com a Meta (WhatsApp Cloud API)** — código pronto desde 21/11; app **OmegaDrakon criado 10/12** (App ID 1909348087168551, WhatsApp + Webhooks adicionados), verify token pronto e challenge 200 provado. **FIM DA FILA por ordem do dono 10/12** — travada na **senha do Facebook** para revelar o App secret (não achada em cofre nem no Google Gerenciador; caminhos: autofill do celular ou redefinir) e depois faltam os 3 valores no `.env` | credencial do dono | TODO §9 + `txt.txt` |
 

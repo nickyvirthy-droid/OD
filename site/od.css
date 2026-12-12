@@ -253,6 +253,7 @@ nav .nav-spacer { margin-left: auto; }
   margin-top: 16px; color: var(--azul); font-size: .68rem;
   letter-spacing: .28em; text-transform: uppercase;
 }
+.nav-panel .grupo:first-child { margin-top: 0; }
 
 /* --- Menu lateral (2026-10-20, formato Órion do dono) -------------------
    A referência dele (Sistema Órion, capturas de 16/10 em analise/) traz
@@ -316,6 +317,18 @@ nav .nav-spacer { margin-left: auto; }
   .od-lateral-links a .od-rot { overflow: hidden; text-overflow: ellipsis; }
   .od-lateral-links a:last-child { border-bottom: 0; }
   .od-lateral-links a:hover { color: var(--azul); }
+  /* Rótulos de grupo (12/12, pedido do dono: *"o menu lateral quero uma
+     organização melhor… os links da pagina principal devem ficar na
+     ordem… loja e marketplace são outra pagina, vão para baixo"*). Os
+     MESMOS rótulos do painel ⋮, clonados pelo od-nav.js (fonte única):
+     "Página principal" (âncoras da home na ordem da página) e "Outras
+     páginas" (loja, marketplace, …). */
+  .od-lateral-links .grupo {
+    display: block; margin-top: 16px; padding-top: 2px;
+    color: var(--azul); font-size: .62rem; font-weight: 700;
+    letter-spacing: .26em; text-transform: uppercase;
+  }
+  .od-lateral-links .grupo:first-child { margin-top: 0; }
   .od-lateral-links a.cta {
     margin-top: 10px; background: var(--azul); color: var(--bg);
     border-radius: 5px; justify-content: center; font-weight: 600;
@@ -331,6 +344,9 @@ nav .nav-spacer { margin-left: auto; }
     justify-content: center; padding: 10px 2px; gap: 0;
   }
   html.od-lateral-recolhido .od-lateral-links a .od-rot { display: none; }
+  /* Recolhida, os rótulos de grupo também saem: sobraria uma tarja de
+     texto de 68px que não cabe (mesmo contrato do .od-rot). */
+  html.od-lateral-recolhido .od-lateral-links .grupo { display: none; }
 
   /* Player da rádio no MENU LATERAL (29/10, pedido do dono: "o player
      deveria ficar no menu lateral, assim iria permanecer tocando enquanto

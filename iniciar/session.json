@@ -1,4 +1,18 @@
 {
+  "menu_lateral_em_dois_grupos_2026_12_12": {
+    "updated_at": "2026-12-12T14:50:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'o menu lateral quero uma organização melhor. os links da pagina principal devem ficar na ordem. exemplo: site#marca, site#ecossistema....autenticidade e historico... loja e markeplace são outra pagina, vão para baixo.' (continuação do modo 'uma página por vez', depois da home enxaguada).",
+    "antes_medido": "MENU canonico (od-nav.js, fonte unica do painel ⋮ e da barra lateral): 17 itens em fila unica SEM rotulo, ancoras da home intercaladas com outras paginas — Marca, Ecossistema, Sistemas, Produtos, Autenticidade, LOJA, MARKETPLACE, Historico, ProtoMaps, Radio, Verificar peca, Legado, PLEIADE, Avatares, SOBRE, Chat, Baixar APK.",
+    "depois": "Mesmos 17 itens (nenhum entrou/saiu), 2 grupos com rotulo, ordem das ancoras LIDA do index.html: 'Página principal' = marca, ecossistema, sistemas, produtos, autenticidade, historico, pleiade, sobre · 'Outras páginas' = loja, marketplace, protomaps, radio, verificacao, legado, avatares, chat · CTA 'Baixar APK' continua por ultimo.",
+    "arquivos": {
+      "site/od-nav.js": "array MENU com 'grupo' no 1o item de cada bloco + reordenado; menuMontar() cria <span class='grupo'>; lateralMontar() percorre os filhos do wrap (nao mais querySelectorAll('a')) para clonar os rotulos junto dos links na barra",
+      "site/od.css": ".od-lateral-links .grupo (+ :first-child), some na recolhida (mesmo contrato do .od-rot), .nav-panel .grupo:first-child"
+    },
+    "provas": "tests/test_api.py 237 passed (+1 novo: test_menu_ordenado_pagina_principal_depois_outras — ancoras do MENU == <section id> do index na ordem do arquivo, nenhuma pagina antes da ultima ancora, loja/marketplace 1as outras, 2 rotulos exatos, CTA por ultimo; +2 ampliados: grupo no array/CSS e harness do node devolvendo rotulos_menu/rotulos_barra = os DOIS menus renderizam os 2 rotulos). Gate completo: 6548 passed / 17 skipped / 0 failed (266,92 s). Ao vivo :8000 — od-nav.js 200 com os grupos, od.css 200 com as 3 regras.",
+    "registro": "CHANGELOG 17a parte (sem bump), ATRIBUICOES, session.json, transcricao do dia, Telegram",
+    "proximo": "Modo 'uma pagina por vez' continua: ele aponta a proxima pagina (candidatas: historico 2726 pal, avatares 1647, ecossistema-systems 356, radio-pro 1333 linhas). Fase 5 (radio-pro + 5 ecossistema-*) so com ordem nova (regra 26). Fila de PENDENCIAS: n9 (site) -> n7 -> n8 -> n3 -> n1 -> n5."
+  },
   "home_enxaguada_grupos_e_dedup_2026_12_12": {
     "updated_at": "2026-12-12T14:05:00-03:00",
     "autor": "OpenCode (MiMo)",

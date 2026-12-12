@@ -818,7 +818,10 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       fluxo: ele aponta → medição + proposta → ordem dele → reescrever →
       gate + registro. **ENTREGUE 12/12: a home** (4 grupos numerados +
       duplicidades retiradas frase a frase, prévia aprovada — CHANGELOG
-      16ª). **Falta:** a próxima página (candidatas medidas: `historico`
+      16ª) **e o menu lateral** (17ª: 2 grupos com rótulo — âncoras da
+      home na ordem das seções do `index`, outras páginas abaixo; antes
+      eram 17 itens em fila única com Loja/Marketplace cortando o bloco
+      da home no meio). **Falta:** a próxima página (candidatas medidas: `historico`
       2726, `avatares` 1647, `ecossistema-systems` 356, `radio-pro` 1333
       linhas) e a **fase 5** (`radio-pro` + 5 `ecossistema-*`), que
       continua **só com ordem dele** (regra 26). **Decisão do dono** —

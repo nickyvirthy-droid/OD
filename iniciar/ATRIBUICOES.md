@@ -9,6 +9,70 @@
 
 ---
 
+## 12/12/2026 (14h4x) — Menu lateral em 2 grupos: âncoras da home na ordem da página, outras páginas abaixo
+
+**Autor:** OpenCode (MiMo). Pedido do dono (continuação do modo "uma
+página por vez", logo após a home enxaguada): *"o menu lateral quero uma
+organização melhor. os links da pagina principal devem ficar na ordem.
+exemplo: site#marca, site#ecossistema....autenticidade e historico...
+loja e markeplace são outra pagina, vão para baixo."*
+
+### O que estava errado (medido)
+
+O MENU canônico (`site/od-nav.js`, fonte única do painel ⋮ **e** da
+barra lateral) tinha **17 itens em fila única, sem rótulo nenhum**, com
+as âncoras da home **intercaladas** com outras páginas:
+
+`Marca → Ecossistema → Sistemas → Produtos → Autenticidade → **Loja →
+Marketplace** → Histórico → ProtoMaps → Rádio → Verificar peça → Legado →
+**Plêiade** → Avatares → **Sobre** → Chat → Baixar APK`
+
+Loja/Marketplace (páginas próprias) cortavam o bloco da home no meio e
+Plêiade/Sobre apareciam depois de Legado/Avatares.
+
+### O que foi feito
+
+- **`site/od-nav.js`** — o array `MENU` ganhou `grupo` no primeiro item
+  de cada bloco e foi reordenado; `menuMontar()` cria o
+  `<span class="grupo">` junto; `lateralMontar()` percorre os **filhos**
+  do wrap (e não mais `querySelectorAll('a')`) para **clonar os rótulos
+  junto** dos links na barra. **Os 17 itens não mudaram** (nenhum entrou,
+  nenhum saiu — só a ordem e o rótulo).
+  - **Página principal** (na ordem lida do `index.html`): Marca ·
+    Ecossistema · Sistemas · Produtos · Autenticidade · Histórico ·
+    Plêiade · Sobre.
+  - **Outras páginas**: Loja · Marketplace · ProtoMaps · Rádio Nicky ·
+    Verificar peça · Legado · Avatares · Chat.
+  - CTA "Baixar APK" continua sendo o último item.
+- **`site/od.css`** — `.od-lateral-links .grupo` (rótulo azul, caixa
+  alta, `.62rem`), `:first-child` sem margem de sobra, some na
+  **recolhida** (mesmo contrato do `.od-rot`), e `.nav-panel .grupo:first-child`
+  para o rótulo inicial do painel ⋮ não herdar a margem.
+
+### Provas
+
+- **`tests/test_api.py` 237 passed** (+1 teste novo, 2 ampliados):
+  - NOVO `test_menu_ordenado_pagina_principal_depois_outras` — as âncoras
+    do MENU == as `<section id>` do `index.html` na ordem do arquivo;
+    nenhuma outra página antes da última âncora; Loja/Marketplace são as
+    duas primeiras outras páginas; 2 rótulos exatos; CTA por último.
+  - AMPLIADO `test_site_menu_lateral_injetado_pelo_od_nav` — `grupo` no
+    array, `span.grupo` no JS, 3 regras de CSS.
+  - AMPLIADO `test_menu_canonico_preenche_o_painel_vazio` — o harness do
+    node agora devolve `rotulos_menu`/`rotulos_barra`: **os dois menus
+    renderizam exatamente os 2 rótulos** (node presente, travou de
+    verdade) e a barra segue a ordem pedida.
+- Ao vivo (`:8000`): `/site/od-nav.js` **200** com os 2 grupos,
+  `/site/od.css` **200** com as 3 regras novas.
+- Gate completo: **6548 passed / 17 skipped / 0 failed (266,92 s)**.
+
+### Registro
+
+CHANGELOG 17ª parte (sem bump), ATRIBUICOES (esta entrada), session.json,
+transcrição do dia, Telegram.
+
+---
+
 ## 12/12/2026 (14h) — Home enxaguada: 9 seções classificadas em 4 grupos + duplicidades retiradas (prévia aprovada)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"ainda acho o site confuso,
