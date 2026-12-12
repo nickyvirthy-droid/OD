@@ -9,6 +9,50 @@
 
 ---
 
+## 12/12/2026 (15h) — Menu lateral: rótulos de grupo retirados (a ordem ficou)
+
+**Autor:** OpenCode (MiMo). Pedido do dono, logo após ver o menu
+reorganizado: *"perfeito. agora vamos resolver as coisas uma por vez,
+como sempre faço, menu lateral, o texto pagina principal e outras paginas
+esta pra mais, não precisa."*
+
+### O que foi feito (arquivos)
+
+- **`site/od-nav.js`** — saíram o campo `grupo` do array `MENU` e o
+  `<span class="grupo">` que o `menuMontar()` criava; `lateralMontar()`
+  volta a clonar **só os links** (`querySelectorAll('a')` — mesma forma
+  do contrato original). O comentário do MENU canônico foi reescrito para
+  registrar **a ordem** (que ficou) e **a retirada** (que ele pediu).
+  **Os 17 itens e a ordem não mudaram nada** em relação à 17ª parte.
+- **`site/od.css`** — saíram as 3 regras que a 17ª parte tinha adicionado
+  (`.od-lateral-links .grupo`, o `:first-child` e a regra da recolhida):
+  a folha **volta byte a byte ao estado anterior**. `.nav-panel .grupo`
+  (linha 252) é **anterior** e de outra superfície — não mexido. O rótulo
+  da **home** (`.sec-grupo`, os 4 grupos da página) **continua**: o pedido
+  foi do menu.
+
+### Provas
+
+- **`tests/test_api.py` 237 passed** — 3 travas atualizadas, todas
+  **invertidas para o "não pode existir"**:
+  - `test_menu_ordenado_pagina_principal_depois_outras` — ordem lida do
+    `index.html` **+ `grupo` ausente do array**;
+  - `test_site_menu_lateral_injetado_pelo_od_nav` — `grupo:` fora do JS,
+    `span.grupo` fora, `.od-lateral-links .grupo` fora do CSS;
+  - `test_menu_canonico_preenche_o_painel_vazio` — o harness do node
+    devolve `rotulos_menu`/`rotulos_barra` e as duas têm de ser **`[]`**
+    (DOM real dos dois menus sem rótulo).
+- Ao vivo (`:8000`): `od-nav.js` **200** sem `grupo:`; `od.css` **200**
+  sem a regra da barra.
+- Gate completo: ver CHANGELOG 18ª parte.
+
+### Registro
+
+CHANGELOG 18ª parte (sem bump), ATRIBUICOES (esta entrada), session.json,
+transcrição do dia, Telegram.
+
+---
+
 ## 12/12/2026 (14h4x) — Menu lateral em 2 grupos: âncoras da home na ordem da página, outras páginas abaixo
 
 **Autor:** OpenCode (MiMo). Pedido do dono (continuação do modo "uma

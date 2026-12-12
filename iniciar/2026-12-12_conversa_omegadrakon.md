@@ -196,3 +196,36 @@ Marketplace** → Histórico → ProtoMaps → Rádio → Verificar peça → Le
 
 CHANGELOG 17ª parte (sem bump), ATRIBUICOES, session.json, esta
 transcrição, Telegram.
+
+## 5. Menu lateral: rótulos tirados, ordem mantida (15h)
+
+Pedido: *"perfeito. agora vamos resolver as coisas uma por vez, como
+sempre faço, menu lateral, o texto pagina principal e outras paginas esta
+pra mais, não precisa."*
+
+- **Saiu:** os rótulos `Página principal` e `Outras páginas` — do menu
+  lateral, do painel ⋮ e do CSS deles.
+- **Ficou:** a ordem inteira da 17ª parte (17 itens; âncoras da home
+  primeiro, na ordem das seções do `index.html`; outras páginas abaixo;
+  CTA por último).
+- **Arquivos:** `site/od-nav.js` (campo `grupo` + `span.grupo` fora;
+  `lateralMontar()` volta a clonar só os links; comentário do MENU
+  reescrito) · `site/od.css` (**volta byte a byte** ao estado anterior à
+  17ª parte). `.nav-panel .grupo` é anterior e de outra superfície — não
+  mexido. O `.sec-grupo` dos 4 grupos da **home** continua: o pedido foi
+  do menu.
+
+### Provas
+
+- `tests/test_api.py` **237 passed** — 3 travas **invertidas** para o
+  "não pode existir": `grupo` ausente do array · `grupo:`/`span.grupo`/
+  `.od-lateral-links .grupo` fora do JS e do CSS · harness do node com
+  `rotulos_menu`/`rotulos_barra` **`[]`** (DOM real dos dois menus).
+- Gate completo: **6548 passed / 17 skipped / 0 failed (278,14 s)**.
+- Ao vivo (`:8000`): `od-nav.js` **200** sem `grupo:`; `od.css` **200**
+  sem a regra da barra.
+
+### Registro
+
+CHANGELOG 18ª parte (sem bump), ATRIBUICOES, session.json, esta
+transcrição, Telegram.

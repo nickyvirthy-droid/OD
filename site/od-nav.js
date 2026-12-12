@@ -26,22 +26,13 @@
 (function () {
   'use strict';
 
-  /* --- 0. MENU CANÔNICO (reorganização do site, fases 1+2, 11/12) -------
-     ÚNICA fonte dos links do menu ⋮. Antes cada página trazia o próprio
-     bloco HTML: 16 páginas com 11 menus DIFERENTES (12/13/14 itens, ordens
-     distintas) e páginas órfãs que ninguém linkava (marketplace, legado,
-     teste-tema, radio-pro). Agora a página só tem o contêiner VAZIO
-     <div class="nav-panel" id="navPanel"></div> e o conteúdo nasce aqui.
-
-     Âncoras: na landing valem "#marca"; em qualquer outra página do site
-     vira "/site#marca" (site multipágina). Itens injetados DEPOIS pelas
-     seções 6: Painel, Homebox e Admin — sempre antes do Chat.
-     ---------------------------------------------------------------------- */
   /* --- 0. MENU CANÔNICO (reorganização do site, fases 1+2, 11/12 —
-     e ORDENADO EM GRUPOS em 12/12, pedido do dono: *"o menu lateral quero
-     uma organização melhor. os links da pagina principal devem ficar na
+     e ORDENADO em 12/12, pedido do dono: *"o menu lateral quero uma
+     organização melhor. os links da pagina principal devem ficar na
      ordem. exemplo: site#marca, site#ecossistema....autenticidade e
-     historico... loja e marketplace são outra pagina, vão para baixo"*).
+     historico... loja e markeplace são outra pagina, vão para baixo"* —
+     e, no mesmo turno, *"o texto pagina principal e outras paginas está
+     pra mais, não precisa"*: a ORDEM ficou, os RÓTULOS de grupo saíram).
      ÚNICA fonte dos links do painel ⋮ e da barra lateral. Antes cada
      página trazia o próprio bloco HTML: 16 páginas com 11 menus
      DIFERENTES (12/13/14 itens, ordens distintas) e páginas órfãs que
@@ -49,21 +40,18 @@
      página só tem o contêiner VAZIO <div class="nav-panel"
      id="navPanel"></div> e o conteúdo nasce aqui.
 
-     GRUPOS (12/12): `grupo` no primeiro item de cada bloco → o rótulo
-     nasce junto (span.grupo) no painel e é CLONADO na barra lateral.
-       1. Página principal — as âncoras da home NA ORDEM DA PÁGINA
-          (marca → ecossistema → sistemas → produtos → autenticidade →
-          histórico → plêiade → sobre; o #download é o CTA do rodapé,
-          botão, não item de lista);
-       2. Outras páginas — loja, marketplace, ProtoMaps, rádio,
-          verificação, legado, avatares, chat (e os injetados Painel /
-          Homebox / Admin entram antes do Chat, como sempre).
+     ORDEM (12/12): primeiro as âncoras da home NA ORDEM DAS SEÇÕES do
+     index (marca → ecossistema → sistemas → produtos → autenticidade →
+     histórico → plêiade → sobre; o #download é o CTA do rodapé, botão,
+     não item de lista); depois as OUTRAS PÁGINAS (loja, marketplace,
+     ProtoMaps, rádio, verificação, legado, avatares, chat — e os
+     injetados Painel / Homebox / Admin entram antes do Chat, como
+     sempre).
      Âncoras: na landing valem "#marca"; em qualquer outra página do site
-     vira "/site#marca" (site multipágina). Itens injetados DEPOIS pelas
-     seções 6: Painel, Homebox e Admin — sempre antes do Chat.
+     vira "/site#marca" (site multipágina).
      ---------------------------------------------------------------------- */
   var MENU = [
-    { href: '#marca', rot: 'Marca', grupo: 'Página principal' },
+    { href: '#marca', rot: 'Marca' },
     { href: '#ecossistema', rot: 'Ecossistema' },
     { href: '#sistemas', rot: 'Sistemas' },
     { href: '#produtos', rot: 'Produtos' },
@@ -71,7 +59,7 @@
     { href: '#historico', rot: 'Histórico' },
     { href: '#pleiade', rot: 'Plêiade' },
     { href: '#sobre', rot: 'Sobre' },
-    { href: '/site/loja.html', rot: 'Loja', grupo: 'Outras páginas' },
+    { href: '/site/loja.html', rot: 'Loja' },
     { href: '/site/marketplace.html', rot: 'Marketplace' },
     { href: '/site/protomaps.html', rot: 'ProtoMaps' },
     { href: '/site/radio.html', rot: 'Rádio Nicky' },
@@ -97,12 +85,6 @@
     wrap.className = 'wrap';
     for (var i = 0; i < MENU.length; i++) {
       var item = MENU[i];
-      if (item.grupo) {                  // rótulo do grupo (12/12)
-        var rotulo = document.createElement('span');
-        rotulo.className = 'grupo';
-        rotulo.textContent = item.grupo;
-        wrap.appendChild(rotulo);
-      }
       var href = item.href.charAt(0) === '#' ? raiz + item.href : item.href;
       var link = document.createElement('a');
       link.setAttribute('href', href);
@@ -406,17 +388,10 @@
   function lateralMontar() {
     if (document.getElementById('odLateral')) return;      // idempotente
     var painel = document.getElementById('navPanel');
-    if (!painel || !document.createElement || !document.body) return;
-    /* A fonte é o filho do painel: o <div class="wrap"> que o menuMontar
-       criou (com os rótulos de grupo) — ou o próprio painel no caso do
-       harness, onde os links são filhos diretos. Percorre os FILHOS (e não
-       querySelectorAll('a')) porque os rótulos .grupo têm de ir junto:
-       12/12 o dono pediu os dois grupos também na barra. */
-    var caixa = (painel.querySelector && painel.querySelector('.wrap')) ||
-      painel;
-    var filhos = caixa.children || [];
-    if (!filhos.length) return;                             // ex.: sem menu
-
+    var itens = painel && painel.querySelectorAll
+      ? painel.querySelectorAll('a') : null;
+    if (!itens || !itens.length) return;                   // ex.: sem menu
+    if (!document.createElement || !document.body) return;
     var marca = document.querySelector('nav .brand');
 
     var aside = document.createElement('aside');
@@ -440,19 +415,10 @@
        da página — defeito real achado e corrigido em 20/10 com render. */
     var links = document.createElement('div');
     links.className = 'od-lateral-links';
-    for (var i = 0; i < filhos.length; i++) {
-      var orig = filhos[i];
-      var tag = orig.tagName ? String(orig.tagName).toLowerCase() : '';
-      if (tag === 'a') {
-        var copia = orig.cloneNode(true);
-        links.appendChild(lateralItem(copia, copia.getAttribute('href') || '',
-                                      (copia.textContent || '').trim()));
-      } else if (orig.className &&
-                 String(orig.className).indexOf('grupo') >= 0) {
-        // rótulo de grupo (Página principal / Outras páginas) — clonado
-        // como está; o CSS da recolhida o esconde junto com os rótulos.
-        links.appendChild(orig.cloneNode(true));
-      }
+    for (var i = 0; i < itens.length; i++) {
+      var copia = itens[i].cloneNode(true);
+      links.appendChild(lateralItem(copia, copia.getAttribute('href') || '',
+                                    (copia.textContent || '').trim()));
     }
     aside.appendChild(links);
     document.body.appendChild(aside);

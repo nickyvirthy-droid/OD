@@ -12,6 +12,48 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — RÓTULOS DE GRUPO RETIRADOS DO MENU (a ordem ficou) (sem bump) 🜄 (2026-12-12, 18ª parte)
+
+**Pedido:** dono, logo depois de ver a 17ª parte: *"perfeito. agora vamos
+resolver as coisas uma por vez, como sempre faço, **menu lateral, o texto
+pagina principal e outras paginas esta pra mais, não precisa**."*
+
+**O que saiu:** os rótulos **`Página principal`** e **`Outras páginas`**
+(do menu lateral, do painel ⋮ e do CSS deles) — **a ordem entregue na
+17ª parte ficou exatamente igual** (âncoras da home primeiro, na ordem
+das seções do `index.html`; outras páginas abaixo; CTA por último).
+
+| | 17ª parte | agora |
+|---|---|---|
+| Ordem dos 17 itens | ✅ a nova | ✅ **igual** |
+| Rótulos de grupo | `Página principal` / `Outras páginas` | **nenhum** |
+| Itens | 17 | 17 (nenhum entrou ou saiu) |
+
+**Arquivos:** `site/od-nav.js` (campo `grupo` do array `MENU` fora, o
+`<span class="grupo">` do `menuMontar()` fora, e `lateralMontar()` volta a
+clonar só os links — o bloco de comentário do MENU canônico foi reescrito
+para registrar a ordem e a retirada) · `site/od.css` (**volta byte a byte
+ao estado anterior à 17ª**: `.od-lateral-links .grupo`, o `:first-child`
+e a regra da recolhida saem; `.nav-panel .grupo` é anterior e de outra
+superfície, fica). O rótulo da **home** (`.sec-grupo`, os 4 grupos da
+página) **não mexe** — o pedido foi do menu.
+
+**Guardas (3 travas atualizadas):**
+
+- `test_menu_ordenado_pagina_principal_depois_outras` — a ordem continua
+  sendo lida do `index.html` e agora **também cobra que `grupo` não
+  exista** no array.
+- `test_site_menu_lateral_injetado_pelo_od_nav` — inverteu: antes cobría
+  os 2 rótulos + 3 regras de CSS, agora **exige que não existam** (`grupo:`
+  fora do JS, `span.grupo` fora, `.od-lateral-links .grupo` fora do CSS).
+- `test_menu_canonico_preenche_o_painel_vazio` — o harness do node devolve
+  `rotulos_menu`/`rotulos_barra` e as duas têm de voltar **`[]`** (os dois
+  menus, DOM real, sem nenhum rótulo).
+
+**Provas:** `tests/test_api.py` **237 passed**; gate completo: **6548
+passed / 17 skipped / 0 failed (278,14 s)**; ao vivo (`:8000`) — `od-nav.js`
+**200** sem `grupo:` e `od.css` **200** sem a regra da barra.
+
 ## [1.48.1] — MENU LATERAL ORGANIZADO EM DOIS GRUPOS: ÂNCORAS DA HOME NA ORDEM DA PÁGINA, OUTRAS PÁGINAS ABAIXO (sem bump) 🜄 (2026-12-12, 17ª parte)
 
 **Pedido:** dono *"o menu lateral quero uma organização melhor. os links da

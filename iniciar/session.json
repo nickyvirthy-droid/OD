@@ -1,5 +1,19 @@
 {
+  "menu_lateral_sem_rotulos_2026_12_12": {
+    "updated_at": "2026-12-12T15:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'perfeito. agora vamos resolver as coisas uma por vez, como sempre faço, menu lateral, o texto pagina principal e outras paginas esta pra mais, não precisa.' -> a ORDEM da 17a parte ficou, os ROTULOS de grupo sairam.",
+    "o_que_saiu": "'Página principal' e 'Outras páginas' — do menu lateral, do painel ⋮ e do CSS deles. 17 itens, ordem identica (ancoras da home na ordem das secoes do index, outras paginas abaixo, CTA por ultimo).",
+    "arquivos": {
+      "site/od-nav.js": "campo 'grupo' do array MENU fora; <span class='grupo'> do menuMontar() fora; lateralMontar() volta a clonar so os links (querySelectorAll('a')); comentario do MENU canonico reescrito registrando a ordem e a retirada",
+      "site/od.css": "volta byte a byte ao estado anterior a 17a (.od-lateral-links .grupo, :first-child e regra da recolhida saem). .nav-panel .grupo (linha 252) e anterior, de outra superficie — nao mexido. .sec-grupo (rotulos da HOME) continua: o pedido foi do menu."
+    },
+    "provas": "tests/test_api.py 237 passed — 3 travas invertidas para o 'nao pode existir' (grupo ausente do array; grupo:/span.grupo/.od-lateral-links .grupo fora; harness do node com rotulos_menu/rotulos_barra == []). Gate completo: 6548 passed / 17 skipped / 0 failed (278,14 s). Ao vivo :8000 — od-nav.js 200 sem grupo:, od.css 200 sem a regra da barra.",
+    "registro": "CHANGELOG 18a parte (sem bump), ATRIBUICOES, session.json, transcricao do dia, Telegram",
+    "proximo": "Modo 'uma pagina por vez' continua: ele aponta a proxima pagina (candidatas: historico 2726 pal, avatares 1647, ecossistema-systems 356, radio-pro 1333 linhas). Fase 5 (radio-pro + 5 ecossistema-*) so com ordem nova (regra 26). Fila de PENDENCIAS: n9 (site) -> n7 -> n8 -> n3 -> n1 -> n5."
+  },
   "menu_lateral_em_dois_grupos_2026_12_12": {
+    "nota": "RÓTULOS desfeitos no mesmo turno (pedido 'está pra mais, não precisa') — ver menu_lateral_sem_rotulos_2026_12_12. A ORDEM entregue aqui permanece.",
     "updated_at": "2026-12-12T14:50:00-03:00",
     "autor": "OpenCode (MiMo)",
     "pedido": "Dono: 'o menu lateral quero uma organização melhor. os links da pagina principal devem ficar na ordem. exemplo: site#marca, site#ecossistema....autenticidade e historico... loja e markeplace são outra pagina, vão para baixo.' (continuação do modo 'uma página por vez', depois da home enxaguada).",
