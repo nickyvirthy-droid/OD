@@ -12,6 +12,46 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — SITE FASE 4: LEGADO CONSERTADO — FONTE, LINK, BOTÃO, MENU + TEMA (sem bump) 🜄 (2026-12-12, 15ª parte)
+
+**Resumo:** ordem do dono *"faça o 4, consetar legado"* → os 4 defeitos
+apontados na comparação de 11/12 fechados + **1 achado no caminho**
+(regra 25), todos com trava nova.
+
+| Defeito (medido 11/12) | Antes | Depois |
+|---|---|---|
+| Fonte `Inter` | declarada no `body`, **nunca importada** (caía no system font) | importada do Google Fonts (mesmo padrão das outras páginas) |
+| Link morto | `/site/legado_consolidado.md` **nasceu morto** no commit `a622a90` — era o **único** link interno morto do site inteiro (varredura medida) | `site/legado_consolidado.md` criado = cópia **byte a byte** de `docs/LEGADO_CONSOLIDADO.md` (`cmp` OK; docs é a fonte) |
+| Botão ↑ | `display:none` inline vencia a classe `.visivel` que o od-nav.js aplica — o círculo nunca aparecia | botão **canônico** do od.css, antes do od-nav.js como nas outras páginas |
+| Sem menu | única página sem contêiner `navPanel`, com cabeçalho e rodapé próprios | nav + contêiner **vazio** + rodapé **byte a byte** do `NAV`/`RODAPE` do gerador |
+| **+ tema (achado no caminho)** | paleta com **UMA porta** (só o aparelho): tema claro explícito → `--text` claro sobre fundo claro (**texto invisível**); tema escuro em aparelho claro → fundo continuava claro | `--text` → `--texto` (o od.css já o tema nas 3 portas) + `--ok`/`--err` nas **duas** portas claras com os **mesmos seletores** do od.css |
+
+**Guardas novas (teste = contrato):** `TestLegadoFase4` (4 travas:
+Inter importada, markdown vivo + cópia fiel, ↑ sem `display:none` +
+ordem relativa ao script, portas de tema) · `test_links_internos_vivos`
+(varre href/src `/site/*` das 15 páginas — o link nasce morto de novo e
+a trava cai) · as travas com exceção **perderam a exceção**:
+`test_menu_unico_…` exige contêiner nas **15** páginas (era 15−legado) e
+`test_rodape_identico_…` não pula mais o legado.
+
+**No caminho (regra 25):** `main { padding }` da página virou
+`main.wrap { padding: 130px 24px 70px }` (classe vence elemento — a
+mesma trava das páginas verificação/loja; os 130px passam a nav fixa);
+`.badge.warn` usava `var(--warn)`, que **não existe em lugar nenhum**
+(classe sem uso, removida); reset `*` e regra `footer` duplicados do
+od.css saíram; `meta description` nova no padrão das outras páginas.
+
+**Provas:** `test_api.py` **233 passed**; gate completo: **6544
+passed / 17 skipped / 0 failed (291,64 s)**; ao vivo (`:8000`, lê o
+repo) — `/site/legado.html` **200** com os 4 marcadores (contêiner
+vazio, rodapé canônico, `family=Inter`, link do markdown) e 1 `toTop`,
+`/site/legado_consolidado.md` **200 `text/markdown`** com o conteúdo
+certo.
+
+**Fica (só com ordem dele):** fase 5 **opcional** — reduzir
+`radio-pro.html` (1328 linhas = 25% do site) e decidir se as 5
+`ecossistema-*` viram uma página só.
+
 ## [1.48.1] — SITE REORGANIZADO: MENU ÚNICO, ÓRFÃS FECHADAS, RODAPÉ/TÍTULO/VERSÃO UNIFICADOS (sem bump) 🜄 (2026-12-11, 14ª parte)
 
 **Resumo:** pedido do dono *"7 faça uma comparação do que existe nos dois…

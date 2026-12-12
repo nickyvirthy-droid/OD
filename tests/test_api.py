@@ -2222,17 +2222,19 @@ class TestIconesDoMenuLateral:
         assert {"/site/marketplace.html", "/site/legado.html"} <= hrefs, hrefs
         assert len(hrefs) >= 16, len(hrefs)
         assert "rot: 'Baixar APK'" in bloco.group(1)   # o CTA é item, não sobra
-        # …e NENHUMA página tem link de menu estático (fonte única)
+        # …e NENHUMA página tem link de menu estático (fonte única) — e
+        # desde a fase 4 (12/12) TODAS têm o contêiner: o legado era a
+        # última sem menu e entrou junto com o rodapé canônico.
         paginas = 0
         for pagina in sorted((self._raiz() / "site").glob("*.html")):
             html = pagina.read_text(encoding="utf-8")
             m = re.search(r'<div class="nav-panel"[^>]*>(.*?)</div>', html, re.S)
-            if not m:
-                continue        # legado: sem contêiner (fase 4 cuida dele)
+            assert m, f"{pagina.name}: sem contêiner do menu (fase 4)"
             paginas += 1
             assert "<a" not in m.group(1), f"{pagina.name}: menu estático voltou"
             assert "od-nav.js" in html and "nav-toggle" in html, pagina.name
-        assert paginas >= 14, paginas       # 15 páginas − legado
+        assert paginas >= 15, paginas       # as 15 páginas do site
+        # (16 era antes da fase 2; teste-tema.html saiu de site/)
         # glifos: MENU + os injetados (Painel/Admin/Homebox)
         import shutil as _shutil
         import subprocess as _subprocess
@@ -2349,18 +2351,102 @@ class TestSiteUnificado:
 
     def test_rodape_identico_em_todas_as_paginas(self) -> None:
         """UM rodapé só, byte a byte. O canônico vive no gerador do
-        ecossistema (fonte compartilhada com as 5 páginas geradas);
-        `legado.html` fica de fora até a fase 4 (design próprio)."""
+        ecossistema (fonte compartilhada com as 5 páginas geradas). A
+        exceção do `legado.html` (design próprio) SAIU na fase 4
+        (12/12): o rodapé dele é o mesmo bloco, byte a byte."""
         import re
         from tools.gerar_ecossistema import RODAPE
         m = re.search(r'<footer class="site">.*?</footer>', RODAPE, re.S)
         assert m, "RODAPE sem bloco canônico"
         bloco = m.group(0)
         for pagina in sorted((self._raiz() / "site").glob("*.html")):
-            if pagina.name == "legado.html":
-                continue
             html = pagina.read_text(encoding="utf-8")
             assert bloco in html, f"{pagina.name}: rodapé ≠ canônico"
+
+
+    def test_links_internos_vivos(self) -> None:
+        """Nenhum href/src `/site/*` aponta para arquivo que não existe.
+
+        Medido na fase 4 (12/12): o site inteiro tinha UM link morto —
+        `/site/legado_consolidado.md`, que nasceu morto no commit
+        a622a90 (o link entrou no HTML; o arquivo, nunca)."""
+        import re
+        site = self._raiz() / "site"
+        mortos = []
+        for pagina in sorted(site.glob("*.html")):
+            html = pagina.read_text(encoding="utf-8")
+            for alvo in set(re.findall(r'(?:href|src)="(/site/[^"?#]*)"', html)):
+                nome = alvo[len("/site/"):] or "index.html"
+                if not (site / nome).exists():
+                    mortos.append((pagina.name, alvo))
+        assert not mortos, f"links/ assets mortos: {mortos}"
+
+
+class TestLegadoFase4:
+    """Fase 4 da reorganização (ordem do dono 12/12: *"faça o 4,
+    consertar legado"*).
+
+    Os 4 defeitos apontados na comparação site × app, um por trava:
+      (a) fonte `Inter` usada no body mas NUNCA importada (caía no
+          system font de quem não tem a fonte);
+      (b) link morto `/site/legado_consolidado.md` (nasceu morto no
+          commit a622a90 — o arquivo nunca foi criado);
+      (c) botão ↑ morto (`display:none` inline que a classe `.visivel`
+          do od.css não vencia);
+      (d) única página ainda SEM o menu canônico (fase 1) e com rodapé
+          próprio (fase 3).
+    No caminho (regra 25) apareceu um quinto, achado ao ler a folha: a
+    paleta do legado tinha UMA porta de tema (só o aparelho) — o botão
+    de tema injetado deixava texto claro sobre fundo claro no claro
+    explícito, e o escuro explícito em aparelho claro mantinha o fundo
+    claro. A página agora segue as portas do od.css.
+    """
+
+    @staticmethod
+    def _html() -> str:
+        return (Path(__file__).resolve().parents[1] / "site" / "legado.html"
+                ).read_text(encoding="utf-8")
+
+    def test_fonte_inter_importada(self) -> None:
+        html = self._html()
+        assert "family=Inter" in html, "body usa 'Inter' sem importar a fonte"
+        assert "font-family: 'Inter'" in html
+
+    def test_markdown_vivo_e_copia_fiel(self) -> None:
+        """O link da versão Markdown aponta para arquivo que EXISTE e é
+        cópia byte a byte de `docs/LEGADO_CONSOLIDADO.md` (docs é a
+        fonte; a cópia em site/ existe só para o site servi-la)."""
+        raiz = Path(__file__).resolve().parents[1]
+        assert '/site/legado_consolidado.md' in self._html()
+        publicado = raiz / "site" / "legado_consolidado.md"
+        canonico = raiz / "docs" / "LEGADO_CONSOLIDADO.md"
+        assert publicado.is_file(), "link do markdown nasceu morto de novo"
+        assert canonico.is_file()
+        assert publicado.read_bytes() == canonico.read_bytes(), (
+            "site/legado_consolidado.md divergiu de docs/ — copie de novo")
+
+    def test_botao_topo_canonico_sem_display_none(self) -> None:
+        """O ↑ é o botão canônico do od.css: a classe `.visivel` (que o
+        od-nav.js liga ao rolar) é quem o mostra — o `display:none`
+        inline antigo vencia qualquer classe e o círculo nunca aparecia."""
+        html = self._html()
+        assert html.count('id="toTop"') == 1
+        assert '<button class="to-top" id="toTop"' in html
+        assert "display:none" not in html
+        # …e ele vem ANTES do od-nav.js (sem defer), que é quem o liga.
+        assert html.index('id="toTop"') < html.index(
+            '<script src="/site/od-nav.js">')
+
+    def test_paleta_nas_duas_portas_claras_do_od_css(self) -> None:
+        """As portas de tema do od.css vencem o :root da página (0,2,0 >
+        0,1,0); os extras da página (--ok/--err) nascem nas duas portas
+        claras — e o --text antigo (que o od.css não tem) foi renomeado
+        para --texto, que o od.css já tema certo."""
+        html = self._html()
+        assert ':root:not([data-theme="dark"])' in html
+        assert ':root[data-theme="light"]' in html
+        assert "var(--text)" not in html, "--text sem porta de tema"
+        assert "var(--warn)" not in html, "--warn não existe em lugar nenhum"
 
 
 class TestRespiroDoMainAbaixoDaNav:

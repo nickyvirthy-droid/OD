@@ -9,6 +9,62 @@
 
 ---
 
+## 12/12/2026 (13h3x) — Site fase 4: legado.html consertado (fonte, link, botão, tema)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"faça o 4, consetar legado"* —
+ordem explícita para a **fase 4** da reorganização (fases 1-3 entregues em
+11/12). Antes, *"o que falta agora"* → lista viva entregue no chat.
+
+### Arquivos
+
+- **`site/legado.html` (reescrito, conteúdo intacto):** nav + contêiner
+  vazio do menu canônico (byte a byte do `NAV` do gerador) e rodapé
+  canônico byte a byte (`RODAPE`); `Inter` **importada** do Google Fonts
+  (antes era só declarada); `main.wrap { padding: 130px 24px 70px }`
+  (trava das páginas verificação/loja); ↑ canônico do od.css **sem**
+  `display:none` inline; `meta description` nova. Saíram: cabeçalho
+  próprio, rodapé próprio, reset `*` duplicado, regra `footer` morta e
+  `.badge.warn` (usava `var(--warn)`, inexistente, classe sem uso).
+- **`site/legado_consolidado.md` (novo):** cópia byte a byte de
+  `docs/LEGADO_CONSOLIDADO.md` — o link do HTML nasceu morto no commit
+  `a622a90` (arquivo nunca criado); docs continua sendo a fonte.
+- **`tests/test_api.py`:** `test_menu_unico_…` — legado sem `continue`
+  (todas as 15 páginas exigidas com contêiner); `test_rodape_identico_…`
+  — exceção do legado removida; nova classe **`TestLegadoFase4`**
+  (Inter, markdown vivo + cópia fiel, ↑ canônico, portas de tema);
+  novo **`test_links_internos_vivos`** (varre href/src `/site/*` de
+  todas as páginas).
+
+### Defeito extra achado e corrigido no mesmo turno (regra 25)
+
+A paleta do legado tinha **UMA porta de tema** (só o aparelho): com o
+botão de tema injetado, tema **claro** explícito deixava `--text` claro
+sobre fundo claro (texto invisível) e tema **escuro** em aparelho claro
+mantinha o fundo claro. Corrigido: `--text` → `--texto` (o od.css já o
+tema nas 3 portas) + extras `--ok`/`--err` nas duas portas claras com
+os **mesmos seletores** do od.css (`:root:not([data-theme="dark"])` e
+`:root[data-theme="light"]`).
+
+### O que ficou pronto e validado
+
+1. **4 defeitos da fase 4 fechados** (fonte, link, botão, menu) + o
+   quinto (tema) achado no caminho.
+2. **Provas:** `test_api.py` **233 passed**; ao vivo — `/site/legado.html`
+   200 com contêiner vazio + rodapé canônico + `family=Inter` + 1 toTop,
+   `/site/legado_consolidado.md` **200 text/markdown**; gate completo em
+   `docs/CHANGELOG.md` 15ª parte.
+3. Varredura: o legado era o **único** link interno morto do site
+   inteiro (agora há trava cobrando o site todo).
+
+### Próximo passo
+
+**Fase 5 (opcional) só com ordem do dono** (regra 26): reduzir
+`radio-pro.html` (1328 linhas = 25% do site) e decidir as 5
+`ecossistema-*`. Sequência da fila (regra 27): **nº 7** (app com todas as
+opções do site — depende dele dizer o que falta) ou o que ele escolher.
+
+---
+
 ## 11/12/2026 (02h1x) — Site reorganizado (fases 1+2+3): menu único, órfãs fechadas, rodapé/título/versão unificados
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"7 faça uma comparação do que

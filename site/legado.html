@@ -4,71 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Legado — Consolidação Canônica — Omega Drakon</title>
+<meta name="description" content="Bússola do núcleo da marca Omega Drakon: identidade viva, consolidações técnicas canônicas, história dos projetos predecessors (Nicky Virthy, Nicky, NV, Nexus), mapa de duplicações e aviso permanente de segurança.">
 <link rel="icon" href="/site/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site/od.css">
-<script src="/site/od-nav.js" defer></script>
 <style>
+  /* Só o que é específico desta página (paleta âmbar, seções, cards).
+     Nav, rodapé, "voltar ao topo" e o MENU vêm do od.css/od-nav.js —
+     fase 4 da reorganização (12/12): esta era a única página ainda com
+     cabeçalho próprio, rodapé próprio e nenhum menu. */
   :root {
+    /* Escuro desta página. O CLARO vem do od.css: as portas de tema são
+       dele (aparelho / escolha explícita) e vencem este :root por
+       especificidade. Só ficam aqui os extras âmbar/verde/vermelho, que
+       o od.css não tem com este nome — e eles também nascem nas DUAS
+       portas claras. Antes a paleta tinha UMA porta (só o aparelho) e o
+       botão de tema injetado deixava texto claro sobre fundo claro. */
     --bg: #06080f; --bg2: #0c1120; --bg3: #111830;
-    --text: #e8eaf0; --muted: #7a839a; --border: #1c2440;
+    --texto: #e8eaf0; --muted: #7a839a; --border: #1c2440;
     --accent: #f59e0b; --ok: #34d399; --err: #f87171;
   }
   @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #F4F6FB; --bg2: #FFFFFF; --bg3: #E9EEF7;
-      --text: #131722; --muted: #5B6478; --border: #D5DCEA;
-      --accent: #F59E0B; --ok: #0F766E; --err: #B91C1C;
-    }
+    :root:not([data-theme="dark"]) { --ok: #0F766E; --err: #B91C1C; }
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root[data-theme="light"] { --ok: #0F766E; --err: #B91C1C; }
+
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--bg); color: var(--text); min-height: 100dvh;
     -webkit-font-smoothing: antialiased; line-height: 1.6;
   }
-  header {
-    position: sticky; top: 0; z-index: 30;
-    padding: 12px 20px; background: var(--bg2);
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 16px;
-  }
-  header a { color: var(--text); text-decoration: none; font-weight: 700; }
-  header a:hover { color: var(--accent); }
-  header h1 { font-size: 15px; font-weight: 600; margin: 0; color: var(--muted); }
-  main { max-width: 960px; margin: 0 auto; padding: 20px; display: grid; gap: 16px; }
+  /* main.wrap e NUNCA main: o od.css tem `.wrap { padding: 0 24px }` —
+     classe vence elemento (o mesmo defeito das páginas verificação e
+     loja, corrigido em 20/10). Os 130px de topo passam a nav fixa
+     (63px) com folga; o 24px horizontal mantém a calha. */
+  .wrap { max-width: 960px; }
+  main.wrap { padding: 130px 24px 70px; display: grid; gap: 16px; }
+  main > h1 { font-size: clamp(1.3rem, 3vw, 1.7rem); letter-spacing: .06em; color: var(--texto); }
   section { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
   section h2 { font-size: 1.1rem; margin-bottom: 12px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-  section h3 { font-size: 0.95rem; margin: 16px 0 8px; color: var(--text); }
+  section h3 { font-size: 0.95rem; margin: 16px 0 8px; color: var(--texto); }
   table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 12px 0; }
   th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
   th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
   code { background: var(--bg3); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 0.85rem; }
   pre { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; font-size: 0.8rem; line-height: 1.5; }
-  pre code { background: none; padding: 0; color: var(--text); }
+  pre code { background: none; padding: 0; color: var(--texto); }
   .card { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 8px 0; }
   .card .k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
   .card .v { font-size: 0.95rem; font-weight: 600; margin-top: 4px; color: var(--accent); }
   .warning { background: rgba(245,158,11,0.15); border: 1px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
   .warning strong { color: var(--accent); }
   .muted { color: var(--muted); font-size: 0.9rem; }
+  .nota { margin-top: 14px; color: var(--muted); font-size: 0.85rem; }
+  .nota a { color: var(--accent); }
   .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; background: var(--bg3); border: 1px solid var(--border); color: var(--muted); }
   .badge.ok { color: var(--ok); border-color: var(--ok); }
-  .badge.warn { color: var(--warn); border-color: var(--warn); }
   .toc { display: grid; gap: 8px; margin-bottom: 16px; }
   .toc a { color: var(--accent); text-decoration: none; font-weight: 500; }
   .toc a:hover { text-decoration: underline; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-  footer { text-align: center; padding: 24px; color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--border); margin-top: 24px; }
   ul { margin-left: 1.2rem; }
   li { margin: 6px 0; }
 </style>
 </head>
 <body>
-<header>
-  <a href="/"><img src="/site/simbolo_minimo.png" alt="OD" style="width:22px;height:22px;vertical-align:-4px"></a>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
+    <div class="nav-spacer"></div>
+    <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navPanel"><span class="dots">&#8942;</span></button>
+  </div>
+</nav>
+<div class="nav-panel" id="navPanel"></div>
+
+<main class="wrap">
   <h1>Legado Omega Drakon — Consolidação Canônica</h1>
-</header>
-<main>
+
   <section>
     <h2>Visão Geral</h2>
     <p>Este documento é a <strong>bússola</strong> para o núcleo da marca Omega Drakon e a história dos projetos predecessores (Nicky Virthy, Nicky, NV, Nexus). O canônico que manda hoje é <code>/home/alex/Legado/OMEGA_DRAKON/</code> e o repositório Git do projeto atual.</p>
@@ -195,14 +209,36 @@
       <li><strong>Auditoria de segurança:</strong> <a href="#seguranca">§5</a> (avisos de segredos).</li>
       <li><strong>Desenvolvimento:</strong> <a href="#referencias">§7</a> (onde o código bebe da fonte).</li>
     </ul>
+    <p class="nota"><a href="/site/legado_consolidado.md">Ver a versão Markdown deste documento</a>
+      (cópia servida de <code>docs/LEGADO_CONSOLIDADO.md</code>, sincronizada por teste) ·
+      Criado em: 2026-11-09 · Baseado em: <code>/home/alex/Legado/00_MAPA_DO_LEGADO.md</code></p>
   </section>
-
-  <footer>
-    <p>Assinatura: OD // CORE · Criado em: 2026-11-09</p>
-    <p>Baseado em: <code>/home/alex/Legado/00_MAPA_DO_LEGADO.md</code></p>
-    <p><a href="/site/legado_consolidado.md" style="color:var(--accent)">Ver versão Markdown (docs/LEGADO_CONSOLIDADO.md)</a></p>
-  </footer>
-  <button id="toTop" class="to-top" title="Voltar ao topo" style="display:none;position:fixed;bottom:24px;right:24px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--bg);border:none;cursor:pointer;font-size:1.2rem;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:100">↑</button>
 </main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-brand">
+      <img src="/site/simbolo_minimo.png" alt="OD">
+      <span>OMEGA DRAKON</span>
+    </div>
+    <p class="f-sig">Interface Viva: Nicky Virthy &nbsp;·&nbsp; Arquiteto: Alex Projeti &nbsp;·&nbsp; Assinatura: OD // CORE</p>
+    <div class="f-links">
+      <a href="/site#marca">Marca</a>
+      <a href="/site#ecossistema">Ecossistema</a>
+      <a href="/site#historico">Histórico</a>
+      <a href="/site/protomaps.html">ProtoMaps</a>
+      <a href="/site/loja.html">Loja</a>
+      <a href="/site/marketplace.html">Marketplace</a>
+      <a href="/site/verificacao.html">Verificar peça</a>
+      <a href="/site/avatares.html">Avatares</a>
+      <a href="/chat">Chat</a>
+    </div>
+    <p class="f-slogan">Tecnologia que respira.</p>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Voltar ao topo" title="Voltar ao topo">&#8593;</button>
+
+<script src="/site/od-nav.js"></script>
 </body>
 </html>
