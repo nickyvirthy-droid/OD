@@ -831,6 +831,27 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       **Restam (só com ordem dele): fase 4** — consertar `legado.html`
       (fonte, link morto, botão ↑, ganhar menu); **fase 5 (opcional)** —
       reduzir `radio-pro` e decidir as 5 `ecossistema-*`.
+      **[x] Fase 4 ENTREGUE 12/12** (ordem *"faça o 4, consertar
+      legado"*): `Inter` importada, `/site/legado_consolidado.md`
+      criado (cópia byte a byte de `docs/LEGADO_CONSOLIDADO.md`), ↑
+      canônico sem `display:none`, nav + rodapé canônicos — e um
+      **defeito extra achado e corrigido**: a paleta tinha UMA porta de
+      tema (claro explícito deixava texto invisível; escuro em aparelho
+      claro mantinha fundo claro). Guardas novas: `TestLegadoFase4` +
+      `test_links_internos_vivos` (o site todo sem link morto). Resta
+      só a **fase 5 (opcional)**.
+      **12/12 — dono: *"ainda acho o site confuso, com muitas informações
+      por página"* → reaberto como modo novo (ordem dele: *"vou analisar
+      uma página por vez"*).** Medição das 15 páginas (palavras/títulos):
+      **`historico` 2726**, **`index` 1682 com 44 títulos** (mais sumário
+      que home), **`avatares` 1647** = **64% de todo o texto do site
+      (6055/9471)**; as outras 12 estão na faixa normal (85–356).
+      O que incomoda ele (escolha dele): **muitos blocos/seções** +
+      **tudo junto (conteúdo que deveria ser página própria)**. Fluxo:
+      ele aponta a página → medição + proposta → ordem dele → reescrever
+      (resumo curto no topo, detalhe recolhido), gate + registro por
+      parte. **Fase 5 (`radio-pro` + 5 `ecossistema-*`) entra nesse
+      mesmo fluxo.**
 
 - [x] **Cache vazava resposta entre contas — CORRIGIDO 08/12 (nasceu do
       experimento do I1).** A chave do `LLMCache` e do `SemanticCache` era
