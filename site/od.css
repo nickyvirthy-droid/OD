@@ -472,6 +472,34 @@ blockquote footer { margin-top: 12px; color: var(--muted); font-size: .8rem;
 .pleiade-note { margin-top: 26px; color: var(--muted); font-size: .9rem;
   border-top: 1px dashed var(--border-lit); padding-top: 18px; }
 
+/* --- Rótulos de grupo da home (12/12, "ainda acho o site confuso") ------
+   A home trazia 9 seções empilhadas sem dizer a que pertenciam — a ordem
+   já era a certa, faltava o rótulo. Agora cada grupo abre com uma linha
+   numerada (01 · A Marca … 04 · Pessoas & App). Aprovação do dono na
+   prévia site/preview-index.html (mesmo dia). */
+.sec-grupo { display: flex; align-items: center; gap: 16px; margin-bottom: 30px; }
+.sec-grupo b {
+  font-family: 'Orbitron', sans-serif; font-size: .74rem; font-weight: 700;
+  letter-spacing: .3em; text-transform: uppercase; color: var(--azul);
+  white-space: nowrap;
+}
+.sec-grupo span {
+  color: var(--muted); font-size: .78rem; letter-spacing: .06em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sec-grupo::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+
+/* Rostos da Plêiade: as 7 fichas viraram retrato + nome + cargo (a frase
+   de cada perfil é idêntica a avatares.html — medida frase a frase em
+   12/12; a ficha completa continua a um clique). */
+.pleiade-rosto { text-align: center; padding: 22px 14px; }
+.pleiade-rosto img {
+  width: 76px; height: 76px; border-radius: 50%; display: block;
+  margin: 0 auto 12px; background: var(--bg2);
+}
+.pleiade-rosto h3 { margin: 0 0 6px; }
+.pleiade-rosto .ficha-cargo { display: block; }
+
 /* --- Download ---------------------------------------------------------- */
 .dl-card {
   background: linear-gradient(160deg, rgba(0,136,255,.10), var(--bg2) 55%);

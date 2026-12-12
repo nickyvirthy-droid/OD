@@ -12,6 +12,70 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — HOME ENXAGUADA: 9 SEÇÕES CLASSIFICADAS EM 4 GRUPOS + DUPLICIDADES RETIRADAS (sem bump) 🜄 (2026-12-12, 16ª parte)
+
+**Pedido:** dono *"ainda acho o site confuso, com muitas informações por
+página"* → escolheu o modo **"vou analisar uma página por vez"** e apontou
+a primeira: *"pra mim a primeira coisa que aparece é um menu lateral
+esquerdo, uma barra fixa superior e a primeira página que acredito ser a
+index"* → antes de mexer: *"me mostra antes como fica, **não é para perder
+nenhuma informação**, ela só precisa ser **melhor classificada** e
+**retirar as duplicidades**"* → **prévia `site/preview-index.html`
+aprovada por ele** e só então publicada (a prévia foi removida; 404
+conferido — o `index.html` original ficou intacto até a aprovação).
+
+**Medição (as 15 páginas):** `historico` 2726 pal · **`index` 1682 / 44
+títulos** · `avatares` 1647 = **64% do texto do site (6055/9471)**; as
+outras 12 entre 85–356. O que ele marcou que incomoda: **muitos
+blocos/seções** + **tudo junto (conteúdo que deveria ser página interna)**.
+
+| | antes | depois |
+|---|---|---|
+| Palavras | 1682 | **1427** (−15%) |
+| Títulos | 44 | 39 |
+| Blocos | 184 | **133** (−28%) |
+| Linhas | 455 | 376 |
+| Classificação | 9 seções empilhadas, sem rótulo | **4 grupos numerados** |
+
+**Classificação (a ordem já era a certa — faltava o rótulo):** `01 · A
+Marca` → `02 · O Sistema` (ecossistema, plataforma, produtos) → `03 · A
+Prova` (autenticidade, histórico) → `04 · Pessoas & App` (plêiade,
+download) → Sobre. **Os 9 `id` permanecem**, então os **18 itens do MENU
+canônico** continuam todos válidos. CSS novo no `od.css`: `.sec-grupo` +
+`.pleiade-rosto`.
+
+**Duplicidades retiradas — cada uma medida frase a frase, com destino:**
+
+| Saiu da home | Continua em (medido) |
+|---|---|
+| 5 cards de `#sistemas` (Orquestrador, IA Local, Histórico&RAG, App·Chat·Telegram·Voz, IoT) — 100% das frases | `ecossistema-systems.html` |
+| 7 frases das fichas da Plêiade (nome, cargo e frase dos 7) | `avatares.html` — as fichas viraram **retrato + nome + cargo** clicáveis (`.pleiade-rosto`, 4×2, 8ª célula "Fichas completas →") |
+| card grande do App em `#produtos` — mesmos fatos | `#download` (links, ~26 MB, versionCode) |
+| frase de `#sobre` — idêntica palavra por palavra | card 01 de `#marca` |
+
+**Ficou o que é único** (não existe em outra página): intro da
+plataforma, `132 Actions` (guarda de número único), Auto-Reparo, Control
+Bridge, stack, note da Plêiade (modo "Auto" + política de vedação) e as
+seções de marca/produtos/autenticidade/histórico intactas. Restaram **4
+frases repetidas com outra página, todas listadas na trava** (regra de
+ouro da Tríade, final da stack, e as 2 do card de download — o CTA
+precisa do texto à vista).
+
+**Guardas novas (`TestHomeEnxaguada`, 3 travas):** rótulos + as 9 âncoras
+do menu · **varredura frase a frase da home contra as outras 15 páginas**
+com lista medida de 4 (nasce uma 5ª duplicidade e a trava cai) · as 7
+fichas só como retratos que vão para `avatares.html#perfil` (a ficha
+completa não pode voltar p/ home).
+
+**Provas:** `test_api.py` **236 passed**; gate completo: **6547 passed /
+17 skipped / 0 failed (260,92 s)**; ao vivo (`:8000`) —
+`/site/index.html` **200** com os 4 rótulos e 8 rostos, prévia **404**
+(deletada).
+
+**Próxima página: ele aponta** (candidatas medidas: `historico` 2726,
+`avatares` 1647, `ecossistema-systems` 356, `radio-pro` 1333 linhas). A
+**fase 5** (`radio-pro` + 5 `ecossistema-*`) entra nesse mesmo fluxo.
+
 ## [1.48.1] — SITE FASE 4: LEGADO CONSERTADO — FONTE, LINK, BOTÃO, MENU + TEMA (sem bump) 🜄 (2026-12-12, 15ª parte)
 
 **Resumo:** ordem do dono *"faça o 4, consetar legado"* → os 4 defeitos

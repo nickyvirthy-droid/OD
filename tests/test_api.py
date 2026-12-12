@@ -2449,6 +2449,111 @@ class TestLegadoFase4:
         assert "var(--warn)" not in html, "--warn não existe em lugar nenhum"
 
 
+class TestHomeEnxaguada:
+    """Home enxagoad (ordem do dono 12/12: *"ainda acho o site confuso,
+    com muitas informações por página"* → *"vou analisar uma página por
+    vez"*, *"me mostra antes… não é para perder nenhuma informação, ela só
+    precisa ser melhor classificada e retirar as duplicidades"*).
+
+    Três contratos:
+      (a) as 9 seções seguem classificadas em 4 rótulos numerados (a ordem
+          já era a certa, faltava o rótulo) — e os 9 `id` intactos, porque
+          são as âncoras dos 18 itens do MENU canônico;
+      (b) a home não repete frases que já existem em outra página do site
+          (medido frase a frase em 12/12) — só as 4 da lista medida;
+      (c) as 7 fichas da Plêiade viraram retrato+nome+cargo clicáveis,
+          apontando para avatares.html (a ficha completa continua a 1 clique).
+    """
+
+    @staticmethod
+    def _raiz() -> Path:
+        return Path(__file__).resolve().parents[1]
+
+    @classmethod
+    def _html(cls) -> str:
+        return (cls._raiz() / "site" / "index.html").read_text(encoding="utf-8")
+
+    def test_quatro_rotulos_e_nove_ancoras_do_menu(self) -> None:
+        import re
+        html = self._html()
+        rotulos = re.findall(r"<b>(\d\d · [^<]+)</b>", html)
+        assert rotulos == ["01 · A Marca", "02 · O Sistema", "03 · A Prova",
+                           "04 · Pessoas &amp; App"], rotulos
+        # as âncoras do MENU canônico (od-nav.js) continuam todas vivas
+        ids = re.findall(r'<section id="([^"]+)">', html)
+        assert ids == ["marca", "ecossistema", "sistemas", "produtos",
+                       "autenticidade", "historico", "pleiade", "download",
+                       "sobre"], ids
+        assert html.count('class="sec-grupo"') == 4
+
+    def test_nao_repete_frase_que_ja_existe_em_outra_pagina(self) -> None:
+        """Varre frase a frase (>=6 palavras) da home contra as outras 15
+        páginas. Medido em 12/12: sobraram 4 — todas com motivo, listadas
+        aqui. Se uma quinta aparecer, a trava cai: ou é duplicidade nova
+        (tira da home) ou é texto novo que passou a ser repetido (atualize
+        a lista SÓ com causa medida)."""
+        import html as _html
+        import re
+        site = self._raiz() / "site"
+
+        def texto(bruto: str) -> str:
+            bruto = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", bruto,
+                           flags=re.S)
+            return re.sub(r"\s+", " ", _html.unescape(
+                re.sub(r"<[^>]+>", " ", bruto))).strip()
+
+        def norm(s: str) -> str:
+            return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9à-ú ]", "",
+                                              s.lower())).strip()
+
+        medidas = {norm(s) for s in (
+            # 1) regra de ouro do card Tríade (o enunciado canônico)
+            "Qualquer iniciativa que não respeite essa tríade não pertence "
+            "ao ecossistema.",
+            # 2) final da linha de stack do #sistemas
+            "Tudo em hardware próprio — nenhum dado de conversa sai da "
+            "casa.",
+            # 3+4) descrição do app no card de download (o CTA precisa do
+            #      texto à vista; os links/tamanho/versão são exclusivos)
+            "App Omega Drakon A Plêiade no bolso.",
+            "Chat em streaming, vozes por perfil, comandos de voz, push e "
+            "auto-atualização que só instala builds com hash conferido.",
+        )}
+        alheias = {p.name: norm(texto(p.read_text(encoding="utf-8")))
+                   for p in sorted(site.glob("*.html"))
+                   if p.name != "index.html"}
+        html = self._html()
+        secoes = dict(re.findall(r'<section id="([^"]+)">(.*?)</section>',
+                                 html, flags=re.S))
+        fora = []
+        for sid, corpo in secoes.items():
+            for frase in re.split(r"(?<=[.!?…])\s+", texto(corpo)):
+                if len(frase.split()) < 6:
+                    continue
+                n = norm(frase)
+                if n in medidas:
+                    continue
+                repetida = [nome for nome, txt in alheias.items() if n in txt]
+                if repetida:
+                    fora.append((sid, repetida[0], frase[:90]))
+        assert not fora, f"frases repetidas na home: {fora}"
+
+    def test_pleiade_em_retratos_que_vao_para_a_ficha(self) -> None:
+        import re
+        html = self._html()
+        rostos = re.findall(
+            r'<a class="card pleiade-rosto" href="/site/avatares\.html'
+            r'(#[a-z]+)?">', html)
+        assert len(rostos) == 8, rostos          # 7 perfis + "Fichas completas"
+        assert all(r for r in rostos[:7])        # cada perfil na sua âncora
+        assert rostos[7] == ""                   # o 8º aponta p/ a página
+        for perfil in ("nicky", "regulus", "luma", "vox", "athenae", "nyx",
+                       "nexus"):
+            assert f"/site/avatares.html#{perfil}" in html, perfil
+        # as fichas com frase sumiram da home (a frase está em avatares)
+        assert 'class="ficha"' not in html, "ficha completa voltou p/ home"
+
+
 class TestRespiroDoMainAbaixoDaNav:
     """Defeito reportado pelo dono (20/10): "página verificação está
     muito alta, está cortando o texto" — e ele confirmou "loja também".

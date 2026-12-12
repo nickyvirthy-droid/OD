@@ -89,3 +89,62 @@ mesmos seletores do od.css).
 
 CHANGELOG 15ª parte (sem bump), TODO backlog (fase 4 `[x]`; resta só a
 fase 5 opcional), ATRIBUICOES, session.json, esta transcrição, Telegram.
+
+## 3. "ainda acho o site confuso" — modo página a página + home enxagoad (13h4x–14h)
+
+Pedido do dono: **"ainda acho o site confuso, com muitas informações por
+página"**. Medição das 15 páginas (palavras/títulos): `historico` **2726**,
+`index` **1682 com 44 títulos**, `avatares` **1647** = **64% de todo o
+texto do site**; as outras 12 entre 85 e 356.
+
+Perguntado o que incomoda, ele marcou: **"muitos blocos e seções"** +
+**"tudo junto (páginas internas)"** — e escolheu o fluxo: **"vou analisar
+uma página por vez"**.
+
+### Como ele vê (correção minha)
+
+Disse: *"você sabe que não enxergo como você. pra mim a primeira coisa que
+aparece é um menu lateral esquerdo, uma barra fixa superior e a primeira
+página que acredito ser a index"* → medido: em tela ≥1024px o site tem
+**lateral fixa de 236px com ~20 itens** (formato Órion dele, injetada pelo
+od-nav.js) + **barra superior de 62px** (marca + tema) + **index**. Duas
+coisas que eu não tinha visto assim: são **dois menus visíveis ao mesmo
+tempo** e a home é a primeira tela dele.
+
+### Index — prévia aprovada antes de publicar
+
+Pedido: *"me mostra antes como fica, não é para perder nenhuma informação,
+ela só precisa ser melhor classificada e retirar as duplicidades"*.
+
+- **Prévia** `site/preview-index.html` publicada em `:8000`, com o
+  `index.html` original intacto; ele **aprovou** no menu de opções.
+- **Classificação:** 4 rótulos de grupo — `01 · A Marca`, `02 · O Sistema`
+  (ecossistema, plataforma, produtos), `03 · A Prova` (autenticidade,
+  histórico), `04 · Pessoas & App` (plêiade, download). **A ordem das 9
+  seções já era a certa — faltava o rótulo.** Os 9 `id` permanecem, então
+  os 18 itens do menu canônico seguem válidos.
+- **Duplicidades retiradas, frase a frase** (cada saída com destino
+  medido): 5 cards de `#sistemas` → `ecossistema-systems.html` (100%);
+  7 frases das fichas da Plêiade → `avatares.html` (nome, cargo e frase
+  dos 7); card grande do App em `#produtos` → `#download` (mesmos fatos);
+  frase de `#sobre` → card 01 de `#marca` (idêntica palavra por palavra).
+- **Rostos:** as 7 fichas viraram retrato + nome + cargo clicáveis
+  (`.pleiade-rosto`, 4×2, 8ª célula "Fichas completas →").
+- **Ficou o único:** intro da plataforma, `132 Actions` (guarda de número
+  único), Auto-Reparo, Control Bridge, stack, note da Plêiade.
+
+### Provas
+
+- Prévia aprovada **antes** da publicação; `index.html` escrito só depois.
+- `test_api.py`: **233 passed** com a home nova (rodapé/menu/versão/
+  toTop/links vivos — travas da fase 4 cobrindo a home).
+- Ao vivo: `/site/index.html` **200** com os 4 rótulos e 8 rostos;
+  prévia removida (**404** conferido).
+- Gate completo: ver CHANGELOG 16ª parte.
+- **Correção:** a fase 4 estava registrada mas **não commitada** — o
+  commit saiu nesta rodada (`04e8d93`), junto com o push.
+
+### Registro
+
+CHANGELOG 16ª parte (sem bump), TODO (modo página a página + home
+fechada), ATRIBUICOES, session.json, esta transcrição, Telegram.

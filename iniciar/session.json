@@ -1,4 +1,22 @@
 {
+  "home_enxaguada_grupos_e_dedup_2026_12_12": {
+    "updated_at": "2026-12-12T14:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'ainda acho o site confuso, com muitas informações por página' -> escolheu o modo 'vou analisar uma página por vez' e apontou a primeira (a index, que ele vê com menu lateral + barra fixa). Antes de mexer pediu: 'me mostra antes como fica, não é para perder nenhuma informação, ela só precisa ser melhor classificada e retirar as duplicidades' -> PREVIA APROVADA no chat e so depois publicada.",
+    "medicao": "15 paginas: historico 2726 pal, index 1682/44 titulos, avatares 1647 = 64% do texto do site (6055/9471); outras 12 entre 85-356. O que incomoda ele: muitos blocos/secoes + tudo junto (conteudo que deveria ser pagina interna).",
+    "entregue": {
+      "grupos": "4 rotulos na home (01 A Marca, 02 O Sistema, 03 A Prova, 04 Pessoas & App) — a ordem das 9 secoes ja era a certa; os 9 id continuam, logo os 18 itens do MENU canonico seguem validos",
+      "dedup_frase_a_frase": "5 cards de #sistemas (Orquestrador, IA Local, Historico&RAG, App-Chat-Telegram-Voz, IoT) 100% identicos em ecossistema-systems.html; 7 frases das fichas da Pleiade (nome+cargo+frase dos 7) em avatares.html; card grande do App em #produtos = mesmos fatos do #download; frase de #sobre identica palavra por palavra ao card 01 de #marca",
+      "rostos": "7 fichas -> retrato + nome + cargo clicaveis (classe .pleiade-rosto, 4x2, 8a celula 'Fichas completas ->')",
+      "ficou_unico": "intro da plataforma, 132 Actions (guarda de numero unico), Auto-Reparo, Control Bridge, stack, note da Pleiade (modo Auto + politica de vedacao), marca/produtos/autenticidade/historico intatos",
+      "od_css": ".sec-grupo + .pleiade-rosto sairam da previa e foram para a folha canonica"
+    },
+    "previa": "site/preview-index.html servida ao vivo em :8000, aprovada por ele ANTES da publicacao; removida depois (404 conferido). index.html atual intacto ate a aprovacao.",
+    "provas": "tests/test_api.py: 233 passed com a home nova; ao vivo /site/index.html 200 com os 4 rotulos e 8 rostos; 455 -> 376 linhas, 1682 -> 1427 pal, 44 -> 39 titulos, 184 -> 133 blocos",
+    "registro": "CHANGELOG 16a parte (sem bump), TODO (modo pagina a pagina + home fechada), ATRIBUICOES, session.json, transcricao do dia, Telegram",
+    "proximo": "Modo 'uma pagina por vez' continua: ele aponta a proxima (candidatas medidas: historico 2726, avatares 1647, ecossistema-systems 356, radio-pro 1333 linhas). Fase 5 (radio-pro + 5 ecossistema-*) entra nesse mesmo fluxo. Fila de PENDENCIAS: n7 -> n8 -> n3 -> n1 -> n5.",
+    "gate": "ver CHANGELOG 16a parte"
+  },
   "site_fase_4_legado_consertado_2026_12_12": {
     "updated_at": "2026-12-12T13:40:00-03:00",
     "autor": "OpenCode (MiMo)",

@@ -9,6 +9,65 @@
 
 ---
 
+## 12/12/2026 (14h) — Home enxaguada: 9 seções classificadas em 4 grupos + duplicidades retiradas (prévia aprovada)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"ainda acho o site confuso,
+com muitas informações por página"* → ele escolheu o modo **"vou analisar
+uma página por vez"** e apontou a primeira: *"pra mim a primeira coisa que
+aparece é um menu lateral esquerdo, uma barra fixa superior e a primeira
+página que acredito ser a index"* → **index.html**. Antes de mexer:
+*"me mostra antes como fica, não é para perder nenhuma informação, ela só
+precisa ser melhor classificada e retirar as duplicidades"* → **prévia
+aprovada no chat** e só então publicada.
+
+### Medição (as 15 páginas, para ele escolher)
+
+`historico` 2726 pal · **`index` 1682 pal / 44 títulos** · `avatares`
+1647 · as outras 12 entre 85 e 356. **3 páginas = 64% do texto do site**
+(6055/9471). O que ele marcou que incomoda: **muitos blocos/seções** +
+**tudo junto (conteúdo que deveria ser página interna)**.
+
+### O que foi feito (arquivos)
+
+- **`site/index.html` (reescrito a partir da prévia, 455 → 376 linhas):**
+  - **4 rótulos de grupo** — `01 · A Marca` / `02 · O Sistema` /
+    `03 · A Prova` / `04 · Pessoas & App` (a ordem das 9 seções já era a
+    certa; faltava o rótulo). Os 9 `id` continuam, então **os 18 itens do
+    menu canônico seguem todos válidos**.
+  - **Duplicidades retiradas, cada uma medida frase a frase:**
+    5 cards de `#sistemas` (Orquestrador, IA Local, Histórico&RAG,
+    App·Chat·Telegram·Voz, IoT) — 100% das frases idênticas em
+    `ecossistema-systems.html`; as **7 frases das fichas** da Plêiade —
+    nome, cargo e frase dos 7 medidos em `avatares.html`; o **card grande
+    do App** em `#produtos` — mesmos fatos do `#download` logo abaixo; e
+    a frase de `#sobre` idêntica palavra por palavra ao card 01 de `#marca`.
+  - **Rostos:** as 7 fichas viraram retrato + nome + cargo clicáveis
+    (gaveta `pleiade-rosto`, 4×2 com o 8º cel sendo "Fichas completas →").
+  - **Ficou o que é único:** intro da plataforma, `132 Actions` (guarda
+    de número único), Auto-Reparo, Control Bridge, stack, note da Plêiade
+    (modo "Auto" + política de vedação), marca/produtos/autenticidade/
+    histórico intatos.
+- **`site/od.css`:** `.sec-grupo` (rótulos) + `.pleiade-rosto` (rostos) —
+  regras saíram da prévia e foram para a folha canônica.
+
+### Provas
+
+- Prévia `site/preview-index.html` servida ao vivo (`:8000`) e aprovada
+  por ele **antes** da publicação; removida depois (404 conferido).
+- `tests/test_api.py`: **233 passed** com a home nova (rodapé canônico,
+  menu vazio, versão única, toTop, links internos vivos — as travas da
+  fase 4 cobrindo a home junto).
+- Ao vivo: `/site/index.html` **200** com os 4 rótulos e 8 rostos.
+- Gate completo: ver CHANGELOG 16ª parte.
+
+### Registro
+
+CHANGELOG 16ª parte (sem bump), TODO (modo página a página + home
+fechada), ATRIBUICOES (esta entrada), session.json, transcrição do dia,
+Telegram.
+
+---
+
 ## 12/12/2026 (13h3x) — Site fase 4: legado.html consertado (fonte, link, botão, tema)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"faça o 4, consetar legado"* —

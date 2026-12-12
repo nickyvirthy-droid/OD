@@ -852,6 +852,21 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       (resumo curto no topo, detalhe recolhido), gate + registro por
       parte. **Fase 5 (`radio-pro` + 5 `ecossistema-*`) entra nesse
       mesmo fluxo.**
+      **[x] 1ª página do modo ENTREGUE 12/12 — a `index.html` (pedido
+      *"me mostra antes… não perder nenhuma informação, só melhor
+      classificar e retirar as duplicidades"* → prévia
+      `site/preview-index.html` **aprovada por ele** e publicada):**
+      4 rótulos de grupo (`01 A Marca` / `02 O Sistema` / `03 A Prova` /
+      `04 Pessoas & App` — a ordem já era a certa, faltava o rótulo; os 9
+      `id` seguem, logo os 18 itens do menu valem) + duplicidades
+      **medidas frase a frase** e retiradas (5 cards de `#sistemas` →
+      `ecossistema-systems.html`; 7 frases das fichas → `avatares.html`;
+      card do App em `#produtos` → `#download`; frase de `#sobre` →
+      card 01 de `#marca`) + 7 fichas viraram retrato+nome+cargo
+      clicáveis. **1682 → 1427 pal, 44 → 39 títulos, 184 → 133 blocos,
+      455 → 376 linhas.** CSS novo no `od.css`: `.sec-grupo` e
+      `.pleiade-rosto`. `test_api.py` 233 passed; ao vivo 200 com os 4
+      rótulos; prévia removida (404). **Próxima página: ele aponta.**
 
 - [x] **Cache vazava resposta entre contas — CORRIGIDO 08/12 (nasceu do
       experimento do I1).** A chave do `LLMCache` e do `SemanticCache` era
