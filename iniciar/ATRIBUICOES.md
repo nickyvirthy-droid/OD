@@ -7717,3 +7717,8 @@ HD e deixe só os .7z, liberando ~3,2 GB."*
 **Registro:** `LEIA-ME.txt` da cópia atualizado (a observação antiga dizia
 que as pastas abertas ainda estavam lá) e `iniciar/session.json` com a
 chave `pastas_abertas_apagadas_hd_2026_12_14`. HD segue montada.
+
+**Desmontada em 14/12/2026 16:27** por ordem do dono (`umount /mnt/backups`
+com o `SUDO_PASSWORD` do `.env` por pipe, `rc=0`). `mount` não mostra mais a
+HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
+`iniciar/session.json`. A HD pode ser desconectada com segurança.
