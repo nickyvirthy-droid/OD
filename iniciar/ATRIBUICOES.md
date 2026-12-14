@@ -9,6 +9,92 @@
 
 ---
 
+## 14/12/2026 (10h) — Tema fixo escuro em tudo + paleta oficial (site + painel)
+
+**Autor:** OpenCode (MiMo). Pedido do dono (fechando o ciclo de 12/12):
+*"olhe a documentação do sistema, la tem as cores, o site não é
+confiavel"* + escopo **"tudo"** (site + painel) + ordem anterior
+*"vamos manter a cor do sistema sem ficar mudando de claro para escuro"*.
+
+### Trabalho encontrado na árvore (regra 23 — origem não identificada)
+
+Ao entrar a árvore não estava limpa (último commit `6efa6b8`, 12/12
+15h): **trabalho sem commit de 12/12 à noite (mtimes 19:39–23:03) e
+13/12**, nenhuma sessão registrou. Mantido e completado (não revertido):
+
+- **`site/od.css`** — 2 portas claras fora, `:root` com as 5 canônicas;
+- **`site/od-nav.js`** — seção do tema fora, `/auth/me` virou
+  `sessaoIniciar()`;
+- **`site/legado.html`** — retintado para as canônicas;
+- **`tests/test_api.py`** — `TestTemaClaroEscuro` → `TestTemaFixoEscuro`;
+- **`docs/PENDENCIAS.md`** — nº 10–17 abertas (lançadas 13/12);
+- **`conhecimento/cores_sistema.md`** (novo) — paleta + secundárias;
+- **`memory/rag.py`** — `conhecimento/` no corpus do RAG + piso léxico
+  adaptativo (0.47 HashEmbedding / 0.399 sentence-transformers).
+
+**Medido antes de continuar:** site ✅ (0 portas claras) · **painel ❌**
+· **loja/verificacao/radio-pro/protomaps ❌** · chip vivo do od.css com
+`#22C55E`/`#EF4444` (case-sensitive: checagem em minúsculas tinha
+passado batido — corrigido no mesmo turno, regra 25).
+
+### O que foi feito agora (arquivos modificados)
+
+- **`integrations/api/server.py`** — `_TEMA_PAINEL_CSS` +
+  `_TEMA_PAINEL_VARS` (paleta CLARA + botão `#odTema` + `data-theme`)
+  apagados; `_com_tema` injeta só FORMATO ÓRION + `<script src>` do
+  admin.js; `:root` das 3 páginas → paleta do sistema (`#0A0A0A/
+  #111111/#171717`, `#F2F2F2`, `#9aa3b2`, `#2C2C2C`, accent
+  **`#0088FF`** no lugar do âmbar `#F59E0B`, `--ok #00D47E`,
+  `--err #FF0000`, `--warn #FFB800`) + `color-scheme: dark`; status
+  (WS `#22c55e`→`#00D47E`, `#f85149`×5→`#FF0000`, bloqueadas
+  `#e74c3c`→`#FF0000`, estação `#e67e22`→`#FFB800`, box do vigia→âmbar
+  oficial), ícones de KPI nas secundárias documentadas, glow azul.
+- **`site/admin.js`** — seção `od-tema` inteira (linhas 20–130: botão
+  `odTema`, ciclo, `od_theme`, sync `/profile/preferences`, matchMedia)
+  fora; cabeçalho reescrito (1 seção: formato-Órion). `node --check` ok.
+- **`site/od.css`** — chip vivo: `#22C55E`→`#00D47E`,
+  `#EF4444`→`#FF0000` (+glows); **`--sucesso` `#00C853`→`#00D47E`**
+  (Verde Sistema — um verde só no sistema).
+- **`site/loja.html`** — pills `disponivel`/`vendida` →
+  `var(--sucesso)`/`var(--aviso)` + soft (mesmo padrão do
+  `.registrada`); fallback do `.estado.err` → `#FF0000`.
+- **`site/verificacao.html`** — trio (`#37d67a/#ffb02e/#ff5c5c`) →
+  `#00D47E/#FFB800/#FF0000`; `rgba()` dos selos iguais.
+- **`site/radio-pro.html`** — 21 fallbacks `var(--line,…)`
+  (`#3a3a3a`/`#333`) → `#2C2C2C`; status JS `#e74c3c`→`#FF0000`,
+  `#e0a526`→`#FFB800`, `#9fd3a8`→`#00D47E`.
+- **`site/protomaps.html`** — `#121212`→`#111111`, `#2a2a2a`→`#2C2C2C`.
+- **`tests/test_api.py`** — trava nova
+  `test_painel_sem_tema_claro_e_com_paleta_oficial` (fonte sem
+  `prefers-color-scheme`/`#F59E0B`/`#F4F6FB`, admin.js sem
+  `odTema`/`od_theme`/`/profile/preferences`, 3 páginas SERVIDAS sem
+  porta de tema e com `--accent: #0088FF`/`--bg: #0A0A0A`/
+  `color-scheme: dark`) + 4 comentários de teste que ficaram falsos.
+- **`tools/resumo_semanal.py`** — **regra 25 (achado no caminho):**
+  `avaliar_alertas` passa a usar `d["quando"]` (relógio da coleta, o
+  mesmo do `montar_texto`) em vez do relógio de parede — os 2 testes
+  `test_main_*` eram bomba de tempo (fixture fixa de 13/12 avaliada
+  contra "agora" dava "migração parada há 14 h"). **13/13** do arquivo.
+- **`conhecimento/cores_sistema.md`** — `--sucesso` documentado como
+  `#00D47E`; **`docs/PENDENCIAS.md`** nº 10 (site+painel entregues,
+  APP resta); **`docs/ANALISE_SISTEMA_TODO.md`** checkbox 14/12.
+
+### Provas
+
+- `tests/test_api.py` **231 passed** (+1 trava); `test_resumo_semanal`
+  **13/13**; gate completo: **[preencher]**.
+- Ao vivo: `/site/od.css` já servia `#00D47E` (estáticos vêm do disco);
+  painel depende do restart verde (regra 7.3) — prova pós-restart na
+  transcrição do dia.
+
+### Registro
+
+CHANGELOG 19ª (sem bump), session.json (`tema_fixo_escuro_tudo_
+2026_12_14`), transcrição `2026-12-14_conversa_omegadrakon.md`,
+PENDENCIAS nº 10, TODO §9, Telegram (regra 15).
+
+---
+
 ## 12/12/2026 (15h) — Menu lateral: rótulos de grupo retirados (a ordem ficou)
 
 **Autor:** OpenCode (MiMo). Pedido do dono, logo após ver o menu

@@ -1,4 +1,28 @@
 {
+  "tema_fixo_escuro_tudo_2026_12_14": {
+    "updated_at": "2026-12-08T10:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (fechando o ciclo de 12/12): 'olhe a documentação do sistema, la tem as cores, o site não é confiavel' + escopo 'tudo' (site + painel) + ordem anterior 'vamos manter a cor do sistema sem ficar mudando de claro para escuro'. Tema ESCURO FIXO em tudo, sem botão, paleta = manual de identidade §4-5 (5 canônicas) + secundárias do nº 10 (conhecimento/cores_sistema.md).",
+    "o_que_saiu": "Tema claro de TODAS as superfícies: (a) painel — _TEMA_PAINEL_CSS/_VARS (paleta clara + #odTema + data-theme) apagados do server.py, seção od-tema inteira do admin.js (botão/ciclo/od_theme/sync /profile/preferences), 3 páginas com color-scheme: dark e paleta idêntica à do site (accent #0088FF em vez do âmbar #F59E0B); (b) site — as 2 portas claras do od.css já estavam fora (trabalho encontrado na árvore de 12/12, origem não identificada, com od-nav.js/legado/test_api); (c) cores fora da paleta: loja (pills), verificacao (trio+selos), radio-pro (21 bordas + 3 status JS), protomaps (cinzas), chip vivo do od.css (#22C55E/#EF4444 → #00D47E/#FF0000 — passaram batido em checagem minúscula), --sucesso #00C853 → Verde Sistema #00D47E (um verde só).",
+    "arquivos": {
+      "integrations/api/server.py": "_TEMA_PAINEL_CSS/_VARS fora; _com_tema injeta só FORMATO+admin.js (docstring); :root das 3 páginas → paleta do sistema + color-scheme: dark; status (WS verde, bloqueada/erro #FF0000, estação #FFB800, vigia âmbar), ícones de KPI nas secundárias, glow azul",
+      "site/admin.js": "seção od-tema (linhas 20-130) fora; cabeçalho reescrito (uma seção: formato-Órion); node --check verde",
+      "site/od.css": "chip vivo #22C55E/#EF4444 → #00D47E/#FF0000; --sucesso → #00D47E (+soft)",
+      "site/loja.html": "pills disponivel/vendida → var(--sucesso)/var(--aviso)+soft; fallback .estado.err → #FF0000",
+      "site/verificacao.html": "trio da página → #00D47E/#FFB800/#FF0000; rgba() dos selos iguais",
+      "site/radio-pro.html": "21 fallbacks var(--line,…) → #2C2C2C; #e74c3c→#FF0000, #e0a526→#FFB800, #9fd3a8→#00D47E",
+      "site/protomaps.html": "#121212→#111111, #2a2a2a→#2C2C2C",
+      "tests/test_api.py": "trava nova test_painel_sem_tema_claro_e_com_paleta_oficial (fonte + 3 páginas servidas) + 4 comentários falsos corrigidos",
+      "tools/resumo_semanal.py": "regra 25: avaliar_alertas usa d['quando'] (relógio da coleta) em vez do relógio de parede — test_main era bomba de tempo",
+      "docs/PENDENCIAS.md": "nº 10: SITE+PAINEL entregues, APP Flutter resta",
+      "docs/ANALISE_SISTEMA_TODO.md": "checkbox do tema ENTREGUE 14/12 em §9/backlog",
+      "conhecimento/cores_sistema.md": "--sucesso documentado como #00D47E (Verde Sistema)",
+      "iniciar/": "CHANGELOG 19ª, ATRIBUICOES, session.json, transcrição 14/12, Telegram"
+    },
+    "provas": "tests/test_api.py 231 passed (+1 trava). Gate completo: [preencher]. test_resumo_semanal 13/13 após o fix da bomba de tempo. Ao vivo: /site/od.css já servia #00D47E (estáticos lidos do disco); painel depende do restart verde (regra 7.3) com prova pós-restart.",
+    "registro": "CHANGELOG 19a parte (sem bump), ATRIBUICOES, session.json, transcricao 14/12, PENDENCIAS n10, TODO, Telegram",
+    "proximo": "Restart verde do od-core (regra 7.3) para o painel nascer com a paleta nova + prova (PID/NRestarts//health/journal). Fila PENDENCIAS: n9 (site, ele aponta a próxima página) -> n10 (APP) -> n11 -> n12 -> n13 -> n7 -> n8 -> n3 -> n1 -> n5. App Flutter com tema fixo escuro só quando ele pedir (nº 10)."
+  },
   "menu_lateral_sem_rotulos_2026_12_12": {
     "updated_at": "2026-12-12T15:05:00-03:00",
     "autor": "OpenCode (MiMo)",
@@ -8906,7 +8930,6 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "updated_at": "2026-12-08T10:05:00-03:00",
   "topic": "OmegaDrakon: caixa de entrada analise/ analisada (18 arquivos); portas.txt virou docs/PORTAS.md e 7 decisões aguardam o dono.",
   "next": "Regerar docs/PORTAS.md com medicao de agora; aguardar decisao do dono sobre chaves em claro, documentos sigilosos, 458 MB de binarios Windows, material de marca, sobras e fan art. Bluetooth depende do celular na mao.",
   "last_turn": "2026-12-08 10:05 — caixa de entrada analisada (18 arquivos/447 MB, regra 22): achado de chaves em claro, documentos sigilosos, portas.txt incorporado como docs/PORTAS.md e 458 MB de binarios Windows sem uso; nada movido, 7 decisoes com o dono.",

@@ -12,6 +12,78 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — TEMA FIXO ESCURO EM TUDO + PALETA OFICIAL DO SISTEMA (site + painel) (sem bump) 🜄 (2026-12-14, 19ª parte)
+
+**Pedido:** dono, fechando o ciclo aberto em 12/12: *"olhe a
+documentação do sistema, la tem as cores, **o site não é confiavel**"*
+— com escopo **"tudo"** (site + painel) respondido a ele nas 2
+perguntas, sobre a ordem que já tinha dado *"vamos manter a cor do
+sistema sem ficar mudando de claro para escuro"*.
+
+**A documentação que ele apontou** (fonte das cores — o site não é
+confiável, a doc é): `docs/marca/manual_de_identidade_omega_drakon.md.docx`
+§4 Paleta Oficial + §5 alto contraste em fundos escuros → **Preto
+Profundo `#0A0A0A` · Cinza Grafite `#2C2C2C` · Azul Elétrico `#0088FF`
+(principal) · Branco Técnico `#F2F2F2` · Vermelho Alerta `#FF0000`** —
+**sem paleta suave/pastel**; e `conhecimento/cores_sistema.md` (corpus
+do dono) com as 6 secundárias do pedido nº 10 (13/12) para status
+pontual. **Conclusão: tema ESCURO FIXO em tudo, sem botão, sem "segue o
+aparelho"** — o tema claro vigente era incompatível com a identidade.
+
+**Diagnóstico que baseou (medido em 12/12):** 4 paletas vivas e **86
+cores distintas** no sistema — site (`od.css`, 2 portas de tema), painel
+(paclara injetada + accent âmbar `#F59E0B`), `legado.html`, `loja` +
+`verificacao`; mais 2 hex cravados no `od.css` (`#22C55E`/`#EF4444` —
+**case-sensitive: em checagem minúscula tinham passado batido**, achado
+e corrigido no mesmo turno, regra 25).
+
+**O que saiu:**
+
+| Superfície | Antes | Agora |
+|---|---|---|
+| Site (`od.css`/`od-nav.js`) | 2 portas claras (`@media light` + `data-theme`), botão 🌗 ciclo system/claro/escuro, sync em `/profile/preferences` | **só escuro, determinístico**; `/auth/me` do tema virou `sessaoIniciar()` (o Admin do menu continua) |
+| Painel (`server.py`/`admin.js`) | `_TEMA_PAINEL_CSS`+`_VARS` (paleta clara injetada nas 3 páginas), botão `#odTema`, `data-theme`, accent âmbar `#F59E0B` | **portas e botão apagados**; `:root` de `/dashboard`,`/admin`,`/chat` = paleta do site (`#0A0A0A/#111111/#171717`, `#F2F2F2`, `#2C2C2C`) + `color-scheme: dark`, **accent `#0088FF`**, `--ok #00D47E`, `--err #FF0000`, `--warn #FFB800` |
+| `loja`/`verificacao`/`radio-pro`/`protomaps` | hexes fora da paleta (`#37d67a`, `#ffb02e`, `#ff5c5c`, `#e74c3c`, `#e0a526`, `#9fd3a8`, `#3a3a3a`…) | canônicas + secundárias oficiais; bordas do radio-pro em `#2C2C2C` |
+| Estados (`--sucesso`) | `#00C853` (verde só do site) | **`#00D47E` Verde Sistema** — UM verde no sistema inteiro, igual ao documentado |
+| Chip vivo do topo | `#22C55E`/`#EF4444` | `#00D47E`/`#FF0000` |
+
+**Arquivos:** `integrations/api/server.py` · `site/admin.js` (seção
+od-tema, linhas 20–130, fora) · `site/od.css` · `site/loja.html` ·
+`site/verificacao.html` · `site/radio-pro.html` · `site/protomaps.html`
+· `conhecimento/cores_sistema.md` · `tests/test_api.py`. O trabalho de
+12/12 à noite que já estava na árvore sem commit (**origem não
+identificada** — `od.css`, `od-nav.js`, `legado.html`, a troca de
+`TestTemaClaroEscuro`→`TestTemaFixoEscuro`, `memory/rag.py` com
+`conhecimento/` no corpus do RAG, PENDENCIAS nº 10–17) foi mantido e
+completado; registrado em `ATRIBUICOES.md`.
+
+**Trava nova:** `test_painel_sem_tema_claro_e_com_paleta_oficial` —
+fonte sem `prefers-color-scheme`/`#F59E0B`/`#F4F6FB`, `admin.js` sem
+`odTema`/`od_theme`/`/profile/preferences`, e as **3 páginas servidas**
+sem porta de tema, com `--accent: #0088FF`, `--bg: #0A0A0A` e
+`color-scheme: dark`. +4 comentários de teste que ficaram falsos.
+
+**Defeito do caminho (regra 25):** `test_resumo_semanal` era **bomba
+de tempo** — `avaliar_alertas` avaliava contra o relógio de parede e a
+fixture fixa de 13/12 passou a acusar *"migração parada há 14 h"* (2
+testes vermelhos no gate). Causa corrigida em
+`tools/resumo_semanal.py`: a referência passa a ser `d["quando"]` (o
+relógio da própria coleta, o mesmo que `montar_texto` já usava) — em
+produção `coletar()` grava `quando = now()`, comportamento real
+inalterado; **13/13** do arquivo.
+
+**Provas:** `tests/test_api.py` **231 passed** (+1 trava; era 230 no
+achado) · gate completo **6542 passed / 17 skipped / 0 failed
+(279,12 s)** · `test_resumo_semanal` 13/13 ·
+`node --check site/admin.js` verde · ao vivo: `/site/od.css` já servia
+`#00D47E` (estáticos vêm do disco); painel nasce com a paleta nova no
+restart verde (regra 7.3) — prova viva em `iniciar/2026-12-14_conversa_omegadrakon.md`.
+
+**Resta:** o **APP Flutter** (nº 10) — `theme_service.dart` ainda tem o
+ciclo claro/escuro; entra quando ele pedir.
+
+---
+
 ## [1.48.1] — RÓTULOS DE GRUPO RETIRADOS DO MENU (a ordem ficou) (sem bump) 🜄 (2026-12-12, 18ª parte)
 
 **Pedido:** dono, logo depois de ver a 17ª parte: *"perfeito. agora vamos

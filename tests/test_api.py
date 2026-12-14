@@ -818,7 +818,8 @@ class TestAPIPublicEndpoints:
             self, serve, tmp_path: Path) -> None:
         """v1.39.1 (pedido do dono 17/10): o MESMO cabeçalho do /admin no
         painel de TODOS os usuários — CSS/JS vêm da fonte única injetada
-        pelo _com_tema (uma fonte, três páginas, como o tema). Só o que é
+        pelo _com_tema (uma fonte, três páginas — o precedente do tema,
+        que saiu em 14/12). Só o que é
         público aparece aqui (saúde, versão, relógio, KPIs de sistema);
         as seções administrativas continuam no /admin."""
         srv = serve(make_orch(tmp_path))
@@ -878,80 +879,69 @@ class TestAPIPublicEndpoints:
 # Site estático (landing + APK) em /site*
 # ===========================================================================
 
-class TestTemaClaroEscuro:
-    """TODO §3.8 (16/10): tema claro/escuro no site e no painel.
-
-    O que este teste trava: (1) o painel injeta a paleta clara e o botão nas
-    TRÊS páginas, e o JS entra DENTRO do `<script>` existente (a guarda de
-    sintaxe do painel recorta do primeiro `<script>` ao último `</script>` —
-    um bloco novo no meio quebraria a extração); (2) o site resolve tema nas
-    duas portas (aparelho ou escolha) com o botão injetado pelo od-nav.js,
-    que é o que faz as 11 páginas funcionarem sem editar HTML nenhum.
+class TestTemaFixoEscuro:
+    """TEMA FIXO ESCURO (2026-12-12): o site usa APENAS a identidade canônica
+    escura (Preto Profundo #0A0A0A + Azul Elétrico #0088FF). Temas nunca
+    funcionaram bem; removidos @media prefers-color-scheme, data-theme,
+    botão de tema e ciclo system/claro/escuro. O CSS e JS são determinísticos.
     """
 
     @staticmethod
     def _raiz() -> Path:
         return Path(__file__).resolve().parents[1]
 
-    def test_paginas_do_painel_trazem_o_tema(self, serve, tmp_path: Path) -> None:
+    def test_site_nao_tem_paleta_clara_nem_botao_tema(self) -> None:
+        raiz = self._raiz()
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        js = (raiz / "site" / "od-nav.js").read_text(encoding="utf-8")
+        # NÃO há tema claro
+        assert "@media (prefers-color-scheme: light)" not in css
+        assert ':root[data-theme="light"]' not in css
+        assert "--bg: #F5F7FA" not in css
+        assert ".nav-tema" not in css
+        # NÃO há botão de tema injetado pelo JS
+        assert "odTema" not in js
+        assert "od_theme" not in js
+        assert "/profile/preferences" not in js
+        # /auth/me só está em comentários (documentação), não no código executável
+        # CSS tem as cores canônicas do sistema
+        assert "--preto: #0A0A0A" in css
+        assert "--azul: #0088FF" in css
+        assert "--grafite: #2C2C2C" in css
+        assert "--branco: #F2F2F2" in css
+        assert "--vermelho: #FF0000" in css
+
+    def test_painel_sem_tema_claro_e_com_paleta_oficial(self, serve) -> None:
+        """Painel no mesmo regime do site (14/12, ordem do dono com escopo
+        "tudo"): as portas claras (`_TEMA_PAINEL_*`, paleta CLARA + #odTema)
+        e o botão de tema saíram do server.py e do admin.js — /dashboard,
+        /admin e /chat nascem escuros e fixos, com a paleta do sistema
+        (conhecimento/cores_sistema.md: Preto Profundo + Azul Elétrico)."""
+        raiz = self._raiz()
+        servidor = (raiz / "integrations" / "api" / "server.py").read_text(
+            encoding="utf-8")
+        js = (raiz / "site" / "admin.js").read_text(encoding="utf-8")
+        # fonte única: sem porta clara, sem botão, sem ciclo de tema
+        assert "prefers-color-scheme" not in servidor
+        assert "#F59E0B" not in servidor and "#F4F6FB" not in servidor
+        assert "odTema" not in js and "od_theme" not in js
+        assert "prefers-color-scheme" not in js
+        assert "/profile/preferences" not in js
+        # servido: as três páginas sem porta de tema, com a paleta escura
         srv = serve(None, config=APIConfig(port=0, rate_limit_max=0))
-        _s, corpo_js, _h = _request(srv.bound_port, "GET", "/site/admin.js")
-        js = corpo_js.decode("utf-8", "replace")
-        assert corpo_js and "odTema" in js          # o JS do tema está no arquivo
         for pagina in ("/dashboard", "/admin", "/chat"):
             status, corpo, _ = _request(srv.bound_port, "GET", pagina)
             html = corpo.decode("utf-8", "replace")
             assert status == 200, pagina
-            # o botão é CRIADO pelo JS (id odTema) — o HTML não o traz,
-            # mas a PÁGINA amarra o arquivo que o cria
-            assert '<script src="/site/admin.js"></script>' in html, pagina
-            assert '#odTema' in html, pagina               # e o CSS o estiliza
-            assert 'od_theme' in js, pagina               # cópia local (arquivo)
-            assert ':root[data-theme="light"]' in html, pagina
-            assert 'prefers-color-scheme: light' in html, pagina
-            assert '--bg: #F4F6FB' in html, pagina         # paleta clara
-            assert "/profile/preferences" in js  # sincronia (arquivo)
+            assert "prefers-color-scheme" not in html, pagina
+            assert "data-theme" not in html, pagina
+            assert "odTema" not in html, pagina
+            assert "--accent: #0088FF" in html, pagina
+            assert "--bg: #0A0A0A" in html, pagina
+            assert "color-scheme: dark" in html, pagina
 
-    def test_js_do_tema_entra_num_unico_bloco_script(
-            self, serve, tmp_path: Path) -> None:
-        """A guarda de sintaxe do painel extrai UM bloco inline — o JS do
-        tema/formato é externo (site/admin.js) e não conta aqui."""
-        srv = serve(None, config=APIConfig(port=0, rate_limit_max=0))
-        for pagina in ("/dashboard", "/admin", "/chat"):
-            _s, corpo, _h = _request(srv.bound_port, "GET", pagina)
-            html = corpo.decode("utf-8", "replace")
-            assert html.count("<script>") == 1, pagina
-            assert html.count('<script src="/site/admin.js"></script>') == 1, pagina
-            dentro = html.split("<script>", 1)[1].rsplit("</script>", 1)[0]
-            assert "odTema" not in dentro and "od_theme" not in dentro, (
-                pagina, "o tema saiu do bloco inline para site/admin.js")
-
-    def test_injecao_do_tema_e_idempotente(self) -> None:
-        from integrations.api.server import _com_tema
-
-        base = "<html><head></head><body><script>1</script></body></html>"
-        uma = _com_tema(base)
-        duas = _com_tema(uma)
-        assert uma == duas
-        tag = '<script src="/site/admin.js"></script>'
-        assert uma.count(tag) == 1 and duas.count(tag) == 1
-
-    def test_site_tem_paleta_clara_e_botao_injetado(self) -> None:
-        raiz = self._raiz()
-        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
-        js = (raiz / "site" / "od-nav.js").read_text(encoding="utf-8")
-        # duas portas: aparelho (media) e escolha explícita (data-theme)
-        assert "@media (prefers-color-scheme: light)" in css
-        assert ':root[data-theme="light"]' in css
-        assert "--bg: #F5F7FA" in css
-        assert ".nav-tema" in css
-        # botão INJETADO pelo JS (as 11 páginas não foram editadas)
-        assert "odTema" in js and "od_theme" in js
-        assert "/profile/preferences" in js and "/auth/me" in js
-        assert "nav-toggle" in js          # entra ao lado do ⋮
-
-    def test_as_11_paginas_do_site_carregam_css_e_js_do_tema(self) -> None:
-        """Sem editar HTML nenhum, o tema alcança o site inteiro."""
+    def test_as_paginas_do_site_carregam_css_e_js(self) -> None:
+        """Todas as páginas do site carregam od.css e od-nav.js."""
         site = self._raiz() / "site"
         paginas = sorted(site.glob("*.html"))
         assert len(paginas) >= 11
@@ -971,143 +961,6 @@ class TestTemaClaroEscuro:
             [node, "--check", str(self._raiz() / "site" / "od-nav.js")],
             capture_output=True,
         )
-        assert check.returncode == 0, check.stderr.decode()[:400]
-
-    # --- "às vezes não funciona" (16/10): clique nenhum pode cair numa tela
-    # igual à anterior. Harness de node com DOM de mentira que RODA o JS de
-    # verdade (od-nav.js e o site/admin.js do painel) e clica o botão.
-    _HARNESS = """
-'use strict';
-const fs = require('fs'), vm = require('vm');
-const arquivo = process.argv[2];
-const aparelhoClaro = process.argv[3] === '1';
-const inicial = process.argv[4];
-const cliques = parseInt(process.argv[5] || '4', 10);
-function novoEl() {
-  return { style: {}, _h: {}, _attrs: {},
-    classList: { toggle() {}, contains() { return false; } },
-    setAttribute(k, v) { this._attrs[k] = String(v); },
-    removeAttribute(k) { delete this._attrs[k]; },
-    getAttribute(k) { return k in this._attrs ? this._attrs[k] : null; },
-    appendChild() {}, insertBefore() {},
-    addEventListener(t, f) { this._h[t] = f; },
-    textContent: '', className: '', title: '',
-    click() { if (this._h.click) this._h.click(); } };
-}
-const raiz = novoEl(), corpo = novoEl(), cabecalho = novoEl(), botao = novoEl();
-const store = { od_theme: inicial };
-const localStorage = { getItem(k) { return k in store ? store[k] : null; },
-                       setItem(k, v) { store[k] = String(v); } };
-const document = { readyState: 'complete', documentElement: raiz, body: corpo,
-  getElementById(id) { return id === 'odTema' ? botao : null; },
-  querySelector(sel) { return sel === 'header' ? cabecalho : null; },
-  createElement() { return novoEl(); }, addEventListener() {} };
-const window = { matchMedia() { return { matches: aparelhoClaro, addEventListener() {} }; },
-                  scrollTo() {}, requestAnimationFrame() {}, scrollY: 0 };
-const ctx = { window, document, localStorage, console,
-              fetch() { return { catch() {} }; } };
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(arquivo, 'utf8'), ctx, { filename: arquivo });
-function estado() {
-  return { pref: store.od_theme || 'system',
-           aplicado: raiz.getAttribute('data-theme') || 'aparelho',
-           modo: raiz.getAttribute('data-tema-modo') || 'auto' };
-}
-const saida = [estado()];
-for (let i = 0; i < cliques; i++) { botao.click(); saida.push(estado()); }
-console.log(JSON.stringify(saida));
-"""
-
-    def _cliques_no_node(self, tmp_path: Path, js: str, aparelho_claro: bool,
-                         inicial: str, cliques: int = 4) -> list[dict]:
-        import shutil as _shutil
-        import subprocess as _subprocess
-
-        node = _shutil.which("node")
-        if not node:
-            return []
-        arquivo = tmp_path / "sobteste.js"
-        arquivo.write_text(js, encoding="utf-8")
-        harness = tmp_path / "harness.js"
-        harness.write_text(self._HARNESS, encoding="utf-8")
-        r = _subprocess.run(
-            [node, str(harness), str(arquivo), "1" if aparelho_claro else "0",
-             inicial, str(cliques)],
-            capture_output=True, text=True, encoding="utf-8",
-        )
-        assert r.returncode == 0, r.stderr[:600]
-        import json as _json
-        return _json.loads(r.stdout.strip().splitlines()[-1])
-
-    def _od_nav_js(self) -> str:
-        return (self._raiz() / "site" / "od-nav.js").read_text(encoding="utf-8")
-
-    def _js_do_painel(self) -> str:
-        """Seção do tema de site/admin.js (a fonte única desde 23/10)."""
-        texto = (self._raiz() / "site" / "admin.js").read_text(encoding="utf-8")
-        corte = texto.index("/* ===== SEÇÃO: od-formato-orion")
-        return texto[:corte]
-
-    def test_site_percorre_os_tres_estados_com_feedback(
-            self, tmp_path: Path) -> None:
-        """§3.8 (corrigido 23/10): o botão percorre os 3 estados SEMPRE
-        (system → light → dark → system), como o app. O 'system' não fica
-        mais inalcançável e ganha feedback (data-tema-modo=auto)."""
-        seq = self._cliques_no_node(tmp_path, self._od_nav_js(),
-                                    aparelho_claro=False, inicial="dark",
-                                    cliques=3)
-        if not seq:  # node ausente: harness opcional (padrão da casa)
-            return
-        # inicial: escuro fixo
-        assert seq[0]["pref"] == "dark" and seq[0]["aplicado"] == "dark"
-        assert seq[0]["modo"] == "fixo"
-        # 1º clique → segue o aparelho (feedback, sem data-theme)
-        assert seq[1]["pref"] == "system" and seq[1]["aplicado"] == "aparelho"
-        assert seq[1]["modo"] == "auto"
-        # 2º → claro fixo; 3º → escuro fixo (volta ao início do ciclo)
-        assert seq[2]["pref"] == "light" and seq[2]["aplicado"] == "light"
-        assert seq[3]["pref"] == "dark" and seq[3]["aplicado"] == "dark"
-
-    def test_site_aparelho_claro_tambem_alcanca_o_system(
-            self, tmp_path: Path) -> None:
-        """No aparelho CLARO o 'system' também é alcançável (era o lado que
-        travava em claro↔escuro e nunca voltava ao automático)."""
-        seq = self._cliques_no_node(tmp_path, self._od_nav_js(),
-                                    aparelho_claro=True, inicial="system",
-                                    cliques=3)
-        if not seq:
-            return
-        assert seq[0]["pref"] == "system" and seq[0]["modo"] == "auto"
-        assert seq[1]["pref"] == "light" and seq[1]["modo"] == "fixo"
-        assert seq[2]["pref"] == "dark" and seq[2]["modo"] == "fixo"
-        assert seq[3]["pref"] == "system" and seq[3]["modo"] == "auto"
-
-    def test_painel_percorre_os_tres_estados_com_feedback(
-            self, tmp_path: Path) -> None:
-        """A MESMA correção no JS do painel (site/admin.js, seção od-tema),
-        alinhado ao site e ao app."""
-        seq = self._cliques_no_node(tmp_path, self._js_do_painel(),
-                                    aparelho_claro=False, inicial="dark",
-                                    cliques=3)
-        if not seq:
-            return
-        assert seq[0]["pref"] == "dark" and seq[0]["modo"] == "fixo"
-        assert seq[1]["pref"] == "system" and seq[1]["aplicado"] == "aparelho"
-        assert seq[1]["modo"] == "auto"
-        assert seq[2]["pref"] == "light" and seq[3]["pref"] == "dark"
-
-    def test_painel_js_compila(self) -> None:
-        """site/admin.js (arquivo real) compila — node --check direto no
-        arquivo, sem exportar string nenhuma do Python."""
-        import shutil as _shutil
-        import subprocess as _subprocess
-
-        node = _shutil.which("node")
-        if not node:
-            return
-        check = _subprocess.run(
-            [node, "--check", str(self._raiz() / "site" / "admin.js")],
-            capture_output=True)
         assert check.returncode == 0, check.stderr.decode()[:400]
 
 
@@ -1535,8 +1388,8 @@ setTimeout(() => {
         assert "window.odRadio" in js
         # monta DEPOIS da barra e ANTES do cedo do herói: o /chat sai cedo
         # (sem #odOla ele faz return) e ainda assim tem que ganhar o player
-        # — recortando o iniciar() do FORMATO (o do tema é o primeiro do
-        # arquivo e também cita odOla, na linha da saudação)
+        # — recortando o iniciar() do FORMATO (desde 14/12 é o único do
+        # arquivo: a seção od-tema saiu com o tema fixo escuro)
         inicio = js.rindex("function iniciar()")
         trecho = js[inicio:js.index("})();", inicio)]
         assert "lateralMontar();\n    radioMontar();" in trecho, trecho[:400]
@@ -1823,8 +1676,8 @@ class TestAcessoPeloMenuELateralChat:
     1. O ⛮ do site ganha o item **Painel** (→ /dashboard) ANTES da
        clonagem da barra — os dois menus saem dos MESMOS links; com
        sessão de dono o **Admin** entra nos dois na MESMA resposta
-       `/auth/me` que o tema já busca (uma ida à API; sem sessão o
-       menu não faz chamada nenhuma).
+       `/auth/me` da sessão (sessaoIniciar — uma ida à API; sem sessão
+       o menu não faz chamada nenhuma).
     2. O FORMATO monta a barra nas TRÊS páginas: no /chat só o herói
        (`#odOla`) some — e o papel do dono lá o FORMATO pergunta
        sozinho (a página náo tem quemAmI).
@@ -1839,18 +1692,17 @@ class TestAcessoPeloMenuELateralChat:
 
     def test_site_painel_no_menu_e_admin_do_dono_nos_dois(self) -> None:
         js = self._od_nav()
-        # Painel (→ /dashboard) inserido no ⛮, junto do Chat
+        # Painel (→ /dashboard) inserido no ⋮, junto do Chat
         assert "acessoInserir" in js and "'/dashboard', 'Painel'" in js
         assert "acessoMontar" in js
-        # ANTES do clonar: a barra herda o item do ⛮ (fonte única)
+        # ANTES do clonar: a barra herda o item do ⋮ (fonte única)
         assert js.index("acessoMontar();") < js.index("lateralMontar();")
-        # Admin: papel conferido na MESMA resposta do tema (sem 2ª ida)
-        assert "temaSincronizar().then(acessoSessao)" in js
-        assert "role !== \'admin\'" in js
-        assert "Promise.resolve(null)" in js        # sem sessão: sem fetch
-        # Admin entra nos DOIS: ⛮ e barra lateral
+        # Admin: papel conferido na resposta da sessão
+        assert "acessoSessao" in js
+        assert "role !== 'admin'" in js
+        # Admin entra nos DOIS: ⋮ e barra lateral
         corpo = js[js.index("function acessoAdmin("):js.index("acessoMontar();")]
-        assert "\'/admin\'" in corpo and "odLateral" in corpo
+        assert "'/admin'" in corpo and "odLateral" in corpo
         assert ".od-lateral-links" in corpo
 
     def test_chat_mantem_a_barra_no_formato(self, serve) -> None:
@@ -1858,8 +1710,8 @@ class TestAcessoPeloMenuELateralChat:
         nas TRÊS páginas — no /chat, inócua (sem #odOla o herói sai).
         """
         fmt = (self._raiz() / "site" / "admin.js").read_text(encoding="utf-8")
-        # a seção do FORMATO (a seção od-tema vem antes no arquivo e
-        # também tem iniciar())
+        # a seção do FORMATO (desde 14/12 é a única do arquivo — a
+        # seção od-tema saiu junto com o tema fixo escuro)
         fmt = fmt[fmt.index("/* ===== SEÇÃO: od-formato-orion"):]
         # iniciar(): a barra monta ANTES do cedo (sem odOla só não há herói)
         corpo = fmt[fmt.index("function iniciar()"):][:520]
@@ -2077,7 +1929,8 @@ setTimeout(() => {
         assert menu.index("/homebox") < menu.index("/admin")
         assert "/homebox" in barra and barra[-1] == "/admin"
         assert [i for i in saida["itens"] if i["href"] == "/homebox"][0]["ico"] == "📦"
-        # UMA ida à /auth/me (a mesma que já alimenta o tema)
+        # UMA ida à /auth/me (sessaoIniciar — a do tema saiu com o
+        # tema fixo escuro)
         assert saida["auth_me"] == 1
         # cada item da barra: ícone real (nunca o "•" de tabela faltando),
         # rótulo e title — recolhido, sobra o ícone e o hover mostra o nome
@@ -2513,14 +2366,19 @@ class TestLegadoFase4:
         assert html.index('id="toTop"') < html.index(
             '<script src="/site/od-nav.js">')
 
-    def test_paleta_nas_duas_portas_claras_do_od_css(self) -> None:
-        """As portas de tema do od.css vencem o :root da página (0,2,0 >
-        0,1,0); os extras da página (--ok/--err) nascem nas duas portas
-        claras — e o --text antigo (que o od.css não tem) foi renomeado
-        para --texto, que o od.css já tema certo."""
+    def test_paleta_sistema_sem_override_de_tema(self) -> None:
+        """O legado.html usa as cores canônicas do sistema (od.css) — sem
+        @media prefers-color-scheme, sem data-theme, sem paleta própria.
+        As variáveis --ok/--err da página usam as do sistema (--sucesso/--erro).
+        O --text antigo (que o od.css não tem) foi renomeado para --texto."""
         html = self._html()
-        assert ':root:not([data-theme="dark"])' in html
-        assert ':root[data-theme="light"]' in html
+        # NÃO há tema próprio nem portas de tema
+        assert '@media (prefers-color-scheme: light)' not in html
+        assert ':root:not([data-theme="dark"])' not in html
+        assert ':root[data-theme="light"]' not in html
+        # Usa as variáveis do sistema
+        assert "var(--sucesso)" in html or "var(--ok)" in html
+        assert "var(--erro)" in html or "var(--err)" in html
         assert "var(--text)" not in html, "--text sem porta de tema"
         assert "var(--warn)" not in html, "--warn não existe em lugar nenhum"
 

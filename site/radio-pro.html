@@ -71,14 +71,14 @@
       </p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
         <input id="busca" type="search" placeholder="Buscar por artista ou música"
-               style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;">
+               style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;">
         <button id="btnBuscar" class="btn" type="button">Buscar</button>
       </div>
-      <select id="lista" size="8" style="width:100%;margin-top:12px;padding:8px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;"></select>
+      <select id="lista" size="8" style="width:100%;margin-top:12px;padding:8px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;"></select>
       <input id="link" type="url" maxlength="500" placeholder="…ou cole o link do YouTube (vídeo ou playlist)"
-             style="width:100%;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;">
+             style="width:100%;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;">
       <input id="recado" type="text" maxlength="200" placeholder="Recado para a locutora (opcional, até 200 caracteres)"
-             style="width:100%;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;">
+             style="width:100%;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;">
       <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
         <button id="btnPedir" class="btn btn-primary" type="button">Enviar pedido</button>
         <span id="pedidoStatus" style="color:var(--muted);font-size:.88rem;"></span>
@@ -111,7 +111,7 @@
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
         <input id="crBusca" type="search" placeholder="Buscar no acervo por artista ou música"
-               style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;">
+               style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;">
         <button id="crBuscarBtn" class="btn" type="button">Buscar</button>
       </div>
       <div id="crMusicas" style="margin-top:10px;max-height:300px;overflow:auto;font-size:.9rem;">— carregando… —</div>
@@ -121,8 +121,8 @@
         <div style="flex:1;min-width:250px;">
           <h3 style="font-size:.95rem;">Músicas bloqueadas</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-            <input id="crBlqArtista" placeholder="Artista" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;">
-            <input id="crBlqTitulo" placeholder="Título" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;">
+            <input id="crBlqArtista" placeholder="Artista" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;">
+            <input id="crBlqTitulo" placeholder="Título" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;">
             <button id="crBlqAdd" class="btn" type="button">＋ Bloquear</button>
           </div>
           <div id="crBloqueadas" style="margin-top:8px;font-size:.88rem;">—</div>
@@ -130,8 +130,8 @@
         <div style="flex:1;min-width:250px;">
           <h3 style="font-size:.95rem;">Exceções (cantor bloqueado)</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-            <input id="crExcArtista" placeholder="Artista" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;">
-            <input id="crExcTitulo" placeholder="Título" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;">
+            <input id="crExcArtista" placeholder="Artista" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;">
+            <input id="crExcTitulo" placeholder="Título" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;">
             <button id="crExcAdd" class="btn" type="button">＋ Liberar</button>
           </div>
           <div id="crExcecoes" style="margin-top:8px;font-size:.88rem;">—</div>
@@ -141,7 +141,7 @@
       <!-- Pré-escuta da quarentena (ordem do dono, 28/11): decidir ouvindo.
            Tocar aqui NÃO põe nada no acervo nem na rádio — só serve o áudio
            de revisar/ e reprovadas/ para o veredito do dono. -->
-      <div id="qtBloco" style="margin-top:22px;border-top:1px solid var(--line,#333);padding-top:18px;">
+      <div id="qtBloco" style="margin-top:22px;border-top:1px solid var(--line,#2C2C2C);padding-top:18px;">
         <h3 style="font-size:.95rem;">Quarentena — ouça antes de decidir</h3>
         <p style="color:var(--muted);font-size:.85rem;margin-top:4px;">
           O pipeline deixou estas faixas fora do acervo por conta própria
@@ -158,7 +158,7 @@
         <div id="qtOrdens" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"></div>
         <!-- Recusadas do último lote (ordem do dono, 29/11): o confirm() só
              mostrava a contagem; aqui ficam nome, motivo e o atalho ✎. -->
-        <div id="qtLoteRecusadas" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--line,#333);border-radius:10px;font-size:.85rem;"></div>
+        <div id="qtLoteRecusadas" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--line,#2C2C2C);border-radius:10px;font-size:.85rem;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
           <button id="qtBulk" class="btn" type="button" style="display:none;">✎ Corrigir o cantor das “Desconhecido”</button>
         </div>
@@ -451,15 +451,15 @@
     }
     musicas.forEach(function (m) {
       var linha = document.createElement("div");
-      linha.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line,#333)";
+      linha.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line,#2C2C2C)";
       var nome = document.createElement("span");
       nome.textContent = (m.artista ? m.artista + " — " : "") + (m.titulo || "?");
       if (m.bloqueada) {
         nome.textContent += "  ⛔ bloqueada";
-        nome.style.color = "#e74c3c";
+        nome.style.color = "#FF0000";
       } else if (m.artista_bloqueado) {
         nome.textContent += "  ⏳ cantor bloqueado (toca 1× e espera sua decisão)";
-        nome.style.color = "#e0a526";
+        nome.style.color = "#FFB800";
       }
       var acoes = document.createElement("div");
       acoes.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end";
@@ -508,7 +508,7 @@
     }
     itens.forEach(function (i) {
       var linha = document.createElement("div");
-      linha.style.cssText = "display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#333)";
+      linha.style.cssText = "display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line,#2C2C2C)";
       var nome = document.createElement("span");
       nome.style.flex = "1";
       nome.textContent = (i.artista || "?") + " — " + (i.titulo || "?");
@@ -588,13 +588,13 @@
 
   function qtAprovarBox(f, linha) {
     var box = document.createElement("div");
-    box.style.cssText = "padding:8px 0;border-bottom:1px solid var(--line,#333)";
+    box.style.cssText = "padding:8px 0;border-bottom:1px solid var(--line,#2C2C2C)";
     var aviso = document.createElement("div");
     aviso.style.cssText = "color:var(--muted);font-size:.8rem";
     aviso.textContent = "Entra no acervo como \"" + f.nome +
       "\" (corrija com ✎ antes se precisar).";
     var sel = document.createElement("select");
-    sel.style.cssText = "margin-top:8px;padding:8px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;";
+    sel.style.cssText = "margin-top:8px;padding:8px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;";
     var generos = qtGeneros.length ? qtGeneros : ["Outros"];
     generos.forEach(function (g) {
       var op = document.createElement("option");
@@ -752,13 +752,13 @@
 
   function qtEditor(f, linha) {
     var box = document.createElement("div");
-    box.style.cssText = "padding:8px 0;border-bottom:1px solid var(--line,#333)";
+    box.style.cssText = "padding:8px 0;border-bottom:1px solid var(--line,#2C2C2C)";
     var a = document.createElement("input");
     a.value = f.artista || ""; a.placeholder = "Artista";
-    a.style.cssText = "width:46%;min-width:140px;padding:8px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;";
+    a.style.cssText = "width:46%;min-width:140px;padding:8px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;";
     var t = document.createElement("input");
     t.value = f.titulo || ""; t.placeholder = "Título";
-    t.style.cssText = "width:46%;min-width:140px;padding:8px;margin-left:6px;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;";
+    t.style.cssText = "width:46%;min-width:140px;padding:8px;margin-left:6px;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;";
     var salvar = document.createElement("button");
     salvar.className = "btn btn-primary"; salvar.type = "button";
     salvar.textContent = "Salvar";
@@ -800,7 +800,7 @@
     alvo.appendChild(titulo);
     recusadas.forEach(function (r) {
       var linha = document.createElement("div");
-      linha.style.cssText = "display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line,#333)";
+      linha.style.cssText = "display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line,#2C2C2C)";
       var info = document.createElement("div");
       info.style.cssText = "flex:1;min-width:0";
       var nome = document.createElement("div");
@@ -892,7 +892,7 @@
     faixas.forEach(function (f) {
       var linha = document.createElement("div");
       linha.dataset.id = f.id;
-      linha.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line,#333)";
+      linha.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line,#2C2C2C)";
       var info = document.createElement("div");
       info.style.cssText = "flex:1;min-width:0";
       var nome = document.createElement("div");
@@ -907,7 +907,7 @@
       // A "outra" da comparação: o que o dedupe apontou como original.
       (f.parece || []).forEach(function (p) {
         var par = document.createElement("div");
-        par.style.cssText = "color:#9fd3a8;font-size:.78rem;margin-top:2px";
+        par.style.cssText = "color:#00D47E;font-size:.78rem;margin-top:2px";
         par.title = p.caminho;
         par.textContent = (p.razao >= 1 ? "No acervo (igual): "
             : (p.razao >= 0.95 ? "No acervo (esta versão): "
@@ -1029,7 +1029,7 @@
     var barra = document.createElement("span");
     barra.style.cssText = "display:inline-flex;gap:6px;align-items:center;margin-left:8px";
     var sel = document.createElement("select");
-    sel.style.cssText = "padding:4px 8px;font-size:.78rem;border-radius:8px;border:1px solid var(--line,#3a3a3a);background:transparent;color:inherit;";
+    sel.style.cssText = "padding:4px 8px;font-size:.78rem;border-radius:8px;border:1px solid var(--line,#2C2C2C);background:transparent;color:inherit;";
     var generos = (qtGeneros || []).slice();
     if (!generos.length) generos = ["Outros"];
     if (generos.indexOf(qtLoteGenero) < 0) {

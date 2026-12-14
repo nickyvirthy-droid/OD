@@ -269,7 +269,13 @@ def avaliar_alertas(d: dict, agora: datetime | None = None) -> list[str]:
     no TODO NÃO é anomalia (o projeto vive com elas); commit não publicado,
     serviço parado, disco apertado e migração travada são.
     """
-    agora = agora or datetime.now()
+    # O relógio de referência é o da PRÓPRIA coleta (`d["quando"]`, o
+    # mesmo que montar_texto usa) — avaliar contra o relógio de parede
+    # fazia o teste com estado fixo virar bomba de tempo (falhou em
+    # 14/12: fixture de 13/12 avaliada contra "agora" dava "migração
+    # parada há 14 h"). Em produção `coletar()` grava `quando = now()`,
+    # então o comportamento real não muda.
+    agora = agora or d.get("quando") or datetime.now()
     alertas: list[str] = []
 
     head, remoto = d.get("head"), d.get("remoto")

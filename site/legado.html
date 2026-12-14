@@ -11,25 +11,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site/od.css">
 <style>
-  /* Só o que é específico desta página (paleta âmbar, seções, cards).
+  /* Só o que é específico desta página (seções, cards, tabelas).
      Nav, rodapé, "voltar ao topo" e o MENU vêm do od.css/od-nav.js —
      fase 4 da reorganização (12/12): esta era a única página ainda com
-     cabeçalho próprio, rodapé próprio e nenhum menu. */
+     cabeçalho próprio, rodapé próprio e nenhum menu.
+     CORES: usa as 5 canônicas do sistema (od.css) — Preto Profundo,
+     Azul Elétrico, Cinza Grafite, Branco Técnico, Vermelho Alerta.
+     Não há mais tema próprio nem @media prefers-color-scheme. */
   :root {
-    /* Escuro desta página. O CLARO vem do od.css: as portas de tema são
-       dele (aparelho / escolha explícita) e vencem este :root por
-       especificidade. Só ficam aqui os extras âmbar/verde/vermelho, que
-       o od.css não tem com este nome — e eles também nascem nas DUAS
-       portas claras. Antes a paleta tinha UMA porta (só o aparelho) e o
-       botão de tema injetado deixava texto claro sobre fundo claro. */
-    --bg: #06080f; --bg2: #0c1120; --bg3: #111830;
-    --texto: #e8eaf0; --muted: #7a839a; --border: #1c2440;
-    --accent: #f59e0b; --ok: #34d399; --err: #f87171;
+    /* Cores específicas desta página — derivadas das 5 canônicas do od.css */
+    --accent: var(--azul);
+    --ok: var(--sucesso);
+    --err: var(--erro);
   }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) { --ok: #0F766E; --err: #B91C1C; }
-  }
-  :root[data-theme="light"] { --ok: #0F766E; --err: #B91C1C; }
 
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -54,8 +48,8 @@
   .card { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 8px 0; }
   .card .k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
   .card .v { font-size: 0.95rem; font-weight: 600; margin-top: 4px; color: var(--accent); }
-  .warning { background: rgba(245,158,11,0.15); border: 1px solid var(--accent); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
-  .warning strong { color: var(--accent); }
+  .warning { background: var(--aviso-soft); border: 1px solid var(--aviso); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .warning strong { color: var(--aviso); }
   .muted { color: var(--muted); font-size: 0.9rem; }
   .nota { margin-top: 14px; color: var(--muted); font-size: 0.85rem; }
   .nota a { color: var(--accent); }

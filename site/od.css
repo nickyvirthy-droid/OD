@@ -9,169 +9,72 @@
    em 8 lugares — o dono mudou o menu duas vezes em 2 dias e as páginas
    divergiram (o pedido 1 do txt.txt: "Divisória NAV está cortando os textos
    do Menu"). Agora o menu vive só aqui.
+
+   TEMA FIXO ESCURO (2026-12-12): temas nunca funcionaram bem; o site usa
+   APENAS a identidade canônica escura (Preto Profundo + Azul Elétrico).
+   A preferência de tema foi removida — sem @media prefers-color-scheme,
+   sem data-theme, sem botão de tema. O CSS agora é determinístico.
    --------------------------------------------------------------------------- */
 
-/* --- Tema (2026-10-16, TODO §3.8) --------------------------------------
-   O site nasceu escuro fixo. Agora são DUAS portas para o MESMO tema:
-     • quem nunca escolheu segue o APARELHO (@media prefers-color-scheme);
-     • quem escolheu (no site, no app ou no painel) grava data-theme na
-       raiz via od-nav.js — a preferência vive no PERFIL (servidor) com
-       cópia local para funcionar offline.
-   A identidade não muda: Preto Profundo + Azul Elétrico no escuro; no
-   claro, superfícies frias (nada de branco estourado) e o MESMO azul.
-   ---------------------------------------------------------------------- */
+/* --- Cores do Sistema (5 canônicas do Legado) -------------------------------
+   Preto Profundo      #0A0A0A  — fundo principal
+   Azul Elétrico       #0088FF  — ativo, links, foco, acentos
+   Cinza Grafite       #2C2C2C  — bordas, estrutura secundária
+   Branco Técnico      #F2F2F2  — texto principal
+   Vermelho Alerta     #FF0000  — erros críticos (logs [CRIT])
+   --------------------------------------------------------------------------- */
 :root {
-  color-scheme: dark;
-  --bg: #0A0A0A;
+  /* Base (5 canônicas) */
+  --preto: #0A0A0A;
+  --azul: #0088FF;
+  --grafite: #2C2C2C;
+  --branco: #F2F2F2;
+  --vermelho: #FF0000;
+
+  /* Derivadas funcionais (todas calculadas das 5 acima) */
+  --bg: var(--preto);
   --bg2: #111111;
   --bg3: #171717;
-  --bg4: #1F1F1F;           /* inputs, dropdowns, modais */
-  --grafite: #2C2C2C;
-  --azul: #0088FF;
-  --azul-soft: rgba(0, 136, 255, .14);
-  --azul-hover: #00A0FF;    /* hover de links/botões azuis */
-  --texto: #F2F2F2;
-  --texto-dim: #B8BEC8;     /* timestamps, placeholders, labels */
+  --bg4: #1F1F1F;
+  --texto: var(--branco);
+  --texto-dim: #B8BEC8;
   --muted: #9aa3b2;
-  --border: #2C2C2C;
+  --border: var(--grafite);
   --border-lit: #3a4a5c;
-  --border-focus: #0088FF;  /* foco de inputs */
-  /* Cores que estavam cravadas no CSS e sumiriam no claro. */
+  --border-focus: var(--azul);
   --nav-bg: rgba(10, 10, 10, .92);
   --header-top: #0d0d0d;
   --tracejado: #1e1e1e;
-  --foto-fundo: #0A0A0A;
+  --foto-fundo: var(--preto);
   --sombra-azul: rgba(0, 136, 255, .35);
+  --azul-soft: rgba(0, 136, 255, .14);
+  --azul-hover: #00A0FF;
 
-  /* --- Funcionais (chat, status, feedback) ------------------------------- */
-  --sucesso: #00C853;       /* verde sóbrio — confirmações, "online" */
-  --sucesso-soft: rgba(0, 200, 83, .12);
-  --aviso: #FFB800;         /* âmbar — atenção, pendente */
+  /* Estados funcionais */
+  --sucesso: #00D47E;            /* Verde Sistema (secundária oficial) */
+  --sucesso-soft: rgba(0, 212, 126, .12);
+  --aviso: #FFB800;
   --aviso-soft: rgba(255, 184, 0, .12);
-  --erro: #E64A4A;          /* vermelho contido — erros, destrutivo */
-  --erro-soft: rgba(230, 74, 74, .12);
-  --info: #0088FF;          /* igual ao azul — info neutra */
+  --erro: var(--vermelho);
+  --erro-soft: rgba(255, 0, 0, .12);
+  --info: var(--azul);
   --info-soft: rgba(0, 136, 255, .12);
 
   /* Chat / bolhas */
-  --bolha-eu-bg: #0088FF;           /* minha mensagem */
+  --bolha-eu-bg: var(--azul);
   --bolha-eu-texto: #FFFFFF;
-  --bolha-outro-bg: #171717;        /* mensagem do outro/IA */
-  --bolha-outro-texto: #F2F2F2;
-  --bolha-outro-border: #2C2C2C;
-  --bolha-sistema-bg: #1A1A2E;      /* sistema, avisos */
-  --bolha-sistema-texto: #9aa3b2;
-  --bloco-codigo-bg: #0D0D0D;       /* code blocks, snippets */
-  --bloco-codigo-border: #2C2C2C;
+  --bolha-outro-bg: var(--bg3);
+  --bolha-outro-texto: var(--branco);
+  --bolha-outro-border: var(--grafite);
+  --bolha-sistema-bg: #1A1A2E;
+  --bolha-sistema-texto: var(--muted);
+  --bloco-codigo-bg: #0D0D0D;
+  --bloco-codigo-border: var(--grafite);
 
-  /* Estados interativos */
+  /* Interativos */
   --hover-overlay: rgba(255,255,255,.04);
   --active-overlay: rgba(255,255,255,.08);
-  --focus-ring: 0 0 0 2px #0088FF;
-}
-
-/* Tema CLARO — porta 1: o aparelho pede (vale para quem nunca escolheu
-   e para quem escolheu "segue o aparelho"; quem escolheu ESCURO fica de
-   fora pelo :not). */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme: light;
-    --bg: #F5F7FA;
-    --bg2: #FFFFFF;
-    --bg3: #EBEFF5;
-    --bg4: #E8EBF0;
-    --grafite: #D7DEE8;
-    --azul: #0070D8;
-    --azul-soft: rgba(0, 112, 216, .12);
-    --azul-hover: #0058C0;
-    --texto: #10141A;
-    --texto-dim: #5A6472;
-    --muted: #5A6472;
-    --border: #DCE2EA;
-    --border-lit: #B9C4D2;
-    --border-focus: #0070D8;
-    --nav-bg: rgba(255, 255, 255, .92);
-    --header-top: #FFFFFF;
-    --tracejado: #E4E9F0;
-    --foto-fundo: #EDF1F6;
-    --sombra-azul: rgba(0, 112, 216, .22);
-
-    /* --- Funcionais (chat, status, feedback) ------------------------------- */
-    --sucesso: #00A044;
-    --sucesso-soft: rgba(0, 160, 68, .10);
-    --aviso: #D4A000;
-    --aviso-soft: rgba(212, 160, 0, .10);
-    --erro: #C83838;
-    --erro-soft: rgba(200, 56, 56, .10);
-    --info: #0070D8;
-    --info-soft: rgba(0, 112, 216, .10);
-
-    /* Chat / bolhas */
-    --bolha-eu-bg: #0070D8;
-    --bolha-eu-texto: #FFFFFF;
-    --bolha-outro-bg: #EBEFF5;
-    --bolha-outro-texto: #10141A;
-    --bolha-outro-border: #DCE2EA;
-    --bolha-sistema-bg: #E8EAF5;
-    --bolha-sistema-texto: #5A6472;
-    --bloco-codigo-bg: #F0F2F5;
-    --bloco-codigo-border: #DCE2EA;
-
-    /* Estados interativos */
-    --hover-overlay: rgba(0,0,0,.04);
-    --active-overlay: rgba(0,0,0,.08);
-    --focus-ring: 0 0 0 2px #0070D8;
-  }
-}
-
-/* Porta 2: escolha explícita (funciona mesmo com o aparelho no escuro). */
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #F5F7FA;
-  --bg2: #FFFFFF;
-  --bg3: #EBEFF5;
-  --bg4: #E8EBF0;
-  --grafite: #D7DEE8;
-  --azul: #0070D8;
-  --azul-soft: rgba(0, 112, 216, .12);
-  --azul-hover: #0058C0;
-  --texto: #10141A;
-  --texto-dim: #5A6472;
-  --muted: #5A6472;
-  --border: #DCE2EA;
-  --border-lit: #B9C4D2;
-  --border-focus: #0070D8;
-  --nav-bg: rgba(255, 255, 255, .92);
-  --header-top: #FFFFFF;
-  --tracejado: #E4E9F0;
-  --foto-fundo: #EDF1F6;
-  --sombra-azul: rgba(0, 112, 216, .22);
-
-  /* --- Funcionais (chat, status, feedback) ------------------------------- */
-  --sucesso: #00A044;
-  --sucesso-soft: rgba(0, 160, 68, .10);
-  --aviso: #D4A000;
-  --aviso-soft: rgba(212, 160, 0, .10);
-  --erro: #C83838;
-  --erro-soft: rgba(200, 56, 56, .10);
-  --info: #0070D8;
-  --info-soft: rgba(0, 112, 216, .10);
-
-  /* Chat / bolhas */
-  --bolha-eu-bg: #0070D8;
-  --bolha-eu-texto: #FFFFFF;
-  --bolha-outro-bg: #EBEFF5;
-  --bolha-outro-texto: #10141A;
-  --bolha-outro-border: #DCE2EA;
-  --bolha-sistema-bg: #E8EAF5;
-  --bolha-sistema-texto: #5A6472;
-  --bloco-codigo-bg: #F0F2F5;
-  --bloco-codigo-border: #DCE2EA;
-
-  /* Estados interativos */
-  --hover-overlay: rgba(0,0,0,.04);
-  --active-overlay: rgba(0,0,0,.08);
-  --focus-ring: 0 0 0 2px #0070D8;
+  --focus-ring: 0 0 0 2px var(--azul);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -189,7 +92,7 @@ img { max-width: 100%; }
 .wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
 
 /* --- Nav + menu ⋮ (2026-10-10) ------------------------------------------
-   O menu antigo era uma fileira de 10 links inline que ESTOURAVA a altura
+   O menu antigo era uma fileira de 10 links inline que ESTOUVA a altura
    fixa de 62px e cortava o texto em telas médias (pedido do dono). Agora a
    nav tem só a marca + o botão ⋮ — o MESMO ícone de "três pontos" do app —
    e os links abrem num painel deslizante. Cabe em qualquer tela.          */
@@ -215,16 +118,6 @@ nav .nav-spacer { margin-left: auto; }
   border-color: var(--azul); background: var(--azul-soft);
 }
 .nav-toggle .dots { letter-spacing: 0; }
-
-/* Botão do TEMA — mesma caixa do ⋮, injetado pelo od-nav.js (o dono pediu
-   que as 11 páginas não divergissem: o HTML do menu já se duplicou antes). */
-.nav-tema {
-  width: 42px; height: 42px; border-radius: 8px;
-  background: transparent; border: 1px solid var(--border-lit);
-  color: var(--texto); cursor: pointer; font-size: 1.05rem; line-height: 1;
-  display: grid; place-items: center; transition: border-color .18s, background .18s;
-}
-.nav-tema:hover { border-color: var(--azul); background: var(--azul-soft); }
 
 /* Painel do menu. */
 .nav-panel {
@@ -324,7 +217,7 @@ nav .nav-spacer { margin-left: auto; }
   .od-lateral-links a.cta:hover { color: var(--bg); filter: brightness(1.12); }
   /* Recolhida (pedido do dono 20/10 — "quando o menu retrai fica pedaços
      de palavras, seria melhor ícones"): a marca sai e os RÓTULOS saem
-     junto — sobra só oÍCONE centrado. O nome continua no title (hover)
+     junto — sobra só o ÍCONE centrado. O nome continua no title (hover)
      e no .od-rot do DOM (leitor de tela). */
   html.od-lateral-recolhido .od-lateral .brand { display: none; }
   html.od-lateral-recolhido .od-lateral-links a {
@@ -714,5 +607,5 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
   display: inline-block; width: 8px; height: 8px; border-radius: 50%;
   background: var(--muted); margin-right: 6px; vertical-align: 1px;
 }
-.od-site-on.ok .od-site-ponto { background: #22C55E; box-shadow: 0 0 6px rgba(34, 197, 94, .8); }
-.od-site-on.err .od-site-ponto { background: #EF4444; box-shadow: 0 0 6px rgba(239, 68, 68, .8); }
+.od-site-on.ok .od-site-ponto { background: #00D47E; box-shadow: 0 0 6px rgba(0, 212, 126, .8); }
+.od-site-on.err .od-site-ponto { background: #FF0000; box-shadow: 0 0 6px rgba(255, 0, 0, .8); }

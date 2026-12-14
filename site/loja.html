@@ -24,7 +24,7 @@
   .intro { margin-top: 14px; color: var(--muted); max-width: 680px; }
 
   .estado { margin-top: 30px; color: var(--muted); font-size: .9rem; }
-  .estado.err { color: var(--vermelho, #ff5c5c); }
+  .estado.err { color: var(--vermelho, #FF0000); }
 
   /* Seções = linhas da casa (o prefixo do ID canônico: NV-, PROD-…). */
   .secao + .secao { margin-top: 46px; }
@@ -64,8 +64,8 @@
     font-size: .68rem; letter-spacing: .1em; text-transform: uppercase;
     border: 1px solid var(--border-lit); color: var(--muted); align-self: flex-start;
   }
-  .pill-status.disponivel { color: #37d67a; border-color: #37d67a55; background: #37d67a14; }
-  .pill-status.vendida { color: #ffb02e; border-color: #ffb02e55; background: #ffb02e14; }
+  .pill-status.disponivel { color: var(--sucesso); border-color: var(--sucesso-soft); background: var(--sucesso-soft); }
+  .pill-status.vendida { color: var(--aviso); border-color: var(--aviso-soft); background: var(--aviso-soft); }
   .pill-status.registrada { color: var(--azul); border-color: var(--azul-soft); background: var(--azul-soft); }
 
   .como { margin-top: 56px; }

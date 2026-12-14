@@ -887,6 +887,32 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `.pleiade-rosto`. `test_api.py` 233 passed; ao vivo 200 com os 4
       rótulos; prévia removida (404). **Próxima página: ele aponta.**
 
+- [x] **Tema do sistema: ESCURO FIXO em tudo, com as cores da
+      documentação (dono, 12/12 + 14/12) — ENTREGUE 14/12 (CHANGELOG
+      19ª):** pedidos dele: *"vamos manter a cor do sistema sem ficar
+      mudando de claro para escuro"* + *"olhe a documentação do
+      sistema, la tem as cores, o site não é confiavel"* + escopo
+      **"tudo"** (site + painel). Fonte: manual de identidade §4-5
+      (5 canônicas: Preto Profundo `#0A0A0A`, Azul Elétrico `#0088FF`,
+      Cinza Grafite `#2C2C2C`, Branco Técnico `#F2F2F2`, Vermelho
+      Alerta `#FF0000` — **sem paleta suave**) + `conhecimento/
+      cores_sistema.md` (secundárias do nº 10 para status). **Saíram:**
+      as 2 portas claras do `od.css` (já na árvore, origem não
+      identificada de 12/12), `_TEMA_PAINEL_CSS/_VARS` + `#odTema` do
+      painel (server.py/admin.js — estava **pela metade**: só o site
+      tinha sido feito), e as cores fora da paleta em `loja`,
+      `verificacao`, `radio-pro`, `protomaps` e no chip vivo do
+      `od.css` (`#22C55E`/`#EF4444` — passaram batido em checagem
+      minúscula; corrigido). `--sucesso` → Verde Sistema `#00D47E`
+      (um verde só). **Trava:** `test_painel_sem_tema_claro_e_
+      com_paleta_oficial` (fonte + 3 páginas servidas). **APP Flutter
+      resta** (nº 10) — tema dele continua claro/escuro.
+      **14/12 — achado no caminho e corrigido (regra 25):**
+      `test_resumo_semanal` era bomba de tempo (`avaliar_alertas` usava
+      o relógio de parede e não `d["quando"]` da coleta; fixture fixa
+      de 13/12 passou a acusar "migração parada há 14 h") — causa
+      corrigida em `tools/resumo_semanal.py`, 13/13 do arquivo.
+
 - [x] **Cache vazava resposta entre contas — CORRIGIDO 08/12 (nasceu do
       experimento do I1).** A chave do `LLMCache` e do `SemanticCache` era
       prompt + perfil, **sem o usuário**: como `guardian` é o perfil de todo

@@ -5,10 +5,10 @@
               gigantes do Python em 23/10 (dívida técnica §4, item 6) e
               vive aqui como arquivo REAL: editável, `node --check`
               direto e servido estático por /site/{file}.
-              Duas seções, na ordem de execução:
-                1. od-tema       — 3 estados (segue o aparelho/claro/
-                                   escuro) + sincronia com a conta;
-                2. formato-Órion — herói, KPIs, barra lateral e glifos.
+              Uma seção — formato-Órion: herói, KPIs, barra lateral e
+              glifos. (A seção od-tema — 3 estados do tema + sincronia
+              com a conta — saiu em 14/12/2026 por ordem do dono: tema
+              fixo escuro, sem botão; sem tema não há o que sincronizar.)
               O servidor injeta esta tag ANTES do <script> da página
               (`_com_tema` em integrations/api/server.py): script clássico
               bloqueia, então a ordem é garantida — window.odFormato
@@ -16,117 +16,6 @@
    Interface Viva: Nicky Virthy
    Arquiteto: Alex Projeti
    ======================================================================== */
-
-/* ===== SEÇÃO: od-tema ===== */
-(function () {
-  'use strict';
-  var CHAVE = 'od_theme', VALIDOS = ['system', 'light', 'dark'];
-  var ICONES = { system: '🌗', light: '☀️', dark: '🌙' };
-  var ROTULOS = { system: 'Tema: segue o aparelho', light: 'Tema: claro', dark: 'Tema: escuro' };
-  var CICLO = { system: 'light', light: 'dark', dark: 'system' };
-
-  function ler() {
-    try {
-      var v = localStorage.getItem(CHAVE);
-      return VALIDOS.indexOf(v) >= 0 ? v : 'system';
-    } catch (e) { return 'system'; }
-  }
-  function resolvido(pref) {
-    if (pref === 'light' || pref === 'dark') return pref;
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  }
-  /* O ciclo percorre os 3 estados SEMPRE (system → claro → escuro → system),
-     como o app e como o site (§3.8, alinhado em 23/10). A correção anterior
-     de pular o "system" quando resolvia pra mesma cor fazia o dono travar em
-     claro↔escuro sem voltar ao automático. O "clique morto" é resolvido com
-     FEEDBACK: no "system" a raiz fica sem data-theme e com
-     data-tema-modo="auto" (o botão mostra "segue o aparelho"). */
-  function proximoTema(pref) {
-    return CICLO[pref] || 'system';
-  }
-  function aplicar(pref) {
-    var raiz = document.documentElement;
-    if (pref === 'system') {
-      raiz.removeAttribute('data-theme');             // volta ao automático
-      raiz.setAttribute('data-tema-modo', 'auto');    // feedback
-    } else {
-      raiz.setAttribute('data-theme', resolvido(pref));
-      raiz.setAttribute('data-tema-modo', 'fixo');    // escolha explícita
-    }
-    raiz.style.colorScheme = resolvido(pref);
-    var b = document.getElementById('odTema');
-    if (!b) return;
-    b.textContent = ICONES[pref] || ICONES.system;
-    b.setAttribute('aria-label', ROTULOS[pref] || ROTULOS.system);
-    b.title = (ROTULOS[pref] || '') + ' (toque para trocar)';
-  }
-  function cabecalhos() {
-    var h = {};
-    try {
-      var token = localStorage.getItem('od_session_token');
-      var chave = localStorage.getItem('od_api_key');
-      if (token) h['Authorization'] = 'Bearer ' + token;
-      if (chave) h['X-API-Key'] = chave;
-    } catch (e) {}
-    return h;
-  }
-  // Best-effort: sem credencial (ou sem rede) só o local vale.
-  function salvar(pref) {
-    var h = cabecalhos();
-    if (!h['Authorization'] && !h['X-API-Key']) return;
-    try {
-      h['Content-Type'] = 'application/json';
-      fetch('/profile/preferences', {
-        method: 'PUT', headers: h, body: JSON.stringify({ theme: pref })
-      }).catch(function () {});
-    } catch (e) {}
-  }
-  // O PERFIL é a verdade da conta; o localStorage é o cache (sem pisca).
-  function sincronizar() {
-    var h = cabecalhos();
-    if (!h['Authorization'] && !h['X-API-Key']) return;
-    try {
-      fetch('/auth/me', { headers: h })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (d) {
-          var doServidor = d && d.preferences && d.preferences.theme;
-          if (VALIDOS.indexOf(doServidor) < 0) return;
-          if (doServidor === ler()) return;
-          try { localStorage.setItem(CHAVE, doServidor); } catch (e) {}
-          aplicar(doServidor);
-        }).catch(function () {});
-    } catch (e) {}
-  }
-  function montar() {
-    if (document.getElementById('odTema')) return;
-    var cabecalho = document.querySelector('header');
-    if (!cabecalho) return;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'odTema';
-    cabecalho.appendChild(b);
-  }
-  function iniciar() {
-    aplicar(ler());
-    montar();
-    var b = document.getElementById('odTema');
-    if (b) b.addEventListener('click', function () {
-      var proximo = proximoTema(ler());
-      try { localStorage.setItem(CHAVE, proximo); } catch (e) {}
-      aplicar(proximo);
-      salvar(proximo);
-    });
-    sincronizar();
-    try {
-      window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () {
-        if (ler() === 'system') aplicar('system');
-      });
-    } catch (e) {}
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', iniciar);
-  } else { iniciar(); }
-})();
 
 /* ===== SEÇÃO: od-formato-orion ===== */
 (function () {

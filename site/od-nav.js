@@ -15,13 +15,10 @@
 
    2. VOLTAR AO TOPO — círculo que aparece só depois de rolar.
 
-   3. TEMA claro/escuro (2026-10-16, TODO §3.8) — o botão é INJETADO aqui
-      (e não nas páginas) de propósito: o HTML do menu já se duplicou uma
-      vez e as páginas divergiram — e em 11/12 a duplicação inteira foi
-      removida (seção 0). O ciclo é segue-o-aparelho →
-      claro → escuro, a preferência vive no PERFIL (servidor, via
-      /auth/me e /profile/preferences) com cópia em localStorage para o
-      site abrir certo mesmo sem rede/sem conta.
+   TEMA FIXO ESCURO (2026-12-12): o botão de tema foi REMOVIDO — o site usa
+   APENAS a identidade canônica escura (Preto Profundo + Azul Elétrico).
+   Temas nunca funcionaram bem; não há @media prefers-color-scheme,
+   data-theme, nem ciclo system/claro/escuro. O CSS é determinístico.
    --------------------------------------------------------------------------- */
 (function () {
   'use strict';
@@ -152,156 +149,7 @@
     });
   }
 
-  /* --- 3. Tema claro/escuro ------------------------------------------- */
-  var TEMA_CHAVE = 'od_theme';              // cópia local (cache offline)
-  var TEMA_VALIDOS = ['system', 'light', 'dark'];
-  var TEMA_ICONES = { system: '🌗', light: '☀️', dark: '🌙' };
-  var TEMA_ROTULOS = {
-    system: 'Tema: segue o aparelho', light: 'Tema: claro', dark: 'Tema: escuro'
-  };
-  var TEMA_CICLO = { system: 'light', light: 'dark', dark: 'system' };
-
-  function temaLido() {
-    try {
-      var valor = localStorage.getItem(TEMA_CHAVE);
-      return TEMA_VALIDOS.indexOf(valor) >= 0 ? valor : 'system';
-    } catch (erro) { return 'system'; }
-  }
-
-  function temaResolvido(pref) {
-    if (pref === 'light' || pref === 'dark') return pref;
-    return window.matchMedia('(prefers-color-scheme: light)').matches
-      ? 'light' : 'dark';
-  }
-
-  /* O ciclo percorre os 3 estados SEMPRE (system → claro → escuro → system),
-     como o app (rádio completo). A correção anterior — pular o "system" quando
-     ele resolvia pra mesma cor — fazia o dono travar em claro↔escuro sem
-     nunca voltar ao automático (§3.8). O "clique morto" (uma tela igual à
-     anterior) é resolvido com FEEDBACK, não com salto: no "system" a raiz
-     ganha data-tema-modo="auto" e o botão mostra o ícone de "segue o
-     aparelho", então o clique SEMPRE muda o estado visível do controle,
-     mesmo quando a cor do tema não muda. */
-  function temaProximo(pref) {
-    return TEMA_CICLO[pref] || 'system';
-  }
-
-  function temaAplicar(pref) {
-    var raiz = document.documentElement;
-    if (pref === 'system') {
-      raiz.removeAttribute('data-theme');
-      raiz.setAttribute('data-tema-modo', 'auto');   // feedback do automático
-    } else {
-      raiz.setAttribute('data-theme', pref);
-      raiz.setAttribute('data-tema-modo', 'fixo');   // escolha explícita
-    }
-    raiz.style.colorScheme = temaResolvido(pref);
-    var botao = document.getElementById('odTema');
-    if (!botao) return;
-    botao.textContent = TEMA_ICONES[pref] || TEMA_ICONES.system;
-    botao.setAttribute('aria-label', TEMA_ROTULOS[pref] || TEMA_ROTULOS.system);
-    botao.title = (TEMA_ROTULOS[pref] || '') + ' (toque para trocar)';
-  }
-
-  function temaSessao() {
-    try { return localStorage.getItem('od_session_token') || ''; }
-    catch (erro) { return ''; }
-  }
-
-  function temaGravarLocal(pref) {
-    try { localStorage.setItem(TEMA_CHAVE, pref); } catch (erro) {}
-  }
-
-  // Best-effort puro: sem conta (ou sem rede) o local já resolve o tema e
-  // o servidor fica sabendo na próxima vez que houver os dois.
-  function temaSalvarNoPerfil(pref) {
-    var token = temaSessao();
-    if (!token) return;
-    try {
-      fetch('/profile/preferences', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
-        body: JSON.stringify({ theme: pref })
-      }).catch(function () {});
-    } catch (erro) {}
-  }
-
-  // O servidor é a verdade da CONTA; o localStorage é o cache que evita o
-  // "pisca" de tema errado. Se o perfil tem outra escolha (feita no app,
-  // por exemplo), ela vence na primeira visita a uma página com a sessão.
-  // A promise (e a RESPOSTA) é reaproveitada pelo acesso do menu (seção
-  // 6): uma ida à /auth/me alimenta tema + Admin, sem chamada duplicada.
-  function temaSincronizar() {
-    var token = temaSessao();
-    if (!token) return Promise.resolve(null);
-    try {
-      return fetch('/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
-        .then(function (resp) { return resp.ok ? resp.json() : null; })
-        .then(function (dados) {
-          var doServidor = dados && dados.preferences && dados.preferences.theme;
-          if (TEMA_VALIDOS.indexOf(doServidor) >= 0 && doServidor !== temaLido()) {
-            temaGravarLocal(doServidor);
-            temaAplicar(doServidor);
-          }
-          return dados;                 // quem consome é o acesso do menu
-        }).catch(function () { return null; });
-    } catch (erro) { return Promise.resolve(null); }
-  }
-
-  function temaMontarBotao() {
-    if (document.getElementById('odTema')) return;
-    var botao = document.createElement('button');
-    botao.type = 'button';
-    botao.id = 'odTema';
-    botao.className = 'nav-tema';
-    var ancora = document.querySelector('.nav-toggle');
-    if (ancora && ancora.parentNode) {
-      ancora.parentNode.insertBefore(botao, ancora);
-      return;
-    }
-    if (document.body) {
-      botao.style.position = 'fixed';
-      botao.style.right = '16px';
-      botao.style.bottom = '16px';
-      botao.style.zIndex = '200';
-      botao.style.background = 'var(--bg2)';
-      document.body.appendChild(botao);
-    }
-  }
-
-  function temaIniciar() {
-    temaAplicar(temaLido());          // 1. pinta com o cache (sem pisca)
-    temaMontarBotao();                // 2. botão no canto do menu
-    var botao = document.getElementById('odTema');
-    if (botao) {
-      botao.addEventListener('click', function () {
-        var proximo = temaProximo(temaLido());
-        temaGravarLocal(proximo);
-        temaAplicar(proximo);
-        temaSalvarNoPerfil(proximo);
-      });
-    }
-    // 3. o perfil manda (quando há sessão) e o sistema avisa quando muda.
-    // A MESMA resposta entra no acesso do menu (seção 6): uma ida só.
-    temaSincronizar().then(acessoSessao);
-    try {
-      window.matchMedia('(prefers-color-scheme: light)')
-        .addEventListener('change', function () {
-          if (temaLido() === 'system') temaAplicar('system');
-        });
-    } catch (erro) {}
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', temaIniciar);
-  } else {
-    temaIniciar();
-  }
-
-  /* --- 4. CHIP VIVO DO TOPO (2026-10-17, formato Órion) ---------------
+  /* --- 3. CHIP VIVO DO TOPO (2026-10-17, formato Órion) ---------------
      Versão e estado REAIS na badge do herói, pelas rotas públicas
      /app/version e /health. Sem rede (ou com o núcleo fora) o HTML
      estático continua verdadeiro: o ponto fica cinza (estado
@@ -329,7 +177,7 @@
   }
   chipVivo();
 
-  /* --- 5. MENU LATERAL (2026-10-20, formato Órion do dono) -------------
+  /* --- 4. MENU LATERAL (2026-10-20, formato Órion do dono) -------------
      A referência dele (Sistema Órion, analisada na v1.39.0) traz barra
      fixa à esquerda: marca em cima, itens embaixo, botão de recolher.
      Este bloco MONTA essa barra clonando os MESMOS links do painel ⋮ —
@@ -438,7 +286,7 @@
       } catch (erro) {}
     });
   }
-  /* --- 6. ACESSO PELO MENU PRINCIPAL (2026-10-20, pedido do dono) -----
+  /* --- 5. ACESSO PELO MENU PRINCIPAL (2026-10-20, pedido do dono) -----
      "o acesso que poderia ser pelo menu principal, se estiver logado
      entra": o item Painel entra no ⋮ ANTES da clonagem (os dois menus
      saem dos MESMOS links) e leva ao /dashboard — logado, entra direto;
@@ -528,7 +376,7 @@
     acessoRadio(dados);
   }
 
-  /* --- 7. PLAYER DA RÁDIO NO MENU LATERAL (29/10, pedido do dono) ------
+  /* --- 6. PLAYER DA RÁDIO NO MENU LATERAL (29/10, pedido do dono) ------
      "Toda vez que mudo de página a rádio para. O player deveria ficar no
      menu lateral, assim iria permanecer tocando enquanto navego do site."
 
@@ -650,7 +498,7 @@
 
   function radioMontar() {
     // Só onde existe MENU (as 13 páginas): sem barra não há o que
-    // ancorar — e o harness de tema (página sem navPanel) sai sem erro.
+    // ancorar — e o harness de teste (página sem navPanel) sai sem erro.
     var barra = document.getElementById('odLateral');
     if (!barra || !document.createElement || !document.body) return;
 
@@ -690,7 +538,21 @@
     aoMudar: function (fn) { if (typeof fn === 'function') radio.ouvintes.push(fn); }
   };
 
+  // Sessão do dono: busca /auth/me para Admin + troca de Rádio (sem tema)
+  function sessaoIniciar() {
+    var token = '';
+    try { token = localStorage.getItem('od_session_token') || ''; }
+    catch (erro) {}
+    if (!token) { return; }
+    fetch('/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
+      .then(function (resp) { return resp.ok ? resp.json() : null; })
+      .then(function (dados) {
+        if (dados) { acessoSessao(dados); }
+      }).catch(function () {});
+  }
+
   acessoMontar();     // Painel no ⋮ ANTES do clonar (barra herda o item)
   lateralMontar();
   radioMontar();      // depois da barra: o player é filho dela
+  sessaoIniciar();    // busca /auth/me para Admin/Rádio (sem tema)
 })();

@@ -873,59 +873,18 @@ ROUTES: list[_Route] = [
 ]
 
 # ---------------------------------------------------------------------------
-# Tema claro/escuro do painel (TODO §3.8, 2026-10-16)
+# Tema do painel: FIXO ESCURO (14/12/2026, ordem do dono — "manter a cor do
+# sistema sem ficar mudando de claro para escuro", escopo "tudo")
 # ---------------------------------------------------------------------------
-# O painel tem TRÊS páginas com CSS inline próprio (/dashboard, /admin,
-# /chat) e a paleta já vive duplicada nelas. Em vez de triplicar de novo a
-# paleta clara e o comportamento, os dois vivem AQUI e são injetados no
-# HTML antes de servir (`_com_tema`): uma fonte, três páginas.
-#
-# Diferente do SITE (que resolve "segue o aparelho" por
-# `@media prefers-color-scheme` e funciona sem JS), o painel é 100% JS
-# (toda a página é montada por fetch) — aqui o JS resolve a preferência e
-# grava o tema CONCRETO em `data-theme`, então uma única regra clara basta.
-_TEMA_PAINEL_CSS = """<style>
-  /* Paleta clara do painel (o tema escuro é o :root da própria página).
-     Mesma dualidade do site: o APARELHO pede (quem nunca escolheu, ou
-     escolheu "segue o aparelho") ou a escolha explícita grava
-     data-theme="light" (o JS cuida disso). */
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) { __OD_TEMA_VARS__ }
-  }
-  :root[data-theme="light"] { __OD_TEMA_VARS__ }
-  /* Onde o âmbar era TEXTO (ilegível no claro), escurece. */
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) header a:hover,
-    :root:not([data-theme="dark"]) #badge b,
-    :root:not([data-theme="dark"]) section h2,
-    :root:not([data-theme="dark"]) .h-brand a:hover,
-    :root:not([data-theme="dark"]) .transport-badge.rest { color: #92400E; }
-  }
-  :root[data-theme="light"] header a:hover,
-  :root[data-theme="light"] #badge b,
-  :root[data-theme="light"] section h2,
-  :root[data-theme="light"] .h-brand a:hover,
-  :root[data-theme="light"] .transport-badge.rest { color: #92400E; }
-  #odTema {
-    width: 34px; height: 34px; border-radius: 8px; margin-left: 10px;
-    background: transparent; border: 1px solid var(--border);
-    color: var(--text); cursor: pointer; font-size: 1rem; line-height: 1;
-    display: grid; place-items: center;
-  }
-  #odTema:hover { border-color: var(--accent); }
-</style>"""
-
-# As variáveis ficam num só lugar e entram nas DUAS portas (aparelho ou
-# escolha) — o CSS acima é montado a partir daqui, sem duas listas
-# paralelas que possam divergir.
-_TEMA_PAINEL_VARS = """color-scheme: light;
-    --bg: #F4F6FB; --bg2: #FFFFFF; --bg3: #E9EEF7;
-    --text: #131722; --muted: #5B6478; --border: #D5DCEA;
-    --accent: #F59E0B;            /* âmbar da marca (botões seguem com texto preto) */
-    --accent-glow: rgba(245,158,11,0.25);
-    --ok: #0F766E; --err: #B91C1C; --warn: #92400E;
-    --user-bg: #DCE8FF; --od-bg: #EEF1F8;"""
-_TEMA_PAINEL_CSS = _TEMA_PAINEL_CSS.replace("__OD_TEMA_VARS__", _TEMA_PAINEL_VARS)
+# `_TEMA_PAINEL_CSS`/`_TEMA_PAINEL_VARS` (paleta CLARA + botão #odTema +
+# data-theme, TODO §3.8 de 16/10) foram REMOVIDOS: temas nunca funcionaram
+# bem e o manual de identidade (§4) manda fundo escuro com as 5 cores
+# canônicas — nada de paleta suave. A paleta ESCURA do painel vive no
+# `:root` de cada página (/dashboard, /admin, /chat), já retintada para as
+# cores do sistema; o botão de tema e o ciclo system/claro/escuro saíram do
+# site/admin.js junto. O que continua saindo daqui é o FORMATO ÓRION
+# (`_FORMATO_ORION_CSS`) + o <script src> do admin.js, via _com_tema.
+# (conhecimento/cores_sistema.md é a referência das cores.)
 
 # _TEMA_PAINEL_JS: EXTRAIDO para site/admin.js (dívida técnica §4, item 6,
 # 23/10) — o painel recebe por <script src="/site/admin.js"> injetado
@@ -989,10 +948,10 @@ _FORMATO_ORION_CSS = """<style>
     width: 38px; height: 38px; border-radius: 10px; flex: none;
     display: grid; place-items: center; font-size: 1.1rem; color: #fff;
   }
-  .od-ico-azul { background: linear-gradient(135deg, #2563EB, #3B82F6); }
-  .od-ico-laranja { background: linear-gradient(135deg, #D97706, #F59E0B); }
-  .od-ico-roxo { background: linear-gradient(135deg, #7C3AED, #A78BFA); }
-  .od-ico-verde { background: linear-gradient(135deg, #059669, #34D399); }
+  .od-ico-azul { background: linear-gradient(135deg, #0088FF, #00A0FF); }
+  .od-ico-laranja { background: linear-gradient(135deg, #FF6B00, #FF8533); }
+  .od-ico-roxo { background: linear-gradient(135deg, #8B5CF6, #A78BFA); }
+  .od-ico-verde { background: linear-gradient(135deg, #00D47E, #33E09E); }
   .od-kpi .n { font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
   .od-kpi .l {
     font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted);
@@ -1120,7 +1079,10 @@ _TAG_JS_PAINEL = '<script src="/site/admin.js"></script>'
 
 
 def _com_tema(html: str) -> str:
-    """Injeta a paleta clara + o JS do painel (tema + formato Órion).
+    """Injeta o FORMATO ÓRION (CSS) + o JS do painel no HTML da página.
+
+    (O nome ficou por referência histórica — o tema claro/escuro saiu em
+    14/12/2026; hoje esta função injeta só o formato e o admin.js.)
 
     O JS vive no arquivo estático `site/admin.js` (saído das strings
     gigantes do Python, dívida técnica §4) e entra como <script src>
@@ -1140,8 +1102,6 @@ def _com_tema(html: str) -> str:
     # dono em 17/10).
     if "od-formato-orion-css" not in html and "</head>" in html:
         html = html.replace("</head>", _FORMATO_ORION_CSS + "\n</head>", 1)
-    if "</head>" in html:
-        html = html.replace("</head>", _TEMA_PAINEL_CSS + "\n</head>", 1)
     marca = "<script>"
     pos = html.find(marca)
     if pos >= 0:
@@ -1162,9 +1122,10 @@ _DASHBOARD_PAGE_HTML = """<!doctype html>
 <link rel="icon" href="/site/favicon.png">
 <style>
   :root {
-    --bg: #06080f; --bg2: #0c1120; --bg3: #111830;
-    --text: #e8eaf0; --muted: #7a839a; --border: #1c2440;
-    --accent: #f59e0b; --ok: #34d399; --err: #f87171;
+    color-scheme: dark;
+    --bg: #0A0A0A; --bg2: #111111; --bg3: #171717;
+    --text: #F2F2F2; --muted: #9aa3b2; --border: #2C2C2C;
+    --accent: #0088FF; --ok: #00D47E; --err: #FF0000;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -1447,9 +1408,10 @@ _ADMIN_PAGE_HTML = """<!doctype html>
 <link rel="icon" href="/site/favicon.png">
 <style>
   :root {
-    --bg: #06080f; --bg2: #0c1120; --bg3: #111830;
-    --text: #e8eaf0; --muted: #7a839a; --border: #1c2440;
-    --accent: #f59e0b; --ok: #34d399; --err: #f87171; --warn: #fbbf24;
+    color-scheme: dark;
+    --bg: #0A0A0A; --bg2: #111111; --bg3: #171717;
+    --text: #F2F2F2; --muted: #9aa3b2; --border: #2C2C2C;
+    --accent: #0088FF; --ok: #00D47E; --err: #FF0000; --warn: #FFB800;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -2066,7 +2028,7 @@ _ADMIN_PAGE_HTML = """<!doctype html>
       <button id="vigia-refresh">↻ Carregar</button>
       <span class="muted msg" id="vigia-msg"></span>
     </div>
-    <div id="vigia-seg-box" style="display:none;margin-top:8px;padding:8px 10px;border:1px solid #8a4b2a;border-radius:6px;background:rgba(180,83,9,0.12);font-size:0.82rem">
+    <div id="vigia-seg-box" style="display:none;margin-top:8px;padding:8px 10px;border:1px solid #FFB800;border-radius:6px;background:rgba(255,184,0,0.12);font-size:0.82rem">
       <div class="row" style="align-items:center">
         <span id="vigia-seg-texto"></span>
         <span style="flex:1"></span>
@@ -4327,9 +4289,9 @@ function musPintar(data) {
   } else {
     alvo.innerHTML = musicasAtuais.map((m, i) => {
       const selo = m.bloqueada
-        ? ' <span class="pill" style="border-color:#c0392b;color:#e74c3c">bloqueada</span>'
+        ? ' <span class="pill" style="border-color:#FF0000;color:#FF0000">bloqueada</span>'
         : (m.artista_bloqueado
-          ? ' <span class="pill" style="border-color:#c0392b;color:#e74c3c">cantor bloqueado</span>'
+          ? ' <span class="pill" style="border-color:#FF0000;color:#FF0000">cantor bloqueado</span>'
           : "");
       return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;' +
         'padding:4px 0;border-bottom:1px solid var(--border)">' +
@@ -4488,7 +4450,7 @@ function acervoPintar(d) {
       (d.letras ? " + letras" : "") + ")…");
   } else if (d.terminado_em) {
     linhas.push('<b>último ciclo:</b> ' + esc(d.terminado_em) +
-      (d.erro ? ' — <span style="color:#e74c3c">' + esc(d.erro) + "</span>" : ""));
+      (d.erro ? ' — <span style="color:#FF0000">' + esc(d.erro) + "</span>" : ""));
     const r = d.resultado || {};
     const enr = r.enriquecer || {};
     const cls = r.classificar || {};
@@ -4576,7 +4538,7 @@ function nomadPintar(d) {
   const noAr = lista.filter(f => f.no_ar).length;
   if (resumo) resumo.textContent = noAr + "/" + lista.length + " no ar";
   alvo.innerHTML = lista.map(f => {
-    const cor = f.no_ar ? "var(--accent,#2ecc71)" : "#e67e22";
+    const cor = f.no_ar ? "var(--accent,#0088FF)" : "#FFB800";
     const botao = f.no_ar ? "" :
       ' <button class="nomad-religar" data-svc="' + esc(f.servico) +
       '" style="font-size:0.75rem;padding:1px 8px;margin-left:4px">Religar</button>';
@@ -4726,10 +4688,11 @@ _CHAT_PAGE_HTML = """<!doctype html>
 <link rel="icon" href="/site/favicon.png">
 <style>
   :root {
-    --bg: #06080f; --bg2: #0c1120; --bg3: #111830;
-    --text: #e8eaf0; --muted: #7a839a; --border: #1c2440;
-    --accent: #f59e0b; --accent-glow: rgba(245,158,11,0.2);
-    --user-bg: #1a3a7a; --od-bg: #111830;
+    color-scheme: dark;
+    --bg: #0A0A0A; --bg2: #111111; --bg3: #171717;
+    --text: #F2F2F2; --muted: #9aa3b2; --border: #2C2C2C;
+    --accent: #0088FF; --accent-glow: rgba(0,136,255,0.2);
+    --user-bg: #1a3a7a; --od-bg: #171717;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -4762,15 +4725,15 @@ _CHAT_PAGE_HTML = """<!doctype html>
     font-weight: 600; display: none;
   }
   .transport-badge.active { display: inline-block; }
-  .transport-badge.ws { background: rgba(34,197,94,0.15); color: #22c55e; }
-  .transport-badge.rest { background: rgba(245,158,11,0.15); color: var(--accent); }
+  .transport-badge.ws { background: rgba(0,212,126,0.15); color: #00D47E; }
+  .transport-badge.rest { background: rgba(0,136,255,0.15); color: var(--accent); }
   #btn-logout {
     padding: 5px 12px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
     border: 1px solid var(--border); background: var(--bg); color: var(--muted);
     cursor: pointer; display: none;
   }
   #btn-logout.active { display: inline-block; }
-  #btn-logout:hover { color: #f85149; border-color: #f85149; }
+  #btn-logout:hover { color: #FF0000; border-color: #FF0000; }
   #hist-note {
     display: none; margin: 10px auto 0; width: fit-content; max-width: 90%;
     font-size: 0.78rem; color: var(--muted); background: var(--bg2);
@@ -4817,7 +4780,7 @@ _CHAT_PAGE_HTML = """<!doctype html>
   .approval button.primary {
     background: var(--accent); color: #000; border-color: var(--accent);
   }
-  .approval button.danger { color: #f85149; }
+  .approval button.danger { color: #FF0000; }
   .approval button:disabled { opacity: 0.5; cursor: default; }
   .approval.done { border-color: var(--border); }
   /* Histórico carregado: agrupamento por dia + hora discreta na bolha. */
@@ -4867,7 +4830,7 @@ _CHAT_PAGE_HTML = """<!doctype html>
   }
   #mic:hover { border-color: var(--accent); }
   #mic.rec {
-    background: #f85149; border-color: #f85149; color: #fff;
+    background: #FF0000; border-color: #FF0000; color: #fff;
     animation: mic-pulse 1.2s infinite;
   }
   @keyframes mic-pulse {
@@ -4895,7 +4858,7 @@ _CHAT_PAGE_HTML = """<!doctype html>
     border: none; background: var(--accent); color: #000; cursor: pointer;
   }
   #gate button:hover { box-shadow: 0 0 20px var(--accent-glow); }
-  #err, #err2, #err3 { color: #f85149; font-size: 0.82rem; min-height: 18px; }
+  #err, #err2, #err3 { color: #FF0000; font-size: 0.82rem; min-height: 18px; }
   .hidden { display: none !important; }
   .gate-switch { font-size: 0.82rem; color: var(--muted); margin-top: 0.5rem; }
   .gate-switch a { color: var(--accent); text-decoration: none; }
@@ -4941,7 +4904,7 @@ _CHAT_PAGE_HTML = """<!doctype html>
   }
   #btn-painel:hover { background: var(--bg3); color: var(--accent); }
   #btn-limpar:hover { color: var(--accent); }
-  #btn-logout:hover { color: #f85149; }
+  #btn-logout:hover { color: #FF0000; }
   /* --- Welcome --- */
   .welcome { text-align: center; margin: auto; color: var(--muted); }
   .welcome .icon { font-size: 3rem; margin-bottom: 0.5rem; }
