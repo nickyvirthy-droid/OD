@@ -151,3 +151,95 @@ Painel **ao vivo com o código novo** (medição pós-restart):
 CHANGELOG 19ª (sem bump), ATRIBUICOES, session.json, esta transcrição,
 PENDENCIAS nº 10 (site+painel entregues, APP resta), TODO §9, Telegram
 (regra 15).
+
+---
+
+## 4. HD de backup ligada — `analise/` copiada e analisada (11:0x–11:45)
+
+> Autor: **Freebuff (Buffy)** — DeepSeek V4.1 Flash Efficient.
+> Pedido: *"conectei a HD de Backup no servidor, verifique a pasta Analise,
+> acho que a maior parte ja foi feita, então faça o backup delas"*; correção
+> no meio do trabalho: *"não é só copiar, tem que analisar pra saber se
+> realmente esta tudo implementado"*.
+
+### A HD
+
+`sdd1` — NTFS, UUID `E80425C804259B18`, rótulo **Backups**, 932 G com
+**479 G livres**. O container `od-backup-externo` esperou a HD desde o boot
+(~7.680 tentativas de 15 s) e, ao montar às 14:08 UTC, achou o
+`.concluido` de **06/12 15:56** e desmontou: **o backup frio do sistema
+está intacto; nada nele foi refeito**. Montei a HD de novo dentro do
+container, copiei, verifiquei e **desmontei** ao fim — estado igual ao de
+antes.
+
+### A cópia
+
+```
+rsync -rltD --no-perms --no-owner --no-group --modify-window=2 --partial
+  /src/OmegaDrakon/analise/  →  /mnt/hd/Servidor/analise_2026-12-14/
+rc=0 · 100% · 37 MB/s · 2min45s
+```
+
+**Prova dos dois lados (não só `du`)**: `6.152.993.303` bytes e **9.377
+arquivos** na origem e no destino. Log em
+`/home/alex/backup_externo/logs/copia_analise_2026-12-14.log`.
+Nada foi apagado nem movido de `analise/` (regras 7 e 17).
+
+### O que há na caixa (medido)
+
+| Item | Tamanho | Conteúdo |
+|---|---|---|
+| `000/Nicky Locutor/` | 955 MB / 9.307 arqs | `nicky-locutor` (Piper) + `nicky-locutor v0.0.0` (edge-tts); 412 MB são `.venv` e 544 MB são as 9 vozes ONNX |
+| `000/Nicky Musicas.7z` | 2,3 GB | 322 entradas: **286 mp3**, `musica.py` v1.6 (718 linhas), logs, README, `Prompt.txt` (pedido da v1.7 = playlists `.m3u`) |
+| `000/backups/` | 2,2 GB | 46 itens: 19 APKs de v1.0.0 a v1.20.2, `.bak` de env/history, `legacy-*.tar.gz`, `000.7z`, `Avatar.7z`, `backup_od_2026-09-05.7z` |
+| `000/Cod-*.zip` | 155 MB | 952 entradas: 934 de FileZillaPortable/PuTTYPortable (Windows), notebooks `pyautogui` do mapa-força PM, `OmegaDrakon.apk` antiga (51 MB) |
+| `000/analise_AIML_legado.tar.gz` | 289 MB | 1.476 entradas: AIML + pipeline de tradução + 3 relatórios `chat_audit` de 22/10 |
+| `google-services.json` + 3 chaves MEGA | 1 KB | Firebase `nicky-e4f99` / chaves de recuperação de 3 contas MEGA |
+
+### Está tudo implementado? — item a item
+
+**Sim:**
+
+- **Nicky Locutor — implementado e vivo.** `integrations/radio_webhook.py`
+  é o porte fiel do `main.py` (notícia G1 15%, clima `wttr.in`, hora,
+  música passada/próxima, curiosidade), com a rota
+  `POST /radio/webhook/{token}` (`integrations/api/server.py:704`, token no
+  path com `hmac.compare_digest`) e Piper no `runtime/launcher.py`.
+  No Postgres **agora**: `frases_passado` **40**, `frases_proxima` **10**,
+  `intro_curiosidade` **8**, `assinaturas` **6** — as mesmas contagens do
+  legado. As 9 vozes de `locucoes/piper_voices` são **md5-idênticas** às de
+  `voice/tts` (inclui `hal.onnx`). Prova de operação:
+  `azuracast/locucoes/anuncio_musica.mp3` foi regravado hoje **11:29**.
+- **`google-services.json`** — `diff -q` exit 0 contra
+  `app/android/app/google-services.json` (projeto `nicky-e4f99`, pacote
+  `com.omegadrakon.nicky`).
+- **Nicky Músicas v1.7 (playlists `.m3u`)** — o pedido do `Prompt.txt` já
+  foi feito e superado: `.od_sandbox/musica-v17/musica.py` é a **v1.8** e
+  `.od_sandbox/limpeza-nomes/musica.py` é a **v1.9.0**, ambas com
+  `exportar_playlists_m3u`.
+- **AIML** — não vira RAG (decisão de 23/10). O que ele alimenta está
+  implementado: `core/chat_audit.py` (649 linhas) e a série de relatórios
+  em `data/relatorios` até 09/12.
+
+**Não (ou lacuna):**
+
+- **Músicas do 7z — parcial.** 85 dos 286 mp3 existem na biblioteca do
+  AzuraCast (518 arquivos em `acervo/`, por gênero) com nome normalizado;
+  **201 (~1,88 GB) não estão** — compilações longas, orações, sermões.
+  Das 85 não provei a identidade áudio a áudio: o nome bate e o tamanho
+  difere de 100–700 B (tags ID3 regravadas).
+- **`Cod-*.zip` — nada a implementar.** Ferramentas Windows, notebooks
+  `pyautogui` da intranet da PM (dados de escala de 07/2024) e uma APK
+  antiga de 51 MB (sha256 `b845c044…`, diferente das de `site/`).
+- **`000/backups/` — histórico, não código.** 10 dos 46 itens são
+  **md5-idênticos** a arquivos que já estavam na HD; os outros **36
+  (inclui ~1,3 GB de APKs antigos) existem só aqui** — não estão no
+  projeto nem em outro ponto da HD.
+- **3 chaves de recuperação MEGA — lacuna de segredo.** Não existem em
+  nenhum arquivo do projeto nem no `.env`; até hoje só em `analise/`
+  (e agora na HD). Não conferi dentro do Vaultwarden (banco criptografado).
+- **Peso morto:** `v0.0.0` (edge-tts), `.venv` (412 MB) e a cópia das vozes
+  (544 MB) — 956 MB dos 5,8 GB não servem para nada.
+
+Nenhum restart, nenhum bump. Registro em `session.json`
+(`backup_e_analise_entrada_2026_12_14`) e Telegram (regra 15).
