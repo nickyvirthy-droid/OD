@@ -7696,3 +7696,24 @@ abertas).
 **Pela metade / pendente de ordem:** as pastas abertas continuam ao lado
 dos `.7z`. Apagá-las libera ~3,2 GB, mas é a única cópia desse conteúdo —
 só com ordem explícita (regra 7). HD segue montada.
+
+## 14/12/2026 — pastas abertas apagadas da HD
+
+**Pedido do dono:** *"Apague as pastas abertas Nicky Locutor/ e backups/ da
+HD e deixe só os .7z, liberando ~3,2 GB."*
+
+**Feito:**
+1. Antes de apagar, `7z l` nos dois arquivos: `Nicky Locutor.7z` com
+   10.377 linhas de índice, `backups.7z` com 82. Os tamanhos batem com os
+   gravados na compactação.
+2. `rm -rf` só nessas duas pastas, em
+   `/mnt/backups/Servidor/analise_2026-12-14/000/`, `rc=0`.
+3. `000/` agora tem só 5 arquivos: `Nicky Musicas.7z`,
+   `analise_AIML_legado.tar.gz`, `Cod-20261116T165229Z-1-001.zip`,
+   `Nicky Locutor.7z`, `backups.7z`.
+
+**Medido:** espaço livre na HD foi de 471G para 474G — 3,0 GiB liberados.
+
+**Registro:** `LEIA-ME.txt` da cópia atualizado (a observação antiga dizia
+que as pastas abertas ainda estavam lá) e `iniciar/session.json` com a
+chave `pastas_abertas_apagadas_hd_2026_12_14`. HD segue montada.

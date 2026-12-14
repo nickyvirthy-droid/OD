@@ -9414,5 +9414,6 @@
     "pendente_ordem": "Apagar as pastas abertas Nicky Locutor/ e backups/ (liberam ~3,2 GB) para deixar so compactados. E a UNICA copia desses dados => so com ordem explicita (regra 7).",
     "hd": "Montada em /mnt/backups, NAO desmontada (o dono esta conferindo)."
   },
-  "updated_at": "2026-12-14T16:20:00-03:00"
+  "updated_at": "2026-12-14T16:24:13-03:00",
+  "pastas_abertas_apagadas_hd_2026_12_14": "14/12/2026 16:23: por ordem do dono, apagadas as pastas abertas 000/Nicky Locutor/ e 000/backups/ da HD (/mnt/backups/Servidor/analise_2026-12-14). Antes de apagar: 7z l confirmou Nicky Locutor.7z (10377 linhas de indice) e backups.7z (82). Prova anterior: extracao + diff -r = 0 diferencas nas duas. Restaram so os 5 arquivos compactados em 000/. Espaco livre na HD: 471G -> 474G (3,0 GiB liberados). LEIA-ME.txt atualizado."
 }
