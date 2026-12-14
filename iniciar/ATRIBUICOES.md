@@ -82,10 +82,13 @@ passado batido — corrigido no mesmo turno, regra 25).
 ### Provas
 
 - `tests/test_api.py` **231 passed** (+1 trava); `test_resumo_semanal`
-  **13/13**; gate completo: **[preencher]**.
+  **13/13**; gate completo: **6542 passed / 17 skipped / 0 failed
+  (279,12 s)**.
 - Ao vivo: `/site/od.css` já servia `#00D47E` (estáticos vêm do disco);
-  painel depende do restart verde (regra 7.3) — prova pós-restart na
-  transcrição do dia.
+  **restart verde 09:49 (regra 7.3):** MainPID 1108143 (era 1226),
+  NRestarts=0, `/dashboard` 200 com `--accent: #0088FF` / `--bg:
+  #0A0A0A` / `color-scheme: dark` e 0 `prefers-color-scheme`/`odTema`,
+  `/health` `ok=true`, journal 0 erros.
 
 ### Registro
 

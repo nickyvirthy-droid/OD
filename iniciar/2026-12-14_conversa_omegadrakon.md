@@ -115,10 +115,36 @@ mesmo turno).
 ### Provas
 
 - `tests/test_api.py`: **231 passed** (230 + 1 travas nova).
-- Gate completo: **[preencher ao concluir]**.
+- Gate completo: **6542 passed / 17 skipped / 0 failed (279,12 s)**
+  (era 6548 antes do achado: −6 = os testes de tema consolidados em
+  `TestTemaFixoEscuro`).
+- `test_resumo_semanal`: **13/13** após o fix da bomba de tempo.
 - Ao vivo (`:8000`): `/site/od.css` já servia o `#00D47E` (arquivos
-  estáticos são lidos do disco); o painel depende do restart verde
-  (regra 7.3) — prova pós-restart abaixo.
+  estáticos são lidos do disco); o painel dependia do restart verde.
+
+### Restart verde (regra 7.3) — prova viva, 14/12 09:49
+
+Condições: gate verde ✅ · HEAD `7e83937` == origin/master ✅ · árvore
+sem resíduos ✅ · sem mudança no app (flutter não se aplica) ✅.
+
+```
+systemctl --user restart od-core
+MainPID=1108143 (era 1226) · NRestarts=0 · ActiveState=active
+desde 2026-12-14 09:49:22 -03
+GET /dashboard → HTTP 200 (0,008 s)
+/health (X-API-Key) → {"ok": true, "status": "up"} (orchestrator up,
+  llm up — 3 providers: groq, gemini, gemma-local)
+journal desde 09:49 → 0 erros/tracebacks
+```
+
+Painel **ao vivo com o código novo** (medição pós-restart):
+
+```
+/dashboard: --accent: #0088FF (1) · --bg: #0A0A0A (1) ·
+            color-scheme: dark (1) · prefers-color-scheme (0) · odTema (0)
+/admin:     color-scheme: dark (1)
+/chat:      color-scheme: dark (1)
+```
 
 ### Registro
 

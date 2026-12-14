@@ -19,7 +19,7 @@
       "conhecimento/cores_sistema.md": "--sucesso documentado como #00D47E (Verde Sistema)",
       "iniciar/": "CHANGELOG 19ª, ATRIBUICOES, session.json, transcrição 14/12, Telegram"
     },
-    "provas": "tests/test_api.py 231 passed (+1 trava). Gate completo: [preencher]. test_resumo_semanal 13/13 após o fix da bomba de tempo. Ao vivo: /site/od.css já servia #00D47E (estáticos lidos do disco); painel depende do restart verde (regra 7.3) com prova pós-restart.",
+    "provas": "tests/test_api.py 231 passed (+1 trava). Gate completo: 6542 passed / 17 skipped / 0 failed (279,12s). test_resumo_semanal 13/13 apos o fix da bomba de tempo (d['quando']). Restart verde 7.3 as 09:49: MainPID 1108143 (era 1226), NRestarts=0, /dashboard 200 com --accent: #0088FF / --bg: #0A0A0A / color-scheme: dark e 0 prefers-color-scheme/odTema, /health ok=true, journal 0 erros. Commits f00b3ba (RAG) + 7e83937 (tema), HEAD == origin/master.",
     "registro": "CHANGELOG 19a parte (sem bump), ATRIBUICOES, session.json, transcricao 14/12, PENDENCIAS n10, TODO, Telegram",
     "proximo": "Restart verde do od-core (regra 7.3) para o painel nascer com a paleta nova + prova (PID/NRestarts//health/journal). Fila PENDENCIAS: n9 (site, ele aponta a próxima página) -> n10 (APP) -> n11 -> n12 -> n13 -> n7 -> n8 -> n3 -> n1 -> n5. App Flutter com tema fixo escuro só quando ele pedir (nº 10)."
   },
@@ -8554,15 +8554,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 3952580,
-      "commit": "38f562a",
-      "branch": "master",
-      "iniciado_em": "2026-12-01T16:47:26-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 778229,
       "commit": "774324c",
       "branch": "master",
@@ -8829,6 +8820,15 @@
       "commit": "ac82b3f",
       "branch": "master",
       "iniciado_em": "2026-12-10T13:52:27-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 1108143,
+      "commit": "7e83937",
+      "branch": "master",
+      "iniciado_em": "2026-12-14T09:49:22-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
