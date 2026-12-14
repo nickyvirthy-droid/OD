@@ -203,7 +203,7 @@ PISO_OVERLAP = 0.036     # overlap-IDF mínimo (ov=0 nunca injeta; teto 0.071:
 # modos, e ainda deixa entrar os resgates reais (eval do assistente 0.636,
 # Registro Mestre 0.628, identidade visual 0.565). O piso denso fica
 # intocado: candidato que já veio do denso não usa este piso.
-PISO_SCORE_LEXICAL = 0.47
+PISO_SCORE_LEXICAL = 0.47       # default para HashEmbeddingProvider (calibrado 25/11)
 # Termo ÚNICO de overlap (medido 29/11/2026). O overlap-IDF soma o peso dos
 # termos em comum, então UM adjetivo comum já carrega a cota e passa o piso
 # com cosseno medíocre: "previsão do tempo em campo grande" casava só
@@ -341,15 +341,19 @@ class Fonte:
 
 
 def fontes_padrao(raiz: Path) -> list[Fonte]:
-    """Corpus padrão: docs/*.md + knowledge/*.md + iniciar/*.md (interna).
+    """Corpus padrão: docs/*.md + knowledge/*.md + iniciar/*.md + conhecimento/*.md (interna).
 
     `iniciar/` é a memória histórica (transcrições das sessões + RULES) —
     é onde vivem as formulações naturais das perguntas do dono. Medição
     2026-10-16: com ela o recall de parafrases no floor recalibrado sobe
     de 1/8 para 6/8 (gate de calibração continua 8/8 + 8/8).
+
+    `conhecimento/` é o corpus pessoal do dono (informações que ele decide
+    guardar — cores, decisões, especificações, etc.). Mesma visibilidade
+    `interna` (só admin).
     """
     fontes: list[Fonte] = []
-    for pasta in ("docs", "knowledge", "iniciar"):
+    for pasta in ("docs", "knowledge", "iniciar", "conhecimento"):
         alvo = raiz / pasta
         if not alvo.is_dir():
             continue
@@ -528,7 +532,21 @@ class RAGPipeline:
         self._namespace = namespace
         self._min_score = min_score
         self._min_overlap = min_overlap
-        self._min_score_lexical = min_score_lexical
+        # Piso léxico adaptativo: 0.47 para HashEmbeddingProvider (calibrado
+        # 25/11), 0.399 para sentence-transformers e outros.
+        # Só aplica se o caller NÃO passou valor explícito (usa o default).
+        provider_base = getattr(store, "provider", None)
+        base_provider = getattr(provider_base, "_base", None) if provider_base else None
+        from memory.vector import HashEmbeddingProvider
+        if min_score_lexical == PISO_SCORE_LEXICAL:
+            # Caller usou o default → aplicar regra adaptativa
+            if isinstance(base_provider, HashEmbeddingProvider):
+                self._min_score_lexical = 0.47
+            else:
+                self._min_score_lexical = min_score_lexical
+        else:
+            # Caller passou valor explícito → respeitar
+            self._min_score_lexical = min_score_lexical
         self._top_k = max(1, top_k)
         self._max_trechos = max(1, max_trechos)
         self._max_tokens_bloco = max(0, max_tokens_bloco)
