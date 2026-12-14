@@ -70,7 +70,8 @@ nos logs) e as fotos (ficam no material do Legado, regra 16).
 
 ## 4. Decisão
 
-**Catalogar, não migrar.** O material fica íntegro em `analise/AIML/`
+**Catalogar, não migrar.** (Confirmado pelo dono em **14/12/2026**: o AIML
+não vira RAG — nada do material entra no conhecimento do sistema.) O material fica íntegro em `analise/AIML/`
 (regra 17), a narrativa foi para o histórico do site, e as 134
 categorias pt-BR do `OK/` ficam disponíveis como candidatas a
 conhecimento do RAG quando o dono quiser — decisão de conteúdo dele,

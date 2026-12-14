@@ -243,3 +243,65 @@ Nada foi apagado nem movido de `analise/` (regras 7 e 17).
 
 Nenhum restart, nenhum bump. Registro em `session.json`
 (`backup_e_analise_entrada_2026_12_14`) e Telegram (regra 15).
+
+## 5. O que se incorre e a caixa zera (14:0x–14:5x)
+
+> Pedido: *"sim, você achou coisas novas deve incorporar. quanto ao AIML não
+> vira RAG"* e, no meio do trabalho, *"a pasta analise sempre termina vazia
+> depois da análise, porque seus dados são incorporados, compactados para
+> backup ou apagados"*.
+
+**Escolha do dono:** só as **3 chaves de recuperação MEGA** entram agora
+(as músicas, as APKs antigas e o peso morto ficaram fora desta rodada).
+**AIML confirmado fora do RAG.**
+
+### As chaves MEGA — dois lugares, valor nunca no chat
+
+| Nome no `.env` / cofre | Origem |
+|---|---|
+| `MEGA_CHAVE_RECUPERACAO_ALEXPROJETI` | `analise/MEGA-CHAVEDERECUPERACAO alexprojetigmail.txt` |
+| `MEGA_CHAVE_RECUPERACAO_NICKYVIRTHY` | `analise/MEGA-CHAVEDERECUPERACAO nickyvirthygmail.txt` |
+| `MEGA_CHAVE_RECUPERACAO_PROJETIYAHOO` | `analise/MEGA-CHAVEDERECUPERACAO projetiyahoo.txt` |
+
+As três têm **22 caracteres** (não 21) e vinham **sem quebra de linha**.
+O `.env` (fora do git) ganhou um bloco com comentário de 14/12 e a
+conferência compara em memória: **3/3 confere** contra os `.txt` originais.
+
+O cofre não foi verificado só por fora: o `vault_env_mirror.py` usa uma
+**allowlist explícita** — acrescentei as 3 chaves em `CREDENCIAIS` com a
+nota de origem e rodei o espelho: **`MEGA_CHAVE_RECUPERACAO_*` →
+`gravado+conferiu`** (3/3). O `.env` continua a fonte de bootstrap, como
+manda a entrega v1.35.0.
+
+### Antes de zerar: a cópia conferida **item a item**
+
+Montei a HD de novo (`od-backup-externo`, ntfs-3g, UUID
+`E80425C804259B18`) e comparei os 5 itens da caixa com
+`/mnt/hd/Servidor/analise_2026-12-14`, em bytes **e** em número de
+arquivos:
+
+| Item | Bytes | Arquivos | Igual? |
+|---|---|---|---|
+| `000/` | 6.152.992.186 | 9.373 | sim |
+| `google-services.json` | 1.051 | 1 | sim |
+| as 3 chaves MEGA | 22 cada | 1 cada | sim |
+| **total** | **6.152.993.303** | **9.377** | — |
+
+Só depois disso a caixa foi zerada. A HD foi **desmontada** de novo.
+
+### A caixa está vazia
+
+`rm -rf` dos 5 itens: **6.152.993.303 B e 9.377 arquivos saíram**;
+`analise/` hoje é uma pasta vazia (`du` 0, 0 arquivos).
+
+A regra do dono virou texto na **regra 22** (`iniciar/RULES.md`): a caixa
+**sempre termina vazia** — o conteúdo é incorporado, compactado para
+backup ou apagado.
+
+> ⚠️ **A única cópia** dos 19 APKs `v1.0.0`→`v1.20.2` e das **201 músicas
+> fora da rádio** está agora na HD `Backups`. Se ele quiser alguma dessas
+> músicas na rádio, o pedido tem que vir **antes** de a HD ser reaproveitada.
+
+Nenhum restart, nenhum bump. Registro em `session.json`
+(`analise_zerada_e_chaves_mega_2026_12_14`), `docs/PENDENCIAS.md`,
+`docs/ANALISE_AIML_NICKY.md` §4 e Telegram (regra 15).

@@ -128,6 +128,18 @@ CREDENCIAIS: dict[str, str] = {
         "Master da conta de serviço od-sistema — auto-referência do cofre "
         "(fica cifrada aqui; o bootstrap continua no .env)."
     ),
+    # Achadas em analise/ em 14/12/2026: as 3 chaves de recuperacao MEGA
+    # (22 caracteres) so existiam em dois .txt dentro da caixa de entrada.
+    "MEGA_CHAVE_RECUPERACAO_ALEXPROJETI": (
+        "Chave de recuperacao da conta MEGA alexprojeti@gmail.com (achada "
+        "em analise/ em 14/12/2026; 22 caracteres, sem senha no arquivo)."
+    ),
+    "MEGA_CHAVE_RECUPERACAO_NICKYVIRTHY": (
+        "Chave de recuperacao da conta MEGA nickyvirthy@gmail.com (14/12/2026)."
+    ),
+    "MEGA_CHAVE_RECUPERACAO_PROJETIYAHOO": (
+        "Chave de recuperacao da conta MEGA projeti@yahoo (14/12/2026)."
+    ),
     "ROUTER_ADMIN_PASSWORD": (
         "Senha local de admin do roteador TP-Link Archer C6 (192.168.0.1). "
         "Entrega do dono via txt.txt em 21/10/2026 — pauta do reboot "

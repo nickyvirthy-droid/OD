@@ -764,6 +764,12 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > As 3 sugestões mostradas ao fim de cada turno são efêmeras: só a clicada vira
 > pedido, as outras desaparecem do cliente. A partir de 10/11/2026, toda
 > sugestão não escolhida é anotada aqui para não perder a melhoria.
+>
+> **Verificação nº 16 (pendência de 13/12, fechada 14/12):** não existe
+> pipeline de código (`core/suggestions.py` nem similar — grep no repo);
+> esta seção **é** o mecanismo (regra 21 do `iniciar/RULES.md`), versionada
+> pelo git e apresentada a ele na leitura do TODO. Fila = a ordem da lista.
+> Hoje: 11 itens abertos.
 
 - [ ] **Canal local de avisos (`ntfy`) como sink do notifier** — resolve o
       buraco do item 1 da lista de pendências: hoje o Telegram é o **único**
@@ -822,7 +828,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       home na ordem das seções do `index`, outras páginas abaixo; antes
       eram 17 itens em fila única com Loja/Marketplace cortando o bloco
       da home no meio — e no mesmo turno ele tirou os rótulos de grupo
-      *"está pra mais, não precisa"*, ficou só a ordem). **Falta:** a próxima página (candidatas medidas: `historico`
+      *"está pra mais, não precisa"*, ficou só a ordem). **ENTREGUE
+      14/12 (ordem dele 13/12, bloco 11→17):** **outras páginas em A-Z**
+      no `od-nav.js` (Avatares → Chat → Legado → Loja → Marketplace →
+      ProtoMaps → Rádio Nicky → Verificar peça; âncoras da home antes
+      na ordem do index, CTA `#download` por último — o exemplo de
+      12/12 "loja/marketplace primeiro" foi superado pela ordem de
+      13/12) com o contrato do teste atualizado; e **páginas órfãs
+      medidas: 0 em 15** (7 no MENU, 5 `ecossistema-*` + `historico`
+      pelo index, `radio-pro` pelo `radio.html` via `/radio-pro`) com a
+      trava nova `test_nenhuma_pagina_orfa_todas_tem_entrada` — a
+      alcance, não a MENU (o MENU segue curado com 7). **Falta:** a próxima página (candidatas medidas: `historico`
       2726, `avatares` 1647, `ecossistema-systems` 356, `radio-pro` 1333
       linhas) e a **fase 5** (`radio-pro` + 5 `ecossistema-*`), que
       continua **só com ordem dele** (regra 26). **Decisão do dono** —
@@ -1921,6 +1937,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `allowed_roots` explícito, `/tmp` não é adicionado (restritivo). STT e
       FileBrowser funcionam com `/tmp` por padrão; política restritiva sob
       controle do caller.
+- [x] Segurança: **documentar os tipos de usuário do sistema** (pendência
+      nº 14 de 13/12) — **ENTREGUE 14/12: `docs/TIPOS_DE_USUARIO.md`.**
+      Medido no código: **6 papéis** (`admin` dono/`OD_API_KEY`, `familia`,
+      `user` default, `agent`, `router`, chat `anonymous`) em
+      `core/security/permissions.py::DEFAULT_ROLE_PERMISSIONS` +
+      resolvedor `_role()` (`server.py:6371`) + coluna `users.role`
+      (`auth.py`, allowlist `("user","familia")`) + Security Layer em
+      `mode="strict"` (`runtime/launcher.py:1274`). Os papéis que a
+      pendência supôs e **não existem**: `guest`, `api`, `scheduler`,
+      `radio_listener` (§6 do documento). Autoconhecimento: action
+      `role_list`.
 
 > Turno de 19/11 14:55 (retomada "leia iniciar", lote do Vigia da Rede):
 > sugestões não escolhidas → as três abaixo (regra 21).
@@ -2132,6 +2159,12 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       cada vez), i5-6500 de 4 núcleos, `h264`/`hevc` em todos os 89+339
       vídeos dos dois Filmes (24 HEVC direto no cliente moderno), nomes de
       arquivo com ano já no padrão do scraper (`Joker (2019).mkv`).
+      **[x] Filmes 100% transformados (verificação nº 17 de 13/12, fechada
+      14/12):** `tools/migrar_filmes.py --dry-run` → *"pendentes agora: 0
+      (feitos: 481)"*; fonte só com os 481 marcadores `.migrado`; unidade
+      `od-migracao-filmes` encerrou em 11/12 21:19. O pipeline real é
+      `tools/migrar_filmes.py` (não `core/media_processor.py` — não
+      existe). Só falta o dono definir as bibliotecas (item acima).
 
 - [ ] **Canal "sem internet" DENTRO do APK (ideia do dono, 08/12 —
       *"quem sabe no futuro adicionamos essa função sem internet no apk pra não
@@ -2158,6 +2191,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > comunicação. Estas são as tarefas que fecham os buracos, em ordem de risco.
 
 - [x] Medir a prontidão no sistema (`readiness_report` + `docs/CONTINUIDADE.md`)
+- [x] **Auto-atualização verificada + CI do GitHub consertado** (pendência
+      nº 15 de 13/12, medição 14/12): `core/auto_update.py` **OK** (alvo
+      `indice-rag`, 0 falhas, janela noturna — `data/auto_update_estado.json`);
+      `core/os_updater.py` **OK em dry-run** (`OSUpdater(dry_run=True)` em
+      `server.py:10575`, 6 sucessos — `data/os_updater_estado.json`; não há
+      `docker compose pull` no repo, só texto da pendência). **CI vermelho
+      desde ≥10/12** (30+ runs): 10 testes / **7 causas** corrigidas em 14/12
+      (sklearn sem `n_jobs`, `ffmpeg` ausente, cwd inexistente no CI, dump
+      validado antes do pg, root-check antes do `ensure_runtime`, `agora`
+      injetável no `decidir_ate`, `.apk` gitignored) + teste novo de
+      `coletar()` p/ cobertura ≥90%. **Fecha com o run verde.**
 - [x] **Energia:** nobreak 1200–1500 VA **com USB** (shutdown gracioso) — é a
       compra nº 1; sem ela nenhum outro ganho sobrevive ao apagão.
       **21/11 — o que já existe (lido de `analise/No Break/`):** há um
@@ -2442,6 +2486,31 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
       armadilhas medidas (CSV com o cabeçalho inteiro entre aspas; CRLF e
       linha em branco no `Mapa.txt`). Exemplos sintéticos, nunca dado real.
       Continua sem demanda; fontes em `data/refs_todo/Projeti/Cod/`.
+
+### Caixa de 14/12 — chaves MEGA incorporadas e o que ficou só na HD (regra 22)
+
+> A caixa inteira (5,8 GiB / 9.377 arqs) foi copiada para a HD `Backups`
+> (`Servidor/analise_2026-12-14`), conferida **item a item** (bytes e
+> arquivos) e depois **zerada**, como manda a regra do dono de 14/12
+> ("a pasta analise sempre termina vazia"). Registro completo em
+> `iniciar/2026-12-14_conversa_omegadrakon.md` §4 e §5.
+
+- [x] **3 chaves de recuperação MEGA → `.env` + cofre** — **FEITO 14/12:**
+      `MEGA_CHAVE_RECUPERACAO_ALEXPROJETI` / `_NICKYVIRTHY` / `_PROJETIYAHOO`
+      (22 caracteres cada) na allowlist do `vault_env_mirror.py`; espelho
+      rodado, 3/3 `gravado+conferiu`. Os `.txt` da caixa saíram com a
+      limpeza.
+- [ ] **201 músicas do `Nicky Musicas.7z` fora da rádio (~1,88 GB)** — 85
+      dos 286 mp3 já estão no AzuraCast por nome normalizado; as 201 que
+      sobram (compilações longas, orações, sermões) **existem agora só na
+      cópia da HD**. Subir alguma é decisão do dono (pedido dele antes de a
+      HD ser reaproveitada).
+- [ ] **19 APKs antigos (`v1.0.0` → `v1.20.2`, ~1,3 GB)** — só existem no
+      zip da HD; a trilha `backups/apk-*` do projeto começa depois. Publicar
+      no histórico do site é decisão do dono.
+- [x] **AIML (tar de 289 MB) → fora do RAG** — **CONFIRMADO 14/12** pelo
+      dono; `docs/ANALISE_AIML_NICKY.md` §4 atualizado. Nada entra no
+      conhecimento.
 
 ### Lote de 13/11 fora do registro (levantado na retomada de 14/11)
 
