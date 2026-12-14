@@ -9,6 +9,57 @@
 
 ---
 
+## 14/12/2026 (11h) — Bloco nº 11→17 fechado sozinho (ordem do dono) + CI do GitHub
+
+**Autor:** OpenCode (MiMo). Escolha do dono no menu do TODO: **opção 2 —
+"fecha você mesmo o bloco 11→17, sem me incomodar"** (regra 4: registro a
+cada troca; regra 25: defeito do mesmo turno).
+
+### Entregues
+
+- **nº 11 — MENU em A-Z** (`site/od-nav.js`): outras páginas em ordem
+  alfabética (Avatares → Chat → Legado → Loja → Marketplace → ProtoMaps →
+  Rádio Nicky → Verificar peça), âncoras da home antes na ordem do index,
+  CTA `#download` último; comentário do cabeçalho com a ordem dele de
+  13/12. `tests/test_api.py`: contrato
+  `test_menu_ordenado_pagina_principal_depois_outras` com asserção A-Z
+  explícita (o exemplo de 12/12 "loja/marketplace primeiro" foi superado).
+- **nº 12 — páginas órfãs: 0 em 15** (7 no MENU; 5 `ecossistema-*` +
+  `historico` pelo index; `radio-pro` pelo `radio.html` via `/radio-pro`;
+  `/site` = landing). Trava nova
+  `test_nenhuma_pagina_orfa_todas_tem_entrada` (alcance, não MENU).
+- **nº 14 — `docs/TIPOS_DE_USUARIO.md`** (novo): os 6 papéis reais
+  (`admin`/`familia`/`user`/`agent`/`router`/`anonymous`), resolvedor
+  `_role()`, coluna `users.role`, autenticação (cookie/`X-API-Key`/
+  Bearer/Telegram), Security Layer em `strict`, e o §6 com os chutes da
+  pendência que **não existem** (`guest`, `api`, `scheduler`,
+  `radio_listener`).
+- **nº 15 (medição) + CI VERMELHO consertado:** `auto_update` OK,
+  `os_updater` OK em dry-run; CI vermelho ≥10/12 com **10 testes / 7
+  causas** — todas corrigidas: `n_jobs` fora do `LogisticRegression`
+  (`core/query_router.py`), skip sem `ffmpeg`, `BASE_MUSICAS`
+  monkeypatchado no CI (×2), dump validado antes do `achar_bin`
+  (`tools/testar_restauracao_pg.py`), root-check antes do
+  `ensure_runtime` (`runtime/control_bridge/bridge.py`), `agora`
+  injetável em `registrar_para_apagar` (`integrations/radio_cantores.py`
+  + teste), `.apk` gitignored não cobrado em checkout limpo
+  (`tests/test_api.py`); +3 testes novos em `tests/test_resumo_semanal.py`
+  (cobertura do `coletar()` — gate local 89,94% → ≥90%).
+- **nº 16 — verificado sem código:** não há `core/suggestions.py`; o
+  mecanismo é a regra 21 → backlog do TODO (11 itens, versionado).
+- **nº 17 — filmes 100%:** dry-run *"pendentes agora: 0 (feitos: 481)"*.
+- **Registros:** `docs/PENDENCIAS.md` (14 → **9 abertas**; 5 saíram +
+  linha do nº 15 atualizada), `docs/ANALISE_SISTEMA_TODO.md` (§9, §Segurança,
+  §DX/backlog, §Continuidade), `iniciar/session.json`
+  (`bloco_11_17_2026_12_14`).
+
+### Estado
+
+Gate com cobertura (passo do CI) rodando; commit/push + CHANGELOG 20ª +
+Telegram no fim do turno.
+
+---
+
 ## 14/12/2026 (10h) — Tema fixo escuro em tudo + paleta oficial (site + painel)
 
 **Autor:** OpenCode (MiMo). Pedido do dono (fechando o ciclo de 12/12):
@@ -7614,3 +7665,34 @@ HD Backups identificada/inventariada (68.136 arquivos/452 GB) e raiz limpa.
 Lista viva: **6 abertas** (nº 1 e nº 5 no fim). Resta do dono (sem prazo):
 rotação de chaves se achar necessário; senha do Facebook para a nº 5.
 Próximo turno sugerido: nº 6 (Stirling-pdf + access log do Jetty).
+
+## 14/12/2026 — HD montada no host + pastas abertas compactadas
+
+**Autor:** Freebuff (Buffy) — DeepSeek V4.1 Flash Efficient.
+
+**Pedido do dono:** montar a HD para conferir a cópia de `analise/`;
+correção de dois erros meus (dizer "sem sudo" e não compactar as pastas
+abertas).
+
+**Arquivos editados:** `iniciar/RULES.md` (nova regra 33),
+`iniciar/session.json` (chave `hd_montada_host_e_pastas_compactadas_2026_12_14`),
+`iniciar/2026-12-14_conversa_omegadrakon.md` (§6).
+**Na HD (fora do git):** `Servidor/analise_2026-12-14/000/Nicky Locutor.7z`,
+`.../000/backups.7z` (novos) e `.../LEIA-ME.txt` (novo).
+
+**Feito e provado:**
+1. HD montada no **host** em `/mnt/backups` com o `SUDO_PASSWORD` do `.env`
+   por pipe (`sudo -S`, valor nunca impresso).
+2. Cópia original provada íntegra: o `rsync` rodou como **root** no
+   container, log com `xfr#9377`, `to-chk=0/10468`,
+   `total size is 6,152,993,303`, zero erros, `rc=0`.
+3. `Nicky Musicas.7z` extraído inteiro (297 arqs, 2.474.905.445 B =
+   declarado). `AIML.tar.gz` 1.476 entradas OK. `Cod.zip` CRC OK.
+4. `7z a -mx=5 -mmt=4`: `Nicky Locutor/` → `Nicky Locutor.7z`
+   (974.744.916 → 605.968.048 B) e `backups/` → `backups.7z`
+   (2.259.153.929 → 1.351.882.781 B). Cada arquivo foi **extraído de novo**
+   e comparado por `diff -r --brief` com a pasta original: **0 diferenças**.
+
+**Pela metade / pendente de ordem:** as pastas abertas continuam ao lado
+dos `.7z`. Apagá-las libera ~3,2 GB, mas é a única cópia desse conteúdo —
+só com ordem explícita (regra 7). HD segue montada.

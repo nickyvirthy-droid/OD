@@ -9403,5 +9403,16 @@
     "proximo": "Se quiser: 201 musicas do 7z na radio (estao so na copia da HD) e as 19 APKs antigas no historico do site.",
     "transcricao": "iniciar/2026-12-14_conversa_omegadrakon.md § 5",
     "updated_at": "2026-12-14T14:40:00-03:00"
-  }
+  },
+  "hd_montada_host_e_pastas_compactadas_2026_12_14": {
+    "pedido": "Dono (14/12, tarde): 'monte a HD, quero conferir como ficou'; 'outra vez reclama de sudo se ja sabe onde esta a senha dele'; 'acho que cometeu outro erro. mandou a pasta 000 inteira do jeito que estava na analise. e nao compactou as pastas abertas'; 'o HD Backup e justamente para ter um local seguro fora do servidor'.",
+    "erro_sudo": "Eu afirmava 'host sem sudo'. ERRADO: .env tem SUDO_PASSWORD (linha 108) e o dono autorizou o uso em 26/11. Virou a regra 33 de iniciar/RULES.md. HD montada no HOST em /mnt/backups (ntfs-3g, rw, 0777), sem container.",
+    "contradicao_corrigida": "Disse que '000/Nicky Locutor/' tinha 0 B. Errado: 9.307 arquivos e 974.744.916 B. O NTFS mostra 0 no tamanho de diretorio.",
+    "integridade_da_copia": "rsync original rodou como root no container (uid=0): log /home/alex/backup_externo/logs/copia_analise_2026-12-14.log com xfr#9377, to-chk=0/10468, total size 6,152,993,303, zero erros, rc=0. A falta de sudo nao afetou a copia. Nicky Musicas.7z extraido inteiro (297 arqs, 2.474.905.445 B = declarado, 236 s). AIML tar.gz 1.476 entradas OK. Cod zip testzip OK 952 entradas.",
+    "compactacao": "p7zip-full instalado (regra 30). 7z a -mx=5 -mmt=4: 'Nicky Locutor/' -> Nicky Locutor.7z (974.744.916 -> 605.968.048 B); 'backups/' -> backups.7z (2.259.153.929 -> 1.351.882.781 B). Prova: cada um extraido de novo e comparado por diff -r com a pasta original = 0 diferencas nos dois. Os 190 arquivos de 0 byte explicam 'files read 9117' x 'files 9307'.",
+    "inventario_nonovo": "000/ tem 5 itens: Nicky Musicas.7z (2.454.298.726), analise_AIML_legado.tar.gz (302.968.425), Cod-20261116T165229Z-1-001.zip (161.826.190), Nicky Locutor.7z (605.968.048), backups.7z (1.351.882.781). Raiz: LEIA-ME.txt, google-services.json (projeto nicky-e4f99), 3 chaves MEGA de 22 B.",
+    "pendente_ordem": "Apagar as pastas abertas Nicky Locutor/ e backups/ (liberam ~3,2 GB) para deixar so compactados. E a UNICA copia desses dados => so com ordem explicita (regra 7).",
+    "hd": "Montada em /mnt/backups, NAO desmontada (o dono esta conferindo)."
+  },
+  "updated_at": "2026-12-14T16:20:00-03:00"
 }

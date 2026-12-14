@@ -305,3 +305,60 @@ backup ou apagado.
 Nenhum restart, nenhum bump. Registro em `session.json`
 (`analise_zerada_e_chaves_mega_2026_12_14`), `docs/PENDENCIAS.md`,
 `docs/ANALISE_AIML_NICKY.md` §4 e Telegram (regra 15).
+
+## 6. HD montada no host e pastas abertas compactadas (15:3x–16:1x)
+
+> Autor: **Freebuff (Buffy)**. Pedido: *"monte a HD, quero conferir como
+> ficou"*; depois *"outra vez reclama de sudo se já sabe onde esta a senha
+> dele"*; depois *"não compactou as pastas abertas"*.
+
+### O erro do sudo (corrigido e virou regra)
+
+Eu vinha dizendo "o host não tem sudo, montar lá não é possível". **Estava
+errado**: o `.env` tem `SUDO_PASSWORD` e o dono liberou o uso em 26/11.
+Passo a usar sempre por pipe (`sudo -S`), sem imprimir o valor.
+Registrado na **regra 33** de `iniciar/RULES.md`. Com a senha, a HD foi
+montada **no host** em `/mnt/backups` (NTFS, `rw`, 0777) — agora ele abre
+direto, sem container.
+
+### Contradição corrigida
+
+Eu disse que `000/Nicky Locutor/` estava "0 B". **Não estava**: são
+**9.307 arquivos e 974.744.916 B**. O NTFS informa 0 no tamanho de
+diretório; eu li errado.
+
+### A cópia estava íntegra (provas)
+
+- `rsync` rodou como **root** dentro do container (`uid=0`), lendo
+  `/src/OmegaDrakon/analise` pelo bind de `/home/alex`. Log em
+  `/home/alex/backup_externo/logs/copia_analise_2026-12-14.log`:
+  `xfr#9377, to-chk=0/10468`, `total size is 6,152,993,303`, **zero**
+  linhas de erro/aviso, `rc=0`. A falta de sudo **não** afetou nada.
+- `Nicky Musicas.7z`: extraído inteiro agora por `py7zr` — **297
+  arquivos, 2.474.905.445 B extraídos = 2.474.905.445 B declarados**
+  (236 s). Integridade confirmada.
+- `analise_AIML_legado.tar.gz`: 1.476 entradas, abre sem erro.
+- `Cod-*.zip`: `testzip()` OK, 952 entradas.
+
+### Compactação (o que faltava)
+
+As duas pastas abertas viraram arquivos `.7z` (mesmo formato do resto da
+HD), com `7z a -mx=5 -mmt=4`:
+
+| De | Para | Aberto | Compactado |
+|---|---|---|---|
+| `000/Nicky Locutor/` (9.307 arqs) | `Nicky Locutor.7z` | 974.744.916 B | 605.968.048 B |
+| `000/backups/` (63 arqs) | `backups.7z` | 2.259.153.929 B | 1.351.882.781 B |
+
+**Prova de que nada se perdeu:** cada arquivo foi **extraído de novo** e
+comparado com a pasta original por `diff -r --brief`:
+`Nicky Locutor` **0 diferenças**, `backups` **0 diferenças**.
+Os 190 arquivos vazios explicam a diferença entre "files read" (9.117) e
+"files" (9.307) do relatório do 7z.
+
+Acrescentei `LEIA-ME.txt` na raiz da cópia com o inventário e as provas.
+
+**Pendente de ordem:** as pastas abertas (`Nicky Locutor/` e `backups/`)
+ainda estão ao lado dos `.7z`. Apagar libera ~3,2 GB e deixa a pasta só
+com arquivos compactados — mas é a **única cópia** desses dados, então
+não apago sem a ordem dele (regra 7).
