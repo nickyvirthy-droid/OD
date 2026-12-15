@@ -1,6 +1,15 @@
 {
+  "tema_app_2026_12_15": {
+    "updated_at": "2026-12-15T03:42:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'vamos ao proximo' — o proximo da fila era o nº 10 (APP Flutter com as cores do sistema).",
+    "status": "CONCLUIDO (codigo); APK nao recompilado",
+    "resultado": "Tema FIXO ESCURO no app Flutter: novo app/lib/tema.dart (OdCores com as 5 canonicas + derivadas do od.css, temaOd() com ThemeData Material 3 escuro: fundo #0A0A0A, primary #0088FF, onSurface #F2F2F2, outline #2C2C2C, error #FF0000). main.dart com um ThemeData so (saiu ValueListenableBuilder/themeMode e o seed indigo #1A237E). Card 'Tema' removido de Ajustes e services/theme_service.dart removido. app/test/theme_test.dart reescrito; teste de UI do card removido do widget_test.dart.",
+    "provas": "flutter analyze: No issues found! | flutter test: 298 passed / 2 skipped",
+    "pendente": "Recompilar o APK quando o dono quiser (sem bump; site serve 1.48.1+2092)."
+  },
   "kaggle_no_todo_2026_12_15": {
-    "updated_at": "2026-12-15T04:00:00-03:00",
+    "updated_at": "2026-12-15T03:35:00-03:00",
     "autor": "OpenCode (MiMo)",
     "pedido": "Dono: 'guarde essas informacoes no TODO, vamos implementar isso com mais tempo no futuro'.",
     "status": "CONCLUIDO (registro; nada executado)",
@@ -8,7 +17,7 @@
     "provas": "grep '^### Kaggle' no TODO; PENDENCIAS com 'Abertas (9)' e a linha do nº 18"
   },
   "kaggle_analise_2026_12_15": {
-    "updated_at": "2026-12-15T03:50:00-03:00",
+    "updated_at": "2026-12-15T03:25:00-03:00",
     "autor": "OpenCode (MiMo)",
     "pedido": "Dono: 'kaggle, a maquina da google. como podemos usa-la para melhorar o nosso sistema'.",
     "status": "ANALISE ENTREGUE — espera conta/token do dono",
@@ -17,7 +26,7 @@
     "bloqueio": "Dono precisa: conta Kaggle com telefone verificado, token kaggle.json (chmod 600 fora do git) e OK de privacidade (dataset privado so com corpus tecnico; sem pessoas e sem conversas)."
   },
   "pessoas_no_banco_2026_12_15": {
-    "updated_at": "2026-12-15T03:30:00-03:00",
+    "updated_at": "2026-12-15T03:15:00-03:00",
     "autor": "OpenCode (MiMo)",
     "pedido": "Dono: 'se esta tudo certo, apague a pasta Cod. os dados dos policiais deveriam estar dentro do banco de dados de pessoas'.",
     "status": "CONCLUIDO",

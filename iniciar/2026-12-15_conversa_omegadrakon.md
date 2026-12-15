@@ -5,7 +5,7 @@
 
 ---
 
-## 1. `Cod/` — o "lixo do Projeti" analisado, compactado e podado (02:4x–03:0x)
+## 1. `Cod/` — o "lixo do Projeti" analisado, compactado e podado (02:55–03:00)
 
 **Ordem do dono:** *"analise Cod, veja o que pode ser incorporado,
 compacte o que for para guardar e apague o que pode ser baixado e não é
@@ -73,7 +73,7 @@ recriar a pasta, o dado pessoal não entra no git por acidente.
 
 ---
 
-## 2. "Os dados dos policiais deveriam estar no banco de pessoas" (03:2x)
+## 2. "Os dados dos policiais deveriam estar no banco de pessoas" (03:15)
 
 **Ordem do dono:** *"se esta tudo certo, apague a pasta Cod. os dados
 dos policiais deveriam estar dentro do banco de dados de pessoas"*.
@@ -106,7 +106,7 @@ e rodar com `--dir PASTA`.
 
 ---
 
-## 3. Kaggle — "a máquina da Google": para que serve no OD (03:4x)
+## 3. Kaggle — "a máquina da Google": para que serve no OD (03:2x)
 
 **Pergunta do dono:** *"kaggle, a maquina da google. como podemos usa-la
 para melhorar o nosso sistema"*.
@@ -181,7 +181,7 @@ com **só** o corpus técnico, sem `pessoas` e sem conversas.
 
 ---
 
-## 4. Kaggle guardado no TODO (04h, ordem do dono)
+## 4. Kaggle guardado no TODO (03:35, ordem do dono)
 
 **Ordem:** *"guarde essas informações no TODO, vamos implementar isso com
 mais tempo no futuro"*.
@@ -196,5 +196,30 @@ mais tempo no futuro"*.
   privado só com corpus técnico: sem `pessoas`, sem conversas).
 - Nada de código nesta parte.
 
+---
 
+## 5. Tema fixo escuro no APP Flutter (03:42) — "vamos ao próximo"
 
+**Ordem:** *"vamos ao proximo"* — o próximo da fila era o **nº 10**: site
+e painel já estavam escuros fixos desde 14/12, faltava o **app**.
+
+### O que mudou
+
+| Arquivo | Mudança |
+|---|---|
+| `app/lib/tema.dart` | **novo** — `OdCores` (5 canônicas + derivadas do `od.css`) e `temaOd()`, um `ThemeData` Material 3 escuro |
+| `app/lib/main.dart` | um `ThemeData` só; saíram `ValueListenableBuilder<ThemeMode>`, `theme`/`darkTheme`/`themeMode` (seed antigo era **indigo `#1A237E`**) e a leitura de tema no boot |
+| `app/lib/screens/settings_screen.dart` | card **"Tema"** (segue o aparelho / claro / escuro) **removido** |
+| `app/lib/services/theme_service.dart` | **removido** (118 linhas) — não há mais preferência de tema no app |
+| `app/test/theme_test.dart` | reescrito: canônicas, `ThemeData` e Scaffold pintado de `#0A0A0A`; o grupo de `OdApi` (get/setPreferences) ficou |
+| `app/test/widget_test.dart` | teste de UI do card "Tema" removido |
+
+### Provas
+
+- `flutter analyze` → **No issues found!**
+- `flutter test` → **298 passed / 2 skipped** (era 283/2 em 03/12)
+
+### O que não foi feito
+
+**O APK não foi recompilado** — sem bump, como o site e o painel. O site
+serve `1.48.1+2092`; recompilar/publicar é decisão dele.

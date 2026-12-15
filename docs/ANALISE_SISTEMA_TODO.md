@@ -923,12 +923,26 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       minúscula; corrigido). `--sucesso` → Verde Sistema `#00D47E`
       (um verde só). **Trava:** `test_painel_sem_tema_claro_e_
       com_paleta_oficial` (fonte + 3 páginas servidas). **APP Flutter
-      resta** (nº 10) — tema dele continua claro/escuro.
+      ENTREGUE 15/12** (ver abaixo) — o app também ficou escuro fixo.
       **14/12 — achado no caminho e corrigido (regra 25):**
       `test_resumo_semanal` era bomba de tempo (`avaliar_alertas` usava
       o relógio de parede e não `d["quando"]` da coleta; fixture fixa
       de 13/12 passou a acusar "migração parada há 14 h") — causa
       corrigida em `tools/resumo_semanal.py`, 13/13 do arquivo.
+
+- [x] **APP Flutter: tema FIXO ESCURO com as 5 canônicas — ENTREGUE
+      15/12 (CHANGELOG 23ª):** `app/lib/tema.dart` novo (`OdCores` com as
+      5 canônicas + derivadas do `od.css`, e `temaOd()` = `ThemeData`
+      escuro com `scaffoldBackgroundColor` `#0A0A0A`, `primary`
+      `#0088FF`, `onSurface` `#F2F2F2`, `outline` `#2C2C2C`, `error`
+      `#FF0000`); `main.dart` ficou com **um** `ThemeData` (sem
+      `themeMode`/`ValueListenableBuilder`); card "Tema" saiu de
+      Ajustes e `services/theme_service.dart` foi **removido** — o ciclo
+      claro/escuro não existe mais no app. Travas: `app/test/
+      theme_test.dart` (canônicas + `ThemeData` + Scaffold) e o teste de
+      UI do card removido. `flutter analyze` **No issues found**;
+      `flutter test` **298 passed / 2 skipped**. **APK:** recompila
+      quando ele pedir (sem bump, como o site/painel).
 
 - [x] **Cache vazava resposta entre contas — CORRIGIDO 08/12 (nasceu do
       experimento do I1).** A chave do `LLMCache` e do `SemanticCache` era

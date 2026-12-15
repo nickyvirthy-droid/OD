@@ -12,6 +12,43 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — TEMA FIXO ESCURO NO APP FLUTTER: o ciclo claro/escuro morreu (sem bump) 🜄 (2026-12-15, 23ª parte)
+
+**Pedido:** dono (13/12): *"atualizar site e APP com cores primárias e
+secundárias do sistema"* — site e painel saíram em 14/12 (19ª parte);
+**o app faltava**. Ordem de 15/12: *"vamos ao proximo"*.
+
+**O que saiu:**
+- `app/lib/tema.dart` (**novo**): `OdCores` com as **5 canônicas**
+  (`#0A0A0A` Preto Profundo, `#0088FF` Azul Elétrico, `#2C2C2C` Cinza
+  Grafite, `#F2F2F2` Branco Técnico, `#FF0000` Vermelho Alerta) + as
+  derivadas do `od.css` (`bg2/bg3/bg4`, `textoDim`, `muted`,
+  `borderLit`, `azulHover`, `azulSoft`, `sucesso` `#00D47E`, `aviso`)
+  e `temaOd()` — **um** `ThemeData` Material 3 escuro, com
+  `scaffoldBackgroundColor` `#0A0A0A`, `surface` `#0A0A0A`/`bg3` nos
+  cards, `primary` `#0088FF`, `error` `#FF0000`, `outline` `#2C2C2C`,
+  AppBar/nav/dialog/snackbar/input alinhados.
+- `main.dart`: saiu o `ValueListenableBuilder<ThemeMode>` +
+  `theme`/`darkTheme`/`themeMode` (o seed antigo era **indigo
+  `#1A237E`**) e saiu a leitura de tema no boot — o app sempre nasce
+  escuro, sem "pisca".
+- `settings_screen.dart`: o card **"Tema"** (3 opções: segue o
+  aparelho/claro/escuro) foi **removido**.
+- `services/theme_service.dart`: **removido** (118 linhas) — não há mais
+  preferência de tema no app; o `OdApi.getPreferences/setPreferences`
+  continua (contrato do servidor, com testes).
+- Testes: `app/test/theme_test.dart` reescrito (canônicas + `ThemeData`
+  + Scaffold pintado de `#0A0A0A`); o teste de UI do card "Tema" saiu
+  do `widget_test.dart`.
+
+**Provas:** `flutter analyze` **No issues found!** · `flutter test`
+**298 passed / 2 skipped** (era 283/2 no fim de 03/12).
+
+**Falta:** recompilar o APK — decisão do dono (sem bump; o site serve
+`1.48.1+2092`).
+
+---
+
 ## [1.48.1] — KAGGLE GUARDADO NO TODO: plano de treino para 2027 (sem bump) 🜄 (2026-12-15, 22ª parte)
 
 **Pedido:** dono (15/12), depois da análise: *"guarde essas informações no

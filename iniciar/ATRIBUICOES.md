@@ -9,7 +9,34 @@
 
 ---
 
-## 15/12/2026 (04h) — Kaggle guardado no TODO (decisão do dono: fazer no futuro)
+## 15/12/2026 (03h42) — Tema fixo escuro no APP Flutter (nº 10, ordem "vamos ao próximo")
+
+**Autor:** OpenCode (MiMo). Ordem do dono: *"vamos ao proximo"* — o
+próximo da fila era o **nº 10**: o site e o painel já estavam escuros
+fixos desde 14/12; faltava o app.
+
+**Arquivos:**
+- **novo** `app/lib/tema.dart` — `OdCores` (5 canônicas + derivadas do
+  `od.css`) e `temaOd()` (um `ThemeData` Material 3 escuro).
+- `app/lib/main.dart` — saiu `ValueListenableBuilder<ThemeMode>`,
+  `theme`/`darkTheme`/`themeMode` (seed indigo `#1A237E`) e a leitura de
+  tema no boot.
+- `app/lib/screens/settings_screen.dart` — card "Tema" **removido**.
+- `app/lib/services/theme_service.dart` — **removido** (o ciclo
+  claro/escuro não existe mais no app; o contrato
+  `OdApi.getPreferences/setPreferences` fica, com testes).
+- `app/test/theme_test.dart` reescrito; teste de UI do card saiu do
+  `widget_test.dart`.
+
+**Provas:** `flutter analyze` **No issues found!**; `flutter test`
+**298 passed / 2 skipped**.
+
+**Intenção/estado:** entregue no código; **APK não recompilado** (sem
+bump, como site/painel) — é decisão dele.
+
+---
+
+## 15/12/2026 (03h35) — Kaggle guardado no TODO (decisão do dono: fazer no futuro)
 
 **Autor:** OpenCode (MiMo). Ordem: *"guarde essas informações no TODO,
 vamos implementar isso com mais tempo no futuro"*.
@@ -25,7 +52,7 @@ vamos implementar isso com mais tempo no futuro"*.
 
 ---
 
-## 15/12/2026 (03h50) — Kaggle: para que serve no OD (análise, sem código)
+## 15/12/2026 (03h25) — Kaggle: para que serve no OD (análise, sem código)
 
 **Autor:** OpenCode (MiMo). Pergunta: *"kaggle, a maquina da google.
 como podemos usa-la para melhorar o nosso sistema"*.
@@ -45,7 +72,7 @@ como podemos usa-la para melhorar o nosso sistema"*.
 
 ---
 
-## 15/12/2026 (03h30) — `Cod/` apagada e o efetivo **provado** na tabela `pessoas`
+## 15/12/2026 (03h15) — `Cod/` apagada e o efetivo **provado** na tabela `pessoas`
 
 **Autor:** OpenCode (MiMo). Ordem: *"se esta tudo certo, apague a pasta
 Cod. os dados dos policiais deveriam estar dentro do banco de dados de
