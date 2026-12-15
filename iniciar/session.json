@@ -1,4 +1,12 @@
 {
+ "n3_adiado_n7_explicado_2026_12_15": {
+  "updated_at": "2026-12-15T10:15:00-03:00",
+  "autor": "Freebuff (Buffy)",
+  "pedido": "Dono: nº 3 nada a fazer (cadastra no Homebox quando as pecas chegarem); 'vamos ao proximo' -> nº 7.",
+  "n3": "Fica ABERTA como esta (repactuada 10/12): dono cadastra no Homebox quando a compra chegar; assistente verifica depois.",
+  "resposta_n7": "Explicacao do nº 7 (docs/PENDENCIAS.md + TODO §9 linhas 3043-3055): App com todas as opcoes do site. Pedido 02/12 ('se conseguir colocar todas as opcoes do site do app fica excelente'). Decisao do dono 07/12: deixe marcado (aberto de proposito) — 'vou atualizar o site quando essas opcoes forem todas resolvidas'; quando ele atualizar o site, a lista muda e entao leva o que faltar para o app. Os 3 sub-itens ja entregues (nao se reabrem): Radio Ao vivo+Quarentena (02/12, 9 abas no app), Marketplace (02/12; todas rotas /admin/marketplace/* davam 503 por APIConfig.marketplace ausente — corrigido), Paginas de conteudo (02/12, conteudo_screen + pagina_site_screen in-app). Nada a fazer agora; aguarda o dono atualizar o site.",
+  "proximo": "Sequencia da fila: nº 8 (Jellyfin, bloqueado na definicao das bibliotecas), depois nº 9/13 (site uma pagina por vez, dono aponta a proxima), nº 18 (Kaggle), nº 1 e nº 5 no fim da fila."
+ },
  "explicacao_n3_2026_12_15": {
   "updated_at": "2026-12-15T10:05:00-03:00",
   "autor": "Freebuff (Buffy)",
