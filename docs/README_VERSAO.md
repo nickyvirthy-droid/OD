@@ -7,6 +7,25 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.48.1+2093] — APK DO TEMA FIXO ESCURO PUBLICADO (2026-12-15)
+
+**Pedido:** dono: *"recompilar apk"*. O código do tema fixo escuro do app
+já estava entregue (CHANGELOG 23ª parte); faltava o binário.
+
+- **Bump de build:** pubspec `1.48.1+2092` → **`1.48.1+2093`**,
+  `_APP_VERSION_CODE = 2093`, card do site `versionCode 2093`; versionName
+  segue `1.48.1`.
+- **Build/publicação:** `app/build_apk.sh` → 2 APKs `1.48.1+2093`
+  conferidos por `verificar_apk_versao.py`; `site/OmegaDrakon.apk`
+  (73,9 MB, sha256 `ca594451…`) e `site/OmegaDrakon-arm64.apk`
+  (27,5 MB, sha256 `80d4f2a1…`). Par anterior em
+  `backups/apk-v1.48.1-2092/`.
+- **Provas:** `flutter analyze` limpo · `flutter test` 298 passed /
+  2 skipped · `pytest tests/test_version_policy.py tests/test_api.py -q`
+  241 passed · `/app/version` no ar com 2093 e o sha novo.
+
+---
+
 ## [1.48.1] — BUMP CORRIGIDO A PEDIDO DO DONO: APP POR PAPEL COMO 1.48.1+2091 🜂 (2026-12-07)
 
 **Bump PATCH** (`1.48.0` → **`1.48.1`**), versionCode **2090 → 2091**.

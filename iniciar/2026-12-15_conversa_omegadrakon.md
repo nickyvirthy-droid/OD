@@ -223,3 +223,29 @@ e painel já estavam escuros fixos desde 14/12, faltava o **app**.
 
 **O APK não foi recompilado** — sem bump, como o site e o painel. O site
 serve `1.48.1+2092`; recompilar/publicar é decisão dele.
+
+---
+
+## 6. APK do tema fixo escuro recompilado e publicado (04h00)
+
+**Ordem do dono:** *"recompilar apk"*.
+
+- **Bump de build** (política §5.3/§5.4): `app/pubspec.yaml`
+  `1.48.1+2092` → **`1.48.1+2093`**; `_APP_VERSION_CODE = 2093` em
+  `integrations/api/server.py`; card do site `versionCode 2093`. O
+  versionName segue `1.48.1`.
+- **Build:** `app/build_apk.sh` (JAVA_HOME `/home/alex/jdk`) — 2 APKs
+  `1.48.1+2093` conferidos por `verificar_apk_versao.py` e publicados em
+  `site/`: `OmegaDrakon.apk` 73,9 MB (sha256 `ca594451…`) e
+  `OmegaDrakon-arm64.apk` 27,5 MB (sha256 `80d4f2a1…`). `aapt`:
+  `versionCode='2093' versionName='1.48.1'`.
+- **Rollback:** par anterior `1.48.1+2092` em `backups/apk-v1.48.1-2092/`
+  (aapt 2092).
+- **Provas:** `flutter analyze` No issues found · `flutter test` 298
+  passed / 2 skipped · `pytest tests/test_version_policy.py
+  tests/test_api.py -q` 241 passed.
+- **Deploy:** restart verde do `od-core` (regra 7.3) para o
+  `/app/version` anunciar 2093 com o sha novo (prova em `session.json`).
+- **PENDENCIAS:** nº 10 **fechada** (9 → 8 abertas) — sobra só o que
+  espera decisão do dono (nº 3, 7, 8, 9, 13), nº 18 (Kaggle) e o fim da
+  fila (nº 1 e 5).

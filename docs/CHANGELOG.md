@@ -12,6 +12,38 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — APK DO TEMA FIXO ESCURO PUBLICADO: 1.48.1+2093 (2026-12-15, 24ª parte)
+
+**Pedido:** dono (15/12): *"recompilar apk"* — o código do tema fixo escuro
+já estava entregue (23ª parte); faltava o binário.
+
+**O que saiu:**
+- **Bump de build** (política §5.3/§5.4): `app/pubspec.yaml`
+  `1.48.1+2092` → **`1.48.1+2093`**; `integrations/api/server.py`
+  `_APP_VERSION_CODE = 2093`; `site/index.html` card do APK
+  `versionCode 2093`. O versionName segue `1.48.1` (sem bump, como
+  site/painel).
+- **Build:** `app/build_apk.sh` (JAVA_HOME `/home/alex/jdk`) — 2 APKs
+  `1.48.1+2093` conferidos por `verificar_apk_versao.py` (`OK: 2 APK(s)`) e
+  publicados em `site/`: `OmegaDrakon.apk` (73,9 MB) e
+  `OmegaDrakon-arm64.apk` (27,5 MB). sha256 `ca594451…` (completo) e
+  `80d4f2a1…` (arm64). `aapt dump badging`: `versionCode='2093'`
+  `versionName='1.48.1'`.
+- **Rollback:** o par anterior `1.48.1+2092` foi arquivado em
+  `backups/apk-v1.48.1-2092/` (aapt confirma 2092).
+- **Testes:** `flutter analyze` **No issues found!** · `flutter test`
+  **298 passed / 2 skipped** · `pytest tests/test_version_policy.py
+  tests/test_api.py -q` **241 passed**.
+- **Deploy:** restart verde do `od-core` (regra 7.3) para valer o
+  `_APP_VERSION_CODE=2093` e limpar o cache do `/app/version`.
+
+**Registro:** `docs/PENDENCIAS.md` nº 10 fechada (9 → 8 abertas),
+`docs/ANALISE_SISTEMA_TODO.md`, `iniciar/ATRIBUICOES.md`,
+`iniciar/session.json`, `iniciar/2026-12-15_conversa_omegadrakon.md` §6,
+`txt.txt` e Telegram.
+
+---
+
 ## [1.48.1] — TEMA FIXO ESCURO NO APP FLUTTER: o ciclo claro/escuro morreu (sem bump) 🜄 (2026-12-15, 23ª parte)
 
 **Pedido:** dono (13/12): *"atualizar site e APP com cores primárias e

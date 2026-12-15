@@ -941,8 +941,11 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       claro/escuro não existe mais no app. Travas: `app/test/
       theme_test.dart` (canônicas + `ThemeData` + Scaffold) e o teste de
       UI do card removido. `flutter analyze` **No issues found**;
-      `flutter test` **298 passed / 2 skipped**. **APK:** recompila
-      quando ele pedir (sem bump, como o site/painel).
+      `flutter test` **298 passed / 2 skipped**. **APK:** RECOMPILADO E
+      PUBLICADO 15/12 a pedido do dono (CHANGELOG 24ª) — bump de build
+      `1.48.1+2092` → **`1.48.1+2093`** (pubspec, `_APP_VERSION_CODE`,
+      card do site), 2 APKs conferidos por aapt em `site/`, par anterior
+      em `backups/apk-v1.48.1-2092/`.
 
 - [x] **Cache vazava resposta entre contas — CORRIGIDO 08/12 (nasceu do
       experimento do I1).** A chave do `LLMCache` e do `SemanticCache` era

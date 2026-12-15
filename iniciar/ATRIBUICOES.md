@@ -9,6 +9,34 @@
 
 ---
 
+## 15/12/2026 (04h00) — APK do tema fixo escuro recompilado e publicado (1.48.1+2093)
+
+**Autor:** Freebuff (Buffy). Ordem do dono: *"recompilar apk"* — o código
+já estava entregue (23ª parte); faltava o binário.
+
+**Arquivos:**
+- `app/pubspec.yaml` — bump de build `1.48.1+2092` → **`1.48.1+2093`**.
+- `integrations/api/server.py` — `_APP_VERSION_CODE = 2093`.
+- `site/index.html` — card do APK `versionCode 2093`.
+- `site/OmegaDrakon.apk` + `site/OmegaDrakon-arm64.apk` — novos
+  binários (não rastreados) publicados pelo `build_apk.sh`.
+- `backups/apk-v1.48.1-2092/` — par anterior arquivado (aapt 2092).
+- `docs/CHANGELOG.md` (24ª parte), `docs/README_VERSAO.md`,
+  `docs/PENDENCIAS.md` (nº 10 fechada, 9 → 8 abertas),
+  `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/2026-12-15_conversa_omegadrakon.md`
+  §6, `iniciar/session.json`, `txt.txt`.
+
+**Provas:** `flutter analyze` No issues found · `flutter test` 298
+passed / 2 skipped · `verificar_apk_versao.py` OK: 2 APK(s) com
+`1.48.1+2093` · aapt `versionCode='2093' versionName='1.48.1'` ·
+sha256 `ca594451…` (completo) e `80d4f2a1…` (arm64) ·
+`pytest tests/test_version_policy.py tests/test_api.py -q` 241 passed.
+
+**Estado:** concluído; restart verde do `od-core` para o `/app/version`
+anunciar 2093 — proof no `session.json`.
+
+---
+
 ## 15/12/2026 (03h42) — Tema fixo escuro no APP Flutter (nº 10, ordem "vamos ao próximo")
 
 **Autor:** OpenCode (MiMo). Ordem do dono: *"vamos ao proximo"* — o

@@ -1,4 +1,14 @@
 {
+  "apk_tema_escuro_2093_2026_12_15": {
+    "updated_at": "2026-12-15T04:00:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'recompilar apk' — o codigo do tema fixo escuro do app ja estava entregue (CHANGELOG 23a); faltava o binario.",
+    "status": "CONCLUIDO — APK 1.48.1+2093 publicado e no ar",
+    "resultado": "Bump de build 1.48.1+2092 -> 1.48.1+2093 (pubspec, _APP_VERSION_CODE no server.py, card do site). build_apk.sh (JAVA_HOME /home/alex/jdk) -> 2 APKs conferidos por verificar_apk_versao.py e aapt (versionCode 2093, versionName 1.48.1): site/OmegaDrakon.apk 73,9 MB sha256 ca594451... e site/OmegaDrakon-arm64.apk 27,5 MB sha256 80d4f2a1.... Par anterior 1.48.1+2092 arquivado em backups/apk-v1.48.1-2092/ (aapt 2092).",
+    "provas": "flutter analyze No issues found! | flutter test 298 passed / 2 skipped | pytest tests/test_version_policy.py tests/test_api.py -q 241 passed | verificar_apk_versao OK: 2 APK(s) com 1.48.1+2093",
+    "pendencias": "docs/PENDENCIAS.md nº 10 FECHADA: 9 -> 8 abertas.",
+    "registro": "CHANGELOG 24a parte, README_VERSAO, TODO, PENDENCIAS, ATRIBUICOES, transcricao 15/12 secao 6, txt.txt, Telegram"
+  },
   "retomada_2026_12_15_leia_iniciar": {
     "updated_at": "2026-12-15T04:00:00-03:00",
     "autor": "Freebuff (Buffy)",
