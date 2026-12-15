@@ -333,3 +333,10 @@ em `degraded` (regra 25).
 - **Pedido:** *"pode apagar a pasta temp se não ha mais nada nela"*.
 - **Medido:** `Temp` tem **297G** — `Series` 239G, `Nicoly` 31G, `Documentarios` 11G, `Shows` 7,5G, `Clipes` 7,0G, `Alex` 1,7G. Não está vazia; não apaguei.
 - **Feito:** só removi a subpasta vazia `Temp/Filmes` (`rmdir`).
+
+## 13. Espaço da HD Mídia para os 297G de Temp (04h55)
+
+- **Pergunta:** *"qual o espaço que sobrou de midia? cabe esses 297g transformados?"*
+- **HD Mídia:** 357,9 GiB livres (384.273.711.104 B; 59% usados).
+- **Temp:** 1370 vídeos = 293,1 G (+ ~4 G outros = 297 G). **Cabe**, com ~65 G de sobra.
+- **Amostra (60 vídeos):** 42% h264 (58% dos bytes; só remux, tamanho igual), 42% mpeg4 (31% dos bytes; reencode tende a encolher), 10% h263 (1%), 3% vp8, 1 mpeg1. Saída transformada ≤ 293 G.
