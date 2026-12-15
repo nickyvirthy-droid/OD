@@ -9,6 +9,26 @@
 
 ---
 
+## 15/12/2026 (03h50) — Kaggle: para que serve no OD (análise, sem código)
+
+**Autor:** OpenCode (MiMo). Pergunta: *"kaggle, a maquina da google.
+como podemos usa-la para melhorar o nosso sistema"*.
+
+- **Medido:** local sem GPU (i5-6500, 4 threads, 7 GB RAM); Kaggle tem
+  2× T4 16 GB, ~30 h/semana, 12 h/sessão, 29 GB RAM, 20 GB de disco
+  salvo, TPU 20 h/semana, telefone verificado obrigatório.
+- **Onde ganha:** (1) RAG — 2.754 docs indexados por **hash
+  bag-of-words 256-dim** (não semântico; MiniLM nunca entrou no store),
+  eval de 27 perguntas com recall@5 93% / MRR 0,889 → bench de encoders
+  + fine-tune com hard negatives; (2) roteador TF-IDF+LogReg sem
+  `training.jsonl` (350 mensagens no banco); (3) eval de 300 perguntas;
+  (4) bench de Whisper PT-BR para a voz.
+- **Gate:** só troca com recall@5 > 93% e MRR > 0,889 (ganho ≥ 5 p.p.).
+- **Bloqueio:** conta Kaggle com telefone verificado + `kaggle.json` +
+  OK de privacidade (dataset privado só com corpus técnico).
+
+---
+
 ## 15/12/2026 (03h30) — `Cod/` apagada e o efetivo **provado** na tabela `pessoas`
 
 **Autor:** OpenCode (MiMo). Ordem: *"se esta tudo certo, apague a pasta

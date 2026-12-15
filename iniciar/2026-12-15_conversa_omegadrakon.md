@@ -104,3 +104,79 @@ que o efetivo sobrevive no banco. Medido:
 `analise/Projeti/Cod` não existe mais; para reimportar, extrair o `.7z`
 e rodar com `--dir PASTA`.
 
+---
+
+## 3. Kaggle — "a máquina da Google": para que serve no OD (03:4x)
+
+**Pergunta do dono:** *"kaggle, a maquina da google. como podemos usa-la
+para melhorar o nosso sistema"*.
+
+### O que a máquina é (medido na documentação oficial, dez/2026)
+
+| Item | Kaggle Notebooks |
+|---|---|
+| GPU | **2× T4 (16 GB VRAM cada)** — o P100 saiu em 15/09/2026 |
+| Cota | **~30 h/semana** por conta (flutua; reinicia semanalmente) |
+| Sessão | **12 h** (GPU/CPU), **9 h** no TPU |
+| RAM/CPU por sessão | 29 GB / 4 núcleos |
+| Disco salvo | 20 GB em `/kaggle/working` |
+| TPU | 20 h/semana (v5e-8) |
+| Exigência | **telefone verificado** (GPU e internet) |
+| Dataset privado | até ~200 GB |
+
+**Por que isso importa aqui:** a nossa máquina foi medida agora — **sem
+GPU**, i5-6500 (4 threads), **7 GB de RAM**, 38 GB livres. Ou seja, aqui a
+gente *mede*, mas não *treina*. É exatamente o buraco que o Kaggle cobre.
+
+### Onde o ganho é maior, com número na mão
+
+**1. Recuperação/RAG (o maior ganho).** O store real tem **2.754
+documentos** e o provider é **hash bag-of-words de 256 dimensões**
+(`ProviderSemStopwords(HashEmbeddingProvider())`) — ou seja, **não é
+semântico**: "carro" não acha "veículo". O `all-MiniLM-L6-v2` está no
+cache da máquina (97 MB) mas **nunca entrou no store**, e ele é um modelo
+inglês. O gate de hoje: **27 perguntas, recall@5 = 93%, MRR = 0,889**.
+Kaggle serve para (a) **escolher o encoder** num bench de 6–8 candidatos
+multilíngues, (b) **fine-tunar** um encoder com *hard negatives* tirados
+do nosso próprio corpus (4–6 h de T4) e (c) devolver só o modelo
+(100–500 MB) — que roda em CPU aqui.
+
+**2. Roteador de intenção.** É TF-IDF + `LogisticRegression`; GPU não
+ajuda sklearn. Mas o dataset real **não existe**: `data/query_router/
+training.jsonl` não foi gravado (só o `model.pkl` de 32 KB), e há **350
+mensagens** em `conversation_messages` + 165 em `llm_cache`. O encoder
+fine-tunado no item 1 serve de feature aqui de graça.
+
+**3. Avaliação maior.** 27 perguntas = **3,7 p.p. por pergunta**. Com
+300+ perguntas (geradas por um LLM rodando na GPU do Kaggle, sobre
+documentação **pública** do repo) o ganho deixa de ser ruído. E dá para
+varrer vários modelos/parâmetros em paralelo, coisa que aqui levaria
+semanas.
+
+**4. Voz.** Hoje é `whisper.cpp` + Piper (binários). Kaggle mede **WER e
+velocidade** de tiny→large-v3-turbo em português e diz qual `.bin` baixar
+para o nosso 4-core — ganho direto **sem treinar nada**.
+
+**O que NÃO fazer:** servir modelo de lá (a sessão morre em 12 h e a cota
+é 30 h/semana), treinar LLM do zero, e **subir dado pessoal** (tabela
+`pessoas`, conversas cruas) — regra 16: só corpus técnico, dataset
+privado.
+
+### Plano proposto (gate: só troca com ganho medido)
+
+| Fase | O que | Onde roda | Tempo |
+|---|---|---|---|
+| 1 | Bench de encoders (MiniLM, multilingual-e5-small, bge-m3…) no eval de 27 perguntas + as 22 do `medir_rag_hibrido` | Kaggle GPU/CPU | 1 dia |
+| 2 | Fine-tune contrastivo com hard negatives do corpus → reindexar os 2.754 docs aqui e medir antes/depois | T4, 4–6 h | 2–3 dias |
+| 3 | Eval de 300 perguntas (LLM na GPU) para o ganho ser estatisticamente real | T4 | 2 dias |
+| 4 | (opcional) Bench de Whisper PT-BR para escolher o modelo da voz | T4 | meio dia |
+
+**Critério de aceite:** recall@5 **> 93%** e MRR **> 0,889**, com ganho
+mínimo de 5 p.p. e nenhum falso positivo novo — senão não entra.
+
+**O que eu preciso do dono:** (a) conta Kaggle com **telefone
+verificado**, (b) o token `kaggle.json` (guardo em `~/.kaggle` com
+`chmod 600`, fora do git), (c) o "pode" de privacidade: dataset privado
+com **só** o corpus técnico, sem `pessoas` e sem conversas.
+
+

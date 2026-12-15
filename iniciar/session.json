@@ -1,4 +1,13 @@
 {
+  "kaggle_analise_2026_12_15": {
+    "updated_at": "2026-12-15T03:50:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'kaggle, a maquina da google. como podemos usa-la para melhorar o nosso sistema'.",
+    "status": "ANALISE ENTREGUE — espera conta/token do dono",
+    "medido": "Maquina local: sem GPU, i5-6500 4 threads, 7 GB RAM, 38 GB livres. Kaggle (doc oficial dez/2026): 2x T4 16 GB, ~30 h/semana, 12 h/sessao, 29 GB RAM, 20 GB disco salvo, TPU 20 h/semana, telefone verificado. Sistema: RAG com 2754 docs em provider hash bag-of-words 256-dim (nao semantico; MiniLM nunca entrou no store), eval de 27 perguntas com recall@5 93% e MRR 0,889; roteador TF-IDF+LogReg sem training.jsonl (350 mensagens no banco); voz whisper.cpp+Piper.",
+    "plano": "Fase 1 bench de encoders (1 dia) -> Fase 2 fine-tune com hard negatives + reindex (2-3 dias) -> Fase 3 eval de 300 perguntas -> Fase 4 (opcional) bench Whisper PT-BR. Gate: recall@5 > 93% e MRR > 0,889, ganho minimo 5 p.p.",
+    "bloqueio": "Dono precisa: conta Kaggle com telefone verificado, token kaggle.json (chmod 600 fora do git) e OK de privacidade (dataset privado so com corpus tecnico; sem pessoas e sem conversas)."
+  },
   "pessoas_no_banco_2026_12_15": {
     "updated_at": "2026-12-15T03:30:00-03:00",
     "autor": "OpenCode (MiMo)",
