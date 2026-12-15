@@ -7906,3 +7906,10 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Arquivos:** `/home/alex/Midia/3D` removida; `/home/alex/Arquivos/3D` criada (conteudo identico, 349 itens, 1,2G).
 - **Intencao:** tirar 1,2G da HD Midia e guardar o acervo 3D na HD Arquivos, como o dono pediu.
 - **Prova:** rsync rc=0; dry-run sem diferencas; 349/349 itens.
+
+## Limpeza das fontes da migração de filmes (15/12/2026)
+
+- **Autor:** dono (ordem "sim") / agente (execução).
+- **Arquivos:** removidos 481 `*.migrado` em `/home/alex/Arquivos/Temp/Filmes` (453,0G), 1 parcial oculto (37 MB) e pastas vazias.
+- **Intenção:** apagar o lixo da transformação dos filmes; as cópias já verificadas ficam em `/home/alex/Midia/Filmes`.
+- **Prova:** `migrar_filmes.py --apagar-fontes` rc=0; sobram só `Temp/Filmes/Marvel/00 Cronologia.txt`; Arquivos com 516G livres (41%).

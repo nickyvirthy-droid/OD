@@ -310,3 +310,15 @@ em `degraded` (regra 25).
   `Classicos/.Roxanne 1987 Dublado WEBM 720p.mp4.mLKj5H` (37 MB, parcial oculto).
 - **HD Arquivos:** 63G livres (93% usados). A limpeza liberaria ~453G.
 - **Pendente:** ordem do dono para rodar `tools/migrar_filmes.py --apagar-fontes`.
+
+## 10. Limpeza das fontes `.migrado` da migração de filmes (04h38)
+
+**Ordem do dono:** *"sim"* à oferta de rodar a limpeza.
+
+- **Feito:** `python3 tools/migrar_filmes.py --apagar-fontes` (rc=0) removeu
+  **481 fontes `.migrado`** = **453,0 G** em `/home/alex/Arquivos/Temp/Filmes`.
+- **Também removidos:** parcial oculto `Classicos/.Roxanne 1987 Dublado WEBM
+  720p.mp4.mLKj5H` (37 MB) e as pastas vazias.
+- **Mantido:** `Marvel/00 Cronologia.txt` (1,9 KB, nota do acervo).
+- **Sobra em `Temp/Filmes`:** 12K (a pasta e a nota).
+- **HD Arquivos:** 63G → **516G livres** (93% → 41%). HD Mídia segue com 358G livres (59%).
