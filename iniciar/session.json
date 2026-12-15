@@ -1,4 +1,12 @@
 {
+  "retomada_2026_12_15_leia_iniciar": {
+    "updated_at": "2026-12-15T04:00:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'leia iniciar' (retomada por checkpoint, regra 3).",
+    "estado_medido": "brief_multi_ia: versao 1.48.1, HEAD == origin/master == 867b8c0, arvore limpa. Ultimas entregas (15/12, OpenCode MiMo): tema fixo escuro no APP Flutter (298 passed / 2 skipped; APK nao recompilado) e Kaggle guardado no TODO (item 21 / pendencia nº 18).",
+    "pendencias": "9 abertas em docs/PENDENCIAS.md: nº 10 (falta so recompilar o APK, decisao do dono), nº 9/nº 13 (dono aponta a proxima pagina do site), nº 7, nº 8, nº 3, nº 18 (Kaggle, fim da fila); nº 1 e nº 5 no fim da fila, travadas em algo do dono.",
+    "proximo": "Nada executado neste turno (so leitura). Aguardar a ordem do dono: recompilar o APK (nº 10), apontar a proxima pagina do site (nº 9/13) ou outra escolha."
+  },
   "tema_app_2026_12_15": {
     "updated_at": "2026-12-15T03:42:00-03:00",
     "autor": "OpenCode (MiMo)",
