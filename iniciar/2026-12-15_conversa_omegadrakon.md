@@ -298,3 +298,15 @@ em `degraded` (regra 25).
   nos dois lados antes do `rm -rf` da fonte.
 - **Estado:** `Midia/3D` nao existe mais; `Arquivos/3D` tem as 3 pastas.
   Livre: Midia 357G -> 358G; Arquivos 65G -> 63G (93% usados).
+
+## 9. Lixo da transformação dos filmes (04h40)
+
+**Pergunta do dono:** *"os filmes já foram transformados e movidos para a pasta Midia. Limpou os lixos dessa transformação?"*
+
+- **Resposta medida:** não. Ficaram **481 fontes `.migrado`** em
+  `/home/alex/Arquivos/Temp/Filmes` = **453,0 G**. Todas as 481 têm destino em
+  `/home/alex/Midia/Filmes` (0 sem destino; 481 "prontos" no `state.json`).
+- **Outros restos:** `Marvel/00 Cronologia.txt` (1899 B) e
+  `Classicos/.Roxanne 1987 Dublado WEBM 720p.mp4.mLKj5H` (37 MB, parcial oculto).
+- **HD Arquivos:** 63G livres (93% usados). A limpeza liberaria ~453G.
+- **Pendente:** ordem do dono para rodar `tools/migrar_filmes.py --apagar-fontes`.
