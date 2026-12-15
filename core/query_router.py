@@ -437,6 +437,11 @@ class QueryRouter:
                 return False
             
             # Treina Logistic Regression com pipeline (scaler + classifier)
+            # (14/12, CI: `n_jobs` foi REMOVIDO do LogisticRegression nos
+            # scikit-learn novos — o pip do CI instala o latest e o passo
+            # derrubava com TypeError. O valor era None = default, ou seja,
+            # nada de comportamento se perde; sem a kwarg funciona em
+            # qualquer versão.)
             self._model = Pipeline([
                 ("scaler", StandardScaler()),
                 ("clf", LogisticRegression(
@@ -444,7 +449,6 @@ class QueryRouter:
                     class_weight="balanced",
                     random_state=42,
                     solver="lbfgs",
-                    n_jobs=None,
                 )),
             ])
             

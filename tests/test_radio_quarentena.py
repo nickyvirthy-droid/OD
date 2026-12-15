@@ -544,7 +544,10 @@ class TestRenomear:
             from mutagen.id3 import ID3
         except Exception:               # pragma: no cover
             pytest.skip("mutagen ausente")
+        import shutil
         import subprocess
+        if shutil.which("ffmpeg") is None:
+            pytest.skip("ffmpeg ausente (roda o gerador do mp3)")
         alvo = quarentena / "revisar" / "Desconhecido - Tags.mp3"
         subprocess.run(
             ["ffmpeg", "-v", "error", "-f", "lavfi", "-i",

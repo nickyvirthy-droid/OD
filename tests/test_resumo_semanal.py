@@ -98,6 +98,69 @@ def test_lista_longa_e_cortada_em_oito():
     assert "... e mais 3" in texto
 
 
+def test_env_inexistente_vira_dicionario_vazio(tmp_path: Path):
+    """Sem `.env` o resumo não pode quebrar — devolve `{}` e segue."""
+    assert rs.carregar_env(tmp_path / "nao_existe.env") == {}
+
+
+def test_coletar_junta_tudo_best_effort(monkeypatch, tmp_path: Path):
+    """`coletar` é a coluna vertebral do resumo: cada fonte é substituível
+    e isolada — git/systemctl/saúde/migração/disco falhando, o resto entra.
+
+    Coberto em 14/12 junto com o fechamento da pendência nº 15 (CI):
+    era a maior ilha de linhas sem teste do arquivo (57% de cobertura)."""
+    def falso_git(*args, **kwargs):
+        if args and args[0] == "rev-parse":
+            return "abc1234"          # HEAD e origin/master iguais
+        if args and args[0] == "status":
+            return " M site/od-nav.js"
+        if args and args[0] == "log":
+            return "abc1234 commit um\nabc5678 commit dois"
+        return ""
+
+    monkeypatch.setattr(rs, "_git", falso_git)
+    monkeypatch.setattr(rs, "_systemctl", lambda *a: "active")
+    monkeypatch.setattr(rs, "_uptime", lambda: "2d 3h")
+    monkeypatch.setattr(rs, "_saude", lambda env: "up (37 checks)")
+    monkeypatch.setattr(rs, "_migracao",
+                        lambda: {"prontos": 481, "pendentes": "0"})
+    monkeypatch.setattr(rs, "DISCOS", {"MIDIA": tmp_path})
+
+    dados = rs.coletar(env={"OD_VERSION": "9.9.9"})
+
+    assert dados["versao"] == "9.9.9"
+    assert dados["head"] == "abc1234"
+    assert dados["remoto"] == "abc1234"
+    assert dados["publicado"] is True
+    assert dados["sujeira"] == 1
+    assert dados["core_ativo"] is True
+    assert dados["uptime"] == "2d 3h"
+    assert dados["saude"] == "up (37 checks)"
+    assert dados["migracao"] == {"prontos": 481, "pendentes": "0"}
+    assert "MIDIA" in dados["discos"]
+    assert dados["commits_semana"] == 2
+    assert len(dados["ultimos_commits"]) == 2
+    assert isinstance(dados["pendencias"], list)
+    assert isinstance(dados["proximo"], str)
+    # o texto monta a partir do coletado, sem KeyError
+    assert "Sync semanal OD" in rs.montar_texto(dados)
+
+
+def test_coletar_disco_fora_do_ar_nao_derruba_o_resumo(monkeypatch,
+                                                       tmp_path: Path):
+    """Caminho de disco inexistente (ex.: HD desligado) vira 'fora do ar'."""
+    monkeypatch.setattr(rs, "_git", lambda *a, **k: "")
+    monkeypatch.setattr(rs, "_systemctl", lambda *a: "")
+    monkeypatch.setattr(rs, "DISCOS", {"MIDIA": tmp_path / "nao_monta"})
+
+    dados = rs.coletar(env={})
+
+    assert dados["discos"]["MIDIA"] == "fora do ar"
+    assert dados["discos_livres_g"]["MIDIA"] == 0.0
+    assert dados["publicado"] is False   # git devolveu vazio
+    assert dados["core_ativo"] is False
+
+
 def test_env_do_dotenv_lido_como_no_launcher(tmp_path: Path):
     arq = tmp_path / ".env"
     arq.write_text(

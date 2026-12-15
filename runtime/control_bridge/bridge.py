@@ -270,10 +270,14 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    ensure_runtime()
-
+    # A recusa de root vem ANTES de qualquer efeito colateral: garantir os
+    # diretórios do runtime (ensure_runtime) num checkout limpo levanta
+    # PermissionError (CI) e escondia o motivo real da recusa — achado em
+    # 14/12. Root não cria nada; a ordem nova é fail-fast.
     if os.geteuid() == 0:
         raise RuntimeError("od-control-bridge must never run as root")
+
+    ensure_runtime()
 
     server = ThreadingHTTPServer((HOST, PORT), Handler)
 

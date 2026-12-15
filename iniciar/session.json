@@ -1,11 +1,11 @@
 {
   "bloco_11_17_2026_12_14": {
-    "updated_at": "2026-12-14T10:55:00-03:00",
+    "updated_at": "2026-12-15T02:25:00-03:00",
     "autor": "OpenCode (MiMo)",
     "pedido": "Dono escolheu a opcao 2: 'eu fecho o bloco 11-17 (menu A-Z, orfas, tipos de usuario, auto-atualizacao, sugestoes, filmes) sem te incomodar' — 6 itens da PENDENCIAS em um turno.",
     "em_andamento": "Medicao inicial dos 6 itens: n11 (menu Outras paginas em A-Z no od-nav.js), n12 (paginas orfas em site/), n14 (tipos de usuario — core/auth.py, core/security.py, storage/schema.sql), n15 (auto-atualizacao — core/updater.py + GitHub Actions), n16 (pipeline de sugestoes), n17 (filmes transformados — media_processor/jellyfin/data/media). Depois: gate, registros, Telegram.",
     "fila_depois": "n3/n7/n8/n9/n13 esperam o dono; n10 (APP Flutter) quando ele pedir; n1 e n5 fim da fila.",
-    "progresso": "n11 FECHADO: MENU canônico (site/od-nav.js) com as outras páginas em A-Z (Avatares, Chat, Legado, Loja, Marketplace, ProtoMaps, Radio, Verificar) — contrato do teste atualizado (12/12 loja/marketplace primeiro superado pela ordem 13/12). n12 FECHADO: 15 páginas, 0 órfãs (7 no MENU, 5 ecossistema-* + historico no index, radio-pro via /radio-pro do radio.html) + trava test_nenhuma_pagina_orfa_todas_tem_entrada. n14 FECHADO: docs/TIPOS_DE_USUARIO.md (6 papeis reais: admin/familia/user/agent/router/anonymous; guest/api/scheduler/radio_listener NAO existem; onde cada coisa esta medida). n17 FECHADO: migracao de filmes 100% — dry-run 'pendentes agora: 0 (feitos: 481)', fonte com 481 .migrado. n16 medido: NAO ha pipeline de codigo (core/suggestions.py nao existe) — o mecanismo real e a regra 21 (RULES.md:59) + backlog no TODO §4, versionado pelo git; fecha sem codigo novo. n15 EM CURSO: CI do GitHub VERMELHO ha 30+ runs (desde 10/12) — 10 testes, 7 causas medidas e corrigidas: (1) sklearn novo sem n_jobs em query_router, (2) ffmpeg ausente p/ radio_quarentena (skip), (3) cwd BASE_MUSICAS inexistente no CI em atualizar_acervo (monkeypatch x2), (4) testar_restauracao_pg: dump validado antes do pg (SystemExit escondia o motivo), (5) control_bridge: checagem de root antes do ensure_runtime (PermissionError /home/alex), (6) radio_cantores: decidir_ate igual no mesmo segundo (agora injetado), (7) test_links_internos_vivos: apk gitignored nao cobrado em checkout limpo. Gate COM cobertura (passo do CI) rodando em background.",
+    "progresso": "BLOCO 11->17 CONCLUIDO. n11: MENU A-Z em site/od-nav.js + contrato A-Z. n12: 0 orfas em 15 paginas + trava test_nenhuma_pagina_orfa_todas_tem_entrada. n14: docs/TIPOS_DE_USUARIO.md (6 papeis reais; guest/api/scheduler/radio_listener nao existem). n15 medido: auto_update OK, os_updater OK em dry-run; CI VERMELHO desde >=10/12 com 10 testes / 7 causas DISTINTAS extraidas das anotacoes publicas do job — as 7 corrigidas (n_jobs sklearn, ffmpeg skip, BASE_MUSICAS cwd, dump antes do achar_bin, root antes do ensure_runtime, agora injetavel em radio_cantores, apk gitignored). Cobertura: gate caiu 89.94% -> +3 testes de coletar() -> 90.14%. n16: sem pipeline de codigo (regra 21 -> backlog do TODO, 11 itens). n17: filmes 100% (dry-run 'pendentes agora: 0 (feitos: 481)'). GATE COM COBRACAO (passo exato do CI): 6546 passed / 17 skipped / 0 failed, 90.14%, 396.91s. PENDENCIAS: 14 -> 9 abertas. CHANGELOG 20a. Falta: commit/push, run verde do CI, Telegram, txt.txt.",
     "arquivos": {
       "site/od-nav.js": "n11: MENU A-Z + comentario da ordem 13/12",
       "tests/test_api.py": "n11: contrato A-Z; n12: trava de orfaos; n15(7): apk tolerado em checkout limpo",
@@ -16,8 +16,14 @@
       "runtime/control_bridge/bridge.py": "n15(5): root check antes do ensure_runtime",
       "integrations/radio_cantores.py": "n15(6): param agora injetavel (2 ramos)",
       "tests/test_radio_cantores.py": "n15(6): reabertura com agora injetado",
-      "docs/TIPOS_DE_USUARIO.md": "n14: documento novo"
-    }
+      "docs/TIPOS_DE_USUARIO.md": "n14: documento novo",
+      "tests/test_resumo_semanal.py": "n15(cobertura): +3 testes de carregar_env/coletar",
+      "docs/CHANGELOG.md": "20a parte",
+      "docs/ANALISE_SISTEMA_TODO.md": "registros n11/n12/n14/n15/n16/n17",
+      "iniciar/ATRIBUICOES.md": "registro do bloco"
+    },
+    "status": "CONCLUIDO (n15 aguarda run verde do CI apos push)",
+    "provas": "gate-cobertura 6546/17/0, 90.14% (396.91s); afetados 239/1; resumo_semanal 16/16"
   },
   "tema_fixo_escuro_tudo_2026_12_14": {
     "updated_at": "2026-12-08T10:05:00-03:00",

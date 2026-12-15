@@ -384,6 +384,7 @@ def registrar_para_apagar(
     *, registro: Optional[Path] = None, motivo: str = "cantor",
     usuario: str = "", push: Any = None,
     ao_abrir_janela: Optional[Callable[[dict[str, Any]], Any]] = None,
+    agora: Optional[datetime] = None,
 ) -> Optional[dict[str, Any]]:
     """Marca a faixa para a DECISÃO do dono (24 h) — idempotente.
 
@@ -399,6 +400,10 @@ def registrar_para_apagar(
     avisavam o dono a cada chamada; como a função é idempotente e devolve o
     registro ANTIGO, a faixa baixada de novo gerava "Decisão de 24 h" de um
     prazo já vencido (achado de 18/11).
+
+    ``agora`` é injetável — mesmo padrão de ``limpar_tocados``: sem isto a
+    reabertura de janela no mesmo segundo do prazo anterior dava
+    ``decidir_ate`` igual (bomba de tempo no CI, 14/12).
     """
     if not normalizar(artista) and not normalizar(titulo):
         return None
@@ -416,7 +421,7 @@ def registrar_para_apagar(
         # baixado de novo por desenho — 17/11). Reabre a janela uma vez:
         # sem isto o registro vencido ficava mudo para sempre e a faixa
         # nunca mais seria apagada.
-        agora = datetime.now(timezone.utc)
+        agora = agora or datetime.now(timezone.utc)
         item.update(
             caminho=str(caminho or ""),
             motivo=str(motivo or item.get("motivo") or "cantor"),
@@ -441,7 +446,7 @@ def registrar_para_apagar(
                 log.warn("aviso de decisao falhou",
                          error=type(exc).__name__)
         return item
-    agora = datetime.now(timezone.utc)
+    agora = agora or datetime.now(timezone.utc)
     item = {"artista": str(artista or ""), "titulo": str(titulo or ""),
             "caminho": str(caminho or ""), "motivo": str(motivo or "cantor"),
             "usuario": str(usuario or ""),

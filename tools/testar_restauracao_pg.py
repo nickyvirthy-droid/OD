@@ -128,12 +128,19 @@ def main(argv: list[str] | None = None) -> int:
                     help="não apaga o cluster temporário (diagnóstico)")
     args = ap.parse_args(argv)
 
-    bin_pg = achar_bin()
-    dumps = sorted(glob.glob(str(RAIZ / "data/pg_dumps/od-*.sql.gz")))
-    if not dumps:
-        print("FALHA: nenhum dump em data/pg_dumps/")
-        return 1
-    dump = Path(args.dump) if args.dump else Path(dumps[-1])
+    # O DUMP é validado ANTES de procurar o PostgreSQL: um gzip corrompido
+    # avisa "dump ilegível" em qualquer máquina (sem pg instalado, o
+    # SystemExit "PostgreSQL não encontrado" escondia o motivo real —
+    # achado no CI em 14/12, onde não há cluster). E com --dump explícito
+    # não há por que exigir o diretório padrão de dumps.
+    if args.dump:
+        dump = Path(args.dump)
+    else:
+        dumps = sorted(glob.glob(str(RAIZ / "data/pg_dumps/od-*.sql.gz")))
+        if not dumps:
+            print("FALHA: nenhum dump em data/pg_dumps/")
+            return 1
+        dump = Path(dumps[-1])
     if not dump.is_file():
         print(f"FALHA: dump não existe: {dump}")
         return 1
@@ -143,6 +150,8 @@ def main(argv: list[str] | None = None) -> int:
     if not _gzip_valido(dump):
         print(f"FALHA: dump ilegível (não é gzip válido): {dump}")
         return 1
+
+    bin_pg = achar_bin()
 
     from dotenv import load_dotenv  # import tardio: só o verificador precisa
 

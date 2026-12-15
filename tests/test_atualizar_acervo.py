@@ -50,6 +50,10 @@ def test_filho_sem_venv_do_acervo_devolve_erro(monkeypatch):
 
 
 def test_filho_le_resultado_do_stdout(monkeypatch, tmp_path):
+    # BASE_MUSICAS vira cwd do filho — em checkout limpo (CI) o caminho
+    # real /home/alex/Midia/musicas não existe e o subprocess levanta
+    # FileNotFoundError antes de rodar o falso python.
+    monkeypatch.setattr(aa, "BASE_MUSICAS", tmp_path)
     falso = tmp_path / "python"
     falso.write_text("#!/bin/sh\necho 'RESULTADO:{\"enriquecidas\": 2}'\n")
     falso.chmod(0o755)
@@ -58,6 +62,9 @@ def test_filho_le_resultado_do_stdout(monkeypatch, tmp_path):
 
 
 def test_filho_sem_resultado_vira_erro(monkeypatch, tmp_path):
+    # Mesmo cwd do teste acima: sem isto o FileNotFoundError do cwd
+    # ausente faz o teste PASSAR pelo motivo errado ("erro" no dict).
+    monkeypatch.setattr(aa, "BASE_MUSICAS", tmp_path)
     falso = tmp_path / "python"
     falso.write_text("#!/bin/sh\nexit 0\n")
     falso.chmod(0o755)

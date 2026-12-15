@@ -2150,11 +2150,15 @@ class TestIconesDoMenuLateral:
         marketplace são outra pagina, vão para baixo"* — e, no mesmo turno,
         *"o texto pagina principal e outras paginas está pra mais, não
         precisa"*: **a ordem ficou, os rótulos de grupo saíram**.
+        13/12 (pendência nº 11, ordem dele): as outras páginas passaram a
+        ficar em **ordem alfabética A-Z** — o exemplo de 12/12
+        (loja/marketplace primeiro) foi superado por esta ordem.
 
-        Três contratos:
+        Contratos:
           (a) as âncoras da home aparecem NA ORDEM DAS SEÇÕES do
               `index.html` (medido, não decorado) — sem elas no meio;
-          (b) tudo que é OUTRA PÁGINA fica depois de todas as âncoras;
+          (b) tudo que é OUTRA PÁGINA fica depois de todas as âncoras e
+              em A-Z (alfabético sem acento, lido dos hrefs);
           (c) NENHUM rótulo de grupo no menu (nem no array, nem no DOM) —
               o CTA "Baixar APK" segue sendo o último item."""
         import re
@@ -2180,13 +2184,91 @@ class TestIconesDoMenuLateral:
                              if h.startswith("#"))
         paginas = [i for i, h in enumerate(corpo) if not h.startswith("#")]
         assert all(i > pos_ultima_anc for i in paginas), corpo
-        # loja e marketplace (o exemplo dele) são as PRIMEIRAS outras páginas
+        # (b2) 13/12 (pendência nº 11, ordem dele): as outras páginas em
+        #      ordem ALFABÉTICA A-Z — o exemplo de 12/12 (loja/marketplace
+        #      primeiro) foi superado por esta ordem.
         outras = [h for h in corpo if not h.startswith("#")]
-        assert outras[:2] == ["/site/loja.html",
-                              "/site/marketplace.html"], outras
+        chave = lambda h: h.split("/")[-1].lower()
+        assert outras == sorted(outras, key=chave), outras
+        assert outras == ["/site/avatares.html", "/chat",
+                          "/site/legado.html", "/site/loja.html",
+                          "/site/marketplace.html", "/site/protomaps.html",
+                          "/site/radio.html",
+                          "/site/verificacao.html"], outras
         # (c) nenhum rótulo de grupo: a ordem sozinha organiza — e o CTA
         #     continua no fim
         assert "grupo" not in bloco.group(1), bloco.group(1)
+
+    def test_nenhuma_pagina_orfa_todas_tem_entrada(self) -> None:
+        """13/12 (pendência nº 12): **nenhuma página HTML em `site/` sem
+        entrada** — sem href no MENU canônico nem link de conteúdo em
+        outra página.
+
+        Medido em 14/12: 15 páginas, **0 órfãs**. A fase 1 (11/12) tinha
+        medido 4 (marketplace, legado, teste-tema, radio-pro): as duas
+        entraram no MENU, teste-tema saiu de `site/`, e `radio-pro`
+        (fase 5, só com ordem dele — regra 26) continua FORA do menu
+        **com link de conteúdo** em `radio.html` (`/radio-pro`, rota do
+        servidor que manda anônimo pro login). As 5 `ecossistema-*` e
+        `historico.html` também ficam fora do MENU por design — a home
+        linka as fichas delas.
+
+        A regra é de ALCANÇABILIDADE, não de MENU: o MENU é curado (7
+        páginas); o que não pode é existir página que ninguém linka. Uma
+        sexta órfã nova (página adicionada sem link nenhum) derruba aqui."""
+        import re
+        raiz = Path(__file__).resolve().parents[1]
+        site = raiz / "site"
+        paginas = sorted(p.name for p in site.glob("*.html"))
+
+        def alvo(href: str) -> str | None:
+            """href → stem da página que carrega ('index' para /site).
+
+            Fragmento puro (`#foo`, `href=""`) é âncora da PRÓPRIA página:
+            não conta como entrada de ninguém. `/site`, `/site/` e
+            `/site#index` carregam a landing (é pra lá que aponta a brand
+            de todas as páginas)."""
+            base = href.split("#", 1)[0].split("?", 1)[0]
+            if not base:
+                return None
+            base = base.rstrip("/")
+            if base in ("", "/", "/site", "/index.html", "/site/index.html"):
+                return "index"
+            nome = base.rsplit("/", 1)[-1]
+            return nome[: -len(".html")] if nome.endswith(".html") else nome
+
+        # 1) entrada pelo MENU canônico (od-nav.js): href de página, ou
+        #    âncora de seção da home (em qualquer página vira /site#…)
+        js = (site / "od-nav.js").read_text(encoding="utf-8")
+        bloco = re.search(r"var MENU = \[(.*?)\n\s*\];", js, re.S)
+        assert bloco, "MENU canônico ausente do od-nav.js"
+        menu = set(re.findall(r"href: '([^']+)'", bloco.group(1)))
+        entradas: dict[str, set[str]] = {p: set() for p in paginas}
+        for href in menu:
+            destino = "index" if href.startswith("#") else alvo(href)
+            if destino:
+                for pagina in paginas:
+                    if pagina[: -len(".html")] == destino:
+                        entradas[pagina].add("MENU")
+        # 2) entrada por link de conteúdo em qualquer HTML (inclusive a
+        #    própria landing)
+        for origem in sorted(site.glob("*.html")):
+            html = origem.read_text(encoding="utf-8")
+            for href in re.findall(r'href="([^"]+)"', html):
+                destino = alvo(href)
+                if not destino:
+                    continue
+                for pagina in paginas:
+                    if pagina == origem.name:
+                        continue
+                    if pagina[: -len(".html")] == destino:
+                        entradas[pagina].add(origem.name)
+        orfas = [p for p in paginas if not entradas[p]]
+        assert not orfas, f"página(s) órfã(s) — ninguém linka: {orfas}"
+        # o MENU segue curado (não virou lista das 15) — as que estão,
+        # estão por decisão da reorganização (fases 1+2)
+        no_menu = [p for p in paginas if f"/site/{p}" in menu]
+        assert len(no_menu) == 7, no_menu
 
     def test_icone_do_painel_igual_ao_do_site(self) -> None:
         """Os 4 itens compartilhados (Painel/Chat/Site/Admin) falam a
@@ -2301,12 +2383,19 @@ class TestSiteUnificado:
         a622a90 (o link entrou no HTML; o arquivo, nunca)."""
         import re
         site = self._raiz() / "site"
+        # APKs são artefato de BUILD gitignored (site/*.apk): num checkout
+        # limpo (CI) eles não existem e o link de download cairia como
+        # "morto". Se o checkout TEM apk (a máquina do dono), todos os
+        # linkados precisam existir; sem nenhum, o .apk não é cobrado.
+        tem_apk = any(site.glob("*.apk"))
         mortos = []
         for pagina in sorted(site.glob("*.html")):
             html = pagina.read_text(encoding="utf-8")
             for alvo in set(re.findall(r'(?:href|src)="(/site/[^"?#]*)"', html)):
                 nome = alvo[len("/site/"):] or "index.html"
                 if not (site / nome).exists():
+                    if nome.endswith(".apk") and not tem_apk:
+                        continue
                     mortos.append((pagina.name, alvo))
         assert not mortos, f"links/ assets mortos: {mortos}"
 

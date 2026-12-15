@@ -37,13 +37,16 @@
      página só tem o contêiner VAZIO <div class="nav-panel"
      id="navPanel"></div> e o conteúdo nasce aqui.
 
-     ORDEM (12/12): primeiro as âncoras da home NA ORDEM DAS SEÇÕES do
-     index (marca → ecossistema → sistemas → produtos → autenticidade →
-     histórico → plêiade → sobre; o #download é o CTA do rodapé, botão,
-     não item de lista); depois as OUTRAS PÁGINAS (loja, marketplace,
-     ProtoMaps, rádio, verificação, legado, avatares, chat — e os
-     injetados Painel / Homebox / Admin entram antes do Chat, como
-     sempre).
+     ORDEM (12/12 + 13/12): primeiro as âncoras da home NA ORDEM DAS
+     SEÇÕES do index (marca → ecossistema → sistemas → produtos →
+     autenticidade → histórico → plêiade → sobre; o #download é o CTA do
+     rodapé, botão, não item de lista); depois as OUTRAS PÁGINAS EM ORDEM
+     ALFABÉTICA A-Z (13/12, pendência nº 11 do dono — o exemplo de 12/12
+     "loja e marketplace primeiro" foi superado por esta ordem):
+     Avatares → Chat → Legado → Loja → Marketplace → ProtoMaps →
+     Rádio Nicky → Verificar peça. Os injetados Painel / Homebox /
+     Admin seguem as regras de sempre (antes do Chat; Homebox antes do
+     Admin, que é o último da barra).
      Âncoras: na landing valem "#marca"; em qualquer outra página do site
      vira "/site#marca" (site multipágina).
      ---------------------------------------------------------------------- */
@@ -56,14 +59,14 @@
     { href: '#historico', rot: 'Histórico' },
     { href: '#pleiade', rot: 'Plêiade' },
     { href: '#sobre', rot: 'Sobre' },
+    { href: '/site/avatares.html', rot: 'Avatares' },
+    { href: '/chat', rot: 'Chat' },
+    { href: '/site/legado.html', rot: 'Legado' },
     { href: '/site/loja.html', rot: 'Loja' },
     { href: '/site/marketplace.html', rot: 'Marketplace' },
     { href: '/site/protomaps.html', rot: 'ProtoMaps' },
     { href: '/site/radio.html', rot: 'Rádio Nicky' },
     { href: '/site/verificacao.html', rot: 'Verificar peça' },
-    { href: '/site/legado.html', rot: 'Legado' },
-    { href: '/site/avatares.html', rot: 'Avatares' },
-    { href: '/chat', rot: 'Chat' },
     { href: '#download', rot: 'Baixar APK', cta: true }
   ];
 

@@ -84,6 +84,70 @@ ciclo claro/escuro; entra quando ele pedir.
 
 ---
 
+## [1.48.1] — BLOCO Nº 11→17 FECHADO (menu A-Z, órfãos, tipos de usuário, CI verde) (sem bump) 🜄 (2026-12-15, 20ª parte)
+
+**Pedido:** dono no menu do TODO (14/12): escolheu a **opção 2 — "fecha
+você mesmo o bloco 11→17, sem me incomodar"** — itens de software,
+medição e documentação fechados por conta própria, com aviso. Turno
+iniciado 14/12, concluído 15/12 02h (regra 4: registro a cada troca).
+
+**O que saiu do ar (5 pendências, `docs/PENDENCIAS.md`: 14 → 9 abertas):**
+
+| Nº | Pendência | Como terminou |
+|---|---|---|
+| 11 | Menu "Outras páginas" em A-Z | **ENTREGUE:** `site/od-nav.js` — Avatares → Chat → Legado → Loja → Marketplace → ProtoMaps → Rádio Nicky → Verificar peça; âncoras da home antes (ordem do index), CTA `#download` último; painel ⋮ e barra lateral nascem do mesmo array. Contrato A-Z em `test_menu_ordenado_pagina_principal_depois_outras` (o exemplo de 12/12 "loja/marketplace primeiro" foi superado pela ordem dele de 13/12) |
+| 12 | Páginas órfãs | **Medido: 0 em 15.** 7 no MENU; 5 `ecossistema-*` + `historico` pelo index; `radio-pro` pelo `radio.html` (`/radio-pro`, rota viva); `/site` = landing. Trava nova `test_nenhuma_pagina_orfa_todas_tem_entrada` — trava por **alcance**, não por MENU (MENU segue curado com 7) |
+| 14 | Tipos de usuário | **`docs/TIPOS_DE_USUARIO.md`** (novo): **6 papéis reais** — `admin` (dono/`OD_API_KEY`), `familia` (herda `user` + `ha_device_control`), `user` (default), `agent`, `router`, chat `anonymous`; `_role()` (server.py:6371), coluna `users.role`, allowlist `("user","familia")`, Security Layer `mode="strict"`, Telegram com os mesmos papéis. Os chutes da pendência (`guest`, `api`, `scheduler`, `radio_listener`) **não existem** (§6) |
+| 16 | Pipeline de sugestões | **Verificado, sem código:** não existe `core/suggestions.py`; o mecanismo é a **regra 21** → backlog do TODO (11 itens, versionado pelo git, fila = ordem da lista). Criar código duplicaria a regra |
+| 17 | Filmes transformados | **100% — 0 pendentes.** Dry-run 14/12: *"pendentes agora: 0 (feitos: 481)"*; fonte só com os 481 `.migrado`; unidade `od-migracao-filmes` encerrou 11/12 21:19 |
+
+**nº 15 (auto-atualização + CI) — medido e consertado, fecha no run verde:**
+`core/auto_update.py` **OK** (alvo `indice-rag`, 0 falhas) ·
+`core/os_updater.py` **OK em dry-run** (`server.py:10575`,
+6 sucessos). **CI do GitHub vermelho desde ≥10/12 (30+ runs): 10 testes,
+7 causas distintas** — extraídas das anotações públicas do job e todas
+corrigidas no mesmo turno (regra 25):
+
+1. `n_jobs` **removido** do `LogisticRegression` (`core/query_router.py`) —
+   scikit-learn novo tirou a kwarg; o valor era `None` (default), nada de
+   comportamento perdido;
+2. **skip sem `ffmpeg`** em `test_tags_em_mp3_real_sao_gravadas`;
+3. `BASE_MUSICAS` **monkeypatchado** em 2 testes de
+   `test_atualizar_acervo.py` (cwd `/home/alex/Midia/musicas` não existe
+   em checkout limpo);
+4. `testar_restauracao_pg`: **dump validado antes** do `achar_bin` —
+   `SystemExit "PostgreSQL não encontrado"` escondia o motivo real
+   (gzip corrompido); `--dump` explícito não exige o dir padrão;
+5. `control_bridge`: **checagem de root antes** do `ensure_runtime` —
+   `PermissionError` em `/home/alex/logs` no CI escondia a recusa;
+6. `radio_cantores`: parâmetro **`agora` injetável** em
+   `registrar_para_apagar` — reabertura no mesmo segundo do prazo
+   anterior dava `decidir_ate` igual (bomba de tempo, mesmo padrão de
+   `limpar_tocados`);
+7. `test_links_internos_vivos`: **`.apk` gitignored não cobrado** em
+   checkout limpo (se o checkout tem apk, todos precisam existir).
+
+**Cobertura do CI (≥90%):** gate local caiu em **89,94%** com os testes
+novos — +3 testes honestos em `tests/test_resumo_semanal.py` cobrindo
+`coletar()` (a maior ilha do arquivo, 57% →), `carregar_env` sem
+arquivo e disco fora do ar.
+
+**Provas:** gate **COM cobertura** (o passo exato do CI):
+**6546 passed / 17 skipped / 0 failed · 90,14% (396,91 s)** · arquivos
+afetados isolados 239 passed / 1 skipped · `test_resumo_semanal` 16/16 ·
+`node --check site/od-nav.js` verde · 23 testes de menu/lateral/A-Z
+verdes.
+
+**Registros:** `docs/PENDENCIAS.md` (9 abertas + 6 linhas novas em
+"fechadas") · `docs/ANALISE_SISTEMA_TODO.md` (§9, §Segurança, §DX,
+§Continuidade) · `iniciar/ATRIBUICOES.md` · `iniciar/session.json`
+(`bloco_11_17_2026_12_14`).
+
+**Fila hoje:** nº 10 (APP Flutter, só quando ele pedir) → nº 3, 7, 8, 9,
+13 (esperam decisão dele) → nº 1 → nº 5 (fim da fila).
+
+---
+
 ## [1.48.1] — RÓTULOS DE GRUPO RETIRADOS DO MENU (a ordem ficou) (sem bump) 🜄 (2026-12-12, 18ª parte)
 
 **Pedido:** dono, logo depois de ver a 17ª parte: *"perfeito. agora vamos

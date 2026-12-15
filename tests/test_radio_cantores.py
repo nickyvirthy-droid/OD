@@ -514,8 +514,12 @@ def test_faixa_vencida_que_volta_reabre_uma_janela_so(registro: Path) -> None:
     assert len(avisos) == 1
 
     # A faixa voltou ao acervo (baixada de novo): reabre a janela, uma vez.
-    item = rc.registrar_para_apagar("Annita", "X", "x.mp3", registro=registro,
-                                    push=push, ao_abrir_janela=avisos.append)
+    # O relógio da reabertura é INJETADO (14/12, CI): sem isto as duas
+    # marcações no mesmo segundo davam decidir_ate igual e o ">" derrubava.
+    item = rc.registrar_para_apagar(
+        "Annita", "X", "x.mp3", registro=registro, push=push,
+        ao_abrir_janela=avisos.append,
+        agora=datetime.now(timezone.utc) + timedelta(minutes=1))
     assert item["status"] == "aguardando"
     assert item["decidir_ate"] > antes
     assert "motivo_fim" not in item and "apagada_em" not in item
