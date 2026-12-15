@@ -362,3 +362,118 @@ Acrescentei `LEIA-ME.txt` na raiz da cópia com o inventário e as provas.
 ainda estão ao lado dos `.7z`. Apagar libera ~3,2 GB e deixa a pasta só
 com arquivos compactados — mas é a **única cópia** desses dados, então
 não apago sem a ordem dele (regra 7).
+
+---
+
+## 7. Bloco nº 11→17 fechado sozinho + CI do GitHub consertado (10:55–02:23, turno atravessou a meia-noite)
+
+**Pedido:** o dono abriu o TODO e escolheu a **opção 2** no menu que eu
+ofereci: *"fecha você mesmo o bloco 11→17 (menu A-Z, páginas órfãs,
+tipos de usuário, auto-atualização, sugestões, filmes), sem me
+incomodar"* — regra 4 (registro a cada troca), regra 25 (defeito do
+mesmo turno), regra 15 (Telegram no fim).
+
+### O que fechei por conta própria (5 saíram da PENDENCIAS: 14 → 9)
+
+- **nº 11 — MENU em A-Z (ordem dele de 13/12):** `site/od-nav.js` com as
+  outras páginas em ordem alfabética — Avatares → Chat → Legado → Loja →
+  Marketplace → ProtoMaps → Rádio Nicky → Verificar peça; âncoras da
+  home antes (ordem do index), CTA `#download` por último; painel ⋮ e
+  barra lateral nascem do mesmo array. Contrato do teste atualizado com
+  asserção A-Z explícita: o exemplo dele de 12/12 (loja/marketplace
+  primeiro) foi superado pela ordem nova de 13/12.
+- **nº 12 — páginas órfãs: MEDIDO 0 em 15** — 7 no MENU canônico; 5
+  `ecossistema-*` + `historico.html` pelo `index.html`;
+  `radio-pro.html` pelo `radio.html` (rota `/radio-pro` viva:
+  302→login→200); `/site` = entrada da landing. Trava nova
+  `test_nenhuma_pagina_orfa_todas_tem_entrada` — a trava é por
+  **alcance**, não por MENU (o MENU segue curado com 7 — nº 12 nunca
+  foi "colocar tudo no menu").
+- **nº 14 — `docs/TIPOS_DE_USUARIO.md` (novo):** os **6 papéis reais**
+  lidos do código — `admin` (dono/`OD_API_KEY`), `familia` (herda `user`
+  + `ha_device_control`), `user` (default), `agent`, `router`, chat
+  `anonymous`; resolvedor `_role()` (`server.py:6371`), coluna
+  `users.role` com allowlist `("user","familia")`, autenticação
+  (cookie `od_sessao`/`X-API-Key`/Bearer/Telegram), Security Layer em
+  `mode="strict"` (`runtime/launcher.py:1274`). §6 documenta que os
+  papéis que a pendência **chutou** não existem: `guest`, `api`,
+  `scheduler`, `radio_listener` — e que faltavam `familia`/`agent`/
+  `router`. (Os caminhos que ela indicou — `core/auth.py`,
+  `core/security.py`, `storage/schema.sql` — também não existem; o
+  documento registra onde as coisas realmente estão.)
+- **nº 16 — medição sem código:** não existe `core/suggestions.py` nem
+  similar (grep no repo inteiro). O mecanismo real é a **regra 21** do
+  `iniciar/RULES.md` → seção "Backlog de sugestões de acompanhamento"
+  do TODO (hoje 11 itens, versionada pelo git, fila = ordem da lista).
+  Criar código duplicaria a regra — fecha sem entrega de código.
+- **nº 17 — filmes 100%:** `tools/migrar_filmes.py --dry-run` em
+  14/12: *"PLANO: 0 arquivos | pendentes agora: 0 (feitos: 481)"*;
+  a fonte só tem os 481 marcadores `.migrado` + 2 arquivos que não são
+  filme; a unidade `od-migracao-filmes` encerrou em 11/12 21:19.
+
+### nº 15 — o CI do GitHub estava vermelho há ≥30 runs: 10 testes, 7 causas
+
+O `gh` não está instalado e os logs do job exigem admin, mas o **próprio
+ci.yml emite anotações `::error title=CI::` que aparecem na página
+pública do job** — extraí as 10 falhas de lá (run `49290525449`) e
+reproduzi o passo localmente. **7 causas distintas**, todas corrigidas
+no mesmo turno:
+
+1. **sklearn novo sem `n_jobs`** — o pip do CI instala o `latest` e o
+   `LogisticRegression` perdeu a kwarg; `core/query_router.py` mandava
+   `n_jobs=None` (= default) → `TypeError`. Kwarg removida, nada de
+   comportamento perdido.
+2. **`ffmpeg` ausente** no runner → skip em
+   `test_tags_em_mp3_real_sao_gravadas` (o mutagen já tinha skip).
+3. **cwd inexistente no CI** — `_rodar_filho` usa `BASE_MUSICAS`
+   (`/home/alex/Midia/musicas`) como cwd; em checkout limpo o
+   `FileNotFoundError` fazia 2 testes de `test_atualizar_acervo.py`
+   passarem pelo motivo errado (e um derrubar) → `BASE_MUSICAS`
+   monkeypatchado para `tmp_path`.
+4. **`testar_restauracao_pg`**: o `main()` chamava `achar_bin()` antes
+   de validar o dump — sem PostgreSQL no runner o `SystemExit
+   "PostgreSQL não encontrado"` escondia o motivo real (gzip
+   corrompido). Dump validado **antes**; `--dump` explícito não exige
+   mais o diretório padrão.
+5. **`control_bridge`**: `ensure_runtime()` tentava criar
+   `/home/alex/OmegaDrakon/logs` no checkout do CI → `PermissionError`
+   antes da recusa de root. Checagem de root movida para **antes** do
+   `ensure_runtime` (fail-fast).
+6. **Bomba de tempo no `radio_cantores`**: a reabertura de janela no
+   mesmo segundo do prazo anterior dava `decidir_ate` igual e o `">"`
+   derrubava. Parâmetro **`agora` injetável** em
+   `registrar_para_apagar` (mesmo padrão de `limpar_tocados`), com o
+   teste injetando relógio.
+7. **`.apk` gitignored** — `test_links_internos_vivos` cobrava os links
+   de download que não existem em checkout limpo. Agora: se o checkout
+   tem `.apk`, todos os linkados precisam existir; sem nenhum, `.apk`
+   não é cobrado.
+
+**Cobertura ≥90%:** o gate local com cobertura caiu em **89,94%** com
+os testes novos — +3 testes honestos em `tests/test_resumo_semanal.py`
+(`coletar()` inteiro, `carregar_env` sem arquivo, disco fora do ar).
+
+### Provas
+
+- **Gate COM cobertura — o passo exato do CI:** **6546 passed / 17
+  skipped / 0 failed · 90,14% · 396,91 s** (era 6542/17/0 antes do
+  bloco; 89,94% sem os 3 testes novos).
+- Arquivos afetados isolados: 239 passed / 1 skipped ·
+  `test_resumo_semanal` 16/16 · `node --check site/od-nav.js` verde.
+- Commits: `8896d54` (bloco + CI) pushado — o run do CI `49471028306`
+  dispara com ele; **o nº 15 fecha quando o run passar verde**.
+- **Convivência (regra 23):** enquanto eu trabalhava, **outra
+  ferramenta (Codebuff)** commitou no mesmo repo (`d224994`…`c19718c`,
+  14/12 14:48–16:1x: chaves MEGA no cofre, backup da `analise/` na HD,
+  pastas compactadas com prova de diff). As seções 5–6 acima são
+  dela; ela incorporou as minhas edições de `PENDENCIAS`/`TODO`/
+  `ATRIBUICOES` no commit `14e7b85` e nada do meu trabalho foi
+  sobrescrito. A pasta `Cod/` (FileZilla portable etc.) apareceu
+  não rastreada — **não mexi** (trabalho de terceiro, regra 7).
+
+### Estado final do turno
+
+PENDENCIAS **9 abertas** (nº 10 APP Flutter; 3, 7, 8, 9, 13 esperam
+decisão dele; 1 e 5 fim da fila). CHANGELOG **20ª parte**. Registros em
+`ATRIBUICOES.md`, `session.json` (`bloco_11_17_2026_12_14`), TODO
+(§9, §Segurança, §DX, §Continuidade), Telegram e recado no `txt.txt`.

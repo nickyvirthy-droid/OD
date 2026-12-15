@@ -55,8 +55,16 @@ cada troca; regra 25: defeito do mesmo turno).
 
 ### Estado
 
-Gate com cobertura (passo do CI) rodando; commit/push + CHANGELOG 20ª +
-Telegram no fim do turno.
+**CONCLUÍDO:** gate com cobertura **6546 passed / 17 skipped / 0 failed ·
+90,14%**; commit `8896d54` pushado; **CI do GitHub verde: run #1006
+SUCCESS** (job "pytest + compileall + cobertura") — nº 15 fechado com a
+prova do run depois de 30+ runs vermelhos. CHANGELOG 20ª, PENDENCIAS
+14 → **8 abertas**, TODO (§9, §Segurança, §DX, §Continuidade),
+transcrição do dia, recado no `txt.txt` (conteúdo "kaggle" do dono
+preservado) e Telegram enviados. **Convivência:** outra ferramenta
+(Codebuff) trabalhou no mesmo repo no turno (`14e7b85`…`c19718c`) —
+incorporou minhas edições sem sobrescrever; pasta `Cod/` não rastreada
+não foi tocada.
 
 ---
 

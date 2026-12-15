@@ -101,7 +101,7 @@ iniciado 14/12, concluído 15/12 02h (regra 4: registro a cada troca).
 | 16 | Pipeline de sugestões | **Verificado, sem código:** não existe `core/suggestions.py`; o mecanismo é a **regra 21** → backlog do TODO (11 itens, versionado pelo git, fila = ordem da lista). Criar código duplicaria a regra |
 | 17 | Filmes transformados | **100% — 0 pendentes.** Dry-run 14/12: *"pendentes agora: 0 (feitos: 481)"*; fonte só com os 481 `.migrado`; unidade `od-migracao-filmes` encerrou 11/12 21:19 |
 
-**nº 15 (auto-atualização + CI) — medido e consertado, fecha no run verde:**
+**nº 15 (auto-atualização + CI) — FECHADO COM O RUN VERDE:**
 `core/auto_update.py` **OK** (alvo `indice-rag`, 0 falhas) ·
 `core/os_updater.py` **OK em dry-run** (`server.py:10575`,
 6 sucessos). **CI do GitHub vermelho desde ≥10/12 (30+ runs): 10 testes,
@@ -136,7 +136,9 @@ arquivo e disco fora do ar.
 **6546 passed / 17 skipped / 0 failed · 90,14% (396,91 s)** · arquivos
 afetados isolados 239 passed / 1 skipped · `test_resumo_semanal` 16/16 ·
 `node --check site/od-nav.js` verde · 23 testes de menu/lateral/A-Z
-verdes.
+verdes · **CI do GitHub: run #1006 SUCCESS** no commit `8896d54`
+(job "pytest + compileall + cobertura") — **verde depois de 30+ runs
+vermelhos** (nº 15 fechado).
 
 **Registros:** `docs/PENDENCIAS.md` (9 abertas + 6 linhas novas em
 "fechadas") · `docs/ANALISE_SISTEMA_TODO.md` (§9, §Segurança, §DX,

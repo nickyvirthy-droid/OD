@@ -2201,7 +2201,9 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       (sklearn sem `n_jobs`, `ffmpeg` ausente, cwd inexistente no CI, dump
       validado antes do pg, root-check antes do `ensure_runtime`, `agora`
       injetável no `decidir_ate`, `.apk` gitignored) + teste novo de
-      `coletar()` p/ cobertura ≥90%. **Fecha com o run verde.**
+      `coletar()` p/ cobertura ≥90%. **FECHADO: run #1006 SUCCESS** no
+      commit `8896d54` (job "pytest + compileall + cobertura") — CI verde
+      em 15/12 depois de 30+ runs vermelhos.
 - [x] **Energia:** nobreak 1200–1500 VA **com USB** (shutdown gracioso) — é a
       compra nº 1; sem ela nenhum outro ganho sobrevive ao apagão.
       **21/11 — o que já existe (lido de `analise/No Break/`):** há um
