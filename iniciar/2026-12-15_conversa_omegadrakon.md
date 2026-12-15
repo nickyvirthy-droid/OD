@@ -283,4 +283,6 @@ em `degraded` (regra 25).
   removido; Arquivos com **65G livres** (93% usados).
 - **Registro:** CHANGELOG 25ª parte, TODO §4 (checkbox resolvido),
   `iniciar/ATRIBUICOES.md`, `session.json`, `txt.txt`, Telegram;
-  restart verde do `od-core` carrega a correção.
+  restart verde do `od-core` (MainPID 2151758 → 2168110, NRestarts=0,
+  `/health` ok=true / up 37/37, journal 0 erros), commit `401b45d` em
+  `origin/master`.

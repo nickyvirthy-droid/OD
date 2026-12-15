@@ -7,7 +7,7 @@
     "correcao": "core/hd_backup.py: _rsync_para trata rc=23 com 'send_files failed to open ... Permission denied' do remetente como ilegivel novo — adiciona ao recibo (ilegiveis/ilegiveis_total), exclui com --exclude e repete o rsync (ate 2 vezes). _ilegiveis_do_erro novo + _RE_PERM_DENIED; outro rc=23 continua falhando. tests/test_hd_backup.py +2 testes (55 -> 57 passed); test_backup + test_hd_backup 129 passed.",
     "limpeza": ".tmp_snapshot_od-2026-12-15_0351 (16G, sobra da rodada falha) removido; Arquivos com 65G livres (93% usados).",
     "registro": "CHANGELOG 25a parte, TODO §4 checkbox resolvido, ATRIBUICOES, transcricao 15/12 secao 7, txt.txt, Telegram",
-    "deploy": "PENDENTE nesta escrita — restart verde do od-core e prova no /health"
+    "deploy": "Restart verde do od-core: MainPID 2151758 -> 2168110, NRestarts=0, /health ok=true status=up 37/37 checks (hd_arquivos up: snapshot_od-2026-12-15_0403, 15.42 GB), journal 0 erros, /app/version 1.48.1 / 2093. Commit 401b45d em origin/master."
   },
   "apk_tema_escuro_2093_2026_12_15": {
     "updated_at": "2026-12-15T04:00:00-03:00",
@@ -8651,15 +8651,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 837799,
-      "commit": "bc9d64d",
-      "branch": "master",
-      "iniciado_em": "2026-12-02T10:42:07-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 868805,
       "commit": "0baf4cd",
       "branch": "master",
@@ -8926,6 +8917,15 @@
       "commit": "1258cec",
       "branch": "master",
       "iniciado_em": "2026-12-15T04:02:55-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2168110,
+      "commit": "401b45d",
+      "branch": "master",
+      "iniciado_em": "2026-12-15T04:19:50-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

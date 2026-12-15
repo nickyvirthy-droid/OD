@@ -33,7 +33,9 @@ check `hd_arquivos` em `degraded` visto no deploy do APK (regra 25).
 rsync às 03:51; os 14 ilegíveis estáveis são o recibo antigo (grafana, ntfy,
 promtail, tempo, `.storage` do HA). `.tmp_` órfão de 16G removido.
 
-**Estado:** concluído; restart verde do `od-core` para carregar a correção.
+**Estado:** concluído; restart verde do `od-core` (MainPID 2151758 →
+2168110, NRestarts=0, `/health` **ok=true / up 37/37**, journal 0 erros);
+commit `401b45d` em `origin/master`; Telegram enviado.
 
 ---
 
