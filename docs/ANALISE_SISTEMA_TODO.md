@@ -2183,6 +2183,13 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `od-migracao-filmes` encerrou em 11/12 21:19. O pipeline real é
       `tools/migrar_filmes.py` (não `core/media_processor.py` — não
       existe). Só falta o dono definir as bibliotecas (item acima).
+      **[~] Resto de Temp para Mídia (15/12/2026):** ordem do dono
+      (*"do mesmo jeito que fez com os filmes"*). `tools/migrar_temp.py`
+      criado (mesmo pipeline; 1395 arquivos: mover 201 = 101 G · remux 475
+      = 108 G · reencode 696 = 87 G · lado a lado 23; 0 quebrados);
+      unidade transiente `od-migracao-temp` rodando desde 05:05:39 (PID
+      2215640, fase mover), estado em `data/migracao_temp/`. Fontes viram
+      `.migrado`; `--apagar-fontes` só com ordem do dono.
 
 - [ ] **Canal "sem internet" DENTRO do APK (ideia do dono, 08/12 —
       *"quem sabe no futuro adicionamos essa função sem internet no apk pra não

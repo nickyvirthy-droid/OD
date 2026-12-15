@@ -12,6 +12,37 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — RESTO DE TEMP PARA A HD MÍDIA: `tools/migrar_temp.py` (sem bump) 🜄 (2026-12-15, 26ª parte)
+
+**Origem:** ordem do dono — *"do mesmo jeito que fez com os filmes, crie um
+script para essas pastas também, mande todas para Mídia"*.
+
+- **Criado `tools/migrar_temp.py`:** mesmo pipeline de `migrar_filmes.py`
+  (mover → remux → reencode, verificação por ffprobe, `.migrado`, guardas
+  nice/ionice/2 threads/PSI, descanso de 30 min no reencode, retomável) para
+  `/home/alex/Arquivos/Temp` → `/home/alex/Midia` espelhando a árvore
+  (`Series`, `Documentarios`, `Shows`, `Clipes`, `Nicoly`, `Alex`; `Filmes`
+  ignorada por já estar migrada e limpa).
+- **Extras:** legendas e pôsteres (.srt/.jpg/.png...) copiados lado a lado;
+  arquivos sem extensão (ex.: `Os Aneis do Poder/Episodio 3 - Adar`) entram
+  no pipeline pelo ffprobe; ocultos e 0-byte ignorados; estado em
+  `data/migracao_temp/`.
+- **Defeito pego no dry-run (regra 25):** `ffprobe_info` do `migrar_filmes`
+  quebrava com CSV de vírgula sobrando (`"h264,750,1334,"` em
+  `Nicoly/Pasticular/Sequência jazz lenta invertida.mov`). Corrigido com
+  `split(",")`; +1 teste (`tests/test_migrar_filmes.py`).
+- **Testes:** `tests/test_migrar_temp.py` novo (4 testes: classificação,
+  ilegível, espelho de destino, pipeline retomável + `--apagar-fontes`);
+  `test_migrar_temp.py + test_migrar_filmes.py` **41 passed**.
+- **Plano medido (dry-run):** 1395 arquivos — mover 201 (101 G), remux 475
+  (108 G), reencode 696 (87 G), lado a lado 23; 0 quebrados; 1 arquivo fora
+  do pipeline (`.device_info...`). Mídia com 358 G livres para ~293 G.
+- **Rodando:** unidade transiente `od-migracao-temp` (`systemd-run --user
+  --collect`, Nice=10, I/O idle, Linger=yes), PID **2215640**, desde
+  15/12 05:05:39; fase **mover** copiando (primeiros OK às 05:09:07; 7
+  feitos às 05:10:16; `Midia/Nicoly` criada). Encerra com as fases remux e
+  reencode encadeadas.
+
 ## [1.48.1] — SNAPSHOT HD: ILEGÍVEL NOVO ENTRE VARREDURA E RSYNC NÃO DERRUBA MAIS (sem bump) 🜄 (2026-12-15, 25ª parte)
 
 **Origem (regra 25):** achado no `/health` após o deploy do APK — check

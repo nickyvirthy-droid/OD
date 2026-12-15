@@ -7927,3 +7927,11 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Arquivos:** removida apenas a pasta vazia `/home/alex/Arquivos/Temp/Filmes`; `/home/alex/Arquivos/Temp` mantida (297G em Series, Nicoly, Documentarios, Shows, Clipes, Alex).
 - **Intenção:** apagar Temp só se vazia; não estava.
 - **Prova:** `du -sh` por subpasta; `find -type d -empty` só apontava Filmes.
+
+## Migração do resto de Temp para a HD Mídia (15/12/2026)
+
+- **Autor:** dono (ordem) / agente (execução).
+- **Criados:** `tools/migrar_temp.py`, `tests/test_migrar_temp.py`.
+- **Modificados:** `tools/migrar_filmes.py` (`ffprobe_info` aceita vírgula sobrando no CSV), `tests/test_migrar_filmes.py` (+1 teste), `docs/CHANGELOG.md` (26ª parte), `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/`.
+- **Intenção:** migrar Series/Documentarios/Shows/Clipes/Nicoly/Alex de `Arquivos/Temp` para `Midia/`, no mesmo pipeline dos filmes.
+- **Prova:** dry-run 1395 arquivos (mover 201 · remux 475 · reencode 696 · lado a lado 23, 0 quebrados); 41 testes passed; unidade `od-migracao-temp` ativa (PID 2215640), 7 OK na fase mover às 05:10:16.

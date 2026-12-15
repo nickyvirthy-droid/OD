@@ -130,8 +130,11 @@ def ffprobe_info(caminho: Path) -> dict | None:
         ).stdout.strip()
         if not out:
             return None
-        codec, _, resto = out.partition(",")
-        w, _, h = resto.partition(",")
+        # csv=p=0 pode trazer vírgula sobrando (ex.: "h264,750,1334,") —
+        # parte pelo split e não pelo partition, que deixava '1334,' no h.
+        campos = out.splitlines()[0].split(",")
+        campos += [""] * (3 - len(campos))
+        codec, w, h = campos[0], campos[1], campos[2]
         dur_out = subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration",
              "-of", "csv=p=0", str(caminho)],

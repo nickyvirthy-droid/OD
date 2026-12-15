@@ -340,3 +340,25 @@ em `degraded` (regra 25).
 - **HD Mídia:** 357,9 GiB livres (384.273.711.104 B; 59% usados).
 - **Temp:** 1370 vídeos = 293,1 G (+ ~4 G outros = 297 G). **Cabe**, com ~65 G de sobra.
 - **Amostra (60 vídeos):** 42% h264 (58% dos bytes; só remux, tamanho igual), 42% mpeg4 (31% dos bytes; reencode tende a encolher), 10% h263 (1%), 3% vp8, 1 mpeg1. Saída transformada ≤ 293 G.
+
+## 14. `tools/migrar_temp.py`: o resto de Temp vai para a HD Mídia (05h05)
+
+**Ordem do dono:** *"do mesmo jeito que fez com os filmes, crie um script para essas pastas também, mande todas para Mídia"*.
+
+- **Criado `tools/migrar_temp.py`:** mesmo pipeline de `migrar_filmes.py`
+  (mover → remux → reencode, ffprobe, `.migrado`, nice/ionice/2 threads/PSI,
+  descanso de 30 min, retomável) para `/home/alex/Arquivos/Temp` →
+  `/home/alex/Midia` (espelha `Series`, `Documentarios`, `Shows`, `Clipes`,
+  `Nicoly`, `Alex`; ignora `Filmes`). Legenda/pôster vão lado a lado; arquivo
+  sem extensão entra pelo ffprobe; estado em `data/migracao_temp/`.
+- **Defeito pego no dry-run (regra 25):** `ffprobe_info` quebrava com CSV de
+  vírgula sobrando (`"h264,750,1334,"` em `Nicoly/Pasticular/Sequência jazz
+  lenta invertida.mov`). Corrigido com `split(",")`; +1 teste.
+- **Testes:** `tests/test_migrar_temp.py` (novo, 4 testes) +
+  `tests/test_migrar_filmes.py` = **41 passed**.
+- **Plano:** 1395 arquivos — mover 201 (101 G), remux 475 (108 G), reencode
+  696 (87 G), lado a lado 23; 0 quebrados.
+- **Rodando:** unidade transiente `od-migracao-temp` (PID 2215640, Nice=10,
+  I/O idle, Linger=yes) desde 05:05:39; fase mover em andamento (1º OK às
+  05:09:07; 7 feitos às 05:10:16). Depois, fases remux e reencode encadeadas.
+- **Espaço:** Mídia com 358 G livres para ~293 G.

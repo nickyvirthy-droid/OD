@@ -118,6 +118,19 @@ class TestFfprobe:
             "codec": "h264", "w": 1920, "h": 1080, "dur": 7200.5,
         }
 
+    def test_virgula_sobrando_no_csv_nao_quebra(self, monkeypatch) -> None:
+        # Caso real de 15/12/2026: 'Nicoly/.../Sequência jazz lenta invertida.mov'
+        # devolve "h264,750,1334," e o partition deixava '1334,' no height.
+        def fake_run(argv, **kwargs):
+            if "stream=codec_name,width,height" in argv:
+                return _proc(argv, out="h264,750,1334,\n")
+            return _proc(argv, out="120.0\n")
+
+        monkeypatch.setattr(mf.subprocess, "run", fake_run)
+        assert mf.ffprobe_info(Path("x.mov")) == {
+            "codec": "h264", "w": 750, "h": 1334, "dur": 120.0,
+        }
+
     def test_saida_vazia_nao_e_info(self, monkeypatch) -> None:
         monkeypatch.setattr(mf.subprocess, "run", lambda *a, **k: _proc(a, out=""))
         assert mf.ffprobe_info(Path("x.mp4")) is None
