@@ -12,7 +12,7 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
-## [1.48.1] — `avatares.html`: RÓTULOS "Da conversa de criação" → "Da Criação" E "Retrato SVG · o que cada símbolo diz" → "Símbolo · o que diz" (sem bump) 🜄 (2026-12-15, 31ª parte)
+## [1.48.1] — `avatares.html`: RÓTULOS TROCADOS E PARÁGRAFO FINAL "Retratos em SVG permanecem…" REMOVIDO (sem bump) 🜄 (2026-12-15, 31ª parte)
 
 **Origem:** ordem do dono (15/12): *"o texto: Da conversa de criação,
 troca por Da Criação"* e *"retrato svg... troca por Simbolo . o que diz"*
@@ -23,8 +23,13 @@ atual.
   virou `<b>Da Criação:</b>` e `<b>Retrato SVG · o que cada símbolo diz</b>`
   virou `<b>Símbolo · o que diz</b>` (7 → 0 ocorrências antigas; só os
   rótulos mudaram, o texto e as imagens de cada bloco ficaram iguais).
+- **Parágrafo final removido:** `<p class="pleiade-note">Retratos em SVG
+  permanecem na página principal…` (linha 263) saiu a pedido do dono —
+  *"no final da pagina, pode apagar, informação inutil"*. Página: 293 →
+  292 linhas.
 - **Provas:** `tests/test_api.py` **234 passed**; `/site/avatares.html`
-  responde 200 ao vivo com 7 × "Da Criação" e 7 × "Símbolo · o que diz".
+  responde 200 ao vivo com 7 × "Da Criação", 7 × "Símbolo · o que diz"
+  e 0 × "Retratos em SVG".
 - **Registros:** TODO §9, PENDENCIAS nº 9/13, ATRIBUICOES, session.json,
   transcrição 15/12 §21, txt.txt, Telegram. **Autor:** Freebuff (Buffy).
   **Próximo:** aguardar o dono dizer o que mais muda.

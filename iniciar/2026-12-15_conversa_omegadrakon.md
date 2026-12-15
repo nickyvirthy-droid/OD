@@ -495,3 +495,4 @@ do grupo pode retirar."*
   ao vivo com 7 × "Da Criação".
 - **Autor:** Freebuff (Buffy). **Aguando:** o dono dizer o que mais muda.
 - **Acréscimo (14h30):** pedido do dono: *"retrato svg... troca por Simbolo . o que diz"*. Nas 7 fichas, `<b>Retrato SVG · o que cada símbolo diz</b>` virou `<b>Símbolo · o que diz</b>` (7 novas, 0 antigas). `tests/test_api.py` **234 passed**; 7 × "Símbolo · o que diz" ao vivo.
+- **Acréscimo (14h40):** pedido do dono: *"o texto: Retratos em SVG permanecem... no final da pagina, pode apagar, informacao inutil"*. Removido o `<p class="pleiade-note">Retratos em SVG permanecem…</p>` (linha 263; 293 → 292 linhas). `tests/test_api.py` **234 passed**; página 200 ao vivo.

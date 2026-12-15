@@ -8029,3 +8029,4 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Prova:** `tests/test_api.py` 234 passed; `/site/avatares.html` 200 ao vivo com 7 ocorrências de "Da Criação" e 0 do texto antigo.
 - **Estado:** entregue; aguardando o dono dizer o que mais muda em `avatares.html`.
 - **Atualização (14h30):** pedido do dono — nas 7 fichas, `<b>Retrato SVG · o que cada símbolo diz</b>` → `<b>Símbolo · o que diz</b>` (7 novas, 0 antigas); `tests/test_api.py` 234 passed; 7 × "Símbolo · o que diz" ao vivo.
+- **Atualização (14h40):** pedido do dono: apagar o parágrafo final `<p class="pleiade-note">Retratos em SVG permanecem…</p>` (linha 263 de `site/avatares.html`, 293 → 292 linhas). `tests/test_api.py` 234 passed; 0 × "Retratos em SVG" ao vivo.
