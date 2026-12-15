@@ -410,5 +410,7 @@ da página, com o menu à esquerda.
   `charset=utf-8` em todo `text/*` (causa raiz do mojibake).
 - **Provas:** `tests/test_api.py` **234 passed** (inclui
   `test_site_text_files_com_charset_utf8`); `compileall` OK; ao vivo após
-  restart: HTML e MD 200 com `charset=utf-8`.
+  restart (MainPID **2669438**, NRestarts 0, ActiveState active/running,
+  journal 0 erros): HTML 200 `text/html; charset=utf-8`, MD 200
+  `text/markdown; charset=utf-8`.
 - **Autor:** Freebuff (Buffy). Próxima página: o dono aponta.
