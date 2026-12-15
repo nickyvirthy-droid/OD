@@ -57,5 +57,16 @@ fora do arquivo é o `data/refs_todo/` gitignored e o zip da HD.
 **Proteção:** `Cod/` entrou no `.gitignore` — se outra ferramenta
 recriar a pasta, o dado pessoal não entra no git por acidente.
 
+> **Correção (03:1x, cobrada pelo dono):** eu escrevi antes que o
+> `/mnt/backups` "estava montado" — **errado**. Medido de novo:
+> `/mnt/backups` é só um **diretório vazio** (mountpoint, 14/12 15:34);
+> `findmnt` lista apenas MIDIA (`/dev/sdb1`) e Arquivos (`/dev/sdc1`) e o
+> `lsblk` **não tem o disco de backup conectado**. A existência do
+> `Cod-*.zip` (155 MB, 952 entradas, `testzip()` OK) é a medição de 14/12
+> — **não foi re-verificada hoje**. Isso não muda a limpeza: os 13
+> arquivos guardados têm cópia verificada em
+> `~/pendentes_para_hd/Cod_Projeti_2026-12-15.7z`, as 10 refs estão em
+> `data/refs_todo/` e o que foi apagado é re-baixável/reconstruível.
+
 **Depois:** `Cod/` removida; nada no repo a referenciava (grep vazio);
 `git status` limpo.
