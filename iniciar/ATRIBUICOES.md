@@ -9,6 +9,22 @@
 
 ---
 
+## 15/12/2026 (04h) — Kaggle guardado no TODO (decisão do dono: fazer no futuro)
+
+**Autor:** OpenCode (MiMo). Ordem: *"guarde essas informações no TODO,
+vamos implementar isso com mais tempo no futuro"*.
+
+- `docs/ANALISE_SISTEMA_TODO.md`: nova **§Kaggle** com o medido (2× T4,
+  30 h/semana, 12 h/sessão, TPU 20 h, telefone verificado), o diagnóstico
+  (aqui não há GPU; RAG em hash 256-dim; eval de 27 perguntas) e o **plano
+  em 4 fases com gate** (`recall@5 > 93%`, `MRR > 0,889`, ganho ≥ 5 p.p.).
+- Item **21** na tabela P3; pendência **nº 18** em `docs/PENDENCIAS.md`
+  (**8 → 9 abertas**), no **fim da fila**, travada em conta/token/OK de
+  privacidade do dono.
+- **Nenhum código escrito** — só registro (regra 21).
+
+---
+
 ## 15/12/2026 (03h50) — Kaggle: para que serve no OD (análise, sem código)
 
 **Autor:** OpenCode (MiMo). Pergunta: *"kaggle, a maquina da google.

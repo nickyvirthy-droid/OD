@@ -12,6 +12,32 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — KAGGLE GUARDADO NO TODO: plano de treino para 2027 (sem bump) 🜄 (2026-12-15, 22ª parte)
+
+**Pedido:** dono (15/12), depois da análise: *"guarde essas informações no
+TODO, vamos implementar isso com mais tempo no futuro"*.
+
+**Guardado (sem executar nada):**
+- `docs/ANALISE_SISTEMA_TODO.md` — **§Kaggle**: o que a máquina é (medido
+  na doc oficial de dez/2026: 2× T4 16 GB, ~30 h/semana, 12 h por sessão,
+  29 GB RAM, TPU 20 h/semana, telefone verificado, dataset privado ~200 GB),
+  por que interessa (aqui **não há GPU**: i5-6500 4 threads, 7 GB RAM), onde
+  o ganho é maior (RAG com 2.754 docs em hash 256-dim e eval de 27
+  perguntas/recall@5 93%/MRR 0,889; roteador sem `training.jsonl`; eval de
+  300 perguntas; Whisper PT-BR), **plano em 4 fases**, **gate** (`recall@5 >
+  93%` e `MRR > 0,889`, ganho ≥ 5 p.p., 0 falso positivo novo), o que falta
+  do dono e o que **não** fazer.
+- Item **21** na tabela P3 e pendência **nº 18** (`docs/PENDENCIAS.md`:
+  8 → **9 abertas**), **no fim da fila**, esperando conta + `kaggle.json` +
+  OK de privacidade.
+- Registros: `iniciar/ATRIBUICOES.md`, `iniciar/session.json`,
+  `iniciar/2026-12-15_conversa_omegadrakon.md` §4.
+
+**Nada de código nesta parte** — é o mesmo critério da regra 21: sem
+demanda medida, só o registro.
+
+---
+
 ## [1.48.1] — PASTA `Cod/` PODADA: 287 MB liberados, o útil guardado (sem bump) 🜄 (2026-12-15, 21ª parte)
 
 **Pedido:** dono (15/12): *"analise Cod, veja o que pode ser

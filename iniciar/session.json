@@ -1,4 +1,12 @@
 {
+  "kaggle_no_todo_2026_12_15": {
+    "updated_at": "2026-12-15T04:00:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'guarde essas informacoes no TODO, vamos implementar isso com mais tempo no futuro'.",
+    "status": "CONCLUIDO (registro; nada executado)",
+    "resultado": "docs/ANALISE_SISTEMA_TODO.md ganhou a secao §Kaggle (o que a maquina e: 2x T4 16 GB, ~30 h/semana, 12 h/sessao, 29 GB RAM, TPU 20 h/semana, telefone verificado; diagnostico: sem GPU local, RAG com 2754 docs em hash 256-dim, eval de 27 perguntas recall@5 93%/MRR 0,889; plano em 4 fases; gate recall@5 > 93% e MRR > 0,889 com ganho minimo 5 p.p.; o que falta do dono; o que nao fazer). Item 21 na tabela P3 e pendencia nº 18 em docs/PENDENCIAS.md (8 -> 9 abertas), no fim da fila. Nenhum codigo escrito (regra 21).",
+    "provas": "grep '^### Kaggle' no TODO; PENDENCIAS com 'Abertas (9)' e a linha do nº 18"
+  },
   "kaggle_analise_2026_12_15": {
     "updated_at": "2026-12-15T03:50:00-03:00",
     "autor": "OpenCode (MiMo)",

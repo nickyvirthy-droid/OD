@@ -179,4 +179,22 @@ verificado**, (b) o token `kaggle.json` (guardo em `~/.kaggle` com
 `chmod 600`, fora do git), (c) o "pode" de privacidade: dataset privado
 com **só** o corpus técnico, sem `pessoas` e sem conversas.
 
+---
+
+## 4. Kaggle guardado no TODO (04h, ordem do dono)
+
+**Ordem:** *"guarde essas informações no TODO, vamos implementar isso com
+mais tempo no futuro"*.
+
+- `docs/ANALISE_SISTEMA_TODO.md` ganhou a seção **§Kaggle** com o medido
+  (2× T4 16 GB, ~30 h/semana, 12 h/sessão, TPU 20 h/semana, telefone
+  verificado), o diagnóstico e o **plano em 4 fases com gate**;
+- item **21** na tabela P3 e pendência **nº 18** em
+  `docs/PENDENCIAS.md` (**8 → 9 abertas**), **no fim da fila**;
+- status: **guardado, não iniciado** — depende de conta Kaggle com
+  telefone verificado, do `kaggle.json` e do OK de privacidade (dataset
+  privado só com corpus técnico: sem `pessoas`, sem conversas).
+- Nada de código nesta parte.
+
+
 

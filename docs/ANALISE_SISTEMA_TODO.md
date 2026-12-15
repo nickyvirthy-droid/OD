@@ -140,7 +140,7 @@ técnico; o placar de abertas se lê lá, sem refazer `git blame`.
 | 10 | **Segundo nó na LAN / rádios LoRa** | Compra/arquitetura. Hoje o Telegram é o único canal externo. |
 | 11 | **App por papel (abas escondidas por papel)** | Decisão do dono; recomendação escrita (1 app, recorte no `role`, aba "Casa" data-driven). |
 | 12 | **OpenAI com crédito real** / **I1 definitivamente desligado** | Saldo do dono / decisão. I1: recomendação medida é manter desligado (0 acerto extra). |
-| 13 | **Projeti** (lixo do `google-services.json`, APK órfão, ferramentas Windows, dados do Orion) | Regra 7: apagar/mover é só com aprovação; os `.exe` já estão só no zip da HD. |
+| 13 | **Projeti** (lixo do `google-services.json`, APK órfão, ferramentas Windows, dados do Orion) | ~~Regra 7: apagar/mover é só com aprovação~~ **RESOLVIDO 15/12** — a pasta `Cod/` foi analisada, compactada (`~/pendentes_para_hd/Cod_Projeti_2026-12-15.7z`, 158 KiB) e podada (**~287 MB**): saíram os 4 portáteis Windows, o APK órfão de 51 MB e a extração do APK. O efetivo está **provado no banco** (`pessoas`, 92 registros = 92 matrículas do `.7z`, 0 diferença campo a campo). `Cod/` no `.gitignore`. Detalhe em §Projeti. |
 
 #### P3 — infra e "quando houver demanda"
 
@@ -153,6 +153,7 @@ técnico; o placar de abertas se lê lá, sem refazer `git blame`.
 | 18 | ~~IA local: reteste do 7B Q3_K_M / `-c 4096`~~ **MEDIDO 08/12** — `Q3_K_M` `-c4096` p50 **54,07 s = 1,23×** o do 3B (critério ≤2× **passou**; era 3,70× em 12/11), 3,9 GiB de RAM livre (Q4: 3,0). Q6 recusada pelos 7B. Produção segue no 3B; promoção é decisão do dono. | ~~Depende de RAM livre~~ — RAM decidida. |
 | 19 | Espelho: restauração real (venv limpo + container) | **Feito 26/11** — venv limpo offline rodou o gate (5807/17/2) e o Postgres subiu do tar com `--network none`; MANIFEST 134/134. Ver `docs/ESPELHO_RESTAURACAO.md`. |
 | 20 | NV (DAG/scheduler, security layer) e dados do Orion | Referência arquivada; **sem demanda medida** — não portar. |
+| 21 | **Kaggle como máquina de treino** (2× T4 grátis, ~30 h/semana) — encoder multilíngue do RAG | **Guardado 15/12 a pedido do dono** (*"vamos implementar isso com mais tempo no futuro"*). Detalhe completo em §Kaggle. Bloqueio: conta Kaggle com telefone verificado + `kaggle.json` + OK de privacidade. |
 
 ---
 
@@ -2532,6 +2533,80 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
 - [x] **AIML (tar de 289 MB) → fora do RAG** — **CONFIRMADO 14/12** pelo
       dono; `docs/ANALISE_AIML_NICKY.md` §4 atualizado. Nada entra no
       conhecimento.
+
+### Kaggle — a máquina de treino grátis (guardado 15/12, ordem do dono)
+
+> **Estado:** *documentado e guardado, sem implementação* — ordem do dono
+> (15/12): *"guarde essas informações no TODO, vamos implementar isso com
+> mais tempo no futuro"*. Nada foi executado e nada depende disso hoje.
+
+**O que é (medido na documentação oficial, dez/2026):**
+
+| Item | Kaggle Notebooks |
+|---|---|
+| GPU | **2× T4 (16 GB VRAM cada)** — o P100 foi aposentado em 15/09/2026 |
+| Cota | **~30 h/semana** por conta (flutua; reinicia semanalmente) |
+| Sessão | **12 h** (GPU/CPU) · **9 h** no TPU |
+| RAM / CPU por sessão | 29 GB / 4 núcleos |
+| Disco salvo | 20 GB em `/kaggle/working` |
+| TPU | 20 h/semana (v5e-8) |
+| Exigência | **telefone verificado** (GPU e internet) |
+| Dataset privado | até ~200 GB |
+
+**Por que interessa (medido na nossa máquina, 15/12):** **sem GPU**,
+i5-6500 (4 threads), **7 GB de RAM**, 38 GB livres. Aqui a gente *mede*;
+não dá para *treinar*. É o buraco que o Kaggle cobre.
+
+**Onde o ganho é maior, com número na mão:**
+
+1. **RAG (maior ganho).** O store real tem **2.754 documentos** e o
+   provider é **hash bag-of-words de 256 dimensões**
+   (`ProviderSemStopwords(HashEmbeddingProvider())`) — **não é
+   semântico**: "carro" não acha "veículo", paráfrase só casa por palavra
+   repetida. O `all-MiniLM-L6-v2` está no cache (97 MB) e **nunca entrou
+   no store** — e é modelo **inglês**. Gate atual: **27 perguntas,
+   recall@5 = 93%, MRR = 0,889** (`evals/baseline-locomo.json`).
+   Kaggle serve para (a) **escolher o encoder** num bench de 6–8
+   candidatos multilíngues (e5-small, bge-m3…), (b) **fine-tunar** com
+   *hard negatives* do nosso corpus (4–6 h de T4) e (c) devolver só o
+   modelo (100–500 MB), que roda na CPU daqui — reindexar os 2.754 docs
+   leva ~2 min.
+2. **Roteador de intenção.** TF-IDF + `LogisticRegression` (GPU não
+   acelera sklearn), mas o dataset real **não existe**:
+   `data/query_router/training.jsonl` não foi gravado (só `model.pkl` de
+   32 KB) e há **350 mensagens** em `conversation_messages` + 165 em
+   `llm_cache`. O encoder do item 1 vira feature aqui de graça.
+3. **Avaliação maior.** 27 perguntas = **3,7 p.p. por pergunta** — o
+   ganho vira ruído. Com LLM pequeno na GPU dá para gerar 300+ perguntas
+   sobre a documentação **pública** do repo e varrer modelos/parâmetros
+   em paralelo.
+4. **Voz.** Hoje `whisper.cpp` + Piper (binários). Kaggle mede **WER e
+   velocidade** de tiny→large-v3-turbo em português e diz qual `.bin`
+   baixar para o 4-core — ganho **sem treinar nada**.
+
+**Plano (gate: só troca com ganho medido):**
+
+| Fase | O que | Onde roda | Tempo |
+|---|---|---|---|
+| 1 | Bench de encoders no eval de 27 perguntas + as 22 do `tools/medir_rag_hibrido.py` | Kaggle GPU | 1 dia |
+| 2 | Fine-tune contrastivo com hard negatives → reindexar 2.754 docs aqui e medir antes/depois | T4, 4–6 h | 2–3 dias |
+| 3 | Eval de 300 perguntas (LLM na GPU) para o ganho ser estatisticamente real | T4 | 2 dias |
+| 4 | (opcional) Bench de Whisper PT-BR para escolher o modelo da voz | T4 | meio dia |
+
+**Critério de aceite:** recall@5 **> 93%** e MRR **> 0,889**, ganho
+mínimo **5 p.p.** e **nenhum falso positivo novo** — senão não entra no
+CI.
+
+**O que falta do dono (bloqueio):**
+- [ ] conta **Kaggle** com **telefone verificado** (sem isso a GPU não liga);
+- [ ] token **`kaggle.json`** — guardar em `~/.kaggle` com `chmod 600`, fora do git;
+- [ ] **OK de privacidade**: dataset privado com **só** o corpus técnico
+      (2.754 docs do repo + perguntas), **sem** a tabela `pessoas` e
+      **sem** conversas (regra 16).
+
+**O que NÃO fazer:** servir modelo de lá (sessão morre em 12 h, cota
+30 h/semana, IP novo a cada vez); treinar LLM do zero; subir dado
+pessoal.
 
 ### Lote de 13/11 fora do registro (levantado na retomada de 14/11)
 

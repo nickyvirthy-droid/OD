@@ -10,7 +10,7 @@
 > **O que não entra aqui:** compra (regra 31 → `docs/COMPRAS.md`) e o que já
 > foi fechado. O detalhe técnico de cada linha continua no TODO, seção indicada.
 
-## Abertas (8)
+## Abertas (9)
 
 > **Ordem de execução (13/12):** por antiguidade, com **duas exceções do
 > dono**: nº 1 (vigia) e nº 5 (WhatsApp/Meta) vão **para o fim da fila** —
@@ -24,6 +24,9 @@
 > **Bloco 11→17 FECHADO em 14→15/12** (ordem do dono: "fecha você mesmo") —
 > os 6 itens saíram: nº 11, 12, 14, 15, 16 e 17 (o nº 15 com o **CI verde
 > provado no run #1006**, commit `8896d54`).
+> **nº 18 (15/12):** **Kaggle** (treino do encoder do RAG) — entrou por ordem
+> do dono *"guarde essas informações no TODO, vamos implementar isso com mais
+> tempo no futuro"*; fica **no fim da fila**, esperando conta/token/OK dele.
 
 | # | Entrou em | Pendência | Tipo | Onde está o detalhe |
 |---|---|---|---|---|
@@ -35,6 +38,7 @@
 | 13 | 13/12 | **Seguir plano "uma página por vez"** — continuar fase 4: ele aponta a próxima página candidata (`historico`, `avatares`, `ecossistema-systems`, `radio-pro`); fase 5 (`radio-pro` + 5 `ecossistema-*`) só com ordem nova (regra 26) | decisão do dono | TODO §9 (item "Site ainda confuso") |
 | 1 | 12/11 | **Comunicação: segundo nó de verdade** — avisar quando o *servidor* cair (vigia em outro aparelho) e decidir o PWA offline. **Canal local `ntfy` ENTREGUE 08/12** (Telegram deixou de ser o único) e **trancado com auth no mesmo dia**; rádio LoRa é compra condicionada. **FIM DA FILA por ordem do dono 10/12** — antes, servidor 100%; Rasp é a escolha (ESP vira sensor); **cadastro no Homebox feito pelo dono 10/12:** `NodeMCU ESP8266` + `Raspberry Pi 3 Model B` *(o "Raspberry Pi 4" era engano — removido, DELETE 204)*; PWA: Funnel do Tailscale já dá HTTPS (decisão: adiar) | software | TODO §Continuidade |
 | 5 | 21/11 | **Conexão com a Meta (WhatsApp Cloud API)** — código pronto desde 21/11; app **OmegaDrakon criado 10/12** (App ID 1909348087168551, WhatsApp + Webhooks adicionados), verify token pronto e challenge 200 provado. **FIM DA FILA por ordem do dono 10/12** — travada na **senha do Facebook** para revelar o App secret (não achada em cofre nem no Google Gerenciador; caminhos: autofill do celular ou redefinir) e depois faltam os 3 valores no `.env` | credencial do dono | TODO §9 + `txt.txt` |
+| 18 | 15/12 | **Kaggle como máquina de treino** (2× T4 grátis, ~30 h/semana) para trocar o hash de 256 dim do RAG por encoder multilíngue treinado — plano em 4 fases com gate `recall@5 > 93%` / `MRR > 0,889`. **Guardado a pedido do dono:** *"vamos implementar isso com mais tempo no futuro"* | decisão do dono (conta + token + OK de privacidade) | TODO §Kaggle |
 
 ## Fechadas recentemente (para não reabrir por engano)
 
