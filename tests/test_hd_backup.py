@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import sqlite3
 import time
 import urllib.error
@@ -530,6 +531,77 @@ class TestExecutor:
             assert estado["falhas"] == 0  # recibo, não é falha
         finally:
             os.chmod(secreto, 0o644)
+
+    def test_permission_denied_novo_entre_varredura_e_rsync_repete_com_recibo(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Corrida medida em 15/12/2026 (03:51): o `meta.json` 0600 do WAL
+        do Tempo nasceu entre a varredura e o rsync — rc=23 Permission
+        denied derrubou o snapshot inteiro. Agora o caminho entra no
+        recibo e o rsync é repetido com `--exclude`; falhas=0, info.json
+        com o ilegível, e o resto do snapshot publicado."""
+        arv = _Arvore(tmp_path, monkeypatch)
+        secreto = arv.fonte_repo / "meta.json"
+        secreto.write_text("x", encoding="utf-8")
+        os.chmod(secreto, 0o000)
+        real_rsync = shutil.which("rsync")
+        assert real_rsync
+        marca = tmp_path / "ja_falhou"
+        fake = tmp_path / "fake_rsync.sh"
+        fake.write_text(
+            "#!/bin/bash\n"
+            f"if [ ! -f '{marca}' ]; then\n"
+            f"  touch '{marca}'\n"
+            f"  echo 'rsync: [sender] send_files failed to open \"{secreto}\": Permission denied (13)' >&2\n"
+            "  exit 23\n"
+            "fi\n"
+            f"exec '{real_rsync}' \"$@\"\n",
+            encoding="utf-8",
+        )
+        os.chmod(fake, 0o755)
+        svc = arv.svc(rsync=str(fake))
+        try:
+            # Primeira varredura não vê o arquivo (ele nasce logo depois).
+            svc._achar_ilegiveis = lambda _fontes: ([], 0)  # type: ignore[method-assign]
+            res = svc.rodar_agora()
+            assert res.ok, res.erro
+            assert marca.exists(), "o rsync falso tinha que falhar 1 vez"
+            snap = arv.snap(res.arquivo)
+            info = json.loads((snap / "info.json").read_text(encoding="utf-8"))
+            assert info["ilegiveis"] == [str(secreto)]
+            assert info["ilegiveis_total"] == 1
+            assert not arv.em(snap, arv.fonte_repo, "meta.json").exists()
+            # O que é legível viajou normalmente.
+            assert arv.em(snap, arv.fonte_repo, "codigo.py").exists()
+            estado = json.loads(
+                arv.cfg().estado_path.read_text(encoding="utf-8")
+            )
+            assert estado["falhas"] == 0
+            assert estado["ultimo_ilegiveis"] == 1
+        finally:
+            os.chmod(secreto, 0o644)
+
+    def test_rc23_que_nao_e_ilegivel_continua_falhando(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Só Permission denied do remetente vira recibo; outro rc=23 é
+        falha de verdade e continua gritando."""
+        arv = _Arvore(tmp_path, monkeypatch)
+        fake = tmp_path / "fake_rsync.sh"
+        fake.write_text(
+            "#!/bin/bash\n"
+            "echo 'rsync: write failed: No space left on device (28)' >&2\n"
+            "exit 23\n",
+            encoding="utf-8",
+        )
+        os.chmod(fake, 0o755)
+        res = arv.svc(rsync=str(fake)).rodar_agora()
+        assert not res.ok
+        assert "rc=23" in res.erro
+        estado = json.loads(
+            arv.cfg().estado_path.read_text(encoding="utf-8")
+        )
+        assert estado["falhas"] == 1
 
     def test_fonte_sumida_nao_derruba_as_outras(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,

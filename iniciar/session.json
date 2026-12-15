@@ -1,4 +1,14 @@
 {
+  "hd_snapshot_ilegivel_corrida_2026_12_15": {
+    "updated_at": "2026-12-15T04:20:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'sim' para investigar o check hd_arquivos em degraded visto no deploy do APK (regra 25: erro encontrado e corrigido).",
+    "diagnostico": "Falha das 03:51 (rc=23 Permission denied em /home/alex/omegadrakon-tools/tempo/wal/<tenant>/meta.json, uid 10001, modo 0600, tenant rotaciona): o arquivo nasceu entre a varredura _achar_ilegiveis e o rsync. A rodada agendada das 04:03 ja passou (snapshot_od-2026-12-15_0403, 15,42 GB, 14 ilegiveis no recibo) e o /health voltou a up sozinho.",
+    "correcao": "core/hd_backup.py: _rsync_para trata rc=23 com 'send_files failed to open ... Permission denied' do remetente como ilegivel novo — adiciona ao recibo (ilegiveis/ilegiveis_total), exclui com --exclude e repete o rsync (ate 2 vezes). _ilegiveis_do_erro novo + _RE_PERM_DENIED; outro rc=23 continua falhando. tests/test_hd_backup.py +2 testes (55 -> 57 passed); test_backup + test_hd_backup 129 passed.",
+    "limpeza": ".tmp_snapshot_od-2026-12-15_0351 (16G, sobra da rodada falha) removido; Arquivos com 65G livres (93% usados).",
+    "registro": "CHANGELOG 25a parte, TODO §4 checkbox resolvido, ATRIBUICOES, transcricao 15/12 secao 7, txt.txt, Telegram",
+    "deploy": "PENDENTE nesta escrita — restart verde do od-core e prova no /health"
+  },
   "apk_tema_escuro_2093_2026_12_15": {
     "updated_at": "2026-12-15T04:00:00-03:00",
     "autor": "Freebuff (Buffy)",

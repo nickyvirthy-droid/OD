@@ -169,6 +169,12 @@ TMP_IDADE_MAX_S = 6 * 3600.0
 # Recibo de ilegíveis (ver `_achar_ilegiveis`): só o PRIMEIRO lote vai no
 # `info.json`; o total sempre. Limite contra arquivo de log gigante.
 ILEGETIVEIS_MAX = 100
+# Linha do rsync quando o REMETENTE não consegue abrir um arquivo da
+# origem (medido em 15/12/2026 no meta.json 0600 do WAL do Tempo):
+#   rsync: [sender] send_files failed to open "/caminho": Permission denied (13)
+_RE_PERM_DENIED = re.compile(
+    r'send_files failed to open "([^"]+)": Permission denied', re.IGNORECASE
+)
 # Verificador do dia (ordem do dono 04/12/2026): folga depois da janela
 # antes de gritar "não feito" — a rodada do dia teve que ter a chance de
 # correr (com execução PRIMEIRO no tick, catch-up de boot tarde confirma
@@ -1001,35 +1007,74 @@ class HDBackupService:
         pegar também é excluído com recibo, e erro de verdade (rc≠0/24)
         continua gritando.
 
+        Corrida medida em 15/12/2026 (03:51): o `meta.json` do WAL do
+        Tempo nasce/recomeça `0600` (uid 10001) entre a varredura e o
+        rsync — rc=23 Permission denied derrubava o snapshot inteiro.
+        Agora, quando o rc=23 traz só `Permission denied` em arquivo do
+        remetente, esses caminhos entram no recibo e o rsync é repetido
+        (até 2 vezes); erro que não seja de ilegível continua gritando.
+
         Retorna (bytes transferidos, lista de ilegíveis, total de
         ilegíveis). rc 24 (arquivo sumiu no meio — log girando) é
         aceito como sucesso parcial honesto.
         """
         ilegiveis, total_ilegiveis = self._achar_ilegiveis(fontes)
         anterior = self._anterior(destino.parent)
-        cmd = [self._rsync, "-a", "--relative", "--stats"]
-        if anterior is not None:
-            cmd.append(f"--link-dest={anterior.resolve()}")
-        for excluido in self.cfg.excluidos:
-            # Padrão passa COMO VEIO: com `/` ancora na raiz do transfer
-            # (caminhos absolutos de fontes_excluidas); sem `/` casa em
-            # qualquer nível (lixo geral como __pycache__). Ancorar tudo
-            # — o erro que os testes pegaram — matava o lixo geral.
-            cmd.append(f"--exclude={excluido}")
-        for db in DB_FONTES:
-            cmd.append(f"--exclude={db}*")
-        for caminho in ilegiveis:
-            cmd.append(f"--exclude={caminho}")
-        cmd.extend(fontes)
-        cmd.append(str(destino) + "/")
-        proc = subprocess.run(
-            cmd, capture_output=True, text=True, timeout=3600,
-        )
-        if proc.returncode not in (0, 24):
+        for tentativa in range(3):
+            cmd = [self._rsync, "-a", "--relative", "--stats"]
+            if anterior is not None:
+                cmd.append(f"--link-dest={anterior.resolve()}")
+            for excluido in self.cfg.excluidos:
+                # Padrão passa COMO VEIO: com `/` ancora na raiz do transfer
+                # (caminhos absolutos de fontes_excluidas); sem `/` casa em
+                # qualquer nível (lixo geral como __pycache__). Ancorar tudo
+                # — o erro que os testes pegaram — matava o lixo geral.
+                cmd.append(f"--exclude={excluido}")
+            for db in DB_FONTES:
+                cmd.append(f"--exclude={db}*")
+            for caminho in ilegiveis:
+                cmd.append(f"--exclude={caminho}")
+            cmd.extend(fontes)
+            cmd.append(str(destino) + "/")
+            proc = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=3600,
+            )
+            if proc.returncode in (0, 24):
+                return self._bytes_transferidos(proc.stdout), ilegiveis, total_ilegiveis
+            novos = (
+                self._ilegiveis_do_erro(proc.stderr, ilegiveis)
+                if proc.returncode == 23 else []
+            )
+            if novos and tentativa < 2:
+                log.warn("Snapshot HD: ilegível novo entre a varredura e o "
+                         "rsync — excluído com recibo e repetindo",
+                         alvo=self.cfg.nome, caminhos=novos[:3])
+                for caminho in novos:
+                    if len(ilegiveis) < ILEGETIVEIS_MAX:
+                        ilegiveis.append(caminho)
+                    total_ilegiveis += 1
+                continue
             raise RuntimeError(
                 f"rsync rc={proc.returncode}: {_curto(proc.stderr)}"
             )
-        return self._bytes_transferidos(proc.stdout), ilegiveis, total_ilegiveis
+        raise RuntimeError(  # pragma: no cover — o laço sempre retorna antes
+            "rsync rc=23: Permission denied persistente após repetição"
+        )
+
+    @staticmethod
+    def _ilegiveis_do_erro(stderr: str, ja_excluidos: list[str]) -> list[str]:
+        """Caminhos `Permission denied` do remetente no stderr do rsync.
+
+        Só aceita a mensagem do `send_files failed to open` do remetente
+        (leitura da origem); erro do destino ou de outra natureza não vira
+        recibo — continua sendo falha de verdade.
+        """
+        achados: list[str] = []
+        for m in _RE_PERM_DENIED.finditer(stderr or ""):
+            caminho = m.group(1)
+            if caminho not in ja_excluidos and caminho not in achados:
+                achados.append(caminho)
+        return achados
 
     def _achar_ilegiveis(self, fontes: list[str]) -> tuple[list[str], int]:
         """O que o `alex` não alcança — recibo honesto do que não viaja.

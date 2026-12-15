@@ -2735,6 +2735,20 @@ pessoal.
       **FEITO 13/11:** arquivo com 300 linhas (grafo, memória, fila, segurança,
       observabilidade) publicado em `origin/master` no lote `93aadd7`.
 
+- [x] **Snapshot HD (hd_arquivos) falhou por ilegível novo entre a varredura
+      e o rsync — CORRIGIDO 15/12 (nasceu do achado do /health após o deploy
+      do APK).** Medido: às 03:51 o `meta.json` do WAL do Tempo (uid 10001,
+      `0600`, nome do tenant trocando a cada rotação) nasceu depois da
+      varredura `_achar_ilegiveis`; o rsync devolveu rc=23 `Permission
+      denied` e derrubou o snapshot inteiro (o agendado das 04:03 já
+      funcionou porque o arquivo entrou no recibo — 14 ilegíveis). Correção
+      em `core/hd_backup.py`: rc=23 com `send_files failed to open ...
+      Permission denied` do remetente entra no recibo e o rsync repete (até
+      2 vezes); qualquer outro rc=23 continua falhando. `tests/test_hd_
+      backup.py` 55 → **57 passed** (+2: corrida com fake rsync e rc=23 que
+      não é ilegível). `.tmp_` órfão de 16G da rodada falha removido
+      (Arquivos 65G livres). Restart verde do `od-core` aplica a correção.
+
 ---
 
 ## 5. MÉTRICAS DE SUCESSO (KPIs)

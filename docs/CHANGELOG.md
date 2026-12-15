@@ -12,6 +12,44 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — SNAPSHOT HD: ILEGÍVEL NOVO ENTRE VARREDURA E RSYNC NÃO DERRUBA MAIS (sem bump) 🜄 (2026-12-15, 25ª parte)
+
+**Origem (regra 25):** achado no `/health` após o deploy do APK — check
+`hd_arquivos` em `degraded` com `rsync rc=23: Permission denied` em
+`/home/alex/omegadrakon-tools/tempo/wal/.../meta.json` (rodada das 03:51).
+
+**Causa medida:** o arquivo é do container `od-tempo` (uid 10001, modo
+`0600`) e a pasta do tenant troca a cada rotação do WAL. Ele nasceu entre
+a varredura `_achar_ilegiveis` e o `rsync`; o rsync 3.2.7 não tem
+`--skip-bad-files`, então rc=23 derrubou o snapshot inteiro. O recibo
+estável é de **14 ilegíveis** (grafana, ntfy, promtail, tempo e `.storage`
+do Home Assistant — "sem cópia sem sudo" já documentado). A rodada
+agendada das 04:03 já passou com o arquivo excluído (snapshot
+`snapshot_od-2026-12-15_0403`, 15,42 GB, `falhas=0`) e o `/health` voltou
+para `up`.
+
+**Correção em `core/hd_backup.py`:**
+- `_rsync_para`: quando o rc=23 traz `send_files failed to open "...":
+  Permission denied` (só mensagem do remetente), esses caminhos entram no
+  recibo (`ilegiveis` + `ilegiveis_total`), recebem `--exclude` e o rsync é
+  repetido (até 2 vezes). Outro rc=23 continua sendo falha e grita.
+- `_ilegiveis_do_erro` (novo, estático): extrai só o `Permission denied` do
+  remetente do stderr; regex `_RE_PERM_DENIED`.
+- `tests/test_hd_backup.py`: **55 → 57 passed** (+2: a corrida — fake
+  rsync falha 1× com `Permission denied`, o 2º passa e o `info.json` leva o
+  recibo, `falhas=0`; e o rc=23 que não é ilegível — continua falhando).
+  `tests/test_backup.py + tests/test_hd_backup.py` = **129 passed**.
+- Limpeza: `.tmp_snapshot_od-2026-12-15_0351` (16G da rodada falha, texto
+  de hardlinks) removido; Arquivos com **65G livres** (93% usados).
+- Deploy: restart verde do `od-core` (regra 7.3) para carregar a correção;
+  `/health` `up` (37 checks, `hd_arquivos` up).
+
+**Registro:** `docs/ANALISE_SISTEMA_TODO.md` §4 (checkbox resolvido),
+`iniciar/ATRIBUICOES.md`, `iniciar/session.json`,
+`iniciar/2026-12-15_conversa_omegadrakon.md` §7, `txt.txt` e Telegram.
+
+---
+
 ## [1.48.1] — APK DO TEMA FIXO ESCURO PUBLICADO: 1.48.1+2093 (2026-12-15, 24ª parte)
 
 **Pedido:** dono (15/12): *"recompilar apk"* — o código do tema fixo escuro

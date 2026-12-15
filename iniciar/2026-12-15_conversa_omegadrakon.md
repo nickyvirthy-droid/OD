@@ -254,3 +254,33 @@ serve `1.48.1+2092`; recompilar/publicar é decisão dele.
 - **PENDENCIAS:** nº 10 **fechada** (9 → 8 abertas) — sobra só o que
   espera decisão do dono (nº 3, 7, 8, 9, 13), nº 18 (Kaggle) e o fim da
   fila (nº 1 e 5).
+
+---
+
+## 7. Snapshot HD `degraded` — causa medida e corrigida (04h20)
+
+**Pedido:** dono respondeu *"sim"* para investigar o check `hd_arquivos`
+em `degraded` (regra 25).
+
+- **Diagnóstico:** a falha foi às 03:51 — `rsync rc=23: Permission denied`
+  em `/home/alex/omegadrakon-tools/tempo/wal/431054a5-…/meta.json`
+  (uid 10001, modo `0600`, pasta do tenant do Tempo trocando a cada
+  rotação do WAL). O arquivo nasceu entre a varredura `_achar_ilegiveis`
+  e o `rsync`; o rsync 3.2.7 não tem `--skip-bad-files`, então rc=23
+  derrubou o snapshot inteiro. A rodada agendada das 04:03 já passou com o
+  arquivo no recibo (`snapshot_od-2026-12-15_0403`, 15,42 GB, 14
+  ilegíveis, `falhas=0`) e o `/health` voltou a `up` sozinho.
+- **Correção (`core/hd_backup.py`):** rc=23 com `send_files failed to
+  open "...": Permission denied` do remetente entra no recibo
+  (`ilegiveis`/`ilegiveis_total`), recebe `--exclude` e o rsync repete
+  (até 2×); outro rc=23 continua falhando. Novo `_ilegiveis_do_erro` +
+  `_RE_PERM_DENIED`.
+- **Provas:** `tests/test_hd_backup.py` **55 → 57 passed** (+2: a
+  corrida com fake rsync e o rc=23 que não é ilegível);
+  `tests/test_backup.py + tests/test_hd_backup.py` **129 passed**;
+  `/health` **up** (37 checks, `hd_arquivos` up).
+- **Limpeza:** `.tmp_snapshot_od-2026-12-15_0351` (16G da rodada falha)
+  removido; Arquivos com **65G livres** (93% usados).
+- **Registro:** CHANGELOG 25ª parte, TODO §4 (checkbox resolvido),
+  `iniciar/ATRIBUICOES.md`, `session.json`, `txt.txt`, Telegram;
+  restart verde do `od-core` carrega a correção.

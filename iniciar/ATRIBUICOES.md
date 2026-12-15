@@ -9,6 +9,34 @@
 
 ---
 
+## 15/12/2026 (04h20) — Snapshot HD: ilegível novo entre varredura e rsync (corrigido)
+
+**Autor:** Freebuff (Buffy). Pedido: dono respondeu *"sim"* à investigação do
+check `hd_arquivos` em `degraded` visto no deploy do APK (regra 25).
+
+**Arquivos:**
+- `core/hd_backup.py` — `_rsync_para`: rc=23 com `send_files failed to open
+  "...": Permission denied` do remetente → caminho entra no recibo
+  (`ilegiveis`/`ilegiveis_total`), ganha `--exclude` e o rsync repete (até
+  2×); outro rc=23 continua falhando. Novo `_ilegiveis_do_erro` +
+  `_RE_PERM_DENIED`.
+- `tests/test_hd_backup.py` — +2 testes (corrida com fake rsync; rc=23 que
+  não é ilegível) → 57 passed.
+- `docs/CHANGELOG.md` (25ª parte), `docs/ANALISE_SISTEMA_TODO.md` §4
+  (checkbox resolvido), `iniciar/session.json`,
+  `iniciar/2026-12-15_conversa_omegadrakon.md` §7, `txt.txt`.
+
+**Provas:** `pytest tests/test_hd_backup.py` 57 passed;
+`tests/test_backup.py + tests/test_hd_backup.py` 129 passed;
+`/health` up com `hd_arquivos` up (snapshot 04:03, 15,42 GB). Causa medida:
+`meta.json` do WAL do Tempo (uid 10001, 0600) nasceu entre a varredura e o
+rsync às 03:51; os 14 ilegíveis estáveis são o recibo antigo (grafana, ntfy,
+promtail, tempo, `.storage` do HA). `.tmp_` órfão de 16G removido.
+
+**Estado:** concluído; restart verde do `od-core` para carregar a correção.
+
+---
+
 ## 15/12/2026 (04h00) — APK do tema fixo escuro recompilado e publicado (1.48.1+2093)
 
 **Autor:** Freebuff (Buffy). Ordem do dono: *"recompilar apk"* — o código
