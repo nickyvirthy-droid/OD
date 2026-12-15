@@ -322,3 +322,8 @@ em `degraded` (regra 25).
 - **Mantido:** `Marvel/00 Cronologia.txt` (1,9 KB, nota do acervo).
 - **Sobra em `Temp/Filmes`:** 12K (a pasta e a nota).
 - **HD Arquivos:** 63G → **516G livres** (93% → 41%). HD Mídia segue com 358G livres (59%).
+
+## 11. Filme Roxanne e nota Cronologia (04h45)
+
+- **Roxanne:** existe em `/home/alex/Midia/Filmes/Classicos/Roxanne 1987 Dublado WEBM 720p.mkv` (1.920.219.726 B; ffprobe ok: h264 + aac, 6415 s ≈ 1h47). Foi remuxado em 07/12 03:31; o `.migrado` parcial de 37 MB era sobra.
+- **Nota:** `Marvel/00 Cronologia.txt` movida para `/home/alex/Midia/Filmes/Marvel/00 Cronologia.txt`. `Temp/Filmes` ficou so com a raiz vazia.
