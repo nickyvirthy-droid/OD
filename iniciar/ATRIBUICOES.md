@@ -7994,3 +7994,11 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Modificados:** `tools/migrar_filmes.py` (`ffprobe_info` aceita vírgula sobrando no CSV), `tests/test_migrar_filmes.py` (+1 teste), `docs/CHANGELOG.md` (26ª parte), `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/`.
 - **Intenção:** migrar Series/Documentarios/Shows/Clipes/Nicoly/Alex de `Arquivos/Temp` para `Midia/`, no mesmo pipeline dos filmes.
 - **Prova:** dry-run 1395 arquivos (mover 201 · remux 475 · reencode 696 · lado a lado 23, 0 quebrados); 41 testes passed; unidade `od-migracao-temp` ativa (PID 2215640), 7 OK na fase mover às 05:10:16.
+
+## Site "uma página por vez" — proposta para avatares.html (15/12/2026)
+
+- **Autor:** Freebuff (Buffy).
+- **Arquivos:** nenhum em `site/` alterado (só medição); registros em `iniciar/session.json`, `iniciar/2026-12-15_conversa_omegadrakon.md`, `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção:** medir `site/avatares.html` e propor 3 opções (dono apontou a página; fluxo exige escolha dele antes de reescrever).
+- **Prova:** 314 linhas · 2096 palavras no HTML (1636 visíveis) · 7 fichas = 1453 pal (89%) · "Comum aos sete" 7× = 210 pal (13%) · 0 frase copiada de outra página · ids `#nicky`…`#nexus` usados pela home.
+- **Estado:** aguardando o dono escolher a opção (1, 2 ou 3).

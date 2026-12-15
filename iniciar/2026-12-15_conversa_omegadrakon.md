@@ -414,3 +414,38 @@ da página, com o menu à esquerda.
   journal 0 erros): HTML 200 `text/html; charset=utf-8`, MD 200
   `text/markdown; charset=utf-8`.
 - **Autor:** Freebuff (Buffy). Próxima página: o dono aponta.
+
+## 18. Site "uma página por vez" — proposta para `avatares.html` (12h10)
+
+**Ordem do dono:** *"proximo avatares.html"* (próxima página do modo
+"uma página por vez", nº 9/13). Fluxo: medição + proposta → escolha dele
+→ reescrever.
+
+- **Medido antes:** `site/avatares.html` tem 314 linhas, 2096 palavras no
+  HTML (**1636 visíveis**). As 7 fichas de perfil somam **1453 palavras
+  (89%)**, cada uma com 5 blocos: foto · nome/cargo/frase · `ficha-dl` ·
+  "Da conversa de criação" · "Retrato SVG". Por bloco: `ficha-dl` 582
+  palavras (36%), criação 346 (21%), símbolo ~404 (25%) — e o parágrafo
+  **"Comum aos sete" está repetido igual nas 7 fichas = 210 palavras
+  (13% da página)**. "Imagens de Grupo" 66 palavras (2 imagens parciais);
+  intro 44; notas 42; header 20; footer 28. **0 frase copiada** de outra
+  página (só o rodapé canônico). A home já tem os 7 retratos + cargo
+  apontando para `/site/avatares.html#nicky` … `#nexus` (os `id` não
+  podem sumir).
+- **Proposta (3 opções):**
+  1. **Duplicidade fora + ficha recolhível** — o "Comum aos sete" sai das
+     7 fichas e fica 1× no topo da galeria; os blocos "Da conversa de
+     criação" e "Retrato SVG" de cada ficha entram em `<details>` fechado.
+     Visível: foto + nome + cargo + frase + `ficha-dl`. **1636 → ~985
+     palavras visíveis**, nada perdido, `id` e Elencos intactos.
+  2. **Fichas em página própria** — `avatares.html` fica só com a galeria
+     (7 fotos + nome + cargo + frase + botão "Ver ficha completa →") e as
+     fichas completas vão para `site/fichas-pleiade.html` (como o
+     `releases`). `avatares` ~350 palavras; nova ~1200; a home passaria a
+     apontar para a página nova.
+  3. **Acordeão por perfil** — cada um dos 7 perfis fechado em `<details>`
+     com só foto miniatura + nome + cargo visível (abre ao clicar); o
+     "Comum aos sete" 1× no topo. **1636 → ~200 palavras visíveis
+     fechado**, tudo a 1 clique.
+- **Aguardando:** escolha do dono (1, 2 ou 3). Nada alterado em `site/`.
+- **Autor:** Freebuff (Buffy).

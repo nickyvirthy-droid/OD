@@ -1,4 +1,12 @@
 {
+  "avatares_proposta_2026_12_15": {
+    "updated_at": "2026-12-15T12:10:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono apontou a proxima pagina do modo 'uma pagina por vez' (nº 9/13): avatares.html.",
+    "medicao": "site/avatares.html: 314 linhas, 2096 palavras no HTML (1636 visiveis), 7 fichas de perfil = 1453 palavras (89%), cada uma com 5 blocos (foto, nome/cargo/frase, ficha-dl, Da conversa de criacao, Retrato SVG). ficha-dl 582 pal (36%), criacao 346 pal (21%), simbolo ~404 pal (25%) — sendo o paragrafo 'Comum aos sete' repetido igual nas 7 fichas = 210 pal (13% da pagina). Elencos (2 imagens de grupo parciais) 66 pal; intro 44; notas 42; header 20; footer 28. 0 frase copiada de outra pagina (so o rodape canonico). Home ja tem os 7 retratos+cargo linkando para /site/avatares.html#nicky..#nexus (ids nao podem sumir).",
+    "proposta": "3 opcoes: 1) tirar o 'Comum aos sete' repetido 7x (fica 1x no topo da galeria) e recolher em <details> fechado os blocos 'Da conversa de criacao' e 'Retrato SVG' de cada ficha; visivel fica foto+nome+cargo+frase+ficha-dl (1636 -> ~985 pal visiveis, nada perdido, ids intactos, Elencos intactos). 2) avatares.html vira so a galeria (7 fotos+nome+cargo+frase+botao 'Ver ficha completa') e as fichas completas vao para pagina propria site/fichas-pleiade.html (como o releases); avatares ~350 pal, nova ~1200; home passa a apontar para a pagina nova. 3) acordeao por perfil: cada um dos 7 perfis fechado em <details> com so foto miniatura+nome+cargo visivel e tudo mais ao clicar; 'Comum aos sete' 1x no topo; 1636 -> ~200 pal visiveis fechado. Aguardando escolha do dono.",
+    "proximo": "Dono escolher a opcao (1, 2 ou 3) para avatares.html."
+  },
   "analise_aiml_no_frame_2026_12_15": {
     "updated_at": "2026-12-15T11:20:00-03:00",
     "autor": "Freebuff (Buffy)",
