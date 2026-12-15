@@ -70,3 +70,37 @@ recriar a pasta, o dado pessoal não entra no git por acidente.
 
 **Depois:** `Cod/` removida; nada no repo a referenciava (grep vazio);
 `git status` limpo.
+
+---
+
+## 2. "Os dados dos policiais deveriam estar no banco de pessoas" (03:2x)
+
+**Ordem do dono:** *"se esta tudo certo, apague a pasta Cod. os dados
+dos policiais deveriam estar dentro do banco de dados de pessoas"*.
+
+`Cod/` **já estava apagada** (passo 1) — o que faltava era **provar**
+que o efetivo sobrevive no banco. Medido:
+
+- existe `runtime/importa_pessoas.py` (importa o efetivo para a tabela
+  `pessoas`, idempotente por matrícula) e a tabela **já tinha 92
+  registros** no Postgres `od` (colunas `nome`, `posto`, `matricula`,
+  `dv`, `viatura`, `unidade`, `fonte`, `atualizado_em`);
+- extraí o `.7z` guardado para `/tmp` e rodei o próprio parser do
+  importador (`carrega`): **185 linhas → 92 chaves únicas**;
+- comparei com o banco **campo a campo**: **92 × 92 matrículas, 0
+  diferença** em nome, posto, matrícula, DV, viatura e unidade (a
+  primeira passada acusou 26 "diferenças" — era só a **ordem** das
+  listas de viatura/unidade, não o conteúdo);
+- `psql` confirmou 92 linhas; as fontes (`fonte`) no banco listam
+  `efetivo.txt`, `MapaForca*.txt`, `Mapa.csv/txt` e `ler.ipynb`.
+
+**Conclusão:** o dado dos policiais **está inteiro no banco** — apagar
+`Cod/` não perdeu nada. Ficaram duas cópias fora do git, de propósito
+(regra 16): o `.7z` em `~/pendentes_para_hd/` e as refs em
+`data/refs_todo/Projeti/Cod/`. Os arquivos temporários da conferência
+(`/tmp/opencode/cod_check`, `pessoas_db.csv`) foram **apagados**.
+
+`runtime/importa_pessoas.py` recebeu uma nota no docstring: a pasta
+`analise/Projeti/Cod` não existe mais; para reimportar, extrair o `.7z`
+e rodar com `--dir PASTA`.
+

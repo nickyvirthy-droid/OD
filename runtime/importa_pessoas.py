@@ -17,6 +17,13 @@ Uso:
     .venv/bin/python -m runtime.importa_pessoas                  # Postgres (OD_DB_URL)
     .venv/bin/python -m runtime.importa_pessoas --db data/od.db   # SQLite
     .venv/bin/python -m runtime.importa_pessoas --dir OUTRO_DIR
+
+Nota (15/12/2026): a pasta `analise/Projeti/Cod` foi limpa do servidor por
+ordem do dono — o efetivo JÁ ESTÁ na tabela `pessoas` (92 registros,
+conferidos campo a campo: nome, posto, matrícula, DV, viatura e unidade
+idênticos aos arquivos). A fonte para reimportar agora é o arquivo
+guardado: `~/pendentes_para_hd/Cod_Projeti_2026-12-15.7z` — extraia para
+uma pasta temporária e rode com `--dir PASTA` (idempotente por matrícula).
 """
 
 from __future__ import annotations

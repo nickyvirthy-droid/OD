@@ -1,4 +1,12 @@
 {
+  "pessoas_no_banco_2026_12_15": {
+    "updated_at": "2026-12-15T03:30:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'se esta tudo certo, apague a pasta Cod. os dados dos policiais deveriam estar dentro do banco de dados de pessoas'.",
+    "status": "CONCLUIDO",
+    "resultado": "Cod/ ja estava apagada. Provado que o efetivo esta inteiro na tabela pessoas do Postgres od: 92 registros no banco == 92 matriculas extraidas do .7z guardado, 0 diferenca em nome/posto/matricula/DV/viatura/unidade (185 linhas -> 92 chaves). runtime/importa_pessoas.py ganhou nota no docstring (fonte agora e o .7z, via --dir). Temporarios de conferencia apagados.",
+    "provas": "psql 92 linhas; carrega() do importador 185->92; comparacao campo a campo 0 dif; temporarios removidos"
+  },
   "limpeza_cod_2026_12_15": {
     "updated_at": "2026-12-15T03:05:00-03:00",
     "autor": "OpenCode (MiMo)",

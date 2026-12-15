@@ -9,6 +9,26 @@
 
 ---
 
+## 15/12/2026 (03h30) — `Cod/` apagada e o efetivo **provado** na tabela `pessoas`
+
+**Autor:** OpenCode (MiMo). Ordem: *"se esta tudo certo, apague a pasta
+Cod. os dados dos policiais deveriam estar dentro do banco de dados de
+pessoas"*.
+
+- `Cod/` **já estava apagada** no passo anterior (287 MB liberados).
+- **Prova de que o dado sobreviveu:** a tabela `pessoas` do Postgres `od`
+  tem **92 registros**; o `.7z` guardado produz **as mesmas 92
+  matrículas**, com **0 diferença** em nome, posto, matrícula, DV, viatura
+  e unidade (185 linhas → 92 chaves → comparação campo a campo).
+  26 "diferenças" da 1ª passada eram só ordem de lista, não conteúdo.
+- `runtime/importa_pessoas.py`: nota no docstring (a pasta
+  `analise/Projeti/Cod` não existe mais; reimportar = extrair o `.7z` e
+  usar `--dir`).
+- Temporários da conferência apagados (`/tmp/opencode/cod_check`,
+  `pessoas_db.csv`).
+
+---
+
 ## 15/12/2026 (03h) — `Cod/` analisada, compactada e podada (ordem do dono)
 
 **Autor:** OpenCode (MiMo). Ordem: *"analise Cod, veja o que pode ser

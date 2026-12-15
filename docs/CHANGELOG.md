@@ -39,6 +39,16 @@ extração do APK. **Proteção:** `Cod/` entrou no `.gitignore`.
 **Provas:** `cmp` 10/10 IGUAL · `7z t` *Everything is Ok* · `du` de
 287 MB para zero · `git status` limpo · nenhuma referência no repo.
 
+**O efetivo está no banco (ordem do dono: *"os dados dos policiais
+deveriam estar dentro do banco de dados de pessoas"*)** — conferido
+depois de apagar: a tabela **`pessoas` do Postgres `od` tem 92
+registros**, e o `.7z` guardado produz **exatamente as mesmas 92
+matrículas**, com **0 diferença** em nome, posto, matrícula, DV,
+viatura e unidade (comparação campo a campo, 5 campos × 92 registros;
+os 26 "diferentes" da primeira passada eram só a ordem das listas de
+viatura/unidade). `runtime/importa_pessoas.py` ganhou nota no docstring:
+a fonte agora é o `.7z`, via `--dir`.
+
 ---
 
 ## [1.48.1] — BLOCO Nº 11→17 FECHADO (menu A-Z, órfãos, tipos de usuário, CI verde) (sem bump) 🜄 (2026-12-15, 20ª parte)
