@@ -471,3 +471,15 @@ do grupo pode retirar."*
   `text/html; charset=utf-8` nas 3 prévias e em `avatares.html`.
 - **Autor:** Freebuff (Buffy). **Aguando:** dono escolher 1, 2 ou 3.
   Depois: reescrever `avatares.html`, apagar as prévias e rodar o gate.
+
+## 20. Site "uma página por vez" — prévias de `avatares.html` recusadas (14h05)
+
+**Ordem do dono:** *"não gostei de nenhum dos tres, mantem o atual. vou falar o que muda"*.
+
+- **Feito:** as 3 prévias temporárias foram apagadas
+  (`site/preview-avatares-1/2/3.html`). `site/avatares.html` fica como está
+  (293 linhas, 1570 palavras visíveis, seção Elencos já removida na 29ª
+  parte, ids `#nicky`…`#nexus` intactos).
+- **Provas:** `tests/test_api.py` **234 passed**; `/site/avatares.html`
+  200 ao vivo; as 3 prévias não existem mais.
+- **Autor:** Freebuff (Buffy). **Aguando:** o dono dizer o que muda na página.

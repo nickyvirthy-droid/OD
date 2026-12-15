@@ -12,6 +12,23 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — SITE "UMA PÁGINA POR VEZ": PRÉVIAS DE `avatares` RECUSADAS E REMOVIDAS — MANTÉM A PÁGINA ATUAL (sem bump) 🜄 (2026-12-15, 30ª parte)
+
+**Origem:** ordem do dono (15/12): *"não gostei de nenhum dos tres, mantem o
+atual. vou falar o que muda"* — depois de ver as prévias da 29ª parte.
+
+- **`site/avatares.html`:** mantido como está (seção Elencos já removida na
+  29ª parte; 293 linhas, 1570 palavras visíveis, 7 fichas com ids
+  `#nicky`…`#nexus`). Nenhuma alteração nesta parte.
+- **Removidas as 3 prévias:** `site/preview-avatares-1.html`,
+  `-2.html`, `-3.html` (temporárias; linkadas entre si — apagadas juntas
+  para não deixar link morto/órfã).
+- **Provas:** `tests/test_api.py` **234 passed**; `/site/avatares.html`
+  responde 200 ao vivo; as 3 prévias não existem mais.
+- **Registros:** TODO §9, PENDENCIAS nº 9/13, ATRIBUICOES, session.json,
+  transcrição 15/12 §20, txt.txt, Telegram. **Autor:** Freebuff (Buffy).
+  **Próximo:** aguardar o dono dizer o que muda em `avatares.html`.
+
 ## [1.48.1] — SITE "UMA PÁGINA POR VEZ": PRÉVIAS DA PÁGINA `avatares` (3 opções) + SEÇÃO ELENCOS REMOVIDA (sem bump) 🜄 (2026-12-15, 29ª parte)
 
 **Origem:** ordem do dono (15/12): *"proximo avatares.html"*; depois de

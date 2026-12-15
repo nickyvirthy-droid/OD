@@ -8011,3 +8011,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Intenção:** demonstrar visualmente cada uma das 3 opções de organização de `avatares.html` para o dono escolher; retirar a seção de imagens de grupo (pedido dele).
 - **Prova:** `tests/test_api.py` 234 passed; prévias e página 200 `text/html; charset=utf-8` ao vivo; contagens de palavras 1=1592/1003, 2=415, 3=1523/312.
 - **Estado:** aguardando o dono escolher a opção (1, 2 ou 3).
+
+## Site "uma página por vez" — prévias de avatares recusadas e removidas (15/12/2026)
+
+- **Autor:** Freebuff (Buffy).
+- **Removidos:** `site/preview-avatares-1.html`, `site/preview-avatares-2.html`, `site/preview-avatares-3.html` (temporárias).
+- **Modificados:** `docs/CHANGELOG.md` (30ª parte), `iniciar/session.json`, `iniciar/2026-12-15_conversa_omegadrakon.md` (§20), `iniciar/ATRIBUICOES.md`, `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 9/13).
+- **Intenção:** cumprir a decisão do dono: recusou as 3 opções, `avatares.html` fica como está e ele dirá o que muda.
+- **Prova:** `tests/test_api.py` 234 passed; `site/avatares.html` 200 ao vivo; prévias ausentes.
+- **Estado:** aguardando o dono dizer o que muda em `avatares.html`.

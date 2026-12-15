@@ -1,4 +1,13 @@
 {
+  "avatares_previas_recusadas_2026_12_15": {
+    "updated_at": "2026-12-15T14:05:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono recusou as 3 previas de avatares.html: 'nao gostei de nenhum dos tres, mantem o atual. vou falar o que muda'.",
+    "feito": "Prévias temporarias removidas (site/preview-avatares-1/2/3.html). site/avatares.html mantido como esta (293 linhas, 1570 palavras visiveis, sem a secao Elencos removida na 29a parte; ids #nicky..#nexus intactos). Nenhuma alteracao de conteudo em avatares.html.",
+    "provas": "tests/test_api.py 234 passed; /site/avatares.html 200 ao vivo; previas ausentes.",
+    "registro": "CHANGELOG 30a parte, TODO §9, PENDENCIAS n9/13, ATRIBUICOES, transcricao 15/12 §20, txt.txt, Telegram",
+    "proximo": "Aguardar o dono dizer o que muda em avatares.html."
+  },
   "avatares_previas_2026_12_15": {
     "updated_at": "2026-12-15T13:45:00-03:00",
     "autor": "Freebuff (Buffy)",

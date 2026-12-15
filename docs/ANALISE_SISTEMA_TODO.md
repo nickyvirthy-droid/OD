@@ -865,8 +865,11 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       criação/SVG; 1592 pal, ~1003 visíveis), `-2.html` (só a galeria; 415 pal,
       fichas em página própria) e `-3.html` (acordeão por perfil; 1523 pal,
       ~312 visíveis); `avatares.html` sem `<section id="elencos">` (314 → 293
-      linhas, 1636 → 1570 pal visíveis; `equipe-*.png` em disco). test_api
-      **234 passed**. Aguardando o dono escolher 1, 2 ou 3.
+      linhas, 1636 → 1570 pal visíveis;       `equipe-*.png` em disco). test_api
+      **234 passed**. **15/12 — o dono recusou as 3 opções:** "não gostei de
+      nenhum dos tres, mantem o atual. vou falar o que muda". As 3 prévias
+      foram removidas; `avatares.html` fica como está (Elencos já fora) até
+      ele dizer o que muda. test_api **234 passed**.
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases
