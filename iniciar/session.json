@@ -1,4 +1,13 @@
 {
+ "retomada_2026_12_15_0952": {
+  "updated_at": "2026-12-15T09:52:00-03:00",
+  "autor": "Freebuff (Buffy)",
+  "pedido": "Dono: 'leia iniciar' (retomada por checkpoint, regra 3).",
+  "estado_medido": "brief_multi_ia: versao 1.48.1, HEAD == origin/master == 4dcbc13, arvore limpa. Transcricao de 15/12 com 15 secoes (ate 05h15): alem da correcao do snapshot HD (04h20) e do APK 1.48.1+2093, o turno seguiu com Midia/3D movida para Arquivos/3D (349 itens), limpeza das 481 fontes .migrado de filmes (453 G liberados), Temp/Filmes rmdir, medicao da HD Midia (358 G livres) e criacao de tools/migrar_temp.py. Dono adiou o TODO (8 pendencias) para a proxima sessao. Nada pedido neste turno (so leitura).",
+  "em_andamento": "od-migracao-temp ativa (MainPID 2215640, desde 05:05:39, fase reencode, ultimo OK 09:51 Alex/Lian Gong E03; descanso de 30 min a cada arquivo); estado em data/migracao_temp/state.json.",
+  "pendencias": "8 abertas em docs/PENDENCIAS.md: nº 3, 7, 8, 9, 13, 18, 1, 5 — todas travadas em decisao/credencial do dono (ele adiou para a proxima sessao).",
+  "proximo": "Nada executado neste turno (so leitura e registro). Aguardar ordem do dono; quando a migracao od-migracao-temp terminar, conferir o log/estado."
+ },
  "hd_snapshot_ilegivel_corrida_2026_12_15": {
   "updated_at": "2026-12-15T04:20:00-03:00",
   "autor": "Freebuff (Buffy)",
