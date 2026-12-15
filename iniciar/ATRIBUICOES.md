@@ -7920,3 +7920,10 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Arquivos:** `/home/alex/Midia/Filmes/Marvel/00 Cronologia.txt` (movida de Temp/Filmes/Marvel); Temp/Filmes esvaziada.
 - **Intenção:** confirmar se o filme Roxanne sobreviveu e pôr a nota na pasta correspondente em Midia.
 - **Prova:** ffprobe do mkv Roxanne ok (h264+aac, 6415 s, 1,92 GB).
+
+## Temp de Arquivos: só Filmes vazia removida (15/12/2026)
+
+- **Autor:** dono (pedido condicional) / agente (execução).
+- **Arquivos:** removida apenas a pasta vazia `/home/alex/Arquivos/Temp/Filmes`; `/home/alex/Arquivos/Temp` mantida (297G em Series, Nicoly, Documentarios, Shows, Clipes, Alex).
+- **Intenção:** apagar Temp só se vazia; não estava.
+- **Prova:** `du -sh` por subpasta; `find -type d -empty` só apontava Filmes.

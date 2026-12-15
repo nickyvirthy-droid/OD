@@ -327,3 +327,9 @@ em `degraded` (regra 25).
 
 - **Roxanne:** existe em `/home/alex/Midia/Filmes/Classicos/Roxanne 1987 Dublado WEBM 720p.mkv` (1.920.219.726 B; ffprobe ok: h264 + aac, 6415 s ≈ 1h47). Foi remuxado em 07/12 03:31; o `.migrado` parcial de 37 MB era sobra.
 - **Nota:** `Marvel/00 Cronologia.txt` movida para `/home/alex/Midia/Filmes/Marvel/00 Cronologia.txt`. `Temp/Filmes` ficou so com a raiz vazia.
+
+## 12. Pasta Temp de Arquivos: não apagada (04h50)
+
+- **Pedido:** *"pode apagar a pasta temp se não ha mais nada nela"*.
+- **Medido:** `Temp` tem **297G** — `Series` 239G, `Nicoly` 31G, `Documentarios` 11G, `Shows` 7,5G, `Clipes` 7,0G, `Alex` 1,7G. Não está vazia; não apaguei.
+- **Feito:** só removi a subpasta vazia `Temp/Filmes` (`rmdir`).
