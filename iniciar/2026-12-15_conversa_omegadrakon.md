@@ -362,3 +362,12 @@ em `degraded` (regra 25).
   I/O idle, Linger=yes) desde 05:05:39; fase mover em andamento (1º OK às
   05:09:07; 7 feitos às 05:10:16). Depois, fases remux e reencode encadeadas.
 - **Espaço:** Mídia com 358 G livres para ~293 G.
+
+## 15. TODO: fila apresentada, dono adiou (05h15)
+
+- **Pedido:** *"certo, vamos ao TODO"*.
+- **Fila mostrada:** as 8 abertas de `docs/PENDENCIAS.md` — nº 3 (Homebox),
+  7 (app), 8 (Jellyfin), 9 e 13 (site uma página por vez), 18 (Kaggle), 1 e 5
+  (fim da fila). Todas travam em decisão/credencial do dono.
+- **Resposta do dono:** *"nenhum pode ser feito agora, vou deixar para a próxima sessão"*. Nada iniciado.
+- **Em andamento:** `od-migracao-temp` segue rodando em background.
