@@ -869,7 +869,9 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       **234 passed**. **15/12 — o dono recusou as 3 opções:** "não gostei de
       nenhum dos tres, mantem o atual. vou falar o que muda". As 3 prévias
       foram removidas; `avatares.html` fica como está (Elencos já fora) até
-      ele dizer o que muda. test_api **234 passed**.
+      ele dizer o que muda. **15/12 — primeira mudança pontual:** rótulo
+      "Da conversa de criação" virou "Da Criação" nas 7 fichas de
+      `avatares.html`; test_api **234 passed**.
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

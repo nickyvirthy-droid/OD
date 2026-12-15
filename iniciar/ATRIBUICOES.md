@@ -8020,3 +8020,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Intenção:** cumprir a decisão do dono: recusou as 3 opções, `avatares.html` fica como está e ele dirá o que muda.
 - **Prova:** `tests/test_api.py` 234 passed; `site/avatares.html` 200 ao vivo; prévias ausentes.
 - **Estado:** aguardando o dono dizer o que muda em `avatares.html`.
+
+## Site "uma página por vez" — avatares.html: rótulo "Da conversa de criação" → "Da Criação" (15/12/2026)
+
+- **Autor:** Freebuff (Buffy).
+- **Modificados:** `site/avatares.html` (7 fichas: `<b>Da conversa de criação:</b>` → `<b>Da Criação:</b>`), `docs/CHANGELOG.md` (31ª parte), `iniciar/session.json`, `iniciar/2026-12-15_conversa_omegadrakon.md` (§21), `iniciar/ATRIBUICOES.md`, `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 9/13).
+- **Intenção:** pedido direto do dono: trocar o rótulo do bloco em todas as fichas.
+- **Prova:** `tests/test_api.py` 234 passed; `/site/avatares.html` 200 ao vivo com 7 ocorrências de "Da Criação" e 0 do texto antigo.
+- **Estado:** entregue; aguardando o dono dizer o que mais muda em `avatares.html`.
+- **Atualização (14h30):** pedido do dono — nas 7 fichas, `<b>Retrato SVG · o que cada símbolo diz</b>` → `<b>Símbolo · o que diz</b>` (7 novas, 0 antigas); `tests/test_api.py` 234 passed; 7 × "Símbolo · o que diz" ao vivo.

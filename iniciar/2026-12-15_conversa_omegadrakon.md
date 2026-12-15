@@ -483,3 +483,15 @@ do grupo pode retirar."*
 - **Provas:** `tests/test_api.py` **234 passed**; `/site/avatares.html`
   200 ao vivo; as 3 prévias não existem mais.
 - **Autor:** Freebuff (Buffy). **Aguando:** o dono dizer o que muda na página.
+
+## 21. `avatares.html` — rótulo "Da conversa de criação" → "Da Criação" (14h20)
+
+**Ordem do dono:** *"o texto: Da conversa de criação, troca por Da Criação"*.
+
+- **Feito:** em `site/avatares.html`, o rótulo `<b>Da conversa de criação:</b>`
+  das 7 fichas virou `<b>Da Criação:</b>` (7 ocorrências novas, 0 antigas).
+  O restante do texto de cada bloco não mudou.
+- **Provas:** `tests/test_api.py` **234 passed**; `/site/avatares.html` 200
+  ao vivo com 7 × "Da Criação".
+- **Autor:** Freebuff (Buffy). **Aguando:** o dono dizer o que mais muda.
+- **Acréscimo (14h30):** pedido do dono: *"retrato svg... troca por Simbolo . o que diz"*. Nas 7 fichas, `<b>Retrato SVG · o que cada símbolo diz</b>` virou `<b>Símbolo · o que diz</b>` (7 novas, 0 antigas). `tests/test_api.py` **234 passed**; 7 × "Símbolo · o que diz" ao vivo.

@@ -12,6 +12,23 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — `avatares.html`: RÓTULOS "Da conversa de criação" → "Da Criação" E "Retrato SVG · o que cada símbolo diz" → "Símbolo · o que diz" (sem bump) 🜄 (2026-12-15, 31ª parte)
+
+**Origem:** ordem do dono (15/12): *"o texto: Da conversa de criação,
+troca por Da Criação"* e *"retrato svg... troca por Simbolo . o que diz"*
+— mudanças pontuais depois de recusar as prévias e mandar manter a página
+atual.
+
+- **`site/avatares.html`:** nas 7 fichas, `<b>Da conversa de criação:</b>`
+  virou `<b>Da Criação:</b>` e `<b>Retrato SVG · o que cada símbolo diz</b>`
+  virou `<b>Símbolo · o que diz</b>` (7 → 0 ocorrências antigas; só os
+  rótulos mudaram, o texto e as imagens de cada bloco ficaram iguais).
+- **Provas:** `tests/test_api.py` **234 passed**; `/site/avatares.html`
+  responde 200 ao vivo com 7 × "Da Criação" e 7 × "Símbolo · o que diz".
+- **Registros:** TODO §9, PENDENCIAS nº 9/13, ATRIBUICOES, session.json,
+  transcrição 15/12 §21, txt.txt, Telegram. **Autor:** Freebuff (Buffy).
+  **Próximo:** aguardar o dono dizer o que mais muda.
+
 ## [1.48.1] — SITE "UMA PÁGINA POR VEZ": PRÉVIAS DE `avatares` RECUSADAS E REMOVIDAS — MANTÉM A PÁGINA ATUAL (sem bump) 🜄 (2026-12-15, 30ª parte)
 
 **Origem:** ordem do dono (15/12): *"não gostei de nenhum dos tres, mantem o

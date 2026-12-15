@@ -1,4 +1,13 @@
 {
+  "avatares_rotulo_criacao_2026_12_15": {
+    "updated_at": "2026-12-15T14:20:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'o texto: Da conversa de criacao, troca por Da Criacao'.",
+    "feito": "site/avatares.html: <b>Da conversa de criacao:</b> -> <b>Da Criacao:</b> nas 7 fichas (7 novas, 0 antigas); resto do texto igual.",
+    "provas": "tests/test_api.py 234 passed; /site/avatares.html 200 ao vivo com 7 x Da Criacao.",
+    "registro": "CHANGELOG 31a parte, TODO §9, PENDENCIAS n9/13, ATRIBUICOES, transcricao 15/12 §21, txt.txt, Telegram",
+    "proximo": "Aguardar o dono dizer o que mais muda em avatares.html. (14h30: rotulo Retrato SVG -> Simbolo · o que diz nas 7 fichas tambem aplicado.)"
+  },
   "avatares_previas_recusadas_2026_12_15": {
     "updated_at": "2026-12-15T14:05:00-03:00",
     "autor": "Freebuff (Buffy)",
