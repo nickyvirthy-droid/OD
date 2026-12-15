@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Histórico — Omega Drakon</title>
-<meta name="description" content="A história completa do ecossistema Omega Drakon: da pré-história em AIML (PascAlice) a Nicky Virthy (2025) e à plataforma soberana de hoje — os projetos, o selamento da marca, a Plêiade e os 85 releases organizados em 9 eras.">
+<meta name="description" content="A história completa do ecossistema Omega Drakon: da pré-história em AIML (PascAlice) a Nicky Virthy (2025) e à plataforma soberana de hoje — os projetos, o selamento da marca, a Plêiade e os projetos predecessores.">
 <link rel="icon" href="/site/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,8 +59,8 @@
         reescreveu tudo: identidade própria, dados reais e offline-first,
         nada de categoria genérica no caminho.</p>
         <p>O corpus íntegro (1406 arquivos / 338 MB) está preservado no
-        núcleo documental — análise completa em
-        <code>docs/ANALISE_AIML_NICKY.md</code>.</p>
+        núcleo documental —
+        <a href="/site/analise_aiml_nicky.md" style="color:var(--azul);">Ler a análise completa →</a></p>
       </div>
     </div>
   </div>
@@ -210,213 +210,14 @@
   </div>
 </section>
 
-<!-- Linha do tempo de releases: 85 lançamentos datados, organizados em
-     9 eras temáticas (pedido do dono: "é tanto texto que só você pra
-     organizar"). Fonte: docs/CHANGELOG.md + docs/README_VERSAO.md (a
-     união dos dois cobre as 85 versões — o CHANGELOG não traz a 1.24.2 e
-     o README de Versão não traz a 1.42.0). Guarda: teste em
-     tests/test_api.py (TestAPISite) — contagem da página, do index e a
-     soma dos spans por era precisam bater com a lista real. -->
-<section id="releases">
+<section>
   <div class="wrap">
     <div class="sec-head">
       <div class="kicker">Os 85 Lançamentos</div>
       <h2>Linha do Tempo dos Releases</h2>
       <p>Todo o Changelog consolidado — de v1.0.0 a v1.48.1 — agrupado em
-      nove eras. Cada era abre com o marco que a resume; a lista traz a
-      data, a versão e o que cada lançamento mudou.</p>
-    </div>
-
-    <div class="era-box">
-      <div class="era-top">
-        <span class="era-nome">Era 1 · Fundação</span>
-        <span class="era-span">07 → 19 set 2026 · 4 releases</span>
-      </div>
-      <p class="era-marco">O projeto vira produto: fundação liberada, acesso
-      externo seguro, app Android e os primeiros painéis.</p>
-      <ul class="rel-lista">
-        <li><span class="r-data">07 set</span><span class="r-ver">1.0.0</span><span class="r-tit">Fundação v1 (release-grade)</span></li>
-        <li><span class="r-data">07 set</span><span class="r-ver">1.1.0</span><span class="r-tit">Acesso Externo Seguro</span></li>
-        <li><span class="r-data">08 set</span><span class="r-ver">1.2.0</span><span class="r-tit">App Android</span></li>
-        <li><span class="r-data">19 set</span><span class="r-ver">1.3.0</span><span class="r-tit">Papéis, histórico vivo e painéis</span></li>
-      </ul>
-    </div>
-
-    <div class="era-box">
-      <div class="era-top">
-        <span class="era-nome">Era 2 · A Casa Conectada</span>
-        <span class="era-span">26 → 29 set 2026 · 13 releases</span>
-      </div>
-      <p class="era-marco">O chat deixa de falar abstrato: passa a responder com
-      dado real do lar — clima, temperatura do servidor, luzes e tomadas.</p>
-      <ul class="rel-lista">
-        <li><span class="r-data">26 set</span><span class="r-ver">1.4.0</span><span class="r-tit">Plêiade pelo domínio, cache saneado e poda admin</span></li>
-        <li><span class="r-data">26 set</span><span class="r-ver">1.5.0</span><span class="r-tit">App sem configuração de URL: conexão por localização + conta do site</span></li>
-        <li><span class="r-data">26 set</span><span class="r-ver">1.6.0</span><span class="r-tit">Resposta transparente: quem respondeu, hora e admin com acesso pleno</span></li>
-        <li><span class="r-data">26 set</span><span class="r-ver">1.6.1</span><span class="r-tit">IP e portas pela ACTION no chat + anti-recusa do dono</span></li>
-        <li><span class="r-data">26 set</span><span class="r-ver">1.7.0</span><span class="r-tit">Auto-atualização do app + site mais rápido + trava de infra para não-dono</span></li>
-        <li><span class="r-data">27 set</span><span class="r-ver">1.7.1</span><span class="r-tit">Temperatura do servidor como dado real + fim do bloqueio indevido de clima</span></li>
-        <li><span class="r-data">28 set</span><span class="r-ver">1.7.2</span><span class="r-tit">Anti-recusa com 2 retries para assunto externo + fallback honesto</span></li>
-        <li><span class="r-data">28 set</span><span class="r-ver">1.8.0</span><span class="r-tit">O chat fala com o lar: clima, luzes e resumo do Home Assistant como dado real</span></li>
-        <li><span class="r-data">29 set</span><span class="r-ver">1.8.1</span><span class="r-tit">Controle de luzes pelo chat: ligar/desligar com confirmação de 2 passos</span></li>
-        <li><span class="r-data">29 set</span><span class="r-ver">1.9.0</span><span class="r-tit">Controle do lar expandido: tomadas e dispositivos com o mesmo padrão</span></li>
-        <li><span class="r-data">29 set</span><span class="r-ver">1.9.1</span><span class="r-tit">Coerência do lar: o chat nunca mais responde por dispositivo errado</span></li>
-        <li><span class="r-data">29 set</span><span class="r-ver">1.10.0</span><span class="r-tit">Painéis no app: dashboard e admin com as mesmas funcionalidades do site</span></li>
-        <li><span class="r-data">29 set</span><span class="r-ver">1.10.1</span><span class="r-tit">Conexão com 4 caminhos: LAN, tailnet, Funnel e DDNS sondados sozinhos</span></li>
-      </ul>
-    </div>
-
-    <div class="era-box">
-      <div class="era-top">
-        <span class="era-nome">Era 3 · A Verdade dos Dados</span>
-        <span class="era-span">30 set → 01 out 2026 · 12 releases</span>
-      </div>
-      <p class="era-marco">A regra de ouro do motor vira código: dado sem fonte é
-      "desconhecido", nunca alucinado — e o sistema passa a admitir o que não
-      sabe.</p>
-      <ul class="rel-lista">
-        <li><span class="r-data">30 set</span><span class="r-ver">1.11.0</span><span class="r-tit">Canal de desenvolvimento: o painel admin injeta pedidos direto no orquestrador de CLIs</span></li>
-        <li><span class="r-data">30 set</span><span class="r-ver">1.11.1</span><span class="r-tit">Prompt honesto: o modelo sabe o que é e o que o sistema não tem</span></li>
-        <li><span class="r-data">30 set</span><span class="r-ver">1.12.0</span><span class="r-tit">Clima de cidade real: "temperatura em Presidente Venceslau" responde a cidade pedida</span></li>
-        <li><span class="r-data">30 set</span><span class="r-ver">1.13.0</span><span class="r-tit">Casa de Limitações + canal de ideias: o sistema percebe o que não sabe</span></li>
-        <li><span class="r-data">30 set</span><span class="r-ver">1.14.0</span><span class="r-tit">Câmbio real: "cotação do dólar" vem da fonte, não da alucinação do modelo</span></li>
-        <li><span class="r-data">30 set</span><span class="r-ver">1.15.0</span><span class="r-tit">Guardas do cache endurecidas: as 3 cegas do cache_failure_reason fechadas</span></li>
-        <li><span class="r-data">01 out</span><span class="r-ver">1.16.0</span><span class="r-tit">Pool Postgres auto-curável: conexão morta nunca mais vira erro interno no chat</span></li>
-        <li><span class="r-data">01 out</span><span class="r-ver">1.17.0</span><span class="r-tit">Personalidades realmente distintas: a Plêiade deixa de responder num só jeito</span></li>
-        <li><span class="r-data">01 out</span><span class="r-ver">1.17.1</span><span class="r-tit">Honestidade do motor: o prompt declara o QWEN servido, não o gemma que não roda</span></li>
-        <li><span class="r-data">01 out</span><span class="r-ver">1.17.2</span><span class="r-tit">Guarda da Casa de Limitações: pytest não suja mais o registro real</span></li>
-        <li><span class="r-data">01 out</span><span class="r-ver">1.17.3</span><span class="r-tit">TTS robusto: LD_LIBRARY_PATH forçado no handler + env do subprocesso</span></li>
-        <li><span class="r-data">01 out</span><span class="r-ver">1.17.4</span><span class="r-tit">APK universal íntegro: 3 ABIs com libflutter+libapp de verdade</span></li>
-      </ul>
-    </div>
-
-    <div class="era-box">
-      <div class="era-top">
-        <span class="era-nome">Era 4 · Escrita, Voz e Canais</span>
-        <span class="era-span">03 → 08 out 2026 · 11 releases</span>
-      </div>
-      <p class="era-marco">O sistema passa a ESCREVER de verdade (Drive, Agenda
-      e Gmail com porta de segurança) e nasce o canal de desenvolvimento
-      on-demand.</p>
-      <ul class="rel-lista">
-        <li><span class="r-data">03 out</span><span class="r-ver">1.18.0</span><span class="r-tit">Google Drive/Agenda/Gmail em leitura + CI verde</span></li>
-        <li><span class="r-data">03 out</span><span class="r-ver">1.19.0</span><span class="r-tit">Escrita no Google: Drive, Agenda e Gmail com gate + confirmação</span></li>
-        <li><span class="r-data">07 out</span><span class="r-ver">1.19.1</span><span class="r-tit">Escrita no ar + 2 bugs da prova viva corrigidos</span></li>
-        <li><span class="r-data">08 out</span><span class="r-ver">1.19.2</span><span class="r-tit">Correções da auditoria das conversas</span></li>
-        <li><span class="r-data">08 out</span><span class="r-ver">1.19.3</span><span class="r-tit">Agenda: hora antes do dia + criação encadeada sem LLM</span></li>
-        <li><span class="r-data">08 out</span><span class="r-ver">1.19.4</span><span class="r-tit">Agenda: hora sem dia grava no horário</span></li>
-        <li><span class="r-data">08 out</span><span class="r-ver">1.19.5</span><span class="r-tit">Agenda: "evento", hora por extenso e anti-falso-sucesso</span></li>
-        <li><span class="r-data">08 out</span><span class="r-ver">1.20.0</span><span class="r-tit">Canal de desenvolvimento on-demand: sessão pelo painel + caixa de autorização</span></li>
-        <li><span class="r-data">08 out</span><span class="r-ver">1.20.1</span><span class="r-tit">Correção da fonte da ideia (txt.txt) + exclusão da fila pedido.txt</span></li>
-        <li><span class="r-data">08 out</span><span class="r-ver">1.20.2</span><span class="r-tit">Canal logo abaixo das ideias no site + app em paridade</span></li>
-        <li><span class="r-data">08 out</span><span class="r-ver">1.21.0</span><span class="r-tit">Canal de desenvolvimento: os 3 comportamentos do botão ativar</span></li>
-      </ul>
-    </div>
-
-    <div class="era-box">
-      <div class="era-top">
-        <span class="era-nome">Era 5 · Marca e Autenticidade</span>
-        <span class="era-span">09 → 13 out 2026 · 10 releases</span>
-      </div>
-      <p class="era-marco">O ecossistema vira público (site institucional) e a
-      autenticidade deixa o papel: Registro Mestre no ar, com verificação
-      aberta a qualquer um.</p>
-      <ul class="rel-lista">
-        <li><span class="r-data">09 out</span><span class="r-ver">1.21.1</span><span class="r-tit">Ícone do app: padrão Omega Drakon</span></li>
-        <li><span class="r-data">09 out</span><span class="r-ver">1.21.2</span><span class="r-tit">Ecossistema no ar: site institucional + fim do dragão</span></li>
-        <li><span class="r-data">09 out</span><span class="r-ver">1.22.0</span><span class="r-tit">Registro Mestre: banco de peças + verificação pública no ar</span></li>
-        <li><span class="r-data">09 out</span><span class="r-ver">1.22.1</span><span class="r-tit">Painel do Registro Mestre: cadastro do dono no ar</span></li>
-        <li><span class="r-data">09 out</span><span class="r-ver">1.23.0</span><span class="r-tit">Verificação evoluída: sem hífen, foto e sala de bate-papo</span></li>
-        <li><span class="r-data">09 out</span><span class="r-ver">1.23.1</span><span class="r-tit">App: "verificar atualização" agora mostra as duas versões</span></li>
-        <li><span class="r-data">09 out</span><span class="r-ver">1.24.0</span><span class="r-tit">Registro Mestre no app (aba "Verificar") + desfazer venda</span></li>
-        <li><span class="r-data">10 out</span><span class="r-ver">1.24.1</span><span class="r-tit">Apagar/limpar minhas mensagens no app</span></li>
-        <li><span class="r-data">13 out</span><span class="r-ver">1.24.2</span><span class="r-tit">Eval do assistente (Parte A) + clima/câmbio do user concertados</span></li>
-        <li><span class="r-data">13 out</span><span class="r-ver">1.25.0</span><span class="r-tit">Referência médica determinística (Parte C): saude_condicao, saude_interacoes e saude_medicamento</span></li>
-      </ul>
-    </div>
-
-    <div class="era-box">
-      <div class="era-top">
-        <span class="era-nome">Era 6 · Ferramentas Nômades</span>
-        <span class="era-span">14 → 15 out 2026 · 4 releases</span>
-      </div>
-      <p class="era-marco">A plataforma completa as peças do Nômade: o RAG
-      ganha pipeline de qualidade, os downloads viram fila retomável, os
-      modelos se atualizam sozinhos e o depot de ferramentas nasce.</p>
-      <ul class="rel-lista">
-        <li><span class="r-data">14 out</span><span class="r-ver">1.26.0</span><span class="r-tit">Pipeline RAG de qualidade (Parte B do Nomad)</span></li>
-        <li><span class="r-data">14 out</span><span class="r-ver">1.27.0</span><span class="r-tit">Fila de downloads resumable (Parte D do Nomad)</span></li>
-        <li><span class="r-data">14 out</span><span class="r-ver">1.28.0</span><span class="r-tit">Auto-update de modelos/conteúdo (Parte E do Nomad)</span></li>
-        <li><span class="r-data">15 out</span><span class="r-ver">1.29.0</span><span class="r-tit">Supply Depot: registro de ferramentas/skills (Parte F do Nomad)</span></li>
-      </ul>
-    </div>
-
-    <div class="era-box">
-      <div class="era-top">
-        <span class="era-nome">Era 7 · Registro e Autonomia</span>
-        <span class="era-span">15 → 16 out 2026 · 5 releases</span>
-      </div>
-      <p class="era-marco">O Registro Mestre fecha o ciclo físico (QR de
-      posse, ID único, loja por seções) e o app ganha autonomia: instala
-      atualização sozinho e segue o tema claro/escuro do dono.</p>
-      <ul class="rel-lista">
-        <li><span class="r-data">15 out</span><span class="r-ver">1.30.0</span><span class="r-tit">Registro do comprador por QR/posse + loja do site (Etapa 4 do Registro Mestre)</span></li>
-        <li><span class="r-data">16 out</span><span class="r-ver">1.31.0</span><span class="r-tit">App auto-update em background + push FCM do auto-update</span></li>
-        <li><span class="r-data">16 out</span><span class="r-ver">1.32.0</span><span class="r-tit">Tema claro/escuro sincronizado no app, no site e no painel</span></li>
-        <li><span class="r-data">16 out</span><span class="r-ver">1.33.0</span><span class="r-tit">ID único do Registro Mestre (frente-tipo-ano-seq) — Pauta §8.4 fechada</span></li>
-        <li><span class="r-data">16 out</span><span class="r-ver">1.33.1</span><span class="r-tit">Loja do site separada por seções (linhas da casa)</span></li>
-      </ul>
-    </div>
-
-    <div class="era-box">
-      <div class="era-top">
-        <span class="era-nome">Era 8 · Stack Nômade no Ar</span>
-        <span class="era-span">16 → 17 out 2026 · 7 releases</span>
-      </div>
-      <p class="era-marco">A Frente NV fecha o ciclo de coleções e o sistema
-      passa a OPERAR as ferramentas — cofre, documentos e acervo offline
-      interligados uma por vez, com o inventário do dono no fim da fila.</p>
-      <ul class="rel-lista">
-        <li><span class="r-data">16 out</span><span class="r-ver">1.34.0</span><span class="r-tit">Frente NV: coleções com ciclo fechado (Protocolo_NV)</span></li>
-        <li><span class="r-data">17 out</span><span class="r-ver">1.34.1</span><span class="r-tit">Stack Nômade: Homebox fora do ar (8 ferramentas)</span></li>
-        <li><span class="r-data">17 out</span><span class="r-ver">1.35.0</span><span class="r-tit">Cofre do sistema: Vaultwarden interligado (1ª das 3 ferramentas)</span></li>
-        <li><span class="r-data">17 out</span><span class="r-ver">1.36.0</span><span class="r-tit">Pipeline de documentos: Stirling PDF interligado (2ª das 3) + espelho do cofre</span></li>
-        <li><span class="r-data">17 out</span><span class="r-ver">1.36.1</span><span class="r-tit">Boot do RAG em paralelo + remoções em lote (correção do boot lento)</span></li>
-        <li><span class="r-data">17 out</span><span class="r-ver">1.37.0</span><span class="r-tit">Acervo offline: Kiwix interligado (3ª das 3 — fila completa)</span></li>
-        <li><span class="r-data">17 out</span><span class="r-ver">1.38.0</span><span class="r-tit">Inventário do dono: Homebox interligado (4ª, uso definido pelo dono)</span></li>
-      </ul>
-    </div>
-
-    <div class="era-box">
-      <div class="era-top">
-        <span class="era-nome">Era 9 · Formato Órion e a Biblioteca</span>
-        <span class="era-span">17 out → 07 dez 2026 · 19 releases</span>
-      </div>
-      <p class="era-marco">Painel e site ganham o formato Órion, o backup vira
-      snapshot nas duas HDs externas e as três últimas ferramentas — caderno,
-      caixa de arquivos e biblioteca de livros — entram no sistema. A série
-      "uma por vez" fecha com a Calibre Web.</p>
-      <ul class="rel-lista">
-        <li><span class="r-data">17 out</span><span class="r-ver">1.39.0</span><span class="r-tit">Painel e site no formato Órion + monitor 9/9</span></li>
-        <li><span class="r-data">17 out</span><span class="r-ver">1.39.1</span><span class="r-tit">Formato Órion no painel de todos + fonte única</span></li>
-        <li><span class="r-data">17 out</span><span class="r-ver">1.39.2</span><span class="r-tit">Conserto dupla: herói sem CSS (texto comum) + rate_limited nas páginas</span></li>
-        <li><span class="r-data">17 out</span><span class="r-ver">1.39.3</span><span class="r-tit">Snapshot do sistema nas duas HDs externas</span></li>
-        <li><span class="r-data">18 out</span><span class="r-ver">1.40.0</span><span class="r-tit">FlatNotes interligado: o sistema anota e consulta o caderno do dono</span></li>
-        <li><span class="r-data">19 out</span><span class="r-ver">1.41.0</span><span class="r-tit">File Browser interligado: a caixa de arquivos do dono</span></li>
-        <li><span class="r-data">19 out</span><span class="r-ver">1.42.0</span><span class="r-tit">Botão da caixa no painel: sem webview, o app abre no navegador</span></li>
-        <li><span class="r-data">19 out</span><span class="r-ver">1.43.0</span><span class="r-tit">Calibre Web interligada: a biblioteca de e-books vai do Drive ao leitor</span></li>
-        <li><span class="r-data">20 out</span><span class="r-ver">1.44.0</span><span class="r-tit">Câmera QR: o comprador registra a peça lendo o cartão com a câmera do app</span></li>
-        <li><span class="r-data">14 nov</span><span class="r-ver">1.45.0</span><span class="r-tit">Task Queue no painel e no app: a fila com status, resultado, retry e histórico podado</span></li>
-        <li><span class="r-data">17 nov</span><span class="r-ver">1.45.1</span><span class="r-tit">Decisões da rádio no app: o dono permite ou apaga a faixa em 24 h pelo celular</span></li>
-        <li><span class="r-data">17 nov</span><span class="r-ver">1.46.0</span><span class="r-tit">Curadoria do acervo no app: excluir, bloquear e liberar músicas pelo celular</span></li>
-        <li><span class="r-data">19 nov</span><span class="r-ver">1.46.1</span><span class="r-tit">Vigia da Rede no app: reconhecer ou bloquear o dispositivo desconhecido na tela do alerta</span></li>
-        <li><span class="r-data">26 nov</span><span class="r-ver">1.47.0</span><span class="r-tit">Atualizador de SO no celular: pacotes, firmwares, falhas e reboot pendente na aba Status</span></li>
-        <li><span class="r-data">2 dez</span><span class="r-ver">1.47.1</span><span class="r-tit">Aba Rádio no app: ao vivo e quarentena com player para ouvir e decidir faixa a faixa</span></li>
-        <li><span class="r-data">2 dez</span><span class="r-ver">1.47.2</span><span class="r-tit">Marketplace de plugins no app e serviço ligado na API (era 503)</span></li>
-        <li><span class="r-data">2 dez</span><span class="r-ver">1.47.3</span><span class="r-tit">Conteúdo do site no app: legado, ecossistema, avatares, histórico e mapa</span></li>
-        <li><span class="r-data">5 dez</span><span class="r-ver">1.48.0</span><span class="r-tit">HD das Mídias: alvo único do snapshot, verificador do dia e backup quinzenal para o Telegram</span></li>
-        <li><span class="r-data">7 dez</span><span class="r-ver">1.48.1</span><span class="r-tit">App por papel: abas escondidas por papel, aba Casa no bolso (luzes e tomadas) e APK com o atualizador no ar</span></li>
-      </ul>
+      nove eras temáticas, agora em uma página própria.</p>
+      <p style="margin-top:14px;"><a href="/site/releases.html" style="color:var(--azul);font-weight:500;">Ver os 85 lançamentos →</a></p>
     </div>
   </div>
 </section>

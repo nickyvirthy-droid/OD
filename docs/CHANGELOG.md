@@ -12,6 +12,34 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — SITE "UMA PÁGINA POR VEZ": `historico` (85 releases em página própria, análise AIML pública) 🜄 (2026-12-15, 27ª parte)
+
+**Origem:** ordem do dono no modo "uma página por vez" (nº 9/13):
+*"vamos começar por historico"* → escolheu a **opção 1** (separar os 85
+releases) e pediu: *"não exponha caminhos do servidor na internet"* +
+*"seria legal abrir o documento já que ele foi citado"*.
+
+- **Novo `site/releases.html` (267 linhas):** a seção `id="releases"`
+  (9 eras, 85 lançamentos) saiu de `historico.html` inteira, com header,
+  menu canônico, rodapé e ↑ — mais um link "← Voltar à História".
+  Título `Lançamentos — Omega Drakon`.
+- **`site/historico.html` (500 → 289 linhas, 2726 → 1158 pal):** intro +
+  5 fases + predecessores + card com **"Ver os 85 lançamentos →"**
+  (`/site/releases.html`). Meta description atualizada.
+- **Caminho do servidor fora da página:** `docs/ANALISE_AIML_NICKY.md`
+  virou link **"Ler a análise completa →"** para a cópia pública nova
+  `site/analise_aiml_nicky.md` (mesmo teor, caminhos internos omitidos:
+  `docs/`, `analise/AIML`, `core/`, `/home/`).
+- **`site/index.html`:** card "Linha do tempo dos releases" aponta para
+  `/site/releases.html` (não mais `historico.html#releases`).
+- **`tests/test_api.py`:** `test_historico_cobre_...` passa a ler
+  `releases.html` + cobra o link no historico/index; teste novo
+  `test_historico_nao_expoe_caminhos_do_servidor_e_abre_a_analise`.
+  `test_api.py` **233 passed**; ao vivo `/site/releases.html` 200,
+  `/site/analise_aiml_nicky.md` 200 text/markdown.
+- **Registros:** TODO §9, PENDENCIAS nº 9/13, ATRIBUICOES, session.json,
+  transcrição 15/12 §16, txt.txt, Telegram.
+
 ## [1.48.1] — RESTO DE TEMP PARA A HD MÍDIA: `tools/migrar_temp.py` (sem bump) 🜄 (2026-12-15, 26ª parte)
 
 **Origem:** ordem do dono — *"do mesmo jeito que fez com os filmes, crie um

@@ -844,6 +844,15 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       linhas) e a **fase 5** (`radio-pro` + 5 `ecossistema-*`), que
       continua **só com ordem dele** (regra 26). **Decisão do dono** —
       sem ordem não se reescreve página.
+      **[x] `historico.html` ENTREGUE 15/12 (opção 1 escolhida por ele):**
+      85 releases foram para **`site/releases.html`** (9 eras, 267 linhas);
+      `historico.html` ficou com intro + 5 fases + predecessores + botão
+      "Ver os 85 lançamentos →" (500 → 289 linhas, 2726 → 1158 palavras,
+      texto 0 frase copiada). Citação `docs/ANALISE_AIML_NICKY.md` virou
+      link para a cópia pública `site/analise_aiml_nicky.md` (sem caminhos
+      do servidor — ordem dele). `index.html` aponta para `releases.html`.
+      Próxima página: **o dono aponta** (candidatas: `avatares` 1647 pal,
+      `radio-pro` 1333 linhas, 5 `ecossistema-*`).
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

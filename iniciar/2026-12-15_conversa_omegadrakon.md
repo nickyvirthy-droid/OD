@@ -371,3 +371,23 @@ em `degraded` (regra 25).
   (fim da fila). Todas travam em decisão/credencial do dono.
 - **Resposta do dono:** *"nenhum pode ser feito agora, vou deixar para a próxima sessão"*. Nada iniciado.
 - **Em andamento:** `od-migracao-temp` segue rodando em background.
+
+## 16. Site "uma página por vez" — `historico.html` entregue (10h40–10h50)
+
+**Ordem do dono:** começou pelo `historico`; escolheu a **opção 1**
+(separar os 85 releases) e pediu: *"não exponha caminhos do servidor na
+internet"* + *"seria legal abrir o documento já que ele foi citado"*.
+
+- **Medido antes:** 500 linhas / 2726 palavras; a seção de releases era
+  **57% da página** (1564 palavras, 204 linhas, 9 eras, 85 itens); as 5
+  fases somavam 862 palavras; predecessores 204 palavras; 0 frase copiada
+  de outra página.
+- **Feito:** `site/releases.html` novo (267 linhas); `historico.html` 500
+  → 289 linhas (1158 palavras) com intro + 5 fases + predecessores +
+  botão "Ver os 85 lançamentos →"; `index.html` aponta para a página nova;
+  `docs/ANALISE_AIML_NICKY.md` virou link "Ler a análise completa →" para
+  `site/analise_aiml_nicky.md` (cópia pública sem caminhos internos).
+- **Provas:** `tests/test_api.py` **233 passed** (teste de releases
+  adaptado + teste novo de caminhos/abertura da análise); ao vivo 200 nas
+  três páginas; `grep` sem `docs/`, `analise/AIML`, `core/`, `/home/`.
+- **Autor:** Freebuff (Buffy). Próxima página: o dono aponta.

@@ -2967,11 +2967,14 @@ class TestAPISite:
 
         raiz = Path(__file__).resolve().parents[1]
         hist = (raiz / "site" / "historico.html").read_text(encoding="utf-8")
+        rel = (raiz / "site" / "releases.html").read_text(encoding="utf-8")
         index = (raiz / "site" / "index.html").read_text(encoding="utf-8")
         ch = (raiz / "docs" / "CHANGELOG.md").read_text(encoding="utf-8")
         rv = (raiz / "docs" / "README_VERSAO.md").read_text(encoding="utf-8")
 
-        lista = re.findall(r'<span class="r-ver">([0-9.]+)</span>', hist)
+        # 15/12 (ordem do dono, modo "uma página por vez"): os 85 releases
+        # saíram de historico.html para site/releases.html (opção 1).
+        lista = re.findall(r'<span class="r-ver">([0-9.]+)</span>', rel)
         fonte = set(re.findall(r"^## \[(1\.[0-9.]+)\]", ch, re.M)) | set(
             re.findall(r"^## \[(1\.[0-9.]+)\]", rv, re.M)
         )
@@ -2984,11 +2987,11 @@ class TestAPISite:
         ), "lista fora de ordem"
         # 3) contagens da PRÓPRIA página batem com a lista real
         total = len(lista)
-        assert f"Os {total} Lançamentos" in hist
-        assert f"{total} releases organizados" in hist
-        assert f"de v1.0.0 a v{lista[-1]}" in hist
-        spans = [int(n) for n in re.findall(r"· (\d+) releases</span>", hist)]
-        n_eras = hist.count('class="era-box"')
+        assert f"Os {total} Lançamentos" in rel
+        assert f"{total} releases organizados" in rel
+        assert f"de v1.0.0 a v{lista[-1]}" in rel
+        spans = [int(n) for n in re.findall(r"· (\d+) releases</span>", rel)]
+        n_eras = rel.count('class="era-box"')
         assert len(spans) == n_eras and sum(spans) == total, (
             total,
             n_eras,
@@ -2997,7 +3000,39 @@ class TestAPISite:
         # 4) o index anuncia o MESMO número (era a outra contagem velha)
         assert f"<div class=\"num\">{total} Lançamentos</div>" in index
         assert f"Ver os {total} releases" in index
-        assert "48 Lançamentos" not in index and "48 releases" not in hist
+        assert "48 Lançamentos" not in index and "48 releases" not in rel
+        assert "48 releases" not in hist
+        # 5) a pagina historico aponta para os releases, e nao os repete
+        assert 'class="r-ver"' not in hist
+        assert f'Ver os {total} lançamentos' in hist
+        assert 'href="/site/releases.html"' in hist
+        assert '/site/releases.html' in index
+
+    def test_historico_nao_expoe_caminhos_do_servidor_e_abre_a_analise(
+        self,
+    ) -> None:
+        """15/12 (ordem do dono): *"não exponha caminhos do servidor na
+        internet"* + *"seria legal abrir o documento já que ele foi
+        citado"*. A página citava `docs/ANALISE_AIML_NICKY.md` em texto
+        (caminho interno do servidor) e não abria nada. Agora ela linka
+        uma cópia pública (`/site/analise_aiml_nicky.md`) sem caminhos
+        internos, e releases.html também não tem caminho interno."""
+        import re
+
+        raiz = Path(__file__).resolve().parents[1]
+        caminhos = re.compile(
+            r"(?:docs/|analise/AIML|core/|/home/alex)"
+        )
+        hist = (raiz / "site" / "historico.html").read_text(encoding="utf-8")
+        rel = (raiz / "site" / "releases.html").read_text(encoding="utf-8")
+        assert 'href="/site/analise_aiml_nicky.md"' in hist
+        for nome, html in (("historico.html", hist), ("releases.html", rel)):
+            assert not caminhos.search(html), (nome, caminhos.search(html).group(0))
+        pub = raiz / "site" / "analise_aiml_nicky.md"
+        assert pub.exists(), "cópia pública da análise ausente"
+        texto = pub.read_text(encoding="utf-8")
+        assert not caminhos.search(texto), caminhos.search(texto).group(0)
+        assert "PascAlice" in texto and "24.546" in texto
 
     def test_docs_de_versao_completos_e_irmãos(self) -> None:
         """CHANGELOG e README de Versão são IRMÃOS desde a nota de

@@ -1,4 +1,13 @@
 {
+ "site_historico_entregue_2026_12_15": {
+  "updated_at": "2026-12-15T10:50:00-03:00",
+  "autor": "Freebuff (Buffy)",
+  "pedido": "Dono escolheu opcao 1 para historico.html; pediu nao expor caminhos do servidor e abrir o documento citado (ANALISE_AIML_NICKY).",
+  "entregue": "site/releases.html novo com os 85 releases (9 eras) + voltar a Historia; historico.html 500->289 linhas (1158 pal) com 5 fases + predecessores + card 'Ver os 85 lancamentos ->'; index.html aponta para /site/releases.html; site/analise_aiml_nicky.md novo (copia publica sem caminhos internos) linkado no lugar de docs/ANALISE_AIML_NICKY.md; tests/test_api.py adaptado + teste novo de caminhos/abertura da analise.",
+  "provas": "tests/test_api.py 233 passed; ao vivo /site/releases.html 200, /site/historico.html 200, /site/analise_aiml_nicky.md 200 text/markdown; grep sem docs/, analise/AIML, core/, /home/ nas 3 paginas.",
+  "registro": "CHANGELOG 27a parte, TODO §9, PENDENCIAS n9/13, ATRIBUICOES, transcricao 15/12 §16, txt.txt, Telegram",
+  "proximo": "Proxima pagina do site: o dono aponta (candidatas: avatares 1647 pal, radio-pro 1333 linhas, 5 ecossistema-*)."
+ },
  "historico_proposta_2026_12_15": {
   "updated_at": "2026-12-15T10:40:00-03:00",
   "autor": "Freebuff (Buffy)",

@@ -9,6 +9,38 @@
 
 ---
 
+## 15/12/2026 (10h50) — Site "uma página por vez": `historico` (85 releases em página própria, análise AIML pública)
+
+**Autor:** Freebuff (Buffy). Ordem do dono: modo "uma página por vez"
+(nº 9/13), começando por `historico`, com a **opção 1** escolhida
+(separar os 85 releases), *"não exponha caminhos do servidor na internet"*
+e *"seria legal abrir o documento já que ele foi citado"*.
+
+**Arquivos:**
+- **novo** `site/releases.html` — seção `id="releases"` (9 eras, 85
+  lançamentos) + header "Linha do Tempo dos Releases" + "← Voltar à
+  História"; menu canônico, rodapé e ↑ herdados.
+- `site/historico.html` — 500 → 289 linhas; 5 fases + predecessores + card
+  "Ver os 85 lançamentos →"; meta description sem releases; citação
+  `docs/ANALISE_AIML_NICKY.md` → link para `/site/analise_aiml_nicky.md`.
+- **novo** `site/analise_aiml_nicky.md` — cópia pública da análise, sem
+  caminhos internos (`docs/`, `analise/AIML`, `core/`, `/home/`).
+- `site/index.html` — card dos releases aponta para `/site/releases.html`.
+- `tests/test_api.py` — release test lê `releases.html` + cobra os links;
+  teste novo `test_historico_nao_expoe_caminhos_do_servidor_e_abre_a_analise`.
+- `docs/CHANGELOG.md` (27ª parte), `docs/ANALISE_SISTEMA_TODO.md` §9,
+  `docs/PENDENCIAS.md` nº 9/13, `iniciar/session.json`,
+  `iniciar/2026-12-15_conversa_omegadrakon.md` §16, `txt.txt`.
+
+**Provas:** `pytest tests/test_api.py -q` **233 passed**; foco
+(links internos vivos, órfãs, menu, unificado, toTop, historico) 10
+passed; ao vivo: `/site/releases.html` 200 html, `/site/historico.html`
+200 html, `/site/analise_aiml_nicky.md` 200 text/markdown; grep sem
+caminhos internos nas 3 páginas.
+
+**Estado:** concluído. Próxima página do site: o dono aponta
+(candidatas: `avatares`, `radio-pro`, 5 `ecossistema-*`).
+
 ## 15/12/2026 (04h20) — Snapshot HD: ilegível novo entre varredura e rsync (corrigido)
 
 **Autor:** Freebuff (Buffy). Pedido: dono respondeu *"sim"* à investigação do
