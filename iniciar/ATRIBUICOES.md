@@ -32,8 +32,12 @@ passed / 2 skipped · `verificar_apk_versao.py` OK: 2 APK(s) com
 sha256 `ca594451…` (completo) e `80d4f2a1…` (arm64) ·
 `pytest tests/test_version_policy.py tests/test_api.py -q` 241 passed.
 
-**Estado:** concluído; restart verde do `od-core` para o `/app/version`
-anunciar 2093 — proof no `session.json`.
+**Estado:** concluído; restart verde do `od-core` as 04:02:55 (MainPID
+1108143 → 2151758, NRestarts=0, journal 0 erros); `/app/version` =
+`1.48.1 / version_code 2093 / sha256 ca594451… / size 73934388`; commit
+`1258cec` em `origin/master`; Telegram enviado (msg 5828). `/health` com
+37 checks — só `hd_arquivos` degraded (não-crítico, pré-existente:
+snapshot HD Arquivos rc=23 permissão em `meta.json` do wal).
 
 ---
 

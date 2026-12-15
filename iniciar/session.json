@@ -7,7 +7,8 @@
     "resultado": "Bump de build 1.48.1+2092 -> 1.48.1+2093 (pubspec, _APP_VERSION_CODE no server.py, card do site). build_apk.sh (JAVA_HOME /home/alex/jdk) -> 2 APKs conferidos por verificar_apk_versao.py e aapt (versionCode 2093, versionName 1.48.1): site/OmegaDrakon.apk 73,9 MB sha256 ca594451... e site/OmegaDrakon-arm64.apk 27,5 MB sha256 80d4f2a1.... Par anterior 1.48.1+2092 arquivado em backups/apk-v1.48.1-2092/ (aapt 2092).",
     "provas": "flutter analyze No issues found! | flutter test 298 passed / 2 skipped | pytest tests/test_version_policy.py tests/test_api.py -q 241 passed | verificar_apk_versao OK: 2 APK(s) com 1.48.1+2093",
     "pendencias": "docs/PENDENCIAS.md nº 10 FECHADA: 9 -> 8 abertas.",
-    "registro": "CHANGELOG 24a parte, README_VERSAO, TODO, PENDENCIAS, ATRIBUICOES, transcricao 15/12 secao 6, txt.txt, Telegram"
+    "registro": "CHANGELOG 24a parte, README_VERSAO, TODO, PENDENCIAS, ATRIBUICOES, transcricao 15/12 secao 6, txt.txt, Telegram",
+    "deploy": "Restart verde do od-core (regra 7.3) as 04:02:55: MainPID 1108143 -> 2151758, NRestarts=0, journal 0 erros; /app/version = 1.48.1 / version_code 2093 / sha256 ca594451... / size 73934388; /site/OmegaDrakon-arm64.apk 200 (27501011 B); /health com 37 checks, so hd_arquivos degraded (nao-critico, pre-existente: snapshot HD Arquivos rc=23 Permission denied em meta.json do wal, nao relacionado ao APK). Commit 1258cec publicado em origin/master."
   },
   "retomada_2026_12_15_leia_iniciar": {
     "updated_at": "2026-12-15T04:00:00-03:00",
@@ -8640,15 +8641,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 778229,
-      "commit": "774324c",
-      "branch": "master",
-      "iniciado_em": "2026-12-02T09:49:56-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 837799,
       "commit": "bc9d64d",
       "branch": "master",
@@ -8915,6 +8907,15 @@
       "commit": "7e83937",
       "branch": "master",
       "iniciado_em": "2026-12-14T09:49:22-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2151758,
+      "commit": "1258cec",
+      "branch": "master",
+      "iniciado_em": "2026-12-15T04:02:55-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

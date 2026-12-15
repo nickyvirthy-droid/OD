@@ -244,8 +244,13 @@ serve `1.48.1+2092`; recompilar/publicar é decisão dele.
 - **Provas:** `flutter analyze` No issues found · `flutter test` 298
   passed / 2 skipped · `pytest tests/test_version_policy.py
   tests/test_api.py -q` 241 passed.
-- **Deploy:** restart verde do `od-core` (regra 7.3) para o
-  `/app/version` anunciar 2093 com o sha novo (prova em `session.json`).
+- **Deploy:** restart verde do `od-core` as 04:02:55 (MainPID
+  1108143 → 2151758, NRestarts=0, journal 0 erros); `/app/version` =
+  `1.48.1 / version_code 2093 / sha256 ca594451… / size 73934388`;
+  `/site/OmegaDrakon-arm64.apk` 200 (27501011 B). `/health` 37 checks —
+  só `hd_arquivos` degraded (não-crítico, pré-existente: snapshot HD
+  Arquivos rc=23 permissão em `meta.json` do wal). Commit `1258cec` em
+  `origin/master`; Telegram msg 5828.
 - **PENDENCIAS:** nº 10 **fechada** (9 → 8 abertas) — sobra só o que
   espera decisão do dono (nº 3, 7, 8, 9, 13), nº 18 (Kaggle) e o fim da
   fila (nº 1 e 5).
