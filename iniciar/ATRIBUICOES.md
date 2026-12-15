@@ -7899,3 +7899,10 @@ chave `pastas_abertas_apagadas_hd_2026_12_14`. HD segue montada.
 com o `SUDO_PASSWORD` do `.env` por pipe, `rc=0`). `mount` não mostra mais a
 HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 `iniciar/session.json`. A HD pode ser desconectada com segurança.
+
+## Pasta 3D: HD Midia -> HD Arquivos (15/12/2026)
+
+- **Autor:** dono (ordem no chat) / agente (execucao).
+- **Arquivos:** `/home/alex/Midia/3D` removida; `/home/alex/Arquivos/3D` criada (conteudo identico, 349 itens, 1,2G).
+- **Intencao:** tirar 1,2G da HD Midia e guardar o acervo 3D na HD Arquivos, como o dono pediu.
+- **Prova:** rsync rc=0; dry-run sem diferencas; 349/349 itens.

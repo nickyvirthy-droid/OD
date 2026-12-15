@@ -286,3 +286,15 @@ em `degraded` (regra 25).
   restart verde do `od-core` (MainPID 2151758 → 2168110, NRestarts=0,
   `/health` ok=true / up 37/37, journal 0 erros), commit `401b45d` em
   `origin/master`.
+
+## 8. Pasta 3D movida da HD Midia para a HD Arquivos (04h30)
+
+**Pedido:** dono pediu *"tire a pasta 3D de dentro da HD Midias e coloque na HD Arquivos"*.
+
+- **Fonte:** `/home/alex/Midia/3D` (1,2G; `3D_FDM`, `Laser`, `Software`).
+- **Copia:** `rsync -a /home/alex/Midia/3D/ /home/alex/Arquivos/3D/`, rc=0,
+  349 itens (278 arquivos, 71 pastas), 1.277.066.227 bytes.
+- **Prova:** `rsync -a -n -i --delete` sem saida (0 diferencas) e 349/349 itens
+  nos dois lados antes do `rm -rf` da fonte.
+- **Estado:** `Midia/3D` nao existe mais; `Arquivos/3D` tem as 3 pastas.
+  Livre: Midia 357G -> 358G; Arquivos 65G -> 63G (93% usados).
