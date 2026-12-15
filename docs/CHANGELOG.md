@@ -12,6 +12,35 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — SITE "UMA PÁGINA POR VEZ": PRÉVIAS DA PÁGINA `avatares` (3 opções) + SEÇÃO ELENCOS REMOVIDA (sem bump) 🜄 (2026-12-15, 29ª parte)
+
+**Origem:** ordem do dono (15/12): *"proximo avatares.html"*; depois de
+ver a proposta em números pediu: *"não consegui entender direito, consegue
+criar uma demonstração de cada um para que eu escolha. A parte elenco com as
+imagens do grupo pode retirar."*
+
+- **Novas prévias (site/preview-avatares-1.html, -2.html, -3.html):**
+  mesmo layout canônico do site (nav, menu lateral, rodapé byte a byte,
+  od.css + fontes, botão ↑) com barra de troca entre as 3 opções, aviso de
+  prévia e o texto/marcação de cada opção:
+  1. **Duplicidade fora + ficha recolhível** — "Comum aos sete" uma vez só
+     no topo; "Da conversa de criação" e "Retrato SVG" dentro de
+     `<details>` fechado (1592 pal no total, ~1003 visíveis fechado);
+  2. **Fichas em página própria** — só a galeria (foto + nome + cargo +
+     frase + "Ver ficha completa →"), 415 pal; as fichas iriam para página
+     separada (como `releases`);
+  3. **Acordeão por perfil** — `<details>` por perfil com foto pequena +
+     nome + cargo visível (1523 pal no total, ~312 visíveis fechado).
+- **`site/avatares.html`:** seção `<section id="elencos">` (2 imagens de
+  grupo parciais + notas) removida — 314 → 293 linhas, 1636 → 1570
+  palavras visíveis. As imagens `site/avatares/equipe-*.png` continuam em
+  disco (não apagadas).
+- **Provas:** `tests/test_api.py` **234 passed**; as 4 páginas respondem
+  200 `text/html; charset=utf-8` ao vivo.
+- **Registros:** TODO §9, PENDENCIAS nº 9/13, ATRIBUICOES, session.json,
+  transcrição 15/12 §19, txt.txt, Telegram. **Autor:** Freebuff (Buffy).
+  **Próximo:** dono escolhe a opção (1, 2 ou 3) para reescrever a página.
+
 ## [1.48.1] — ANÁLISE AIML DENTRO DO FRAME DO SITE + CHARSET UTF-8 EM text/* (sem bump) 🜄 (2026-12-15, 28ª parte)
 
 **Origem:** ordem do dono (15/12): *"duas coisas que quero, abrir o arquivo

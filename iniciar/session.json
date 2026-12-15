@@ -1,4 +1,13 @@
 {
+  "avatares_previas_2026_12_15": {
+    "updated_at": "2026-12-15T13:45:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: nao entendeu a proposta em numeros; pediu demonstracao de cada opcao para escolher e mandou retirar a parte Elencos (imagens do grupo).",
+    "feito": "3 previas no layout canonico do site com barra para trocar entre opcoes: site/preview-avatares-1.html (duplicidade fora + details de criacao/SVG: 1592 pal total, ~1003 visiveis fechado), -2.html (so a galeria: 415 pal, fichas iriam em pagina propria), -3.html (acordeao por perfil: 1523 pal total, ~312 visiveis fechado). site/avatares.html: secao id=elencos removida (314 -> 293 linhas, 1636 -> 1570 pal visiveis); imagens equipe-*.png mantidas em disco.",
+    "provas": "tests/test_api.py 234 passed; ao vivo 200 text/html; charset=utf-8 nas 3 previas e em avatares.html.",
+    "registro": "CHANGELOG 29a parte, TODO §9, PENDENCIAS n9/13, ATRIBUICOES, transcricao 15/12 §19, txt.txt, Telegram",
+    "proximo": "Dono abre as previas (/site/preview-avatares-1.html, -2.html, -3.html) e escolhe a opcao (1, 2 ou 3); depois reescrever avatares.html, remover as previas e rodar o gate."
+  },
   "avatares_proposta_2026_12_15": {
     "updated_at": "2026-12-15T12:10:00-03:00",
     "autor": "Freebuff (Buffy)",

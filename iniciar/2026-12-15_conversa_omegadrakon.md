@@ -449,3 +449,25 @@ da página, com o menu à esquerda.
      fechado**, tudo a 1 clique.
 - **Aguardando:** escolha do dono (1, 2 ou 3). Nada alterado em `site/`.
 - **Autor:** Freebuff (Buffy).
+
+## 19. Site "uma página por vez" — prévias de `avatares.html` + Elencos removida (13h45)
+
+**Ordem do dono:** *"não consegui entender direito, consegue criar uma
+demonstração de cada um para que eu escolha. A parte elenco com as imagens
+do grupo pode retirar."*
+
+- **Feito:** 3 páginas de demonstração no layout canônico do site (nav,
+  menu lateral, rodapé byte a byte, od.css + fontes, ↑), cada uma com barra
+  para trocar entre as opções e aviso de prévia:
+  `site/preview-avatares-1.html` (duplicidade fora + `<details>` de criação
+  e retrato SVG; 1592 palavras no total, ~1003 visíveis fechado),
+  `site/preview-avatares-2.html` (só a galeria com "Ver ficha completa →";
+  415 palavras), `site/preview-avatares-3.html` (acordeão por perfil com
+  foto pequena + nome + cargo; 1523 no total, ~312 visíveis fechado).
+  A seção `<section id="elencos">` foi **removida** de `site/avatares.html`
+  (314 → 293 linhas, 1636 → 1570 palavras visíveis); as imagens
+  `site/avatares/equipe-*.png` continuam em disco.
+- **Provas:** `tests/test_api.py` **234 passed**; ao vivo 200
+  `text/html; charset=utf-8` nas 3 prévias e em `avatares.html`.
+- **Autor:** Freebuff (Buffy). **Aguando:** dono escolher 1, 2 ou 3.
+  Depois: reescrever `avatares.html`, apagar as prévias e rodar o gate.

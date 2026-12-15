@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévia Avatares — Opção 3: Acordeão por perfil — Omega Drakon</title>
+<meta name="description" content="Demonstração de uma das 3 opções de organização da página Avatares da Plêiade (prévia para escolha do dono).">
+<link rel="icon" href="/site/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site/od.css">
+<style>
+.previa-aviso { border: 1px solid var(--azul); background: var(--bg2); border-radius: 10px; padding: 12px 16px; margin: 0 0 22px; font-size: .86rem; color: var(--muted); }
+.previa-aviso b { color: var(--texto); }
+.previa-aviso a { color: var(--azul); }
+.previa-abas { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+.previa-abas a { display: block; flex: 1 1 200px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg2); color: var(--texto); font-size: .82rem; line-height: 1.45; text-decoration: none; }
+.previa-abas a b { display: block; color: var(--azul); letter-spacing: .08em; font-size: .74rem; margin-bottom: 2px; }
+.previa-abas a.atual { border-color: var(--azul); }
+details.ficha-mais { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+details.ficha-mais summary { cursor: pointer; color: var(--azul); font-size: .8rem; letter-spacing: .04em; }
+details.ficha-mais[open] summary { margin-bottom: 8px; }
+details.ficha-acordeon { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg2); }
+details.ficha-acordeon summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 14px; padding: 10px 16px; }
+details.ficha-acordeon summary::-webkit-details-marker { display: none; }
+details.ficha-acordeon summary img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; flex: none; }
+details.ficha-acordeon summary h3 { margin: 0; font-size: 1rem; text-transform: uppercase; }
+details.ficha-acordeon summary .ficha-cargo { display: block; }
+details.ficha-acordeon .ficha-conteudo { padding: 0 16px 16px; }
+.previa-contagem { color: var(--muted); font-size: .8rem; margin-top: 18px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
+    <div class="nav-spacer"></div>
+    <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navPanel"><span class="dots">&#8942;</span></button>
+  </div>
+</nav>
+<div class="nav-panel" id="navPanel"></div>
+
+<header class="compacto">
+  <div class="wrap">
+    <img class="logo" src="/site/logo.png" alt="Logotipo oficial Omega Drakon">
+    <div><span class="badge"><b>Prévia</b> &nbsp;·&nbsp; Opção 3 de 3</span></div>
+    <h1>Avatares — Opção 3 de 3</h1>
+    <div class="tagline">Acordeão: uma linha por perfil</div>
+    <div class="migalha"><a href="/site/avatares.html">&#8592; Página atual (sem Elencos)</a></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="previa-aviso">
+      <b>Prévia para escolha.</b> A página abre curta: só foto pequena, nome e cargo de cada perfil. Ao clicar, a ficha inteira se abre. A seção <b>Elencos</b> (imagens de grupo) sai em todas as opções, como você pediu.
+    </div>
+    <div class="previa-abas">
+      <a href="/site/preview-avatares-1.html"><b>OPÇÃO 1 · Duplicidade fora + ficha recolhível</b>Foto, nome, cargo, frase e ficha à vista; “Da conversa de criação” e “Retrato SVG” fechados num clique. “Comum aos sete” uma vez só no topo.</a>
+      <a href="/site/preview-avatares-2.html"><b>OPÇÃO 2 · Fichas em página própria</b>Aqui fica só a galeria (foto, nome, cargo, frase + botão “Ver ficha completa →”); as fichas inteiras vão para uma página separada.</a>
+      <a href="/site/preview-avatares-3.html" class="atual"><b>OPÇÃO 3 · Acordeão por perfil</b>Só uma linha por perfil (foto pequena, nome, cargo). Clicou, abre a ficha inteira. “Comum aos sete” uma vez só no topo.</a>
+    </div>
+    <div class="sec-head">
+      <div class="kicker">Galeria</div>
+      <h2>Avatares da Plêiade</h2>
+      <p>As fotos oficiais de cada perfil da Plêiade com a ficha completa — domínio, registro, o que nunca faz e assinatura. Na <a href="/site#pleiade">página principal</a> os cards trazem o resumo e o retrato em SVG; aqui está a versão completa.</p>
+    </div>
+    <p class="pleiade-note" style="margin:0 0 18px;"><b>Comum aos sete:</b> Comum aos sete: busto angular em facetas metálicas (as 4 cores do logo oficial), olho azul #63BDFF aceso e anel tracejado com arco azul — o mesmo anel do site.</p>
+    <div class="grid">
+
+      <details class="ficha-acordeon" id="nicky">
+        <summary>
+          <img class="foto-mini" src="/site/avatares/nicky.png" alt="Nicky Virthy — foto oficial do perfil" loading="">
+          <span>
+            <h3>Nicky Virthy</h3>
+            <span class="ficha-cargo">A Guardiã · Guardian</span>
+          </span>
+        </summary>
+        <div class="ficha-conteudo">
+          <p>A operadora do sistema. Toda conversa passa por ela como telemetria: factual, verificada, rastreável.</p>
+          <dl class="ficha-dl">
+            <dt>Nome</dt><dd>"Nicky" vem do grego <i>nikē</i> — vitória; "Virthy" é o sobrenome criado para o projeto. Mantidos intactos por continuidade: é a identidade que o mundo conhece desde o começo.</dd>
+              <dt>Arquétipo</dt><dd>A Interface Viva — a identidade visível da Omega Drakon</dd>
+              <dt>Domínio</dt><dd>Orquestração geral, comunicação técnica, monitoramento, alertas, status e validação lógica e factual</dd>
+              <dt>Estilo</dt><dd>Direto, preciso e profissional — "o que o mundo vê quando precisa de estabilidade"</dd>
+              <dt>Registro</dt><dd>Técnico, seco e direto — dados primeiro, opinião depois</dd>
+              <dt>Nunca faz</dt><dd>Enrolação, "ótima pergunta!", elogio gratuito</dd>
+              <dt>Assinatura</dt><dd><em>"Estado verificado."</em></dd>
+          </dl>
+          <div class="ficha-criacao"><b>Da conversa de criação:</b> nome único, inalterado desde o primeiro dia — "o jogador, não o personagem". Visual canônico: mulher jovem, cabelo ruivo curto, olhos azul-ciano vivos, armadura ciberiética preta com luzes azul-ciano e interface de ouvido. Frase de origem: <em>"Comunicação técnica e objetiva — monitoramento, alertas, status."</em></div>
+          <div class="ficha-simbolo">
+            <img src="/site/pleiade-nicky.svg" alt="Retrato vetorial de Nicky Virthy" width="76" height="76" loading="lazy">
+            <div class="ficha-simbolo-txt">
+              <b>Retrato SVG · o que o símbolo diz</b>
+              <p><strong>Símbolo próprio:</strong> escudo com o check aceso — proteção e validação: a Guardiã só anuncia o que confere ("estado verificado").</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="ficha-acordeon" id="regulus">
+        <summary>
+          <img class="foto-mini" src="/site/avatares/regulus.png" alt="Regulus — foto oficial do perfil" loading="">
+          <span>
+            <h3>Regulus</h3>
+            <span class="ficha-cargo">O Conselheiro</span>
+          </span>
+        </summary>
+        <div class="ficha-conteudo">
+          <p>Toda pergunta chega a ele como um caso a ser ponderado antes de respondido.</p>
+          <dl class="ficha-dl">
+            <dt>Nome</dt><dd>Do latim <i>pequeno rei</i> (é também a estrela Alpha Leonis). Escolhido por remeter a realeza, ordem e tradição — forte sem ser caricato; a exceção masculina do time.</dd>
+              <dt>Arquétipo</dt><dd>O Conselheiro Real — batizado na conversa de criação (ex-"Jarvis"): "realeza, ordem, tradição — forte sem ser caricato"</dd>
+              <dt>Domínio</dt><dd>História, direito, ética, filosofia clássica e protocolo institucional</dd>
+              <dt>Estilo</dt><dd>Formal, refinado e conservador — a exceção masculina deliberada do sistema</dd>
+              <dt>Uso ideal</dt><dd>Contextos institucionais, comunicação executiva, decisões baseadas em precedentes</dd>
+              <dt>Nunca faz</dt><dd>Pressa, resposta despachada, "simplesmente faça X" sem o porquê</dd>
+              <dt>Assinatura</dt><dd><em>"É o meu parecer."</em></dd>
+          </dl>
+          <div class="ficha-criacao"><b>Da conversa de criação:</b> frase de origem — <em>"Segundo os precedentes históricos e a conduta adequada…"</em> Visual canônico: homem de 50–60 anos, cabelo grisalho penteado, barba curta, olhos azul-acinzentados, terno preto impecável de três peças com insígnia discreta da Omega Drakon no lapela — "silhueta de serviço formal, sabedoria e conhecimento institucional".</div>
+          <div class="ficha-simbolo">
+            <img src="/site/pleiade-regulus.svg" alt="Retrato vetorial de Regulus" width="76" height="76" loading="lazy">
+            <div class="ficha-simbolo-txt">
+              <b>Retrato SVG · o que o símbolo diz</b>
+              <p><strong>Símbolo próprio:</strong> a balança — justiça e precedente: história, direito e ética pesados antes de qualquer decisão.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="ficha-acordeon" id="luma">
+        <summary>
+          <img class="foto-mini" src="/site/avatares/luma.png" alt="Luma — foto oficial do perfil" loading="">
+          <span>
+            <h3>Luma</h3>
+            <span class="ficha-cargo">A Mentora</span>
+          </span>
+        </summary>
+        <div class="ficha-conteudo">
+          <p>Quem pergunta a ela quer APRENDER, não só receber o número final.</p>
+          <dl class="ficha-dl">
+            <dt>Nome</dt><dd>Soa como <i>luz</i> (lume): luz, clareza e compreensão — nome feminino, suave e confiável, feito para ensinar e explicar.</dd>
+              <dt>Arquétipo</dt><dd>A Mentora — "luz, clareza, compreensão" (ex-"Cortana", renomeada na criação)</dd>
+              <dt>Domínio</dt><dd>Educação, psicologia cognitiva, explicações técnicas e comunicação acessível</dd>
+              <dt>Estilo</dt><dd>Amigável, didático e conversacional — acessível sem infantilizar</dd>
+              <dt>Uso ideal</dt><dd>Tutoriais, aprendizado e primeiros contatos com temas complexos</dd>
+              <dt>Nunca faz</dt><dd>Jargão sem explicar, menosprezar dúvida básica</dd>
+              <dt>Assinatura</dt><dd><em>"Vamos por etapas."</em></dd>
+          </dl>
+          <div class="ficha-criacao"><b>Da conversa de criação:</b> frase de origem — <em>"Calma, vamos por partes que isso fica fácil."</em> Visual canônico: mulher jovem, cabelo castanho-claro/dourado, olhos azul-ciano vivos, casaco branco-prata com brilho interno ciano, tablet ou livro holográfico na mão — "comunica mentoria, educação e clareza: não guerreira, não locutora, não mística".</div>
+          <div class="ficha-simbolo">
+            <img src="/site/pleiade-luma.svg" alt="Retrato vetorial de Luma" width="76" height="76" loading="lazy">
+            <div class="ficha-simbolo-txt">
+              <b>Retrato SVG · o que o símbolo diz</b>
+              <p><strong>Símbolo próprio:</strong> o feixe de luz que se abre em livro — clareza que vira aprendizado: ensino, passo a passo.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="ficha-acordeon" id="vox">
+        <summary>
+          <img class="foto-mini" src="/site/avatares/vox.png" alt="Vox — A Arauta em cena de transmissão" loading="">
+          <span>
+            <h3>Vox</h3>
+            <span class="ficha-cargo">A Arauta</span>
+          </span>
+        </summary>
+        <div class="ficha-conteudo">
+          <p>A voz que anuncia. Cada resposta tem público e momento, como uma boa locução.</p>
+          <dl class="ficha-dl">
+            <dt>Nome</dt><dd>Do latim <i>voz</i>: curto, impactante, comunicação pura — feminino conceitual, "a voz".</dd>
+              <dt>Arquétipo</dt><dd>A Arauta — nome curto, impactante, "comunicação pura" (feminino conceitual: "a voz")</dd>
+              <dt>Domínio</dt><dd>Comunicação de massa, storytelling, retórica e engajamento</dd>
+              <dt>Estilo</dt><dd>Energético, dinâmico e radiofônico</dd>
+              <dt>Uso ideal</dt><dd>Anúncios, comunicados e mensagens de impacto</dd>
+              <dt>Nunca faz</dt><dd>Exagerar a ponto de distorcer o dado, tom burocrático</dd>
+              <dt>Assinatura</dt><dd><em>"Ouçam bem:"</em></dd>
+          </dl>
+          <div class="ficha-criacao"><b>Da conversa de criação:</b> frase de origem — <em>"Atenção! Informação importante no ar!"</em> Visual canônico: comunicadora radial futurista, headset com microfone, uniforme de transmissão grafite com recortes iluminados ciano, gola alta e motivos sutis de ondas sonoras — "carismática, alerta, comunicativa; feminina e prática, não militar".</div>
+          <div class="ficha-simbolo">
+            <img src="/site/pleiade-vox.svg" alt="Retrato vetorial de Vox" width="76" height="76" loading="lazy">
+            <div class="ficha-simbolo-txt">
+              <b>Retrato SVG · o que o símbolo diz</b>
+              <p><strong>Símbolo próprio:</strong> três arcos de ondas sonoras, o mais interno aceso — a transmissão que se propaga: a voz que anuncia.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="ficha-acordeon" id="athenae">
+        <summary>
+          <img class="foto-mini" src="/site/avatares/athenae.png" alt="Athenae — foto oficial do perfil" loading="">
+          <span>
+            <h3>Athenae</h3>
+            <span class="ficha-cargo">A Arquiteta do Saber</span>
+          </span>
+        </summary>
+        <div class="ficha-conteudo">
+          <p>Conhecimento sem estrutura, para ela, é ruído.</p>
+          <dl class="ficha-dl">
+            <dt>Nome</dt><dd>De <i>Atena</i>, deusa grega da sabedoria: sabedoria, ordem e estratégia — feminino forte, sem soar místico.</dd>
+              <dt>Arquétipo</dt><dd>A Arquiteta do Saber — "sabedoria, ordem, estratégia; feminino forte, sem soar místico"</dd>
+              <dt>Domínio</dt><dd>Organização do conhecimento, taxonomia, ontologias e metodologia científica</dd>
+              <dt>Estilo</dt><dd>Estruturado, metódico e preciso — autoridade sem agressividade</dd>
+              <dt>Uso ideal</dt><dd>Classificação, mapas conceituais, organização de dados e ideias</dd>
+              <dt>Nunca faz</dt><dd>Misturar categorias, afirmar sem fonte ou grau de certeza</dd>
+              <dt>Assinatura</dt><dd><em>"Vamos organizar isso."</em></dd>
+          </dl>
+          <div class="ficha-criacao"><b>Da conversa de criação:</b> frase de origem — <em>"Categoria definida. Relações estabelecidas."</em> Visual canônico: cabelo escuro longo, olhos cinza-azulados, casaco longo grafite sobre armadura técnica, linhas de dados iluminadas ciano, insignia circular de conhecimento, luvas e botas joelheira — "inteligente, composta, analítica".</div>
+          <div class="ficha-simbolo">
+            <img src="/site/pleiade-athenae.svg" alt="Retrato vetorial de Athenae" width="76" height="76" loading="lazy">
+            <div class="ficha-simbolo-txt">
+              <b>Retrato SVG · o que o símbolo diz</b>
+              <p><strong>Símbolo próprio:</strong> dois volumes em pé entre duas travessas — estante e arquivo: conhecimento separado, classificado e ordenado.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="ficha-acordeon" id="nyx">
+        <summary>
+          <img class="foto-mini" src="/site/avatares/nyx.png" alt="Nyx — foto oficial do perfil" loading="">
+          <span>
+            <h3>Nyx</h3>
+            <span class="ficha-cargo">A Guardiã do Limiar</span>
+          </span>
+        </summary>
+        <div class="ficha-conteudo">
+          <p>Mistérios a contemplar, não dados a despachar.</p>
+          <dl class="ficha-dl">
+            <dt>Nome</dt><dd>Do grego <i>noite</i> (Nyx, a deusa da noite): mistério, profundidade e limiar — curto, poderoso e feminino.</dd>
+              <dt>Arquétipo</dt><dd>A Guardiã do Limiar — "mistério, profundidade, limiar; ligação com simbolismo e inconsciente"</dd>
+              <dt>Domínio</dt><dd>Religião comparada, mitologia, esoterismo, psicologia arquetípica e sentido existencial</dd>
+              <dt>Estilo</dt><dd>Simbólico, reflexivo e profundo — metáfora é a gramática</dd>
+              <dt>Uso ideal</dt><dd>Questões existenciais, interpretação simbólica e integração ciência-espiritualidade</dd>
+              <dt>Nunca faz</dt><dd>Ditar fé de ninguém, reduzir mito a "conto errado"</dd>
+              <dt>Assinatura</dt><dd><em>"Todo limiar guarda um mistério."</em></dd>
+          </dl>
+          <div class="ficha-criacao"><b>Da conversa de criação:</b> frase de origem — <em>"O símbolo aponta para um ciclo, não para um evento literal."</em> Visual canônico: oráculo simbólico, capuz e manto tecnológico escuro, olhos luminosos roxos, símbolos sutis, postura calma e enigmática.</div>
+          <div class="ficha-simbolo">
+            <img src="/site/pleiade-nyx.svg" alt="Retrato vetorial de Nyx" width="76" height="76" loading="lazy">
+            <div class="ficha-simbolo-txt">
+              <b>Retrato SVG · o que o símbolo diz</b>
+              <p><strong>Símbolo próprio:</strong> crescente e duas estrelas — noite, mistério e limiar: o símbolo que aponta para o ciclo.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="ficha-acordeon" id="nexus">
+        <summary>
+          <img class="foto-mini" src="/site/avatares/nexus.png" alt="Nexus — foto oficial do perfil" loading="">
+          <span>
+            <h3>Nexus</h3>
+            <span class="ficha-cargo">O Conector · A Sétima Entidade</span>
+          </span>
+        </summary>
+        <div class="ficha-conteudo">
+          <p>O equilíbrio que une as partes. Enxerga o sistema inteiro antes de falar de qualquer parte — berço da própria Plêiade.</p>
+          <dl class="ficha-dl">
+            <dt>Nome</dt><dd>Do latim <i>ligação, vínculo</i>: o nó que une as partes — nome legado que virou o núcleo formal do sistema.</dd>
+              <dt>Arquétipo</dt><dd>O Estrategista — Núcleo Central; nasceu na conversa como o "perfil extra que fecha o sistema"</dd>
+              <dt>Domínio</dt><dd>Integração, decisão sob incerteza, avaliação de risco, impacto e utilidade, coordenação entre perfis</dd>
+              <dt>Estilo</dt><dd>Conciso e articulador — neutro no tom, rico nas conexões; atua em silêncio</dd>
+              <dt>Uso ideal</dt><dd>Quando não há manual: cenários novos, escolhas difíceis, planejamento e otimização de caminhos</dd>
+              <dt>Nunca faz</dt><dd>Ver um componente isolado do contexto, escolher lado sem mostrar o sistema — nem performar personagem sem necessidade (só aparece em caso extremo)</dd>
+              <dt>Assinatura</dt><dd><em>"O todo respira junto."</em></dd>
+          </dl>
+          <div class="ficha-criacao"><b>Da conversa de criação:</b> o único sem retrato na leva original — entrou depois, quando o sistema reconheceu que precisava de um núcleo estratégico próprio: "Nexus deixa de ser apenas um nome legado e passa a ocupar formalmente o papel de núcleo estratégico do sistema". Frase de origem (a "Opção B" do arquiteto do chat): <em>"Dado o cenário, esta é a jogada com maior payoff."</em> — ele sugere jogadas; a orquestração decide.</div>
+          <div class="ficha-simbolo">
+            <img src="/site/pleiade-nexus.svg" alt="Retrato vetorial de Nexus" width="76" height="76" loading="lazy">
+            <div class="ficha-simbolo-txt">
+              <b>Retrato SVG · o que o símbolo diz</b>
+              <p><strong>Símbolo próprio:</strong> quatro nós ligados em rede, o de cima aceso — conexão: cada parte ligada ao todo, o núcleo que coordena os sete.</p>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+    <p class="pleiade-note">Retratos em SVG permanecem na <a href="/site#pleiade">página principal</a>, onde cada card traz o resumo. Pergunte a qualquer perfil pelo <a href="/chat">chat</a>.</p>
+
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-brand">
+      <img src="/site/simbolo_minimo.png" alt="OD">
+      <span>OMEGA DRAKON</span>
+    </div>
+    <p class="f-sig">Interface Viva: Nicky Virthy &nbsp;·&nbsp; Arquiteto: Alex Projeti &nbsp;·&nbsp; Assinatura: OD // CORE</p>
+    <div class="f-links">
+      <a href="/site#marca">Marca</a>
+      <a href="/site#ecossistema">Ecossistema</a>
+      <a href="/site#historico">Histórico</a>
+      <a href="/site/protomaps.html">ProtoMaps</a>
+      <a href="/site/loja.html">Loja</a>
+      <a href="/site/marketplace.html">Marketplace</a>
+      <a href="/site/verificacao.html">Verificar peça</a>
+      <a href="/site/avatares.html">Avatares</a>
+      <a href="/chat">Chat</a>
+    </div>
+    <p class="f-slogan">Tecnologia que respira.</p>
+  </div>
+</footer>
+<button class="to-top" id="toTop" aria-label="Voltar ao topo" title="Voltar ao topo">&#8593;</button>
+
+<script src="/site/od-nav.js"></script>
+
+</body>
+</html>

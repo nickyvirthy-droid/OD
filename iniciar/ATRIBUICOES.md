@@ -8002,3 +8002,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Intenção:** medir `site/avatares.html` e propor 3 opções (dono apontou a página; fluxo exige escolha dele antes de reescrever).
 - **Prova:** 314 linhas · 2096 palavras no HTML (1636 visíveis) · 7 fichas = 1453 pal (89%) · "Comum aos sete" 7× = 210 pal (13%) · 0 frase copiada de outra página · ids `#nicky`…`#nexus` usados pela home.
 - **Estado:** aguardando o dono escolher a opção (1, 2 ou 3).
+
+## Site "uma página por vez" — prévias de avatares.html + Elencos removida (15/12/2026)
+
+- **Autor:** Freebuff (Buffy).
+- **Criados:** `site/preview-avatares-1.html`, `site/preview-avatares-2.html`, `site/preview-avatares-3.html`.
+- **Modificados:** `site/avatares.html` (seção `id="elencos"` removida; 314 → 293 linhas), `docs/CHANGELOG.md` (29ª parte), `iniciar/session.json`, `iniciar/2026-12-15_conversa_omegadrakon.md` (§19), `iniciar/ATRIBUICOES.md`, `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 9/13).
+- **Intenção:** demonstrar visualmente cada uma das 3 opções de organização de `avatares.html` para o dono escolher; retirar a seção de imagens de grupo (pedido dele).
+- **Prova:** `tests/test_api.py` 234 passed; prévias e página 200 `text/html; charset=utf-8` ao vivo; contagens de palavras 1=1592/1003, 2=415, 3=1523/312.
+- **Estado:** aguardando o dono escolher a opção (1, 2 ou 3).
