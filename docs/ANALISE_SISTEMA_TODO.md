@@ -2489,6 +2489,25 @@ no `mapa.ipynb`. Dados de 2024 (turnos de julho/setembro).
       linha em branco no `Mapa.txt`). Exemplos sintéticos, nunca dado real.
       Continua sem demanda; fontes em `data/refs_todo/Projeti/Cod/`.
 
+- [x] **Projeti → a pasta `Cod/` extraída no servidor foi podada (ordem do
+      dono 15/12: *"analise Cod, veja o que pode ser incorporado, compacte
+      o que for para guardar e apague o que pode ser baixado"*)** — medido:
+      235 MB / 953 arquivos (o `Cod-*.zip` da HD re-extraído em 14/12 15:39
+      por outra ferramenta, + 52 MB de um `AndroidManifest.xml/` que uma
+      extração do APK deixou às 02:59). **Incorporado:** nada novo — as 10
+      referências úteis já estavam byte a byte em `data/refs_todo/Projeti/Cod/`
+      (conferido com `cmp` nos 10) e o formato do Orion já documentado em
+      `docs/PROJETI_REFERENCIA.md` §2; o `google-services.json` é idêntico ao
+      do app. **Guardado:** `~/pendentes_para_hd/Cod_Projeti_2026-12-15.7z`
+      (158 KiB, 13 arquivos: notebooks, `Mapa*`, `efetivo.txt`, `app.txt`,
+      `google-services.json`, `42bpmi.png`; `chmod 600`, `7z t` OK).
+      **Apagado (re-baixável/reconstruível):** `FileZillaPortable` + installer
+      (24 MB), `PuTTYPortable` + installer, `MQTT-Explorer` (72 MB),
+      `tailscale-setup` (1,4 MB), `OmegaDrakon.apk` órfão de 51 MB (o site já
+      serve 1.48.1+2092) e a extração do APK — **~287 MB liberados**.
+      `Cod/` entrou no `.gitignore` para outra ferramenta não versionar dado
+      pessoal se recriar a pasta.
+
 ### Caixa de 14/12 — chaves MEGA incorporadas e o que ficou só na HD (regra 22)
 
 > A caixa inteira (5,8 GiB / 9.377 arqs) foi copiada para a HD `Backups`

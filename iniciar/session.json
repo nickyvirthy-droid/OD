@@ -1,4 +1,12 @@
 {
+  "limpeza_cod_2026_12_15": {
+    "updated_at": "2026-12-15T03:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'analise Cod, veja o que pode ser incorporado, compacte o que for para guardar e apague o que pode ser baixado e nao e necessario'.",
+    "status": "CONCLUIDO",
+    "resultado": "Cod/ (235 MB / 953 arqs, zip da HD re-extraido) analisada: NADA novo a incorporar (10 refs ja identicas em data/refs_todo/Projeti/Cod; Orion ja documentado em PROJETI_REFERENCIA.md; google-services.json identico ao do app). Guardado: ~/pendentes_para_hd/Cod_Projeti_2026-12-15.7z (158 KiB, 13 arqs, chmod 600, 7z t OK). Apagado: FileZillaPortable+installer, PuTTYPortable+installer, MQTT-Explorer, tailscale-setup, APK orfao 51 MB, AndroidManifest.xml/ 52 MB -> ~287 MB liberados. Cod/ no .gitignore. Pasta removida.",
+    "provas": "cmp 10/10 IGUAL; 7z t OK; du 287M -> 0; grep sem referencias"
+  },
   "bloco_11_17_2026_12_14": {
     "updated_at": "2026-12-15T02:45:00-03:00",
     "autor": "OpenCode (MiMo)",

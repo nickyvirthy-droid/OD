@@ -9,6 +9,30 @@
 
 ---
 
+## 15/12/2026 (03h) — `Cod/` analisada, compactada e podada (ordem do dono)
+
+**Autor:** OpenCode (MiMo). Ordem: *"analise Cod, veja o que pode ser
+incorporado, compacte o que for para guardar e apague o que pode ser
+baixado e não é necessário"*.
+
+- **Analisado (235 MB / 953 arquivos):** era o `Cod-*.zip` da HD
+  re-extraído por outra ferramenta em 14/12 15:39 (+ `AndroidManifest.xml/`
+  de 52 MB criado às 02:59 por uma extração do APK). Conteúdo: notebooks
+  do mapa-força PM, `efetivo.txt`/`Mapa*`, `google-services.json` +
+  `app.txt` (Firebase), `42bpmi.png`, `OmegaDrakon.apk` (51 MB, órfão),
+  `FileZillaPortable`, `PuTTYPortable`, `MQTT-Explorer`, `tailscale-setup`.
+- **Incorporado:** nada novo — as 10 referências úteis já estavam byte a
+  byte em `data/refs_todo/Projeti/Cod/` (10/10 `cmp` IGUAL) e o formato do
+  Orion em `docs/PROJETI_REFERENCIA.md` §2; `google-services.json` =
+  `app/android/app/google-services.json` (idênticos).
+- **Guardado:** `~/pendentes_para_hd/Cod_Projeti_2026-12-15.7z` (158 KiB,
+  13 arquivos, `chmod 600`, `7z t` OK).
+- **Apagado:** os 4 portáteis Windows + installers, o APK órfão, a
+  extração do APK e a pasta — **~287 MB liberados**. `Cod/` entrou no
+  `.gitignore`.
+
+---
+
 ## 14/12/2026 (11h) — Bloco nº 11→17 fechado sozinho (ordem do dono) + CI do GitHub
 
 **Autor:** OpenCode (MiMo). Escolha do dono no menu do TODO: **opção 2 —
