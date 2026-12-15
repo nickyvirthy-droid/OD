@@ -8030,3 +8030,11 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Estado:** entregue; aguardando o dono dizer o que mais muda em `avatares.html`.
 - **Atualização (14h30):** pedido do dono — nas 7 fichas, `<b>Retrato SVG · o que cada símbolo diz</b>` → `<b>Símbolo · o que diz</b>` (7 novas, 0 antigas); `tests/test_api.py` 234 passed; 7 × "Símbolo · o que diz" ao vivo.
 - **Atualização (14h40):** pedido do dono: apagar o parágrafo final `<p class="pleiade-note">Retratos em SVG permanecem…</p>` (linha 263 de `site/avatares.html`, 293 → 292 linhas). `tests/test_api.py` 234 passed; 0 × "Retratos em SVG" ao vivo.
+
+## Site "uma página por vez" — avatares.html com as cores do sistema (15/12/2026)
+
+- **Autor:** Freebuff (Buffy).
+- **Modificados:** `site/od.css` (classes `ficha-dl`, `foto-full`, `ficha-criacao`, `ficha-simbolo` + bloco novo `.avatares`), `site/avatares.html` (`<section class="avatares">`), `docs/CHANGELOG.md` (32ª parte), `iniciar/session.json`, `iniciar/2026-12-15_conversa_omegadrakon.md` (§22), `iniciar/ATRIBUICOES.md`, `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 9/13).
+- **Intenção:** pedido do dono: página "um pouco apagada"; usar as cores primária (azul #0088FF) e secundária (verde #00D47E) de `conhecimento/cores_sistema.md`, respeitando a regra de no máximo 1 secundária por tela.
+- **Prova:** `tests/test_api.py` 234 passed; `/site/avatares.html` 200 e `/site/od.css` com o bloco `.avatares` ao vivo. Visual não conferido no navegador (Chrome não instalado).
+- **Estado:** entregue; aguardando o dono olhar e dizer o que mais muda.

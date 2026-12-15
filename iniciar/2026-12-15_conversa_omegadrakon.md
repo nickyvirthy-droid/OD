@@ -496,3 +496,23 @@ do grupo pode retirar."*
 - **Autor:** Freebuff (Buffy). **Aguando:** o dono dizer o que mais muda.
 - **Acréscimo (14h30):** pedido do dono: *"retrato svg... troca por Simbolo . o que diz"*. Nas 7 fichas, `<b>Retrato SVG · o que cada símbolo diz</b>` virou `<b>Símbolo · o que diz</b>` (7 novas, 0 antigas). `tests/test_api.py` **234 passed**; 7 × "Símbolo · o que diz" ao vivo.
 - **Acréscimo (14h40):** pedido do dono: *"o texto: Retratos em SVG permanecem... no final da pagina, pode apagar, informacao inutil"*. Removido o `<p class="pleiade-note">Retratos em SVG permanecem…</p>` (linha 263; 293 → 292 linhas). `tests/test_api.py` **234 passed**; página 200 ao vivo.
+
+## 22. `avatares.html` — cores primária e secundária do sistema (14h55)
+
+**Ordem do dono:** *"se puder usar as cores primarias e secundarias do
+sistema, a pagina esta um pouco apagada"* e *"a lista de cores esta em
+conhecimentos"*.
+
+- **Fonte:** `conhecimento/cores_sistema.md` — 5 canônicas (preto `#0A0A0A`,
+  azul `#0088FF`, grafite `#2C2C2C`, branco `#F2F2F2`, vermelho `#FF0000`)
+  e 6 secundárias; regra de no máximo 1 secundária por tela.
+- **Feito:** em `site/od.css`, as classes que só `avatares.html` usa
+  ganharam azul e branco (dt azul, foto com borda azul e brilho, blocos
+  "Da Criação" e "Símbolo" com fundo/borda azul) e um bloco `.avatares`
+  novo: card com fundo azul suave, borda azul, filete azul no topo, título
+  branco e texto mais claro; kicker "Galeria" e "Símbolo próprio" em verde
+  sistema `#00D47E` (a única secundária da tela). `avatares.html` recebeu
+  `<section class="avatares">`.
+- **Provas:** `tests/test_api.py` **234 passed**; página 200 ao vivo.
+  **Visual não conferido** (Chrome não instalado).
+- **Autor:** Freebuff (Buffy). **Aguando:** o dono olhar a página.

@@ -12,6 +12,26 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — `avatares.html`: CORES PRIMÁRIA E SECUNDÁRIA DO SISTEMA (sem bump) 🜄 (2026-12-15, 32ª parte)
+
+**Origem:** ordem do dono (15/12): *"se puder usar as cores primarias e
+secundarias do sistema, a pagina esta um pouco apagada"* — com a lista em
+`conhecimento/cores_sistema.md` (5 canônicas + 6 secundárias; regra: no
+máximo 1 secundária por tela).
+
+- **`site/od.css`:** classes usadas só por `avatares.html` ficaram mais
+  fortes: `dt` da ficha em azul `#0088FF`, foto com borda azul de 2 px e
+  brilho, bloco "Da Criação" com fundo azul suave e rótulo azul, bloco
+  "Símbolo" com borda azul e retrato com brilho. Novo bloco `.avatares`:
+  card com fundo azul suave, borda azul e filete azul no topo; título
+  branco técnico; texto em `--texto-dim`; kicker "Galeria" e "Símbolo
+  próprio" em verde sistema `#00D47E` (a única secundária da tela).
+- **`site/avatares.html`:** `<section>` recebeu a classe `avatares`.
+- **Provas:** `tests/test_api.py` **234 passed**; página 200 ao vivo; CSS
+  novo servido. **Não olhei o visual no navegador** (Chrome não instalado).
+- **Registros:** TODO §9, PENDENCIAS nº 9/13, ATRIBUICOES, session.json,
+  transcrição 15/12 §22, txt.txt, Telegram. **Autor:** Freebuff (Buffy).
+
 ## [1.48.1] — `avatares.html`: RÓTULOS TROCADOS E PARÁGRAFO FINAL "Retratos em SVG permanecem…" REMOVIDO (sem bump) 🜄 (2026-12-15, 31ª parte)
 
 **Origem:** ordem do dono (15/12): *"o texto: Da conversa de criação,

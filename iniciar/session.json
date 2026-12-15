@@ -1,4 +1,13 @@
 {
+  "avatares_cores_sistema_2026_12_15": {
+    "updated_at": "2026-12-15T14:55:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'se puder usar as cores primarias e secundarias do sistema, a pagina esta um pouco apagada'; lista em conhecimento/cores_sistema.md.",
+    "feito": "site/od.css: classes exclusivas de avatares (ficha-dl dt, foto-full, ficha-criacao, ficha-simbolo) com azul #0088FF e branco; bloco novo .avatares (card com fundo/borda/filete azul, titulo branco, texto --texto-dim, kicker e 'Simbolo proprio' em verde #00D47E = unica secundaria da tela). avatares.html: <section class=\"avatares\">.",
+    "provas": "tests/test_api.py 234 passed; /site/avatares.html 200 e /site/od.css com .avatares ao vivo. Visual NAO conferido no navegador (Chrome nao instalado).",
+    "registro": "CHANGELOG 32a parte, TODO §9, PENDENCIAS n9/13, ATRIBUICOES, transcricao 15/12 §22, txt.txt, Telegram",
+    "proximo": "Dono olhar a pagina e dizer o que mais muda."
+  },
   "avatares_rotulo_criacao_2026_12_15": {
     "updated_at": "2026-12-15T14:20:00-03:00",
     "autor": "Freebuff (Buffy)",
