@@ -1,4 +1,13 @@
 {
+ "analise_aiml_no_frame_2026_12_15": {
+  "updated_at": "2026-12-15T11:20:00-03:00",
+  "autor": "Freebuff (Buffy)",
+  "pedido": "Dono: abrir o arquivo MD dentro do frame onde as paginas abrem (lado direito, com menu a esquerda), usar as configuracoes de letra do navegador, esta escrevendo caracteres.",
+  "entregue": "site/analise_aiml_nicky.html novo no layout canonico do site (nav+menu lateral+rodape+od.css+fontes Orbitron/Montserrat) com a analise renderizada em HTML; historico.html aponta para ela; _serve_site_file agora envia text/*; charset=utf-8 (corrige o mojibake AnÃ¡lise do .md cru); tests/test_api.py adaptado + test_site_text_files_com_charset_utf8.",
+  "provas": "tests/test_api.py 234 passed; compileall OK; ao vivo apos restart: /site/analise_aiml_nicky.html 200 text/html; charset=utf-8; /site/analise_aiml_nicky.md 200 text/markdown; charset=utf-8.",
+  "registro": "CHANGELOG 28a parte, TODO §9, PENDENCIAS n9/13, ATRIBUICOES, transcricao 15/12 §17, txt.txt, Telegram",
+  "proximo": "Proxima pagina do site: o dono aponta (candidatas: avatares 1647 pal, radio-pro 1333 linhas, 5 ecossistema-*)."
+ },
  "site_historico_entregue_2026_12_15": {
   "updated_at": "2026-12-15T10:50:00-03:00",
   "autor": "Freebuff (Buffy)",

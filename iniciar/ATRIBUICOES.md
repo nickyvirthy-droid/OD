@@ -9,6 +9,33 @@
 
 ---
 
+## 15/12/2026 (11h20) — Análise AIML dentro do frame do site + charset UTF-8 em text/*
+
+**Autor:** Freebuff (Buffy). Ordem do dono: *"abrir o arquivo MD dentro do
+frame onde as páginas abrem. usar as configurações de letra do navegador,
+esta escrevendo caracteres"* — o frame explicado por ele: *"do lado esquerdo
+tem o menu e do lado direito a página, esse lado direito que estou falando"*.
+
+**Arquivos:**
+- **novo** `site/analise_aiml_nicky.html` — página no layout canônico do
+  site (nav, `navPanel` vazio + menu do `od-nav.js`, rodapé canônico,
+  od.css + Orbitron/Montserrat, ↑) com a análise renderizada em HTML
+  (títulos, tabela, listas, destaque) e link "← Voltar à História".
+- `site/historico.html` — "Ler a análise completa →" para
+  `/site/analise_aiml_nicky.html`.
+- `integrations/api/server.py` — `_serve_site_file` envia
+  `Content-Type: text/*; charset=utf-8` (antes `text/markdown` sem
+  charset → `AnÃ¡lise`); lógica de cache/ETag/attachment intacta.
+- `tests/test_api.py` — teste da análise cobra página HTML no layout
+  canônico, sem markdown cru (`**`) e sem mojibake; novo
+  `test_site_text_files_com_charset_utf8` → `test_api.py` **234 passed**.
+- `docs/CHANGELOG.md` (28ª parte), `docs/ANALISE_SISTEMA_TODO.md` §9,
+  `docs/PENDENCIAS.md` nº 9/13, `iniciar/session.json`,
+  `iniciar/2026-12-15_conversa_omegadrakon.md` §17, `txt.txt`.
+
+**Estado:** concluído; restart verde do `od-core` para o charset valer ao
+vivo.
+
 ## 15/12/2026 (10h50) — Site "uma página por vez": `historico` (85 releases em página própria, análise AIML pública)
 
 **Autor:** Freebuff (Buffy). Ordem do dono: modo "uma página por vez"

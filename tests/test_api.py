@@ -2803,6 +2803,17 @@ class TestAPISite:
         status, body, _ = _request(port, "GET", "/site/")
         assert status == 200 and b"OmegaDrakon" in body
 
+    def test_site_text_files_com_charset_utf8(self, serve, tmp_path: Path) -> None:
+        """15/12: text/* sai com charset=utf-8 explícito. Sem ele o navegador
+        assume windows-1252 e mostra "AnÃ¡lise" no .md (ordem do dono)."""
+        (tmp_path / "nota.md").write_text("# Análise\n", encoding="utf-8")
+        srv = serve(None, config=self._cfg(tmp_path))
+        status, body, headers = _request(srv.bound_port, "GET", "/site/nota.md")
+        assert status == 200
+        ctype = headers.get("Content-Type", "")
+        assert ctype.startswith("text/") and "charset=utf-8" in ctype, ctype
+        assert "Análise".encode("utf-8") in body
+
     def test_site_serves_apk_streaming(self, serve, tmp_path: Path) -> None:
         # > 1 MiB para exercitar o streaming em chunks do handler
         payload = b"x" * (2_500_000)
@@ -3025,12 +3036,29 @@ class TestAPISite:
         )
         hist = (raiz / "site" / "historico.html").read_text(encoding="utf-8")
         rel = (raiz / "site" / "releases.html").read_text(encoding="utf-8")
-        assert 'href="/site/analise_aiml_nicky.md"' in hist
-        for nome, html in (("historico.html", hist), ("releases.html", rel)):
+        # 15/12 (2ª ordem do dono: *"abrir o arquivo MD dentro do frame
+        # onde as páginas abrem"*): o link leva à página HTML no layout
+        # canônico do site (menu lateral + rodapé + od.css), não ao .md cru.
+        assert 'href="/site/analise_aiml_nicky.html"' in hist
+        pub = raiz / "site" / "analise_aiml_nicky.html"
+        assert pub.exists(), "página pública da análise ausente"
+        pagina = pub.read_text(encoding="utf-8")
+        for nome, html in (("historico.html", hist), ("releases.html", rel),
+                           ("analise_aiml_nicky.html", pagina)):
             assert not caminhos.search(html), (nome, caminhos.search(html).group(0))
-        pub = raiz / "site" / "analise_aiml_nicky.md"
-        assert pub.exists(), "cópia pública da análise ausente"
-        texto = pub.read_text(encoding="utf-8")
+        # abre no MESMO frame das outras páginas (nav/menu, rodapé, fonte)
+        assert 'id="navPanel"' in pagina
+        assert '<footer class="site">' in pagina
+        assert 'href="/site/od.css"' in pagina
+        assert 'family=Orbitron' in pagina and 'family=Montserrat' in pagina
+        assert 'name="viewport"' in pagina
+        # conteúdo renderizado (sem markdown cru nem mojibake)
+        assert "PascAlice" in pagina and "24.546" in pagina
+        assert "**" not in pagina
+        assert not re.search(r"Ã[¡©ª£§]", pagina), "mojibake no HTML"
+        md = raiz / "site" / "analise_aiml_nicky.md"
+        assert md.exists(), "cópia pública da análise ausente"
+        texto = md.read_text(encoding="utf-8")
         assert not caminhos.search(texto), caminhos.search(texto).group(0)
         assert "PascAlice" in texto and "24.546" in texto
 

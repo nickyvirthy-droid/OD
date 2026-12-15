@@ -391,3 +391,24 @@ internet"* + *"seria legal abrir o documento já que ele foi citado"*.
   adaptado + teste novo de caminhos/abertura da análise); ao vivo 200 nas
   três páginas; `grep` sem `docs/`, `analise/AIML`, `core/`, `/home/`.
 - **Autor:** Freebuff (Buffy). Próxima página: o dono aponta.
+
+## 17. Análise AIML no frame do site + charset UTF-8 (11h20)
+
+**Ordem do dono:** *"duas coisas que quero, abrir o arquivo MD dentro do
+frame onde as páginas abrem. usar as configurações de letra do navegador,
+esta escrevendo caracteres"* — e esclareceu que "frame" é o lado direito
+da página, com o menu à esquerda.
+
+- **Medido antes:** `historico.html` linkava `/site/analise_aiml_nicky.md`;
+  o servidor entregava `text/markdown` **sem charset** (o navegador assumia
+  windows-1252 → `AnÃ¡lise`) e o `.md` cru aparecia com caracteres `**`,
+  `##`, `|`, fora do layout do site.
+- **Feito:** `site/analise_aiml_nicky.html` novo no layout canônico (nav,
+  menu lateral, rodapé byte a byte, od.css + Orbitron/Montserrat, ↑) com o
+  conteúdo renderizado em HTML; `historico.html` aponta para ele; cópia
+  `site/analise_aiml_nicky.md` mantida. `_serve_site_file` agora manda
+  `charset=utf-8` em todo `text/*` (causa raiz do mojibake).
+- **Provas:** `tests/test_api.py` **234 passed** (inclui
+  `test_site_text_files_com_charset_utf8`); `compileall` OK; ao vivo após
+  restart: HTML e MD 200 com `charset=utf-8`.
+- **Autor:** Freebuff (Buffy). Próxima página: o dono aponta.

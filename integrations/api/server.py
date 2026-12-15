@@ -7854,6 +7854,12 @@ class APIHandler(BaseHTTPRequestHandler):
             mimetypes.guess_type(target.name)[0]
             or "application/octet-stream"
         )
+        # 15/12 (ordem do dono: o .md "está escrevendo caracteres"): todo
+        # text/* sai com charset explícito. Sem ele o navegador assume
+        # windows-1252 e mostra "AnÃ¡lise" no lugar de "Análise".
+        header_ctype = ctype
+        if ctype.startswith("text/") and "charset=" not in ctype:
+            header_ctype = f"{ctype}; charset=utf-8"
         size = target.stat().st_size
         etag = f'"{int(target.stat().st_mtime)}-{size}"'
         # Revalidação condicional (só para HTML — o APK baixa por inteiro).
@@ -7889,7 +7895,7 @@ class APIHandler(BaseHTTPRequestHandler):
         length = end - start + 1
         self.send_response(status)
         self._send_cors()
-        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Type", header_ctype)
         self.send_header("Content-Length", str(length))
         self.send_header("Accept-Ranges", "bytes")
         if ctype == "text/html":

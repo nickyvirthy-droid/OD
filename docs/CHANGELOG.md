@@ -12,6 +12,35 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — ANÁLISE AIML DENTRO DO FRAME DO SITE + CHARSET UTF-8 EM text/* (sem bump) 🜄 (2026-12-15, 28ª parte)
+
+**Origem:** ordem do dono (15/12): *"duas coisas que quero, abrir o arquivo
+MD dentro do frame onde as páginas abrem. usar as configurações de letra do
+navegador, esta escrevendo caracteres"* — e esclareceu: *"do lado esquerdo
+tem o menu e do lado direito a página, esse lado direito que estou falando"*.
+
+- **Novo `site/analise_aiml_nicky.html`:** a análise AIML agora abre como
+  página do site no MESMO layout das outras (nav + menu lateral canônico
+  pelo `od-nav.js` + rodapé canônico byte a byte + od.css e as fontes
+  Orbitron/Montserrat do site), com o conteúdo renderizado em HTML
+  (títulos, tabela, listas, destaque) — sem markdown cru (`**`, `##`, `|`).
+  Link "← Voltar à História".
+- **`site/historico.html`:** "Ler a análise completa →" aponta para
+  `/site/analise_aiml_nicky.html` (antes abria o `.md` cru fora do frame).
+  A cópia pública `site/analise_aiml_nicky.md` continua no repositório.
+- **Causa dos "caracteres" corrigida no servidor (regra 25):**
+  `_serve_site_file` mandava `Content-Type: text/markdown` **sem charset** —
+  o navegador assumia windows-1252 e mostrava `AnÃ¡lise`. Agora todo
+  `text/*` estático sai com `; charset=utf-8` explícito (HTML iguais de
+  cache/ETag preservados; nenhum binário muda).
+- **`tests/test_api.py`:** teste da análise passa a cobrar a página HTML no
+  layout canônico (nav, rodapé, od.css, fontes) + sem markdown cru e sem
+  mojibake; teste novo `test_site_text_files_com_charset_utf8`. Suíte
+  **234 passed** (+1).
+- **Registros:** TODO §9, PENDENCIAS nº 9/13, ATRIBUICOES, session.json,
+  transcrição 15/12 §17, txt.txt, Telegram; restart verde do `od-core`
+  (regra 7.3) com prova viva do header `charset=utf-8`.
+
 ## [1.48.1] — SITE "UMA PÁGINA POR VEZ": `historico` (85 releases em página própria, análise AIML pública) 🜄 (2026-12-15, 27ª parte)
 
 **Origem:** ordem do dono no modo "uma página por vez" (nº 9/13):

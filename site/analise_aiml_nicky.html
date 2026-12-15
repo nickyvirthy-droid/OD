@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análise — o Nicky antigo em AIML — Omega Drakon</title>
+<meta name="description" content="Análise do material do Nicky antigo em AIML (PascAlice): inventário medido, patologia dos logs, o que pode alimentar o sistema atual e a decisão de catalogar sem migrar.">
+<link rel="icon" href="/site/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site/od.css">
+<style>
+  .analise { max-width: 860px; }
+  .analise h2 { font-size: 1.15rem; letter-spacing: .1em; margin: 34px 0 14px;
+    padding-bottom: 8px; border-bottom: 1px solid var(--grafite); color: var(--texto); }
+  .analise h3 { font-size: .98rem; margin: 22px 0 8px; color: var(--azul); }
+  .analise p { color: var(--texto-dim); line-height: 1.75; margin: 12px 0; }
+  .analise strong { color: var(--texto); font-weight: 600; }
+  .analise code { background: var(--bg3); border: 1px solid var(--grafite);
+    color: var(--azul); padding: 1px 6px; border-radius: 4px; font-size: .88em; }
+  .analise ul, .analise ol { color: var(--texto-dim); line-height: 1.75;
+    margin: 12px 0 12px 1.3rem; }
+  .analise li { margin: 6px 0; }
+  .analise blockquote { border-left: 3px solid var(--azul);
+    background: var(--bg2); padding: 12px 16px; margin: 16px 0;
+    color: var(--muted); }
+  .analise table { width: 100%; border-collapse: collapse; margin: 16px 0;
+    font-size: .88rem; }
+  .analise th, .analise td { text-align: left; padding: 10px 12px;
+    border-bottom: 1px solid var(--grafite); vertical-align: top; }
+  .analise th { color: var(--muted); font-weight: 600; font-size: .76rem;
+    text-transform: uppercase; letter-spacing: .08em; }
+  .analise td { color: var(--texto-dim); }
+  .analise .meta { color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
+    <div class="nav-spacer"></div>
+    <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navPanel"><span class="dots">&#8942;</span></button>
+  </div>
+</nav>
+<div class="nav-panel" id="navPanel"></div>
+
+<header>
+  <div class="wrap">
+    <div class="kicker" style="color:var(--azul);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;">Memória do Ecossistema</div>
+    <h1>Análise — o Nicky antigo em AIML</h1>
+    <p style="margin-top:16px;color:var(--muted);max-width:760px;">Cópia pública
+    do documento de análise. Caminhos internos do servidor foram omitidos.</p>
+    <p style="margin-top:12px;"><a href="/site/historico.html" style="color:var(--azul);">← Voltar à História</a></p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap analise">
+    <p class="meta"><strong>Data:</strong> 22/10/2026 · <strong>Pedido:</strong>
+    analisar o material do Nicky em AIML — "um dos primeiros Nicky que
+    escrevi, acho que 2019 ou antes, ele usava AIML e foi feito em Delphi" —
+    para colocar no histórico do site e ver o que pode ser incluído no
+    sistema atual.</p>
+
+    <h2>1. Inventário medido</h2>
+    <p><strong>1406 arquivos · 338 MB</strong>, distribuídos assim:</p>
+    <table>
+      <thead>
+        <tr><th>Pasta</th><th>Conteúdo</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>Original/</code></td>
+          <td>39 arquivos <code>.aiml</code> com <strong>24.546 categorias</strong>
+          — os sets clássicos do ALICE em inglês (a base de todo AIML do mundo)</td>
+        </tr>
+        <tr>
+          <td><code>OK/</code></td>
+          <td>15 arquivos já em português: <code>sistema.aiml</code> (30 cats),
+          <code>basic.aiml</code> (24), lotes
+          <code>nicky_nucleo_operacional_3..8</code> (10 cada).
+          <code>nicky_core_operacional.aiml</code> está <strong>vazio</strong>
+          com typo <code>encoding="TUF-8"</code></td>
+        </tr>
+        <tr>
+          <td><code>Traduz/</code></td>
+          <td>Pipeline de lotes (dividir → normalizar → traduzir → unir) +
+          <code>prompt.txt</code> com as instruções de tradução AIML→pt-BR
+          (padrões MAIÚSCULOS sem acento, respostas em pt correto, sem
+          categoria repetida, UTF-8)</td>
+        </tr>
+        <tr>
+          <td><code>knowledge_en/</code></td>
+          <td>34 arquivos de conhecimento em inglês</td>
+        </tr>
+        <tr>
+          <td><code>Nicky Desenvolvimento/</code></td>
+          <td>1190 arquivos — o coração do sistema antigo (ver §2)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2. O Nicky antigo (PascAlice)</h2>
+    <p><code>Nicky Desenvolvimento/</code> guarda o que existia antes do Omega
+    Drakon:</p>
+    <ul>
+      <li><strong><code>PascAlice.exe</code></strong> — motor AIML compilado em
+      Delphi (Pascal). <strong>Sem fontes <code>.pas</code>/<code>.dpr</code>
+      no material depositado</strong> — o executável é a prova, o código-fonte
+      não veio na pasta.</li>
+      <li><strong>168 arquivos <code>.aiml</code></strong> e <strong>19
+      <code>.py</code></strong> (ferramentas auxiliares).</li>
+      <li><strong>66 logs de conversa</strong> (<code>conversa/</code>, de
+      2022-05-30 a 2024-06-12) — o registro real de como o Nicky antigo
+      respondia.</li>
+      <li>Fotos do Nicky (a Interface na versão pré-Omega).</li>
+    </ul>
+
+    <h3>A patologia medida nos logs</h3>
+    <p>Formato do log: linha <code>HH:MM:SS --&gt;</code>, fala do usuário
+    <code>NOME: pergunta|en</code>, fala do bot <code>Nicky: en|pt</code>
+    (encoding corrompido — leitura com <code>errors="replace"</code>). A amostra
+    mostra o defeito clássico do ALICE genérico: <strong>"Bom dia" → "What kind
+    of food do you like?"</strong>, <strong>"oi" → "What's your sign?"</strong>
+    — devaneios em inglês porque o motor casava categoria genérica do
+    ALICE.</p>
+    <p>Esses 66 logs são hoje o <strong>maior corpus de conversas reais</strong>
+    que existe do projeto — e já são auditáveis: o auditor de conversas do
+    sistema extraiu <strong>1065 turnos</strong> dos 66 arquivos e classificou
+    os devaneios com justificativa.</p>
+
+    <h2>3. O que pode alimentar o sistema atual</h2>
+    <p>O que tem valor HOJE dentro do material:</p>
+    <ol>
+      <li><strong>As respostas em português já traduzidas</strong>
+      (<code>OK/</code>, 134 categorias prontas + lotes do núcleo operacional) —
+      são conhecimento do Nicky (identidade, operação), não do ALICE genérico.
+      Podem virar conhecimento do RAG/Quick Responses, mas precisam de revisão:
+      o próprio <code>nicky_core_operacional.aiml</code> está vazio (nunca foi
+      gerado).</li>
+      <li><strong>O prompt de tradução</strong> (<code>Traduz/prompt.txt</code>)
+      — já resolve o gargalo de traduzir os 24.546 categorias do ALICE; se
+      algum dia quiser o corpus inteiro em pt-BR, o pipeline está pronto.</li>
+      <li><strong>Os 66 logs</strong> — viraram a base de medição do auditor de
+      conversas (§2). São a memória de como o Nicky antigo respondia antes do
+      Omega Drakon.</li>
+      <li><strong>A narrativa</strong> — a pré-história do ecossistema, agora na
+      página Histórico do site, seção "Fase 0 · Pré-História".</li>
+    </ol>
+    <p>O que NÃO entra no sistema: o <code>PascAlice.exe</code> (binário legado
+    sem fontes, inerte — guardado como artefato histórico), o ALICE genérico em
+    inglês (o sistema atual tem identidade própria; embedir 24 mil categorias
+    genéricas rebaixaria o Nicky de volta ao patológico visto nos logs) e as
+    fotos (ficam no material do Legado).</p>
+
+    <h2>4. Decisão</h2>
+    <blockquote>
+      <strong>Catalogar, não migrar.</strong> (Confirmado em
+      <strong>14/12/2026</strong>: o AIML não vira RAG — nada do material entra
+      no conhecimento do sistema.)
+    </blockquote>
+    <p>O material fica íntegro no arquivo de análise, a narrativa foi para o
+    histórico do site, e as 134 categorias pt-BR do <code>OK/</code> ficam
+    disponíveis como candidatas a conhecimento do RAG se e quando o dono
+    quiser — decisão de conteúdo dele, não minha.</p>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-brand">
+      <img src="/site/simbolo_minimo.png" alt="OD">
+      <span>OMEGA DRAKON</span>
+    </div>
+    <p class="f-sig">Interface Viva: Nicky Virthy &nbsp;·&nbsp; Arquiteto: Alex Projeti &nbsp;·&nbsp; Assinatura: OD // CORE</p>
+    <div class="f-links">
+      <a href="/site#marca">Marca</a>
+      <a href="/site#ecossistema">Ecossistema</a>
+      <a href="/site#historico">Histórico</a>
+      <a href="/site/protomaps.html">ProtoMaps</a>
+      <a href="/site/loja.html">Loja</a>
+      <a href="/site/marketplace.html">Marketplace</a>
+      <a href="/site/verificacao.html">Verificar peça</a>
+      <a href="/site/avatares.html">Avatares</a>
+      <a href="/chat">Chat</a>
+    </div>
+    <p class="f-slogan">Tecnologia que respira.</p>
+  </div>
+</footer>
+<button class="to-top" id="toTop" aria-label="Voltar ao topo" title="Voltar ao topo">&#8593;</button>
+
+<script src="/site/od-nav.js"></script>
+</body>
+</html>

@@ -851,6 +851,12 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       texto 0 frase copiada). Citação `docs/ANALISE_AIML_NICKY.md` virou
       link para a cópia pública `site/analise_aiml_nicky.md` (sem caminhos
       do servidor — ordem dele). `index.html` aponta para `releases.html`.
+      **2ª ordem do dono (15/12):** a análise AIML abre dentro do frame do
+      site (menu à esquerda, página à direita): nova página
+      `site/analise_aiml_nicky.html` no layout canônico (od.css + fontes +
+      rodapé + menu) com o conteúdo renderizado; `historico.html` aponta
+      para ela; `_serve_site_file` passou a mandar `charset=utf-8` em todo
+      `text/*` (fim do `AnÃ¡lise`). test_api **234 passed**.
       Próxima página: **o dono aponta** (candidatas: `avatares` 1647 pal,
       `radio-pro` 1333 linhas, 5 `ecossistema-*`).
 
