@@ -5,15 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:omegadrakon/services/od_api.dart';
-import 'package:omegadrakon/services/theme_service.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:omegadrakon/tema.dart';
 
-/// TODO §3.8 (16/10): tema claro/escuro com a preferência no PERFIL.
+/// Tema FIXO ESCURO (15/12/2026) — o ciclo claro/escuro foi removido do app,
+/// igual ao site e ao painel (12/12). O que este arquivo trava:
 ///
-/// O que este arquivo trava: a cópia local (que faz o app abrir no tema certo
-/// sem rede), o envio best-effort para `/profile/preferences` e a regra de
-/// precedência — perfil com escolha explícita VENCE; perfil ainda no padrão
-/// deixa a escolha local SEMEAR o perfil (escolha offline não se perde).
+/// 1. as **5 cores canônicas** são exatamente as do `cores_sistema.md`;
+/// 2. o `ThemeData` é escuro e pinta fundo/superfície/texto com elas;
+/// 3. o contrato de `/profile/preferences` continua existindo no cliente
+///    (o app não escolhe mais tema, mas a rota do servidor é a mesma).
 
 http.Response jsonResponse(Object body, {int status = 200}) => http.Response(
       jsonEncode(body),
@@ -27,122 +27,47 @@ OdApi apiWith(MockClient client) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
-
-  group('ThemeService — cópia local', () {
-    test('carrega o que estava salvo (dark vira ThemeMode.dark)', () async {
-      SharedPreferences.setMockInitialValues({ThemeService.chaveLocal: 'dark'});
-      final tema = ThemeService();
-      await tema.carregar();
-      expect(tema.value, ThemeMode.dark);
+  group('Tema fixo — cores canônicas', () {
+    test('as 5 canônicas são as do manual', () {
+      expect(OdCores.preto, const Color(0xFF0A0A0A));
+      expect(OdCores.azul, const Color(0xFF0088FF));
+      expect(OdCores.grafite, const Color(0xFF2C2C2C));
+      expect(OdCores.branco, const Color(0xFFF2F2F2));
+      expect(OdCores.vermelho, const Color(0xFFFF0000));
+      // Secundária do sistema (Verde Sistema): um verde só.
+      expect(OdCores.sucesso, const Color(0xFF00D47E));
     });
 
-    test('valor desconhecido ou ausente segue o aparelho', () async {
-      SharedPreferences.setMockInitialValues({ThemeService.chaveLocal: 'roxo'});
-      final tema = ThemeService();
-      await tema.carregar();
-      expect(tema.value, ThemeMode.system);
+    test('o ThemeData é escuro e usa as cores do sistema', () {
+      final tema = temaOd();
+      expect(tema.useMaterial3, isTrue);
+      expect(tema.brightness, Brightness.dark);
+      expect(tema.scaffoldBackgroundColor, OdCores.preto);
+      expect(tema.canvasColor, OdCores.preto);
+      expect(tema.dividerColor, OdCores.grafite);
+      expect(tema.colorScheme.brightness, Brightness.dark);
+      expect(tema.colorScheme.primary, OdCores.azul);
+      expect(tema.colorScheme.surface, OdCores.preto);
+      expect(tema.colorScheme.onSurface, OdCores.branco);
+      expect(tema.colorScheme.error, OdCores.vermelho);
+      expect(tema.colorScheme.surfaceContainer, OdCores.bg3);
     });
 
-    test('definir aplica, salva local e manda para o perfil', () async {
-      final chamadas = <http.Request>[];
-      final api = apiWith(MockClient((request) async {
-        chamadas.add(request);
-        return jsonResponse({'ok': true, 'preferences': {'theme': 'light'}});
-      }));
-      final tema = ThemeService();
-      await tema.definir(ThemeMode.light, api: api);
-
-      expect(tema.value, ThemeMode.light);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(ThemeService.chaveLocal), 'light');
-      expect(chamadas.single.method, 'PUT');
-      expect(chamadas.single.url.path, '/profile/preferences');
-      expect(jsonDecode(chamadas.single.body)['theme'], 'light');
-    });
-
-    test('servidor fora: a escolha vale localmente e não levanta', () async {
-      final api = apiWith(MockClient((_) async => jsonResponse(
-            {'ok': false, 'error': 'indisponível'},
-            status: 503,
-          )));
-      final tema = ThemeService();
-      await tema.definir(ThemeMode.dark, api: api);
-
-      expect(tema.value, ThemeMode.dark);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(ThemeService.chaveLocal), 'dark');
-    });
-  });
-
-  group('ThemeService — sincronia com o perfil', () {
-    test('perfil com escolha explícita VENCE o local', () async {
-      SharedPreferences.setMockInitialValues({ThemeService.chaveLocal: 'light'});
-      final tema = ThemeService();
-      await tema.carregar();
-      final api = apiWith(MockClient(
-        (_) async => jsonResponse({
-          'ok': true,
-          'preferences': {'theme': 'dark'},
-        }),
+    testWidgets('MaterialApp com o tema pinta o Scaffold de Preto Profundo',
+        (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: temaOd(),
+        home: const Scaffold(body: Text('ok')),
       ));
 
-      expect(await tema.sincronizar(api), isTrue); // mudou
-      expect(tema.value, ThemeMode.dark);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString(ThemeService.chaveLocal), 'dark');
-    });
+      final ctx = tester.element(find.text('ok'));
+      final theme = Theme.of(ctx);
+      expect(theme.brightness, Brightness.dark);
+      expect(theme.scaffoldBackgroundColor, OdCores.preto);
 
-    test('perfil no padrão: a escolha local SEMEIA o perfil', () async {
-      SharedPreferences.setMockInitialValues({ThemeService.chaveLocal: 'dark'});
-      final tema = ThemeService();
-      await tema.carregar();
-      final chamadas = <http.Request>[];
-      final api = apiWith(MockClient((request) async {
-        chamadas.add(request);
-        if (request.method == 'PUT') {
-          return jsonResponse({'ok': true, 'preferences': {'theme': 'dark'}});
-        }
-        // perfil ainda no padrão (ninguém escolheu no site/painel)
-        return jsonResponse({
-          'ok': true,
-          'preferences': {'theme': 'system'},
-        });
-      }));
-
-      expect(await tema.sincronizar(api), isFalse); // nada a adotar
-      expect(tema.value, ThemeMode.dark); // escolha local preservada
-      expect(chamadas.last.method, 'PUT');
-      expect(jsonDecode(chamadas.last.body)['theme'], 'dark');
-    });
-
-    test('sem aparelho decidido e perfil no padrão: nada acontece', () async {
-      final api = apiWith(MockClient(
-        (_) async => jsonResponse({
-          'ok': true,
-          'preferences': {'theme': 'system'},
-        }),
-      ));
-      final tema = ThemeService();
-      expect(await tema.sincronizar(api), isFalse);
-      expect(tema.value, ThemeMode.system);
-    });
-
-    test('servidor inalcançável mantém o cache (e não levanta)', () async {
-      SharedPreferences.setMockInitialValues({ThemeService.chaveLocal: 'dark'});
-      final tema = ThemeService();
-      await tema.carregar();
-      final api = apiWith(MockClient((_) async => throw const SocketExceptionStub()));
-
-      expect(await tema.sincronizar(api), isFalse);
-      expect(tema.value, ThemeMode.dark);
-    });
-
-    test('sem api (modo avançado) a sincronia é um no-op', () async {
-      final tema = ThemeService();
-      expect(await tema.sincronizar(null), isFalse);
-      await tema.definir(ThemeMode.light, api: null);
-      expect(tema.value, ThemeMode.light);
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
+      expect(scaffold.backgroundColor ?? theme.scaffoldBackgroundColor,
+          OdCores.preto);
     });
   });
 
@@ -181,12 +106,4 @@ void main() {
       );
     });
   });
-}
-
-/// Exceção de rede simples para o teste do caminho "servidor fora" sem
-/// depender do IOClient real.
-class SocketExceptionStub implements Exception {
-  const SocketExceptionStub();
-  @override
-  String toString() => 'Connection refused';
 }
