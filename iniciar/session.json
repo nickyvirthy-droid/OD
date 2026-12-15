@@ -1,4 +1,11 @@
 {
+ "explicacao_n3_2026_12_15": {
+  "updated_at": "2026-12-15T10:05:00-03:00",
+  "autor": "Freebuff (Buffy)",
+  "pedido": "Dono: 'vamos ao numero 3 do TODO, explique'.",
+  "resposta": "Explicacao do nº 3 (docs/PENDENCIAS.md + TODO §Inventario, linhas 2126-2129): Inventario, proximo passo — acrescentar ao Homebox o que entra da Fase Nicky (cabos 16 mm/fusivel/terminais em dez/26, inversor 12 V->127 V 600 W em jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem comprados. Hoje o Homebox so guarda o que o dono ja tem (20 itens em 04/12). Repactuada 10/12: o dono cadastra no Homebox quando a compra chegar e o assistente verifica se da para prosseguir. Tipo: software, depende do dono informar. Nada executado neste turno (so explicacao).",
+  "proximo": "Aguardar o dono dizer se quer cadastrar algo ou como seguir no nº 3."
+ },
  "retomada_2026_12_15_0952": {
   "updated_at": "2026-12-15T09:52:00-03:00",
   "autor": "Freebuff (Buffy)",
