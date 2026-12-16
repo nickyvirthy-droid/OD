@@ -972,8 +972,12 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `None` para nome fora da regra (guarda
       `test_verify_public_tolera_colecao_fora_da_regra`). Prova no
       Postgres: 6 peças, 6 públicas. Suíte completa **6567 passed / 17
-      skipped**; `test_registry` 75, `test_api` 239. **Próximas do menu
-      (A-Z): Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.**
+      skipped**; `test_registry` 75, `test_api` 240. Também corrigido
+      no mesmo turno o layout: `#prateleira` externo tinha `grid g3` e
+      deixava as seções em 3 colunas de ~338 px (cards de ~100 px) desde
+      a Etapa 4 — agora só `.prateleira` (seções empilhadas, cards de
+      338 px), guarda `test_container_da_loja_nao_e_grid`. **Próximas do
+      menu (A-Z): Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

@@ -2946,6 +2946,15 @@ setTimeout(() => {
         assert saida["prateleira"] == ""
         assert "Nenhuma peça" in saida["estado"]
 
+    def test_container_da_loja_nao_e_grid(self) -> None:
+        """Medido em 16/12: o container externo #prateleira tinha `grid g3`;
+        como cada seção já abre o próprio `.grid g3`, as seções viravam 3
+        colunas de ~338px e os cards ficavam com ~100px de largura."""
+        pagina = (Path(__file__).resolve().parents[1]
+                  / "site" / "loja.html").read_text(encoding="utf-8")
+        assert '<div class="prateleira" id="prateleira"></div>' in pagina
+        assert 'class="grid g3 prateleira" id="prateleira"' not in pagina
+
     def test_js_inline_da_loja_compila(self) -> None:
         import shutil as _shutil
         import subprocess as _subprocess

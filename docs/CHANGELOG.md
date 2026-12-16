@@ -44,9 +44,17 @@ cores do sistema. explique o porque da mensagem: catálogo indisponível...."*.
   `None` para as duas de coleção textual (`OD`, `FERRAMENTAS`) e `aberta`
   para as NV.
 
+**Defeito de layout corrigido no mesmo turno (regra 25):**
+- `site/loja.html`: o container externo `#prateleira` tinha `grid g3` e
+  cada seção já abre o próprio `.grid g3` — as seções viravam 3 colunas de
+  ~338 px e os cards ficavam com ~100 px (medido no Chrome; bug desde a
+  Etapa 4). Agora `#prateleira` é só `.prateleira`: seções empilhadas em
+  1052 px, cards de 338 px. Guarda `test_container_da_loja_nao_e_grid`.
+
 **Validação:** `tests/test_registry.py` 75 passed; `tests/test_api.py`
-239 passed; suíte completa **6567 passed, 17 skipped**; `GET /registry` ao
-vivo 200 com 6 peças; restart verde.
+240 passed; suíte completa **6567 passed, 17 skipped**; `GET /registry` ao
+vivo 200 com 6 peças; Chrome headless: seções empilhadas, cards de 338 px,
+cores do sistema visíveis; restart verde.
 
 ## [1.48.1] — Todas as fontes no servidor (site offline) + menu público separado do bloco admin (sem bump) 🜄 (2026-12-16, 40ª parte)
 

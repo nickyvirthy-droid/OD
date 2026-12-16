@@ -93,7 +93,10 @@
   </p>
 
   <p class="estado" id="estado">Carregando o catálogo…</p>
-  <div class="grid g3 prateleira" id="prateleira"></div>
+  <!-- Container externo SEM grid: cada .secao já abre o próprio .grid g3.
+       Com grid g3 aqui, as seções viravam 3 colunas de ~338px e os cards
+       ficavam com ~100px (medido em 16/12, bug desde a Etapa 4). -->
+  <div class="prateleira" id="prateleira"></div>
 
   <section class="como">
     <div class="grid g3">
