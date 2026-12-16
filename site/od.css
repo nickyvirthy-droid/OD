@@ -60,6 +60,11 @@
   --info: var(--azul);
   --info-soft: rgba(0, 136, 255, .12);
 
+  /* Secundária em uso (conhecimento/cores_sistema.md — "só entra no CSS
+     quando efetivamente usada"): Ciano Dados = info neutra. Uso atual:
+     linha "Próxima" do card Tocando agora (radio-pro, 16/12).           */
+  --ciano: #06B6D4;
+
   /* Chat / bolhas */
   --bolha-eu-bg: var(--azul);
   --bolha-eu-texto: #FFFFFF;

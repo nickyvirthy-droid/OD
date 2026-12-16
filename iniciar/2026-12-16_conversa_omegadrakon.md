@@ -162,3 +162,41 @@ alcance de `/site/{file}`) · `/radio-pro` → 200 **sem** a curadoria.
 
 **Nada pendente desta entrega.** Fase 5 restante (5 `ecossistema-*`) segue
 só com ordem dele (regra 26).
+
+---
+
+## 5. "card tocando agora: próxima e ouvintes confunde com a curiosidade" — cores (14h0x)
+
+**Ordem do dono (fechando o dia):** *"card tocando agora: proxima e
+ouvintes confunde com a curiosidade. coloque cores para distinguir. sabe
+quao as cores estao listadas em conhecimento?"* — sim: a fonte é
+`conhecimento/cores_sistema.md` (5 canônicas + 6 secundárias com semântica
+fixa), usada aqui.
+
+**Medido:** as três linhas do `#agoraCard` (`#agoraCurio`, `#agoraProxima`,
+`#ouvintes`) estavam **todas em `var(--muted)`** — mesmo tom, mesma
+tamanho≈, por isso a confusão.
+
+**Escolha pela semântica do manual:**
+| Linha | Cor | Por quê |
+|---|---|---|
+| curiosidade | `--muted` (neutra) | é o texto do momento — continua de fundo |
+| **Próxima** | `--ciano` `#06B6D4` (secundária "Ciano Dados") | info neutra/dados — o manual define Ciano = "telemetria, info neutra" |
+| **Ouvintes** | `--sucesso` `#00D47E` (Verde Sistema) | "online" e "métricas positivas" — literal |
+
+**Feito:** `--ciano` novo no `:root` do `od.css` (diretriz: "só entra no
+CSS quando efetivamente usada"; o Verde já existia como `--sucesso`), as
+duas cores trocadas no HTML + comentário citando a ordem e a fonte.
+Só cor — estrutura e JS intactos (`texto()` só mexe em `textContent`).
+
+**Guarda nova:** `test_card_tocando_agora_distingue_as_linhas_por_cor` —
+as três cores precisam ser DIFERENTES entre si (anti-regressão), hex do
+manual no od.css e `--sucesso` intacto.
+
+**Provas:** `test_radio_pro` + `test_api` **295 passed**; suíte completa
+**6516 passed / 0 failed** (+1 guarda). `/site/od.css` novo servido ao
+vivo **sem restart** (arquivo lido por requisição). Não olhei o visual no
+navegador (Chrome não instalado).
+
+**Registros:** CHANGELOG 34ª (sem bump), TODO §9, ATRIBUICOES,
+session.json, esta transcrição, txt.txt. **Autor:** OpenCode (MiMo).

@@ -336,6 +336,39 @@ class TestRotas:
         # a área do ouvinte continua inteira
         assert 'id="agoraCard"' in html and 'id="btnPedir"' in html
 
+    def test_card_tocando_agora_distingue_as_linhas_por_cor(self) -> None:
+        """16/12, ordem do dono: *"próxima e ouvintes confunde com a
+        curiosidade. coloque cores para distinguir"*.
+
+        Semântica fixa de `conhecimento/cores_sistema.md`: curiosidade
+        neutra (muted), **Próxima** em Ciano Dados (info neutra) e
+        **ouvintes** em Verde Sistema (online/métrica = `--sucesso`).
+        As três precisam ser DIFERENTES entre si — é o contrato.
+        """
+        import re
+
+        from integrations.api import server
+
+        raiz = Path(server.__file__).resolve().parents[2]
+        html = (raiz / "site" / "radio-pro.html").read_text(encoding="utf-8")
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+
+        def cor_de(id_el: str) -> str:
+            linha = next(l for l in html.splitlines() if f'id="{id_el}"' in l)
+            achado = re.search(r"color:var\(--([a-z0-9-]+)\)", linha)
+            assert achado, (id_el, linha)
+            return achado.group(1)
+
+        curio = cor_de("agoraCurio")
+        proxima = cor_de("agoraProxima")
+        ouvintes = cor_de("ouvintes")
+        assert (curio, proxima, ouvintes) == ("muted", "ciano", "sucesso")
+        assert len({curio, proxima, ouvintes}) == 3, "linhas iguais = confusão"
+        # a secundária Ciano existe no od.css com o hex do manual
+        assert "--ciano: #06B6D4" in css
+        # …e Verde Sistema continua sendo o --sucesso do sistema
+        assert "--sucesso: #00D47E" in css
+
 
 # ---------------------------------------------------------------------------
 #  2ª fonte de letra (lrclib → lyrics.ovh) — ordem do dono 04/11

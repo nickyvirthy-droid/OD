@@ -9,6 +9,39 @@
 
 ---
 
+## 16/12/2026 (14h0x) — `radio-pro`: cores no card "Tocando agora" para distinguir as linhas
+
+**Autor:** OpenCode (MiMo). Pedido do dono (fechando o dia): *"card tocando
+agora: proxima e ouvintes confunde com a curiosidade. coloque cores para
+distinguir. sabe quao as cores estao listadas em conhecimento?"* — sim, a
+paleta é `conhecimento/cores_sistema.md` e foi ela que orientou a escolha.
+
+**Feito (só cor, estrutura intacta):**
+- As três linhas do `#agoraCard` estavam **iguais em `var(--muted)`**.
+  Agora: curiosidade neutra (muted, é o texto) · **Próxima → Ciano Dados**
+  `var(--ciano)` (info neutra) · **ouvintes → Verde Sistema**
+  `var(--sucesso)` (online/métrica) — semântica fixa do manual.
+- `site/od.css`: `--ciano: #06B6D4` no `:root` (única secundária nova em
+  uso, como a diretriz manda; o Verde já existia como `--sucesso`).
+- Comentário no HTML citando a ordem e a fonte das cores.
+
+**Guarda:** `tests/test_radio_pro.py::test_card_tocando_agora_distingue_
+as_linhas_por_cor` — as três cores diferentes entre si, hex do manual no
+od.css, `--sucesso` intacto.
+
+**Provas:** suíte completa **6516 passed / 0 failed** (+1 guarda);
+`/site/od.css` novo já servido ao vivo **sem restart** (arquivo lido por
+requisição). Não olhei o visual no navegador (sem Chrome).
+
+**Arquivos:** `site/radio-pro.html`, `site/od.css`,
+`tests/test_radio_pro.py`, `docs/CHANGELOG.md` (34ª),
+`docs/ANALISE_SISTEMA_TODO.md` (§9), `iniciar/session.json`, transcrição
+16/12 (§5), esta entrada.
+
+**Estado:** commit + push; nada pendente desta entrega.
+
+---
+
 ## 16/12/2026 (11h2x) — `radio-pro`: cores do tema + curadoria em página própria
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"vamos para rádio-pro, somente

@@ -886,6 +886,14 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       rádios 280 passed / 4 skipped, `test_api` 234 passed. **Fase 5
       restante: as 5 `ecossistema-*`** (geradas — ainda só com ordem
       dele, regra 26).
+      **16/12 (fechamento, 2ª ordem do dia):** card "Tocando agora" ganhou
+      cores para distinguir as linhas (*"próxima e ouvintes confunde com a
+      curiosidade. coloque cores para distinguir"*) — curiosidade neutra
+      (muted), **Próxima em Ciano Dados** (`--ciano` novo no od.css) e
+      **ouvintes em Verde Sistema** (`--sucesso`), semântica fixa de
+      `conhecimento/cores_sistema.md`; guarda
+      `test_card_tocando_agora_distingue_as_linhas_por_cor`; suíte
+      **6516 passed / 0 failed** (CHANGELOG 34ª).
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

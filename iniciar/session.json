@@ -9609,7 +9609,7 @@
     "pendente_ordem": "Apagar as pastas abertas Nicky Locutor/ e backups/ (liberam ~3,2 GB) para deixar so compactados. E a UNICA copia desses dados => so com ordem explicita (regra 7).",
     "hd": "Montada em /mnt/backups, NAO desmontada (o dono esta conferindo)."
   },
-  "updated_at": "2026-12-16T13:35:00-03:00",
+  "updated_at": "2026-12-16T14:05:00-03:00",
   "pastas_abertas_apagadas_hd_2026_12_14": "14/12/2026 16:23: por ordem do dono, apagadas as pastas abertas 000/Nicky Locutor/ e 000/backups/ da HD (/mnt/backups/Servidor/analise_2026-12-14). Antes de apagar: 7z l confirmou Nicky Locutor.7z (10377 linhas de indice) e backups.7z (82). Prova anterior: extracao + diff -r = 0 diferencas nas duas. Restaram so os 5 arquivos compactados em 000/. Espaco livre na HD: 471G -> 474G (3,0 GiB liberados). LEIA-ME.txt atualizado.",
   "hd_backups_desmontada_2026_12_14": "14/12/2026 16:27: HD Backups (/dev/sdd1) desmontada de /mnt/backups com o SUDO_PASSWORD do .env por pipe (sudo -S), rc=0. `mount | grep backups` nao mostra nada e /mnt/backups esta vazio. Estado final da copia: Servidor/analise_2026-12-14/ com 5 arquivos compactados em 000/, LEIA-ME.txt, google-services.json e 3 MEGA-CHAVEDERECUPERACAO. HD pode ser desconectada com seguranca.",
   "pasta_3d_midia_para_arquivos_2026_12_15": "15/12/2026: pasta /home/alex/Midia/3D (1,2G, 349 itens: 3D_FDM, Laser, Software, 278 arquivos) movida para /home/alex/Arquivos/3D a pedido do dono. Copia feita com rsync -a (rc=0, 1.277.066.227 bytes), conferida com rsync -a -n -i --delete sem diferencas e 349/349 itens; fonte removida (rm -rf). Livre: Midia 357G -> 358G; Arquivos 65G -> 63G (93% usados).",
@@ -9645,5 +9645,23 @@
     ],
     "em_aberto": "NADA pendente desta entrega: restart do od-core AUTORIZADO pelo dono ('pode reiniciar') e FEITO 16/12 13:21 (MainPID 4034418, NRestarts 0, journal -p err vazio, /health up 37/37). Prova ao vivo das 3 portas: anonimo 302 /chat?next=/radio-curadoria, conta comum 302 /radio-pro, admin 200 com os cards (48671 B); /site/radio-curadoria.html 404; /radio-pro 200 sem curadoria. Sessoes de teste apagadas.",
     "proxima_sequencia": "Entrega fechada. Fase 5 restante (5 ecossistema-*) continua so com ordem do dono (regra 26)."
+  },
+  "radio_pro_card_cores_2026_12_16": {
+    "updated_at": "2026-12-16T14:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (16/12, fechando): 'card tocando agora: proxima e ouvintes confunde com a curiosidade. coloque cores para distinguir. sabe quao as cores estao listadas em conhecimento?'",
+    "feito": "As 3 linhas do #agoraCard estavam todas em var(--muted). Agora: curiosidade neutra (muted), Proxima em Ciano Dados var(--ciano) #06B6D4 (info neutra) e ouvintes em Verde Sistema var(--sucesso) #00D47E (online/metrica) — semantica fixa de conhecimento/cores_sistema.md. od.css ganhou --ciano no :root (unica secundaria nova em uso, diretriz 'so entra quando usada'); so cor, estrutura e JS intactos.",
+    "guarda": "tests/test_radio_pro.py::test_card_tocando_agora_distingue_as_linhas_por_cor (3 cores diferentes entre si + hex do manual + --sucesso intacto)",
+    "prova": "test_radio_pro + test_api 295 passed; suite completa 6516 passed / 0 failed (+1 guarda). /site/od.css novo servido ao vivo SEM restart (arquivo lido por requisicao). Nao olhado no navegador (sem Chrome).",
+    "arquivos": [
+      "site/radio-pro.html",
+      "site/od.css",
+      "tests/test_radio_pro.py",
+      "docs/CHANGELOG.md (34a)",
+      "docs/ANALISE_SISTEMA_TODO.md (9)",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-16_conversa_omegadrakon.md"
+    ],
+    "em_aberto": "Nada. Dia fechado; fase 5 restante (5 ecossistema-*) segue so com ordem do dono (regra 26)."
   }
 }

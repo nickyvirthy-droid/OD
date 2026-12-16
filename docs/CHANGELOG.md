@@ -12,6 +12,31 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — `radio-pro`: CORES NO CARD "TOCANDO AGORA" PARA DISTINGUIR AS LINHAS (sem bump) 🜄 (2026-12-16, 34ª parte)
+
+**Origem:** ordem do dono (16/12, fechando o dia): *"card tocando agora:
+proxima e ouvintes confunde com a curiosidade. coloque cores para
+distinguir. sabe quao as cores estao listadas em conhecimento?"* — sim, a
+paleta está em `conhecimento/cores_sistema.md` e foi ela que orientou a
+escolha (semântica fixa: Ciano=dados/info, Verde=online/métrica).
+
+- **`site/radio-pro.html` (card `#agoraCard`):** as três linhas estavam
+  **iguais em `var(--muted)`**. Agora: **curiosidade neutra** (muted — é o
+  texto do momento), **Próxima em Ciano Dados** `var(--ciano)` (info
+  neutra) e **ouvintes em Verde Sistema** `var(--sucesso)` (online,
+  métrica positiva). Só cor mudou; estrutura e JS intactos.
+- **`site/od.css`:** `--ciano: #06B6D4` no `:root` — a única secundária
+  nova a entrar no CSS (a diretriz do manual: "só entra quando
+  efetivamente usada"; o Verde já existia como `--sucesso`).
+- **Guarda:** `test_card_tocando_agora_distingue_as_linhas_por_cor` — as
+  três cores precisam ser diferentes entre si (contrato anti-regressão),
+  hex do manual e `--sucesso` intacto.
+- **Provas:** suíte completa **6516 passed / 0 failed** (+1 guarda);
+  `/site/od.css` novo servido ao vivo **sem restart** (arquivo lido por
+  requisição). **Não olhei o visual no navegador** (Chrome não instalado).
+- **Registros:** TODO §9, ATRIBUICOES, session.json, transcrição 16/12
+  §5, txt.txt, Telegram. **Autor:** OpenCode (MiMo).
+
 ## [1.48.1] — `radio-pro`: CORES DO TEMA E CURADORIA EM PÁGINA PRÓPRIA (sem bump) 🜄 (2026-12-16, 33ª parte)
 
 **Origem:** ordem do dono (16/12): *"vamos para rádio-pro, somente melhoria
