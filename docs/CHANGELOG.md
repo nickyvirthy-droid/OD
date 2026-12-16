@@ -40,10 +40,21 @@ acessível pelo menu adm"*.
   kicker azul, focus ring `--focus-ring`).
 - **Provas:** rádios **280 passed / 4 skipped**; `test_api` **234
   passed** (164 rotas, menu na ordem certa, ícones par). Suíte completa
-  no commit. A trava de reescrita maciça (regra 24) acionou pelo corte de
-  74% do `radio-pro` — escape documentado `OD_TRAVA_OFF=1` usado **com o
-  registro obrigatório em `iniciar/ATRIBUICOES.md`** (a reescrita é a
-  própria ordem do dono: mover a curadoria para página separada).
+  no commit (**6515 passed / 0 failed**). A trava de reescrita maciça
+  (regra 24) acionou pelo corte de 74% do `radio-pro` — escape
+  documentado `OD_TRAVA_OFF=1` usado **com o registro obrigatório em
+  `iniciar/ATRIBUICOES.md`** (a reescrita é a própria ordem do dono:
+  mover a curadoria para página separada).
+- **Deploy:** restart do `od-core` **autorizado pelo dono e FEITO 16/12
+  13:21** (MainPID 4034418, NRestarts 0, `journal -p err` vazio) e
+  prova ao vivo das 3 portas da rota: anônimo → 302
+  `/chat?next=/radio-curadoria` · conta comum → 302 `/radio-pro` ·
+  admin → **200** com o HTML dos cards (48671 B, `#curadoriaCard` +
+  `#qtPlayer`); `/site/radio-curadoria.html` → **404** (fora do
+  alcance de `/site/{file}`); `/radio-pro` → 200 sem a curadoria;
+  `/health` **up 37/37** (o degraded de latência nos primeiros minutos
+  era o aquecimento — p95 estabilizou em 15 ms). Sessões de teste
+  emitidas na conferência foram apagadas em seguida.
 - **Registros:** TODO §9, ATRIBUICOES, session.json, transcrição 16/12
   §4, txt.txt. **Autor:** OpenCode (MiMo).
 

@@ -147,6 +147,18 @@ trava).
 **Registros:** CHANGELOG 33ª (sem bump), TODO §9, ATRIBUICOES, session.json,
 esta transcrição, txt.txt. **Autor:** OpenCode (MiMo).
 
-**Pendente dele:** restart do `od-core` para a rota `/radio-curadoria` ao
-vivo (deploy exige autorização explícita — regra 7). Até lá o item do menu
-aparece, mas a rota nova só responde depois do restart.
+**Deploy (regra 7):** dono autorizou (*"pode reiniciar"*) → `systemctl --user
+restart od-core` **FEITO 16/12 13:21** (MainPID 4034418, NRestarts 0,
+`journal -p err` vazio, `/health` **up 37/37** — o degraded de latência dos
+primeiros minutos era o aquecimento pós-boot, p95 estabilizou em 15 ms).
+
+**Prova ao vivo das 3 portas** (sessões emitidas no mesmo banco do serviço
+com `UserStore._create_session` e apagadas com `logout` em seguida):
+anônimo → 302 `/chat?next=/radio-curadoria` · conta comum (`teste`) → 302
+`/radio-pro` · admin (`alex`, dono por `OD_OWNER_USERNAME`) → **200
+text/html** com os cards (48671 B: `#curadoriaCard`, `#qtPlayer`, migalha
+"← Área do ouvinte") · `/site/radio-curadoria.html` → **404** (fora do
+alcance de `/site/{file}`) · `/radio-pro` → 200 **sem** a curadoria.
+
+**Nada pendente desta entrega.** Fase 5 restante (5 `ecossistema-*`) segue
+só com ordem dele (regra 26).

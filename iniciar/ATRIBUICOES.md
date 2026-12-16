@@ -51,13 +51,20 @@ arquivos e motivo nesta entrada e no `session.json`.
 `docs/ANALISE_SISTEMA_TODO.md` (§9), `iniciar/session.json`, transcrição
 16/12 (§4), esta entrada.
 
-**Estado:** commit + push feitos; **rota `/radio-curadoria` no ar depende de
-restart do `od-core` (autorização do dono pendente)** — até lá o menu adm
-aparece mas a rota nova não responde (o serviço antigo não a conhece).
+**Estado:** commit `adc531f` pushado; **restart do `od-core` AUTORIZADO PELO
+DONO ("pode reiniciar") e FEITO 16/12 13:21** — MainPID 4034418, NRestarts 0,
+`journal -p err` vazio, `/health` **up 37/37** (degraded de latência dos
+primeiros minutos era aquecimento pós-boot; p95 estabilizou em 15 ms).
 
-**Próximo passo exato:** com autorização dele, `systemctl --user restart
-od-core` + conferir `/radio-curadoria` ao vivo com sessão de admin. Fase 5
-restante (5 `ecossistema-*`) segue só com ordem dele (regra 26).
+**Prova ao vivo das 3 portas** (sessões emitidas no mesmo banco do serviço e
+apagadas em seguida): anônimo → 302 `/chat?next=/radio-curadoria` · conta
+comum → 302 `/radio-pro` · admin (`alex`) → **200 text/html** com os cards
+(48671 B, `#curadoriaCard` + `#qtPlayer` + migalha de volta); `/site/
+radio-curadoria.html` → **404** (fora do alcance de `/site/{file}`);
+`/radio-pro` → 200 **sem** a curadoria.
+
+**Próximo passo exato:** nada pendente desta entrega. Fase 5 restante (5
+`ecossistema-*`) segue só com ordem dele (regra 26).
 
 ---
 
