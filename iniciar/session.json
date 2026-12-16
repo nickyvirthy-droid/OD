@@ -8769,15 +8769,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 4807,
-      "commit": "ca20999",
-      "branch": "master",
-      "iniciado_em": "2026-12-02T14:35:47-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 99721,
       "commit": "761dba0",
       "branch": "master",
@@ -9044,6 +9035,15 @@
       "commit": "ec84be4",
       "branch": "master",
       "iniciado_em": "2026-12-16T15:32:37-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 7838,
+      "commit": "bf5656b",
+      "branch": "master",
+      "iniciado_em": "2026-12-16T15:57:25-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
@@ -9763,6 +9763,22 @@
       "txt.txt"
     ],
     "next": "Proximas paginas do menu em A-Z: Legado, Loja, Marketplace, ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar/ordenar.",
+    "em_aberto": "Nada desta entrega."
+  },
+  "chat_menu_do_site_2026_12_16": {
+    "updated_at": "2026-12-16T16:10:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (16/12): 'o chat tem um menu diferente. quero o mesmo do site, ele e uma pagina normal'.",
+    "feito": "1) _CHAT_PAGE_HTML (integrations/api/server.py): carrega fontes do site (Orbitron+Montserrat) e /site/od.css antes do <style> proprio; nav do topo + #navPanel vazio + rodape canonico + botao toTop + <script src=/site/od-nav.js>; app em #chat-app (calc(100dvh - 62px)) e body com 62px da nav fixa; overrides para o od.css nao mexer no header/h2 do chat; Inter mantida. 2) site/admin.js: iniciar() sai sem montar barra/player quando window.odRadio && #navPanel existem (o formato Orion duplicava a radio no /chat). 3) testes: test_chat_e_pagina_normal_com_o_mesmo_menu_do_site (novo), test_painel_servido_com_icones (fim de script 3), test_chat_mantem_a_barra_no_formato (janela 900).",
+    "provas": {
+      "test_api": "237 passed",
+      "suite_completa": "6519 passed / 24 skipped / 0 failed",
+      "restart": "od-core MainPID 7838, NRestarts 0, /health up 37/37, journal -p err vazio",
+      "chrome": "1360x900 e 390x844: barra lateral do site (menu A-Z) com 1 player Radio, 1 aside#odLateral, nav do topo, gate do chat; 0 erros"
+    },
+    "commits": ["bf5656b", "796dc7c"],
+    "registros": ["docs/CHANGELOG.md (38a)", "docs/ANALISE_SISTEMA_TODO.md (9)", "docs/PENDENCIAS.md", "iniciar/session.json", "iniciar/ATRIBUICOES.md", "iniciar/2026-12-16_conversa_omegadrakon.md (secao 11)", "txt.txt"],
+    "next": "Proximas paginas do menu em A-Z: Legado, Loja, Marketplace, ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar.",
     "em_aberto": "Nada desta entrega."
   }
 }

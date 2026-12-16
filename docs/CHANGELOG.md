@@ -12,6 +12,38 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Chat (`/chat`): vira página normal do site, com o mesmo menu (sem bump) 🜄 (2026-12-16, 38ª parte)
+
+**Origem:** ordem do dono (16/12): *"o chat tem um menu diferente. quero o
+mesmo do site, ele é uma pagina normal"* — o Chat tinha só o cabeçalho
+próprio e a barra lateral do painel (3 itens: Painel/Chat/Site), fora do
+frame do site.
+
+**Entregue (`_CHAT_PAGE_HTML`, `integrations/api/server.py`):**
+- **Frame canônico do site:** carrega `Orbitron`+`Montserrat` e
+  `/site/od.css` **antes** do `<style>` próprio (que continua vencendo);
+  nav do topo (`brand` + ⋮), contêiner vazio `#navPanel`, rodapé canônico,
+  botão ↑ e `<script src="/site/od-nav.js">` — o MESMO menu A-Z do site
+  (âncoras → Avatares → Chat → … → Admin → Baixar APK) e a mesma barra
+  lateral, com a rádio no menu.
+- **Layout:** `body` com 62px de respiro para a nav fixa; o app do chat
+  vive em `#chat-app` (`calc(100dvh - 62px)`) e o rodapé rola abaixo.
+  O CSS do site é neutralizado onde o chat é diferente (`header` sem o
+  padding/centro do `od.css`, `h2` do gate/welcome em Inter e sem
+  maiúsculas forçadas). Fonte Inter mantida (pedido anterior do dono).
+- **Sem barra/player duplicados:** o `site/admin.js` (formato Órion)
+  pulava no `/chat` só se não houvesse barra — com o menu do site na
+  página ele montava uma 2ª rádio na barra. Agora `iniciar()` sai sem
+  montar nada quando `window.odRadio` (od-nav.js) e `#navPanel` existem.
+- **Guardas:** `test_chat_e_pagina_normal_com_o_mesmo_menu_do_site` (frame,
+  ordem nav → app → rodapé, marcas do chat preservadas, trava do
+  admin.js) e `test_painel_servido_com_icones` atualizado (`</script>` 3).
+- **Provas:** `tests/test_api.py` **237 passed**; suíte completa **6519
+  passed / 24 skipped / 0 failed**; restart verde do `od-core` (MainPID
+  **7838**, NRestarts 0, `/health` `up` 37/37, `journal -p err` vazio);
+  Chrome headless 1360×900 e 390×844: barra lateral do site com 1 player
+  ("Rádio"), 1 `aside#odLateral`, nav do topo e gate do chat; 0 erros.
+
 ## [1.48.1] — Chat (`/chat`): carrega a fonte Inter e usa só a paleta oficial (sem bump) 🜄 (2026-12-16, 37ª parte)
 
 **Origem:** ordem do dono (16/12), continuando as **páginas do menu** em A-Z

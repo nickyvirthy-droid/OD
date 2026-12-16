@@ -388,3 +388,43 @@ próprio (o CSS do formato Órion injetado pelo `_com_tema` fica fora).
 `session.json` (`chat_fonte_cores_2026_12_16`), `ATRIBUICOES.md`, `txt.txt`,
 Telegram. **Próximas páginas do menu (A-Z): Legado, Loja, Marketplace,
 ProtoMaps, Rádio Nicky, Verificar peça.**
+
+---
+
+## 11. Páginas do menu — Chat vira página normal do site, com o mesmo menu (16h10)
+
+**Ordem do dono:** *"o chat tem um menu diferente. quero o mesmo do site, ele
+é uma pagina normal"* — o Chat tinha o cabeçalho próprio e a barra lateral do
+painel (Painel/Chat/Site), fora do frame do site. **Autor:** Freebuff (Buffy).
+
+**O que mudou:**
+- **`_CHAT_PAGE_HTML` (`integrations/api/server.py`):** carrega fontes do
+  site (Orbitron+Montserrat) e `/site/od.css` **antes** do `<style>` próprio
+  (que segue vencendo); ganha a nav do topo (marca + ⋮), `#navPanel` vazio,
+  rodapé canônico, botão ↑ e `<script src="/site/od-nav.js">` — o mesmo menu
+  A-Z e a mesma barra lateral do site, com o player da rádio no menu. O app
+  do chat vive em `#chat-app` (`calc(100dvh - 62px)`) e o rodapé rola abaixo;
+  overrides neutralizam o `od.css` no `header` e nos `h2` do gate/welcome.
+  Fonte Inter mantida (pedido anterior).
+- **`site/admin.js`:** `iniciar()` sai sem montar barra/player quando
+  `window.odRadio` (od-nav.js) e `#navPanel` existem — antes o formato Órion
+  montava uma 2ª rádio na barra do `/chat` (medido: 2 controles na barra).
+- **Testes:** guarda nova `test_chat_e_pagina_normal_com_o_mesmo_menu_do_site`
+  (frame, ordem nav → app → rodapé, marcas do chat preservadas, trava do
+  admin.js); `test_painel_servido_com_icones` (`</script>` 3) e
+  `test_chat_mantem_a_barra_no_formato` (janela 900) atualizados.
+
+**Provas:** `test_api.py` **237 passed**; suíte completa **6519 passed / 24
+skipped / 0 failed**; restart verde do `od-core` (MainPID **7838**, NRestarts
+0, `/health` `up` 37/37, `journal -p err` vazio); Chrome headless 1360×900 e
+390×844: barra lateral do site (menu A-Z, 1 player Rádio, 1 `aside`), nav do
+topo e gate do chat; 0 erros. Commits `bf5656b` (código) e `796dc7c` (2ª
+barra/player).
+
+**Registros:** `docs/CHANGELOG.md` (38ª parte, sem bump),
+`docs/ANALISE_SISTEMA_TODO.md` §9, `docs/PENDENCIAS.md` (nº 13),
+`iniciar/session.json` (`chat_menu_do_site_2026_12_16`), esta transcrição,
+`ATRIBUICOES.md`, `txt.txt`.
+
+**Próximas páginas do menu (A-Z):** Legado, Loja, Marketplace, ProtoMaps,
+Rádio Nicky, Verificar peça — aguardando o dono apontar.

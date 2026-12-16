@@ -8370,3 +8370,11 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Intenção:** pedido do dono: página "um pouco apagada"; usar as cores primária (azul #0088FF) e secundária (verde #00D47E) de `conhecimento/cores_sistema.md`, respeitando a regra de no máximo 1 secundária por tela.
 - **Prova:** `tests/test_api.py` 234 passed; `/site/avatares.html` 200 e `/site/od.css` com o bloco `.avatares` ao vivo. Visual não conferido no navegador (Chrome não instalado).
 - **Estado:** entregue; aguardando o dono olhar e dizer o que mais muda.
+
+## Site "páginas do menu" — Chat vira página normal do site, com o mesmo menu (16/12/2026)
+
+- **Autor:** Freebuff (Buffy).
+- **Modificados:** `integrations/api/server.py` (`_CHAT_PAGE_HTML`), `site/admin.js` (pula barra/player quando o menu do site já está na página), `tests/test_api.py` (guarda nova + 2 ajustes), `docs/CHANGELOG.md` (38ª parte), `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 13), `iniciar/session.json`, `iniciar/2026-12-16_conversa_omegadrakon.md` (§11), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção:** pedido do dono: *"o chat tem um menu diferente. quero o mesmo do site, ele é uma pagina normal"*. O `/chat` passou a carregar `od.css`, a nav do topo, `#navPanel` + `od-nav.js` (menu A-Z e barra lateral com a rádio), rodapé e botão ↑; o app do chat fica em `#chat-app` abaixo da nav fixa de 62px.
+- **Prova:** `tests/test_api.py` 237 passed; suíte completa 6519 passed / 24 skipped / 0 failed; restart verde (`od-core` MainPID 7838, `/health` 37/37, journal sem erros); Chrome headless 1360×900 e 390×844 com o menu do site e 1 player de rádio.
+- **Estado:** entregue (commits `bf5656b`, `796dc7c`); aguardando o dono apontar a próxima página do menu (Legado, Loja, Marketplace, ProtoMaps, Rádio Nicky, Verificar peça).

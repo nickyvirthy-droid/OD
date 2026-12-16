@@ -919,6 +919,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `test_chat_carrega_inter_e_usa_so_a_paleta_oficial`, suíte **6518
       passed**, restart verde (MainPID 4173325). **Próximas do menu (A-Z):
       Legado, Loja, Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.**
+      **16/12 (38ª) — `Chat` vira página normal do site** (ordem do dono:
+      *"o chat tem um menu diferente. quero o mesmo do site, ele é uma
+      pagina normal"*): `_CHAT_PAGE_HTML` ganha o frame canônico — `od.css`
+      + fontes do site antes do `<style>` próprio, nav do topo + `#navPanel`
+      vazio, rodapé, ↑ e `od-nav.js` (mesmo menu A-Z e barra lateral com a
+      rádio); app em `#chat-app` (62px da nav fixa) e rodapé abaixo;
+      `site/admin.js` não monta 2ª barra/player quando o menu do site já
+      está na página; guarda nova `test_chat_e_pagina_normal_com_o_mesmo_menu_do_site`,
+      suíte **6519 passed**, restart verde (MainPID 7838). **Próximas do
+      menu (A-Z): Legado, Loja, Marketplace, ProtoMaps, Rádio Nicky,
+      Verificar peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases
