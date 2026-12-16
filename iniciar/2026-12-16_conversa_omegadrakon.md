@@ -200,3 +200,50 @@ navegador (Chrome não instalado).
 
 **Registros:** CHANGELOG 34ª (sem bump), TODO §9, ATRIBUICOES,
 session.json, esta transcrição, txt.txt. **Autor:** OpenCode (MiMo).
+
+---
+
+## 6. Regressão do Chrome + inventário do computador em `conhecimento/` (14h3x)
+
+**Ordem do dono:** *"voce esta regredindo também, tem o chrome instalado no
+sistema, voce ja sabe disso, coloque no conhecimento, aproveite e já
+analise todo o computador e veja todos os programas instalados"*.
+
+**A regressão (regra 25):** escrevi "não olhei no navegador (Chrome não
+instalado)" duas vezes no CHANGELOG de 16/12 — mas o CHANGELOG de 02/12
+já tinha corrigido isso e o binário estava em `~/.cache/ms-playwright/`.
+Esqueci uma correção já feita e reafirmi o erro. Corrigido em dois
+arquivos de `conhecimento/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `conhecimento/navegador_chrome.md` (novo) | binário (Chrome for Testing 156), receita headless com **`--no-sandbox` obrigatório** (Ubuntu 24.04/AppArmor mata o processo), receita de **login via CDP** (sessão mintida no banco + apagada), usos do dia a dia |
+| `conhecimento/computador.md` (novo) | inventário completo do computador |
+
+**O que o Chrome mostrou (fechando a 34ª):** screenshot real do card +
+medição de pixels — Próxima `rgb(0,144,160)` ciano, ouvintes
+`rgb(0,160,80)` verde, curiosidade cinza: **as três cores provadas
+visualmente**. Geometria da lateral medida via `getBoundingClientRect` —
+suspeita de "conteúdo passando por baixo da lateral" **refutada**
+(lateral x=0..236, nav x=236, card x=272).
+
+**Inventário do computador (destaques de `computador.md`):**
+- Ubuntu 24.04.5 LTS, i5-6500 (4 threads), 7,7 GiB RAM, GPU integrada
+  Intel HD 530 (sem NVIDIA).
+- **3 discos: `/` 84% cheio (37 G livres) e Midia 84% (145 G)** — atenção
+  registrada; Arquivos 41%.
+- Toolchains: Python 3.12, Node 22, Flutter (ago/2026) + Android SDK,
+  JDK 17 portátil em `.tools/`, Docker 29, ffmpeg 6.1; sem Go/Rust/PHP.
+- 15 `.desktop` — **todos terminal** (vim, zutty, htop, byobu, Cheese,
+  ImageMagick…): sem navegador gráfico, sem LibreOffice/VLC.
+- Docker: **26 imagens / 19 containers** (AzuraCast, stack
+  Grafana/Loki/Tempo/Prometheus, Vaultwarden, Home Assistant, Kiwix,
+  Calibre…; 4 parados há 4 dias).
+- Serviços **user**: `od-core` (API 8000 + Telegram), `od-llm`
+  (llama-server qwen2.5-coder-3b), `od-azura-proxy`, `od-migracao-temp`.
+
+**Provas:** suíte completa **6516 passed / 0 failed** (inalterada — só
+arquivos novos de conhecimento). **Restart nenhum.** Commit + push.
+
+**Registros:** CHANGELOG 35ª (sem bump), TODO §9, ATRIBUICOES,
+session.json, esta transcrição, txt.txt. **Autor:** OpenCode (MiMo).

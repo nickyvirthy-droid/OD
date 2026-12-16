@@ -9,6 +9,50 @@
 
 ---
 
+## 16/12/2026 (14h3x) — Regressão corrigida: Chrome + inventário do computador em `conhecimento/`
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"voce esta regredindo também,
+tem o chrome instalado no sistema, voce ja sabe disso, coloque no
+conhecimento, aproveite e já analise todo o computador e veja todos os
+programas instalados"*.
+
+**O erro (regra 25):** escrevi "não olhei no navegador (Chrome não
+instalado)" **duas vezes** na 34ª — mas o CHANGELOG de 02/12 já tinha
+corrigido isso (*"o Chromium do Playwright roda headless — não há é
+display"*) e o binário estava em `~/.cache/ms-playwright/`. Regressão de
+conhecimento: informação já resolvida foi esquecida e reafirmada.
+
+**Feito:**
+- `conhecimento/navegador_chrome.md` (novo): binário (Chrome for Testing
+  156), receita headless com `--no-sandbox` **obrigatório** (Ubuntu
+  24.04/AppArmor: `No usable sandbox!` — medido em 16/12, foi o que
+  travou o primeiro screenshot), receita de página com login via CDP
+  (sessão emitida no banco do serviço + `store.logout` no fim).
+- `conhecimento/computador.md` (novo): inventário completo — Ubuntu
+  24.04.5, i5-6500, 7,7 GiB, GPU integrada, **3 discos (2 a 84% — `/` com
+  37 G livres)**, toolchains (Python 3.12/Node 22/Flutter+Android/JDK 17
+  portátil/Docker 29/ffmpeg), 15 `.desktop` (todos terminal — sem
+  navegador gráfico), 26 imagens / 19 containers Docker, serviços user
+  `od-core`/`od-llm`/`od-azura-proxy`.
+- **Prova visual das cores (fecha a 34ª):** screenshot real via Chrome
+  headless + medição de pixels — Próxima `rgb(0,144,160)` ciano, ouvintes
+  `rgb(0,160,80)` verde, curiosidade cinza; geometria da lateral medida
+  via `getBoundingClientRect` (tudo à direita da lateral, suspeita de
+  "conteúdo por baixo" **refutada** — x=236 lateral, card x=272).
+
+**Provas:** suíte completa **6516 passed / 0 failed** (inalterada — nada
+de código mudou). **Restart nenhum** (só arquivos novos em
+`conhecimento/`).
+
+**Arquivos:** `conhecimento/navegador_chrome.md`,
+`conhecimento/computador.md`, `docs/CHANGELOG.md` (35ª),
+`docs/ANALISE_SISTEMA_TODO.md` (§9), `iniciar/session.json`, transcrição
+16/12 (§6), esta entrada.
+
+**Estado:** commit + push; nada pendente.
+
+---
+
 ## 16/12/2026 (14h0x) — `radio-pro`: cores no card "Tocando agora" para distinguir as linhas
 
 **Autor:** OpenCode (MiMo). Pedido do dono (fechando o dia): *"card tocando

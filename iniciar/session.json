@@ -9609,7 +9609,7 @@
     "pendente_ordem": "Apagar as pastas abertas Nicky Locutor/ e backups/ (liberam ~3,2 GB) para deixar so compactados. E a UNICA copia desses dados => so com ordem explicita (regra 7).",
     "hd": "Montada em /mnt/backups, NAO desmontada (o dono esta conferindo)."
   },
-  "updated_at": "2026-12-16T14:05:00-03:00",
+  "updated_at": "2026-12-16T14:35:00-03:00",
   "pastas_abertas_apagadas_hd_2026_12_14": "14/12/2026 16:23: por ordem do dono, apagadas as pastas abertas 000/Nicky Locutor/ e 000/backups/ da HD (/mnt/backups/Servidor/analise_2026-12-14). Antes de apagar: 7z l confirmou Nicky Locutor.7z (10377 linhas de indice) e backups.7z (82). Prova anterior: extracao + diff -r = 0 diferencas nas duas. Restaram so os 5 arquivos compactados em 000/. Espaco livre na HD: 471G -> 474G (3,0 GiB liberados). LEIA-ME.txt atualizado.",
   "hd_backups_desmontada_2026_12_14": "14/12/2026 16:27: HD Backups (/dev/sdd1) desmontada de /mnt/backups com o SUDO_PASSWORD do .env por pipe (sudo -S), rc=0. `mount | grep backups` nao mostra nada e /mnt/backups esta vazio. Estado final da copia: Servidor/analise_2026-12-14/ com 5 arquivos compactados em 000/, LEIA-ME.txt, google-services.json e 3 MEGA-CHAVEDERECUPERACAO. HD pode ser desconectada com seguranca.",
   "pasta_3d_midia_para_arquivos_2026_12_15": "15/12/2026: pasta /home/alex/Midia/3D (1,2G, 349 itens: 3D_FDM, Laser, Software, 278 arquivos) movida para /home/alex/Arquivos/3D a pedido do dono. Copia feita com rsync -a (rc=0, 1.277.066.227 bytes), conferida com rsync -a -n -i --delete sem diferencas e 349/349 itens; fonte removida (rm -rf). Livre: Midia 357G -> 358G; Arquivos 65G -> 63G (93% usados).",
@@ -9663,5 +9663,23 @@
       "iniciar/2026-12-16_conversa_omegadrakon.md"
     ],
     "em_aberto": "Nada. Dia fechado; fase 5 restante (5 ecossistema-*) segue so com ordem do dono (regra 26)."
+  },
+  "conhecimento_chrome_computador_2026_12_16": {
+    "updated_at": "2026-12-16T14:35:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (16/12): 'voce esta regredindo tambem, tem o chrome instalado no sistema, voce ja sabe disso, coloque no conhecimento, aproveite e ja analise todo o computador e veja todos os programas instalados'",
+    "regressao": "Escrevi 'Chrome nao instalado' 2x na 34a, mas o CHANGELOG de 02/12 ja tinha corrigido (Chromium do Playwright roda headless; 'nao ha e display'). Regressao de conhecimento (regra 25).",
+    "feito": "conhecimento/navegador_chrome.md (binario Chrome for Testing 156, receita headless com --no-sandbox obrigatorio por AppArmor do Ubuntu 24.04, receita de login via CDP com sessao mintida e apagada) + conhecimento/computador.md (inventario: Ubuntu 24.04.5, i5-6500, 7.7GiB, 3 discos com 2 a 84% (/) com 37G livres, toolchains, 15 .desktop todos terminal, 26 imagens/19 containers Docker, servicos user od-core/od-llm/od-azura-proxy).",
+    "prova_visual_fechou_34a": "Screenshot real via Chrome headless + medicao de pixels: Proxima rgb(0,144,160) ciano, ouvintes rgb(0,160,80) verde, curiosidade cinza. Geometria da lateral via getBoundingClientRect: lateral 0..236, nav 236, card 272 — suspeita de conteudo por baixo REFUTADA.",
+    "prova": "Suite completa 6516 passed / 0 failed (inalterada). Restart NENHUM (so arquivos novos em conhecimento/).",
+    "arquivos": [
+      "conhecimento/navegador_chrome.md",
+      "conhecimento/computador.md",
+      "docs/CHANGELOG.md (35a)",
+      "docs/ANALISE_SISTEMA_TODO.md (9)",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-16_conversa_omegadrakon.md"
+    ],
+    "em_aberto": "Nada desta entrega. ATENCAO registrada em computador.md: / a 84% (37G livres) e Midia a 84%. Fase 5 (5 ecossistema-*) so com ordem do dono (regra 26)."
   }
 }

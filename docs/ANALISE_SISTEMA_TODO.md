@@ -894,6 +894,13 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `conhecimento/cores_sistema.md`; guarda
       `test_card_tocando_agora_distingue_as_linhas_por_cor`; suíte
       **6516 passed / 0 failed** (CHANGELOG 34ª).
+      **16/12 (35ª, correção):** "não há Chrome" era **regressão** — o
+      CHANGELOG de 02/12 já tinha corrigido; agora fixado em
+      `conhecimento/navegador_chrome.md` (binário + receita headless com
+      `--no-sandbox` + login via CDP) e `conhecimento/computador.md`
+      (inventário da máquina: 3 discos, 2 a 84%, 19 containers Docker,
+      serviços `od-core`/`od-llm`). Cores do card **provadas visualmente**
+      (screenshot + pixels: ciano/verde/cinza distintos).
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

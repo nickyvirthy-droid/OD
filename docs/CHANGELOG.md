@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — `conhecimento/`: Chrome headless + inventário do computador (sem bump) 🜄 (2026-12-16, 35ª parte)
+
+**Origem:** ordem do dono (16/12): *"voce esta regredindo também, tem o
+chrome instalado no sistema, voce ja sabe disso, coloque no conhecimento,
+aproveite e já analise todo o computador e veja todos os programas
+instalados"* — **regra 25**: o "não olhei no navegador (Chrome não
+instalado)" escrito duas vezes no dia era **regressão de conhecimento** —
+o CHANGELOG de 02/12 já tinha corrigido (*"o Chromium do Playwright roda
+headless — não há é display"*), eu tinha até o binário à mão e escrevi
+de novo "não instalado".
+
+- **`conhecimento/navegador_chrome.md` (novo):** binário
+  (`~/.cache/ms-playwright/chromium-1248/.../chrome`, Chrome for Testing
+  **156.0.8078.4**), receita headless com **`--no-sandbox` obrigatório**
+  (Ubuntu 24.04/AppArmor mata o processo com `No usable sandbox!` — medido
+  em 16/12), receita de página com **login** via CDP (cookie `od_sessao`
+  emitido no banco do serviço e apagado em seguida) e os usos do dia a dia.
+- **`conhecimento/computador.md` (novo):** inventário completo — Ubuntu
+  24.04.5, i5-6500 4 threads, 7,7 GiB RAM, GPU integrada (sem NVIDIA),
+  **3 discos com 2 em 84% de uso** (⚠ `/` com só 37 G livres), toolchains
+  (Python 3.12, Node 22, Flutter + Android SDK, JDK 17 portátil, Docker
+  29, ffmpeg 6.1), 15 `.desktop` (todos terminal — sem navegador gráfico,
+  sem LibreOffice), **26 imagens / 19 containers Docker** (AzuraCast,
+  stack Grafana/Loki/Tempo/Prometheus, Vaultwarden, Home Assistant…) e os
+  serviços `od-core`/`od-llm`/`od-azura-proxy` (user units).
+- **Prova visual das cores do card (fechando a 34ª):** screenshot real com
+  o Chrome headless (login de mentira via CDP, apagada) + **medição de
+  pixels**: Próxima ≈ `rgb(0,144,160)` (ciano), ouvintes ≈ `rgb(0,160,80)`
+  (verde), curiosidade cinza — as três distintas; geometria da lateral
+  medida via `getBoundingClientRect` (tudo à direita da lateral, x=236).
+- **Provas:** suíte completa **6516 passed / 0 failed** (inalterada);
+  árvore limpa. **Restart nenhum** (só arquivos novos em `conhecimento/`).
+- **Registros:** TODO §9, ATRIBUICOES, session.json, transcrição 16/12
+  §6, txt.txt, Telegram. **Autor:** OpenCode (MiMo).
+
 ## [1.48.1] — `radio-pro`: CORES NO CARD "TOCANDO AGORA" PARA DISTINGUIR AS LINHAS (sem bump) 🜄 (2026-12-16, 34ª parte)
 
 **Origem:** ordem do dono (16/12, fechando o dia): *"card tocando agora:
