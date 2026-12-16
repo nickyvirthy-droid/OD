@@ -4699,13 +4699,16 @@ _CHAT_PAGE_HTML = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OmegaDrakon — Chat</title>
 <link rel="icon" href="/site/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: dark;
     --bg: #0A0A0A; --bg2: #111111; --bg3: #171717;
     --text: #F2F2F2; --muted: #9aa3b2; --border: #2C2C2C;
     --accent: #0088FF; --accent-glow: rgba(0,136,255,0.2);
-    --user-bg: #1a3a7a; --od-bg: #171717;
+    --user-bg: var(--accent); --od-bg: #171717;  /* Azul Elétrico (manual, --bolha-eu-bg do od.css) */
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -4791,7 +4794,7 @@ _CHAT_PAGE_HTML = """<!doctype html>
     background: var(--bg2); color: var(--text);
   }
   .approval button.primary {
-    background: var(--accent); color: #000; border-color: var(--accent);
+    background: var(--accent); color: var(--bg); border-color: var(--accent);
   }
   .approval button.danger { color: #FF0000; }
   .approval button:disabled { opacity: 0.5; cursor: default; }
@@ -4830,7 +4833,7 @@ _CHAT_PAGE_HTML = """<!doctype html>
   #text:focus { border-color: var(--accent); }
   #send {
     padding: 10px 20px; border-radius: 10px; font-size: 0.9rem; font-weight: 600;
-    border: none; background: var(--accent); color: #000; cursor: pointer;
+    border: none; background: var(--accent); color: var(--bg); cursor: pointer;
     transition: all 0.2s; white-space: nowrap;
   }
   #send:hover { box-shadow: 0 0 20px var(--accent-glow); }
@@ -4843,7 +4846,7 @@ _CHAT_PAGE_HTML = """<!doctype html>
   }
   #mic:hover { border-color: var(--accent); }
   #mic.rec {
-    background: #FF0000; border-color: #FF0000; color: #fff;
+    background: #FF0000; border-color: #FF0000; color: var(--text);
     animation: mic-pulse 1.2s infinite;
   }
   @keyframes mic-pulse {
@@ -4868,7 +4871,7 @@ _CHAT_PAGE_HTML = """<!doctype html>
   }
   #gate button {
     padding: 10px; border-radius: 10px; font-size: 0.95rem; font-weight: 600;
-    border: none; background: var(--accent); color: #000; cursor: pointer;
+    border: none; background: var(--accent); color: var(--bg); cursor: pointer;
   }
   #gate button:hover { box-shadow: 0 0 20px var(--accent-glow); }
   #err, #err2, #err3 { color: #FF0000; font-size: 0.82rem; min-height: 18px; }

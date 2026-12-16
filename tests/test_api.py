@@ -753,6 +753,26 @@ class TestAPIPublicEndpoints:
                 )
             assert check.returncode == 0, check.stderr.decode()[:400]
 
+    def test_chat_carrega_inter_e_usa_so_a_paleta_oficial(self, serve, tmp_path: Path) -> None:
+        """16/12/2026 (ordem do dono, paginas do menu): o /chat declara a fonte
+        Inter mas nao carregava (mesmo defeito do legado na fase 4) e tinha
+        cores fora do manual (--user-bg #1a3a7a, #000 e #fff). Agora carrega a
+        Inter e as cores sao da paleta oficial (Azul Eletrico na bolha do
+        usuario, Preto Profundo no texto sobre o azul, Branco Tecnico no btn)."""
+        import re as _re
+        srv = serve(make_orch(tmp_path))
+        status, body, _h = _request(srv.bound_port, "GET", "/chat")
+        assert status == 200
+        assert b"fonts.googleapis.com/css2?family=Inter" in body
+        assert b"--user-bg: var(--accent)" in body
+        # Só o <style> PRÓPRIO do /chat: o _com_tema injeta depois o CSS
+        # compartilhado do formato Órion (fora do escopo desta guarda).
+        html = body.decode()
+        estilo = _re.search(r"<style>(.*?)</style>", html, _re.S).group(1).lower()
+        assert "#1a3a7a" not in estilo
+        assert not _re.search(r"#fff\b", estilo)
+        assert not _re.search(r"#000\b", estilo)
+
     def test_painel_pages_js_compiles(self, serve, tmp_path: Path) -> None:
         """Guarda de regressão (2026-09-26) para os painéis novos: o <script>
         de /dashboard e /admin tem de ser JS VÁLIDO — o bug de escape nos
