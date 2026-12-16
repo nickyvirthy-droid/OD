@@ -9,6 +9,28 @@
 
 ---
 
+## 16/12/2026 (10h12) — "Qual a próxima página?": medição das 16 páginas
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"qual a proxima pagina?"* (fila do
+modo "uma página por vez", nº 9/13). Só medição e resposta — **nenhum arquivo
+de `site/` alterado**.
+
+**Medido** (palavras visíveis, total 21.366): **`radio-pro` 6100 = 28,6% /
+1333 linhas / 59 `style=`** · `verificacao` 2370 (11,1%) · `releases` 1653 ·
+`avatares` 1525 (na mão) · `index` 1427 · `historico` 1195 · `legado` 1120 ·
+`loja` 1100 · `marketplace` 1031 · `protomaps` 884 · `analise_aiml` 838 ·
+`radio` 752 · 5 × `ecossistema-*` entre 238 e 356 (**geradas** por
+`tools/gerar_ecossistema.py`).
+
+**Resposta:** próxima da sequência = **`radio-pro.html`** (maior página do
+site, fase 5 → regra 26), depois `verificacao.html`; as `ecossistema-*` por
+último. **Aguardando o dono apontar.**
+
+**Arquivos:** `iniciar/session.json` (mesma entrada, medição acrescentada),
+`iniciar/2026-12-16_conversa_omegadrakon.md` (§3), esta entrada.
+
+---
+
 ## 16/12/2026 (10h04) — Retomada por checkpoint: estado verde medido
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"leia iniciar"* (regra 3).

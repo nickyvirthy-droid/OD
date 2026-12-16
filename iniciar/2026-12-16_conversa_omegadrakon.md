@@ -60,3 +60,31 @@ meio**: ele recusou as 3 prévias e disse *"vou falar o que muda"* — as
 commitadas em `2de8d05`.
 
 **Nada executado** neste turno. Aguardando ordem do dono.
+
+---
+
+## 3. "qual a próxima página?" — medição das 16 páginas (10h12)
+
+**Ordem do dono:** *"qual a proxima pagina?"* — pediu a indicação da fila do
+modo "uma página por vez" (nº 9/13). Só medição, nada alterado.
+
+**Medido agora** (palavras visíveis = HTML sem tags, método igual em todas;
+total do site **21.366 pal**):
+
+| Página | Palavras | % do site | Linhas | Nota |
+|---|---:|---:|---:|---|
+| **`radio-pro.html`** | **6100** | **28,6%** | **1333** | **a maior**; 59 `style=` (geração antiga); é a **fase 5** → só com ordem dele (regra 26) |
+| `verificacao.html` | 2370 | 11,1% | 515 | 2ª maior |
+| `releases.html` | 1653 | 7,7% | 268 | entregue 15/12 |
+| `avatares.html` | 1525 | 7,1% | 292 | **na mão** (aguardando o que ele muda) |
+| `index.html` | 1427 | 6,7% | 376 | entregue 12/12 |
+| `historico.html` | 1195 | 5,6% | 301 | entregue 15/12 |
+| `legado.html` / `loja.html` / `marketplace.html` / `protomaps.html` | 1120 / 1100 / 1031 / 884 | 5,2 / 5,1 / 4,8 / 4,1% | 238 / 249 / 440 / 283 | |
+| `analise_aiml_nicky.html` / `radio.html` | 838 / 752 | 3,9 / 3,5% | 196 / 211 | |
+| 5 × `ecossistema-*` | 356 / 277 / 253 / 247 / 238 | 1,7% / 1,3% / 1,2% / 1,2% | 112–154 | **geradas** por `tools/gerar_ecossistema.py` |
+
+**Resposta entregue:** `avatares.html` continua sendo a que está na mão; a
+**próxima da sequência é `radio-pro.html`** (maior página, 28,6% do texto
+inteiro do site, única com styles inline de geração antiga) e, depois,
+`verificacao.html`. As 5 `ecossistema-*` são geradas e pequenas — melhor
+deixar por último. Aguardando ele apontar.
