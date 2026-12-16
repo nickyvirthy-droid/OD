@@ -31,3 +31,32 @@ do commit do tema:
 **Conclusão:** não há nada a recompilar — o APK do tema escuro já está
 publicado, o servidor já anuncia o `versionCode` 2093 e o celular com o
 2092 recebe o aviso de atualização. Registro sem commit de código.
+
+---
+
+## 2. "leia iniciar" — retomada por checkpoint (10h04)
+
+**Ordem do dono:** *"leia iniciar"* (regra 3). Nenhuma mudança de código —
+leitura, medição e registro.
+
+**Estado medido:**
+
+| Verificação | Resultado |
+|---|---|
+| `brief_multi_ia.py` | versão 1.48.1 · HEAD == `origin/master` == `11cd3a3` · **árvore limpa** |
+| Uptime | up 5d20h (boot 10/12 ~13:52) |
+| `od-core` | **active**, `/health` `ok=true` / `status=up` com **37 checks e 0 não-up** (API key do `.env`) |
+| `od-llm` | active |
+| `od-migracao-temp` | **ativa** (MainPID 2215640) — **752 prontos**, último OK 16/12 09:39 `Selena Gomez - The Scene - Who Says` (22 s) + descanso de 30 min → próximo ~10:09 |
+| `analise/` | **vazia** (regra 22) |
+| `txt.txt` | 2999 B, 15/12 14:11 — só as entregas do turno de `avatares`, **sem pedido novo do dono** |
+| `git status` | vazio (sem resíduos, sem trabalho de outra IA pendente) |
+
+**Pendências (`docs/PENDENCIAS.md`, regra 32):** **8 abertas** — nº 3, 7, 8,
+9, 13, 1, 5, 18; todas travadas em decisão/credencial do dono. A fila viva é
+o **nº 9/13** (site, modo "uma página por vez"), com **`avatares.html` no
+meio**: ele recusou as 3 prévias e disse *"vou falar o que muda"* — as
+últimas trocas (rótulos, parágrafo removido, cores do sistema) já estão
+commitadas em `2de8d05`.
+
+**Nada executado** neste turno. Aguardando ordem do dono.

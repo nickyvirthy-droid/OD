@@ -1,4 +1,12 @@
 {
+  "retomada_2026_12_16_1004": {
+    "updated_at": "2026-12-16T10:04:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'leia iniciar' (retomada por checkpoint, regra 3).",
+    "estado_medido": "brief_multi_ia: versao 1.48.1, HEAD == origin/master == 11cd3a3, arvore limpa. up 5d20h. od-core active, /health ok=true status=up com 37 checks e 0 nao-up. od-llm active. od-migracao-temp ativa (MainPID 2215640) — 752 prontos, ultimo OK 16/12 09:39 'Selena Gomez - The Scene - Who Says' e descanso de 30 min. analise/ VAZIA (regra 22). txt.txt (2999 B, 15/12 14:11) sem pedido novo do dono — so as entregas do turno de avatares.",
+    "pendencias": "8 abertas em docs/PENDENCIAS.md (regra 32): nº 3, 7, 8, 9, 13, 1, 5, 18 — todas travadas em decisao/credencial do dono; nº 9/13 = site uma pagina por vez, com avatares no meio (ele disse 'vou falar o que muda').",
+    "proximo": "Nada executado neste turno (so leitura e registro). Aguardar ordem do dono: o que muda em avatares.html, a proxima pagina do site, ou outro item da fila. Conferir od-migracao-temp quando ela terminar."
+  },
   "conferencia_apk_2026_12_16": {
     "updated_at": "2026-12-16T09:55:00-03:00",
     "autor": "OpenCode (MiMo)",

@@ -9,6 +9,29 @@
 
 ---
 
+## 16/12/2026 (10h04) — Retomada por checkpoint: estado verde medido
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"leia iniciar"* (regra 3).
+Nenhuma mudança de código — leitura, medição e registro.
+
+**Estado medido:** `brief_multi_ia.py` → versão 1.48.1, **HEAD ==
+`origin/master` == `11cd3a3`**, **árvore limpa**; **up 5d20h**; `od-core`
+**active** com `/health` `ok=true` / `status=up` — **37 checks, 0 não-up**;
+`od-llm` active; **`od-migracao-temp` ativa** (MainPID 2215640, **752
+prontos**, último OK 16/12 09:39 *Selena Gomez — The Scene — Who Says*,
+descanso de 30 min); **`analise/` vazia** (regra 22); `txt.txt` (2999 B,
+15/12 14:11) **sem pedido novo do dono**.
+
+**Arquivos:** `iniciar/session.json` (entrada `retomada_2026_12_16_1004`),
+`iniciar/2026-12-16_conversa_omegadrakon.md` (§2), esta entrada.
+
+**Estado:** pronto, nada pela metade. **Pendências: 8 abertas** (nº 3, 7, 8,
+9, 13, 1, 5, 18 — regra 32), todas travadas em decisão/credencial do dono;
+fila viva = **nº 9/13** (site uma página por vez), com `avatares.html` no
+meio (ele disse *"vou falar o que muda"*). Aguardando ordem dele.
+
+---
+
 ## 16/12/2026 (09h55) — "Pode recompilar": já estava feito (1.48.1+2093), conferido ao vivo
 
 **Autor:** OpenCode (MiMo). Ordem do dono: *"pode recompilar"* — o rebuild
