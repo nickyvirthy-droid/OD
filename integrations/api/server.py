@@ -4702,6 +4702,8 @@ _CHAT_PAGE_HTML = """<!doctype html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site/od.css">
 <style>
   :root {
     color-scheme: dark;
@@ -4714,23 +4716,33 @@ _CHAT_PAGE_HTML = """<!doctype html>
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background: var(--bg); color: var(--text);
-    display: flex; flex-direction: column; height: 100dvh;
+    /* Página normal do site: a nav fixa do topo tem 62px. O chat ocupa o
+       resto da tela; o rodapé canônico fica abaixo (a página rola). */
+    font-weight: 400; line-height: 1.5; padding-top: 62px;
+    display: flex; flex-direction: column; min-height: 100dvh;
     -webkit-font-smoothing: antialiased;
+  }
+  #chat-app {
+    display: flex; flex-direction: column;
+    height: calc(100dvh - 62px); min-height: 420px;
   }
   /* --- Header --- */
   header {
     /* Barra do topo fixa (pedido do dono, 22/10): o nome do usuário
        fica visível ao rolar a conversa. */
-    position: sticky; top: 0; z-index: 30;
+    position: sticky; top: 62px; z-index: 30;
     padding: 12px 20px; background: var(--bg2);
     border-bottom: 1px solid var(--border);
     display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    text-align: left;
   }
   .h-brand { display: flex; align-items: center; gap: 8px; }
   .h-brand a { color: var(--text); text-decoration: none; font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 6px; }
   .h-brand a:hover { color: var(--accent); }
   .h-sep { color: var(--border); font-size: 1.2rem; }
-  header h1 { font-size: 15px; font-weight: 600; margin: 0; color: var(--text); }
+  header h1 { font-size: 15px; font-weight: 600; margin: 0; color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: 0; text-transform: none; }
   .h-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
   #profile {
     padding: 5px 10px; border-radius: 8px; font-size: 0.8rem;
@@ -4926,10 +4938,27 @@ _CHAT_PAGE_HTML = """<!doctype html>
   .welcome .icon { font-size: 3rem; margin-bottom: 0.5rem; }
   .welcome h2 { color: var(--text); font-size: 1.2rem; margin-bottom: 0.3rem; }
   .welcome p { font-size: 0.85rem; }
+  /* O od.css (frame do site) entra antes deste <style> e traz Orbitron +
+     maiúsculas/letter-spacing para todo h2: os títulos do gate e do
+     "welcome" do chat mantêm o desenho de antes. */
+  #gate h2, .welcome h2 {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    text-transform: none; letter-spacing: 0;
+  }
 </style>
 </head>
 <body>
 
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
+    <div class="nav-spacer"></div>
+    <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navPanel"><span class="dots">&#8942;</span></button>
+  </div>
+</nav>
+<div class="nav-panel" id="navPanel"></div>
+
+<div id="chat-app">
 <header>
   <div class="h-brand">
     <a href="/site"><img src="/site/simbolo_minimo.png" alt="OD" style="width:18px;height:18px;vertical-align:-3px"> OD</a>
@@ -5007,6 +5036,34 @@ _CHAT_PAGE_HTML = """<!doctype html>
     <button id="send">Enviar</button>
   </div>
 </div>
+
+</div><!-- /#chat-app -->
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-brand">
+      <img src="/site/simbolo_minimo.png" alt="OD">
+      <span>OMEGA DRAKON</span>
+    </div>
+    <p class="f-sig">Interface Viva: Nicky Virthy &nbsp;·&nbsp; Arquiteto: Alex Projeti &nbsp;·&nbsp; Assinatura: OD // CORE</p>
+    <div class="f-links">
+      <a href="/site#marca">Marca</a>
+      <a href="/site#ecossistema">Ecossistema</a>
+      <a href="/site#historico">Histórico</a>
+      <a href="/site/protomaps.html">ProtoMaps</a>
+      <a href="/site/loja.html">Loja</a>
+      <a href="/site/marketplace.html">Marketplace</a>
+      <a href="/site/verificacao.html">Verificar peça</a>
+      <a href="/site/avatares.html">Avatares</a>
+      <a href="/chat">Chat</a>
+    </div>
+    <p class="f-slogan">Tecnologia que respira.</p>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Voltar ao topo" title="Voltar ao topo">&#8593;</button>
+
+<script src="/site/od-nav.js"></script>
 
 <script>
 const $ = (id) => document.getElementById(id);

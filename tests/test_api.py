@@ -773,6 +773,32 @@ class TestAPIPublicEndpoints:
         assert not _re.search(r"#fff\b", estilo)
         assert not _re.search(r"#000\b", estilo)
 
+    def test_chat_e_pagina_normal_com_o_mesmo_menu_do_site(self, serve, tmp_path: Path) -> None:
+        """16/12/2026 (ordem do dono: *\"o chat tem um menu diferente. quero o
+        mesmo do site, ele é uma pagina normal\"*): o /chat carrega o frame
+        canonico das paginas do site — od.css, nav do topo + navPanel (o
+        MESMO od-nav.js que monta o menu A-Z e a barra lateral), rodape e o
+        botao de voltar ao topo — sem perder o que e do chat."""
+        srv = serve(make_orch(tmp_path))
+        status, body, _h = _request(srv.bound_port, "GET", "/chat")
+        assert status == 200
+        texto = body.decode()
+        assert 'href="/site/od.css"' in texto
+        assert 'src="/site/od-nav.js"' in texto
+        assert 'id="navPanel"' in texto
+        assert 'class="nav-toggle"' in texto
+        assert '<nav>' in texto and 'class="brand"' in texto
+        assert '<footer class="site">' in texto
+        assert 'id="toTop"' in texto
+        assert 'id="chat-app"' in texto
+        # A nav do site tem de vir antes do app do chat (frame em volta).
+        assert texto.index('id="navPanel"') < texto.index('id="chat-app"')
+        assert texto.index('id="chat-app"') < texto.index('<footer class="site">')
+        # O que e do chat continua la.
+        for marca in ('id="gate"', 'id="messages"', 'id="composer"',
+                      'id="btn-logout"', 'id="mic"', 'id="send"'):
+            assert marca in texto
+
     def test_painel_pages_js_compiles(self, serve, tmp_path: Path) -> None:
         """Guarda de regressão (2026-09-26) para os painéis novos: o <script>
         de /dashboard e /admin tem de ser JS VÁLIDO — o bug de escape nos
@@ -2401,8 +2427,11 @@ class TestIconesDoMenuLateral:
         assert ".od-lateral-links a .od-ico" in html          # CSS servido
         assert "html.od-lateral-recolhido .od-lateral-links a .od-rot { display: none; }" in html
         assert 'title="' in html                              # hover do recolhido
-        # UM bloco inline + a tag do arquivo do painel (fecha o próprio)
-        assert html.count("<script>") == 1 and html.count("</script>") == 2
+        # UM bloco inline + as tags dos arquivos (fecha o próprio): o
+        # admin.js do painel e o od-nav.js do menu do site — o /chat virou
+        # página normal do site em 16/12/2026 (ordem do dono).
+        assert html.count("<script>") == 1 and html.count("</script>") == 3
+        assert html.count('<script src="/site/od-nav.js"></script>') == 1
 
 
 class TestSiteUnificado:
