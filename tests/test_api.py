@@ -767,11 +767,11 @@ class TestAPIPublicEndpoints:
         srv = serve(make_orch(tmp_path))
         status, body, _h = _request(srv.bound_port, "GET", "/chat")
         assert status == 200
-        # 16/12 (dono: fonte no servidor, sem acesso externo): a Inter é
-        # auto-hospedada no od.css (/site/fonts/inter/) e o /chat não
-        # carrega mais o Google Fonts para ela.
-        assert b"fonts.googleapis.com/css2?family=Inter" not in body
-        assert b"fonts.googleapis.com/css2?family=Orbitron" in body  # fonte do site
+        # 16/12 (dono: fontes no servidor, site offline): TODAS as fontes
+        # são auto-hospedadas no od.css (/site/fonts/) — o /chat não
+        # carrega mais nada do Google Fonts.
+        assert b"fonts.googleapis.com" not in body
+        assert b"fonts.gstatic.com" not in body
         assert b"--user-bg: var(--accent)" in body
         _s, css, _h = _request(srv.bound_port, "GET", "/site/od.css")
         assert _s == 200
@@ -781,6 +781,11 @@ class TestAPIPublicEndpoints:
             _s, fonte, _h = _request(
                 srv.bound_port, "GET", "/site/fonts/inter/" + arq)
             assert _s == 200 and fonte[:4] == b"wOF2", arq
+        # Orbitron/Montserrat também vivem no servidor (fontes do site)
+        assert b"font-family: 'Montserrat'" in css
+        assert b"/site/fonts/montserrat/montserrat-latin.woff2" in css
+        assert b"font-family: 'Orbitron'" in css
+        assert b"/site/fonts/orbitron/orbitron-latin.woff2" in css
         # Só o <style> PRÓPRIO do /chat: o _com_tema injeta depois o CSS
         # compartilhado do formato Órion (fora do escopo desta guarda).
         html = body.decode()
@@ -788,6 +793,39 @@ class TestAPIPublicEndpoints:
         assert "#1a3a7a" not in estilo
         assert not _re.search(r"#fff\b", estilo)
         assert not _re.search(r"#000\b", estilo)
+
+    def test_site_offline_fontes_e_recursos_dentro_do_servidor(self) -> None:
+        """16/12 (dono: *"traga todas as fontes externa para dentro. o site
+        tambem deve funcionar offline"*): nenhuma página do site nem do
+        admin (nem o /chat do server.py) carrega fonte, script, estilo ou
+        imagem de fora; Inter, Montserrat e Orbitron vivem em site/fonts/
+        e o @font-face aponta para lá."""
+        import re as _re
+        raiz = Path(__file__).resolve().parents[1]
+        paginas = (list((raiz / "site").glob("*.html"))
+                   + list((raiz / "site_admin").glob("*.html"))
+                   + [raiz / "integrations" / "api" / "server.py"])
+        for p in paginas:
+            txt = p.read_text(encoding="utf-8")
+            assert "fonts.googleapis.com" not in txt, p.name
+            assert "fonts.gstatic.com" not in txt, p.name
+            externos = _re.findall(
+                r'<(?:link|script|img)\b[^>]*\b(?:href|src)\s*=\s*["\']https?://[^"\']+',
+                txt, _re.I)
+            assert not externos, (p.name, externos[:3])
+            assert not _re.search(r'@import\s+url\(\s*["\']?https?://', txt), p.name
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        fontes = {
+            "Inter": ["inter-latin.woff2", "inter-latin-ext.woff2"],
+            "Montserrat": ["montserrat-latin.woff2",
+                           "montserrat-latin-ext.woff2"],
+            "Orbitron": ["orbitron-latin.woff2"],
+        }
+        for fam, arqs in fontes.items():
+            assert f"font-family: '{fam}'" in css, fam
+            for a in arqs:
+                assert f"/site/fonts/{fam.lower()}/{a}" in css, a
+                assert (raiz / "site" / "fonts" / fam.lower() / a).is_file(), a
 
     def test_chat_e_pagina_normal_com_o_mesmo_menu_do_site(self, serve, tmp_path: Path) -> None:
         """16/12/2026 (ordem do dono: *\"o chat tem um menu diferente. quero o
@@ -1988,25 +2026,21 @@ setTimeout(() => {
         if not saida:          # node ausente: harness opcional (padrão da casa)
             return
         menu, barra = saida["menu"], saida["barra"]
-        # 16/12 — REGRA NOVA do dono: *"corrige para A-Z agora. regra
-        # antiga fica invalidada pela regra nova"*. Os injetados seguem o
-        # A-Z das páginas: Chat (C) < Curadoria < Homebox < Painel (P).
-        # (A regra antiga "antes do Chat" morreu — ver comentário no
-        # cabeçalho do MENU e no acessoInserir.)
-        assert menu.index("/chat") < menu.index("/dashboard")
-        assert barra.index("/chat") < barra.index("/dashboard")
-        # (Curadoria vs Chat não se afirma AQUI: o painel montado à mão é
-        # propositalmente fora de A-Z — o A-Z global dos injetados é
-        # garantido no teste do cenário vazio, o real.)
+        # 16/12 — ordem do dono: *"separe o publico do admin"*. As
+        # páginas públicas ficam primeiro; os itens de sessão/admin
+        # (Painel, Homebox, Curadoria, Legado, Admin) formam um BLOCO
+        # separado, DEPOIS de todas as públicas, em A-Z dentro do bloco,
+        # com o Admin por último. Nunca misturados entre as públicas.
+        assert menu.index("/chat") < menu.index("/radio-curadoria")
+        assert barra.index("/chat") < barra.index("/radio-curadoria")
         assert menu.index("/radio-curadoria") < menu.index("/homebox")
-        assert menu.index("/homebox") < menu.index("/site/loja.html")
+        assert menu.index("/homebox") < menu.index("/legado")
+        assert menu.index("/legado") < menu.index("/dashboard")
         assert barra.index("/radio-curadoria") < barra.index("/homebox")
-        # Legado (16/12): item de admin, em A-Z entre Homebox e Loja
-        assert menu.index("/homebox") < menu.index("/legado") < menu.index("/site/loja.html")
-        assert barra.index("/homebox") < barra.index("/legado") < barra.index("/site/loja.html")
-        # Admin: única exceção — ÚLTIMO da navegação nos DOIS, antes do
-        # CTA "Baixar APK" (que fecha a lista como botão de rodapé)
-        assert menu.index("/homebox") < menu.index("/admin")
+        assert barra.index("/homebox") < barra.index("/legado")
+        assert barra.index("/legado") < barra.index("/dashboard")
+        # Admin: ÚLTIMO da navegação nos DOIS, antes do CTA "Baixar APK"
+        assert menu.index("/dashboard") < menu.index("/admin")
         assert menu.index("/radio-curadoria") < menu.index("/admin")
         assert menu[menu.index("/admin") + 1] == "#download"
         assert barra[barra.index("/admin") + 1] == "#download"
@@ -2025,36 +2059,38 @@ setTimeout(() => {
             assert item["ico"] and item["ico"] != "•", item
             assert item["rot"] and item["title"], item
 
-    def test_menu_injetados_em_az_e_admin_por_ultimo(self, tmp_path: Path) -> None:
-        """16/12, ordem do dono: *"corrige para A-Z agora. regra antiga
-        fica invalidada pela regra nova"* — a regra de 12/12 "injetados
-        antes do Chat" morreu.
-
-        No cenário REAL (painel vazio, MENU canônico) os injetados
-        Painel / Curadoria / Homebox entram na posição alfabética entre
-        as páginas, o Admin fica por último (exceção) e a barra lateral
-        replica a MESMA ordem (paridade das duas superfícies).
-        """
+    def test_menu_bloco_admin_separado_do_publico(self, tmp_path: Path) -> None:
+        """16/12, ordem do dono: *"separe o publico do admin"*. No cenário
+        REAL (painel vazio, MENU canônico) as páginas públicas ficam em
+        A-Z primeiro; Painel / Curadoria / Homebox / Legado / Admin vêm
+        DEPOIS, num bloco próprio, em A-Z (Admin por último), antes do
+        CTA; a barra lateral replica a MESMA ordem."""
         saida = self._menu_no_node(tmp_path, True, "vazio", "/site/radio.html")
         if not saida:               # node ausente: harness opcional
             return
         menu, barra = saida["menu"], saida["barra"]
         idx = {h: i for i, h in enumerate(menu)}
-        # âncoras da home primeiro (ordem das seções), depois o A-Z
+        # âncoras da home primeiro (ordem das seções), depois as páginas
+        # públicas em A-Z
         assert idx["/site#marca"] < idx["/site#sobre"] < idx["/site/avatares.html"]
-        # A-Z das páginas + injetados (rótulos: Avatares, Chat,
-        # Curadoria, Homebox, Legado, Loja, Marketplace, Painel,
-        # ProtoMaps, Rádio Nicky, Verificar peça)
-        ordem = ["/site/avatares.html", "/chat", "/radio-curadoria",
-                 "/homebox", "/legado", "/site/loja.html",
-                 "/site/marketplace.html", "/dashboard",
-                 "/site/protomaps.html", "/radio-pro",
-                 "/site/verificacao.html"]
-        for a, b in zip(ordem, ordem[1:]):
+        publicas = ["/site/avatares.html", "/chat", "/site/loja.html",
+                    "/site/marketplace.html", "/site/protomaps.html",
+                    "/radio-pro", "/site/verificacao.html"]
+        for a, b in zip(publicas, publicas[1:]):
             assert idx[a] < idx[b], (a, b, menu)
-        # Admin: exceção — fim da navegação, antes do CTA
-        assert idx["/site/verificacao.html"] < idx["/admin"] < idx["/site#download"]
+        # bloco admin separado: só depois da última página pública
+        admin_bloco = ["/radio-curadoria", "/homebox", "/legado",
+                       "/dashboard", "/admin"]
+        assert idx[publicas[-1]] < idx[admin_bloco[0]], menu
+        for a, b in zip(admin_bloco, admin_bloco[1:]):
+            assert idx[a] < idx[b], (a, b, menu)
+        assert idx["/admin"] < idx["/site#download"]
         assert menu[-1] == "/site#download", menu
+        # nenhum item admin misturado entre as públicas
+        assert menu == (["/site#marca", "/site#ecossistema", "/site#sistemas",
+                         "/site#produtos", "/site#autenticidade",
+                         "/site#historico", "/site#pleiade", "/site#sobre"]
+                        + publicas + admin_bloco + ["/site#download"]), menu
         # barra lateral: os MESMOS itens na MESMA ordem (fonte única)
         assert barra == menu, (menu, barra)
         # sem duplicado
@@ -2135,10 +2171,11 @@ setTimeout(() => {
         assert idx["/site#sobre"] < idx["/site/loja.html"], barra
         assert idx["/site/loja.html"] < idx["/site/marketplace.html"], barra
         assert idx["/site#sobre"] < idx["/chat"] < idx["/site#download"], barra
-        # 16/12 (regra nova): o Painel injetado segue o A-Z das páginas
-        # — entre Marketplace e ProtoMaps (a regra "antes do Chat" morreu)
-        assert idx["/site/marketplace.html"] < idx["/dashboard"], barra
-        assert idx["/dashboard"] < idx["/site/protomaps.html"], barra
+        # 16/12 (ordem do dono: "separe o publico do admin"): o Painel
+        # injetado vive no BLOCO ADMIN, depois da última página pública e
+        # antes do CTA — não fica mais no meio do A-Z público
+        assert idx["/site/verificacao.html"] < idx["/dashboard"], barra
+        assert idx["/dashboard"] < idx["/site#download"], barra
         # na landing a âncora fica relativa à própria página
         landing = self._menu_no_node(tmp_path, False, "vazio", "/site")
         menu_l = landing["menu"]
@@ -3210,7 +3247,10 @@ class TestAPISite:
         assert 'id="navPanel"' in pagina
         assert '<footer class="site">' in pagina
         assert 'href="/site/od.css"' in pagina
-        assert 'family=Orbitron' in pagina and 'family=Montserrat' in pagina
+        # 16/12 (dono: fontes para dentro, site offline): as fontes vêm do
+        # servidor pelo od.css, sem Google Fonts na página.
+        assert "fonts.googleapis.com" not in pagina
+        assert "@font-face" in (raiz / "site" / "od.css").read_text(encoding="utf-8")
         assert 'name="viewport"' in pagina
         # conteúdo renderizado (sem markdown cru nem mojibake)
         assert "PascAlice" in pagina and "24.546" in pagina

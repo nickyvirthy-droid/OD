@@ -8769,15 +8769,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 1272,
-      "commit": "3dfe81c",
-      "branch": "master",
-      "iniciado_em": "2026-12-04T15:15:29-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 356883,
       "commit": "287090e",
       "branch": "master",
@@ -9044,6 +9035,15 @@
       "commit": "af93ebc",
       "branch": "master",
       "iniciado_em": "2026-12-16T16:51:04-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 113193,
+      "commit": "164395a",
+      "branch": "master",
+      "iniciado_em": "2026-12-16T17:35:56-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
@@ -9803,9 +9803,42 @@
       "restart": "od-core MainPID 69343, NRestarts 0, /health up 37/37, journal -p err vazio",
       "ao_vivo": "/site/legado.html 404; /site/legado_consolidado.md 404; /legado e /legado/consolidado.md 302 -> /chat?next=/legado; woff2 200; Chrome: Inter carregada de /site/fonts/inter/inter-latin.woff2 sem requisicao externa de Inter; menu anonimo sem Legado"
     },
-    "commits": ["f67c109"],
-    "registros": ["docs/CHANGELOG.md (39a)", "docs/ANALISE_SISTEMA_TODO.md (9)", "docs/PENDENCIAS.md", "iniciar/session.json", "iniciar/ATRIBUICOES.md", "iniciar/2026-12-16_conversa_omegadrakon.md (secao 12)", "txt.txt"],
+    "commits": [
+      "f67c109"
+    ],
+    "registros": [
+      "docs/CHANGELOG.md (39a)",
+      "docs/ANALISE_SISTEMA_TODO.md (9)",
+      "docs/PENDENCIAS.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-16_conversa_omegadrakon.md (secao 12)",
+      "txt.txt"
+    ],
     "next": "Proximas paginas do menu em A-Z: Loja, Marketplace, ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar.",
     "em_aberto": "Flutter nao esta no PATH: dart test do app nao rodou (app/lib/screens/conteudo_screen.dart + app/test/conteudo_screen_test.dart alterados). Orbitron/Montserrat ainda vem do Google Fonts."
+  },
+  "fontes_locais_offline_menu_separado_2026_12_16": {
+    "updated_at": "2026-12-16T17:45:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (16/12): 'traga todas as fontes externa para dentro. o site tambem deve funcionar offline' + 'separe o publico do admin'.",
+    "feito": "1) Fontes todas no servidor: Orbitron (variable 500-800, latin) e Montserrat (variable 300-600, latin e latin-ext) em site/fonts/orbitron/orbitron-latin.woff2 (12 KB) e site/fonts/montserrat/montserrat-latin.woff2 (38 KB) + montserrat-latin-ext.woff2 (71 KB), com @font-face no site/od.css; removidos os 3 links do Google Fonts (2 preconnect + css2) de 15 paginas de site/, de site_admin/radio-curadoria.html e site_admin/legado.html e do _CHAT_PAGE_HTML em server.py. Nenhuma pagina pede recurso externo (MapLibre/PMTiles/glifos/pmtiles ja eram locais) — site renderiza offline. 2) Menu publico separado do admin: BLOCO_ADMIN em site/od-nav.js (/dashboard, /homebox, /radio-curadoria, /legado, /admin) — itens de sessao/admin entram DEPOIS da ultima pagina publica e ANTES do CTA Baixar APK, em A-Z no bloco, Admin por ultimo; paginas publicas seguem em A-Z; barra lateral igual. Ordem logado: ancoras -> Avatares -> Chat -> Loja -> Marketplace -> ProtoMaps -> Radio Nicky -> Verificar peca -> Curadoria -> Homebox -> Legado -> Painel -> Admin -> Baixar APK. 3) testes: guarda nova test_site_offline_fontes_e_recursos_dentro_do_servidor; test_menu_bloco_admin_separado_do_publico (substitui o A-Z global dos injetados); ajustes em test_menu_no_node_dono_gera_painel_e_admin, test_menu_canonico_preenche_o_painel_vazio e test_historico_nao_expoe...; test_chat_carrega_inter... sem Google.",
+    "provas": {
+      "test_api": "239 passed",
+      "suite_completa": "6521 passed / 24 skipped (284,24s)",
+      "restart": "od-core MainPID 113193, NRestarts 0, /health up",
+      "ao_vivo": "/site/ e /chat sem Google; woff2 Orbitron/Montserrat/Inter 200; Chrome headless em /site/: 0 pedidos externos, Orbitron/Montserrat loaded do servidor; menu anonimo publicas -> Painel -> Baixar APK"
+    },
+    "commits": [],
+    "registros": [
+      "docs/CHANGELOG.md (40a)",
+      "docs/ANALISE_SISTEMA_TODO.md (9)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-16_conversa_omegadrakon.md (secao 13)",
+      "txt.txt"
+    ],
+    "next": "Proximas paginas do menu em A-Z: Loja, Marketplace, ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar.",
+    "em_aberto": "Menu logado verificado pelo harness node (nao por sessao de dono no Chrome). Flutter fora do PATH (teste Dart do app da entrega anterior)."
   }
 }

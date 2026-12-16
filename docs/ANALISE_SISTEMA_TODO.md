@@ -943,6 +943,22 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       suíte 6519 passed + 1 intermitente (`test_auto_update` passou isolada);
       restart verde (MainPID 69343). **Próximas do menu (A-Z): Loja,
       Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.**
+      **16/12 (40ª) — Fontes todas no servidor (site offline) + bloco admin
+      separado do público** (ordens do dono: *"traga todas as fontes
+      externa para dentro. o site tambem deve funcionar offline"*;
+      *"separe o publico do admin"*): Orbitron (latin, 500–800) e
+      Montserrat (latin+latin-ext, 300–600) em `site/fonts/` com
+      `@font-face` no `od.css`; removidos os `<link>` do Google Fonts de
+      todas as páginas de `site/`, de `site_admin/` e do `/chat`; site
+      renderiza sem nenhum pedido externo (bibliotecas e mapa já eram
+      locais). No `od-nav.js`, `BLOCO_ADMIN` (Painel, Homebox, Curadoria,
+      Legado, Admin) sai depois das páginas públicas e antes do CTA, em
+      A-Z no bloco e Admin por último; públicas seguem A-Z. `test_api`
+      **239 passed**; guarda nova `test_site_offline_fontes_e_recursos_dentro_do_servidor`,
+      menu com `test_menu_bloco_admin_separado_do_publico`; Chrome em
+      `/site/`: 0 pedidos externos, Orbitron/Montserrat carregadas do
+      servidor. **Próximas do menu (A-Z): Loja, Marketplace, ProtoMaps,
+      Rádio Nicky, Verificar peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

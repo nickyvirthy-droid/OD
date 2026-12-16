@@ -12,6 +12,53 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Todas as fontes no servidor (site offline) + menu público separado do bloco admin (sem bump) 🜄 (2026-12-16, 40ª parte)
+
+**Origem:** ordens do dono (16/12): *"traga todas as fontes externa para
+[inside] dentro. o site tambem deve funcionar offline"* e *"separe o publico
+do admin"*.
+
+**Fontes todas dentro do servidor (site offline):**
+- **Orbitron** (variable 500–800, latin) e **Montserrat** (variable 300–600,
+  latin + latin-ext) baixadas uma vez do Google e gravadas em
+  **`site/fonts/orbitron/orbitron-latin.woff2`** (12 KB) e
+  **`site/fonts/montserrat/montserrat-latin.woff2`** (38 KB) +
+  **`montserrat-latin-ext.woff2`** (71 KB); `@font-face` no **`site/od.css`**
+  com `url('/site/fonts/...')` e `unicode-range`, ao lado da Inter.
+- Removidos os 3 `<link>` do Google Fonts (2 `preconnect` + o `css2`) de
+  **todas** as páginas de `site/*.html` (15), de `site_admin/*.html`
+  (radio-curadoria e legado) e do `/chat` em `integrations/api/server.py`.
+  Nenhuma página do site pede fonte, script, estilo ou imagem de fora;
+  bibliotecas (MapLibre/PMTiles), glifos e o mapa `.pmtiles` já eram locais
+  em `site/vendor/` e `site/maps/`. O site renderiza sem internet.
+
+**Menu público separado do bloco admin (`site/od-nav.js`):**
+- Novo `BLOCO_ADMIN = { /dashboard, /homebox, /radio-curadoria, /legado,
+  /admin }`: os itens de sessão/administração **não se misturam mais** com
+  as páginas públicas. Entram DEPOIS da última página pública e ANTES do
+  CTA "Baixar APK", em A-Z dentro do bloco, com o **Admin por último**;
+  as páginas públicas seguem em A-Z (âncoras na ordem das seções).
+- Ordem logado (⋮ e barra iguais): âncoras → Avatares → Chat → Loja →
+  Marketplace → ProtoMaps → Rádio Nicky → Verificar peça → **Curadoria →
+  Homebox → Legado → Painel → Admin** → Baixar APK. Anônimo: públicas →
+  Painel → Baixar APK.
+- Guardas: `test_site_offline_fontes_e_recursos_dentro_do_servidor` (nova:
+  nenhum `googleapis/gstatic` nem `link/script/img` externo em site,
+  site_admin e server.py; `@font-face` e woff2 das 3 famílias no lugar);
+  `test_menu_bloco_admin_separado_do_publico` (substitui o A-Z global dos
+  injetados); `test_menu_no_node_dono_gera_painel_e_admin`,
+  `test_menu_canonico_preenche_o_painel_vazio` (Painel depois das públicas)
+  e `test_historico_nao_expoe...` (troca `family=Orbitron` por od.css sem
+  Google) ajustados.
+
+**Provas:** `test_api.py` **239 passed**; suíte completa **6521 passed / 24
+skipped**; restart verde do `od-core`
+(MainPID **113193**, NRestarts 0, `/health` `up`); ao vivo: `/site/` e
+`/chat` sem referência ao Google, woff2 de Orbitron/Montserrat/Inter →
+200; Chrome headless em `/site/`: **0 pedidos externos**, Orbitron e
+Montserrat `loaded` do servidor e menu anônimo (públicas → Painel →
+Baixar APK).
+
 ## [1.48.1] — Legado vira página administrativa + fonte Inter auto-hospedada (sem bump) 🜄 (2026-12-16, 39ª parte)
 
 **Origem:** ordens do dono (16/12): *"legado é administrativo e não

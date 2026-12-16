@@ -475,3 +475,27 @@ transcrição, `ATRIBUICOES.md`, `txt.txt`.
 
 **Próximas páginas do menu (A-Z):** Loja, Marketplace, ProtoMaps, Rádio
 Nicky, Verificar peça — aguardando o dono apontar.
+
+## §13 — Fontes todas no servidor (site offline) + menu público separado do admin (16/12/2026)
+
+- **Dono:** *"traga todas as fontes externa para dentro. o site tambem deve
+  funcionar offline"*; depois *"separe o publico do admin"* (respondendo à
+  explicação de que o A-Z de 16/12 tinha misturado itens admin no menu do site).
+- **Feito:** Orbitron (latin 500–800) e Montserrat (latin + latin-ext 300–600)
+  baixadas do Google para `site/fonts/orbitron/` e `site/fonts/montserrat/`,
+  com `@font-face` no `site/od.css`; removidos os 3 `<link>` do Google Fonts
+  de 15 páginas de `site/`, de `site_admin/radio-curadoria.html`,
+  `site_admin/legado.html` e do `_CHAT_PAGE_HTML`; nada no site pede recurso
+  externo para renderizar (bibliotecas, glifos e `.pmtiles` já eram locais).
+  No `site/od-nav.js`, `BLOCO_ADMIN` separa Painel/Homebox/Curadoria/Legado/
+  Admin do menu público: entram depois da última página pública e antes do
+  CTA "Baixar APK", em A-Z no bloco, Admin por último; páginas públicas
+  seguem em A-Z. A barra lateral repete a mesma ordem.
+- **Provas:** `test_api.py` **239 passed**; suíte completa **6521 passed / 24
+  skipped**; restart verde (MainPID **113193**); Chrome em `/site/`
+  sem nenhum pedido externo, Orbitron/Montserrat `loaded` do servidor e menu
+  anônimo com públicas → Painel → Baixar APK.
+- **Registros:** `docs/CHANGELOG.md` (40ª parte, sem bump),
+  `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
+  (`fontes_locais_offline_menu_separado_2026_12_16`), `ATRIBUICOES.md`,
+  `txt.txt`.

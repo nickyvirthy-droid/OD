@@ -44,12 +44,11 @@
      PÁGINAS EM ORDEM ALFABÉTICA A-Z (13/12, pendência nº 11 do dono —
      o exemplo de 12/12 "loja e marketplace primeiro" foi superado por
      esta ordem): Avatares → Chat → Loja → Marketplace →
-     ProtoMaps → Rádio Nicky → Verificar peça. Os INJETADOS Painel /
-     Homebox / Curadoria / Legado / Admin seguem o MESMO A-Z desde 16/12 (ordem
-     do dono: *"corrige para A-Z agora. regra antiga fica invalidada
-     pela regra nova"* — a regra de 12/12 "antes do Chat" morreu); o
-     Admin é a única exceção: continua POR ÚLTIMO nos DOIS menus (fim
-     da navegação, antes do CTA).
+     ProtoMaps → Rádio Nicky → Verificar peça. Os itens de sessão/
+     administração (Painel, Homebox, Curadoria, Legado, Admin) formam um
+     BLOCO ADMIN SEPARADO, DEPOIS de todas as páginas públicas e antes do
+     CTA (ordem do dono 16/12: *"separe o publico do admin"*); dentro do
+     bloco vale o A-Z, com o Admin sempre por último nos DOIS menus.
      Âncoras: na landing valem "#marca"; em qualquer outra página do site
      vira "/site#marca" (site multipágina).
      ---------------------------------------------------------------------- */
@@ -302,13 +301,17 @@
      promise vem da seção 3). Falhou a rede ou sem sessão? Só Painel:
      o menu nunca fica esperando rede nem adivinha papel.
 
-     REGRa NOVA (16/12, ordem do dono: *"corrige para A-Z agora. regra
-     antiga fica invalidada pela regra nova"*): o injetado entra na
-     posição ALFABÉTICA entre as PÁGINAS (links sem "#"; as âncoras da
-     home têm posição fixa = ordem das seções e o CTA fecha a lista).
-     A regra antiga "antes do Chat" (12/12) morreu aqui. `ultimo` =
-     exceção Admin, que continua por último nos DOIS menus. O item
+     BLOCO ADMIN SEPARADO (16/12, ordem do dono: *"separe o publico do
+     admin"*): os itens de sessão/administração NÃO se misturam com as
+     páginas públicas. Eles entram DEPOIS da última página pública e
+     ANTES do CTA "Baixar APK", num bloco próprio; dentro do bloco vale
+     o A-Z (Admin é a exceção: sempre o último). As páginas públicas
+     continuam em A-Z e as âncoras da home na ordem das seções. O item
      NUNCA some por causa da posição. */
+  var BLOCO_ADMIN = {
+    '/dashboard': 1, '/homebox': 1, '/radio-curadoria': 1,
+    '/legado': 1, '/admin': 1
+  };
   function normalizar(texto) {
     return String(texto || '').toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -320,26 +323,30 @@
     var link = document.createElement('a');
     link.setAttribute('href', href);
     link.textContent = rotulo;
-    var antes = null, cta = null, viuPagina = false;
+    var antes = null, cta = null;
     var alvo = normalizar(rotulo);
     var links = container.querySelectorAll('a');
     for (var i = 0; i < links.length; i++) {
       var h = links[i].getAttribute('href') || '';
-      if (h.indexOf('#') < 0) {                 // página: entra no A-Z
-        viuPagina = true;
-        // Rótulo do vizinho: na BARRA o link clonado tem title (do
-        // lateralItem) e textContent inflado pelo emoji do ícone; no ⋮
-        // é o texto puro. title primeiro, texto como reserva.
-        if (!ultimo && !antes &&
-            normalizar(links[i].title || links[i].textContent) > alvo) {
-          antes = links[i];
-        }
-      } else if (viuPagina && !cta) {
-        cta = links[i];                         // 1º "#" depois das páginas
+      if (h === '#download' || h === '/site#download') {
+        cta = links[i];                         // CTA fecha a navegação
+        break;
       }
     }
-    if (ultimo) antes = cta;  // Admin: fim da navegação, antes do CTA
-    if (antes) antes.parentNode.insertBefore(link, antes);
+    if (!ultimo) {
+      // Posição A-Z SÓ dentro do bloco admin — nunca entre as páginas
+      // públicas. Na BARRA o link clonado tem title (do lateralItem) e
+      // textContent inflado pelo emoji do ícone; no ⋮ é o texto puro.
+      for (var j = 0; j < links.length; j++) {
+        if (!BLOCO_ADMIN[links[j].getAttribute('href') || '']) continue;
+        if (normalizar(links[j].title || links[j].textContent) > alvo) {
+          antes = links[j];
+          break;
+        }
+      }
+    }
+    if (!antes) antes = cta;  // Admin (ultimo) e fim do bloco: antes do CTA
+    if (antes && antes.parentNode) antes.parentNode.insertBefore(link, antes);
     else container.appendChild(link);
     return link;
   }
@@ -367,8 +374,8 @@
      rota /homebox do od-core — que exige sessão de dono e responde 302
      para o endereço de casa. O atalho entra DEPOIS do /auth/me, como o
      Admin (a página pública não oferece link que só funciona em casa);
-     nos DOIS menus ele segue o A-Z (regra nova 16/12) e o Admin
-     continua por último. */
+     nos DOIS menus ele vive no BLOCO ADMIN separado do público (ordem
+     do dono 16/12), em A-Z, e o Admin continua por último. */
   function acessoHomebox() {
     acessoInserir(document.getElementById('navPanel'), '/homebox', 'Homebox');
     acessoBarra('/homebox', 'Homebox',
@@ -379,11 +386,12 @@
     if (!dados || dados.role !== 'admin') return;
     acessoHomebox();
     // Curadoria do acervo (16/12, ordem do dono): a página própria entra
-    // nos DOIS menus — em A-Z entre as páginas (regra nova); o Admin
-    // continua por último nos DOIS.
+    // nos DOIS menus, no BLOCO ADMIN separado do público (ordem do dono
+    // 16/12: "separe o publico do admin"); o Admin continua por último.
     acessoInserir(document.getElementById('navPanel'), '/radio-curadoria', 'Curadoria');
     // Legado (16/12, ordem do dono: *"legado é administrativo e não
-    // público"*): saiu do MENU público e entra só para admin, em A-Z.
+    // público"*): saiu do MENU público e entra só para admin, no BLOCO
+    // ADMIN separado do público.
     acessoInserir(document.getElementById('navPanel'), '/legado', 'Legado');
     acessoInserir(document.getElementById('navPanel'), '/admin', 'Admin', true);
     acessoBarra('/radio-curadoria', 'Curadoria');
