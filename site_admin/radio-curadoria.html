@@ -1,0 +1,1066 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curadoria do acervo — Rádio Nicky — Omega Drakon</title>
+<meta name="description" content="Página do dono da Rádio Nicky: excluir música do acervo, bloquear faixas, liberar cantores, decidir o que toca e revisar a quarentena.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/site/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site/od.css">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
+    <div class="nav-spacer"></div>
+    <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navPanel"><span class="dots">&#8942;</span></button>
+  </div>
+</nav>
+<div class="nav-panel" id="navPanel"></div>
+
+<header class="compacto">
+  <div class="wrap">
+    <div><span class="badge">Admin · Área do dono · Só o dono vê</span></div>
+    <h1>Curadoria do acervo</h1>
+    <div class="tagline">Excluir, bloquear, liberar e decidir o que toca na Rádio Nicky</div>
+    <p class="migalha"><a href="/radio-pro">&#8592; Área do ouvinte</a></p>
+  </div>
+</header>
+
+<section class="od-area">
+  <div class="wrap">
+
+    <!-- Curadoria do acervo (pedidos 2 e 3 do txt.txt, 17/11) — página
+         própria desde 16/12, ordem do dono: "a curadoria do acervo deve
+         ficar em uma pagina separada acessível pelo menu adm". O gate é a
+         rota /radio-curadoria (sessão + papel admin no servidor); quem
+         não é admin nem recebe este HTML. -->
+    <div class="card" id="curadoriaCard" style="margin-top:24px;padding:24px 20px;display:none;">
+      <div class="kicker">Só para o dono</div>
+      <h2 style="margin-top:8px;">Curadoria do acervo</h2>
+      <p style="color:var(--muted);font-size:.9rem;margin-top:6px;">
+        Excluir uma música do servidor inteiro (disco, banco e playlists —
+        apagar NÃO bloqueia: ela pode voltar num pedido futuro, útil quando
+        você só quer baixar uma versão melhor) e liberar uma música
+        específica de um cantor da lista de indesejados.
+      </p>
+
+      <div id="crDecisoesBloco" style="margin-top:18px;">
+        <h3 style="font-size:.95rem;">Decisões pendentes (24 h)</h3>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:4px;">
+          Faixa de cantor ou música bloqueada que tocou para o ouvinte:
+          <b>permitir</b> mantém no acervo; sem decisão em 24 h ela é
+          apagada automaticamente.
+        </p>
+        <div id="crDecisoes" style="margin-top:8px;font-size:.88rem;">—</div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <input id="crBusca" type="search" placeholder="Buscar no acervo por artista ou música"
+               style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
+        <button id="crBuscarBtn" class="btn" type="button">Buscar</button>
+      </div>
+      <div id="crMusicas" style="margin-top:10px;max-height:300px;overflow:auto;font-size:.9rem;">— carregando… —</div>
+      <div id="crStatus" style="color:var(--muted);font-size:.85rem;margin-top:8px;"></div>
+
+      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:18px;">
+        <div style="flex:1;min-width:250px;">
+          <h3 style="font-size:.95rem;">Músicas bloqueadas</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <input id="crBlqArtista" placeholder="Artista" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
+            <input id="crBlqTitulo" placeholder="Título" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
+            <button id="crBlqAdd" class="btn" type="button">＋ Bloquear</button>
+          </div>
+          <div id="crBloqueadas" style="margin-top:8px;font-size:.88rem;">—</div>
+        </div>
+        <div style="flex:1;min-width:250px;">
+          <h3 style="font-size:.95rem;">Exceções (cantor bloqueado)</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+            <input id="crExcArtista" placeholder="Artista" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
+            <input id="crExcTitulo" placeholder="Título" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
+            <button id="crExcAdd" class="btn" type="button">＋ Liberar</button>
+          </div>
+          <div id="crExcecoes" style="margin-top:8px;font-size:.88rem;">—</div>
+        </div>
+      </div>
+
+      <!-- Pré-escuta da quarentena (ordem do dono, 28/11): decidir ouvindo.
+           Tocar aqui NÃO põe nada no acervo nem na rádio — só serve o áudio
+           de revisar/ e reprovadas/ para o veredito do dono. -->
+      <div id="qtBloco" style="margin-top:22px;border-top:1px solid var(--border-lit);padding-top:18px;">
+        <h3 style="font-size:.95rem;">Quarentena — ouça antes de decidir</h3>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:4px;">
+          O pipeline deixou estas faixas fora do acervo por conta própria
+          (dedupe, duplicata exata, qualidade). Ouvir aqui não coloca nada no
+          acervo nem na programação: mover ou apagar continua sendo ordem sua.
+        </p>
+        <div id="qtStatus" style="color:var(--muted);font-size:.85rem;margin-top:8px;">— carregando… —</div>
+        <!-- Filtro por motivo (ordem do dono, 29/11): escolher por onde
+             começar. Os números vêm do servidor e somam a quarentena toda. -->
+        <div id="qtFiltros" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+        <!-- Ordenação (sugestão de 29/11): liberar disco é começar pelas
+             maiores. Mesma régua dos chips: a chave vai para o servidor
+             junto com ?motivo= e as duas convivem. -->
+        <div id="qtOrdens" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"></div>
+        <!-- Recusadas do último lote (ordem do dono, 29/11): o confirm() só
+             mostrava a contagem; aqui ficam nome, motivo e o atalho ✎. -->
+        <div id="qtLoteRecusadas" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--border-lit);border-radius:10px;font-size:.85rem;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button id="qtBulk" class="btn" type="button" style="display:none;">✎ Corrigir o cantor das “Desconhecido”</button>
+        </div>
+        <audio id="qtPlayer" controls preload="none" style="width:100%;margin-top:10px;display:none;"></audio>
+        <div id="qtFaixas" style="margin-top:10px;max-height:320px;overflow:auto;font-size:.9rem;"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="f-brand">
+      <img src="/site/simbolo_minimo.png" alt="OD">
+      <span>OMEGA DRAKON</span>
+    </div>
+    <p class="f-sig">Interface Viva: Nicky Virthy &nbsp;·&nbsp; Arquiteto: Alex Projeti &nbsp;·&nbsp; Assinatura: OD // CORE</p>
+    <div class="f-links">
+      <a href="/site#marca">Marca</a>
+      <a href="/site#ecossistema">Ecossistema</a>
+      <a href="/site#historico">Histórico</a>
+      <a href="/site/protomaps.html">ProtoMaps</a>
+      <a href="/site/loja.html">Loja</a>
+      <a href="/site/marketplace.html">Marketplace</a>
+      <a href="/site/verificacao.html">Verificar peça</a>
+      <a href="/site/avatares.html">Avatares</a>
+      <a href="/chat">Chat</a>
+    </div>
+    <p class="f-slogan">Tecnologia que respira.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function texto(id, valor) { var el = $(id); if (el) el.textContent = valor; }
+
+  // --- Curadoria do acervo (só o dono; o servidor é quem decide) --------
+  // O gate da PÁGINA é a rota /radio-curadoria (302 no servidor para
+  // anônimo e para conta comum); aqui os 401/403 da API continuam
+  // escondendo os cards se a sessão expirar no meio do uso.
+  function crStatus(t) { texto("crStatus", t || ""); }
+
+  function crPilulas(id, itens, tituloBotao, rota) {
+    var alvo = $(id);
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    if (!itens || !itens.length) {
+      var vazio = document.createElement("span");
+      vazio.style.color = "var(--muted)";
+      vazio.textContent = "— nenhuma —";
+      alvo.appendChild(vazio);
+      return;
+    }
+    itens.forEach(function (p) {
+      var span = document.createElement("span");
+      span.className = "pill";
+      span.style.margin = "0 6px 6px 0";
+      span.textContent = (p.artista || "?") + " — " + (p.titulo || "?") + " ";
+      var b = document.createElement("button");
+      b.textContent = "✕";
+      b.title = tituloBotao;
+      b.addEventListener("click", function () { crRemover(p, rota); });
+      span.appendChild(b);
+      alvo.appendChild(span);
+    });
+  }
+
+  function crPinta(d) {
+    var alvo = $("crMusicas");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    var musicas = (d && d.musicas) || [];
+    if (!musicas.length) {
+      var vazio = document.createElement("div");
+      vazio.style.color = "var(--muted)";
+      vazio.textContent = "— nenhuma música encontrada —";
+      alvo.appendChild(vazio);
+    }
+    musicas.forEach(function (m) {
+      var linha = document.createElement("div");
+      linha.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)";
+      var nome = document.createElement("span");
+      nome.textContent = (m.artista ? m.artista + " — " : "") + (m.titulo || "?");
+      if (m.bloqueada) {
+        nome.textContent += "  ⛔ bloqueada";
+        nome.style.color = "var(--erro)";
+      } else if (m.artista_bloqueado) {
+        nome.textContent += "  ⏳ cantor bloqueado (toca 1× e espera sua decisão)";
+        nome.style.color = "var(--aviso)";
+      }
+      var acoes = document.createElement("div");
+      acoes.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end";
+      // Curiosidade (ordem do dono, 29/11): reescrever ou apagar e pedir outra.
+      var cur = document.createElement("button");
+      cur.className = "btn";
+      cur.type = "button";
+      cur.textContent = m.curiosidade ? "✎ Curiosidade" : "＋ Curiosidade";
+      cur.title = m.curiosidade || "Esta faixa está sem curiosidade";
+      cur.addEventListener("click", function () { crCuriosidade(m); });
+      var b = document.createElement("button");
+      b.className = "btn";
+      b.type = "button";
+      b.textContent = "🚫 Excluir";
+      b.addEventListener("click", function () { crExcluir(m); });
+      acoes.appendChild(cur);
+      acoes.appendChild(b);
+      linha.appendChild(nome);
+      linha.appendChild(acoes);
+      alvo.appendChild(linha);
+    });
+    crPilulas("crBloqueadas", d && d.bloqueadas, "Desbloquear",
+      "/api/radio/musicas/bloqueadas");
+    crPilulas("crExcecoes", d && d.excecoes, "Tirar a exceção",
+      "/api/radio/musicas/excecoes");
+    crDecisoesPinta(d && d.decisoes);
+  }
+
+  function crRestante(seg) {
+    if (seg === null || seg === undefined) return "sem prazo";
+    if (seg <= 0) return "vencida";
+    var h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60);
+    return h + "h " + m + "min";
+  }
+
+  function crDecisoesPinta(itens) {
+    var alvo = $("crDecisoes");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    if (!itens || !itens.length) {
+      var vazio = document.createElement("span");
+      vazio.style.color = "var(--muted)";
+      vazio.textContent = "— nenhuma pendente —";
+      alvo.appendChild(vazio);
+      return;
+    }
+    itens.forEach(function (i) {
+      var linha = document.createElement("div");
+      linha.style.cssText = "display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)";
+      var nome = document.createElement("span");
+      nome.style.flex = "1";
+      nome.textContent = (i.artista || "?") + " — " + (i.titulo || "?");
+      var detalhe = document.createElement("div");
+      detalhe.style.cssText = "color:var(--muted);font-size:.78rem";
+      detalhe.textContent = (i.motivo === "musica" ? "música bloqueada"
+                              : "cantor bloqueado") +
+        (i.usuario ? " · pedido de @" + i.usuario : "") +
+        " · apaga em " + crRestante(i.segundos_restantes);
+      nome.appendChild(detalhe);
+      var ok = document.createElement("button");
+      ok.className = "btn";
+      ok.type = "button";
+      ok.textContent = "✓ Permitir";
+      ok.addEventListener("click", function () { crDecidir(i, true); });
+      var nao = document.createElement("button");
+      nao.className = "btn";
+      nao.type = "button";
+      nao.textContent = "✕ Apagar já";
+      nao.addEventListener("click", function () { crDecidir(i, false); });
+      linha.appendChild(nome);
+      linha.appendChild(ok);
+      linha.appendChild(nao);
+      alvo.appendChild(linha);
+    });
+  }
+
+  function crDecidir(item, permitir) {
+    var nome = (item.artista ? item.artista + " — " : "") + (item.titulo || "");
+    if (!permitir && !window.confirm("APAGAR JÁ \"" + nome + "\"?\n\n" +
+        "Sai do disco, do acervo.db e das playlists agora, sem esperar as " +
+        "24 h. Pode ser baixada de novo num pedido futuro se você quiser.")) return;
+    crStatus(permitir ? "Liberando…" : "Apagando…");
+    fetch("/api/radio/musicas/decisao", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ artista: item.artista, titulo: item.titulo,
+                             permitir: permitir })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.status !== 200 || !res.d.ok) {
+          crStatus(res.d.motivo === "ja_decidida"
+            ? "Essa faixa já foi decidida."
+            : "Não deu para decidir agora.");
+          crCarrega("");
+          return;
+        }
+        crCarrega("");
+        // O refresh do catálogo e da letra (carrega) ficou em
+        // /radio-pro: esta página não pinta mais esses cards.
+        crStatus(permitir ? "✓ \"" + nome + "\" liberada — fica no acervo."
+                          : "✕ \"" + nome + "\" apagada.");
+      })
+      .catch(function () { crStatus("Falha de rede — tente de novo."); });
+  }
+
+  // --- Pré-escuta da quarentena (só o dono; o servidor decide) ----------
+  var qtAtual = null;
+  var qtFaixasAtuais = [];
+  var qtGeneros = [];
+  var qtFiltro = "";          // "" = todas; senão chave de motivo do servidor
+  var qtOrdenar = "";         // "" = padrão; "tamanho" = maiores primeiro
+  var qtLoteGenero = "";      // gênero escolhido para a aprovação em lote
+
+  function qtTocarAcervo(p) {
+    var player = $("qtPlayer");
+    if (!player) return;
+    player.style.display = "block";
+    player.src = "/api/radio/quarentena/acervo-audio?caminho=" +
+      encodeURIComponent(p.caminho);
+    player.play().catch(function () {});
+    if (qtAtual) qtAtual.textContent = "▶ Ouvir";
+    qtAtual = null;
+    qtStatus("Tocando DO ACERVO: " +
+      (p.artista ? p.artista + " — " : "") + p.titulo);
+  }
+
+  function qtAprovarBox(f, linha) {
+    var box = document.createElement("div");
+    box.style.cssText = "padding:8px 0;border-bottom:1px solid var(--border)";
+    var aviso = document.createElement("div");
+    aviso.style.cssText = "color:var(--muted);font-size:.8rem";
+    aviso.textContent = "Entra no acervo como \"" + f.nome +
+      "\" (corrija com ✎ antes se precisar).";
+    var sel = document.createElement("select");
+    sel.style.cssText = "margin-top:8px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;";
+    var generos = qtGeneros.length ? qtGeneros : ["Outros"];
+    generos.forEach(function (g) {
+      var op = document.createElement("option");
+      op.value = g; op.textContent = g;
+      sel.appendChild(op);
+    });
+    if (generos.indexOf("Outros") >= 0) sel.value = "Outros";
+    var ok = document.createElement("button");
+    ok.className = "btn btn-primary"; ok.type = "button";
+    ok.textContent = "✓ Aprovar para o acervo";
+    ok.style.margin = "8px 0 0 8px";
+    ok.addEventListener("click", function () { qtAprovar(f, sel.value); });
+    var nao = document.createElement("button");
+    nao.className = "btn"; nao.type = "button";
+    nao.textContent = "Cancelar";
+    nao.style.margin = "8px 0 0 8px";
+    nao.addEventListener("click", function () { qtCarrega(); });
+    box.appendChild(aviso);
+    box.appendChild(sel);
+    box.appendChild(ok);
+    box.appendChild(nao);
+    linha.replaceWith(box);
+  }
+
+  function qtAprovar(f, genero) {
+    qtStatus("Aprovando e sincronizando…");
+    fetch("/api/radio/quarentena/aprovar", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: f.id, genero: genero })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        var d = res.d;
+        if (d.ok) {
+          qtStatus("✓ \"" + d.titulo + "\" entrou em acervo/" + d.genero +
+            (d.tcon === false
+              ? " — mas não consegui gravar o gênero na tag; o próximo" +
+                " atualizador do acervo pode mover a faixa para Outros."
+              : " (gênero gravado na tag)") +
+            (d.sync ? " e sincronizou com a rádio" :
+                      "; o sync falhou e o próximo indexa"));
+          qtCarrega();
+        } else if (d.motivo === "ja_existe") {
+          qtStatus("Já existe no acervo: " + (d.destino || ""));
+        } else if (d.motivo === "artista_obrigatorio") {
+          qtStatus("Corrija o artista com ✎ antes de aprovar.");
+        } else {
+          qtStatus("Não deu para aprovar agora.");
+        }
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
+
+  function qtEhDesconhecido(f) {
+    var art = (f.artista || "").trim().toLowerCase();
+    return !art || art === "desconhecido" || art === "unknown" ||
+      art === "artista desconhecido";
+  }
+
+  function qtCorrigirDesconhecidos() {
+    var ids = qtFaixasAtuais.filter(qtEhDesconhecido).map(function (f) { return f.id; });
+    if (!ids.length) return;
+    var cantor = window.prompt("Cantor das " + ids.length +
+      " faixa(s) sem artista:", "Raul Seixas");
+    if (!cantor || !cantor.trim()) return;
+    qtStatus("Corrigindo " + ids.length + " faixa(s)…");
+    fetch("/api/radio/quarentena/editar", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: ids, artista: cantor.trim() })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        qtStatus(res.d.ok
+          ? "✓ " + res.d.corrigidas + " faixa(s) agora sob “" + cantor.trim() + "”"
+          : "Não deu para corrigir agora.");
+        qtCarrega();
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
+
+  function qtSalvar(f, campoArt, campoTit) {
+    var artista = ((campoArt || {}).value || "").trim();
+    var titulo = ((campoTit || {}).value || "").trim();
+    if (!artista && !titulo) { qtStatus("Preencha artista ou título."); return; }
+    qtStatus("Salvando…");
+    fetch("/api/radio/quarentena/editar", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: f.id, artista: artista, titulo: titulo })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.d.ok) {
+          qtStatus("✓ corrigida: " + res.d.novo.split("/").pop() +
+            (res.d.tags ? " (nome e tags)" : " (só o nome — tags não gravadas)"));
+          qtCarrega();
+        } else if (res.d.motivo === "ja_existe") {
+          qtStatus("Já existe uma faixa com esse nome.");
+        } else {
+          qtStatus("Não deu para corrigir agora.");
+        }
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
+
+  function qtVinheta(f) {
+    if (!window.confirm("Enviar \"" + f.titulo + "\" como VINHETA?\n\n" +
+        "She sai do acervo de música e entra na playlist de vinhetas da rádio " +
+        "(junto com o anúncio da locutora).")) return;
+    qtStatus("Publicando vinheta…");
+    fetch("/api/radio/quarentena/vinheta", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: f.id })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        var d = res.d;
+        if (d.ok) {
+          qtStatus("📢 \"" + f.titulo + "\" é vinheta" +
+            (d.publicado ? (d.playlist ? " e está na playlist da rádio."
+                                       : " no disco; a playlist não confirmou.")
+                         : " no disco, mas a estação não publicou (" +
+                           (d.motivo || "fora do ar") + ")."));
+          qtCarrega();
+        } else if (d.motivo === "ja_existe") {
+          qtStatus("Já existe essa vinheta: " + (d.destino || ""));
+        } else {
+          qtStatus("Não deu para enviar como vinheta agora.");
+        }
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
+
+  function qtApagar(f) {
+    var nome = (f.artista ? f.artista + " — " : "") + f.titulo;
+    if (!window.confirm("APAGAR \"" + nome + "\"?\n\n" +
+        "O arquivo sai do disco agora e NÃO volta. Se quiser só corrigir o " +
+        "nome, use ✎. Se quiser guardar, cancele.")) return;
+    qtStatus("Apagando…");
+    fetch("/api/radio/quarentena/apagar", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: f.id, confirmar: true })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        qtStatus(res.d.ok ? "✕ apagada: " + nome : "Não deu para apagar agora.");
+        if (res.d.ok) qtCarrega();
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
+
+  function qtEditor(f, linha) {
+    var box = document.createElement("div");
+    box.style.cssText = "padding:8px 0;border-bottom:1px solid var(--border)";
+    var a = document.createElement("input");
+    a.value = f.artista || ""; a.placeholder = "Artista";
+    a.style.cssText = "width:46%;min-width:140px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;";
+    var t = document.createElement("input");
+    t.value = f.titulo || ""; t.placeholder = "Título";
+    t.style.cssText = "width:46%;min-width:140px;padding:8px;margin-left:6px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;";
+    var salvar = document.createElement("button");
+    salvar.className = "btn btn-primary"; salvar.type = "button";
+    salvar.textContent = "Salvar";
+    salvar.style.marginTop = "8px";
+    salvar.addEventListener("click", function () { qtSalvar(f, a, t); });
+    var cancelar = document.createElement("button");
+    cancelar.className = "btn"; cancelar.type = "button";
+    cancelar.textContent = "Cancelar";
+    cancelar.style.margin = "8px 0 0 8px";
+    cancelar.addEventListener("click", function () { qtCarrega(); });
+    box.appendChild(a); box.appendChild(t);
+    box.appendChild(document.createElement("div")).appendChild(salvar);
+    box.lastChild.appendChild(cancelar);
+    linha.replaceWith(box);
+  }
+
+  function qtStatus(t) { texto("qtStatus", t || ""); }
+
+  var qtMotivosRecusa = {
+    artista_obrigatorio: "sem artista",
+    titulo_obrigatorio: "sem título",
+    ja_existe: "já existe no acervo",
+    faixa_nao_encontrada: "sumiu do disco",
+    falha_mover: "não deu para mover"
+  };
+
+  // Lista o que o lote recusou, com o motivo em português e um ✎ que abre o
+  // editor da faixa (que continua na quarentena). Fica na tela até o próximo
+  // lote substituí-la; a lista de faixas recarregada já mostra o estado atual.
+  function qtPintaRecusadas(recusadas) {
+    var alvo = $("qtLoteRecusadas");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    recusadas = recusadas || [];
+    if (!recusadas.length) { alvo.style.display = "none"; return; }
+    var titulo = document.createElement("div");
+    titulo.style.cssText = "font-weight:600;margin-bottom:6px;";
+    titulo.textContent = "Ficaram na quarentena (" + recusadas.length + "):";
+    alvo.appendChild(titulo);
+    recusadas.forEach(function (r) {
+      var linha = document.createElement("div");
+      linha.style.cssText = "display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)";
+      var info = document.createElement("div");
+      info.style.cssText = "flex:1;min-width:0";
+      var nome = document.createElement("div");
+      nome.textContent = r.nome || r.id || "(faixa)";
+      var det = document.createElement("div");
+      det.style.cssText = "color:var(--muted);font-size:.78rem";
+      det.textContent = (qtMotivosRecusa[r.motivo] || r.motivo || "recusada") +
+        (r.destino ? " · destino: " + r.destino : "");
+      info.appendChild(nome);
+      info.appendChild(det);
+      var ed = document.createElement("button");
+      ed.className = "btn";
+      ed.type = "button";
+      ed.textContent = "✎ Corrigir";
+      ed.title = "Abrir o editor de artista/título desta faixa";
+      ed.style.cssText = "padding:2px 8px;font-size:.78rem;flex:0 0 auto";
+      ed.addEventListener("click", function () { qtIrParaFaixa(r.id); });
+      linha.appendChild(info);
+      linha.appendChild(ed);
+      alvo.appendChild(linha);
+    });
+    alvo.style.display = "block";
+  }
+
+  // Atalho do painel: acha a faixa na lista atual e abre o editor. Se o filtro
+  // ativo a esconde, volta para "Todas" e tenta de novo (uma carga só).
+  function qtIrParaFaixa(id) {
+    var achaNaTela = function () {
+      var alvo = $("qtFaixas");
+      if (!alvo) return null;
+      for (var i = 0; i < alvo.children.length; i++) {
+        if (alvo.children[i].dataset && alvo.children[i].dataset.id === id)
+          return alvo.children[i];
+      }
+      return null;
+    };
+    var abre = function () {
+      var linha = achaNaTela();
+      var faixa = null;
+      (qtFaixasAtuais || []).forEach(function (f) { if (f.id === id) faixa = f; });
+      if (!linha || !faixa) {
+        qtStatus("Essa faixa não está na lista agora (filtro ou lista truncada).");
+        return;
+      }
+      linha.scrollIntoView({ block: "center" });
+      qtEditor(faixa, linha);
+      qtStatus("Corrigindo " + (faixa.artista ? faixa.artista + " — " : "") +
+               faixa.titulo + " · depois use ✓ para aprovar.");
+    };
+    var visivel = false;
+    (qtFaixasAtuais || []).forEach(function (f) { if (f.id === id) visivel = true; });
+    if (visivel) { abre(); return; }
+    if (qtFiltro) { qtFiltro = ""; qtCarrega().then(abre); return; }
+    abre();
+  }
+
+  function qtTocar(f, botao) {
+    var player = $("qtPlayer");
+    if (!player) return;
+    player.style.display = "block";
+    player.src = "/api/radio/quarentena/audio?id=" + encodeURIComponent(f.id);
+    player.play().catch(function () { /* o clique já conta como gesto */ });
+    if (qtAtual) qtAtual.textContent = "▶ Ouvir";
+    qtAtual = botao;
+    botao.textContent = "⏸ tocando";
+    qtStatus("Tocando: " + (f.artista ? f.artista + " — " : "") + f.titulo +
+             " · " + f.motivo);
+  }
+
+  function qtPinta(d) {
+    var alvo = $("qtFaixas");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    var faixas = (d && d.faixas) || [];
+    qtFaixasAtuais = faixas;
+    var bulk = $("qtBulk");
+    if (bulk) {
+      var semArtista = faixas.filter(qtEhDesconhecido).length;
+      bulk.style.display = semArtista ? "" : "none";
+      bulk.textContent = "✎ Corrigir o cantor das “Desconhecido” (" + semArtista + ")";
+    }
+    if (!faixas.length) {
+      var vazio = document.createElement("div");
+      vazio.style.color = "var(--muted)";
+      vazio.textContent = "— nada na quarentena —";
+      alvo.appendChild(vazio);
+      return;
+    }
+    faixas.forEach(function (f) {
+      var linha = document.createElement("div");
+      linha.dataset.id = f.id;
+      linha.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)";
+      var info = document.createElement("div");
+      info.style.cssText = "flex:1;min-width:0";
+      var nome = document.createElement("div");
+      nome.textContent = (f.artista ? f.artista + " — " : "") + f.titulo;
+      var det = document.createElement("div");
+      det.style.cssText = "color:var(--muted);font-size:.78rem";
+      det.textContent = (f.pasta_rotulo || f.pasta) +
+        (f.subpasta ? " / " + f.subpasta : "") + " · " + f.mb + " MB · " +
+        f.modificado + " · " + f.motivo;
+      info.appendChild(nome);
+      info.appendChild(det);
+      // A "outra" da comparação: o que o dedupe apontou como original.
+      (f.parece || []).forEach(function (p) {
+        var par = document.createElement("div");
+        par.style.cssText = "color:var(--sucesso);font-size:.78rem;margin-top:2px";
+        par.title = p.caminho;
+        par.textContent = (p.razao >= 1 ? "No acervo (igual): "
+            : (p.razao >= 0.95 ? "No acervo (esta versão): "
+                               : "Parecida no acervo: ")) +
+          (p.artista ? p.artista + " — " : "") + p.titulo +
+          " (" + Math.round(p.razao * 100) + "%) ";
+        var ouvir = document.createElement("button");
+        ouvir.className = "btn";
+        ouvir.type = "button";
+        ouvir.textContent = "▶ acervo";
+        ouvir.title = "Ouvir a versão do acervo";
+        ouvir.style.cssText = "padding:2px 8px;font-size:.74rem;margin-left:6px";
+        ouvir.addEventListener("click", function () { qtTocarAcervo(p); });
+        par.appendChild(ouvir);
+        info.appendChild(par);
+      });
+      if (!(f.parece || []).length) {
+        var semPar = document.createElement("div");
+        semPar.style.cssText = "color:var(--muted);font-size:.78rem;margin-top:2px";
+        semPar.textContent = "Sem parecida identificada no acervo";
+        info.appendChild(semPar);
+      }
+      var acoes = document.createElement("div");
+      acoes.style.cssText = "display:flex;gap:6px;flex:0 0 auto;align-items:center";
+      var b = document.createElement("button");
+      b.className = "btn";
+      b.type = "button";
+      b.textContent = "▶ Ouvir";
+      b.addEventListener("click", function () { qtTocar(f, b); });
+      var ed = document.createElement("button");
+      ed.className = "btn";
+      ed.type = "button";
+      ed.textContent = "✎";
+      ed.title = "Corrigir artista/título";
+      ed.addEventListener("click", function () { qtEditor(f, linha); });
+      var aprovar = document.createElement("button");
+      aprovar.className = "btn";
+      aprovar.type = "button";
+      aprovar.textContent = "✓";
+      aprovar.title = "Aprovar: entra no acervo (com o nome atual)";
+      aprovar.addEventListener("click", function () { qtAprovarBox(f, linha); });
+      var vinheta = document.createElement("button");
+      vinheta.className = "btn";
+      vinheta.type = "button";
+      vinheta.textContent = "📢";
+      vinheta.title = "Enviar como vinheta (playlist de vinhetas, fora do acervo)";
+      vinheta.addEventListener("click", function () { qtVinheta(f); });
+      var apagar = document.createElement("button");
+      apagar.className = "btn";
+      apagar.type = "button";
+      apagar.textContent = "🗑";
+      apagar.title = "Apagar esta faixa (irreversível)";
+      apagar.addEventListener("click", function () { qtApagar(f); });
+      acoes.appendChild(b);
+      acoes.appendChild(aprovar);
+      acoes.appendChild(vinheta);
+      acoes.appendChild(ed);
+      acoes.appendChild(apagar);
+      linha.appendChild(info);
+      linha.appendChild(acoes);
+      alvo.appendChild(linha);
+    });
+  }
+
+  // Ordenação da lista (sugestão de 29/11: "ver primeiro as maiores" para
+  // liberar disco). As chaves vêm do servidor — mesma régua dos chips de
+  // motivo — e o estado é estável: trocar de motivo não desliga a ordem.
+  function qtPintaOrdens(d) {
+    var alvo = $("qtOrdens");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    (d.ordens || []).forEach(function (o) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn" + (qtOrdenar === (o.chave || "") ? " btn-primary" : "");
+      b.style.cssText = "padding:4px 10px;font-size:.78rem;";
+      b.textContent = "⇅ " + o.rotulo;
+      b.title = o.chave === "tamanho"
+        ? "Mostrar as maiores faixas primeiro (liberar disco)"
+        : "Voltar à ordem do pipeline (pasta e nome)";
+      b.addEventListener("click", function () {
+        if (qtOrdenar === (o.chave || "")) return;
+        qtOrdenar = o.chave || "";
+        qtCarrega();
+      });
+      alvo.appendChild(b);
+    });
+  }
+
+  // Chips do filtro por motivo. "Todas" sempre presente; os motivos só
+  // aparecem com contagem > 0 (chip zerado é ruído). Clicar refaz a lista no
+  // servidor (?motivo=), para o filtro valer também fora da tela.
+  function qtPintaFiltros(d) {
+    var alvo = $("qtFiltros");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    var total = d.total || 0;
+    var itens = [{ chave: "", rotulo: "Todas", total: total }]
+      .concat((d.motivos || []).filter(function (m) { return m.total > 0; }));
+    itens.forEach(function (m) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn" + (qtFiltro === m.chave ? " btn-primary" : "");
+      b.style.cssText = "padding:4px 10px;font-size:.78rem;";
+      b.textContent = m.rotulo + " (" + m.total + ")";
+      b.title = m.chave
+        ? "Mostrar só as faixas com este motivo"
+        : "Mostrar a quarentena inteira";
+      b.addEventListener("click", function () {
+        qtFiltro = m.chave;
+        qtCarrega();
+      });
+      alvo.appendChild(b);
+    });
+    // Aprovação em lote (ordem do dono, 29/11): só dentro de um filtro, para
+    // o clique nunca significar "aprovar tudo". O gênero vale para o lote.
+    var mostrando = (d.total_filtrado !== undefined ? d.total_filtrado : total);
+    if (!qtFiltro || !mostrando) return;
+    var barra = document.createElement("span");
+    barra.style.cssText = "display:inline-flex;gap:6px;align-items:center;margin-left:8px";
+    var sel = document.createElement("select");
+    sel.style.cssText = "padding:4px 8px;font-size:.78rem;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;";
+    var generos = (qtGeneros || []).slice();
+    if (!generos.length) generos = ["Outros"];
+    if (generos.indexOf(qtLoteGenero) < 0) {
+      qtLoteGenero = generos.indexOf("Outros") >= 0 ? "Outros" : generos[0];
+    }
+    generos.forEach(function (g) {
+      var o = document.createElement("option");
+      o.value = g; o.textContent = g;
+      if (g === qtLoteGenero) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener("change", function () { qtLoteGenero = sel.value; });
+    var aprovarTudo = document.createElement("button");
+    aprovarTudo.className = "btn btn-primary";
+    aprovarTudo.type = "button";
+    aprovarTudo.style.cssText = "padding:4px 10px;font-size:.78rem;";
+    aprovarTudo.textContent = "✓ Aprovar as " + mostrando + " filtradas";
+    aprovarTudo.title = "Move para acervo/<gênero> as faixas desta lista que têm artista; as demais são recusadas, não apagadas";
+    aprovarTudo.addEventListener("click", function () {
+      qtAprovarLote(qtFaixasAtuais.map(function (f) { return f.id; }),
+                    qtLoteGenero);
+    });
+    barra.appendChild(sel);
+    barra.appendChild(aprovarTudo);
+    alvo.appendChild(barra);
+  }
+
+  function qtAprovarLote(ids, genero) {
+    if (!ids || !ids.length) return;
+    if (!window.confirm("Aprovar " + ids.length + " faixa(s) para o acervo, " +
+        "no gênero " + genero + "?\n\n" +
+        "Só entram as que já têm artista; as sem artista são recusadas e " +
+        "ficam na quarentena para o ✎. O mesmo sync do pipeline roda uma vez."))
+      return;
+    qtStatus("Aprovando " + ids.length + " faixa(s)…");
+    fetch("/api/radio/quarentena/aprovar-lote", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: ids, genero: genero })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        var d = res.d || {};
+        if (!d.ok) {
+          if (d.motivo === "lote_grande_demais") {
+            qtStatus("Lote grande demais (máx. " + d.limite + ") — filtre mais.");
+            return;
+          }
+          var semArt = (d.recusadas || []).filter(function (r) {
+            return r.motivo === "artista_obrigatorio";
+          }).length;
+          qtStatus(d.motivo === "nenhuma_aprovada"
+            ? "Nenhuma faixa entrou" + (semArt
+                ? " — " + semArt + " sem artista precisam do ✎ antes."
+                : " (destino já existe ou faixa sumiu).")
+            : "Nenhuma faixa pôde ser aprovada agora.");
+          qtCarrega();
+          qtPintaRecusadas(d.recusadas);
+          return;
+        }
+        var recusadas = (d.recusadas || []).length;
+        var semArtista = (d.recusadas || []).filter(function (r) {
+          return r.motivo === "artista_obrigatorio";
+        }).length;
+        var semTag = (d.aprovadas || []).filter(function (a) {
+          return a.tcon === false;
+        }).length;
+        qtStatus("✓ " + d.movidas + " aprovada(s) em " + genero +
+          (semTag ? " (" + semTag + " sem o gênero na tag; o atualizador" +
+            " pode mover para Outros)" : " (gênero gravado na tag)") +
+          (recusadas ? " · " + recusadas + " recusada(s)" +
+            (semArtista ? " (" + semArtista + " sem artista)" : "") : "") +
+          (d.sync ? " · acervo sincronizado" : " · sync pendente"));
+        qtCarrega();
+        qtPintaRecusadas(d.recusadas);
+      })
+      .catch(function () { qtStatus("Falha de rede — tente de novo."); });
+  }
+
+  function qtCarrega() {
+    var params = [];
+    if (qtFiltro) params.push("motivo=" + encodeURIComponent(qtFiltro));
+    if (qtOrdenar) params.push("ordenar=" + encodeURIComponent(qtOrdenar));
+    var url = "/api/radio/quarentena" +
+      (params.length ? "?" + params.join("&") : "");
+    return fetch(url, {
+      credentials: "same-origin", headers: { "Accept": "application/json" } })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) {
+          var card = $("curadoriaCard");
+          if (card) card.style.display = "none";
+          return null;
+        }
+        return r.json().then(function (d) {
+          if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || "falhou");
+          qtGeneros = d.generos || [];
+          qtPintaFiltros(d);
+          qtPintaOrdens(d);
+          qtPinta(d);
+          var total = d.total || 0;
+          var mostrando = (d.total_filtrado !== undefined
+            ? d.total_filtrado : total);
+          var ordem = (d.ordenar === "tamanho" ? " · maior primeiro" : "");
+          if (!total) {
+            qtStatus("— nada na quarentena —");
+          } else if (d.filtro) {
+            var rotulo = d.filtro;
+            (d.motivos || []).forEach(function (m) {
+              if (m.chave === d.filtro) rotulo = m.rotulo;
+            });
+            qtStatus(mostrando + " de " + total + " faixa(s) · filtro: " +
+              rotulo + ordem + (mostrando ? "" : " (nenhuma neste motivo)"));
+          } else {
+            qtStatus(total + " faixa(s) esperando decisão" + ordem +
+              (d.truncado ? " (lista truncada em " + d.limite + ")" : ""));
+          }
+          return d;
+        });
+      })
+      .catch(function (e) {
+        qtStatus("Não consegui carregar a quarentena agora.");
+        console.warn("quarentena:", e);
+      });
+  }
+
+  function crCarrega(termo) {
+    var url = "/api/radio/musicas" + (termo ? "?q=" + encodeURIComponent(termo) : "");
+    return fetch(url, { credentials: "same-origin",
+                        headers: { "Accept": "application/json" } })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) {
+          var card = $("curadoriaCard");
+          if (card) card.style.display = "none";
+          return null;
+        }
+        return r.json().then(function (d) {
+          if (!r.ok) throw new Error((d && d.error) || "falhou");
+          var card = $("curadoriaCard");
+          if (card) card.style.display = "block";
+          crPinta(d);
+          return d;
+        });
+      })
+      .catch(function (e) {
+        crStatus("Não consegui carregar a curadoria agora.");
+        console.warn("curadoria:", e);
+      });
+  }
+
+  function crExcluir(m) {
+    var nome = (m.artista ? m.artista + " — " : "") + (m.titulo || "");
+    if (!window.confirm("EXCLUIR " + nome + " do acervo?\n\n" +
+        "Sai do disco, do acervo.db e das playlists. NÃO bloqueia: se " +
+        "alguém pedir de novo, ela pode ser baixada outra vez (útil quando " +
+        "você apaga só para baixar uma versão melhor). Para impedir de " +
+        "voltar, use \"+ Bloquear\".")) return;
+    crStatus("Excluindo…");
+    fetch("/api/radio/musicas/excluir", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ caminho: m.caminho, bloquear: false })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.status !== 200 || !res.d.ok) {
+          crStatus(res.d.motivo === "musica_nao_encontrada"
+            ? "Essa música não está mais no acervo."
+            : "Não deu para excluir agora.");
+          return;
+        }
+        crCarrega("");
+        crStatus("✕ \"" + nome + "\" excluída" +
+          (res.d.sync ? " e sincronizada com o AzuraCast."
+                      : " (o sync do AzuraCast falhou; a exclusão local valeu)."));
+      })
+      .catch(function () { crStatus("Falha de rede — tente de novo."); });
+  }
+
+  function crCuriosidade(m) {
+    var nome = (m.artista ? m.artista + " — " : "") + (m.titulo || "");
+    var atual = (m.curiosidade || "").trim();
+    var novo = window.prompt("Curiosidade de " + nome + ":\n\n" +
+      "Deixe vazio para apagar e pedir outra ao gerador.", atual);
+    if (novo === null) return;                 // cancelou
+    novo = novo.trim();
+    if (novo === atual) { crStatus("Nada mudou."); return; }
+    if (!novo && !window.confirm("Apagar a curiosidade de " + nome +
+        " e pedir outra ao gerador? Pode levar até um minuto.")) return;
+    crStatus(novo ? "Gravando a curiosidade…"
+      : "Apagando e pedindo outra ao gerador… (pode levar ~1 min)");
+    fetch("/api/radio/musicas/curiosidade", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ caminho: m.caminho, texto: novo })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.status !== 200 || !res.d.ok) {
+          var motivos = {
+            musica_nao_encontrada: "Essa música não está mais no acervo.",
+            curiosidade_longa: "Texto longo demais (máx. " + (res.d.limite || 400) + " caracteres).",
+            falha_tag: "Não consegui gravar na tag do MP3.",
+            arquivo_ausente: "O arquivo dessa música não existe mais no disco."
+          };
+          crStatus(motivos[res.d.motivo] || "Não deu para salvar a curiosidade agora.");
+          return;
+        }
+        if (novo) {
+          crStatus("✓ Curiosidade gravada.");
+        } else if (res.d.gerou) {
+          crStatus("✓ Apagada e outra foi gerada (" +
+            (res.d.modo === "gemini" ? "Gemini" : "fallback") + ").");
+        } else {
+          crStatus("Curiosidade apagada, mas o gerador não respondeu agora — a faixa ficou sem.");
+        }
+        crCarrega((($("crBusca") || {}).value || ""));
+      })
+      .catch(function () { crStatus("Falha de rede — tente de novo."); });
+  }
+
+  function crAdd(rota, campoArt, campoTit) {
+    var a = (($(campoArt) || {}).value || "").trim();
+    var t = (($(campoTit) || {}).value || "").trim();
+    if (!a || !t) { crStatus("Preencha artista e título."); return; }
+    fetch(rota, {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ artista: a, titulo: t })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.status !== 200 || !res.d.ok) {
+          crStatus(res.d.error === "artista_e_titulo_obrigatorios"
+            ? "Preencha artista e título." : "Não deu para salvar agora.");
+          return;
+        }
+        if ($(campoArt)) $(campoArt).value = "";
+        if ($(campoTit)) $(campoTit).value = "";
+        crCarrega("");
+        crStatus(res.d.novo ? "＋ salvo na lista." : "Já estava na lista.");
+      })
+      .catch(function () { crStatus("Falha de rede — tente de novo."); });
+  }
+
+  function crRemover(p, rota) {
+    fetch(rota, {
+      method: "DELETE", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ artista: p.artista, titulo: p.titulo })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.status !== 200 || !res.d.ok) { crStatus("Não deu para remover agora."); return; }
+        crCarrega("");
+        crStatus("✕ removida da lista.");
+      })
+      .catch(function () { crStatus("Falha de rede — tente de novo."); });
+  }
+
+  // Menu, tema, player e botão de topo são do od-nav.js (um handler só).
+  document.addEventListener("DOMContentLoaded", function () {
+    if ($("crBuscarBtn")) $("crBuscarBtn").addEventListener("click", function () {
+      crCarrega(($("crBusca") || {}).value || "");
+    });
+    if ($("crBusca")) $("crBusca").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        crCarrega($("crBusca").value || "");
+      }
+    });
+    if ($("crBlqAdd")) $("crBlqAdd").addEventListener("click", function () {
+      crAdd("/api/radio/musicas/bloqueadas", "crBlqArtista", "crBlqTitulo");
+    });
+    if ($("crExcAdd")) $("crExcAdd").addEventListener("click", function () {
+      crAdd("/api/radio/musicas/excecoes", "crExcArtista", "crExcTitulo");
+    });
+    if ($("qtBulk")) $("qtBulk").addEventListener("click", qtCorrigirDesconhecidos);
+    // A curadoria NÃO entra no polling: o dono carrega uma vez por
+    // abertura e a cada ação (evita uma chamada admin de 15 em 15 s).
+    crCarrega("");
+    qtCarrega();
+  });
+})();
+</script>
+
+<button class="to-top" id="toTop" aria-label="Voltar ao topo" title="Voltar ao topo">&#8593;</button>
+
+<script src="/site/od-nav.js"></script>
+</body>
+</html>

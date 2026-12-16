@@ -167,8 +167,9 @@ class TestAPIRoutes:
         atualizador do acervo no painel (/api/radio/acervo/atualizar,
         GET estado e POST disparo, 30/11) + Homebox pelo site (/homebox,
         30/11) + religação das ferramentas Nômade (/api/nomad/estado e
-        /api/nomad/religar, 30/11)."""
-        assert len(ROUTES) == 163
+        /api/nomad/religar, 30/11) + curadoria do acervo em página
+        própria (/radio-curadoria, 16/12)."""
+        assert len(ROUTES) == 164
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -185,6 +186,9 @@ class TestAPIRoutes:
             ("GET", "/api/radio/agora"),
             # Área do ouvinte logado (04/11): gate de sessão no handler.
             ("GET", "/radio-pro"),
+            # Curadoria em página própria (16/12, ordem do dono): gate de
+            # sessão + papel admin no handler, arquivo em site_admin/.
+            ("GET", "/radio-curadoria"),
             # Homebox pelo site (30/11): mesmo portão do portário.
             ("GET", "/homebox"),
             # Foto → identificar → cadastrar (pendência nº 4, 08/12).
@@ -472,6 +476,8 @@ class TestAPIRoutes:
             ("GET", "/api/radio/agora"),  # Tocando agora da rádio (02/11)
             # Área do ouvinte logado (04/11): gate de sessão no handler.
             ("GET", "/radio-pro"),
+            # Curadoria em página própria (16/12): mesmo portão.
+            ("GET", "/radio-curadoria"),
             # Homebox pelo site (30/11): gate de dono dentro do handler.
             ("GET", "/homebox"),
             ("GET", "/api/radio/pro/dados"),
@@ -1929,6 +1935,14 @@ setTimeout(() => {
         assert menu.index("/homebox") < menu.index("/admin")
         assert "/homebox" in barra and barra[-1] == "/admin"
         assert [i for i in saida["itens"] if i["href"] == "/homebox"][0]["ico"] == "📦"
+        # Curadoria do acervo (16/12, ordem do dono): página própria no
+        # menu adm — nos DOIS, atrás do Homebox e ANTES do Admin, que
+        # continua por último.
+        assert menu.index("/homebox") < menu.index("/radio-curadoria")
+        assert menu.index("/radio-curadoria") < menu.index("/admin")
+        assert "/radio-curadoria" in barra and barra[-1] == "/admin"
+        assert [i for i in saida["itens"]
+                if i["href"] == "/radio-curadoria"][0]["ico"] == "🎛️"
         # UMA ida à /auth/me (sessaoIniciar — a do tema saiu com o
         # tema fixo escuro)
         assert saida["auth_me"] == 1
@@ -2125,7 +2139,7 @@ class TestIconesDoMenuLateral:
         node = _shutil.which("node")
         if not node:
             return
-        hrefs.update(["/dashboard", "/admin", "/homebox"])
+        hrefs.update(["/dashboard", "/admin", "/homebox", "/radio-curadoria"])
         trecho = js[js.index("var ICONES ="):js.index("function lateralItem")]
         import json as _json
         import tempfile as _tempfile
@@ -2271,14 +2285,18 @@ class TestIconesDoMenuLateral:
         assert len(no_menu) == 7, no_menu
 
     def test_icone_do_painel_igual_ao_do_site(self) -> None:
-        """Os 4 itens compartilhados (Painel/Chat/Site/Admin) falam a
-        MESMA língua visual nas duas superfícies — não pode ser 🖥️ de um
+        """Os itens compartilhados (Painel/Chat/Site/Admin/Curadoria) falam
+        a MESMA língua visual nas duas superfícies — não pode ser 🖥️ de um
         lado e outra coisa do outro.
 
         22/10: o painel ganhou o grupo do portário (lateralFerramentas,
         5 ferramentas do dono) — paridade só nos COMPARTILHADOS, porque
         o site público não anuncia ferramenta de dono (sem login elas
-        levam ao formulário do chat)."""
+        levam ao formulário do chat).
+        16/12: a Curadoria do acervo entrou nos dois menus (página
+        própria) e o ícone do Admin passou a ser derivado pelo TÍTULO do
+        item — lateralAdmin() monta dois itens e o primeiro span não é
+        mais necessariamente o dele."""
         import re
         _FORMATO_ORION_JS = (self._raiz() / "site" / "admin.js").read_text(
             encoding="utf-8")
@@ -2291,8 +2309,13 @@ class TestIconesDoMenuLateral:
             _FORMATO_ORION_JS))
         adm = _FORMATO_ORION_JS[_FORMATO_ORION_JS.index("function lateralAdmin()"):]
         painel["/admin"] = re.search(
-            r'aria-hidden="true">([^<]+)</span>', adm).group(1)
-        compartilhados = {"/dashboard", "/chat", "/site", "/admin"}
+            r'setAttribute\("title", "Admin"\);.*?aria-hidden="true">([^<]+)</span>',
+            adm, re.S).group(1)
+        painel["/radio-curadoria"] = re.search(
+            r'setAttribute\("title", "Curadoria do acervo"\);.*?aria-hidden="true">([^<]+)</span>',
+            adm, re.S).group(1)
+        compartilhados = {"/dashboard", "/chat", "/site", "/admin",
+                          "/radio-curadoria"}
         ferramentas = {"/f/caderno/", "/f/cyberchef/",
                        "/f/caixa/", "/f/cofre/",
                        # Rádio (28/10): AzuraCast pela porta tailnet 8446,

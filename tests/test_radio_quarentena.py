@@ -264,7 +264,7 @@ class TestLigacaoDaPagina:
 
     def test_pagina_tem_a_secao(self) -> None:
         pagina = (Path(__file__).resolve().parent.parent
-                  / "site" / "radio-pro.html").read_text(encoding="utf-8")
+                  / "site_admin" / "radio-curadoria.html").read_text(encoding="utf-8")
         assert 'id="qtPlayer"' in pagina
         assert 'id="qtFaixas"' in pagina
         assert "/api/radio/quarentena/audio?id=" in pagina
@@ -356,7 +356,7 @@ class TestRotasDoFiltro:
 
     def test_pagina_tem_os_chips(self) -> None:
         pagina = (Path(__file__).resolve().parent.parent
-                  / "site" / "radio-pro.html").read_text(encoding="utf-8")
+                  / "site_admin" / "radio-curadoria.html").read_text(encoding="utf-8")
         assert 'id="qtFiltros"' in pagina
         assert "qtPintaFiltros" in pagina
         assert '"/api/radio/quarentena" +' in pagina
@@ -439,7 +439,7 @@ class TestRotasDaOrdenacao:
 
     def test_pagina_tem_os_controles_de_ordem(self) -> None:
         pagina = (Path(__file__).resolve().parent.parent
-                  / "site" / "radio-pro.html").read_text(encoding="utf-8")
+                  / "site_admin" / "radio-curadoria.html").read_text(encoding="utf-8")
         assert 'id="qtOrdens"' in pagina
         assert "qtPintaOrdens" in pagina
         assert 'qtOrdenar = ""' in pagina
@@ -898,7 +898,7 @@ class TestAprovarLote:
 
     def test_pagina_tem_o_botao_do_lote(self) -> None:
         pagina = (Path(__file__).resolve().parent.parent
-                  / "site" / "radio-pro.html").read_text(encoding="utf-8")
+                  / "site_admin" / "radio-curadoria.html").read_text(encoding="utf-8")
         assert "/api/radio/quarentena/aprovar-lote" in pagina
         assert "qtAprovarLote" in pagina
         assert "Aprovar as \"" in pagina
@@ -906,7 +906,7 @@ class TestAprovarLote:
     def test_pagina_lista_as_recusadas_do_lote(self) -> None:
         """O confirm() só mostrava a contagem; a tela lista o que ficou."""
         pagina = (Path(__file__).resolve().parent.parent
-                  / "site" / "radio-pro.html").read_text(encoding="utf-8")
+                  / "site_admin" / "radio-curadoria.html").read_text(encoding="utf-8")
         assert 'id="qtLoteRecusadas"' in pagina
         assert "qtPintaRecusadas(d.recusadas)" in pagina
         assert "qtIrParaFaixa" in pagina

@@ -321,6 +321,21 @@ class TestRotas:
         assert "/chat?next=/radio-pro" in trecho
         assert "send_response(302)" in trecho
 
+    def test_curadoria_saiu_para_pagina_propria(self) -> None:
+        """16/12, ordem do dono: "a curadoria do acervo deve ficar em uma
+        pagina separada acessível pelo menu adm" — /radio-pro ficou só com
+        a área do ouvinte (letra + pedido); os cards da curadoria e da
+        quarentena moram em site_admin/radio-curadoria.html."""
+        from integrations.api import server
+
+        pagina = Path(server.__file__).resolve().parents[2] / "site" / "radio-pro.html"
+        html = pagina.read_text(encoding="utf-8")
+        for fora in ("curadoriaCard", "qtFaixas", "/api/radio/musicas",
+                     "/api/radio/quarentena"):
+            assert fora not in html, fora
+        # a área do ouvinte continua inteira
+        assert 'id="agoraCard"' in html and 'id="btnPedir"' in html
+
 
 # ---------------------------------------------------------------------------
 #  2ª fonte de letra (lrclib → lyrics.ovh) — ordem do dono 04/11

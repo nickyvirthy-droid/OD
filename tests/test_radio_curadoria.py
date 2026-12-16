@@ -515,10 +515,12 @@ class TestPaginaERotas:
             assert caminho in server.AUTH_EXEMPT_PATHS, caminho
 
     def test_pagina_tem_a_curadoria(self) -> None:
+        """16/12, ordem do dono: a curadoria saiu de /radio-pro e virou
+        página própria (site_admin/, acessível pelo menu adm)."""
         from integrations.api import server
 
-        pagina = (Path(server.__file__).resolve().parents[2]
-                  / "site" / "radio-pro.html")
+        raiz = Path(server.__file__).resolve().parents[2]
+        pagina = raiz / "site_admin" / "radio-curadoria.html"
         html = pagina.read_text(encoding="utf-8")
         assert "/api/radio/musicas" in html
         assert "/api/radio/musicas/excluir" in html
@@ -529,6 +531,24 @@ class TestPaginaERotas:
         assert "/api/radio/musicas/decisao" in html
         assert 'id="curadoriaCard"' in html
         assert 'id="crDecisoes"' in html
+        # …e a área do ouvinte ficou SEM a seção (página separada de
+        # verdade, não escondida por CSS dentro do /radio-pro).
+        ouvinte = (raiz / "site" / "radio-pro.html").read_text(encoding="utf-8")
+        assert "curadoriaCard" not in ouvinte
+        assert "/api/radio/musicas" not in ouvinte
+
+    def test_rota_da_pagina_propria_e_isenta(self) -> None:
+        """A rota existe, é navegada por cookie (auth=False) e as isenções
+        do dispatch cobrem ela — o gate é do handler."""
+        from integrations.api import server
+
+        rota = [r for r in server.ROUTES if r.path == "/radio-curadoria"]
+        assert len(rota) == 1, rota
+        assert (rota[0].method, rota[0].handler) == (
+            "GET", "radio_curadoria_page")
+        assert rota[0].auth is False
+        assert "/radio-curadoria" in server.AUTH_EXEMPT_PATHS
+        assert "/radio-curadoria" in server.PAGE_PATHS
 
     def test_painel_tem_a_secao(self) -> None:
         from integrations.api import server
@@ -538,6 +558,53 @@ class TestPaginaERotas:
                       "dec-lista", "/api/radio/musicas/decisao",
                       "/api/radio/musicas"):
             assert marca in html, marca
+
+
+class TestPaginaPropriaComGate:
+    """16/12, ordem do dono: o HTML da curadoria só sai para admin.
+
+    O gate é o handler da rota /radio-curadoria — nada de esconder por
+    CSS: anônimo cai no login de verdade (?next devolve o dono à
+    ferramenta), conta comum vai para a área do ouvinte (sem loop de
+    login) e só sessão de admin recebe a página de site_admin/.
+    """
+
+    class _SemRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):  # noqa: ANN002, ANN003
+            return None
+
+    @staticmethod
+    def _get(port: int, caminho: str, cookie: str = ""):
+        opener = urllib.request.build_opener(
+            TestPaginaPropriaComGate._SemRedirect)
+        req = urllib.request.Request(f"http://127.0.0.1:{port}{caminho}")
+        if cookie:
+            req.add_header("Cookie", f"od_sessao={cookie}")
+        try:
+            with opener.open(req, timeout=10) as resp:
+                return resp.status, dict(resp.headers), resp.read()
+        except urllib.error.HTTPError as exc:
+            return exc.code, dict(exc.headers), exc.read()
+
+    def test_anonimo_vai_para_o_login(self, servidor) -> None:
+        status, cab, _ = self._get(servidor.bound_port, "/radio-curadoria")
+        assert status == 302
+        assert cab.get("Location") == "/chat?next=/radio-curadoria"
+
+    def test_conta_comum_vai_para_a_area_do_ouvinte(self, servidor) -> None:
+        status, cab, _ = self._get(servidor.bound_port, "/radio-curadoria",
+                                   cookie="chave-comum")
+        assert status == 302
+        assert cab.get("Location") == "/radio-pro"
+
+    def test_dono_recebe_a_pagina(self, servidor) -> None:
+        status, cab, corpo = self._get(servidor.bound_port,
+                                       "/radio-curadoria",
+                                       cookie="chave-dono")
+        assert status == 200
+        assert "text/html" in cab.get("Content-Type", "")
+        assert b'id="curadoriaCard"' in corpo
+        assert b"Curadoria do acervo" in corpo
 
 
 # ---------------------------------------------------------------------------

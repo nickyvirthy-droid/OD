@@ -9,6 +9,58 @@
 
 ---
 
+## 16/12/2026 (11h2x) — `radio-pro`: cores do tema + curadoria em página própria
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"vamos para rádio-pro, somente
+melhoria das cores e a curadoria do acervo deve ficar em uma pagina separada
+acessível pelo menu adm"*.
+
+**Feito:**
+- **Página nova `site_admin/radio-curadoria.html`** (1064 linhas): cards da
+  curadoria + quarentena movidos de `radio-pro.html` (blocos HTML e JS `cr*`/
+  `qt*`), cabeçalho próprio com botão "← Área do ouvinte", sem polling.
+- **Rota `GET /radio-curadoria`** em `server.py` (`radio_curadoria_page`,
+  `auth=False`): anônimo → 302 `/chat?next=/radio-curadoria`; sessão comum →
+  302 `/radio-pro`; admin → `_serve_site_file("radio-curadoria.html",
+  DEFAULT_SITE_ADMIN_DIR)`. Em `PAGE_PATHS` + `AUTH_EXEMPT_PATHS`.
+- **Menu adm:** item Curadoria (🎛️) em `od-nav.js` `acessoAdmin` (antes do
+  Admin, que segue por último) e `admin.js` `lateralAdmin`; `ICONES` com
+  `/radio-curadoria`.
+- **`site/radio-pro.html`:** 1333 → **352 linhas** (só a área do ouvinte).
+- **Cores (só cor):** `var(--line,#2C2C2C)` (variável inexistente) →
+  `var(--border)`/`var(--border-lit)`; `#FF0000`/`#FFB800`/`#00D47E` →
+  `var(--erro)`/`var(--aviso)`/`var(--sucesso)`; `.od-area` no `od.css`
+  (receita azul aprovada em `avatares`) nas `<section>` das duas páginas.
+
+**Provas:** rádios 280 passed / 4 skipped · `test_api` 234 passed (164
+rotas, menu `homebox < curadoria < admin`, ícones par) · `node --check` nos
+2 scripts · suíte completa no commit.
+
+**Trava de reescrita maciça (regra 24):** o corte de 74% do `radio-pro`
+acionou `_reescritas_em_massa` (17 testes do orquestrador/multi_ia falham
+com a árvore suja — no baseline passam). Escape documentado
+`OD_TRAVA_OFF=1 git commit` usado porque a reescrita É a ordem do dono
+(mover a curadoria = tirar ~980 linhas de lá), com o registro de autor,
+arquivos e motivo nesta entrada e no `session.json`.
+
+**Arquivos:** `site_admin/radio-curadoria.html` (novo), `site/radio-pro.html`,
+`site/od.css`, `site/od-nav.js`, `site/admin.js`,
+`integrations/api/server.py`, `tests/test_api.py`,
+`tests/test_radio_curadoria.py`, `tests/test_radio_quarentena.py`,
+`tests/test_radio_pro.py`, `docs/CHANGELOG.md` (33ª),
+`docs/ANALISE_SISTEMA_TODO.md` (§9), `iniciar/session.json`, transcrição
+16/12 (§4), esta entrada.
+
+**Estado:** commit + push feitos; **rota `/radio-curadoria` no ar depende de
+restart do `od-core` (autorização do dono pendente)** — até lá o menu adm
+aparece mas a rota nova não responde (o serviço antigo não a conhece).
+
+**Próximo passo exato:** com autorização dele, `systemctl --user restart
+od-core` + conferir `/radio-curadoria` ao vivo com sessão de admin. Fase 5
+restante (5 `ecossistema-*`) segue só com ordem dele (regra 26).
+
+---
+
 ## 16/12/2026 (10h12) — "Qual a próxima página?": medição das 16 páginas
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"qual a proxima pagina?"* (fila do

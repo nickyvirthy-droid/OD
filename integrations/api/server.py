@@ -167,7 +167,11 @@ DEFAULT_SITE_ADMIN_DIR = Path(__file__).resolve().parents[2] / "site_admin"
 PAGE_PATHS = frozenset({"/", "/chat", "/dashboard", "/admin", "/site", "/site/{file}", "/auth/register", "/auth/login",
                         # Área do ouvinte: shell de página, gate de sessão
                         # no handler (anônimo cai no /chat).
-                        "/radio-pro"})
+                        "/radio-pro",
+                        # Curadoria do acervo em página própria (16/12):
+                        # mesma régua — gate de sessão + papel admin no
+                        # handler; o arquivo mora em site_admin/.
+                        "/radio-curadoria"})
 
 # Endpoints que NÃO passam pela chave mesmo com auth_all ligado: o fluxo de
 # autenticação em si (register/login), a conversa ANÔNIMA (quem só quer
@@ -196,6 +200,10 @@ AUTH_EXEMPT_PATHS = frozenset(
      # handler (cookie od_sessao / Bearer) — o dispatch não exige header.
      "/radio-pro", "/api/radio/pro/dados", "/api/radio/pro/pedido",
      "/api/radio/pro/traducao",
+     # Curadoria do acervo em página própria (16/12): mesma régua da
+     # área do ouvinte — o gate (sessão + papel admin) é do handler, no
+     # dispatch não há header (a página opera por cookie).
+     "/radio-curadoria",
      # Curadoria do acervo (17/11): mesma régua da área do ouvinte — o
      # gate (sessão do dono + papel admin) é do handler, no dispatch não
      # há header (a página /radio-pro opera por cookie).
@@ -435,6 +443,11 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # é a SESSÃO dentro do handler (cookie od_sessao / Bearer) — navegador
     # não manda header e a página redireciona o anônimo para o login.
     ("GET", "/radio-pro", "radio_pro_page", False),
+    # Curadoria do acervo em página própria (ordem do dono, 16/12): os
+    # cards saíram de /radio-pro ("uma pagina separada acessível pelo
+    # menu adm"). auth=False de propósito: o gate é a SESSÃO + papel
+    # admin dentro do handler (o navegador não manda header).
+    ("GET", "/radio-curadoria", "radio_curadoria_page", False),
     # Homebox pelo site (ordem do dono, 30/11): atalho do inventário a
     # partir do /site. auth=False pelo mesmo motivo do portário — o gate
     # é a SESSÃO de dono dentro do handler (navegador não manda header).
@@ -6834,6 +6847,37 @@ class APIHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         self._serve_site_file("radio-pro.html")
+
+    def radio_curadoria_page(self) -> None:
+        """GET /radio-curadoria — curadoria do acervo em página própria.
+
+        Ordem do dono (16/12): *"a curadoria do acervo deve ficar em uma
+        pagina separada acessível pelo menu adm"* — os cards (curadoria +
+        quarentena) saíram de /radio-pro, que voltou a ser só a área do
+        ouvinte, e moram agora em site_admin/radio-curadoria.html (página
+        interna do dono, como as do Google: não é alcançável por
+        /site/{file}).
+
+        Gate aqui, no servidor — nada de esconder por CSS:
+          * sem sessão → 302 /chat?next=/radio-curadoria (login de
+            verdade; o ?next devolve o dono à ferramenta);
+          * logado SEM papel admin → 302 /radio-pro (a área dele, sem
+            loop de login);
+          * admin → o HTML.
+        """
+        if not self._sessao_do_ouvinte():
+            self.send_response(302)
+            self.send_header("Location", "/chat?next=/radio-curadoria")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if self._role() != "admin":
+            self.send_response(302)
+            self.send_header("Location", "/radio-pro")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self._serve_site_file("radio-curadoria.html", DEFAULT_SITE_ADMIN_DIR)
 
     def api_radio_pro_dados(self) -> None:
         """GET /api/radio/pro/dados — o que a área do ouvinte mostra.

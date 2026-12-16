@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — `radio-pro`: CORES DO TEMA E CURADORIA EM PÁGINA PRÓPRIA (sem bump) 🜄 (2026-12-16, 33ª parte)
+
+**Origem:** ordem do dono (16/12): *"vamos para rádio-pro, somente melhoria
+das cores e a curadoria do acervo deve ficar em uma pagina separada
+acessível pelo menu adm"*.
+
+- **`site_admin/radio-curadoria.html` (NOVA, 1064 linhas):** os cards da
+  curadoria e da quarentena saíram de `radio-pro.html` e moram em página
+  própria do dono (padrão das páginas internas: fora de `site/`,
+  inalcançável por `/site/{file}`). Rota `GET /radio-curadoria` com gate
+  no handler: sem sessão → 302 `/chat?next=/radio-curadoria`; conta comum
+  → 302 `/radio-pro`; admin → o HTML (`_serve_site_file` de
+  `site_admin/`). Sem polling (o refresh de 15 s era do ouvinte).
+- **`site/radio-pro.html`:** voltou a ser só a área do ouvinte (letra +
+  pedido) — **1333 → 352 linhas**; as 3 chamadas de `carrega()` que a
+  curadoria disparava ficaram no `/radio-pro`.
+- **Menu adm:** item **Curadoria** (🎛️) em `od-nav.js` (`acessoAdmin`,
+  antes do Admin — ele continua por último nos dois) e em `admin.js`
+  (`lateralAdmin` com guarda por href).
+- **Cores (só cor, estrutura intocada):** `var(--line,#2C2C2C)` —
+  variável **inexistente** no `od.css` — virou `var(--border)` nos
+  separadores e `var(--border-lit)` em input/select; literais
+  `#FF0000`/`#FFB800`/`#00D47E` → `var(--erro)`/`var(--aviso)`/
+  `var(--sucesso)`; escopo novo `.od-area` nas duas `<section>` com a
+  receita aprovada em `avatares` (card gradiente azul + filete inset,
+  kicker azul, focus ring `--focus-ring`).
+- **Provas:** rádios **280 passed / 4 skipped**; `test_api` **234
+  passed** (164 rotas, menu na ordem certa, ícones par). Suíte completa
+  no commit. A trava de reescrita maciça (regra 24) acionou pelo corte de
+  74% do `radio-pro` — escape documentado `OD_TRAVA_OFF=1` usado **com o
+  registro obrigatório em `iniciar/ATRIBUICOES.md`** (a reescrita é a
+  própria ordem do dono: mover a curadoria para página separada).
+- **Registros:** TODO §9, ATRIBUICOES, session.json, transcrição 16/12
+  §4, txt.txt. **Autor:** OpenCode (MiMo).
+
 ## [1.48.1] — `avatares.html`: CORES PRIMÁRIA E SECUNDÁRIA DO SISTEMA (sem bump) 🜄 (2026-12-15, 32ª parte)
 
 **Origem:** ordem do dono (15/12): *"se puder usar as cores primarias e

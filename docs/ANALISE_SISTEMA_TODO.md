@@ -872,6 +872,20 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       ele dizer o que muda. **15/12 — primeira mudança pontual:** rótulo
       "Da conversa de criação" virou "Da Criação" nas 7 fichas de
       `avatares.html`; test_api **234 passed**.
+      **16/12 — `radio-pro` apontada pelo dono (fase 5) com ordem
+      explícita:** *"vamos para rádio-pro, somente melhoria das cores e a
+      curadoria do acervo deve ficar em uma pagina separada acessível
+      pelo menu adm"* → **ENTREGUE 16/12 (CHANGELOG 33ª):** curadoria +
+      quarentena viraram `site_admin/radio-curadoria.html` (rota
+      `/radio-curadoria` com gate de sessão + papel admin no handler;
+      item 🎛️ "Curadoria" no menu adm ANTES do Admin), `radio-pro` ficou
+      só com a área do ouvinte (1333 → 352 linhas) e as cores dos dois
+      arquivos normalizadas para as variáveis do tema (o
+      `var(--line,…)` apontava para variável inexistente; escopo
+      `.od-area` com a receita azul aprovada em `avatares`). Testes:
+      rádios 280 passed / 4 skipped, `test_api` 234 passed. **Fase 5
+      restante: as 5 `ecossistema-*`** (geradas — ainda só com ordem
+      dele, regra 26).
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

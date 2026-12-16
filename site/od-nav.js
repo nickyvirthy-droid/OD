@@ -204,6 +204,7 @@
     '/site/loja.html': '🛒', '/site/protomaps.html': '🗺️',
     '/site/verificacao.html': '🔍', '/site/avatares.html': '🎭',
     '/site/radio.html': '📻', '/radio-pro': '📻',
+    '/radio-curadoria': '🎛️',
     '/site/historico.html': '🕰️', '/site/index.html': '🐉',
     '/site/marketplace.html': '🏪', '/site/legado.html': '📜',
     '/site': '🌐', '/dashboard': '🖥️', '/chat': '💬',
@@ -339,10 +340,18 @@
   function acessoAdmin(dados) {
     if (!dados || dados.role !== 'admin') return;
     acessoHomebox();
+    // Curadoria do acervo (16/12, ordem do dono): a página própria entra
+    // no menu adm ANTES do Admin — ele continua por último nos DOIS.
+    acessoInserir(document.getElementById('navPanel'), '/radio-curadoria', 'Curadoria');
     acessoInserir(document.getElementById('navPanel'), '/admin', 'Admin');
     var barra = document.getElementById('odLateral');
     var links = barra && barra.querySelector
       ? barra.querySelector('.od-lateral-links') : null;
+    if (links && !links.querySelector('a[href="/radio-curadoria"]')) {
+      var c = document.createElement('a');
+      c.setAttribute('href', '/radio-curadoria');
+      links.appendChild(lateralItem(c, '/radio-curadoria', 'Curadoria'));
+    }
     if (links && !links.querySelector('a[href="/admin"]')) {
       var a = document.createElement('a');
       a.setAttribute('href', '/admin');

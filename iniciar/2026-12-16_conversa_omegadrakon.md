@@ -88,3 +88,65 @@ total do site **21.366 pal**):
 inteiro do site, única com styles inline de geração antiga) e, depois,
 `verificacao.html`. As 5 `ecossistema-*` são geradas e pequenas — melhor
 deixar por último. Aguardando ele apontar.
+
+---
+
+## 4. "rádio-pro: cores + curadoria em página separada" — entrega (11h2x)
+
+**Ordem do dono:** *"vamos para rádio-pro, somente melhoria das cores e a
+curadoria do acervo deve ficar em uma pagina separada acessível pelo menu
+adm"* — escopo cumprido à risca (regra: nada além do pedido).
+
+**O que saiu do `radio-pro.html` (1333 → 352 linhas):**
+- HTML: comentário + `#curadoriaCard` + bloco da quarentena (linhas
+  89–169).
+- JS: todo o bloco `cr*`/`qt*` (412–1293) e os listeners do `DOMContentLoaded`
+  (1303–1318) + as chamadas `crCarrega/qtCarrega` (1322–1323). As 3 chamadas
+  de `carrega()` que a curadoria fazia ficaram em `/radio-pro` (o refresh do
+  catálogo/letra é do ouvinte).
+- O que sobrou: área do ouvinte intacta (`#agoraCard`, `#btnPedir`, letra).
+
+**Nova página `site_admin/radio-curadoria.html` (1064 linhas):** cabeçalho
+próprio (título/description/badge/migalha "← Área do ouvinte"), os blocos
+movidos intactos, `texto()`/`$` próprios, **sem polling** (comentário
+explicando que o refresh de 15 s é do ouvinte).
+
+**Rota:** `GET /radio-curadoria` → `radio_curadoria_page` (auth=False, gate
+no handler): anônimo 302 `/chat?next=/radio-curadoria` · conta comum 302
+`/radio-pro` · admin `_serve_site_file("radio-curadoria.html",
+DEFAULT_SITE_ADMIN_DIR)`. Em `PAGE_PATHS` + `AUTH_EXEMPT_PATHS`; `ROUTES`
+163 → 164.
+
+**Menu adm:** `od-nav.js` `acessoAdmin` ganhou `acessoInserir(…,
+'/radio-curadoria', 'Curadoria')` **antes** do Admin (ele segue por último
+nos dois — teste `barra[-1] == "/admin"` preservado) + `ICONES` 🎛️;
+`admin.js` `lateralAdmin` com guarda por href.
+
+**Cores (só cor, sem mexer em estrutura):** `var(--line,#2C2C2C)` apontava
+para variável **inexistente** no `od.css` → `var(--border)` em separadores e
+`var(--border-lit)` em input/select; `#FF0000`/`#FFB800`/`#00D47E` →
+`var(--erro)`/`var(--aviso)`/`var(--sucesso)`; escopo novo `.od-area` nas
+`<section>` das duas páginas com a receita aprovada em `avatares` (card
+gradiente azul + filete inset, kicker azul, focus ring `--focus-ring`).
+
+**Testes:** rádios **280 passed / 4 skipped** · `test_api` **234 passed**
+(164 rotas; menu `homebox < curadoria < admin`; ícones — o teste que derivava
+o ícone do Admin pelo *primeiro* `aria-hidden` passou a derivar pelo
+`title="Admin"`, porque `lateralAdmin()` agora monta 2 itens) · `node --check`
+nos 2 scripts.
+
+**Trava de reescrita maciça (regra 24):** o corte de 74% do `radio-pro`
+acionou `_reescritas_em_massa` → 17 testes de `test_orquestrador`/
+`test_multi_ia` falham **com a árvore suja** (baseline `2b5ed72` limpo: 138
+passed). É o guard olhando o diff real, não defeito do código. Escape
+documentado `OD_TRAVA_OFF=1 git commit` usado — a reescrita **é** a ordem do
+dono (mover a curadoria = tirar ~980 linhas de lá) — com o registro de autor,
+arquivos e motivo em `iniciar/ATRIBUICOES.md` (exigência do próprio aviso da
+trava).
+
+**Registros:** CHANGELOG 33ª (sem bump), TODO §9, ATRIBUICOES, session.json,
+esta transcrição, txt.txt. **Autor:** OpenCode (MiMo).
+
+**Pendente dele:** restart do `od-core` para a rota `/radio-curadoria` ao
+vivo (deploy exige autorização explícita — regra 7). Até lá o item do menu
+aparece, mas a rota nova só responde depois do restart.

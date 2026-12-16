@@ -187,9 +187,20 @@
 
   function lateralAdmin() {
     var l = document.getElementById("odLateral");
-    if (!l || l.querySelector('a[href="/admin"]')) return;
+    if (!l) return;
     var links = l.querySelector(".od-lateral-links");
     if (!links) return;
+    // Curadoria do acervo (16/12, ordem do dono): página própria no menu
+    // adm, ANTES do Admin — ele continua por último na barra.
+    if (!links.querySelector('a[href="/radio-curadoria"]')) {
+      var c = document.createElement("a");
+      c.setAttribute("href", "/radio-curadoria");
+      c.setAttribute("title", "Curadoria do acervo");
+      c.innerHTML = '<span class="od-ico" aria-hidden="true">🎛️</span>' +
+        '<span class="od-rot">Curadoria</span>';
+      links.appendChild(c);
+    }
+    if (links.querySelector('a[href="/admin"]')) return;
     var a = document.createElement("a");
     a.setAttribute("href", "/admin");
     a.setAttribute("title", "Admin");
