@@ -43,9 +43,9 @@
      é o CTA do rodapé, botão, não item de lista); depois as OUTRAS
      PÁGINAS EM ORDEM ALFABÉTICA A-Z (13/12, pendência nº 11 do dono —
      o exemplo de 12/12 "loja e marketplace primeiro" foi superado por
-     esta ordem): Avatares → Chat → Legado → Loja → Marketplace →
+     esta ordem): Avatares → Chat → Loja → Marketplace →
      ProtoMaps → Rádio Nicky → Verificar peça. Os INJETADOS Painel /
-     Homebox / Curadoria / Admin seguem o MESMO A-Z desde 16/12 (ordem
+     Homebox / Curadoria / Legado / Admin seguem o MESMO A-Z desde 16/12 (ordem
      do dono: *"corrige para A-Z agora. regra antiga fica invalidada
      pela regra nova"* — a regra de 12/12 "antes do Chat" morreu); o
      Admin é a única exceção: continua POR ÚLTIMO nos DOIS menus (fim
@@ -64,7 +64,6 @@
     { href: '#sobre', rot: 'Sobre' },
     { href: '/site/avatares.html', rot: 'Avatares' },
     { href: '/chat', rot: 'Chat' },
-    { href: '/site/legado.html', rot: 'Legado' },
     { href: '/site/loja.html', rot: 'Loja' },
     { href: '/site/marketplace.html', rot: 'Marketplace' },
     { href: '/site/protomaps.html', rot: 'ProtoMaps' },
@@ -209,7 +208,7 @@
     '/site/radio.html': '📻', '/radio-pro': '📻',
     '/radio-curadoria': '🎛️',
     '/site/historico.html': '🕰️', '/site/index.html': '🐉',
-    '/site/marketplace.html': '🏪', '/site/legado.html': '📜',
+    '/site/marketplace.html': '🏪', '/legado': '📜',
     '/site': '🌐', '/dashboard': '🖥️', '/chat': '💬',
     '/admin': '🛡️', '/homebox': '📦'
   };
@@ -383,8 +382,12 @@
     // nos DOIS menus — em A-Z entre as páginas (regra nova); o Admin
     // continua por último nos DOIS.
     acessoInserir(document.getElementById('navPanel'), '/radio-curadoria', 'Curadoria');
+    // Legado (16/12, ordem do dono: *"legado é administrativo e não
+    // público"*): saiu do MENU público e entra só para admin, em A-Z.
+    acessoInserir(document.getElementById('navPanel'), '/legado', 'Legado');
     acessoInserir(document.getElementById('navPanel'), '/admin', 'Admin', true);
     acessoBarra('/radio-curadoria', 'Curadoria');
+    acessoBarra('/legado', 'Legado');
     acessoBarra('/admin', 'Admin', null, true);
   }
 

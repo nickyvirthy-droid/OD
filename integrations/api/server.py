@@ -171,7 +171,12 @@ PAGE_PATHS = frozenset({"/", "/chat", "/dashboard", "/admin", "/site", "/site/{f
                         # Curadoria do acervo em página própria (16/12):
                         # mesma régua — gate de sessão + papel admin no
                         # handler; o arquivo mora em site_admin/.
-                        "/radio-curadoria"})
+                        "/radio-curadoria",
+                        # Legado (16/12, ordem do dono: *"legado é
+                        # administrativo e não público"*): mesma régua —
+                        # gate de sessão + papel admin no handler; arquivo
+                        # em site_admin/, fora do site público.
+                        "/legado"})
 
 # Endpoints que NÃO passam pela chave mesmo com auth_all ligado: o fluxo de
 # autenticação em si (register/login), a conversa ANÔNIMA (quem só quer
@@ -204,6 +209,9 @@ AUTH_EXEMPT_PATHS = frozenset(
      # área do ouvinte — o gate (sessão + papel admin) é do handler, no
      # dispatch não há header (a página opera por cookie).
      "/radio-curadoria",
+     # Legado (16/12, ordem do dono): página administrativa — o gate
+     # (sessão + papel admin) é do handler; o markdown também.
+     "/legado", "/legado/consolidado.md",
      # Curadoria do acervo (17/11): mesma régua da área do ouvinte — o
      # gate (sessão do dono + papel admin) é do handler, no dispatch não
      # há header (a página /radio-pro opera por cookie).
@@ -448,6 +456,12 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # menu adm"). auth=False de propósito: o gate é a SESSÃO + papel
     # admin dentro do handler (o navegador não manda header).
     ("GET", "/radio-curadoria", "radio_curadoria_page", False),
+    # Legado (ordem do dono, 16/12): página ADMINISTRATIVA, não pública —
+    # saiu de /site/ e mora em site_admin/; gate de sessão + papel admin
+    # dentro do handler (navegador não manda header). O markdown canônico
+    # (legado_consolidado.md) segue a mesma régua.
+    ("GET", "/legado", "legado_page", False),
+    ("GET", "/legado/consolidado.md", "legado_md", False),
     # Homebox pelo site (ordem do dono, 30/11): atalho do inventário a
     # partir do /site. auth=False pelo mesmo motivo do portário — o gate
     # é a SESSÃO de dono dentro do handler (navegador não manda header).
@@ -4701,7 +4715,6 @@ _CHAT_PAGE_HTML = """<!doctype html>
 <link rel="icon" href="/site/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site/od.css">
 <style>
@@ -5814,7 +5827,10 @@ $("enter").onclick = async () => {
       });
     } catch(e) {}
     // Homebox (30/11): o atalho também é portão (302 com ?next=/homebox).
-    if (proximo && (proximo.startsWith("/f/") || proximo === "/homebox")) {
+    if (proximo && (proximo.startsWith("/f/")
+                    || proximo === "/homebox"
+                    || proximo === "/legado"
+                    || proximo === "/radio-curadoria")) {
       location.replace(proximo); return;
     }
     showChat();
@@ -5882,7 +5898,9 @@ async function tryAutoLogin() {
         } catch(e) {}
         // Homebox (30/11): mesma volta do portário, só que para o atalho.
         if (proximoBoot && (proximoBoot.startsWith("/f/")
-                            || proximoBoot === "/homebox")) {
+                            || proximoBoot === "/homebox"
+                            || proximoBoot === "/legado"
+                            || proximoBoot === "/radio-curadoria")) {
           location.replace(proximoBoot); return;
         }
         showChat(); return;
@@ -6938,6 +6956,42 @@ class APIHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         self._serve_site_file("radio-curadoria.html", DEFAULT_SITE_ADMIN_DIR)
+
+    def _legado_admin_gate(self) -> bool:
+        """Gate do Legado (16/12/2026, ordem do dono: *"legado é
+        administrativo e não público"*): página interna, como as do Google.
+
+        False quando já respondeu:
+          * sem sessão → 302 /chat?next=/legado (login de verdade; o
+            ?next devolve o dono à página);
+          * logado SEM papel admin → 302 /site (a casa pública, sem loop);
+          * admin → segue.
+        """
+        if not self._sessao_do_ouvinte():
+            self.send_response(302)
+            self.send_header("Location", "/chat?next=/legado")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return False
+        if self._role() != "admin":
+            self.send_response(302)
+            self.send_header("Location", "/site")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return False
+        return True
+
+    def legado_page(self) -> None:
+        """GET /legado — Legado (administrativo) em site_admin/legado.html."""
+        if not self._legado_admin_gate():
+            return
+        self._serve_site_file("legado.html", DEFAULT_SITE_ADMIN_DIR)
+
+    def legado_md(self) -> None:
+        """GET /legado/consolidado.md — versão Markdown do Legado (admin)."""
+        if not self._legado_admin_gate():
+            return
+        self._serve_site_file("legado_consolidado.md", DEFAULT_SITE_ADMIN_DIR)
 
     def api_radio_pro_dados(self) -> None:
         """GET /api/radio/pro/dados — o que a área do ouvinte mostra.

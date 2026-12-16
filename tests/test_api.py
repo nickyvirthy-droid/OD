@@ -169,7 +169,7 @@ class TestAPIRoutes:
         30/11) + religação das ferramentas Nômade (/api/nomad/estado e
         /api/nomad/religar, 30/11) + curadoria do acervo em página
         própria (/radio-curadoria, 16/12)."""
-        assert len(ROUTES) == 164
+        assert len(ROUTES) == 166
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -189,6 +189,8 @@ class TestAPIRoutes:
             # Curadoria em página própria (16/12, ordem do dono): gate de
             # sessão + papel admin no handler, arquivo em site_admin/.
             ("GET", "/radio-curadoria"),
+            # Legado (16/12, ordem do dono): administrativo, gate no handler.
+            ("GET", "/legado"), ("GET", "/legado/consolidado.md"),
             # Homebox pelo site (30/11): mesmo portão do portário.
             ("GET", "/homebox"),
             # Foto → identificar → cadastrar (pendência nº 4, 08/12).
@@ -478,6 +480,8 @@ class TestAPIRoutes:
             ("GET", "/radio-pro"),
             # Curadoria em página própria (16/12): mesmo portão.
             ("GET", "/radio-curadoria"),
+            # Legado (16/12, ordem do dono): administrativo, gate no handler.
+            ("GET", "/legado"), ("GET", "/legado/consolidado.md"),
             # Homebox pelo site (30/11): gate de dono dentro do handler.
             ("GET", "/homebox"),
             ("GET", "/api/radio/pro/dados"),
@@ -763,8 +767,20 @@ class TestAPIPublicEndpoints:
         srv = serve(make_orch(tmp_path))
         status, body, _h = _request(srv.bound_port, "GET", "/chat")
         assert status == 200
-        assert b"fonts.googleapis.com/css2?family=Inter" in body
+        # 16/12 (dono: fonte no servidor, sem acesso externo): a Inter é
+        # auto-hospedada no od.css (/site/fonts/inter/) e o /chat não
+        # carrega mais o Google Fonts para ela.
+        assert b"fonts.googleapis.com/css2?family=Inter" not in body
+        assert b"fonts.googleapis.com/css2?family=Orbitron" in body  # fonte do site
         assert b"--user-bg: var(--accent)" in body
+        _s, css, _h = _request(srv.bound_port, "GET", "/site/od.css")
+        assert _s == 200
+        assert b"font-family: 'Inter'" in css
+        assert b"/site/fonts/inter/inter-latin.woff2" in css
+        for arq in ("inter-latin.woff2", "inter-latin-ext.woff2"):
+            _s, fonte, _h = _request(
+                srv.bound_port, "GET", "/site/fonts/inter/" + arq)
+            assert _s == 200 and fonte[:4] == b"wOF2", arq
         # Só o <style> PRÓPRIO do /chat: o _com_tema injeta depois o CSS
         # compartilhado do formato Órion (fora do escopo desta guarda).
         html = body.decode()
@@ -1985,6 +2001,9 @@ setTimeout(() => {
         assert menu.index("/radio-curadoria") < menu.index("/homebox")
         assert menu.index("/homebox") < menu.index("/site/loja.html")
         assert barra.index("/radio-curadoria") < barra.index("/homebox")
+        # Legado (16/12): item de admin, em A-Z entre Homebox e Loja
+        assert menu.index("/homebox") < menu.index("/legado") < menu.index("/site/loja.html")
+        assert barra.index("/homebox") < barra.index("/legado") < barra.index("/site/loja.html")
         # Admin: única exceção — ÚLTIMO da navegação nos DOIS, antes do
         # CTA "Baixar APK" (que fecha a lista como botão de rodapé)
         assert menu.index("/homebox") < menu.index("/admin")
@@ -1996,6 +2015,7 @@ setTimeout(() => {
         assert [i for i in saida["itens"] if i["href"] == "/homebox"][0]["ico"] == "📦"
         assert [i for i in saida["itens"]
                 if i["href"] == "/radio-curadoria"][0]["ico"] == "🎛️"
+        assert [i for i in saida["itens"] if i["href"] == "/legado"][0]["ico"] == "📜"
         # UMA ida à /auth/me (sessaoIniciar — a do tema saiu com o
         # tema fixo escuro)
         assert saida["auth_me"] == 1
@@ -2026,7 +2046,7 @@ setTimeout(() => {
         # Curadoria, Homebox, Legado, Loja, Marketplace, Painel,
         # ProtoMaps, Rádio Nicky, Verificar peça)
         ordem = ["/site/avatares.html", "/chat", "/radio-curadoria",
-                 "/homebox", "/site/legado.html", "/site/loja.html",
+                 "/homebox", "/legado", "/site/loja.html",
                  "/site/marketplace.html", "/dashboard",
                  "/site/protomaps.html", "/radio-pro",
                  "/site/verificacao.html"]
@@ -2050,6 +2070,8 @@ setTimeout(() => {
         # Admin NÃO aparece em nenhum dos dois menus...
         assert "/dashboard" in menu and "/dashboard" in barra
         assert "/admin" not in menu and "/admin" not in barra
+        # Legado (16/12): administrativo — anônimo também não vê
+        assert "/legado" not in menu and "/legado" not in barra
         # nem o Homebox: link que só abre em casa não é oferecido ao anônimo
         assert "/homebox" not in menu and "/homebox" not in barra
         # ...e o menu não fez NENHUMA chamada à API só pra decidir isso
@@ -2087,15 +2109,17 @@ setTimeout(() => {
         menu = vazio["menu"]
         assert "/site#marca" in menu and "#marca" not in menu, menu
         assert "/site#download" in menu, menu         # o CTA também é canônico
-        # as órfãs fechadas pela fase 2 estão no menu gerado
-        assert "/site/marketplace.html" in menu and "/site/legado.html" in menu
-        # 17 canônicos + Painel injetado (anônimo não ganha Admin/Homebox)
-        assert len(menu) == 18, menu
+        # as órfãs fechadas pela fase 2 estão no menu gerado (Legado saiu
+        # em 16/12: é administrativo, só entra para admin)
+        assert "/site/marketplace.html" in menu
+        assert "/legado" not in menu and "/site/legado.html" not in menu
+        # 16 canônicos + Painel injetado (anônimo não ganha Admin/Homebox)
+        assert len(menu) == 17, menu
         assert len(menu) == len(set(menu)), menu      # sem duplicado
         # a barra lateral clonou a MESMA lista (primeiro = Marca)
         barra = vazio["barra"]
         assert barra and barra[0] == "/site#marca", barra
-        assert "/site/legado.html" in barra, barra
+        assert "/legado" not in barra and "/site/legado.html" not in barra, barra
         # 12/12 (pedido do dono, mesmo turno): a ORDEM ficou, mas *"o texto
         # pagina principal e outras paginas está pra mais, não precisa"* —
         # os DOIS menus ficam SEM nenhum rótulo de grupo.
@@ -2119,7 +2143,7 @@ setTimeout(() => {
         landing = self._menu_no_node(tmp_path, False, "vazio", "/site")
         menu_l = landing["menu"]
         assert "#marca" in menu_l and "/site#marca" not in menu_l, menu_l
-        assert len(menu_l) == 18, menu_l
+        assert len(menu_l) == 17, menu_l
 
 
 class TestIconesDoMenuLateral:
@@ -2208,8 +2232,10 @@ class TestIconesDoMenuLateral:
         bloco = re.search(r"var MENU = \[(.*?)\n\s*\];", js, re.S)
         assert bloco, "MENU canônico ausente do od-nav.js"
         hrefs = set(re.findall(r"href: '([^']+)'", bloco.group(1)))
-        # as órfãs fechadas pela fase 2 estão no menu
-        assert {"/site/marketplace.html", "/site/legado.html"} <= hrefs, hrefs
+        # as órfãs fechadas pela fase 2 estão no menu; Legado saiu do MENU
+        # público em 16/12 (administrativo: entra só por acessoAdmin)
+        assert "/site/marketplace.html" in hrefs, hrefs
+        assert "/site/legado.html" not in hrefs, hrefs
         assert len(hrefs) >= 16, len(hrefs)
         assert "rot: 'Baixar APK'" in bloco.group(1)   # o CTA é item, não sobra
         # …e NENHUMA página tem link de menu estático (fonte única) — e
@@ -2231,7 +2257,8 @@ class TestIconesDoMenuLateral:
         node = _shutil.which("node")
         if not node:
             return
-        hrefs.update(["/dashboard", "/admin", "/homebox", "/radio-curadoria"])
+        hrefs.update(["/dashboard", "/admin", "/homebox", "/radio-curadoria",
+                      "/legado"])
         trecho = js[js.index("var ICONES ="):js.index("function lateralItem")]
         import json as _json
         import tempfile as _tempfile
@@ -2297,7 +2324,7 @@ class TestIconesDoMenuLateral:
         chave = lambda h: h.split("/")[-1].lower()
         assert outras == sorted(outras, key=chave), outras
         assert outras == ["/site/avatares.html", "/chat",
-                          "/site/legado.html", "/site/loja.html",
+                          "/site/loja.html",
                           "/site/marketplace.html", "/site/protomaps.html",
                           "/site/radio.html",
                           "/site/verificacao.html"], outras
@@ -2319,9 +2346,10 @@ class TestIconesDoMenuLateral:
         `historico.html` também ficam fora do MENU por design — a home
         linka as fichas delas.
 
-        A regra é de ALCANÇABILIDADE, não de MENU: o MENU é curado (7
-        páginas); o que não pode é existir página que ninguém linka. Uma
-        sexta órfã nova (página adicionada sem link nenhum) derruba aqui."""
+        A regra é de ALCANÇABILIDADE, não de MENU: o MENU é curado (6
+        páginas desde 16/12 — o Legado saiu para o menu de admin); o que
+        não pode é existir página que ninguém linka. Uma órfã nova (página
+        adicionada sem link nenhum) derruba aqui."""
         import re
         raiz = Path(__file__).resolve().parents[1]
         site = raiz / "site"
@@ -2374,7 +2402,7 @@ class TestIconesDoMenuLateral:
         # o MENU segue curado (não virou lista das 15) — as que estão,
         # estão por decisão da reorganização (fases 1+2)
         no_menu = [p for p in paginas if f"/site/{p}" in menu]
-        assert len(no_menu) == 7, no_menu
+        assert len(no_menu) == 6, no_menu
 
     def test_icone_do_painel_igual_ao_do_site(self) -> None:
         """Os itens compartilhados (Painel/Chat/Site/Admin/Curadoria) falam
@@ -2540,26 +2568,40 @@ class TestLegadoFase4:
 
     @staticmethod
     def _html() -> str:
-        return (Path(__file__).resolve().parents[1] / "site" / "legado.html"
-                ).read_text(encoding="utf-8")
+        raiz = Path(__file__).resolve().parents[1]
+        return (raiz / "site_admin" / "legado.html").read_text(
+            encoding="utf-8")
 
     def test_fonte_inter_importada(self) -> None:
+        """16/12 (dono: *"fonte Inter... deve ficar dentro do servidor, não
+        quero acesso externo"*): a Inter é AUTO-HOSPEDADA — o @font-face
+        vive no od.css apontando para /site/fonts/inter/ (latin+latin-ext)
+        e a página não carrega mais nada do Google Fonts para a Inter."""
         html = self._html()
-        assert "family=Inter" in html, "body usa 'Inter' sem importar a fonte"
+        raiz = Path(__file__).resolve().parents[1]
         assert "font-family: 'Inter'" in html
+        assert "fonts.googleapis.com/css2?family=Inter" not in html
+        odcss = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        assert "@font-face" in odcss and "font-family: 'Inter'" in odcss
+        assert "/site/fonts/inter/inter-latin.woff2" in odcss
+        assert "/site/fonts/inter/inter-latin-ext.woff2" in odcss
+        for arq in ("inter-latin.woff2", "inter-latin-ext.woff2"):
+            assert (raiz / "site" / "fonts" / "inter" / arq).is_file(), arq
 
     def test_markdown_vivo_e_copia_fiel(self) -> None:
         """O link da versão Markdown aponta para arquivo que EXISTE e é
         cópia byte a byte de `docs/LEGADO_CONSOLIDADO.md` (docs é a
         fonte; a cópia em site/ existe só para o site servi-la)."""
         raiz = Path(__file__).resolve().parents[1]
-        assert '/site/legado_consolidado.md' in self._html()
-        publicado = raiz / "site" / "legado_consolidado.md"
+        # 16/12: Legado é administrativo — o markdown mora em site_admin/
+        # e é servido por /legado/consolidado.md (mesmo gate de admin).
+        assert '/legado/consolidado.md' in self._html()
+        publicado = raiz / "site_admin" / "legado_consolidado.md"
         canonico = raiz / "docs" / "LEGADO_CONSOLIDADO.md"
         assert publicado.is_file(), "link do markdown nasceu morto de novo"
         assert canonico.is_file()
         assert publicado.read_bytes() == canonico.read_bytes(), (
-            "site/legado_consolidado.md divergiu de docs/ — copie de novo")
+            "site_admin/legado_consolidado.md divergiu de docs/ — copie de novo")
 
     def test_botao_topo_canonico_sem_display_none(self) -> None:
         """O ↑ é o botão canônico do od.css: a classe `.visivel` (que o
@@ -3310,6 +3352,62 @@ class TestPaginasInternasDoDono:
             srv.bound_port, "GET", "/admin/google/auth?t=token-inventado"
         )
         assert status == 401
+
+    def test_legado_e_administrativo_e_nao_publico(self, serve, tmp_path: Path,
+                                                   monkeypatch) -> None:
+        """16/12/2026 (ordem do dono: *"legado é administrativo e não
+        público"*): o Legado saiu de site/ e mora em site_admin/; a rota
+        /legado (e o markdown /legado/consolidado.md) exigem sessão de
+        ADMIN — anônimo cai no login, conta comum cai no /site, admin vê.
+        O endereço antigo /site/legado.html deixa de existir (404)."""
+        import urllib.error
+        import urllib.request
+
+        class _SemRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+
+        abre = urllib.request.build_opener(_SemRedirect)
+
+        def pedir(rota: str, token: str = ""):
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}{rota}", method="GET")
+            if token:
+                req.add_header("Authorization", "Bearer " + token)
+            try:
+                with abre.open(req, timeout=10) as r:
+                    return r.status, r.read(), dict(r.headers)
+            except urllib.error.HTTPError as exc:
+                return exc.code, exc.read(), dict(exc.headers)
+
+        monkeypatch.chdir(Path(__file__).resolve().parents[1])
+        srv, toks = self._dono_e_comum(serve, tmp_path)
+        port = srv.bound_port
+        # endereço antigo: 404 para todo mundo
+        for alvo in ("/site/legado.html", "/site/legado_consolidado.md"):
+            st, _, _ = _request(port, "GET", alvo)
+            assert st == 404, f"{alvo} ainda é público"
+        # rotas administrativas
+        for rota in ("/legado", "/legado/consolidado.md"):
+            st, _, h = pedir(rota)
+            assert st == 302, f"{rota} deveria redirecionar o anônimo"
+            assert h.get("location", h.get("Location")) == "/chat?next=/legado", h
+            st, _, h = pedir(rota, toks["comum"])
+            assert st == 302, f"{rota} deveria fechar a conta comum"
+            assert h.get("location", h.get("Location")) == "/site", h
+            st, body, _ = _request(
+                port, "GET", rota,
+                headers={"Authorization": "Bearer " + toks["dono"]})
+            assert st == 200, f"{rota} deveria abrir para o admin"
+            if rota == "/legado":
+                assert b"Consolida" in body and b"legado_consolidado" not in body
+                assert "/legado/consolidado.md".encode() in body
+            else:
+                assert b"Legado Omega Drakon" in body
+        # o /chat devolve o ?next=/legado depois do login (allowlist)
+        _s, js, _h = _request(port, "GET", "/chat")
+        assert b'proximo === "/legado"' in js
+        assert b'proximoBoot === "/legado"' in js
 
     def test_dev_local_sem_auth_continua_aberto(self, serve,
                                                 tmp_path: Path) -> None:

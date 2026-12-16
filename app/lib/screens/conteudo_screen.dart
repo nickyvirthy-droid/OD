@@ -19,18 +19,11 @@ class ConteudoScreen extends StatelessWidget {
   /// Injetável nos testes; sem ele, empurra a leitura in-app.
   final void Function(BuildContext, Uri, String)? abrirPagina;
 
+  // 16/12/2026 (ordem do dono: *"legado é administrativo e não público"*):
+  // o Legado saiu do app — a página vive atrás do login de admin (/legado),
+  // não no site público que o leitor in-app abre. A seção "A marca" era só
+  // ele e saiu junto.
   static const List<({String titulo, List<_Pagina> paginas})> secoes = [
-    (
-      titulo: 'A marca',
-      paginas: [
-        _Pagina(
-          titulo: 'Legado Omega Drakon',
-          resumo: 'Consolidação canônica da marca, da história e da identidade.',
-          arquivo: 'legado.html',
-          icone: Icons.auto_stories_outlined,
-        ),
-      ],
-    ),
     (
       titulo: 'Ecossistema',
       paginas: [

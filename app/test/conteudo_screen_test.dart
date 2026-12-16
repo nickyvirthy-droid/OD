@@ -30,10 +30,11 @@ void main() {
       ),
     );
 
-    expect(find.text('A marca'), findsOneWidget);
+    // 16/12/2026: Legado é administrativo e não público — saiu do app.
+    expect(find.text('A marca'), findsNothing);
+    expect(find.text('Legado Omega Drakon'), findsNothing);
     expect(find.text('Ecossistema'), findsOneWidget);
     expect(find.text('Pessoas, história e mapa'), findsOneWidget);
-    expect(find.text('Legado Omega Drakon'), findsOneWidget);
     expect(find.text('Avatares da Plêiade'), findsOneWidget);
     expect(find.text('ProtoMaps — mapa offline'), findsOneWidget);
   });
@@ -53,10 +54,10 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Legado Omega Drakon'));
+    await tester.tap(find.text('Avatares da Plêiade'));
     await tester.pumpAndSettle();
 
     // baseUrl com barra final não pode virar `//site/`.
-    expect(abertas.single.toString(), 'http://od.test:8000/site/legado.html');
+    expect(abertas.single.toString(), 'http://od.test:8000/site/avatares.html');
   });
 }
