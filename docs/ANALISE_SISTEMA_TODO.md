@@ -959,6 +959,21 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `/site/`: 0 pedidos externos, Orbitron/Montserrat carregadas do
       servidor. **Próximas do menu (A-Z): Loja, Marketplace, ProtoMaps,
       Rádio Nicky, Verificar peça.**
+      **16/12 (41ª) — Loja apontada pelo dono** (*"proxima pagina loja.
+      formate com as cores do sistema"*): `site/loja.html` recebeu a
+      classe `.loja` e `site/od.css` o bloco `.loja` com a receita de
+      avatares/rádio-pro (card com borda e filete em Azul Elétrico,
+      títulos em Branco Técnico, ID e contagem em azul, pills Disponível
+      verde / Vendida aviso / Com dono azul); só cor. **Causa do "Catálogo
+      indisponível no momento"** medida e corrigida (regra 25): `GET
+      /registry` dava 500 `ValueError` porque a peça PROD-PE-2026-0004 tem
+      `collection = "OD"` (2 letras; regra exige 3–40) e
+      `colecao_de_peca` levantava em `_normalizar_colecao`; agora devolve
+      `None` para nome fora da regra (guarda
+      `test_verify_public_tolera_colecao_fora_da_regra`). Prova no
+      Postgres: 6 peças, 6 públicas. Suíte completa **6567 passed / 17
+      skipped**; `test_registry` 75, `test_api` 239. **Próximas do menu
+      (A-Z): Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

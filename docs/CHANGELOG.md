@@ -12,6 +12,42 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Loja com as cores do sistema + causa do "Catálogo indisponível" (sem bump) 🜄 (2026-12-16, 41ª parte)
+
+**Origem:** ordem do dono (16/12): *"proxima pagina loja. formate com as
+cores do sistema. explique o porque da mensagem: catálogo indisponível...."*.
+
+**Loja nas cores do sistema:**
+- `site/loja.html`: `<main class="wrap loja">`.
+- `site/od.css`: bloco novo `.loja` com a mesma receita aprovada em
+  avatares (15/12) e rádio-pro (16/12): card da peça com gradiente suave,
+  borda e filete superior em **Azul Elétrico (#0088FF)** e brilho no hover;
+  títulos em **Branco Técnico (#F2F2F2)**; textos em `--texto-dim`;
+  cabeçalho de seção com filete azul; contagem de peças e ID da peça em
+  Azul Elétrico; botão "Ver peça" com brilho azul. As pills de estado
+  seguem a paleta: Disponível em **Verde Sistema (#00D47E)**, Vendida em
+  Aviso (#FFB800) e Com dono em Azul Elétrico. Só cor — estrutura igual.
+
+**Causa do "Catálogo indisponível no momento":**
+- Medido: `GET /registry` respondia **500**
+  `{"ok":false,"error":"internal_error","detail":"ValueError"}` — a loja
+  mostrava a mensagem de erro com `internal_error`. Origem: a peça
+  **PROD-PE-2026-0004** tem `collection = "OD"` (2 letras); a regra de
+  coleção exige 3–40 alfanuméricos, e `RegistryStore.colecao_de_peca` →
+  `get_colecao` → `_normalizar_colecao` levantava `ValueError`, o que
+  derrubava `verify_public` e a listagem inteira.
+- Correção (`core/registry.py`): `colecao_de_peca` devolve `None` quando o
+  nome não é coleção válida (peça antiga fora da regra = sem ciclo), como
+  já fazia para coleção sem entidade. Guarda nova em
+  `tests/test_registry.py` (`test_verify_public_tolera_colecao_fora_da_regra`).
+- Prova no banco real (Postgres): 6 peças, 6 públicas, `collection_status`
+  `None` para as duas de coleção textual (`OD`, `FERRAMENTAS`) e `aberta`
+  para as NV.
+
+**Validação:** `tests/test_registry.py` 75 passed; `tests/test_api.py`
+239 passed; suíte completa **6567 passed, 17 skipped**; `GET /registry` ao
+vivo 200 com 6 peças; restart verde.
+
 ## [1.48.1] — Todas as fontes no servidor (site offline) + menu público separado do bloco admin (sem bump) 🜄 (2026-12-16, 40ª parte)
 
 **Origem:** ordens do dono (16/12): *"traga todas as fontes externa para

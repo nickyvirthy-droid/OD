@@ -1084,6 +1084,18 @@ class TestColecoesCicloFechado:
         prod = store.create(name="Quadro", kind="publica", collection="quadros")
         assert store.verify_public(prod["public_id"])["collection_status"] is None
 
+    def test_verify_public_tolera_colecao_fora_da_regra(self,
+                                                       store: RegistryStore) -> None:
+        """Medido em 16/12: PROD-PE-2026-0004 com collection "OD" (2 letras,
+        anterior à regra 3–40) fazia verify_public levantar ValueError e
+        GET /registry inteiro responder 500 — a loja dizia "Catálogo
+        indisponível no momento"."""
+        prod = store.create(name="Peça OD", kind="publica", collection="OD")
+        public = store.verify_public(prod["public_id"])
+        assert public is not None
+        assert public["collection_status"] is None
+        assert public["collection"] == "OD"
+
     def test_listar_abertas_primeiro_com_contagem(self,
                                                   store: RegistryStore) -> None:
         store.criar_colecao("ZEDONA")   # criada primeiro, depois encerrada

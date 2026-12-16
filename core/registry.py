@@ -371,7 +371,16 @@ class RegistryStore:
         """
         if not colecao:
             return None
-        col = self.get_colecao(str(colecao))
+        try:
+            col = self.get_colecao(str(colecao))
+        except ValueError:
+            # Nome fora da regra de coleção (3–40 alfanuméricos, ex.: "OD"
+            # cadastrado antes desta frente) não é entidade: devolve None em
+            # vez de derrubar a consulta pública (verify_public e a loja
+            # chamam este método para toda peça do catálogo). Medido em
+            # 16/12: PROD-PE-2026-0004 com collection "OD" fazia GET /registry
+            # responder 500 ValueError e a loja dizia "Catálogo indisponível".
+            return None
         if col is None:
             return None
         return "aberta" if col["closed_at"] is None else "encerrada"
