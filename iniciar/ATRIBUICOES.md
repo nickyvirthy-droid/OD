@@ -9,6 +9,58 @@
 
 ---
 
+## 16/12/2026 (15h0x) — `od-nav.js`: menu do site em A-Z (regra antiga "antes do Chat" invalidada)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"qual a proxima pagina? ou
+vamos pela ordem do menu, que esta errado, avatares, painel, chat...
+desde quanto painel vem antes de C"* — e na pergunta: *"corrige para
+A-Z agora. regra antiga fica invalidada pela regra nova"*.
+
+**O que estava errado (desde 12/12):** `acessoInserir` colocava qualquer
+item injetado **antes do Chat** ("fica junto dos vizinhos de sistema").
+Em 13/12 o dono pediu A-Z para as páginas (pendência nº 11) e o próprio
+código registrava que a regra de 12/12 "foi superada" — **mas a exceção
+dos injetados ficou presa nela**. Daí "Avatares, Painel, Chat".
+
+**Feito (`site/od-nav.js`):**
+- `acessoInserir` novo: o injetado entra na **posição alfabética entre
+  as páginas** (links sem `#` — âncoras mantêm a ordem das seções, CTA
+  fecha a lista); rótulo normalizado (minúsculas + sem acento, NFD).
+  Comparação usa `title` dos clonados primeiro (o `textContent` da
+  barra vem inflado pelo emoji do ícone — pegadinha achada na prova).
+- **Admin: única exceção — último da navegação nos DOIS** (antes do
+  CTA "Baixar APK").
+- `acessoBarra` novo: a barra lateral aplica a MESMA regra (antes eram
+  `appendChild` soltos no fim — paridade quebrada).
+- Comentários do MENU e das seções 5 atualizados (regra antiga
+  registrada como morta, com a data e a frase do dono).
+
+**Ordem nova (dono logado, prova ao vivo):** âncoras → Avatares → Chat
+→ **Curadoria** → **Homebox** → Legado → Loja → Marketplace →
+**Painel** → ProtoMaps → Rádio Nicky → Verificar peça → **Admin** →
+Baixar APK. ⋮ e barra idênticos.
+
+**Guardas:** contratos do harness atualizados em
+`test_menu_no_node_dono_gera_painel_e_admin` (A-Z, Admin antes do CTA,
+`barra == menu`) + teste novo `test_menu_injetados_em_az_e_admin_por_
+ultimo` (cenário real vazio) + posição do Painel entre Marketplace e
+ProtoMaps no anônimo. **Fora de escopo:** o FORMATO (`admin.js`, barra
+das páginas do painel) não foi tocado — o dono citou o menu do site.
+
+**Provas:** `test_api` **235 passed** (+1); suíte completa **6517
+passed / 0 failed** (+1 guarda); **prova ao vivo** com Chrome headless
++ sessão de dono (cookie + `od_session_token` no localStorage, ambos
+apagados no fim). **Restart nenhum** (JS lido por requisição).
+
+**Arquivos:** `site/od-nav.js`, `tests/test_api.py`,
+`docs/CHANGELOG.md` (36ª), `docs/ANALISE_SISTEMA_TODO.md` (§9),
+`iniciar/session.json`, transcrição 16/12 (§7), esta entrada.
+
+**Estado:** commit + push; nada pendente desta entrega. **Próxima
+página da fase 5 (ordem do dono): `ecossistema-omega-drakon`.**
+
+---
+
 ## 16/12/2026 (14h3x) — Regressão corrigida: Chrome + inventário do computador em `conhecimento/`
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"voce esta regredindo também,

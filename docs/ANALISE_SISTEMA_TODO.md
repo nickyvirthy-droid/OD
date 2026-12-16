@@ -901,6 +901,16 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       (inventário da máquina: 3 discos, 2 a 84%, 19 containers Docker,
       serviços `od-core`/`od-llm`). Cores do card **provadas visualmente**
       (screenshot + pixels: ciano/verde/cinza distintos).
+      **16/12 (36ª, ordem do dono):** menu do site em **A-Z** — a regra
+      antiga "injetados antes do Chat" (12/12) foi **invalidada pela
+      regra nova** (*"corrige para A-Z agora. regra antiga fica
+      invalidada pela regra nova"*): Painel/Homebox/Curadoria entram na
+      posição alfabética das páginas, **Admin continua último** (antes
+      do CTA) e a barra lateral replica a MESMA ordem (`acessoBarra`
+      novo); guarda `test_menu_injetados_em_az_e_admin_por_ultimo` +
+      prova ao vivo (Chrome headless, sessão de dono). Suíte **6517
+      passed / 0 failed**. **Próxima página da fase 5 (ordem do dono):
+      `ecossistema-omega-drakon`.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

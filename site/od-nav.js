@@ -37,16 +37,19 @@
      página só tem o contêiner VAZIO <div class="nav-panel"
      id="navPanel"></div> e o conteúdo nasce aqui.
 
-     ORDEM (12/12 + 13/12): primeiro as âncoras da home NA ORDEM DAS
-     SEÇÕES do index (marca → ecossistema → sistemas → produtos →
-     autenticidade → histórico → plêiade → sobre; o #download é o CTA do
-     rodapé, botão, não item de lista); depois as OUTRAS PÁGINAS EM ORDEM
-     ALFABÉTICA A-Z (13/12, pendência nº 11 do dono — o exemplo de 12/12
-     "loja e marketplace primeiro" foi superado por esta ordem):
-     Avatares → Chat → Legado → Loja → Marketplace → ProtoMaps →
-     Rádio Nicky → Verificar peça. Os injetados Painel / Homebox /
-     Admin seguem as regras de sempre (antes do Chat; Homebox antes do
-     Admin, que é o último da barra).
+     ORDEM (12/12 + 13/12, regra nova 16/12): primeiro as âncoras da
+     home NA ORDEM DAS SEÇÕES do index (marca → ecossistema → sistemas →
+     produtos → autenticidade → histórico → plêiade → sobre; o #download
+     é o CTA do rodapé, botão, não item de lista); depois as OUTRAS
+     PÁGINAS EM ORDEM ALFABÉTICA A-Z (13/12, pendência nº 11 do dono —
+     o exemplo de 12/12 "loja e marketplace primeiro" foi superado por
+     esta ordem): Avatares → Chat → Legado → Loja → Marketplace →
+     ProtoMaps → Rádio Nicky → Verificar peça. Os INJETADOS Painel /
+     Homebox / Curadoria / Admin seguem o MESMO A-Z desde 16/12 (ordem
+     do dono: *"corrige para A-Z agora. regra antiga fica invalidada
+     pela regra nova"* — a regra de 12/12 "antes do Chat" morreu); o
+     Admin é a única exceção: continua POR ÚLTIMO nos DOIS menus (fim
+     da navegação, antes do CTA).
      Âncoras: na landing valem "#marca"; em qualquer outra página do site
      vira "/site#marca" (site multipágina).
      ---------------------------------------------------------------------- */
@@ -299,64 +302,90 @@
      que o tema já busca (uma ida à API, resposta compartilhada — a
      promise vem da seção 3). Falhou a rede ou sem sessão? Só Painel:
      o menu nunca fica esperando rede nem adivinha papel.
-     ---------------------------------------------------------------------- */
-  function acessoInserir(container, href, rotulo) {
-    if (!container || container.querySelector('a[href="' + href + '"]')) return;
+
+     REGRa NOVA (16/12, ordem do dono: *"corrige para A-Z agora. regra
+     antiga fica invalidada pela regra nova"*): o injetado entra na
+     posição ALFABÉTICA entre as PÁGINAS (links sem "#"; as âncoras da
+     home têm posição fixa = ordem das seções e o CTA fecha a lista).
+     A regra antiga "antes do Chat" (12/12) morreu aqui. `ultimo` =
+     exceção Admin, que continua por último nos DOIS menus. O item
+     NUNCA some por causa da posição. */
+  function normalizar(texto) {
+    return String(texto || '').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+  function acessoInserir(container, href, rotulo, ultimo) {
+    if (!container || container.querySelector('a[href="' + href + '"]')) {
+      return null;
+    }
     var link = document.createElement('a');
     link.setAttribute('href', href);
     link.textContent = rotulo;
-    // Fica junto dos vizinhos de sistema (Chat) — ou no fim, se a página
-    // não tiver os links padrão (o item NUNCA some por causa disso).
-    var antes = container.querySelector('a[href="/chat"]') ||
-      container.querySelector('a[href="#download"]') ||
-      container.querySelector('a[href="/site#download"]');
-    if (antes && antes.parentNode) antes.parentNode.insertBefore(link, antes);
+    var antes = null, cta = null, viuPagina = false;
+    var alvo = normalizar(rotulo);
+    var links = container.querySelectorAll('a');
+    for (var i = 0; i < links.length; i++) {
+      var h = links[i].getAttribute('href') || '';
+      if (h.indexOf('#') < 0) {                 // página: entra no A-Z
+        viuPagina = true;
+        // Rótulo do vizinho: na BARRA o link clonado tem title (do
+        // lateralItem) e textContent inflado pelo emoji do ícone; no ⋮
+        // é o texto puro. title primeiro, texto como reserva.
+        if (!ultimo && !antes &&
+            normalizar(links[i].title || links[i].textContent) > alvo) {
+          antes = links[i];
+        }
+      } else if (viuPagina && !cta) {
+        cta = links[i];                         // 1º "#" depois das páginas
+      }
+    }
+    if (ultimo) antes = cta;  // Admin: fim da navegação, antes do CTA
+    if (antes) antes.parentNode.insertBefore(link, antes);
     else container.appendChild(link);
+    return link;
   }
 
   function acessoMontar() {
     acessoInserir(document.getElementById('navPanel'), '/dashboard', 'Painel');
   }
 
+  /* Barra lateral: MESMA regra A-Z do ⋮ (16/12 — paridade dos dois
+     menus, que saem da mesma fonte). O link novo ganha title/ícone/
+     rótulo igual aos clonados (lateralItem). */
+  function acessoBarra(href, rotulo, title, ultimo) {
+    var barra = document.getElementById('odLateral');
+    var links = barra && barra.querySelector
+      ? barra.querySelector('.od-lateral-links') : null;
+    if (!links || links.querySelector('a[href="' + href + '"]')) return;
+    var a = acessoInserir(links, href, rotulo, ultimo);
+    if (!a) return;
+    if (title) a.setAttribute('title', title);
+    lateralItem(a, href, rotulo);
+  }
+
   /* Ferramentas da casa (30/11, item do TODO: "Abrir o Homebox pelo
      site"): o inventário só escuta na LAN, então do site ele sai pela
      rota /homebox do od-core — que exige sessão de dono e responde 302
      para o endereço de casa. O atalho entra DEPOIS do /auth/me, como o
-     Admin (a página pública não oferece link que só funciona em casa) e
-     ANTES dele, para o Admin seguir sendo o último da barra. */
+     Admin (a página pública não oferece link que só funciona em casa);
+     nos DOIS menus ele segue o A-Z (regra nova 16/12) e o Admin
+     continua por último. */
   function acessoHomebox() {
     acessoInserir(document.getElementById('navPanel'), '/homebox', 'Homebox');
-    var barra = document.getElementById('odLateral');
-    var links = barra && barra.querySelector
-      ? barra.querySelector('.od-lateral-links') : null;
-    if (links && !links.querySelector('a[href="/homebox"]')) {
-      var a = document.createElement('a');
-      a.setAttribute('href', '/homebox');
-      a.setAttribute('title', 'Inventário — abre na rede de casa');
-      links.appendChild(lateralItem(a, '/homebox', 'Homebox'));
-    }
+    acessoBarra('/homebox', 'Homebox',
+                'Inventário — abre na rede de casa');
   }
 
   function acessoAdmin(dados) {
     if (!dados || dados.role !== 'admin') return;
     acessoHomebox();
     // Curadoria do acervo (16/12, ordem do dono): a página própria entra
-    // no menu adm ANTES do Admin — ele continua por último nos DOIS.
+    // nos DOIS menus — em A-Z entre as páginas (regra nova); o Admin
+    // continua por último nos DOIS.
     acessoInserir(document.getElementById('navPanel'), '/radio-curadoria', 'Curadoria');
-    acessoInserir(document.getElementById('navPanel'), '/admin', 'Admin');
-    var barra = document.getElementById('odLateral');
-    var links = barra && barra.querySelector
-      ? barra.querySelector('.od-lateral-links') : null;
-    if (links && !links.querySelector('a[href="/radio-curadoria"]')) {
-      var c = document.createElement('a');
-      c.setAttribute('href', '/radio-curadoria');
-      links.appendChild(lateralItem(c, '/radio-curadoria', 'Curadoria'));
-    }
-    if (links && !links.querySelector('a[href="/admin"]')) {
-      var a = document.createElement('a');
-      a.setAttribute('href', '/admin');
-      links.appendChild(lateralItem(a, '/admin', 'Admin'));
-    }
+    acessoInserir(document.getElementById('navPanel'), '/admin', 'Admin', true);
+    acessoBarra('/radio-curadoria', 'Curadoria');
+    acessoBarra('/admin', 'Admin', null, true);
   }
 
   /* Mesma sessão, outra troca (05/11, ordem do dono: *"mesmo conectado

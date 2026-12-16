@@ -1921,26 +1921,28 @@ setTimeout(() => {
         if not saida:          # node ausente: harness opcional (padrão da casa)
             return
         menu, barra = saida["menu"], saida["barra"]
-        # Painel no ⛮ ANTES do Chat, e a barra o CLONOU na mesma ordem
-        assert menu.index("/dashboard") < menu.index("/chat")
-        assert barra.index("/dashboard") < barra.index("/chat")
-        # dono logado: Admin nos DOIS, também antes do Chat
-        assert menu.index("/admin") < menu.index("/chat")
-        # na BARRA por último — a MESMA posição do lateralAdmin do
-        # FORMATO nas páginas do painel (um item Admin, mesma casa)
-        assert barra[-1] == "/admin"
-        # Homebox (30/11): atalho do inventário nos DOIS menus, atrás do
-        # mesmo papel — e ANTES do Admin, que segue por último.
-        assert menu.index("/dashboard") < menu.index("/homebox")
+        # 16/12 — REGRA NOVA do dono: *"corrige para A-Z agora. regra
+        # antiga fica invalidada pela regra nova"*. Os injetados seguem o
+        # A-Z das páginas: Chat (C) < Curadoria < Homebox < Painel (P).
+        # (A regra antiga "antes do Chat" morreu — ver comentário no
+        # cabeçalho do MENU e no acessoInserir.)
+        assert menu.index("/chat") < menu.index("/dashboard")
+        assert barra.index("/chat") < barra.index("/dashboard")
+        # (Curadoria vs Chat não se afirma AQUI: o painel montado à mão é
+        # propositalmente fora de A-Z — o A-Z global dos injetados é
+        # garantido no teste do cenário vazio, o real.)
+        assert menu.index("/radio-curadoria") < menu.index("/homebox")
+        assert menu.index("/homebox") < menu.index("/site/loja.html")
+        assert barra.index("/radio-curadoria") < barra.index("/homebox")
+        # Admin: única exceção — ÚLTIMO da navegação nos DOIS, antes do
+        # CTA "Baixar APK" (que fecha a lista como botão de rodapé)
         assert menu.index("/homebox") < menu.index("/admin")
-        assert "/homebox" in barra and barra[-1] == "/admin"
-        assert [i for i in saida["itens"] if i["href"] == "/homebox"][0]["ico"] == "📦"
-        # Curadoria do acervo (16/12, ordem do dono): página própria no
-        # menu adm — nos DOIS, atrás do Homebox e ANTES do Admin, que
-        # continua por último.
-        assert menu.index("/homebox") < menu.index("/radio-curadoria")
         assert menu.index("/radio-curadoria") < menu.index("/admin")
-        assert "/radio-curadoria" in barra and barra[-1] == "/admin"
+        assert menu[menu.index("/admin") + 1] == "#download"
+        assert barra[barra.index("/admin") + 1] == "#download"
+        # os DOIS menus saem da MESMA fonte (paridade: barra == ⋮)
+        assert barra == menu, (menu, barra)
+        assert [i for i in saida["itens"] if i["href"] == "/homebox"][0]["ico"] == "📦"
         assert [i for i in saida["itens"]
                 if i["href"] == "/radio-curadoria"][0]["ico"] == "🎛️"
         # UMA ida à /auth/me (sessaoIniciar — a do tema saiu com o
@@ -1951,6 +1953,41 @@ setTimeout(() => {
         for item in saida["itens"]:
             assert item["ico"] and item["ico"] != "•", item
             assert item["rot"] and item["title"], item
+
+    def test_menu_injetados_em_az_e_admin_por_ultimo(self, tmp_path: Path) -> None:
+        """16/12, ordem do dono: *"corrige para A-Z agora. regra antiga
+        fica invalidada pela regra nova"* — a regra de 12/12 "injetados
+        antes do Chat" morreu.
+
+        No cenário REAL (painel vazio, MENU canônico) os injetados
+        Painel / Curadoria / Homebox entram na posição alfabética entre
+        as páginas, o Admin fica por último (exceção) e a barra lateral
+        replica a MESMA ordem (paridade das duas superfícies).
+        """
+        saida = self._menu_no_node(tmp_path, True, "vazio", "/site/radio.html")
+        if not saida:               # node ausente: harness opcional
+            return
+        menu, barra = saida["menu"], saida["barra"]
+        idx = {h: i for i, h in enumerate(menu)}
+        # âncoras da home primeiro (ordem das seções), depois o A-Z
+        assert idx["/site#marca"] < idx["/site#sobre"] < idx["/site/avatares.html"]
+        # A-Z das páginas + injetados (rótulos: Avatares, Chat,
+        # Curadoria, Homebox, Legado, Loja, Marketplace, Painel,
+        # ProtoMaps, Rádio Nicky, Verificar peça)
+        ordem = ["/site/avatares.html", "/chat", "/radio-curadoria",
+                 "/homebox", "/site/legado.html", "/site/loja.html",
+                 "/site/marketplace.html", "/dashboard",
+                 "/site/protomaps.html", "/radio-pro",
+                 "/site/verificacao.html"]
+        for a, b in zip(ordem, ordem[1:]):
+            assert idx[a] < idx[b], (a, b, menu)
+        # Admin: exceção — fim da navegação, antes do CTA
+        assert idx["/site/verificacao.html"] < idx["/admin"] < idx["/site#download"]
+        assert menu[-1] == "/site#download", menu
+        # barra lateral: os MESMOS itens na MESMA ordem (fonte única)
+        assert barra == menu, (menu, barra)
+        # sem duplicado
+        assert len(menu) == len(set(menu)), menu
 
     def test_menu_no_node_sem_sessao_so_painel_sem_chamada(
             self, tmp_path: Path) -> None:
@@ -2023,6 +2060,10 @@ setTimeout(() => {
         assert idx["/site#sobre"] < idx["/site/loja.html"], barra
         assert idx["/site/loja.html"] < idx["/site/marketplace.html"], barra
         assert idx["/site#sobre"] < idx["/chat"] < idx["/site#download"], barra
+        # 16/12 (regra nova): o Painel injetado segue o A-Z das páginas
+        # — entre Marketplace e ProtoMaps (a regra "antes do Chat" morreu)
+        assert idx["/site/marketplace.html"] < idx["/dashboard"], barra
+        assert idx["/dashboard"] < idx["/site/protomaps.html"], barra
         # na landing a âncora fica relativa à própria página
         landing = self._menu_no_node(tmp_path, False, "vazio", "/site")
         menu_l = landing["menu"]

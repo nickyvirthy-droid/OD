@@ -12,6 +12,45 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — `od-nav.js`: MENU DO SITE EM A-Z (regra antiga "antes do Chat" invalidada) (sem bump) 🜄 (2026-12-16, 36ª parte)
+
+**Origem:** ordem do dono (16/12): *"qual a proxima pagina? ou vamos pela
+ordem do menu, que esta errado, avatares, painel, chat... desde quanto
+painel vem antes de C"* + decisão na pergunta: *"corrige para A-Z agora.
+regra antiga fica invalidada pela regra nova"*.
+
+**O que estava errado:** o item **Painel** (e Homebox/Curadoria/Admin)
+entrava no menu **antes do Chat** — regra de 12/12 (`acessoInserir` era
+"antes do Chat"). Em 13/12 o dono pediu A-Z para as páginas (pendência
+nº 11) e o próprio comentário do código registrava que a regra de 12/12
+"foi superada" — **mas a exceção dos injetados ficou presa nela**. Por
+isso o dono via "Avatares, Painel, Chat".
+
+- **`site/od-nav.js`:** `acessoInserir` agora posiciona o injetado na
+  **ordem alfabética entre as páginas** (links sem `#`; âncoras da home
+  mantêm a ordem das seções e o CTA fecha a lista) — rótulo normalizado
+  (minúsculas + sem acento, `NFD`). **Admin é a única exceção: último
+  da navegação nos DOIS menus** (antes do CTA). Novo `acessoBarra`:
+  a barra lateral aplica a MESMA regra (paridade — antes eram
+  `appendChild` soltos no fim). Comparação usa `title` dos clonados
+  (o `textContent` da barra vem inflado pelo emoji do ícone).
+- **Ordem nova (dono logado):** âncoras → Avatares → Chat → **Curadoria**
+  → **Homebox** → Legado → Loja → Marketplace → **Painel** → ProtoMaps →
+  Rádio Nicky → Verificar peça → **Admin** → Baixar APK.
+- **Guardas:** contratos do harness atualizados
+  (`test_menu_no_node_dono_gera_painel_e_admin`) + teste novo
+  `test_menu_injetados_em_az_e_admin_por_ultimo` (cenário real, vazio:
+  A-Z completo, Admin antes do CTA, **barra == menu**) + posição do
+  Painel entre Marketplace e ProtoMaps no anônimo.
+- **Provas:** suíte completa **6517 passed / 0 failed** (+1 guarda);
+  `test_api` 235 passed (+1); **prova ao vivo** com Chrome headless +
+  sessão de dono (cookie + `od_session_token` no localStorage, apagados):
+  ordem A-Z idêntica no ⋮ e na barra. **Restart nenhum** (JS lido por
+  requisição). **Não mexi no FORMATO** (`admin.js` — outra superfície,
+  não citada pelo dono).
+- **Registros:** TODO §9, ATRIBUICOES, session.json, transcrição 16/12
+  §7, txt.txt, Telegram. **Autor:** OpenCode (MiMo).
+
 ## [1.48.1] — `conhecimento/`: Chrome headless + inventário do computador (sem bump) 🜄 (2026-12-16, 35ª parte)
 
 **Origem:** ordem do dono (16/12): *"voce esta regredindo também, tem o

@@ -247,3 +247,46 @@ arquivos novos de conhecimento). **Restart nenhum.** Commit + push.
 
 **Registros:** CHANGELOG 35ª (sem bump), TODO §9, ATRIBUICOES,
 session.json, esta transcrição, txt.txt. **Autor:** OpenCode (MiMo).
+
+---
+
+## 7. Menu do site em A-Z — "desde quanto painel vem antes de Chat" (15h0x)
+
+**Ordem do dono:** *"qual a proxima pagina? ou vamos pela ordem do menu,
+que esta errado, avatares, painel, chat... desde quanto painel vem antes
+de C"* → na pergunta: **"corrige para A-Z agora. regra antiga fica
+invalidada pela regra nova"**.
+
+**Diagnóstico (desde 12/12):** `acessoInserir` colocava injetados
+**antes do Chat**. Em 13/12 ele pediu A-Z para as páginas (pendência
+nº 11) e o código até registrava "a regra de 12/12 foi superada" — mas
+**a exceção dos injetados ficou presa nela**. Daí a ordem errada.
+
+**Feito (`site/od-nav.js`):**
+- `acessoInserir` → posição **alfabética entre as páginas** (links sem
+  `#`; âncoras na ordem das seções; CTA fecha); rótulo normalizado
+  (minúsculas + sem acento). Pego na prova: na barra o `textContent`
+  vem inflado pelo emoji do ícone — compara pelo `title` dos clonados.
+- **Admin = exceção, último da navegação nos DOIS** (antes do CTA).
+- `acessoBarra` novo: barra lateral com a MESMA regra (antes era
+  appendChild solto no fim — paridade quebrada).
+
+**Ordem nova (prova ao vivo, dono logado):** âncoras → Avatares → Chat
+→ **Curadoria** → **Homebox** → Legado → Loja → Marketplace →
+**Painel** → ProtoMaps → Rádio Nicky → Verificar peça → **Admin** →
+Baixar APK. ⋮ = barra.
+
+**Guardas:** harness atualizado (A-Z, Admin antes do CTA, `barra ==
+menu`) + teste novo `test_menu_injetados_em_az_e_admin_por_ultimo`
+(cenário real vazio) + Painel entre Marketplace/ProtoMaps no anônimo.
+FORMATO (`admin.js`) não foi tocado — fora do pedido.
+
+**Provas:** `test_api` 235 (+1), suíte **6517 passed / 0 failed** (+1);
+prova ao vivo via Chrome headless (cookie + `od_session_token`
+apagados). **Restart nenhum.**
+
+**Próxima página (ordem do dono na mesma troca): `ecossistema-omega-
+drakon`** — a primeira da seção "Um Sistema, Cinco Frentes".
+
+**Registros:** CHANGELOG 36ª (sem bump), TODO §9, ATRIBUICOES,
+session.json, esta transcrição, txt.txt. **Autor:** OpenCode (MiMo).
