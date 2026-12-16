@@ -9,6 +9,22 @@
 
 ---
 
+## 16/12/2026 (09h55) — "Pode recompilar": já estava feito (1.48.1+2093), conferido ao vivo
+
+**Autor:** OpenCode (MiMo). Ordem do dono: *"pode recompilar"* — o rebuild
+já tinha sido entregue por **Freebuff (Buffy)** em 15/12 04h02 (commit
+`1258cec`), depois do código do tema (`838898c`).
+
+**Conferido (sem refazer):** `verificar_apk_versao.py` **OK: 2 APK(s) com
+1.48.1+2093**; `/app/version` ao vivo devolve `version 1.48.1`,
+`version_code 2093`, `size 73934388`, `sha256 ca594451…` — idêntico ao
+`site/OmegaDrakon.apk`; `site/index.html` servido com `v1.48.1` e `2093`;
+download do arm64 `http=200` 27.501.011 B; último commit em `app/` =
+`838898c` (03:43) < build (03:57) e nada em `app/` depois; par anterior em
+`backups/apk-v1.48.1-2092/`. **Nada de código mudou.**
+
+---
+
 ## 15/12/2026 (11h20) — Análise AIML dentro do frame do site + charset UTF-8 em text/*
 
 **Autor:** Freebuff (Buffy). Ordem do dono: *"abrir o arquivo MD dentro do

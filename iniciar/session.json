@@ -1,4 +1,12 @@
 {
+  "conferencia_apk_2026_12_16": {
+    "updated_at": "2026-12-16T09:55:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'pode recompilar'.",
+    "status": "JA ESTAVA FEITO (Freebuff 1258cec, 15/12 04:02) — conferido ao vivo",
+    "medido": "pubspec 1.48.1+2093; _APP_VERSION_CODE=2093; verificar_apk_versao: OK 2 APK(s) 1.48.1+2093; site/OmegaDrakon.apk 73934388 B sha256 ca594451...; arm64 27501011 B sha256 80d4f2a1...; /app/version ao vivo: version 1.48.1, version_code 2093, size 73934388, sha256 ca594451... (bate com o arquivo); site/index.html servido com v1.48.1 e 2093; download arm64 http=200 27501011 B; ultimo commit em app/ = 838898c (03:43) < build 03:57, nada em app/ depois; rollback em backups/apk-v1.48.1-2092/.",
+    "resultado": "Nada a recompilar; registro criado (iniciar/2026-12-16_conversa_omegadrakon.md secao 1), sem mudanca de codigo."
+  },
   "avatares_cores_sistema_2026_12_15": {
     "updated_at": "2026-12-15T14:55:00-03:00",
     "autor": "Freebuff (Buffy)",
