@@ -9829,7 +9829,9 @@
       "restart": "od-core MainPID 113193, NRestarts 0, /health up",
       "ao_vivo": "/site/ e /chat sem Google; woff2 Orbitron/Montserrat/Inter 200; Chrome headless em /site/: 0 pedidos externos, Orbitron/Montserrat loaded do servidor; menu anonimo publicas -> Painel -> Baixar APK"
     },
-    "commits": [],
+    "commits": [
+      "57c7247"
+    ],
     "registros": [
       "docs/CHANGELOG.md (40a)",
       "docs/ANALISE_SISTEMA_TODO.md (9)",
