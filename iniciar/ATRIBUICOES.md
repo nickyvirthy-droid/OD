@@ -9,6 +9,35 @@
 
 ---
 
+## 16/12/2026 (15h20) — Páginas do menu: medição do Chat e proposta
+
+**Autor:** Freebuff (Buffy). Pedido do dono: *"vamos primeiro resolver as
+paginas no menu. Menu entregue já em ordem alfabética. Avatares também já foi
+entregue"* + *"proxima na ordem é chat"*. Só medição — **nenhum código
+alterado**.
+
+**Medido (`_CHAT_PAGE_HTML`, `server.py`, handler `chat_html`):** 1.152
+linhas / 46.255 bytes, 1 `<style>` + 1 `<script>`, **109 palavras visíveis**
+(tela funcional: gate login/registro/API key/anônimo + cabeçalho com perfil e
+menu da conta + mensagens + composer com microfone/alto-falante), 7 `style=`
+inline. Paleta escura oficial na maior parte; fora do manual `--user-bg
+#1a3a7a` e `#fff`. **`Inter` declarada mas não carregada** (mesmo defeito do
+legado na fase 4). **Sem o frame do site** (sem menu lateral/`od.css`/rodapé)
+— única página do menu fora do layout. Guarda existente:
+`test_dashboard_and_chat_html`.
+
+**Opções propostas:** (1) só fonte + cores fora do manual; (2) Chat dentro do
+frame do site mantendo a tela funcional; (3) deixar como está. Aguardando
+escolha do dono.
+
+**Arquivos:** `iniciar/session.json` (`paginas_menu_chat_analise_2026_12_16`),
+`iniciar/2026-12-16_conversa_omegadrakon.md` (§9), esta entrada.
+
+**Estado:** nada executado; aguardando ordem. Próximas páginas do menu depois
+do Chat: Legado, Loja, Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.
+
+---
+
 ## 16/12/2026 (15h07) — Retomada por checkpoint: estado verde medido
 
 **Autor:** Freebuff (Buffy). Pedido do dono: *"leia iniciar"* (regra 3).

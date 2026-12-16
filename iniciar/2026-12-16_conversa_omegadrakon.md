@@ -319,3 +319,38 @@ análise antes de mudar.
 
 **Registros:** `session.json` (`retomada_2026_12_16_1507`), esta transcrição,
 `ATRIBUICOES.md`. Sem commit de código, sem restart.
+
+---
+
+## 9. "resolver as páginas no menu" — próxima: Chat (15h20)
+
+**Ordem do dono:** *"vamos primeiro resolver as paginas no menu. Menu entregue
+já em ordem alfabética. Avatares também já foi entregue"* + *"proxima na ordem
+é chat"*. **Autor:** Freebuff (Buffy). Só medição + proposta — **nada alterado
+em código**.
+
+**Sequência do menu (A-Z, dono logado):** âncoras → Avatares (entregue) →
+**Chat** → Curadoria → Homebox → Legado → Loja → Marketplace → Painel →
+ProtoMaps → Rádio Nicky → Verificar peça → Admin. Páginas do menu ainda não
+trabalhadas: Legado, Loja, Marketplace, ProtoMaps, Rádio Nicky, Verificar peça
+(Chat é a próxima).
+
+**Medição do Chat (`/chat`):**
+
+| Item | Resultado |
+|---|---|
+| Fonte | `_CHAT_PAGE_HTML` em `integrations/api/server.py` (handler `chat_html`) |
+| Tamanho | 1.152 linhas / 46.255 bytes dentro do `server.py`; 1 `<style>` + 1 `<script>` |
+| Palavras visíveis | **109** — tela funcional, não página de texto (não sofre do "muitas informações") |
+| Estrutura | gate (login / registro / API key / anônimo) + cabeçalho (perfil + menu da conta) + mensagens + composer (microfone, texto, alto-falante, enviar); 7 `style=` inline |
+| Cores | paleta escura oficial na maior parte; fora do manual: `--user-bg #1a3a7a` e `#fff` |
+| Fonte | declara `Inter` mas **não carrega** (sem `<link>`) — defeito igual ao do `legado.html` na fase 4 |
+| Frame | **não** usa o frame do site (sem menu lateral `od-nav.js`, sem `od.css`, sem rodapé) — única página do menu que abre fora do layout |
+| Guardas | `test_api.py::test_dashboard_and_chat_html` (200, `no-store`, `localStorage`, `btn-logout`, `/auth/logout`, `btn-limpar`, auth do WebSocket) |
+
+**Opções apresentadas ao dono (aguardando escolha):** (1) só corrigir fonte e
+cores fora do manual; (2) colocar o Chat dentro do frame do site (menu lateral
++ `od.css`) mantendo a tela funcional; (3) deixar como está. **Nada executado.**
+
+**Registros:** `session.json` (`paginas_menu_chat_analise_2026_12_16`), esta
+transcrição, `ATRIBUICOES.md`.

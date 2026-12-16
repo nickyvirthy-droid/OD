@@ -9721,5 +9721,27 @@
       "iniciar/2026-12-16_conversa_omegadrakon.md (secao 8)",
       "iniciar/ATRIBUICOES.md"
     ]
+  },
+  "paginas_menu_chat_analise_2026_12_16": {
+    "updated_at": "2026-12-16T15:20:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (16/12): 'vamos primeiro resolver as paginas no menu. Menu entregue ja em ordem alfabetica. Avatares tambem ja foi entregue' + 'proxima na ordem e chat'.",
+    "sequencia": "Menu do site em A-Z (entregue 16/12 15h0x): ancoras -> Avatares (entregue) -> Chat -> Curadoria -> Homebox -> Legado -> Loja -> Marketplace -> Painel -> ProtoMaps -> Radio Nicky -> Verificar peca -> Admin. Proxima apontada por ele: Chat (/chat).",
+    "medicao_chat": {
+      "fonte": "declara 'Inter' mas NAO carrega a fonte (sem <link>) - mesmo defeito que o legado teve",
+      "tamanho": "1152 linhas / 46.255 bytes dentro do server.py; 1 bloco <style> + 1 bloco <script>",
+      "palavras_visiveis": 109,
+      "estrutura": "tela funcional: gate (login/registro/API key/anonimo) + cabecalho (seletor de perfil + menu da conta) + mensagens + composer (microfone, texto, alto-falante, enviar); 7 style= inline",
+      "cores": "paleta escura oficial na maior parte (:root --bg #0A0A0A, --bg2 #111111, --border #2C2C2C, --text #F2F2F2, --accent #0088FF); fora do manual: --user-bg #1a3a7a (bolha do usuario) e #fff (texto em botao vermelho)",
+      "frame": "NAO usa o frame do site: sem menu lateral (od-nav.js), sem od.css, sem rodape - unica pagina do menu que abre fora do layout do site",
+      "guardas": "test_api.py::test_dashboard_and_chat_html (200, no-store, localStorage, btn-logout, /auth/logout, btn-limpar, auth do WebSocket)"
+    },
+    "proposta": "3 opcoes apresentadas ao dono; aguardando escolha.",
+    "next": "Aguardando o dono escolher o que muda no Chat. Depois: Legado, Loja, Marketplace, ProtoMaps, Radio Nicky, Verificar peca (paginas do menu ainda nao trabalhadas).",
+    "arquivos": [
+      "iniciar/session.json",
+      "iniciar/2026-12-16_conversa_omegadrakon.md (secao 9)",
+      "iniciar/ATRIBUICOES.md"
+    ]
   }
 }
