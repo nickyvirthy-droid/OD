@@ -9701,5 +9701,25 @@
     ],
     "proxima_pagina_ordem_do_dono": "ecossistema-omega-drakon (primeira da secao 'Um Sistema, Cinco Frentes' do index) - fase 5",
     "em_aberto": "Analise da ecossistema-omega-drakon (mostrar antes de mudar, regra do dono). Fase 5 restante: 5 ecossistema-* (regra 26)."
+  },
+  "retomada_2026_12_16_1507": {
+    "updated_at": "2026-12-16T15:07:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (16/12): 'leia iniciar' (regra 3). Nenhuma mudanca de codigo — leitura, medicao e registro.",
+    "estado_medido": {
+      "brief": "versao 1.48.1, HEAD == origin/master == 742b55a, arvore limpa",
+      "servicos": "od-core active (MainPID 4034418, desde 16/12 13:21), od-llm active, od-migracao-temp active; journal -p err de hoje vazio",
+      "health": "/health com X-API-Key: ok=true / status=up, 37 checks, 0 nao-up",
+      "analise": "vazia (regra 22)",
+      "txt_txt": "1590 B, 16/12 14:58 — so os resumos das entregas do dia, sem pedido novo do dono"
+    },
+    "topic": "Retomada por checkpoint; aguardando ordem do dono.",
+    "next": "Proxima pagina da fase 5 (ordem do dono): ecossistema-omega-drakon — mostrar a analise antes de mudar. Pendencia 9/13 (avatares) aguarda o dono dizer o que muda.",
+    "notes": "8 pendencias abertas (nº 3, 7, 8, 9, 13, 1, 5, 18), todas travadas em decisao/credencial do dono. Nada executado neste turno.",
+    "arquivos": [
+      "iniciar/session.json",
+      "iniciar/2026-12-16_conversa_omegadrakon.md (secao 8)",
+      "iniciar/ATRIBUICOES.md"
+    ]
   }
 }

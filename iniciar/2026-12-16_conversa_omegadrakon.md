@@ -290,3 +290,32 @@ drakon`** — a primeira da seção "Um Sistema, Cinco Frentes".
 
 **Registros:** CHANGELOG 36ª (sem bump), TODO §9, ATRIBUICOES,
 session.json, esta transcrição, txt.txt. **Autor:** OpenCode (MiMo).
+
+---
+
+## 8. "leia iniciar" — retomada por checkpoint (15h07)
+
+**Ordem do dono:** *"leia iniciar"* (regra 3). Nenhuma mudança de código —
+leitura, medição e registro. **Autor:** Freebuff (Buffy).
+
+**Estado medido:**
+
+| Verificação | Resultado |
+|---|---|
+| `brief_multi_ia.py` | versão 1.48.1 · HEAD == `origin/master` == `742b55a` · **árvore limpa** |
+| `od-core` | active (MainPID 4034418, desde 16/12 13:21); `journal -p err` de hoje **vazio** |
+| `/health` (com `X-API-Key`) | `ok=true` / `status=up` — **37 checks, 0 não-up** |
+| `od-llm` / `od-migracao-temp` | active / active |
+| `analise/` | **vazia** (regra 22) |
+| `txt.txt` | 1590 B, 16/12 14:58 — só os resumos das entregas do dia; **sem pedido novo do dono** |
+
+**Pendências (`docs/PENDENCIAS.md`):** 8 abertas (nº 3, 7, 8, 9, 13, 1, 5,
+18), todas travadas em decisão/credencial do dono. A fila viva é o **nº 9/13**
+(`avatares.html` aguarda ele dizer o que muda). **Próxima página da fase 5
+(ordem do dono na troca anterior): `ecossistema-omega-drakon`** — mostrar a
+análise antes de mudar.
+
+**Nada executado** neste turno. Aguardando ordem do dono.
+
+**Registros:** `session.json` (`retomada_2026_12_16_1507`), esta transcrição,
+`ATRIBUICOES.md`. Sem commit de código, sem restart.

@@ -9,6 +9,30 @@
 
 ---
 
+## 16/12/2026 (15h07) — Retomada por checkpoint: estado verde medido
+
+**Autor:** Freebuff (Buffy). Pedido do dono: *"leia iniciar"* (regra 3).
+Nenhuma mudança de código — leitura, medição e registro.
+
+**Estado medido:** `brief_multi_ia.py` → versão 1.48.1, **HEAD ==
+`origin/master` == `742b55a`**, **árvore limpa**; `od-core` active (MainPID
+4034418, desde 16/12 13:21) com `/health` `ok=true` / `status=up` —
+**37 checks, 0 não-up**; `journal -p err` de hoje vazio; `od-llm` e
+`od-migracao-temp` active; **`analise/` vazia** (regra 22); `txt.txt`
+(1590 B, 16/12 14:58) só com os resumos das entregas do dia, **sem pedido
+novo do dono**.
+
+**Arquivos:** `iniciar/session.json` (entrada `retomada_2026_12_16_1507`),
+`iniciar/2026-12-16_conversa_omegadrakon.md` (§8), esta entrada.
+
+**Estado:** pronto, nada pela metade. **Pendências: 8 abertas** (nº 3, 7, 8,
+9, 13, 1, 5, 18 — regra 32), todas travadas em decisão/credencial do dono;
+fila viva = **nº 9/13** (`avatares.html` aguarda ele dizer o que muda).
+**Próxima página da fase 5 (ordem do dono): `ecossistema-omega-drakon`** —
+mostrar a análise antes de mudar. Aguardando ordem dele.
+
+---
+
 ## 16/12/2026 (15h0x) — `od-nav.js`: menu do site em A-Z (regra antiga "antes do Chat" invalidada)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"qual a proxima pagina? ou
