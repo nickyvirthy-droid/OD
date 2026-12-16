@@ -798,6 +798,11 @@ class TestAPIPublicEndpoints:
         for marca in ('id="gate"', 'id="messages"', 'id="composer"',
                       'id="btn-logout"', 'id="mic"', 'id="send"'):
             assert marca in texto
+        # O FORMATO (admin.js) nao monta uma 2a barra/player quando o menu
+        # do site ja esta na pagina (senao o /chat ficava com 2 radios).
+        _s, js_bytes, _h = _request(srv.bound_port, "GET", "/site/admin.js")
+        assert ('window.odRadio && document.getElementById("navPanel")'
+                in js_bytes.decode("utf-8", "replace"))
 
     def test_painel_pages_js_compiles(self, serve, tmp_path: Path) -> None:
         """Guarda de regressão (2026-09-26) para os painéis novos: o <script>
@@ -1766,7 +1771,7 @@ class TestAcessoPeloMenuELateralChat:
         # seção od-tema saiu junto com o tema fixo escuro)
         fmt = fmt[fmt.index("/* ===== SEÇÃO: od-formato-orion"):]
         # iniciar(): a barra monta ANTES do cedo (sem odOla só não há herói)
-        corpo = fmt[fmt.index("function iniciar()"):][:520]
+        corpo = fmt[fmt.index("function iniciar()"):][:900]
         precoce = 'if (!document.getElementById("odOla"))'
         assert precoce in corpo, corpo[:200]
         assert corpo.index("lateralMontar();") < corpo.index(precoce), corpo[:200]

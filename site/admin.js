@@ -443,6 +443,9 @@
   // pintar(); o herói não repete as mesmas requests). Relógio e versão
   // continuam de graça; a busca dupla não.
   function iniciar() {
+    // 16/12/2026: /chat virou página normal do site — com o menu do site
+    // (od-nav.js) na página, ele é a fonte única do menu e do player.
+    if (window.odRadio && document.getElementById("navPanel")) return;
     // A barra vale nas TRÊS páginas (pedido 20/10): monta ANTES do cedo.
     // Sem #odOla só não há herói/KPIs/relogio/atualizar — o chat mantém
     // o próprio cabeçalho, e o papel dele o FORMATO pergunta sozinho.
