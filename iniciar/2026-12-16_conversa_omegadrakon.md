@@ -354,3 +354,37 @@ cores fora do manual; (2) colocar o Chat dentro do frame do site (menu lateral
 
 **Registros:** `session.json` (`paginas_menu_chat_analise_2026_12_16`), esta
 transcrição, `ATRIBUICOES.md`.
+
+---
+
+## 10. Páginas do menu — Chat entregue (só fonte e cores) (15h45)
+
+**Ordem do dono:** continuar as **páginas do menu em A-Z**, próxima = **Chat**
+(`/chat`); na pergunta, escolheu **"Só fonte e cores"**. **Autor:** Freebuff
+(Buffy).
+
+**O que mudou (`_CHAT_PAGE_HTML`, `integrations/api/server.py`):**
+- **Fonte:** `preconnect` (googleapis/gstatic) + stylesheet
+  `Inter:wght@400;500;600;700` — mesmo par do `site/legado.html`. Antes a
+  página declarava `'Inter'` e **não carregava** a fonte.
+- **Cores fora do manual → paleta oficial:** `--user-bg: #1a3a7a` →
+  `var(--accent)` (Azul Elétrico, igual ao `--bolha-eu-bg` do `od.css`);
+  `color: #000` (3× texto sobre azul) → `var(--bg)` (Preto Profundo, receita
+  dos botões do `od.css`); `#fff` (microfone gravando) → `var(--text)`
+  (Branco Técnico). Estrutura, JS e comportamento intactos.
+
+**Guarda:** `test_api.py::TestAPIPublicEndpoints::
+test_chat_carrega_inter_e_usa_so_a_paleta_oficial` — `/chat` 200, link da
+Inter, `--user-bg: var(--accent)`, sem `#1a3a7a`/`#000`/`#fff` no `<style>`
+próprio (o CSS do formato Órion injetado pelo `_com_tema` fica fora).
+
+**Provas:** `test_api` **236 passed** (+1); suíte completa **6518 passed /
+24 skipped / 0 failed**; **restart verde** do `od-core` (MainPID 4034418 →
+4173325, NRestarts 0, `journal -p err` vazio, `/health` `ok=true`/`up`
+37/37); `/chat` ao vivo com link Inter (1), `--user-bg: var(--accent)` (1),
+`1a3a7a` (0), `color: var(--bg)` (3).
+
+**Registros:** CHANGELOG 37ª (sem bump), TODO §9, PENDENCIAS nº 9/13,
+`session.json` (`chat_fonte_cores_2026_12_16`), `ATRIBUICOES.md`, `txt.txt`,
+Telegram. **Próximas páginas do menu (A-Z): Legado, Loja, Marketplace,
+ProtoMaps, Rádio Nicky, Verificar peça.**

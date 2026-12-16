@@ -8769,15 +8769,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 1247,
-      "commit": "ca20999",
-      "branch": "master",
-      "iniciado_em": "2026-12-02T14:35:35-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 4807,
       "commit": "ca20999",
       "branch": "master",
@@ -9044,6 +9035,15 @@
       "commit": "adc531f",
       "branch": "master",
       "iniciado_em": "2026-12-16T13:21:38-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 4173325,
+      "commit": "ec84be4",
+      "branch": "master",
+      "iniciado_em": "2026-12-16T15:32:37-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
@@ -9743,5 +9743,26 @@
       "iniciar/2026-12-16_conversa_omegadrakon.md (secao 9)",
       "iniciar/ATRIBUICOES.md"
     ]
+  },
+  "chat_fonte_cores_2026_12_16": {
+    "updated_at": "2026-12-16T15:45:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (16/12): 'vamos primeiro resolver as paginas no menu... proxima na ordem e chat' + escolha 'So fonte e cores'.",
+    "feito": "_CHAT_PAGE_HTML (integrations/api/server.py): adicionados preconnect + stylesheet Google Fonts Inter 400..700 (mesmo par do legado.html) — a pagina declarava Inter sem carregar; trocadas as cores fora do manual: --user-bg #1a3a7a -> var(--accent) (Azul Eletrico = --bolha-eu-bg do od.css), color #000 (3x) -> var(--bg) (Preto Profundo), #fff -> var(--text) (Branco Tecnico). So fonte e cores; estrutura/JS intactos.",
+    "guarda": "tests/test_api.py::TestAPIPublicEndpoints::test_chat_carrega_inter_e_usa_so_a_paleta_oficial (200, link Inter, --user-bg var(--accent), sem #1a3a7a/#000/#fff no <style> proprio)",
+    "prova": "test_api 236 passed (+1); suite completa 6518 passed / 24 skipped / 0 failed; restart verde do od-core (MainPID 4034418 -> 4173325, NRestarts 0, journal -p err vazio, /health ok/up 37/37); /chat ao vivo: link Inter 1, user-bg var(--accent) 1, 1a3a7a 0, color var(--bg) 3.",
+    "arquivos": [
+      "integrations/api/server.py",
+      "tests/test_api.py",
+      "docs/CHANGELOG.md (37a)",
+      "docs/ANALISE_SISTEMA_TODO.md (9)",
+      "docs/PENDENCIAS.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-16_conversa_omegadrakon.md (secao 10)",
+      "txt.txt"
+    ],
+    "next": "Proximas paginas do menu em A-Z: Legado, Loja, Marketplace, ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar/ordenar.",
+    "em_aberto": "Nada desta entrega."
   }
 }

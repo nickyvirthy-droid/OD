@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Chat (`/chat`): carrega a fonte Inter e usa só a paleta oficial (sem bump) 🜄 (2026-12-16, 37ª parte)
+
+**Origem:** ordem do dono (16/12), continuando as **páginas do menu** em A-Z
+(*"vamos primeiro resolver as paginas no menu… proxima na ordem é chat"*).
+Escolha dele na pergunta: **"Só fonte e cores"** — estrutura e
+comportamentos intactos.
+
+**Defeitos medidos em `_CHAT_PAGE_HTML` (`integrations/api/server.py`):**
+a página declara `font-family: 'Inter'` mas **não carregava a fonte** (sem
+`<link>`, mesmo defeito do `legado.html` na fase 4 — a fonte caía no
+sans-serif do sistema); e tinha cores **fora do manual**:
+`--user-bg: #1a3a7a` (bolha do usuário), `color: #000` (3× texto sobre o
+azul: aprovação, `#send`, botão do gate) e `#fff` (texto do microfone
+gravando).
+
+- **Fonte:** `<link preconnect>` (googleapis/gstatic) + stylesheet
+  `Inter:wght@400;500;600;700` — mesmo par do `site/legado.html` e do site.
+- **Cores:** `--user-bg: var(--accent)` (Azul Elétrico — igual ao
+  `--bolha-eu-bg` do `od.css`/manual); `#000` → `var(--bg)` (Preto
+  Profundo, mesma receita dos botões sobre azul do `od.css`); `#fff` →
+  `var(--text)` (Branco Técnico). Nada mais mudou (109 palavras visíveis,
+  markup, JS e comportamento iguais).
+- **Guarda nova:** `test_api.py::TestAPIPublicEndpoints::
+  test_chat_carrega_inter_e_usa_so_a_paleta_oficial` — `/chat` 200 com o
+  link da Inter, `--user-bg: var(--accent)` e sem `#1a3a7a`/`#000`/`#fff`
+  no `<style>` próprio (o CSS compartilhado do formato Órion que o
+  `_com_tema` injeta depois fica fora da guarda).
+
+**Provas:** `test_api.py` **236 passed** (+1); suíte completa
+**6518 passed / 24 skipped / 0 failed** (+1 guarda). **Restart verde** do
+`od-core` (MainPID 4034418 → **4173325**, NRestarts 0, `/health`
+`ok=true`/`up` 37 checks, 0 não-up, `journal -p err` vazio); `/chat` ao vivo
+já serve o link da Inter (1), `--user-bg: var(--accent)` (1), `1a3a7a` (0)
+e `color: var(--bg)` (3).
+
 ## [1.48.1] — `od-nav.js`: MENU DO SITE EM A-Z (regra antiga "antes do Chat" invalidada) (sem bump) 🜄 (2026-12-16, 36ª parte)
 
 **Origem:** ordem do dono (16/12): *"qual a proxima pagina? ou vamos pela

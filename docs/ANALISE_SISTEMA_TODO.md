@@ -911,6 +911,14 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       prova ao vivo (Chrome headless, sessão de dono). Suíte **6517
       passed / 0 failed**. **Próxima página da fase 5 (ordem do dono):
       `ecossistema-omega-drakon`.**
+      **16/12 (37ª) — páginas do MENU em A-Z (ordem do dono: *"vamos
+      primeiro resolver as paginas no menu"*): `Chat` ENTREGUE** — só fonte
+      e cores (escolha dele): carrega a Inter (faltava) e troca
+      `--user-bg: #1a3a7a`, `#000` e `#fff` pela paleta oficial (`var(--accent)`,
+      `var(--bg)`, `var(--text)`); sem mudança de estrutura/JS; guarda nova
+      `test_chat_carrega_inter_e_usa_so_a_paleta_oficial`, suíte **6518
+      passed**, restart verde (MainPID 4173325). **Próximas do menu (A-Z):
+      Legado, Loja, Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

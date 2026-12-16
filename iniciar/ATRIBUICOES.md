@@ -9,6 +9,36 @@
 
 ---
 
+## 16/12/2026 (15h45) — Chat (`/chat`): fonte Inter + paleta oficial (páginas do menu)
+
+**Autor:** Freebuff (Buffy). Ordem do dono: seguir as **páginas do menu em
+A-Z**, próxima = **Chat**; escolha dele: **só fonte e cores**.
+
+**Feito (`_CHAT_PAGE_HTML`, `integrations/api/server.py`):**
+- carrega a **Inter** (`preconnect` + stylesheet Google Fonts 400..700, igual
+  ao `legado.html`) — a página declarava a fonte e não carregava;
+- `--user-bg: #1a3a7a` → `var(--accent)` (Azul Elétrico = `--bolha-eu-bg` do
+  `od.css`); `color: #000` (3×) → `var(--bg)` (Preto Profundo); `#fff` →
+  `var(--text)` (Branco Técnico). Estrutura/JS intactos.
+- **Guarda nova:** `test_api.py::TestAPIPublicEndpoints::
+  test_chat_carrega_inter_e_usa_so_a_paleta_oficial`.
+
+**Provas:** `test_api` **236 passed** (+1); suíte completa **6518 passed /
+24 skipped / 0 failed** (+1 guarda); restart verde do `od-core` (MainPID
+4034418 → **4173325**, NRestarts 0, `/health` 37/37 up, `journal -p err`
+vazio); `/chat` ao vivo com Inter (1), `--user-bg: var(--accent)` (1),
+`1a3a7a` (0), `color: var(--bg)` (3).
+
+**Arquivos:** `integrations/api/server.py`, `tests/test_api.py`,
+`docs/CHANGELOG.md` (37ª), `docs/ANALISE_SISTEMA_TODO.md` (§9),
+`docs/PENDENCIAS.md` (nº 9/13), `iniciar/session.json`,
+`iniciar/2026-12-16_conversa_omegadrakon.md` (§10), `txt.txt`, esta entrada.
+
+**Estado:** concluído; nada pendente. **Próximas páginas do menu (A-Z):
+Legado, Loja, Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.**
+
+---
+
 ## 16/12/2026 (15h20) — Páginas do menu: medição do Chat e proposta
 
 **Autor:** Freebuff (Buffy). Pedido do dono: *"vamos primeiro resolver as
