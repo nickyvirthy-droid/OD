@@ -499,3 +499,11 @@ Nicky, Verificar peça — aguardando o dono apontar.
   `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
   (`fontes_locais_offline_menu_separado_2026_12_16`), `ATRIBUICOES.md`,
   `txt.txt`.
+
+## §14 — Loja com as cores do sistema + causa do "Catálogo indisponível" + layout (16/12/2026)
+
+- **Dono:** *"proxima pagina loja. formate com as cores do sistema. explique o porque da mensagem: catálogo indisponível...."*.
+- **Causa explicada:** `GET /registry` respondia **500** `internal_error` / `ValueError`. A peça **PROD-PE-2026-0004** tem `collection = "OD"` (2 letras); a regra de coleção exige 3–40 alfanuméricos e `colecao_de_peca → get_colecao → _normalizar_colecao` levantava `ValueError`, derrubando `verify_public` e a listagem inteira — a loja caía no `.catch` e mostrava "Catálogo indisponível no momento (internal_error) — recarregue em instantes.".
+- **Feito:** (1) `.loja` em `site/loja.html` + bloco `.loja` no `site/od.css` (Azul Elétrico, Branco Técnico, Verde Sistema no Disponível, Aviso em Vendida, Azul em Com dono — só cor); (2) `core/registry.py` `colecao_de_peca` devolve `None` para nome fora da regra (guarda em `tests/test_registry.py`); (3) corrigido no mesmo turno o layout: `#prateleira` externo tinha `grid g3` e cada `.secao` abre o próprio `.grid g3`, então as seções ficavam em 3 colunas de ~338 px e os cards em ~100 px desde a Etapa 4 — agora `#prateleira` é só `.prateleira` (guarda `test_container_da_loja_nao_e_grid`).
+- **Provas:** `test_registry` 75 passed; `test_api` 240 passed; suíte completa **6567 passed / 17 skipped**; Postgres real: 6 peças, 6 públicas; restart verde (MainPID 265770, NRestarts 0, `/health` up, journal 0 erros); ao vivo `/registry` 200 com 6 peças; Chrome headless 1360×900: seções empilhadas (1052 px), cards de 338 px, screenshot conferida.
+- **Registros:** `docs/CHANGELOG.md` (41ª, sem bump), TODO §9, PENDENCIAS nº 9/13, `session.json` (`loja_cores_sistema_registry_fix_2026_12_16`), `ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram. Commits `bff8d1e` + `10082ed`. **Próximas do menu (A-Z): Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.**

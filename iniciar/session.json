@@ -9842,5 +9842,34 @@
     ],
     "next": "Proximas paginas do menu em A-Z: Loja, Marketplace, ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar.",
     "em_aberto": "Menu logado verificado pelo harness node (nao por sessao de dono no Chrome). Flutter fora do PATH (teste Dart do app da entrega anterior)."
+  },
+  "loja_cores_sistema_registry_fix_2026_12_16": {
+    "updated_at": "2026-12-16T20:20:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (16/12): 'proxima pagina loja. formate com as cores do sistema. explique o porque da mensagem: catálogo indisponível....'.",
+    "feito": "1) Loja nas cores do sistema: site/loja.html recebeu classe .loja em main.wrap; site/od.css ganhou bloco .loja com a receita de avatares/radio-pro: card com gradiente suave, borda e filete superior em Azul Eletrico (#0088FF), brilho no hover; titulos em Branco Tecnico (#F2F2F2); textos em --texto-dim; cabecalho de secao com filete azul; contagem e ID em azul; botao Ver peca com brilho azul; pills Disponivel verde (#00D47E), Vendida aviso (#FFB800), Com dono azul. So cor. 2) Causa do 'Catalogo indisponivel no momento' medida (regra 25): GET /registry respondia 500 {ok:false,error:internal_error,detail:ValueError}; a peca PROD-PE-2026-0004 tem collection='OD' (2 letras; regra exige 3-40) e RegistryStore.colecao_de_peca -> get_colecao -> _normalizar_colecao levantava ValueError, derrubando verify_public e a listagem inteira. Correcao em core/registry.py: colecao_de_peca devolve None para nome fora da regra (peca antiga fora da regra = sem ciclo), como ja fazia para colecao sem entidade. 3) Defeito de layout encontrado no Chrome e corrigido: #prateleira externo tinha 'grid g3' e cada .secao ja abre o proprio .grid g3 — secoes em 3 colunas de ~338px e cards de ~100px desde a Etapa 4; agora #prateleira e so .prateleira (secoes empilhadas em 1052px, cards de 338px).",
+    "provas": {
+      "test_registry": "75 passed (nova test_verify_public_tolera_colecao_fora_da_regra)",
+      "test_api": "240 passed (nova test_container_da_loja_nao_e_grid)",
+      "suite_completa": "6567 passed / 17 skipped (289,16s, exit 0)",
+      "postgres_real": "6 pecas, 6 publicas; collection_status None em OD e FERRAMENTAS, aberta nas NV",
+      "restart": "od-core MainPID 265770, NRestarts 0, ActiveState=active/running, /health up ok=True; journal 2 min: 0 error/traceback",
+      "ao_vivo": "GET /registry 200 total 6; /site/loja.html com class='wrap loja'; od.css com bloco .loja; Chrome headless 1360x900: secoes empilhadas (1052px), cards 338px, screenshot conferida com cores do sistema"
+    },
+    "commits": [
+      "bff8d1e",
+      "10082ed"
+    ],
+    "registros": [
+      "docs/CHANGELOG.md (41a)",
+      "docs/ANALISE_SISTEMA_TODO.md (9)",
+      "docs/PENDENCIAS.md (9 e 13)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-16_conversa_omegadrakon.md (secao 14)",
+      "txt.txt"
+    ],
+    "next": "Proximas paginas do menu em A-Z: Marketplace, ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar.",
+    "em_aberto": "Flutter fora do PATH (teste Dart do app da entrega do Legado). Dados das pecas de exemplo (nomes 'exemplo', collection 'OD') sao do dono; nao foram alterados."
   }
 }
