@@ -930,6 +930,19 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       suíte **6519 passed**, restart verde (MainPID 7838). **Próximas do
       menu (A-Z): Legado, Loja, Marketplace, ProtoMaps, Rádio Nicky,
       Verificar peça.**
+      **16/12 (39ª) — Legado administrativo + Inter no servidor** (ordens
+      do dono: *"legado é administrativo e não público"*; *"fonte Inter…
+      deve ficar dentro do servidor, não quero acesso externo"*):
+      `legado.html` e `legado_consolidado.md` foram para `site_admin/`
+      (antigos `/site/...` → 404); rotas `/legado` e `/legado/consolidado.md`
+      com gate admin (anônimo → `/chat?next=/legado`, comum → `/site`);
+      Legado saiu do MENU público e entra só no `acessoAdmin` em A-Z; app
+      sem o card Legado. Inter em `site/fonts/inter/` (variable 400–700,
+      latin+latin-ext) com `@font-face` no `od.css`; removido o link do
+      Google para Inter no chat e no Legado. `test_api` **238 passed**;
+      suíte 6519 passed + 1 intermitente (`test_auto_update` passou isolada);
+      restart verde (MainPID 69343). **Próximas do menu (A-Z): Loja,
+      Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

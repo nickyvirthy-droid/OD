@@ -8769,15 +8769,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 99721,
-      "commit": "761dba0",
-      "branch": "master",
-      "iniciado_em": "2026-12-02T15:56:13-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 1272,
       "commit": "3dfe81c",
       "branch": "master",
@@ -9044,6 +9035,15 @@
       "commit": "bf5656b",
       "branch": "master",
       "iniciado_em": "2026-12-16T15:57:25-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 69343,
+      "commit": "af93ebc",
+      "branch": "master",
+      "iniciado_em": "2026-12-16T16:51:04-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
@@ -9776,9 +9776,36 @@
       "restart": "od-core MainPID 7838, NRestarts 0, /health up 37/37, journal -p err vazio",
       "chrome": "1360x900 e 390x844: barra lateral do site (menu A-Z) com 1 player Radio, 1 aside#odLateral, nav do topo, gate do chat; 0 erros"
     },
-    "commits": ["bf5656b", "796dc7c"],
-    "registros": ["docs/CHANGELOG.md (38a)", "docs/ANALISE_SISTEMA_TODO.md (9)", "docs/PENDENCIAS.md", "iniciar/session.json", "iniciar/ATRIBUICOES.md", "iniciar/2026-12-16_conversa_omegadrakon.md (secao 11)", "txt.txt"],
+    "commits": [
+      "bf5656b",
+      "796dc7c"
+    ],
+    "registros": [
+      "docs/CHANGELOG.md (38a)",
+      "docs/ANALISE_SISTEMA_TODO.md (9)",
+      "docs/PENDENCIAS.md",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-16_conversa_omegadrakon.md (secao 11)",
+      "txt.txt"
+    ],
     "next": "Proximas paginas do menu em A-Z: Legado, Loja, Marketplace, ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar.",
     "em_aberto": "Nada desta entrega."
+  },
+  "legado_admin_inter_local_2026_12_16": {
+    "updated_at": "2026-12-16T16:45:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (16/12): 'legado é administrativo e não público' + 'fonte Inter, onde ela está, deve ficar dentro do servidor, não quero acesso externo pra isso'.",
+    "feito": "1) Legado: site/legado.html e site/legado_consolidado.md -> site_admin/; rotas GET /legado e /legado/consolidado.md com _legado_admin_gate (anonimo 302 /chat?next=/legado; comum 302 /site; admin 200); PAGE_PATHS/AUTH_EXEMPT/ROUTES atualizados (166); od-nav.js tira Legado do MENU publico e injeta em acessoAdmin (A-Z entre Homebox e Loja, icone 📜); /chat devolve next=/legado e /radio-curadoria; app ConteudoScreen sem o card Legado. 2) Inter auto-hospedada: site/fonts/inter/inter-latin.woff2 (48 KB) + inter-latin-ext.woff2 (85 KB) (variable 400-700) com @font-face no site/od.css; removido o link Google Inter do /chat e do Legado. Orbitron/Montserrat seguem via Google (fora do pedido). 3) testes: nova test_legado_e_administrativo_e_nao_publico; chat/fonte legado/menu/orfas atualizados; app test atualizado (Flutter nao esta no PATH).",
+    "provas": {
+      "test_api": "238 passed",
+      "suite_completa": "6519 passed / 24 skipped / 1 intermitente (test_auto_update::test_mover_apos_download passou isolada: 82 passed)",
+      "restart": "od-core MainPID 69343, NRestarts 0, /health up 37/37, journal -p err vazio",
+      "ao_vivo": "/site/legado.html 404; /site/legado_consolidado.md 404; /legado e /legado/consolidado.md 302 -> /chat?next=/legado; woff2 200; Chrome: Inter carregada de /site/fonts/inter/inter-latin.woff2 sem requisicao externa de Inter; menu anonimo sem Legado"
+    },
+    "commits": ["f67c109"],
+    "registros": ["docs/CHANGELOG.md (39a)", "docs/ANALISE_SISTEMA_TODO.md (9)", "docs/PENDENCIAS.md", "iniciar/session.json", "iniciar/ATRIBUICOES.md", "iniciar/2026-12-16_conversa_omegadrakon.md (secao 12)", "txt.txt"],
+    "next": "Proximas paginas do menu em A-Z: Loja, Marketplace, ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar.",
+    "em_aberto": "Flutter nao esta no PATH: dart test do app nao rodou (app/lib/screens/conteudo_screen.dart + app/test/conteudo_screen_test.dart alterados). Orbitron/Montserrat ainda vem do Google Fonts."
   }
 }

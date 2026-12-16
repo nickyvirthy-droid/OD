@@ -12,6 +12,53 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Legado vira página administrativa + fonte Inter auto-hospedada (sem bump) 🜄 (2026-12-16, 39ª parte)
+
+**Origem:** ordens do dono (16/12): *"legado é administrativo e não
+público"* e *"fonte Inter, onde ela está, deve ficar dentro do servidor,
+não quero acesso externo pra isso"*.
+
+**Legado administrativo (não público):**
+- `site/legado.html` → **`site_admin/legado.html`** e
+  `site/legado_consolidado.md` → **`site_admin/legado_consolidado.md`**
+  (os endereços antigos `/site/legado.html` e `/site/legado_consolidado.md`
+  respondem **404**).
+- Rotas novas **`GET /legado`** e **`GET /legado/consolidado.md`** com o
+  gate `_legado_admin_gate`: anônimo → 302 `/chat?next=/legado`; logado sem
+  papel admin → 302 `/site`; admin → a página. O login do `/chat` devolve
+  `/legado` (e `/radio-curadoria`) no `?next` (allowlist).
+- **Menu (`site/od-nav.js`):** Legado saiu do MENU público; entra só via
+  `acessoAdmin()` nos DOIS menus (⋮ e barra), em A-Z entre Homebox e Loja,
+  com o ícone 📜. Página agora linka `/legado/consolidado.md`.
+- **App:** o card "Legado Omega Drakon" (seção "A marca") saiu da tela
+  Conteúdo — apontava para a página pública; teste atualizado (não rodado:
+  Flutter não está no PATH desta máquina).
+
+**Inter dentro do servidor:**
+- Fonte variável (peso 400–700) baixada uma vez do Google e gravada em
+  **`site/fonts/inter/inter-latin.woff2`** (48 KB) e
+  **`inter-latin-ext.woff2`** (85 KB); `@font-face` em **`site/od.css`**
+  com `url('/site/fonts/inter/...')` e `unicode-range` (pt-BR coberto).
+- Removido o `<link>` do Google para Inter do `/chat` (`_CHAT_PAGE_HTML`)
+  e do Legado. Orbitron/Montserrat continuam via Google Fonts (não foram
+  pedidas).
+
+**Guardas:** `test_legado_e_administrativo_e_nao_publico` (404 antigo, 302
+anônimo/comum, 200 admin, ?next), `test_chat_carrega_inter_e_usa_so_a_paleta_oficial`
+(Inter local servida 200 + sem link Inter do Google), `test_fonte_inter_importada`
+(Legado), testes de menu/rotas/órfãs atualizados (ROUTES 166, órfãs com 6 páginas
+no MENU).
+
+**Provas:** `test_api.py` **238 passed**; suíte completa **6519 passed / 24
+skipped**, com 1 falha intermitente em `test_auto_update.py::TestExecutor::
+
+test_mover_apos_download` que passou isolada (**82 passed**); restart verde
+do `od-core` (MainPID **69343**, NRestarts 0, `/health` `up` 37/37, `journal
+-p err` vazio); ao vivo: `/legado` → 302 login, `/site/legado.html` → 404,
+woff2 → 200; Chrome headless no `/chat`: Inter carregada de
+`http://127.0.0.1:8000/site/fonts/inter/inter-latin.woff2` (sem requisição
+externa de Inter) e menu anônimo sem Legado.
+
 ## [1.48.1] — Chat (`/chat`): vira página normal do site, com o mesmo menu (sem bump) 🜄 (2026-12-16, 38ª parte)
 
 **Origem:** ordem do dono (16/12): *"o chat tem um menu diferente. quero o

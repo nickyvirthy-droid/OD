@@ -428,3 +428,50 @@ barra/player).
 
 **Próximas páginas do menu (A-Z):** Legado, Loja, Marketplace, ProtoMaps,
 Rádio Nicky, Verificar peça — aguardando o dono apontar.
+
+---
+
+## 12. Legado administrativo (não público) + fonte Inter auto-hospedada (16h45)
+
+**Ordens do dono:** *"legado é administrativo e não público"* e, enquanto a
+entrega anterior era lida: *"fonte Inter, onde ela está, deve ficar dentro do
+servidor, não quero acesso externo pra isso"*. **Autor:** Freebuff (Buffy).
+
+**Legado administrativo:**
+- `site/legado.html` → `site_admin/legado.html`; `site/legado_consolidado.md`
+  → `site_admin/legado_consolidado.md`. Endereços antigos (`/site/legado.html`,
+  `/site/legado_consolidado.md`) → **404**.
+- Rotas novas `GET /legado` e `GET /legado/consolidado.md` com
+  `_legado_admin_gate`: anônimo → 302 `/chat?next=/legado`; logado sem papel
+  admin → 302 `/site`; admin → a página. `/chat` passou a aceitar
+  `next=/legado` e `next=/radio-curadoria` (allowlist).
+- `site/od-nav.js`: Legado saiu do MENU público; entra só via
+  `acessoAdmin()` nos DOIS menus (⋮ e barra), em A-Z entre Homebox e Loja
+  (ícone 📜).
+- App: card "Legado Omega Drakon" (seção "A marca") removido de
+  `ConteudoScreen`; teste Dart atualizado (Flutter não está no PATH — não
+  rodou).
+
+**Inter dentro do servidor:**
+- `site/fonts/inter/inter-latin.woff2` (48 KB) e `inter-latin-ext.woff2`
+  (85 KB), fonte variável 400–700; `@font-face` no `site/od.css` com
+  `unicode-range` (pt-BR coberto).
+- Removido o `<link>` do Google para Inter do `/chat` e do Legado.
+  Orbitron/Montserrat continuam via Google Fonts (não pedidas).
+
+**Provas:** `test_api.py` **238 passed**; suíte completa **6519 passed / 24
+skipped** + 1 falha intermitente (`test_auto_update.py::TestExecutor::
+test_mover_apos_download`, passou isolada: 82 passed); restart verde do
+`od-core` (MainPID **69343**, `/health` `up` 37/37, journal sem erros); ao
+vivo `/legado` → 302, `/site/legado.html` → 404, woff2 → 200; Chrome no
+`/chat`: Inter de `http://127.0.0.1:8000/site/fonts/inter/inter-latin.woff2`
+(sem requisição externa de Inter) e menu anônimo sem Legado. Commit
+`f67c109`.
+
+**Registros:** `docs/CHANGELOG.md` (39ª parte, sem bump),
+`docs/ANALISE_SISTEMA_TODO.md` §9, `docs/PENDENCIAS.md` (nº 13),
+`iniciar/session.json` (`legado_admin_inter_local_2026_12_16`), esta
+transcrição, `ATRIBUICOES.md`, `txt.txt`.
+
+**Próximas páginas do menu (A-Z):** Loja, Marketplace, ProtoMaps, Rádio
+Nicky, Verificar peça — aguardando o dono apontar.
