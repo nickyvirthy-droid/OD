@@ -8451,3 +8451,9 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Modificados:** `site/radio.html` (`<body class="radio-pub">`, remoção de `style=` inline, `status.className = 'is-' + e`, `.rd-ultimas` + `.rd-hora`), `site/od.css` (bloco `.radio-pub` com `#agoraProxima` em `--verde`, `#agoraOuvintes` em `--laranja`, `#agoraCurio` em `--texto-dim`, `.rd-hora` em `--ciano`, `#status.is-*` semânticos), `tests/test_api.py` (`test_radio_publica_distingue_tocando_agora_e_status_por_cor`), `docs/CHANGELOG.md` (46ª parte), `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 13), `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-16_conversa_omegadrakon.md` (§20), `txt.txt`.
 - **Intenção e prova:** aplicar paleta do sistema na página pública da rádio e distinguir `Próxima` (verde) e `Ouvintes` (laranja) conforme pedido do dono. Chrome headless 1360×900 provou `rgb(0, 212, 126)` e `rgb(255, 107, 0)`; `test_api` + `test_radio_pro` 308 passed; suíte completa **6575 passed, 17 skipped** (287,94 s).
 - **Estado:** entregue; próxima do menu público (A-Z): `Verificar peça`.
+
+## Encerramento do dia (16/12/2026 ~23h10)
+
+- **Autor:** Antigravity CLI (Gemini 4 Hydrogen).
+- **Modificados:** `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-16_conversa_omegadrakon.md`, `txt.txt`.
+- **Intenção e estado:** encerramento ordenado pelo dono (*"não precisa. vamos parar por hoje"*), mantendo `/radio-pro` como está. Árvore limpa, `HEAD == origin/master`, próximo item na fila: `Verificar peça` (`/site/verificacao.html`).

@@ -559,3 +559,9 @@ Nicky, Verificar peça — aguardando o dono apontar.
 - **Feito:** `<body class="radio-pub">` + bloco `.radio-pub` no `site/od.css`, remoção dos `style=` inline, `#agoraMusica` em `--branco`, `#agoraCurio` em `--texto-dim`, `#agoraProxima` em `--verde` (`#00D47E`), `#agoraOuvintes` em `--laranja` (`#FF6B00`), horários das *Últimas tocadas* (`.rd-hora`) em `--ciano`, e `#status` com classes `is-tocando` (`--sucesso`), `is-retomar` (`--aviso`), `is-erro` (`--erro`). Guarda nova `test_radio_publica_distingue_tocando_agora_e_status_por_cor`.
 - **Provas:** `test_api` + `test_radio_pro` **308 passed** (21,03 s); suíte completa **6575 passed, 17 skipped** (287,94 s, exit 0); Chrome headless 1360×900 com `Próxima` `rgb(0, 212, 126)`, `Ouvintes` `rgb(255, 107, 0)` e curiosidade `rgb(184, 190, 200)`.
 - **Registros:** `docs/CHANGELOG.md` (46ª parte), TODO §9, PENDENCIAS nº 13, `session.json`, `ATRIBUICOES.md`, `txt.txt`, Telegram. Próxima do menu público (A-Z): `Verificar peça`.
+
+## §21 — Encerramento do dia (23h10)
+
+- **Ordem do dono:** *"não precisa. vamos parar por hoje"* (decidiu manter `/radio-pro` como está). **Autor:** Antigravity CLI (Gemini 4 Hydrogen).
+- **Fechamento do dia:** commits publicados em `origin/master` (`c52e3f9`, `e009994`, `07988ee`), suíte completa verde (**6575 passed / 17 skipped**), `od-core` ativo (`MainPID=360795`, `NRestarts=0`), `analise/` vazia.
+- **Próximo passo ao retomar:** última página do menu público em A-Z (`Verificar peça` — `site/verificacao.html`).
