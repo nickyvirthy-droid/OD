@@ -8437,3 +8437,10 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Modificados:** `site/od-nav.js`, `site/admin.js`, `site_admin/marketplace.html`, `tests/test_api.py`, `tests/test_portal_ferramentas.py`, `docs/CHANGELOG.md` (44ª parte), `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 13), `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-16_conversa_omegadrakon.md` (§18), `txt.txt`.
 - **Prova:** `node --check` OK; `tests/test_api.py` + `tests/test_portal_ferramentas.py` 275 passed; suíte completa **6573 passed, 17 skipped** (339,53 s, exit 0).
 - **Estado:** validado, registrado e indo para commit/push em `origin/master`. Próximas do menu público: `ProtoMaps`, `Rádio Nicky`, `Verificar peça`.
+
+## Site "páginas do menu" — ProtoMaps nas cores do sistema e controles escuros (16/12/2026 ~22h47)
+
+- **Autor:** Antigravity CLI (Gemini 4 Hydrogen).
+- **Modificados:** `site/protomaps.html` (`<body class="protomaps">`, `.pm-intro`, `.card.pm-info`, `#modoMapa` com classes semânticas, remoção de `style=` inline, nota atualizada de `brasil.pmtiles` 2,9 GB ativo), `site/od.css` (bloco `.protomaps` com controles escuros do MapLibre, `#map`, `.pm-info` e `.pm-fallback`), `tests/test_api.py` (`test_protomaps_usa_cores_e_controles_escuros`), `docs/CHANGELOG.md` (45ª parte), `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 13), `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-16_conversa_omegadrakon.md` (§19), `txt.txt`.
+- **Intenção e prova:** padronizar o ProtoMaps no tema escuro oficial (eliminando controles MapLibre brancos e header desalinhado) e corrigir nota desatualizada sobre `brasil.pmtiles`. Chrome headless 1360×900 provou visual e `Modo OFFLINE ativo` em `rgb(0, 212, 126)`; `test_api` + `test_mapa_glyphs` 257 passed; suíte completa **6574 passed, 17 skipped** (288,83 s).
+- **Estado:** entregue; próximas do menu público (A-Z): `Rádio Nicky`, `Verificar peça`.

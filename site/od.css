@@ -847,3 +847,70 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
   color: var(--magenta); background: var(--magenta-soft); }
 .marketplace #mpModal { border: 1px solid rgba(0,136,255,.40) !important; }
 .marketplace dialog::backdrop { background: rgba(10,10,10,.72); }
+
+/* --- ProtoMaps (mapa offline, 16/12) ------------------------------------ */
+.protomaps header .kicker {
+  color: var(--azul); font-size: .72rem; letter-spacing: .3em;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.protomaps header .pm-intro {
+  margin: 16px auto 0; color: var(--texto-dim); max-width: 760px;
+}
+.protomaps #map {
+  width: 100%; height: 600px; border-radius: 12px; background: var(--bg2);
+  border: 1px solid rgba(0, 136, 255, .35);
+  box-shadow: 0 0 28px rgba(0, 136, 255, .08); overflow: hidden;
+}
+.protomaps .pm-info { margin-top: 20px; }
+.protomaps .pm-info h3 { margin: 0 0 10px; font-size: 1rem; color: var(--branco); }
+.protomaps .pm-info ul {
+  margin: 0; padding-left: 20px; color: var(--texto-dim);
+  font-size: .9rem; line-height: 1.85;
+}
+.protomaps .pm-info li b { color: var(--branco); }
+.protomaps #modoMapa.is-offline { color: var(--sucesso); }
+.protomaps #modoMapa.is-online { color: var(--ciano); }
+.protomaps #modoMapa.is-erro { color: var(--erro); }
+.protomaps .pm-fallback {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%; color: var(--texto-dim);
+  text-align: center; padding: 40px;
+}
+.protomaps .pm-fallback svg { margin-bottom: 16px; opacity: .5; color: var(--azul); }
+.protomaps .pm-fallback h3 { margin: 0 0 8px; color: var(--branco); }
+.protomaps .pm-fallback p { margin: 0 0 16px; max-width: 400px; }
+.protomaps .pm-fallback-btn {
+  padding: 9px 18px; background: var(--azul); color: var(--bg); border: 0;
+  border-radius: 6px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 0 14px var(--sombra-azul);
+}
+.protomaps .pm-fallback-btn:hover { background: var(--azul-hover); }
+/* Controles do MapLibre no tema escuro (sobrescrevem maplibre-gl.css) */
+.protomaps .maplibregl-ctrl-group {
+  background: rgba(17, 17, 17, .92);
+  border: 1px solid rgba(0, 136, 255, .42);
+  border-radius: 8px; overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .55);
+}
+.protomaps .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--border);
+}
+.protomaps .maplibregl-ctrl button:not(:disabled):hover {
+  background-color: var(--azul-soft);
+}
+.protomaps .maplibregl-ctrl button .maplibregl-ctrl-icon {
+  filter: invert(1) brightness(1.15);
+}
+.protomaps .maplibregl-ctrl-scale {
+  background-color: rgba(17, 17, 17, .88);
+  border-color: var(--azul); color: var(--texto); border-radius: 4px;
+}
+.protomaps .maplibregl-ctrl-attrib,
+.protomaps .maplibregl-ctrl-attrib.maplibregl-compact {
+  background-color: rgba(17, 17, 17, .88);
+  color: var(--texto-dim); border: 1px solid var(--border);
+}
+.protomaps .maplibregl-ctrl-attrib a { color: var(--azul); }
+.protomaps .maplibregl-ctrl-attrib-button {
+  background-color: rgba(17, 17, 17, .88); filter: invert(1);
+}

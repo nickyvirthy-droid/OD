@@ -3046,6 +3046,22 @@ setTimeout(() => {
                                 capture_output=True)
         assert check.returncode == 0, check.stderr.decode()[:400]
 
+    def test_protomaps_usa_cores_e_controles_escuros(self) -> None:
+        """16/12: ProtoMaps usa bloco .protomaps no od.css, card canonico
+        para controles/informacoes, status semantico (#modoMapa is-offline /
+        is-online / is-erro) e controles MapLibre no tema escuro."""
+        raiz = Path(__file__).resolve().parents[1]
+        pagina = (raiz / "site" / "protomaps.html").read_text(encoding="utf-8")
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        assert '<body class="protomaps">' in pagina
+        assert '<div class="card pm-info">' in pagina
+        assert 'class="pm-intro"' in pagina
+        assert "is-offline" in pagina and "is-online" in pagina and "is-erro" in pagina
+        assert "pm-fallback-btn" in pagina
+        assert ".protomaps .maplibregl-ctrl-group" in css
+        assert ".protomaps .maplibregl-ctrl-scale" in css
+        assert ".protomaps #modoMapa.is-offline { color: var(--sucesso); }" in css
+
 
 def test_servidor_tem_fila_de_listen_maior_que_o_padrao():
     """F3 (10/11): com request_queue_size=5 (padrão do socketserver) uma

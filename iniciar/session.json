@@ -9945,5 +9945,27 @@
     ],
     "estado": "validado e pronto para commit/push",
     "next": "Proximas paginas do menu publico em A-Z: ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar."
+  },
+  "protomaps_cores_controles_escuros_2026_12_16": {
+    "updated_at": "2026-12-16T22:47:00-03:00",
+    "autor": "Antigravity CLI (Gemini 4 Hydrogen)",
+    "pedido": "Dono (16/12): \"protomaps\" (proxima pagina da fila do menu publico em A-Z).",
+    "feito": "1) site/protomaps.html + site/od.css: <body class=\"protomaps\"> e bloco .protomaps no od.css; centralizado .pm-intro sob o <h1>; removidos style= inline do HTML e do fallback. 2) Controles do MapLibre (+, -, bussola, escala, atribuicao) estilizados no tema escuro (rgba(17,17,17,.92), bordas Azul Eletrico, icones invertidos legiveis) e #map com borda/brilho azul. 3) Quadro Controles e Informacoes convertido em .card.pm-info (receita azul canonica); #modoMapa com cor semantica (is-offline Verde Sistema #00D47E, is-online Ciano #06B6D4, is-erro Vermelho). 4) Card Fontes de Tiles atualizado para refletir o recorte brasil.pmtiles (2,9 GB, zoom 0-14) ja ativo em /site/maps/brasil.pmtiles. 5) Guarda nova em tests/test_api.py: test_protomaps_usa_cores_e_controles_escuros.",
+    "provas": {
+      "testes_focados": "pytest tests/test_api.py tests/test_mapa_glyphs.py -> 257 passed (18.91s)",
+      "suite_completa": "pytest -> 6574 passed, 17 skipped, 18 warnings in 288.83s (0:04:48), exit 0",
+      "chrome_headless": "1360x900 ao vivo em /site/protomaps.html: Modo OFFLINE ativo (rgb(0, 212, 126)), controles escuros com borda azul, escala 3 km e canvas completo sem sobreposicao"
+    },
+    "registros": [
+      "docs/CHANGELOG.md (45a parte, sem bump)",
+      "docs/ANALISE_SISTEMA_TODO.md (9)",
+      "docs/PENDENCIAS.md (13)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-16_conversa_omegadrakon.md (19)",
+      "txt.txt"
+    ],
+    "estado": "entregue",
+    "next": "Proximas paginas do menu publico em A-Z: Radio Nicky, Verificar peca. Aguardando o dono apontar."
   }
 }

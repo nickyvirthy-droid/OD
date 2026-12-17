@@ -12,6 +12,34 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — ProtoMaps nas cores do sistema, controles escuros e header alinhado (sem bump) 🜄 (2026-12-16, 45ª parte)
+
+**Origem:** fila das páginas do menu público em A-Z (dono: *"protomaps"*);
+autor **Antigravity CLI (Gemini 4 Hydrogen)**.
+
+- **Header e estrutura (`site/protomaps.html` + `site/od.css`):** `<body
+  class="protomaps">` com bloco `.protomaps` dedicado no `od.css`. Corrigido
+  o alinhamento do parágrafo de introdução (`.pm-intro`, antes encostado à
+  esquerda sob o `<h1>` centralizado) e removidos os `style=` inline da
+  página/fallback.
+- **Controles do MapLibre no tema escuro (`site/od.css`):** substituídos os
+  controles brancos padrão do `maplibre-gl.css` por tema escuro
+  (`rgba(17,17,17,.92)`), bordas em Azul Elétrico, ícones invertidos
+  legíveis, barra de escala com `--azul` + `--texto` e container `#map` com
+  borda e brilho azul suave.
+- **Card canônico e status semântico:** quadro *Controles e Informações*
+  passou a usar `<div class="card pm-info">` (receita azul canônica);
+  `#modoMapa` ganhou cor semântica (`is-offline` em Verde Sistema `--sucesso`
+  `#00D47E`, `is-online` em Ciano Dados `--ciano` `#06B6D4`, `is-erro` em
+  Vermelho Alerta `--erro`). Atualizado também o card *Fontes de Tiles* para
+  refletir o recorte Brasil já ativo em `/site/maps/brasil.pmtiles` (2,9 GB,
+  zoom 0–14).
+- **Guarda (`tests/test_api.py`):** `test_protomaps_usa_cores_e_controles_escuros`.
+- **Provas:** `tests/test_api.py` + `tests/test_mapa_glyphs.py` **257 passed**;
+  suíte completa **6574 passed, 17 skipped** (288,83 s, exit 0); Chrome
+  headless 1360×900 com mapa offline ativo (`Modo OFFLINE ativo` em
+  `rgb(0, 212, 126)`), controles escuros, escala `3 km` e zero sobreposição.
+
 ## [1.48.1] — Menu do site só público (itens admin no painel) + Bearer no Marketplace (sem bump) 🜄 (2026-12-16, 44ª parte)
 
 **Origem:** trabalho pendente encontrado na árvore (origem não identificada,

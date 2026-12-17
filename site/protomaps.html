@@ -11,7 +11,7 @@
      CDN — sem internet o unpkg não responde e o mapa não abriria. -->
 <link rel="stylesheet" href="/site/vendor/maplibre-gl.css">
 </head>
-<body>
+<body class="protomaps">
 
 <nav>
   <div class="wrap">
@@ -24,9 +24,9 @@
 
 <header>
   <div class="wrap">
-    <div class="kicker" style="color:var(--azul);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;">Ferramenta de Dev — Project NOMAD</div>
+    <div class="kicker">Ferramenta de Dev — Project NOMAD</div>
     <h1>ProtoMaps Offline</h1>
-    <p style="margin-top:16px;color:var(--muted);max-width:760px;">Mapa vetorial offline usando MapLibre GL JS e tiles ProtoMaps. Esta página é a tarefa de dev decidida em 12/10 — o container ProtoMaps do NOMAD foi convertido em página web no site Omega Drakon, mantendo a capacidade de mapa offline sem depender de container dedicado.</p>
+    <p class="pm-intro">Mapa vetorial offline usando MapLibre GL JS e tiles ProtoMaps. O container ProtoMaps do NOMAD foi convertido em página estática no site Omega Drakon, mantendo a capacidade de mapa offline sem depender de container dedicado.</p>
   </div>
 </header>
 
@@ -36,16 +36,16 @@
       <div class="kicker">Mapa Interativo</div>
       <h2>Visualização Offline</h2>
     </div>
-    <div id="map" style="width:100%;height:600px;border-radius:12px;background:var(--bg2);"></div>
-    <div style="margin-top:16px;padding:16px;background:var(--bg2);border-radius:12px;border:1px solid var(--border);">
-      <h3 style="margin:0 0 8px;font-size:1rem;">Controles e Informações</h3>
-      <ul style="margin:0;padding-left:20px;color:var(--muted);font-size:.9rem;line-height:1.8;">
+    <div id="map"></div>
+    <div class="card pm-info">
+      <h3>Controles e Informações</h3>
+      <ul>
         <li><b>Tiles:</b> ProtoMaps (PMTiles vetoriais) quando o arquivo local existe; senão, raster OSM</li>
         <li><b id="modoMapa">Verificando tiles…</b></li>
         <li><b>Estilo:</b> Estilo base OSM Bright adaptado para tema Omega Drakon (Preto Profundo #0A0A0A / Azul Elétrico #0088FF)</li>
         <li><b>Navegação:</b> Scroll para zoom, arrastar para mover, Shift+arrastar para rotacionar</li>
         <li><b>Offline:</b> Tiles podem ser baixados como .pmtiles para uso totalmente offline</li>
-        <li><b>Fonte:</b> <a href="https://protomaps.com/" target="_blank" style="color:var(--azul);">ProtoMaps</a> · <a href="https://maplibre.org/" target="_blank" style="color:var(--azul);">MapLibre GL JS</a> (Apache-2.0)</li>
+        <li><b>Fonte:</b> <a href="https://protomaps.com/" target="_blank" rel="noopener">ProtoMaps</a> · <a href="https://maplibre.org/" target="_blank" rel="noopener">MapLibre GL JS</a> (Apache-2.0)</li>
       </ul>
     </div>
   </div>
@@ -71,7 +71,7 @@
       <div class="card">
         <div class="num">Tiles</div>
         <h3>Fontes de Tiles</h3>
-        <p>Tiles base: <a href="https://protomaps.com/docs/tiles" target="_blank" style="color:var(--azul);">ProtoMaps OSM</a> (atualizados semanalmente). Para offline, extrair o recorte regional em .pmtiles (Brasil: estimativa de 1–3 GB — medir antes de baixar) e colocar em <code>/site/maps/brasil.pmtiles</code>.</p>
+        <p>Tiles base: <a href="https://protomaps.com/docs/tiles" target="_blank" rel="noopener">ProtoMaps OSM</a> (atualizados semanalmente). Recorte Brasil em .pmtiles (2,9 GB, zoom 0–14) ativo em <code>/site/maps/brasil.pmtiles</code> para operação 100% offline.</p>
       </div>
       <div class="card">
         <div class="num">Integração</div>
@@ -242,8 +242,9 @@
     const local = await temMapaLocal();
     const aviso = document.getElementById("modoMapa");
     if (aviso) {
+      aviso.className = local ? "is-offline" : "is-online";
       aviso.textContent = local
-        ? "Modo OFFLINE: tiles vetoriais locais (PMTiles)."
+        ? "Modo OFFLINE ativo: tiles vetoriais locais (PMTiles)."
         : "Modo ONLINE: tiles OSM. Para offline, coloque brasil.pmtiles em /site/maps/.";
     }
     const map = new maplibregl.Map({
@@ -264,13 +265,17 @@
 
     map.on('error', (e) => {
       console.warn('[ProtoMaps] Erro no mapa:', e.error);
+      if (aviso) {
+        aviso.className = "is-erro";
+        aviso.textContent = "Erro ao carregar tiles do mapa.";
+      }
       // Fallback visual se tiles não carregarem
       document.getElementById('map').innerHTML = `
-      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);text-align:center;padding:40px;">
-        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:16px;opacity:0.5;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <h3 style="margin:0 0 8px;color:var(--texto);">Tiles ProtoMaps não carregaram</h3>
-        <p style="margin:0 0 16px;max-width:400px;">Verifique a conexão ou configure tiles locais (.pmtiles) para uso offline.</p>
-        <button onclick="location.reload()" style="padding:8px 16px;background:var(--azul);color:#0A0A0A;border:none;border-radius:6px;font-weight:600;cursor:pointer;">Tentar novamente</button>
+      <div class="pm-fallback">
+        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <h3>Tiles ProtoMaps não carregaram</h3>
+        <p>Verifique a conexão ou configure tiles locais (.pmtiles) para uso offline.</p>
+        <button class="pm-fallback-btn" onclick="location.reload()">Tentar novamente</button>
       </div>
     `;
     });

@@ -1018,6 +1018,18 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `test_portal_ferramentas` **275 passed**; suíte **6573 passed / 17
       skipped**. **Próximas do menu (A-Z): ProtoMaps, Rádio Nicky, Verificar
       peça.**
+      **16/12 (45ª) — ProtoMaps nas cores do sistema e controles escuros**
+      (dono: *"protomaps"*; **Antigravity CLI — Gemini 4 Hydrogen**):
+      `<body class="protomaps">` + bloco `.protomaps` no `od.css` (`.pm-intro`
+      centralizado sob `<h1>`, `#map` com borda/brilho azul, controles MapLibre
+      `+`/`-`/bússola/escala/atribuição no tema escuro em vez do branco padrão),
+      *Controles e Informações* em `.card.pm-info`, `#modoMapa` semântico
+      (`--sucesso` offline / `--ciano` online / `--erro`), e nota do card
+      *Fontes de Tiles* atualizada para o `brasil.pmtiles` (2,9 GB) já ativo.
+      Guarda nova `test_protomaps_usa_cores_e_controles_escuros`; Chrome
+      headless conferido (`rgb(0, 212, 126)` offline, zero sobreposição);
+      `test_api` + `test_mapa_glyphs` **257 passed**; suíte **6574 passed / 17
+      skipped**. **Próximas do menu (A-Z): Rádio Nicky, Verificar peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

@@ -543,3 +543,11 @@ Nicky, Verificar peça — aguardando o dono apontar.
 - **Ordem do dono:** *"sim"* (rodar a suíte completa, registrar no `CHANGELOG` e commitar/publicar). **Autor:** origem não identificada (código/testes na árvore) + Antigravity CLI (Gemini 4 Hydrogen — validação, registros e publicação).
 - **Provas:** `node --check` OK nos 2 JS; `tests/test_api.py` + `tests/test_portal_ferramentas.py` **275 passed**; suíte completa **6573 passed, 17 skipped, 18 warnings** em 339,53 s (exit 0).
 - **Registros:** `docs/CHANGELOG.md` (44ª parte, sem bump), `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 13), `iniciar/session.json` (`menu_so_publico_e_marketplace_bearer_2026_12_16`), `iniciar/ATRIBUICOES.md`, `txt.txt`, Telegram. Próximas do menu público (A-Z): `ProtoMaps`, `Rádio Nicky`, `Verificar peça`.
+
+## §19 — Páginas do menu — ProtoMaps nas cores do sistema e controles escuros (22h47)
+
+- **Ordem do dono:** *"protomaps"*. **Autor:** Antigravity CLI (Gemini 4 Hydrogen).
+- **Diagnóstico ao vivo (Chrome headless):** header com `<h1>` centralizado e `<p>` encostado à esquerda; controles do MapLibre (`+`, `-`, bússola, escala e atribuição) em branco padrão sobre fundo escuro; quadro *Controles e Informações* fora do padrão `.card` azul; `#modoMapa` sem cor semântica; card *Fontes de Tiles* ainda dizia "estimativa 1–3 GB — medir antes de baixar", apesar de `/site/maps/brasil.pmtiles` (2,9 GB) já estar ativo.
+- **Feito:** bloco `.protomaps` no `site/od.css` + `<body class="protomaps">` em `site/protomaps.html`, `.pm-intro` centralizado, controles escuros MapLibre com borda azul, `.card.pm-info`, `#modoMapa` semântico (`--sucesso` offline / `--ciano` online / `--erro`), remoção de `style=` inline, nota de `brasil.pmtiles` atualizada, guarda `test_protomaps_usa_cores_e_controles_escuros`.
+- **Provas:** `test_api` + `test_mapa_glyphs` **257 passed**; suíte completa **6574 passed, 17 skipped** (288,83 s, exit 0); Chrome headless 1360×900 com `Modo OFFLINE ativo` em `rgb(0, 212, 126)`, controles escuros, escala `3 km` e mapa completo sem sobreposição.
+- **Registros:** `docs/CHANGELOG.md` (45ª parte), TODO §9, PENDENCIAS nº 13, `session.json`, `ATRIBUICOES.md`, `txt.txt`, Telegram. Próximas do menu público (A-Z): `Rádio Nicky`, `Verificar peça`.
