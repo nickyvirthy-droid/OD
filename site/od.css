@@ -109,10 +109,28 @@
   --info: var(--azul);
   --info-soft: rgba(0, 136, 255, .12);
 
-  /* Secundária em uso (conhecimento/cores_sistema.md — "só entra no CSS
-     quando efetivamente usada"): Ciano Dados = info neutra. Uso atual:
-     linha "Próxima" do card Tocando agora (radio-pro, 16/12).           */
+  /* Secundárias em uso (conhecimento/cores_sistema.md — "só entra no CSS
+     quando efetivamente usada"; 16/12, ordem do dono: "use todas as cores,
+     as principais e as complementares"). Semântica fixa do manual:
+     Laranja = em andamento · Verde = sucesso (= --sucesso) · Âmbar =
+     atenção (= --aviso) · Roxo = IA/experimental · Ciano = dados/info
+     neutra · Magenta = ação destrutiva. */
+  --laranja: #FF6B00;
+  --laranja-soft: rgba(255, 107, 0, .12);
+  --laranja-hover: #FF8533;
+  --verde: #00D47E;
+  --verde-soft: rgba(0, 212, 126, .12);
+  --ambar: #FFB800;
+  --ambar-soft: rgba(255, 184, 0, .12);
+  --roxo: #8B5CF6;
+  --roxo-soft: rgba(139, 92, 246, .12);
+  --roxo-hover: #A78BFA;
   --ciano: #06B6D4;
+  --ciano-soft: rgba(6, 182, 212, .12);
+  --ciano-hover: #22D3EE;
+  --magenta: #EC4899;
+  --magenta-soft: rgba(236, 72, 153, .12);
+  --magenta-hover: #F472B6;
 
   /* Chat / bolhas */
   --bolha-eu-bg: var(--azul);
@@ -371,6 +389,31 @@ header h1 {
 .btn-primary:hover { filter: brightness(1.12); }
 .btn-ghost { border: 1px solid var(--border-lit); color: var(--texto); }
 .btn-ghost:hover { border-color: var(--azul); color: var(--azul); }
+/* Controles de formulário e botões no tema escuro (16/12): antes cada
+   página inventava o seu e campos saíam com o branco padrão do navegador.
+   Laranja = instalação/ando em andamento (botão desabilitado); Magenta =
+   ação destrutiva (.danger); foco com anel azul do tema. */
+label { color: var(--texto-dim); }
+input, select, textarea { background: var(--bg3); color: var(--texto);
+  border: 1px solid var(--border-lit); border-radius: 6px; padding: 8px 10px;
+  font-family: inherit; }
+input:focus, select:focus, textarea:focus { outline: none;
+  border-color: var(--azul); box-shadow: var(--focus-ring); }
+button.btn-primary, button.btn-ghost { border-radius: 6px; padding: 8px 14px;
+  font-family: inherit; font-size: .8rem; font-weight: 600;
+  letter-spacing: .08em; cursor: pointer; }
+button.btn-primary { background: var(--azul); color: var(--bg); border: 0;
+  box-shadow: 0 0 14px var(--sombra-azul); }
+button.btn-primary:hover { background: var(--azul-hover); filter: none; }
+button.btn-primary:disabled { background: var(--laranja); color: var(--bg);
+  box-shadow: 0 0 14px rgba(255, 107, 0, .35); }
+button.btn-ghost { background: transparent; border: 1px solid var(--border-lit);
+  color: var(--texto); }
+button.btn-ghost:hover { border-color: var(--azul); color: var(--azul); }
+button.btn-ghost.danger { border-color: rgba(236, 72, 153, .55);
+  color: var(--magenta); }
+button.btn-ghost.danger:hover { border-color: var(--magenta);
+  color: var(--magenta); background: var(--magenta-soft); }
 .stats { margin-top: 48px; display: flex; justify-content: center; gap: 44px; flex-wrap: wrap; }
 .stat { text-align: center; }
 .stat b { display: block; font-size: 1.7rem; color: var(--texto); font-weight: 700; }
@@ -379,6 +422,7 @@ header h1 {
 /* --- Seções ------------------------------------------------------------ */
 section { padding: 80px 0; border-bottom: 1px solid var(--border); }
 .sec-head { max-width: 760px; margin-bottom: 42px; }
+.kicker { color: var(--azul); font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; }
 .sec-head .kicker { color: var(--azul); font-size: .72rem; letter-spacing: .3em; text-transform: uppercase; }
 .sec-head h2 { margin-top: 6px; }
 .sec-head p { margin-top: 14px; color: var(--muted); }
@@ -388,15 +432,24 @@ section { padding: 80px 0; border-bottom: 1px solid var(--border); }
 .g4 { grid-template-columns: repeat(4, 1fr); }
 .g3 { grid-template-columns: repeat(3, 1fr); }
 .g2 { grid-template-columns: repeat(2, 1fr); }
+/* Receita canônica do card no site inteiro (16/12, ordem do dono:
+   "atualiza as cores do site inteiro. Todas as páginas"): gradiente suave
+   + borda e filete em Azul Elétrico, título em Branco Técnico, texto
+   --texto-dim, brilho azul no hover. As páginas com bloco próprio
+   (.avatares, .od-area, .loja, .marketplace) repetem a mesma receita. */
 .card {
-  background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
-  padding: 26px; transition: transform .18s, border-color .18s;
+  background: linear-gradient(165deg, rgba(0,136,255,.10), var(--bg2) 45%);
+  border: 1px solid rgba(0,136,255,.40); border-radius: 8px;
+  padding: 26px; transition: transform .18s, border-color .18s, box-shadow .18s;
+  box-shadow: inset 0 2px 0 var(--azul);
 }
-.card:hover { transform: translateY(-3px); border-color: var(--border-lit); }
+.card:hover { transform: translateY(-3px); border-color: var(--azul);
+  box-shadow: inset 0 2px 0 var(--azul), 0 0 24px var(--sombra-azul); }
 .card .num { font-family: 'Orbitron', sans-serif; color: var(--azul);
   font-size: .8rem; letter-spacing: .2em; }
-.card h3 { margin: 12px 0 8px; font-size: 1rem; text-transform: uppercase; }
-.card p { color: var(--muted); font-size: .92rem; }
+.card h3 { margin: 12px 0 8px; font-size: 1rem; text-transform: uppercase;
+  color: var(--branco); }
+.card p { color: var(--texto-dim); font-size: .92rem; }
 .tag {
   display: inline-block; margin-top: 12px; font-size: .68rem; letter-spacing: .14em;
   text-transform: uppercase; color: var(--azul); border: 1px solid rgba(0,136,255,.4);
@@ -725,3 +778,72 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
 .loja .peca-card .btn-ver { box-shadow: 0 0 14px var(--sombra-azul); }
 .loja .peca-card .btn-ver:hover { background: var(--azul-hover); filter: none;
   box-shadow: 0 0 20px var(--sombra-azul); }
+
+/* --- Página do Marketplace (16/12, ordem do dono: "mesma coisa, ajustar
+   cores" e "use todas as cores, as principais e as complementares").
+   Cores do sistema (conhecimento/cores_sistema.md) com a semântica fixa:
+   Azul Elétrico = interface/primário; Branco Técnico = títulos; Grafite =
+   bordas; Preto Profundo = fundo; Vermelho Alerta = erro do catálogo;
+   Laranja Energia = instalação em andamento (botão desabilitado);
+   Verde Sistema = instalado/sucesso; Âmbar Alerta = avaliações (estrelas);
+   Roxo Neural = categoria de IA/experimental; Ciano Dados = versão,
+   contagem e tags (metadados); Magenta Crítico = ação destrutiva
+   (Desinstalar). O JS da página usava var(--accent)/--ok/--err, que não
+   existem no od.css, e os campos ficavam com o branco padrão do navegador.
+   Só COR — estrutura igual. */
+.marketplace .card {
+  background: linear-gradient(165deg, rgba(0,136,255,.10), var(--bg2) 45%);
+  border: 1px solid rgba(0,136,255,.40);
+  box-shadow: inset 0 2px 0 var(--azul);
+}
+.marketplace .card:hover { border-color: var(--azul);
+  box-shadow: inset 0 2px 0 var(--azul), 0 0 24px var(--sombra-azul); }
+.marketplace .card h3 { color: var(--branco); }
+.marketplace .card p, .marketplace .muted { color: var(--texto-dim); }
+.marketplace .kicker { color: var(--azul); font-size: .68rem;
+  letter-spacing: .16em; text-transform: uppercase; }
+.marketplace .badge { color: var(--azul); border-color: rgba(0,136,255,.40); }
+.marketplace .badge.mp-tag { color: var(--ciano);
+  border-color: rgba(6, 182, 212, .40); background: var(--ciano-soft); }
+.marketplace .mp-versao, .marketplace .mp-contagem { color: var(--ciano); }
+.marketplace .mp-estrelas { color: var(--aviso); letter-spacing: 2px; }
+.marketplace #mpModalStars { color: var(--aviso); }
+.marketplace .badge.mp-instalado { color: var(--sucesso);
+  border-color: rgba(0, 212, 126, .45); background: var(--verde-soft); }
+.marketplace [data-categoria="ia"] .mp-cat,
+.marketplace [data-categoria="ml"] .mp-cat,
+.marketplace [data-categoria="ai"] .mp-cat,
+.marketplace [data-categoria="inteligencia"] .mp-cat,
+.marketplace [data-categoria="experimental"] .mp-cat,
+.marketplace [data-categoria="avancado"] .mp-cat {
+  color: var(--roxo); border-color: rgba(139, 92, 246, .45);
+  background: var(--roxo-soft);
+}
+.marketplace .mp-erro { color: var(--erro); }
+.marketplace label { display: block; margin-bottom: 4px; color: var(--texto-dim);
+  font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; }
+.marketplace input, .marketplace select, .marketplace textarea {
+  background: var(--bg3); color: var(--texto); border: 1px solid var(--border-lit);
+  border-radius: 6px; padding: 8px 10px; font-family: inherit; font-size: .86rem;
+}
+.marketplace input:focus, .marketplace select:focus, .marketplace textarea:focus {
+  outline: none; border-color: var(--azul); box-shadow: var(--focus-ring);
+}
+.marketplace button.btn-primary, .marketplace button.btn-ghost {
+  border-radius: 6px; padding: 8px 14px; font-family: inherit;
+  font-size: .8rem; font-weight: 600; letter-spacing: .08em; cursor: pointer;
+}
+.marketplace button.btn-primary { background: var(--azul); color: var(--bg);
+  border: 0; box-shadow: 0 0 14px var(--sombra-azul); }
+.marketplace button.btn-primary:hover { background: var(--azul-hover); filter: none; }
+.marketplace button.btn-primary:disabled { background: var(--laranja);
+  color: var(--bg); box-shadow: 0 0 14px rgba(255, 107, 0, .35); }
+.marketplace button.btn-ghost { background: transparent;
+  border: 1px solid var(--border-lit); color: var(--texto); }
+.marketplace button.btn-ghost:hover { border-color: var(--azul); color: var(--azul); }
+.marketplace button.btn-ghost.danger { border-color: rgba(236, 72, 153, .55);
+  color: var(--magenta); }
+.marketplace button.btn-ghost.danger:hover { border-color: var(--magenta);
+  color: var(--magenta); background: var(--magenta-soft); }
+.marketplace #mpModal { border: 1px solid rgba(0,136,255,.40) !important; }
+.marketplace dialog::backdrop { background: rgba(10,10,10,.72); }

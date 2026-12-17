@@ -25,7 +25,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap marketplace">
   <!-- Busca e filtros -->
   <section class="card" style="margin-bottom: 24px;">
     <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
@@ -179,7 +179,7 @@ async function fetchJson(url, opts = {}) {
 function showToast(msg, erro = false) {
   const t = $('#mpToast');
   $('#mpToastMsg').textContent = msg;
-  t.style.borderColor = erro ? 'var(--err)' : 'var(--ok)';
+  t.style.borderColor = erro ? 'var(--erro)' : 'var(--sucesso)';
   t.style.display = 'block';
   setTimeout(() => { t.style.display = 'none'; }, 4000);
 }
@@ -191,7 +191,7 @@ function renderStars(n) {
 }
 
 function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 function formatDate(ts) {
@@ -206,9 +206,11 @@ async function loadCatalogo() {
     populateFilters();
     renderGrid();
     $('#mpContador').textContent = `${pluginsCache.length} plugin(s) no catálogo`;
+    $('#mpContador').classList.remove('mp-erro');
   } catch (e) {
     console.error(e);
     $('#mpContador').textContent = 'Erro ao carregar catálogo';
+    $('#mpContador').classList.add('mp-erro');
     showToast('Falha ao carregar catálogo', true);
   }
 }
@@ -261,20 +263,20 @@ function renderGrid() {
     const media = (p.reviews_media || 0).toFixed(1);
     const totalReviews = p.reviews_total || 0;
     return `
-      <article class="card" style="display: flex; flex-direction: column;" data-id="${escapeHtml(p.id)}">
+      <article class="card" style="display: flex; flex-direction: column;" data-id="${escapeHtml(p.id)}" data-categoria="${escapeHtml((p.categoria || 'geral').toLowerCase())}">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-          <span class="badge" style="font-size: 0.65rem;">${escapeHtml(p.categoria || 'geral')}</span>
-          <span class="muted" style="font-size: 0.75rem;">v${escapeHtml(p.versao)}</span>
+          <span class="badge mp-cat" style="font-size: 0.65rem;">${escapeHtml(p.categoria || 'geral')}</span>
+          <span class="muted mp-versao" style="font-size: 0.75rem;">v${escapeHtml(p.versao)}</span>${instalado ? ' <span class="badge mp-instalado" style="font-size: 0.6rem;">Instalado</span>' : ''}
         </div>
         <h3 style="margin: 4px 0 8px; font-size: 1.05rem;">${escapeHtml(p.nome)}</h3>
         <p class="muted" style="font-size: 0.85rem; flex: 1; margin-bottom: 12px;">${escapeHtml(p.descricao)}</p>
         <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
-          ${(p.tags || []).slice(0, 5).map(t => `<span class="badge" style="font-size: 0.6rem;">${escapeHtml(t)}</span>`).join('')}
+          ${(p.tags || []).slice(0, 5).map(t => `<span class="badge mp-tag" style="font-size: 0.6rem;">${escapeHtml(t)}</span>`).join('')}
         </div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);">
           <div>
-            <span style="color: var(--accent);">${renderStars(media)}</span>
-            <span class="muted" style="font-size: 0.8rem; margin-left: 6px;">(${totalReviews})</span>
+            <span class="mp-estrelas">${renderStars(media)}</span>
+            <span class="muted mp-contagem" style="font-size: 0.8rem; margin-left: 6px;">(${totalReviews})</span>
           </div>
           <div style="display: flex; gap: 8px;">
             <button class="btn-${instalado ? 'ghost danger' : 'primary'}" data-action="${instalado ? 'desinstalar' : 'instalar'}" data-id="${escapeHtml(p.id)}" style="font-size: 0.8rem; padding: 6px 12px;">${instalado ? 'Desinstalar' : 'Instalar'}</button>
@@ -299,7 +301,7 @@ async function openModal(pluginId) {
   $('#mpModalAutor').textContent = p.autor || '—';
   $('#mpModalStars').textContent = renderStars(p.reviews_media || 0);
   $('#mpModalReviewsCount').textContent = `${p.reviews_total || 0} avaliação(ões)`;
-  $('#mpModalTags').innerHTML = (p.tags || []).map(t => `<span class="badge">${escapeHtml(t)}</span>`).join('');
+  $('#mpModalTags').innerHTML = (p.tags || []).map(t => `<span class="badge mp-tag">${escapeHtml(t)}</span>`).join('');
 
   // Reviews
   try {
@@ -314,7 +316,7 @@ async function openModal(pluginId) {
         <div class="card" style="margin-bottom: 8px; padding: 12px;">
           <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
             <strong>${escapeHtml(r.usuario)}</strong>
-            <span style="color: var(--accent);">${renderStars(r.estrelas)}</span>
+            <span class="mp-estrelas">${renderStars(r.estrelas)}</span>
           </div>
           <div class="muted" style="font-size: 0.85rem;">${escapeHtml(r.texto || '(sem comentário)')}</div>
           <div class="muted" style="font-size: 0.7rem; margin-top: 4px;">${formatDate(r.ts)}</div>

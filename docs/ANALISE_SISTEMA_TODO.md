@@ -978,6 +978,23 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       a Etapa 4 — agora só `.prateleira` (seções empilhadas, cards de
       338 px), guarda `test_container_da_loja_nao_e_grid`. **Próximas do
       menu (A-Z): Marketplace, ProtoMaps, Rádio Nicky, Verificar peça.**
+      **16/12 (42ª) — Marketplace + cores do site inteiro** (ordens do
+      dono: *"mesma coisa, ajustar cores"*, *"use todas as cores, as
+      pricipais e as complementares"* e *"já pra evitar ficar falando isso
+      todas as vezes, ja atualiza as cores do site inteiro. Todas as
+      paginas"*): bloco `.marketplace` no `od.css` com Azul Elétrico,
+      Vermelho Alerta (erro), Laranja (instalando), Verde (instalado),
+      Âmbar (estrelas), Roxo (categoria IA), Ciano (versão/contagem/tags),
+      Magenta (Desinstalar); `escapeHtml` quebrado do JS corrigido (a
+      página ficava presa em "Carregando catálogo…"); vars
+      `--accent/--ok/--err` trocadas pelas da paleta. No site inteiro:
+      secundárias no `:root`, `.card` canônico azul em todas as páginas,
+      `.kicker` azul, campos e botões no tema escuro; `protomaps` sem
+      `--card/--text` inexistentes; `.busca` da verificação com a receita
+      azul. `test_api` **243 passed**; suíte **6571 passed / 17 skipped**;
+      guardas novas de var inexistente, cores no od.css e JS do
+      marketplace. **Próximas do menu (A-Z): ProtoMaps, Rádio Nicky,
+      Verificar peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

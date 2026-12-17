@@ -12,6 +12,64 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Marketplace nas cores do sistema + cores do site inteiro (todas as páginas) (sem bump) 🜄 (2026-12-16, 42ª parte)
+
+**Origem:** ordem do dono (16/12): *"ok. mesma coisa, ajustar cores. Me
+explique pra que ele serve e como funciona"*; depois *"escolha a melhor
+combinação e use todas as cores, as pricipais e as complementares"* e *"já
+pra evitar ficar falando isso todas as vezes, ja atualiza as cores do site
+inteiro. Todas as paginas."*.
+
+**Marketplace (`site/marketplace.html` + `site/od.css`):**
+- `<main class="wrap marketplace">`; bloco `.marketplace` no `od.css` com
+  todas as cores do sistema e a semântica fixa de
+  `conhecimento/cores_sistema.md`: Azul Elétrico (interface, foco, botão
+  primário, borda/filete do card), Branco Técnico (títulos), Grafite/Preto
+  (estrutura), Vermelho Alerta (erro do catálogo), Laranja Energia
+  (instalação em andamento — botão desabilitado), Verde Sistema
+  (instalado/sucesso + badge "Instalado"), Âmbar Alerta (estrelas das
+  avaliações), Roxo Neural (categoria de IA/experimental via
+  `data-categoria`), Ciano Dados (versão, contagem de avaliações, tags),
+  Magenta Crítico (ação destrutiva Desinstalar).
+- JS da página: **`escapeHtml` quebrado** (a chave da aspa simples tinha
+  tres aspas — string inválida; o script nem compilava e a página ficava
+  presa em "Carregando catálogo…") corrigido para escapar de verdade;
+  `var(--accent)/--ok/--err` (inexistentes no od.css) trocados por
+  `var(--azul)/--sucesso/--erro`; `#mpContador` ganha `.mp-erro` (vermelho)
+  no erro; hooks `.mp-cat`, `.mp-tag`, `.mp-versao`, `.mp-estrelas`,
+  `.mp-contagem`, `.mp-instalado` e `data-categoria` no card.
+- Medido ao vivo: `GET /admin/marketplace/catalogo` exige admin (401 sem
+  chave; com chave 200 e `plugins: []` — catálogo vazio). A página mostra
+  "Erro ao carregar catálogo" para visitante anônimo porque usa as rotas
+  `/admin/marketplace/*` — não existe rota pública do marketplace.
+
+**Cores do site inteiro (ordem "atualiza as cores do site inteiro. Todas as páginas"):**
+- `site/od.css`: as 6 secundárias (Laranja, Verde, Âmbar, Roxo, Ciano,
+  Magenta — com soft/hover) entram no `:root` com a semântica do manual.
+- `.card` canônico (usado por index, histórico, releases, ecossistema-*,
+  rádio, avatares, loja, marketplace…): gradiente suave + borda e filete em
+  Azul Elétrico + brilho azul no hover, título em Branco Técnico, texto
+  `--texto-dim`.
+- `.kicker` global em Azul Elétrico; controles de formulário (`input`,
+  `select`, `textarea`, `label`) escuros com anel de foco azul; botões
+  `btn-primary`/`btn-ghost` (Laranja quando desabilitado; Magenta em
+  `.danger`).
+- `site/protomaps.html`: `var(--card)` → `var(--bg2)` e `var(--text)` →
+  `var(--texto)` (variáveis inexistentes). `site/verificacao.html`: caixa
+  `.busca` com a receita azul do card.
+
+**Guardas (`tests/test_api.py`):**
+- `test_js_inline_do_marketplace_compila`;
+  `test_paginas_nao_usam_variavel_css_inexistente` (todas as páginas);
+  `test_cores_principais_e_complementares_no_od_css`;
+  `test_pagina_de_main_wrap_sem_regra_de_elemento` ampliado para aceitar
+  classes extras depois de `wrap` ("wrap loja", "wrap marketplace").
+
+**Validação:** `tests/test_api.py` 243 passed; suíte completa **6571 passed,
+17 skipped** (292,09 s, exit 0); conferido no Chrome (1360px): index,
+verificacao, protomaps, historico, releases, ecossistema-omega-drakon,
+radio, avatares e marketplace. Site servido de disco (sem restart).
+
 ## [1.48.1] — Loja com as cores do sistema + causa do "Catálogo indisponível" (sem bump) 🜄 (2026-12-16, 41ª parte)
 
 **Origem:** ordem do dono (16/12): *"proxima pagina loja. formate com as

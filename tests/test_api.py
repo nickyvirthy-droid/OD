@@ -1051,6 +1051,45 @@ class TestTemaFixoEscuro:
             assert "--bg: #0A0A0A" in html, pagina
             assert "color-scheme: dark" in html, pagina
 
+    def test_paginas_nao_usam_variavel_css_inexistente(self) -> None:
+        """16/12 (site inteiro): toda var(--x) usada em site/*.html precisa
+        existir no od.css ou no <style> da propria pagina — o marketplace
+        usava --accent/--ok/--err e o protomaps --card/--text, todos fora do
+        od.css (cor caia no padrao do navegador)."""
+        import re
+        raiz = self._raiz()
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        definidas = set(re.findall(r"(--[a-z0-9-]+)\s*:", css))
+        for pagina in sorted((raiz / "site").glob("*.html")):
+            html = pagina.read_text(encoding="utf-8")
+            definidas_pagina = set(re.findall(r"(--[a-z0-9-]+)\s*:", html))
+            usadas = set(re.findall(r"var\((--[a-z0-9-]+)", html))
+            falta = sorted(usadas - definidas - definidas_pagina)
+            assert not falta, (pagina.name, falta)
+
+    def test_cores_principais_e_complementares_no_od_css(self) -> None:
+        """16/12, ordem do dono: "use todas as cores, as principais e as
+        complementares" + "atualiza as cores do site inteiro". As 5 canonicas
+        e as 6 secundarias (conhecimento/cores_sistema.md) ficam no :root e o
+        card canonico (.card) usa Azul Eletrico + Branco Tecnico."""
+        raiz = self._raiz()
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        for var in ("--preto: #0A0A0A", "--azul: #0088FF",
+                    "--grafite: #2C2C2C", "--branco: #F2F2F2",
+                    "--vermelho: #FF0000", "--laranja: #FF6B00",
+                    "--verde: #00D47E", "--ambar: #FFB800",
+                    "--roxo: #8B5CF6", "--ciano: #06B6D4",
+                    "--magenta: #EC4899"):
+            assert var in css, var
+        bloco = css[css.index(".card {"):css.index(".card:hover")]
+        assert "inset 0 2px 0 var(--azul)" in bloco
+        assert "rgba(0,136,255,.40)" in bloco
+        inicio = css.index("do Marketplace")
+        trecho = css[inicio:inicio + 6000]
+        for var in ("--laranja", "--sucesso", "--aviso", "--roxo",
+                    "--ciano", "--magenta"):
+            assert f"var({var})" in trecho, var
+
     def test_as_paginas_do_site_carregam_css_e_js(self) -> None:
         """Todas as páginas do site carregam od.css e od-nav.js."""
         site = self._raiz() / "site"
@@ -2800,7 +2839,9 @@ class TestRespiroDoMainAbaixoDaNav:
         com_wrap = 0
         for pagina in sorted((self._raiz() / "site").glob("*.html")):
             html = pagina.read_text(encoding="utf-8")
-            if '<main class="wrap"' not in html:
+            # aceita classes extras depois de wrap (ex.: "wrap loja",
+            # "wrap marketplace") — a guarda vale para elas também
+            if not re.search(r'<main class="wrap[\s"]', html):
                 continue
             com_wrap += 1
             colisao = re.search(r"(?<![\w.-])main\s*\{[^}]*padding", html)
@@ -2945,6 +2986,34 @@ setTimeout(() => {
             return
         assert saida["prateleira"] == ""
         assert "Nenhuma peça" in saida["estado"]
+
+    def test_js_inline_do_marketplace_compila(self) -> None:
+        """Medido em 16/12: o escapeHtml do marketplace tinha a chave de
+        aspa simples com tres aspas (string quebrada) — o script nem
+        compilava e a pagina ficava presa em "Carregando catalogo...". O JS
+        tambem usava var(--accent)/--ok/--err, que nao existem no od.css."""
+        import shutil as _shutil
+        import subprocess as _subprocess
+        import tempfile as _tempfile
+
+        node = _shutil.which("node")
+        if not node:
+            return
+        pagina = (Path(__file__).resolve().parents[1]
+                  / "site" / "marketplace.html").read_text(encoding="utf-8")
+        achado = pagina.split("<script>", 1)[1].rsplit("</script>", 1)[0]
+        with _tempfile.NamedTemporaryFile(
+                "w", suffix=".mjs", delete=False, encoding="utf-8") as f:
+            f.write(achado)
+            caminho = f.name
+        check = _subprocess.run([node, "--check", caminho],
+                                capture_output=True)
+        assert check.returncode == 0, check.stderr.decode()[:400]
+        assert "var(--accent)" not in pagina
+        assert "var(--ok)" not in pagina
+        assert "var(--err)" not in pagina
+        assert '<main class="wrap marketplace">' in pagina
+        assert '&amp;' in pagina  # escapeHtml de verdade
 
     def test_container_da_loja_nao_e_grid(self) -> None:
         """Medido em 16/12: o container externo #prateleira tinha `grid g3`;
