@@ -9871,5 +9871,31 @@
     ],
     "next": "Proximas paginas do menu em A-Z: Marketplace, ProtoMaps, Radio Nicky, Verificar peca. Aguardando o dono apontar.",
     "em_aberto": "Flutter fora do PATH (teste Dart do app da entrega do Legado). Dados das pecas de exemplo (nomes 'exemplo', collection 'OD') sao do dono; nao foram alterados."
+  },
+  "marketplace_e_site_todo_cores_2026_12_16": {
+    "updated_at": "2026-12-16T21:00:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (16/12): 'ok. mesma coisa, ajustar cores. Me explique pra que ele serve e como funciona' (Marketplace) + 'escolha a melhor combinação e use todas as cores, as pricipais e as complementares' + 'já pra evitar ficar falando isso todas as vezes, ja atualiza as cores do site inteiro. Todas as paginas.'",
+    "feito": "1) Marketplace nas cores do sistema: main.wrap.marketplace; bloco .marketplace no od.css usando TODAS as cores (Azul Eletrico interface/foco/botao/card; Branco Tecnico titulos; Grafite/Preto estrutura; Vermelho Alerta erro do catalogo; Laranja Energia botao desabilitado/instalando; Verde Sistema instalado/sucesso + badge Instalado; Ambar Alerta estrelas; Roxo Neural categoria IA/experimental via data-categoria; Ciano Dados versao/contagem/tags; Magenta Critico Desinstalar .danger). 2) JS do marketplace corrigido: escapeHtml estava quebrado (chave de aspa simples com tres aspas -> SyntaxError, script nao compilava e a pagina ficava presa em 'Carregando catalogo...'); vars --accent/--ok/--err (fora do od.css) -> --azul/--sucesso/--erro; #mpContador ganha .mp-erro no erro; hooks mp-cat/mp-tag/mp-versao/mp-estrelas/mp-contagem/mp-instalado. Medido ao vivo: GET /admin/marketplace/catalogo da 401 sem chave e 200 com plugins: [] (catalogo vazio); a pagina usa rotas /admin/marketplace/* (nao existe rota publica) -> visitante anonimo ve 'Erro ao carregar catalogo'. 3) Cores do site inteiro: as 6 secundarias (laranja, verde, ambar, roxo, ciano, magenta + soft/hover) entraram no :root do od.css; .card canonico azul (gradiente + borda/filete Azul Eletrico + brilho no hover, titulo Branco Tecnico, texto --texto-dim) vale para todas as paginas; .kicker global azul; label/input/select/textarea escuros com foco azul; botoes btn-primary/btn-ghost no tema (laranja desabilitado, magenta danger). protomaps: var(--card)/--text inexistentes -> --bg2/--texto. verificacao: .busca com receita azul do card. 4) guardas novas em tests/test_api.py: test_js_inline_do_marketplace_compila, test_paginas_nao_usam_variavel_css_inexistente, test_cores_principais_e_complementares_no_od_css; test_pagina_de_main_wrap_sem_regra_de_elemento aceita classes extras depois de wrap.",
+    "provas": {
+      "test_api": "243 passed",
+      "suite_completa": "6571 passed / 17 skipped (292,09s, exit 0)",
+      "ao_vivo": "site servido de disco (sem restart); Chrome 1360px em marketplace (erro em vermelho, campos escuros, card azul), index, verificacao (.busca azul), protomaps (mapa ok), historico, releases, ecossistema-omega-drakon, radio, avatares",
+      "marketplace_api": "GET /admin/marketplace/catalogo sem chave 401; com OD_API_KEY 200 {ok:true, plugins:[]} (catalogo vazio)"
+    },
+    "commits": [
+      "5b6f668"
+    ],
+    "registros": [
+      "docs/CHANGELOG.md (42a)",
+      "docs/ANALISE_SISTEMA_TODO.md (9)",
+      "docs/PENDENCIAS.md (9 e 13)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-16_conversa_omegadrakon.md (secao 15)",
+      "txt.txt"
+    ],
+    "next": "Marketplace nao tem rota publica (usa /admin/marketplace/*) e o catalogo esta vazio (0 plugins); explicado ao dono. Proximas paginas do menu em A-Z: ProtoMaps, Radio Nicky, Verificar peca. Cores do site inteiro ja aplicadas.",
+    "em_aberto": "Flutter fora do PATH (teste Dart do app da entrega do Legado). Publicar plugin no marketplace exige manifest assinado Ed25519 (nao ha nenhum)."
   }
 }
