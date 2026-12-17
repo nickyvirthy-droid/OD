@@ -8769,15 +8769,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 356883,
-      "commit": "287090e",
-      "branch": "master",
-      "iniciado_em": "2026-12-04T20:37:24-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 1388852,
       "commit": "11cf912",
       "branch": "master",
@@ -9044,6 +9035,15 @@
       "commit": "164395a",
       "branch": "master",
       "iniciado_em": "2026-12-16T17:35:56-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 360795,
+      "commit": "bcd028f",
+      "branch": "master",
+      "iniciado_em": "2026-12-16T21:33:38-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
@@ -9897,5 +9897,13 @@
     ],
     "next": "Marketplace nao tem rota publica (usa /admin/marketplace/*) e o catalogo esta vazio (0 plugins); explicado ao dono. Proximas paginas do menu em A-Z: ProtoMaps, Radio Nicky, Verificar peca. Cores do site inteiro ja aplicadas.",
     "em_aberto": "Flutter fora do PATH (teste Dart do app da entrega do Legado). Publicar plugin no marketplace exige manifest assinado Ed25519 (nao ha nenhum)."
+  },
+  "marketplace_area_admin_2026_12_16": {
+    "updated_at": "2026-12-16T22:10:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono (16/12): \"se marketplace é admin, esta no local errado, transfira para a cessão admin\"",
+    "feito": "1) git mv site/marketplace.html -> site_admin/marketplace.html com noindex; link do Marketplace removido dos rodapes de todas as paginas de site/ e site_admin/ e do template de tools/gerar_ecossistema.py. 2) Rota GET /marketplace com o mesmo gate do Legado: _legado_admin_gate(rota=\"/legado\") parametrizado (sem sessao -> 302 /chat?next=<rota>; conta comum -> 302 /site), handler marketplace_page serve de DEFAULT_SITE_ADMIN_DIR; /marketplace em PAGE_PATHS, AUTH_EXEMPT_PATHS e allowlist do ?next do /chat; comentario do APIConfig.marketplace atualizado. 3) site/od-nav.js: Marketplace fora do MENU publico (15 itens), dentro do BLOCO_ADMIN com icone 🏪 e rota /marketplace; acessoAdmin insere no painel e na barra antes de /admin: Curadoria -> Homebox -> Legado -> Marketplace -> Painel -> Admin. 4) Testes: ROUTES 167; novo test_marketplace_e_administrativo_e_nao_publico (404 em /site/marketplace.html; anonimo 302 /chat?next=/marketplace; comum 302 /site; admin 200 com Plugin Marketplace e noindex; allowlist do /chat); menu/bloco admin/A-Z/orfas ajustados (o no_menu publico passa a 5); varredura de var CSS inexistente inclui site_admin/.",
+    "prova": "tests/test_api.py 244 passed; suite completa 6572 passed / 17 skipped (273,32 s, EXIT 0); commit bcd028f; restart od-core verde (MainPID 360795, NRestarts 0, /health up); ao vivo: /site/marketplace.html 404, /marketplace anonimo 302 Location /chat?next=/marketplace, site/marketplace.html ausente e site_admin/marketplace.html 18247 bytes.",
+    "estado": "entregue"
   }
 }
