@@ -8418,3 +8418,22 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Intenção:** ordem do dono (16/12): *"se marketplace é admin, esta no local errado, transfira para a cessão admin"*. Mesma régua do Legado: página em `site_admin/`, rota própria com gate de sessão + papel admin, 404 no endereço antigo, fora do menu público e no bloco admin em A-Z.
 - **Prova:** `tests/test_api.py` 244 passed; suíte completa 6572 passed / 17 skipped; commit `bcd028f`; restart verde (`od-core` MainPID 360795, `/health` up); ao vivo `/site/marketplace.html` 404 e `/marketplace` 302 → `/chat?next=/marketplace` (anônimo); 200 admin provado no teste novo com sessão real.
 - **Estado:** entregue (commit `bcd028f`); aguardando o dono apontar a próxima página (ProtoMaps, Rádio Nicky, Verificar peça).
+
+## Trabalho encontrado na árvore suja — itens admin fora do menu do site + Bearer no Marketplace (encontrado em 16/12/2026 ~22h21)
+
+- **Autor:** origem não identificada (trabalho encontrado na árvore após retomada; timestamps de 16/12 21h54–22h13).
+- **Modificados (não commitados):** `site/od-nav.js` (remove `BLOCO_ADMIN`, `acessoAdmin`, `acessoHomebox`, `acessoBarra` — menu do site fica só público + `Painel` + CTA `#download`), `site/admin.js` (`lateralAdmin()` passa a montar os 5 itens admin: Homebox, Curadoria, Legado, Marketplace, Admin), `site_admin/marketplace.html` (`fetchJson` envia também `Authorization: Bearer <od_session_token>` além de `X-API-Key`), `tests/test_api.py` (atualiza testes do menu e adiciona `test_catalogo_abre_com_sessao_do_admin`), `tests/test_portal_ferramentas.py` (atualiza `test_homebox_no_menu_so_para_o_dono`).
+- **Intenção e estado:** atender queixas do dono sobre itens admin aparecendo no menu do site e sobre o catálogo do marketplace dar erro 401 com sessão de login. Conferido por `Antigravity CLI (Gemini 4 Hydrogen)` em 16/12 22h22: `node --check` OK nos 2 JS e `pytest tests/test_api.py tests/test_portal_ferramentas.py` → **275 passed**; **pendente de suíte completa e commit** (regra 24: preservado sem reverter).
+
+## Retomada "leia iniciar" (16/12/2026 ~22h21)
+
+- **Autor:** Antigravity CLI (Gemini 4 Hydrogen).
+- **Modificados:** `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-16_conversa_omegadrakon.md`.
+- **Intenção e estado:** leitura de checkpoint (`iniciar/`), registro da árvore suja como origem não identificada e validação parcial dos 5 arquivos modificados. Aguardando decisão do dono sobre commitar as alterações pendentes ou seguir a fila.
+
+## Fechamento 44ª parte — Menu do site só público + Bearer no Marketplace (16/12/2026 ~22h35)
+
+- **Autor:** origem não identificada (`site/od-nav.js`, `site/admin.js`, `site_admin/marketplace.html`, `tests/test_api.py`, `tests/test_portal_ferramentas.py`) + **Antigravity CLI (Gemini 4 Hydrogen)** (suíte completa, registros, commit/push, prova ao vivo e Telegram).
+- **Modificados:** `site/od-nav.js`, `site/admin.js`, `site_admin/marketplace.html`, `tests/test_api.py`, `tests/test_portal_ferramentas.py`, `docs/CHANGELOG.md` (44ª parte), `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 13), `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-16_conversa_omegadrakon.md` (§18), `txt.txt`.
+- **Prova:** `node --check` OK; `tests/test_api.py` + `tests/test_portal_ferramentas.py` 275 passed; suíte completa **6573 passed, 17 skipped** (339,53 s, exit 0).
+- **Estado:** validado, registrado e indo para commit/push em `origin/master`. Próximas do menu público: `ProtoMaps`, `Rádio Nicky`, `Verificar peça`.

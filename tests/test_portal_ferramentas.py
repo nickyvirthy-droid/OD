@@ -408,13 +408,16 @@ class TestPortaoDoPortario:
         assert cab["Location"] == "http://10.0.0.9:8470/"
 
     def test_homebox_no_menu_so_para_o_dono(self) -> None:
-        """O item Homebox do site nasce do /auth/me de admin, como o Admin."""
-        js = (Path(__file__).resolve().parents[1]
-              / "site" / "od-nav.js").read_text(encoding="utf-8")
-        corpo = js[js.index("function acessoAdmin("):]
-        assert "acessoHomebox()" in corpo[:corpo.index("}")]
-        assert "'/homebox', 'Homebox'" in js
-        assert "'/homebox': '📦'" in js
+        """O Homebox é administrativo (16/12): sai do menu do SITE e mora
+        no menu do PAINEL (site/admin.js) só para admin — como Legado,
+        Curadoria, Marketplace e Admin."""
+        raiz = Path(__file__).resolve().parents[1]
+        js = (raiz / "site" / "od-nav.js").read_text(encoding="utf-8")
+        assert "acessoHomebox" not in js
+        assert "'/homebox', 'Homebox'" not in js
+        adm = (raiz / "site" / "admin.js").read_text(encoding="utf-8")
+        adm = adm[adm.index("function lateralAdmin()"):]
+        assert 'href: "/homebox"' in adm and 'ico: "📦"' in adm
         # O IP da LAN NÃO aparece no JS público (só no servidor).
         assert "8470" not in js and "192.168.0.205" not in js
 

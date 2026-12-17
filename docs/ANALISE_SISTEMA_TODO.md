@@ -1007,6 +1007,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `test_marketplace_e_administrativo_e_nao_publico`; `test_api`
       **244 passed**; suíte **6572 passed / 17 skipped**. **Próximas do
       menu (A-Z): ProtoMaps, Rádio Nicky, Verificar peça.**
+      **16/12 (44ª) — Menu do site só público (admin no painel) + Bearer no Marketplace**
+      (origem não identificada na árvore + validação/fechamento Antigravity CLI):
+      `site/od-nav.js` deixa de injetar Homebox, Curadoria, Legado,
+      Marketplace e Admin no menu do site (só públicas + Painel + CTA);
+      `site/admin.js` (`lateralAdmin()`) concentra os 5 itens admin no menu
+      do painel; `site_admin/marketplace.html` envia `Authorization: Bearer`
+      (`od_session_token`) além de `X-API-Key` para evitar 401 no catálogo;
+      guarda nova `test_catalogo_abre_com_sessao_do_admin`; `test_api` +
+      `test_portal_ferramentas` **275 passed**; suíte **6573 passed / 17
+      skipped**. **Próximas do menu (A-Z): ProtoMaps, Rádio Nicky, Verificar
+      peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

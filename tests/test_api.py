@@ -1845,20 +1845,31 @@ class TestAcessoPeloMenuELateralChat:
     def _od_nav(self) -> str:
         return (self._raiz() / "site" / "od-nav.js").read_text(encoding="utf-8")
 
-    def test_site_painel_no_menu_e_admin_do_dono_nos_dois(self) -> None:
+    def test_site_painel_no_menu_e_admin_so_no_painel(self) -> None:
         js = self._od_nav()
         # Painel (→ /dashboard) inserido no ⋮, junto do Chat
         assert "acessoInserir" in js and "'/dashboard', 'Painel'" in js
         assert "acessoMontar" in js
         # ANTES do clonar: a barra herda o item do ⋮ (fonte única)
         assert js.index("acessoMontar();") < js.index("lateralMontar();")
-        # Admin: papel conferido na resposta da sessão
+        # 16/12 (ordem do dono: *"marketplace ... legado coradoria e outros
+        # estou vendo no menu do site"*): o menu DO SITE é só público. Nada
+        # de Homebox, Curadoria, Legado, Marketplace ou Admin entram aqui.
+        assert "BLOCO_ADMIN" not in js and "acessoAdmin" not in js
+        assert "acessoHomebox" not in js and "acessoBarra" not in js
+        assert "'/homebox', 'Homebox'" not in js
+        assert "'/radio-curadoria', 'Curadoria'" not in js
+        assert "'/legado', 'Legado'" not in js
+        assert "'/marketplace', 'Marketplace'" not in js
+        assert "'/admin', 'Admin'" not in js
+        # Admin: papel conferido na resposta da sessão (troca da Rádio);
+        # o menu de administração mora no PAINEL (site/admin.js)
         assert "acessoSessao" in js
-        assert "role !== 'admin'" in js
-        # Admin entra nos DOIS: ⋮ e barra lateral
-        corpo = js[js.index("function acessoAdmin("):js.index("acessoMontar();")]
-        assert "'/admin'" in corpo and "odLateral" in corpo
-        assert ".od-lateral-links" in corpo
+        adm = (self._raiz() / "site" / "admin.js").read_text(encoding="utf-8")
+        adm = adm[adm.index("function lateralAdmin()"):]
+        for href in ("/homebox", "/radio-curadoria", "/legado",
+                     "/marketplace", "/admin"):
+            assert f'href: "{href}"' in adm, href
 
     def test_chat_mantem_a_barra_no_formato(self, serve) -> None:
         """O FORMATO (site/admin.js, seção od-formato-orion) monta a barra
@@ -2065,54 +2076,36 @@ setTimeout(() => {
         import json as _json
         return _json.loads(r.stdout.strip().splitlines()[-1])
 
-    def test_menu_no_node_dono_gera_painel_e_admin(self, tmp_path: Path) -> None:
+    def test_menu_no_node_dono_so_publico_sem_itens_admin(self, tmp_path: Path) -> None:
         saida = self._menu_no_node(tmp_path, dono=True)
         if not saida:          # node ausente: harness opcional (padrão da casa)
             return
         menu, barra = saida["menu"], saida["barra"]
-        # 16/12 — ordem do dono: *"separe o publico do admin"*. As
-        # páginas públicas ficam primeiro; os itens de sessão/admin
-        # (Painel, Homebox, Curadoria, Legado, Admin) formam um BLOCO
-        # separado, DEPOIS de todas as públicas, em A-Z dentro do bloco,
-        # com o Admin por último. Nunca misturados entre as públicas.
-        assert menu.index("/chat") < menu.index("/radio-curadoria")
-        assert barra.index("/chat") < barra.index("/radio-curadoria")
-        assert menu.index("/radio-curadoria") < menu.index("/homebox")
-        assert menu.index("/homebox") < menu.index("/legado")
-        assert menu.index("/legado") < menu.index("/marketplace")
-        assert menu.index("/marketplace") < menu.index("/dashboard")
-        assert barra.index("/radio-curadoria") < barra.index("/homebox")
-        assert barra.index("/homebox") < barra.index("/legado")
-        assert barra.index("/legado") < barra.index("/marketplace")
-        assert barra.index("/marketplace") < barra.index("/dashboard")
-        # Admin: ÚLTIMO da navegação nos DOIS, antes do CTA "Baixar APK"
-        assert menu.index("/dashboard") < menu.index("/admin")
-        assert menu.index("/radio-curadoria") < menu.index("/admin")
-        assert menu[menu.index("/admin") + 1] == "#download"
-        assert barra[barra.index("/admin") + 1] == "#download"
+        # 16/12 (ordem do dono: *"marketplace ... legado coradoria e outros
+        # estou vendo no menu do site"*): mesmo logado como admin, o menu
+        # do site é só público — nenhum item administrativo aqui.
+        for href in ("/homebox", "/radio-curadoria", "/legado",
+                     "/marketplace", "/admin"):
+            assert href not in menu, href
+            assert href not in barra, href
+        # Painel segue (sessão), antes do CTA "Baixar APK"
+        assert "/dashboard" in menu and menu[-1] == "#download"
+        assert menu.index("/dashboard") < menu.index("#download")
         # os DOIS menus saem da MESMA fonte (paridade: barra == ⋮)
         assert barra == menu, (menu, barra)
-        assert [i for i in saida["itens"] if i["href"] == "/homebox"][0]["ico"] == "📦"
-        assert [i for i in saida["itens"]
-                if i["href"] == "/radio-curadoria"][0]["ico"] == "🎛️"
-        assert [i for i in saida["itens"] if i["href"] == "/legado"][0]["ico"] == "📜"
-        assert [i for i in saida["itens"]
-                if i["href"] == "/marketplace"][0]["ico"] == "🏪"
-        # UMA ida à /auth/me (sessaoIniciar — a do tema saiu com o
-        # tema fixo escuro)
+        # UMA ida à /auth/me (sessaoIniciar — troca da Rádio)
         assert saida["auth_me"] == 1
-        # cada item da barra: ícone real (nunca o "•" de tabela faltando),
-        # rótulo e title — recolhido, sobra o ícone e o hover mostra o nome
+        # cada item da barra: ícone real, rótulo e title
         for item in saida["itens"]:
             assert item["ico"] and item["ico"] != "•", item
             assert item["rot"] and item["title"], item
 
-    def test_menu_bloco_admin_separado_do_publico(self, tmp_path: Path) -> None:
-        """16/12, ordem do dono: *"separe o publico do admin"*. No cenário
-        REAL (painel vazio, MENU canônico) as páginas públicas ficam em
-        A-Z primeiro; Painel / Curadoria / Homebox / Legado / Admin vêm
-        DEPOIS, num bloco próprio, em A-Z (Admin por último), antes do
-        CTA; a barra lateral replica a MESMA ordem."""
+    def test_menu_do_site_do_admin_so_publico_mais_painel(self, tmp_path: Path) -> None:
+        """16/12 (ordem do dono: *"marketplace ... legado coradoria e outros
+        estou vendo no menu do site"*): o menu do site não tem bloco de
+        admin nenhum. No cenário REAL (painel vazio, MENU canônico), admin
+        logado vê as âncoras + páginas públicas (A-Z) + Painel + CTA; a
+        barra lateral replica a MESMA ordem."""
         saida = self._menu_no_node(tmp_path, True, "vazio", "/site/radio.html")
         if not saida:               # node ausente: harness opcional
             return
@@ -2126,19 +2119,16 @@ setTimeout(() => {
                     "/radio-pro", "/site/verificacao.html"]
         for a, b in zip(publicas, publicas[1:]):
             assert idx[a] < idx[b], (a, b, menu)
-        # bloco admin separado: só depois da última página pública
-        admin_bloco = ["/radio-curadoria", "/homebox", "/legado",
-                       "/marketplace", "/dashboard", "/admin"]
-        assert idx[publicas[-1]] < idx[admin_bloco[0]], menu
-        for a, b in zip(admin_bloco, admin_bloco[1:]):
-            assert idx[a] < idx[b], (a, b, menu)
-        assert idx["/admin"] < idx["/site#download"]
+        # Painel depois das públicas, antes do CTA; nenhum item admin
+        assert idx[publicas[-1]] < idx["/dashboard"] < idx["/site#download"]
         assert menu[-1] == "/site#download", menu
-        # nenhum item admin misturado entre as públicas
         assert menu == (["/site#marca", "/site#ecossistema", "/site#sistemas",
                          "/site#produtos", "/site#autenticidade",
                          "/site#historico", "/site#pleiade", "/site#sobre"]
-                        + publicas + admin_bloco + ["/site#download"]), menu
+                        + publicas + ["/dashboard", "/site#download"]), menu
+        for href in ("/homebox", "/radio-curadoria", "/legado",
+                     "/marketplace", "/admin"):
+            assert href not in menu, href
         # barra lateral: os MESMOS itens na MESMA ordem (fonte única)
         assert barra == menu, (menu, barra)
         # sem duplicado
@@ -2291,7 +2281,7 @@ class TestIconesDoMenuLateral:
         assert alvo in fjs
         assert '<span class="od-ico"' in fjs and '<span class="od-rot"' in fjs
         adm = fjs[fjs.index("function lateralAdmin()"):]
-        assert 'setAttribute("title", "Admin")' in adm
+        assert 'href: "/admin"' in adm and 'ico: "🛡️"' in adm
         assert "od-ico" in adm and "od-rot" in adm
         # -- painel CSS: espelho exato do site (ícone fixo + recolhida)
         assert ".od-lateral-links a .od-ico" in _FORMATO_ORION_CSS
@@ -2514,17 +2504,11 @@ class TestIconesDoMenuLateral:
             self._js()[self._js().index("var ICONES ="):
                        self._js().index("function iconeDe")]))
         painel = dict(re.findall(
-            r'\{ href: "([^"]+)", rot: "[^"]+", ico: "([^"]+)" \}',
+            r'\{ href: "([^"]+)", rot: "[^"]+",(?: title: "[^"]+",)? ico: "([^"]+)" \}',
             _FORMATO_ORION_JS))
-        adm = _FORMATO_ORION_JS[_FORMATO_ORION_JS.index("function lateralAdmin()"):]
-        painel["/admin"] = re.search(
-            r'setAttribute\("title", "Admin"\);.*?aria-hidden="true">([^<]+)</span>',
-            adm, re.S).group(1)
-        painel["/radio-curadoria"] = re.search(
-            r'setAttribute\("title", "Curadoria do acervo"\);.*?aria-hidden="true">([^<]+)</span>',
-            adm, re.S).group(1)
         compartilhados = {"/dashboard", "/chat", "/site", "/admin",
-                          "/radio-curadoria"}
+                          "/radio-curadoria", "/homebox", "/legado",
+                          "/marketplace"}
         ferramentas = {"/f/caderno/", "/f/cyberchef/",
                        "/f/caixa/", "/f/cofre/",
                        # Rádio (28/10): AzuraCast pela porta tailnet 8446,
@@ -3027,6 +3011,12 @@ setTimeout(() => {
         assert "var(--err)" not in pagina
         assert '<main class="wrap marketplace">' in pagina
         assert '&amp;' in pagina  # escapeHtml de verdade
+        # 16/12 (causa do "falha ao carregar catálogo"): o JS precisa mandar
+        # a SESSÃO do login (od_session_token → Bearer) e/ou a API key; sem
+        # isso /admin/marketplace/* respondia 401.
+        assert "od_session_token" in pagina
+        assert "headers['Authorization'] = 'Bearer ' + token" in pagina
+        assert "localStorage.getItem('od_api_key')" in pagina
 
     def test_container_da_loja_nao_e_grid(self) -> None:
         """Medido em 16/12: o container externo #prateleira tinha `grid g3`;
@@ -3587,6 +3577,8 @@ class TestPaginasInternasDoDono:
         assert st == 200, "marketplace deveria abrir para o admin"
         assert b"Plugin Marketplace" in body
         assert b'name="robots"' in body and b"noindex" in body
+        # (o catálogo abrindo com a SESSÃO do admin está coberto em
+        # TestMarketplaceLigadoNaAPI::test_catalogo_abre_com_sessao_do_admin)
         # o /chat devolve o ?next=/marketplace depois do login (allowlist)
         _s, js, _h = _request(port, "GET", "/chat")
         assert b'proximo === "/marketplace"' in js
@@ -6324,6 +6316,33 @@ class TestMarketplaceLigadoNaAPI:
         assert status == 200
         assert dados["ok"] is True
         assert dados["plugins"] == []
+
+    def test_catalogo_abre_com_sessao_do_admin(self, serve,
+                                               tmp_path: Path) -> None:
+        """16/12: a página /marketplace agora envia o Bearer da sessão do
+        login (od_session_token), não só X-API-Key. Com a sessão de admin,
+        /admin/marketplace/catalogo abre (200) — era 401 e a página dizia
+        "Erro ao carregar catálogo"."""
+        from integrations.api.auth import UserStore
+        db = Database(tmp_path / "roles.db")
+        store = UserStore(db)
+        store.register("dono", "dono@example.com", "senha-dono-123")
+        cfg = APIConfig(port=0, rate_limit_max=0, user_store=store,
+                        owner_username="dono",
+                        site_dir=str(Path("site").resolve()),
+                        marketplace=self._Servico())
+        srv = serve(None, config=cfg)
+        s, body, _ = _request(
+            srv.bound_port, "POST", "/auth/login",
+            body={"username": "dono", "password": "senha-dono-123"})
+        assert s == 200, body
+        token = _json_response((s, body, _))["token"]
+        st, cat, _ = _request(
+            srv.bound_port, "GET", "/admin/marketplace/catalogo",
+            headers={"Authorization": "Bearer " + token})
+        assert st == 200, cat[:300]
+        dados = json.loads(cat.decode("utf-8"))
+        assert dados["ok"] is True and dados["plugins"] == []
 
     def test_sem_servico_continua_503(self, serve) -> None:
         cfg = APIConfig(port=0, rate_limit_max=0, api_key="segredo123")

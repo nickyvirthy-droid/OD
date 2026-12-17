@@ -44,11 +44,10 @@
      PÁGINAS EM ORDEM ALFABÉTICA A-Z (13/12, pendência nº 11 do dono —
      o exemplo de 12/12 "loja e marketplace primeiro" foi superado por
      esta ordem): Avatares → Chat → Loja → Marketplace →
-     ProtoMaps → Rádio Nicky → Verificar peça. Os itens de sessão/
-     administração (Painel, Homebox, Curadoria, Legado, Admin) formam um
-     BLOCO ADMIN SEPARADO, DEPOIS de todas as páginas públicas e antes do
-     CTA (ordem do dono 16/12: *"separe o publico do admin"*); dentro do
-     bloco vale o A-Z, com o Admin sempre por último nos DOIS menus.
+     ProtoMaps → Rádio Nicky → Verificar peça. O Painel (sessão) entra DEPOIS das páginas públicas e ANTES do CTA;
+     os itens de administração (Homebox, Curadoria, Legado, Marketplace,
+     Admin) NÃO entram no menu do site — moram no menu do painel
+     (site/admin.js), ordem do dono 16/12.
      Âncoras: na landing valem "#marca"; em qualquer outra página do site
      vira "/site#marca" (site multipágina).
      ---------------------------------------------------------------------- */
@@ -294,57 +293,29 @@
      "o acesso que poderia ser pelo menu principal, se estiver logado
      entra": o item Painel entra no ⋮ ANTES da clonagem (os dois menus
      saem dos MESMOS links) e leva ao /dashboard — logado, entra direto;
-     sem sessão, o /dashboard manda pro /chat (login). Com sessão de
-     DONO, o Admin entra nos DOIS (⋮ e barra) na RESPOSTA do /auth/me
-     que o tema já busca (uma ida à API, resposta compartilhada — a
-     promise vem da seção 3). Falhou a rede ou sem sessão? Só Painel:
-     o menu nunca fica esperando rede nem adivinha papel.
+     sem sessão, o /dashboard manda pro /chat (login).
 
-     BLOCO ADMIN SEPARADO (16/12, ordem do dono: *"separe o publico do
-     admin"*): os itens de sessão/administração NÃO se misturam com as
-     páginas públicas. Eles entram DEPOIS da última página pública e
-     ANTES do CTA "Baixar APK", num bloco próprio; dentro do bloco vale
-     o A-Z (Admin é a exceção: sempre o último). As páginas públicas
-     continuam em A-Z e as âncoras da home na ordem das seções. O item
-     NUNCA some por causa da posição. */
-  var BLOCO_ADMIN = {
-    '/dashboard': 1, '/homebox': 1, '/radio-curadoria': 1,
-    '/legado': 1, '/marketplace': 1, '/admin': 1
-  };
-  function normalizar(texto) {
-    return String(texto || '').toLowerCase()
-      .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  }
-  function acessoInserir(container, href, rotulo, ultimo) {
+     MENU DO SITE SÓ PÚBLICO (16/12, ordem do dono: *"marketplace ...
+     legado curadoria e outros estou vendo no menu do site"*): o site
+     NÃO injeta Homebox, Curadoria, Legado, Marketplace nem Admin — eles
+     vivem só no menu do painel (/dashboard, /admin e /chat, montado em
+     site/admin.js). Aqui ficam as páginas públicas + Painel + CTA. */
+  function acessoInserir(container, href, rotulo) {
     if (!container || container.querySelector('a[href="' + href + '"]')) {
       return null;
     }
     var link = document.createElement('a');
     link.setAttribute('href', href);
     link.textContent = rotulo;
-    var antes = null, cta = null;
-    var alvo = normalizar(rotulo);
     var links = container.querySelectorAll('a');
+    var antes = null;
     for (var i = 0; i < links.length; i++) {
       var h = links[i].getAttribute('href') || '';
       if (h === '#download' || h === '/site#download') {
-        cta = links[i];                         // CTA fecha a navegação
+        antes = links[i];                       // CTA fecha a navegação
         break;
       }
     }
-    if (!ultimo) {
-      // Posição A-Z SÓ dentro do bloco admin — nunca entre as páginas
-      // públicas. Na BARRA o link clonado tem title (do lateralItem) e
-      // textContent inflado pelo emoji do ícone; no ⋮ é o texto puro.
-      for (var j = 0; j < links.length; j++) {
-        if (!BLOCO_ADMIN[links[j].getAttribute('href') || '']) continue;
-        if (normalizar(links[j].title || links[j].textContent) > alvo) {
-          antes = links[j];
-          break;
-        }
-      }
-    }
-    if (!antes) antes = cta;  // Admin (ultimo) e fim do bloco: antes do CTA
     if (antes && antes.parentNode) antes.parentNode.insertBefore(link, antes);
     else container.appendChild(link);
     return link;
@@ -352,55 +323,6 @@
 
   function acessoMontar() {
     acessoInserir(document.getElementById('navPanel'), '/dashboard', 'Painel');
-  }
-
-  /* Barra lateral: MESMA regra A-Z do ⋮ (16/12 — paridade dos dois
-     menus, que saem da mesma fonte). O link novo ganha title/ícone/
-     rótulo igual aos clonados (lateralItem). */
-  function acessoBarra(href, rotulo, title, ultimo) {
-    var barra = document.getElementById('odLateral');
-    var links = barra && barra.querySelector
-      ? barra.querySelector('.od-lateral-links') : null;
-    if (!links || links.querySelector('a[href="' + href + '"]')) return;
-    var a = acessoInserir(links, href, rotulo, ultimo);
-    if (!a) return;
-    if (title) a.setAttribute('title', title);
-    lateralItem(a, href, rotulo);
-  }
-
-  /* Ferramentas da casa (30/11, item do TODO: "Abrir o Homebox pelo
-     site"): o inventário só escuta na LAN, então do site ele sai pela
-     rota /homebox do od-core — que exige sessão de dono e responde 302
-     para o endereço de casa. O atalho entra DEPOIS do /auth/me, como o
-     Admin (a página pública não oferece link que só funciona em casa);
-     nos DOIS menus ele vive no BLOCO ADMIN separado do público (ordem
-     do dono 16/12), em A-Z, e o Admin continua por último. */
-  function acessoHomebox() {
-    acessoInserir(document.getElementById('navPanel'), '/homebox', 'Homebox');
-    acessoBarra('/homebox', 'Homebox',
-                'Inventário — abre na rede de casa');
-  }
-
-  function acessoAdmin(dados) {
-    if (!dados || dados.role !== 'admin') return;
-    acessoHomebox();
-    // Curadoria do acervo (16/12, ordem do dono): a página própria entra
-    // nos DOIS menus, no BLOCO ADMIN separado do público (ordem do dono
-    // 16/12: "separe o publico do admin"); o Admin continua por último.
-    acessoInserir(document.getElementById('navPanel'), '/radio-curadoria', 'Curadoria');
-    // Legado (16/12, ordem do dono: *"legado é administrativo e não
-    // público"*): saiu do MENU público e entra só para admin, no BLOCO
-    // ADMIN separado do público.
-    acessoInserir(document.getElementById('navPanel'), '/legado', 'Legado');
-    // Marketplace (16/12, ordem do dono: *"se marketplace é admin, esta
-    // no local errado, transfira para a cessão admin"*): saiu do MENU
-    // público e entra só para admin, no BLOCO ADMIN separado do público.
-    acessoInserir(document.getElementById('navPanel'), '/marketplace', 'Marketplace');
-    acessoInserir(document.getElementById('navPanel'), '/admin', 'Admin', true);
-    acessoBarra('/radio-curadoria', 'Curadoria');
-    acessoBarra('/legado', 'Legado');
-    acessoBarra('/marketplace', 'Marketplace');
-    acessoBarra('/admin', 'Admin', null, true);
   }
 
   /* Mesma sessão, outra troca (05/11, ordem do dono: *"mesmo conectado
@@ -428,7 +350,6 @@
   }
 
   function acessoSessao(dados) {
-    acessoAdmin(dados);
     acessoRadio(dados);
   }
 

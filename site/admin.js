@@ -190,23 +190,27 @@
     if (!l) return;
     var links = l.querySelector(".od-lateral-links");
     if (!links) return;
-    // Curadoria do acervo (16/12, ordem do dono): página própria no menu
-    // adm, ANTES do Admin — ele continua por último na barra.
-    if (!links.querySelector('a[href="/radio-curadoria"]')) {
-      var c = document.createElement("a");
-      c.setAttribute("href", "/radio-curadoria");
-      c.setAttribute("title", "Curadoria do acervo");
-      c.innerHTML = '<span class="od-ico" aria-hidden="true">🎛️</span>' +
-        '<span class="od-rot">Curadoria</span>';
-      links.appendChild(c);
+    // Páginas administrativas do dono (16/12, ordem do dono: *"estou
+    // vendo no menu do site"*): saíram do menu do site e vivem SÓ aqui,
+    // no menu do painel. Homebox, Curadoria, Legado, Marketplace e Admin
+    // (Admin sempre por último).
+    var itens = [
+      { href: "/homebox", rot: "Homebox", title: "Inventário — abre na rede de casa", ico: "📦" },
+      { href: "/radio-curadoria", rot: "Curadoria", title: "Curadoria do acervo", ico: "🎛️" },
+      { href: "/legado", rot: "Legado", title: "Legado", ico: "📜" },
+      { href: "/marketplace", rot: "Marketplace", title: "Marketplace", ico: "🏪" },
+      { href: "/admin", rot: "Admin", title: "Admin", ico: "🛡️" }
+    ];
+    for (var i = 0; i < itens.length; i++) {
+      var it = itens[i];
+      if (links.querySelector('a[href="' + it.href + '"]')) continue;
+      var a = document.createElement("a");
+      a.setAttribute("href", it.href);
+      a.setAttribute("title", it.title);
+      a.innerHTML = '<span class="od-ico" aria-hidden="true">' + it.ico + '</span>' +
+        '<span class="od-rot">' + it.rot + '</span>';
+      links.appendChild(a);
     }
-    if (links.querySelector('a[href="/admin"]')) return;
-    var a = document.createElement("a");
-    a.setAttribute("href", "/admin");
-    a.setAttribute("title", "Admin");
-    a.innerHTML = '<span class="od-ico" aria-hidden="true">🛡️</span>' +
-      '<span class="od-rot">Admin</span>';
-    links.appendChild(a);
   }
 
   // 29/10, pedido do dono: "o botão rádio dentro do menu admin não está

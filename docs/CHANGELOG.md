@@ -12,6 +12,38 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Menu do site só público (itens admin no painel) + Bearer no Marketplace (sem bump) 🜄 (2026-12-16, 44ª parte)
+
+**Origem:** trabalho pendente encontrado na árvore (origem não identificada,
+timestamps de 16/12 21h54–22h13) a partir das queixas do dono: *"marketplace
+... legado curadoria e outros estou vendo no menu do site"* e falha ao carregar
+catálogo no Marketplace com sessão de login; validado e fechado nesta sessão
+(Antigravity CLI — Gemini 4 Hydrogen).
+
+- **Menu do site só público (`site/od-nav.js`):** removidos `BLOCO_ADMIN`,
+  `acessoAdmin`, `acessoHomebox` e `acessoBarra`. Mesmo logado como admin, o
+  menu do site (⋮ e barra lateral) exibe apenas âncoras da home, páginas
+  públicas em A-Z, `Painel` (`/dashboard`) e CTA `Baixar APK` (`#download`).
+- **Menu administrativo concentrado no painel (`site/admin.js`):**
+  `lateralAdmin()` passa a montar os 5 itens administrativos (antes de
+  outros acréscimos na barra do painel/chat/admin): **Homebox** (`/homebox`),
+  **Curadoria** (`/radio-curadoria`), **Legado** (`/legado`), **Marketplace**
+  (`/marketplace`) e **Admin** (`/admin`, sempre por último).
+- **Sessão no Marketplace (`site_admin/marketplace.html`):** `fetchJson` passa
+  a enviar `Authorization: Bearer <od_session_token>` além de `X-API-Key` —
+  sem o `Bearer`, `/admin/marketplace/*` respondia `401` para quem logou pelo
+  `/chat` (sem chave manual) e exibia "Erro ao carregar catálogo".
+- **Testes (`tests/test_api.py`, `tests/test_portal_ferramentas.py`):**
+  `test_site_painel_no_menu_e_admin_so_no_painel`,
+  `test_menu_no_node_dono_so_publico_sem_itens_admin`,
+  `test_menu_do_site_do_admin_so_publico_mais_painel`,
+  `test_homebox_no_menu_so_para_o_dono` e guarda nova
+  **`test_catalogo_abre_com_sessao_do_admin`** (login real no `/auth/login` +
+  `GET /admin/marketplace/catalogo` com `Bearer` → `200`).
+- **Provas:** `node --check` em `site/admin.js` e `site/od-nav.js` OK;
+  `tests/test_api.py` + `tests/test_portal_ferramentas.py` **275 passed**;
+  suíte completa **6573 passed, 17 skipped** (339,53 s, exit 0).
+
 ## [1.48.1] — Marketplace movido para a área admin (/marketplace) (sem bump) 🜄 (2026-12-16, 43ª parte)
 
 **Origem:** ordem do dono (16/12): *"se marketplace é admin, esta no local

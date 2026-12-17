@@ -166,6 +166,12 @@ function apiKey() {
 
 async function fetchJson(url, opts = {}) {
   const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  // 16/12: o login do chat guarda a SESSÃO em od_session_token (Bearer);
+  // od_api_key só existe no modo chave. Sem o Bearer, /admin/marketplace/*
+  // respondia 401 e a página dizia "Erro ao carregar catálogo".
+  let token = '';
+  try { token = localStorage.getItem('od_session_token') || ''; } catch (e) {}
+  if (token) headers['Authorization'] = 'Bearer ' + token;
   const key = apiKey();
   if (key) headers['X-API-Key'] = key;
   const resp = await fetch(url, { ...opts, headers, credentials: 'include' });

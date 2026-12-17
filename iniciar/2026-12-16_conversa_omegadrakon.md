@@ -522,3 +522,24 @@ Nicky, Verificar peça — aguardando o dono apontar.
 - **Feito:** (1) `git mv site/marketplace.html site_admin/marketplace.html` (com `noindex`), link do Marketplace fora dos rodapés de `site/` e `site_admin/` e do template `tools/gerar_ecossistema.py`; (2) rota `GET /marketplace` com o gate do Legado — `_legado_admin_gate(rota)` parametrizado: anônimo → 302 `/chat?next=/marketplace`, conta comum → 302 `/site`, admin → página; `/site/marketplace.html` 404; `/marketplace` em `PAGE_PATHS`, `AUTH_EXEMPT_PATHS` e na allowlist do `?next` do `/chat`; (3) `site/od-nav.js`: Marketplace fora do MENU público (15 itens canônicos) e no `BLOCO_ADMIN` (ícone 🏪), ordem Curadoria → Homebox → Legado → Marketplace → Painel → Admin → Baixar APK (logado); (4) testes ajustados + guarda nova `test_marketplace_e_administrativo_e_nao_publico`; varredura de variáveis CSS inexistentes agora cobre `site_admin/`.
 - **Provas:** `test_api.py` **244 passed**; suíte completa **6572 passed / 17 skipped** (273,32 s, exit 0); commit `bcd028f`; restart verde (`od-core` MainPID **360795**, `NRestarts=0`, `/health` up); ao vivo `/site/marketplace.html` **404** e `/marketplace` anônimo **302 → `/chat?next=/marketplace`**; `site_admin/marketplace.html` 18247 bytes. O 200 para admin foi provado no teste novo com sessão real (não repetido ao vivo). Não houve mudança visual de CSS, então não tirei screenshot novo.
 - **Registros:** `docs/CHANGELOG.md` (43ª, sem bump), TODO §9, PENDENCIAS nº 9/13, `session.json` (`marketplace_area_admin_2026_12_16`), `ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram. **Próximas do menu (A-Z): ProtoMaps, Rádio Nicky, Verificar peça.**
+
+## §17 — "leia iniciar" — retomada + árvore suja encontrada (22h21)
+
+- **Ordem do dono:** *"leia iniciar"* (regra 3). Nenhuma mudança de código — leitura, medição e registro. **Autor:** Antigravity CLI (Gemini 4 Hydrogen).
+- **Estado medido:**
+  - `brief_multi_ia.py`: versão `1.48.1` · `HEAD == origin/master == 6abe134` · **árvore suja com 5 arquivos** (`site/admin.js`, `site/od-nav.js`, `site_admin/marketplace.html`, `tests/test_api.py`, `tests/test_portal_ferramentas.py`), timestamps 21h54–22h13.
+  - Serviços: `od-core` **active** (MainPID `360795`, `NRestarts=0`), `/health` `ok=True` / `status=up` (**37 checks, 0 não-up**); `od-llm` **active**; `od-migracao-temp` **active**.
+  - `analise/`: **vazia** (regra 22). `txt.txt`: 7214 B (16/12 21:36), só resumos anteriores, sem pedido novo.
+- **Trabalho na árvore suja (regra 24 — origem não identificada, preservado):**
+  - `site/od-nav.js`: remove o bloco admin (`Homebox`, `Curadoria`, `Legado`, `Marketplace`, `Admin`) do menu do site, mantendo apenas páginas públicas + `Painel` + CTA `#download`.
+  - `site/admin.js`: move os 5 itens admin para `lateralAdmin()` (menu do painel).
+  - `site_admin/marketplace.html`: `fetchJson` passa a enviar `Authorization: Bearer <od_session_token>` além de `X-API-Key`.
+  - `tests/test_api.py` e `tests/test_portal_ferramentas.py`: adaptados e com `test_catalogo_abre_com_sessao_do_admin`.
+  - Verificado agora: `node --check` OK em `site/admin.js` e `site/od-nav.js`; `pytest tests/test_api.py tests/test_portal_ferramentas.py` → **275 passed** (37,41 s).
+- **Registros:** `session.json` (`retomada_2026_12_16_2221`), `ATRIBUICOES.md`, esta transcrição. Sem commit nem restart. Aguardando o dono decidir se fechamos/commitamos a árvore suja (com suíte completa) ou qual a próxima ação.
+
+## §18 — Fechamento das 5 alterações da árvore suja (44ª parte, 22h35)
+
+- **Ordem do dono:** *"sim"* (rodar a suíte completa, registrar no `CHANGELOG` e commitar/publicar). **Autor:** origem não identificada (código/testes na árvore) + Antigravity CLI (Gemini 4 Hydrogen — validação, registros e publicação).
+- **Provas:** `node --check` OK nos 2 JS; `tests/test_api.py` + `tests/test_portal_ferramentas.py` **275 passed**; suíte completa **6573 passed, 17 skipped, 18 warnings** em 339,53 s (exit 0).
+- **Registros:** `docs/CHANGELOG.md` (44ª parte, sem bump), `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 13), `iniciar/session.json` (`menu_so_publico_e_marketplace_bearer_2026_12_16`), `iniciar/ATRIBUICOES.md`, `txt.txt`, Telegram. Próximas do menu público (A-Z): `ProtoMaps`, `Rádio Nicky`, `Verificar peça`.
