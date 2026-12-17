@@ -8,7 +8,7 @@
 <link rel="icon" href="/site/favicon.png">
 <link rel="stylesheet" href="/site/od.css">
 </head>
-<body>
+<body class="radio-pub">
 
 <nav>
   <div class="wrap">
@@ -38,27 +38,27 @@
       rádio também toca direto no servidor.</p>
     </div>
 
-    <div class="card" style="text-align:center;padding:32px 20px;">
-      <button id="btnTocar" class="btn btn-primary" style="font-size:1.05rem;padding:14px 32px;">&#9654;&nbsp; Ouvir ao vivo</button>
-      <p id="status" style="margin:16px 0 0;color:var(--muted);font-size:.9rem;">Parado — 192 kb/s · 44,1 kHz · MPEG</p>
-      <p style="margin:8px 0 0;color:var(--muted);font-size:.82rem;">O som mora no menu lateral: ele atravessa a troca de página e continua
+    <div class="card rd-player">
+      <button id="btnTocar" class="btn btn-primary">&#9654;&nbsp; Ouvir ao vivo</button>
+      <p id="status">Parado — 192 kb/s · 44,1 kHz · MPEG</p>
+      <p class="rd-dica">O som mora no menu lateral: ele atravessa a troca de página e continua
       no seu lugar em qualquer tela.</p>
     </div>
 
     <!-- Item 1 (01/11): Tocando agora — lê /api/radio/agora a cada 15 s
          (agora + curiosidade do acervo.db + últimas do tocadas.txt). -->
-    <div class="card" id="agoraCard" style="margin-top:24px;padding:24px 20px;text-align:center;">
+    <div class="card" id="agoraCard">
       <div class="kicker">Tocando agora</div>
-      <div id="agoraMusica" style="font-size:1.12rem;font-weight:600;margin-top:10px;">Carregando…</div>
-      <div id="agoraCurio" style="color:var(--muted);margin-top:8px;font-size:.92rem;max-width:62ch;margin-left:auto;margin-right:auto;"></div>
-      <div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:.88rem;">
+      <div id="agoraMusica">Carregando…</div>
+      <div id="agoraCurio"></div>
+      <div class="rd-meta">
         <span id="agoraProxima">Próxima: —</span>
         <span id="agoraOuvintes">—</span>
       </div>
-      <div id="agoraUltimas" style="margin-top:18px;text-align:left;max-width:56ch;margin-left:auto;margin-right:auto;"></div>
+      <div id="agoraUltimas"></div>
     </div>
 
-    <div class="grid g3" style="margin-top:24px;">
+    <div class="grid g3 rd-cards">
       <div class="card">
         <div class="num">No ar</div>
         <h3>Estação Nicky</h3>
@@ -136,6 +136,7 @@
   function pintar(estado) {
     var e = estado || (window.odRadio && window.odRadio.estado()) || 'parado';
     btn.innerHTML = ICONE[e] || ICONE.parado;
+    status.className = 'is-' + e;
     status.textContent = TEXTO[e] || TEXTO.parado;
   }
 
@@ -181,9 +182,9 @@
     var u = d.ultimas || [];
     if (!u.length) { el('agoraUltimas').innerHTML = ''; return; }
     var html = '<div class="kicker">Últimas tocadas</div>' +
-      '<ol style="margin:8px 0 0;padding-left:20px;color:var(--muted);font-size:.88rem;line-height:1.7;">';
+      '<ol class="rd-ultimas">';
     for (var i = 0; i < u.length; i++) {
-      html += '<li>' + esc(u[i].hora) + ' · ' + esc(u[i].nome) + '</li>';
+      html += '<li><span class="rd-hora">' + esc(u[i].hora) + '</span> · ' + esc(u[i].nome) + '</li>';
     }
     el('agoraUltimas').innerHTML = html + '</ol>';
   }

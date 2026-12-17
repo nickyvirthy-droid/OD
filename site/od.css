@@ -914,3 +914,41 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
 .protomaps .maplibregl-ctrl-attrib-button {
   background-color: rgba(17, 17, 17, .88); filter: invert(1);
 }
+
+/* --- Rádio Nicky pública (16/12) ----------------------------------------- */
+.radio-pub .rd-player { text-align: center; padding: 32px 20px; }
+.radio-pub #btnTocar {
+  font-size: 1.05rem; padding: 14px 32px; border: 0; cursor: pointer;
+  box-shadow: 0 0 18px var(--sombra-azul);
+}
+.radio-pub #btnTocar:hover { background: var(--azul-hover); filter: none; }
+.radio-pub #status { margin: 16px 0 0; color: var(--texto-dim); font-size: .9rem; }
+.radio-pub #status.is-tocando { color: var(--sucesso); font-weight: 500; }
+.radio-pub #status.is-retomar { color: var(--aviso); }
+.radio-pub #status.is-erro { color: var(--erro); }
+.radio-pub .rd-dica { margin: 8px 0 0; color: var(--muted); font-size: .82rem; }
+.radio-pub #agoraCard { margin-top: 24px; padding: 24px 20px; text-align: center; }
+.radio-pub #agoraMusica {
+  font-size: 1.12rem; font-weight: 600; margin-top: 10px; color: var(--branco);
+}
+.radio-pub #agoraCurio {
+  color: var(--texto-dim); margin-top: 8px; font-size: .92rem;
+  max-width: 62ch; margin-left: auto; margin-right: auto;
+}
+.radio-pub .rd-meta {
+  display: flex; gap: 18px; justify-content: center; flex-wrap: wrap;
+  margin-top: 12px; font-size: .88rem;
+}
+.radio-pub #agoraProxima { color: var(--verde); }
+.radio-pub #agoraOuvintes { color: var(--laranja); }
+.radio-pub #agoraUltimas {
+  margin-top: 18px; text-align: left; max-width: 56ch;
+  margin-left: auto; margin-right: auto;
+}
+.radio-pub .rd-ultimas {
+  margin: 8px 0 0; padding-left: 20px; color: var(--texto-dim);
+  font-size: .88rem; line-height: 1.7;
+}
+.radio-pub .rd-ultimas .rd-hora { color: var(--ciano); font-weight: 500; }
+.radio-pub .rd-cards { margin-top: 24px; }
+.radio-pub .card p + p { margin-top: 10px; }

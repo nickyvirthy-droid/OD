@@ -12,6 +12,30 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Rádio Nicky pública nas cores do sistema e status semântico (sem bump) 🜄 (2026-12-16, 46ª parte)
+
+**Origem:** fila das páginas do menu público em A-Z (dono: *"ok, vamos a
+proxima pagina"* + *"coloque proxima em verde e ouvintes em laranja"*); autor
+**Antigravity CLI (Gemini 4 Hydrogen)**.
+
+- **Bloco `.radio-pub` (`site/radio.html` + `site/od.css`):** `<body
+  class="radio-pub">` com remoção dos `style=` inline da página e das listas.
+- **Card *Tocando agora* (`#agoraCard`):** título `#agoraMusica` em Branco
+  Técnico (`--branco`), curiosidade `#agoraCurio` em `--texto-dim`,
+  **`#agoraProxima` em Verde (`--verde` `#00D47E`)** e **`#agoraOuvintes`
+  em Laranja (`--laranja` `#FF6B00`)** conforme escolha do dono; horários das
+  *Últimas tocadas* (`.rd-hora`) em Ciano (`--ciano`).
+- **Status do player (`#status`):** `pintar(estado)` passa a aplicar
+  `is-<estado>` (`is-tocando` em `--sucesso`, `is-retomar` em `--aviso`,
+  `is-erro` em `--erro`) além do texto. `#btnTocar` ganha brilho azul
+  (`--sombra-azul`).
+- **Guarda (`tests/test_api.py`):**
+  `test_radio_publica_distingue_tocando_agora_e_status_por_cor`.
+- **Provas:** `tests/test_api.py` + `tests/test_radio_pro.py` **308 passed**
+  (21,03 s); suíte completa **6575 passed, 17 skipped** (287,94 s, exit 0);
+  Chrome headless 1360×900 com `Próxima` em `rgb(0, 212, 126)`, `Ouvintes` em
+  `rgb(255, 107, 0)` e curiosidade em `rgb(184, 190, 200)`.
+
 ## [1.48.1] — ProtoMaps nas cores do sistema, controles escuros e header alinhado (sem bump) 🜄 (2026-12-16, 45ª parte)
 
 **Origem:** fila das páginas do menu público em A-Z (dono: *"protomaps"*);

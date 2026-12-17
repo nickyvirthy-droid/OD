@@ -9967,5 +9967,27 @@
     ],
     "estado": "entregue",
     "next": "Proximas paginas do menu publico em A-Z: Radio Nicky, Verificar peca. Aguardando o dono apontar."
+  },
+  "radio_publica_cores_sistema_2026_12_16": {
+    "updated_at": "2026-12-16T23:06:00-03:00",
+    "autor": "Antigravity CLI (Gemini 4 Hydrogen)",
+    "pedido": "Dono (16/12): \"ok, vamos a proxima pagina\" (Radio Nicky) + \"coloque proxima em verde e ouvintes em laranja\".",
+    "feito": "1) site/radio.html + site/od.css: <body class=\"radio-pub\"> e bloco .radio-pub no od.css, removendo style= inline da pagina e das listas. 2) Card Tocando agora: #agoraMusica em Branco Tecnico (--branco), #agoraCurio em --texto-dim, #agoraProxima em Verde (--verde #00D47E), #agoraOuvintes em Laranja (--laranja #FF6B00), horarios das Ultimas tocadas (.rd-hora) em Ciano (--ciano). 3) #status do player recebe classe semantica is-<estado> (is-tocando em --sucesso, is-retomar em --aviso, is-erro em --erro) e #btnTocar ganha brilho azul (--sombra-azul). 4) Guarda nova em tests/test_api.py: test_radio_publica_distingue_tocando_agora_e_status_por_cor.",
+    "provas": {
+      "testes_focados": "pytest tests/test_api.py tests/test_radio_pro.py -> 308 passed (21.03s)",
+      "suite_completa": "pytest -> 6575 passed, 17 skipped, 18 warnings in 287.94s (0:04:47), exit 0",
+      "chrome_headless": "1360x900 ao vivo em /site/radio.html#agoraCard: Proxima rgb(0, 212, 126), Ouvintes rgb(255, 107, 0), curiosidade rgb(184, 190, 200)"
+    },
+    "registros": [
+      "docs/CHANGELOG.md (46a parte, sem bump)",
+      "docs/ANALISE_SISTEMA_TODO.md (9)",
+      "docs/PENDENCIAS.md (13)",
+      "iniciar/session.json",
+      "iniciar/ATRIBUICOES.md",
+      "iniciar/2026-12-16_conversa_omegadrakon.md (20)",
+      "txt.txt"
+    ],
+    "estado": "entregue",
+    "next": "Ultima pagina restante do menu publico em A-Z: Verificar peca (e confirmar se o dono quer a mesma troca verde/laranja no #agoraCard da /radio-pro)."
   }
 }

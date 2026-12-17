@@ -1030,6 +1030,18 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       headless conferido (`rgb(0, 212, 126)` offline, zero sobreposição);
       `test_api` + `test_mapa_glyphs` **257 passed**; suíte **6574 passed / 17
       skipped**. **Próximas do menu (A-Z): Rádio Nicky, Verificar peça.**
+      **16/12 (46ª) — Rádio Nicky pública nas cores do sistema** (dono:
+      *"ok, vamos a proxima pagina"* + *"coloque proxima em verde e ouvintes
+      em laranja"*; **Antigravity CLI — Gemini 4 Hydrogen**): `<body
+      class="radio-pub">` + bloco `.radio-pub` no `od.css`, remoção dos
+      `style=` inline, `#agoraMusica` em `--branco`, curiosidade em
+      `--texto-dim`, `#agoraProxima` em `--verde` (`#00D47E`), `#agoraOuvintes`
+      em `--laranja` (`#FF6B00`), horários de *Últimas tocadas* em `--ciano`,
+      e `#status` semântico (`is-tocando`/`is-retomar`/`is-erro`). Guarda nova
+      `test_radio_publica_distingue_tocando_agora_e_status_por_cor`; Chrome
+      headless conferido (`rgb(0, 212, 126)` / `rgb(255, 107, 0)`); `test_api`
+      + `test_radio_pro` **308 passed**; suíte **6575 passed / 17 skipped**.
+      **Próxima do menu (A-Z): Verificar peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

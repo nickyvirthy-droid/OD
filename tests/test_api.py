@@ -3062,6 +3062,23 @@ setTimeout(() => {
         assert ".protomaps .maplibregl-ctrl-scale" in css
         assert ".protomaps #modoMapa.is-offline { color: var(--sucesso); }" in css
 
+    def test_radio_publica_distingue_tocando_agora_e_status_por_cor(self) -> None:
+        """16/12: Rádio Nicky pública usa bloco .radio-pub no od.css, distingue
+        curiosidade (--texto-dim), Próxima (--verde) e ouvintes (--laranja)
+        por ordem do dono, e aplica cores semânticas no #status."""
+        raiz = Path(__file__).resolve().parents[1]
+        pagina = (raiz / "site" / "radio.html").read_text(encoding="utf-8")
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        assert '<body class="radio-pub">' in pagina
+        assert 'class="card rd-player"' in pagina
+        assert "status.className = 'is-' + e;" in pagina
+        assert ".radio-pub #agoraCurio" in css and "color: var(--texto-dim);" in css
+        assert ".radio-pub #agoraProxima { color: var(--verde); }" in css
+        assert ".radio-pub #agoraOuvintes { color: var(--laranja); }" in css
+        assert ".radio-pub #status.is-tocando { color: var(--sucesso);" in css
+        assert ".radio-pub #status.is-retomar { color: var(--aviso); }" in css
+        assert ".radio-pub #status.is-erro { color: var(--erro); }" in css
+
 
 def test_servidor_tem_fila_de_listen_maior_que_o_padrao():
     """F3 (10/11): com request_queue_size=5 (padrão do socketserver) uma
