@@ -64,7 +64,6 @@
     { href: '/site/avatares.html', rot: 'Avatares' },
     { href: '/chat', rot: 'Chat' },
     { href: '/site/loja.html', rot: 'Loja' },
-    { href: '/site/marketplace.html', rot: 'Marketplace' },
     { href: '/site/protomaps.html', rot: 'ProtoMaps' },
     { href: '/site/radio.html', rot: 'Rádio Nicky' },
     { href: '/site/verificacao.html', rot: 'Verificar peça' },
@@ -207,7 +206,7 @@
     '/site/radio.html': '📻', '/radio-pro': '📻',
     '/radio-curadoria': '🎛️',
     '/site/historico.html': '🕰️', '/site/index.html': '🐉',
-    '/site/marketplace.html': '🏪', '/legado': '📜',
+    '/marketplace': '🏪', '/legado': '📜',
     '/site': '🌐', '/dashboard': '🖥️', '/chat': '💬',
     '/admin': '🛡️', '/homebox': '📦'
   };
@@ -310,7 +309,7 @@
      NUNCA some por causa da posição. */
   var BLOCO_ADMIN = {
     '/dashboard': 1, '/homebox': 1, '/radio-curadoria': 1,
-    '/legado': 1, '/admin': 1
+    '/legado': 1, '/marketplace': 1, '/admin': 1
   };
   function normalizar(texto) {
     return String(texto || '').toLowerCase()
@@ -393,9 +392,14 @@
     // público"*): saiu do MENU público e entra só para admin, no BLOCO
     // ADMIN separado do público.
     acessoInserir(document.getElementById('navPanel'), '/legado', 'Legado');
+    // Marketplace (16/12, ordem do dono: *"se marketplace é admin, esta
+    // no local errado, transfira para a cessão admin"*): saiu do MENU
+    // público e entra só para admin, no BLOCO ADMIN separado do público.
+    acessoInserir(document.getElementById('navPanel'), '/marketplace', 'Marketplace');
     acessoInserir(document.getElementById('navPanel'), '/admin', 'Admin', true);
     acessoBarra('/radio-curadoria', 'Curadoria');
     acessoBarra('/legado', 'Legado');
+    acessoBarra('/marketplace', 'Marketplace');
     acessoBarra('/admin', 'Admin', null, true);
   }
 

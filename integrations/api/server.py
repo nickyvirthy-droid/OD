@@ -176,7 +176,13 @@ PAGE_PATHS = frozenset({"/", "/chat", "/dashboard", "/admin", "/site", "/site/{f
                         # administrativo e não público"*): mesma régua —
                         # gate de sessão + papel admin no handler; arquivo
                         # em site_admin/, fora do site público.
-                        "/legado"})
+                        "/legado",
+                        # Marketplace (16/12, ordem do dono: *"se
+                        # marketplace é admin, esta no local errado,
+                        # transfira para a cessão admin"*): mesma régua
+                        # do Legado — gate de sessão + papel admin no
+                        # handler; arquivo em site_admin/.
+                        "/marketplace"})
 
 # Endpoints que NÃO passam pela chave mesmo com auth_all ligado: o fluxo de
 # autenticação em si (register/login), a conversa ANÔNIMA (quem só quer
@@ -212,6 +218,9 @@ AUTH_EXEMPT_PATHS = frozenset(
      # Legado (16/12, ordem do dono): página administrativa — o gate
      # (sessão + papel admin) é do handler; o markdown também.
      "/legado", "/legado/consolidado.md",
+     # Marketplace (16/12, ordem do dono): página administrativa — o
+     # gate (sessão + papel admin) é do handler; opera por cookie.
+     "/marketplace",
      # Curadoria do acervo (17/11): mesma régua da área do ouvinte — o
      # gate (sessão do dono + papel admin) é do handler, no dispatch não
      # há header (a página /radio-pro opera por cookie).
@@ -368,7 +377,7 @@ class APIConfig:
     # Marketplace de plugins (E1, 09/11): core.marketplace.MarketplaceService
     # — catálogo assinado, reviews e instalação. **Faltava este campo**: as
     # rotas /admin/marketplace/* liam `config.marketplace` e, sem o atributo,
-    # respondiam 503 para sempre (a página site/marketplace.html e o app
+    # respondiam 503 para sempre (a página site_admin/marketplace.html e o app
     # ficavam sem catálogo). None = marketplace fora (503).
     marketplace: Optional[Any] = None
     # Ferramentas do stack Nômade (DECISÃO FINAL, 2026-10-15):
@@ -462,6 +471,10 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # (legado_consolidado.md) segue a mesma régua.
     ("GET", "/legado", "legado_page", False),
     ("GET", "/legado/consolidado.md", "legado_md", False),
+    # Marketplace (16/12, ordem do dono: "se marketplace é admin, esta no
+    # local errado, transfira para a cessão admin"): saiu de /site/ e mora
+    # em site_admin/; gate de sessão + papel admin dentro do handler.
+    ("GET", "/marketplace", "marketplace_page", False),
     # Homebox pelo site (ordem do dono, 30/11): atalho do inventário a
     # partir do /site. auth=False pelo mesmo motivo do portário — o gate
     # é a SESSÃO de dono dentro do handler (navegador não manda header).
@@ -5062,7 +5075,6 @@ _CHAT_PAGE_HTML = """<!doctype html>
       <a href="/site#historico">Histórico</a>
       <a href="/site/protomaps.html">ProtoMaps</a>
       <a href="/site/loja.html">Loja</a>
-      <a href="/site/marketplace.html">Marketplace</a>
       <a href="/site/verificacao.html">Verificar peça</a>
       <a href="/site/avatares.html">Avatares</a>
       <a href="/chat">Chat</a>
@@ -5827,6 +5839,7 @@ $("enter").onclick = async () => {
     if (proximo && (proximo.startsWith("/f/")
                     || proximo === "/homebox"
                     || proximo === "/legado"
+                    || proximo === "/marketplace"
                     || proximo === "/radio-curadoria")) {
       location.replace(proximo); return;
     }
@@ -5897,6 +5910,7 @@ async function tryAutoLogin() {
         if (proximoBoot && (proximoBoot.startsWith("/f/")
                             || proximoBoot === "/homebox"
                             || proximoBoot === "/legado"
+                            || proximoBoot === "/marketplace"
                             || proximoBoot === "/radio-curadoria")) {
           location.replace(proximoBoot); return;
         }
@@ -6954,19 +6968,21 @@ class APIHandler(BaseHTTPRequestHandler):
             return
         self._serve_site_file("radio-curadoria.html", DEFAULT_SITE_ADMIN_DIR)
 
-    def _legado_admin_gate(self) -> bool:
-        """Gate do Legado (16/12/2026, ordem do dono: *"legado é
-        administrativo e não público"*): página interna, como as do Google.
+    def _legado_admin_gate(self, rota: str = "/legado") -> bool:
+        """Gate das páginas administrativas do dono (Legado 16/12, ordem
+        do dono: *"legado é administrativo e não público"*; Marketplace
+        16/12, *"se marketplace é admin, esta no local errado, transfira
+        para a cessão admin"*): página interna, como as do Google.
 
         False quando já respondeu:
-          * sem sessão → 302 /chat?next=/legado (login de verdade; o
+          * sem sessão → 302 /chat?next=<rota> (login de verdade; o
             ?next devolve o dono à página);
           * logado SEM papel admin → 302 /site (a casa pública, sem loop);
           * admin → segue.
         """
         if not self._sessao_do_ouvinte():
             self.send_response(302)
-            self.send_header("Location", "/chat?next=/legado")
+            self.send_header("Location", "/chat?next=" + rota)
             self.send_header("Content-Length", "0")
             self.end_headers()
             return False
@@ -6989,6 +7005,19 @@ class APIHandler(BaseHTTPRequestHandler):
         if not self._legado_admin_gate():
             return
         self._serve_site_file("legado_consolidado.md", DEFAULT_SITE_ADMIN_DIR)
+
+    def marketplace_page(self) -> None:
+        """GET /marketplace — Marketplace (administrativo) em
+        site_admin/marketplace.html.
+
+        Ordem do dono (16/12): *"se marketplace é admin, esta no local
+        errado, transfira para a cessão admin"*. A página usa as rotas
+        /admin/marketplace/* (exigem admin), então vive em site_admin/ e
+        o gate é o mesmo do Legado: sem sessão → login; conta comum →
+        /site; admin → o HTML."""
+        if not self._legado_admin_gate("/marketplace"):
+            return
+        self._serve_site_file("marketplace.html", DEFAULT_SITE_ADMIN_DIR)
 
     def api_radio_pro_dados(self) -> None:
         """GET /api/radio/pro/dados — o que a área do ouvinte mostra.

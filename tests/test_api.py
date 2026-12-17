@@ -169,7 +169,7 @@ class TestAPIRoutes:
         30/11) + religação das ferramentas Nômade (/api/nomad/estado e
         /api/nomad/religar, 30/11) + curadoria do acervo em página
         própria (/radio-curadoria, 16/12)."""
-        assert len(ROUTES) == 166
+        assert len(ROUTES) == 167
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -191,6 +191,8 @@ class TestAPIRoutes:
             ("GET", "/radio-curadoria"),
             # Legado (16/12, ordem do dono): administrativo, gate no handler.
             ("GET", "/legado"), ("GET", "/legado/consolidado.md"),
+            # Marketplace (16/12, ordem do dono): administrativo, gate no handler.
+            ("GET", "/marketplace"),
             # Homebox pelo site (30/11): mesmo portão do portário.
             ("GET", "/homebox"),
             # Foto → identificar → cadastrar (pendência nº 4, 08/12).
@@ -482,6 +484,7 @@ class TestAPIRoutes:
             ("GET", "/radio-curadoria"),
             # Legado (16/12, ordem do dono): administrativo, gate no handler.
             ("GET", "/legado"), ("GET", "/legado/consolidado.md"),
+            ("GET", "/marketplace"),
             # Homebox pelo site (30/11): gate de dono dentro do handler.
             ("GET", "/homebox"),
             ("GET", "/api/radio/pro/dados"),
@@ -1060,7 +1063,9 @@ class TestTemaFixoEscuro:
         raiz = self._raiz()
         css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
         definidas = set(re.findall(r"(--[a-z0-9-]+)\s*:", css))
-        for pagina in sorted((raiz / "site").glob("*.html")):
+        paginas = sorted((raiz / "site").glob("*.html")) + \
+            sorted((raiz / "site_admin").glob("*.html"))
+        for pagina in paginas:
             html = pagina.read_text(encoding="utf-8")
             definidas_pagina = set(re.findall(r"(--[a-z0-9-]+)\s*:", html))
             usadas = set(re.findall(r"var\((--[a-z0-9-]+)", html))
@@ -2074,10 +2079,12 @@ setTimeout(() => {
         assert barra.index("/chat") < barra.index("/radio-curadoria")
         assert menu.index("/radio-curadoria") < menu.index("/homebox")
         assert menu.index("/homebox") < menu.index("/legado")
-        assert menu.index("/legado") < menu.index("/dashboard")
+        assert menu.index("/legado") < menu.index("/marketplace")
+        assert menu.index("/marketplace") < menu.index("/dashboard")
         assert barra.index("/radio-curadoria") < barra.index("/homebox")
         assert barra.index("/homebox") < barra.index("/legado")
-        assert barra.index("/legado") < barra.index("/dashboard")
+        assert barra.index("/legado") < barra.index("/marketplace")
+        assert barra.index("/marketplace") < barra.index("/dashboard")
         # Admin: ÚLTIMO da navegação nos DOIS, antes do CTA "Baixar APK"
         assert menu.index("/dashboard") < menu.index("/admin")
         assert menu.index("/radio-curadoria") < menu.index("/admin")
@@ -2089,6 +2096,8 @@ setTimeout(() => {
         assert [i for i in saida["itens"]
                 if i["href"] == "/radio-curadoria"][0]["ico"] == "🎛️"
         assert [i for i in saida["itens"] if i["href"] == "/legado"][0]["ico"] == "📜"
+        assert [i for i in saida["itens"]
+                if i["href"] == "/marketplace"][0]["ico"] == "🏪"
         # UMA ida à /auth/me (sessaoIniciar — a do tema saiu com o
         # tema fixo escuro)
         assert saida["auth_me"] == 1
@@ -2113,13 +2122,13 @@ setTimeout(() => {
         # públicas em A-Z
         assert idx["/site#marca"] < idx["/site#sobre"] < idx["/site/avatares.html"]
         publicas = ["/site/avatares.html", "/chat", "/site/loja.html",
-                    "/site/marketplace.html", "/site/protomaps.html",
+                    "/site/protomaps.html",
                     "/radio-pro", "/site/verificacao.html"]
         for a, b in zip(publicas, publicas[1:]):
             assert idx[a] < idx[b], (a, b, menu)
         # bloco admin separado: só depois da última página pública
         admin_bloco = ["/radio-curadoria", "/homebox", "/legado",
-                       "/dashboard", "/admin"]
+                       "/marketplace", "/dashboard", "/admin"]
         assert idx[publicas[-1]] < idx[admin_bloco[0]], menu
         for a, b in zip(admin_bloco, admin_bloco[1:]):
             assert idx[a] < idx[b], (a, b, menu)
@@ -2147,6 +2156,8 @@ setTimeout(() => {
         assert "/admin" not in menu and "/admin" not in barra
         # Legado (16/12): administrativo — anônimo também não vê
         assert "/legado" not in menu and "/legado" not in barra
+        # Marketplace (16/12): administrativo — anônimo também não vê
+        assert "/marketplace" not in menu and "/marketplace" not in barra
         # nem o Homebox: link que só abre em casa não é oferecido ao anônimo
         assert "/homebox" not in menu and "/homebox" not in barra
         # ...e o menu não fez NENHUMA chamada à API só pra decidir isso
@@ -2184,17 +2195,19 @@ setTimeout(() => {
         menu = vazio["menu"]
         assert "/site#marca" in menu and "#marca" not in menu, menu
         assert "/site#download" in menu, menu         # o CTA também é canônico
-        # as órfãs fechadas pela fase 2 estão no menu gerado (Legado saiu
-        # em 16/12: é administrativo, só entra para admin)
-        assert "/site/marketplace.html" in menu
+        # as órfãs fechadas pela fase 2 estão no menu gerado (Legado e
+        # Marketplace saíram em 16/12: são administrativos, só entram para admin)
+        assert "/site/marketplace.html" not in menu
         assert "/legado" not in menu and "/site/legado.html" not in menu
-        # 16 canônicos + Painel injetado (anônimo não ganha Admin/Homebox)
-        assert len(menu) == 17, menu
+        assert "/marketplace" not in menu
+        # 15 canônicos + Painel injetado (anônimo não ganha Admin/Homebox)
+        assert len(menu) == 16, menu
         assert len(menu) == len(set(menu)), menu      # sem duplicado
         # a barra lateral clonou a MESMA lista (primeiro = Marca)
         barra = vazio["barra"]
         assert barra and barra[0] == "/site#marca", barra
         assert "/legado" not in barra and "/site/legado.html" not in barra, barra
+        assert "/marketplace" not in barra
         # 12/12 (pedido do dono, mesmo turno): a ORDEM ficou, mas *"o texto
         # pagina principal e outras paginas está pra mais, não precisa"* —
         # os DOIS menus ficam SEM nenhum rótulo de grupo.
@@ -2208,7 +2221,7 @@ setTimeout(() => {
                     "/site#historico", "/site#pleiade", "/site#sobre"):
             assert anc in idx, anc
         assert idx["/site#sobre"] < idx["/site/loja.html"], barra
-        assert idx["/site/loja.html"] < idx["/site/marketplace.html"], barra
+        assert idx["/site/loja.html"] < idx["/site/protomaps.html"], barra
         assert idx["/site#sobre"] < idx["/chat"] < idx["/site#download"], barra
         # 16/12 (ordem do dono: "separe o publico do admin"): o Painel
         # injetado vive no BLOCO ADMIN, depois da última página pública e
@@ -2219,7 +2232,7 @@ setTimeout(() => {
         landing = self._menu_no_node(tmp_path, False, "vazio", "/site")
         menu_l = landing["menu"]
         assert "#marca" in menu_l and "/site#marca" not in menu_l, menu_l
-        assert len(menu_l) == 17, menu_l
+        assert len(menu_l) == 16, menu_l
 
 
 class TestIconesDoMenuLateral:
@@ -2310,9 +2323,9 @@ class TestIconesDoMenuLateral:
         hrefs = set(re.findall(r"href: '([^']+)'", bloco.group(1)))
         # as órfãs fechadas pela fase 2 estão no menu; Legado saiu do MENU
         # público em 16/12 (administrativo: entra só por acessoAdmin)
-        assert "/site/marketplace.html" in hrefs, hrefs
+        assert "/site/marketplace.html" not in hrefs, hrefs
         assert "/site/legado.html" not in hrefs, hrefs
-        assert len(hrefs) >= 16, len(hrefs)
+        assert len(hrefs) >= 15, len(hrefs)
         assert "rot: 'Baixar APK'" in bloco.group(1)   # o CTA é item, não sobra
         # …e NENHUMA página tem link de menu estático (fonte única) — e
         # desde a fase 4 (12/12) TODAS têm o contêiner: o legado era a
@@ -2334,7 +2347,7 @@ class TestIconesDoMenuLateral:
         if not node:
             return
         hrefs.update(["/dashboard", "/admin", "/homebox", "/radio-curadoria",
-                      "/legado"])
+                      "/legado", "/marketplace"])
         trecho = js[js.index("var ICONES ="):js.index("function lateralItem")]
         import json as _json
         import tempfile as _tempfile
@@ -2377,7 +2390,7 @@ class TestIconesDoMenuLateral:
         itens = re.findall(
             r"\{ href: '([^']+)'(?:, rot: '[^']+')?(?:, cta: true)? \}",
             bloco.group(1))
-        assert len(itens) >= 16, itens
+        assert len(itens) >= 15, itens
         # (c, antes) o CTA "Baixar APK" segue sendo o último item
         assert itens[-1] == "#download", itens[-3:]
         corpo = itens[:-1]
@@ -2401,7 +2414,7 @@ class TestIconesDoMenuLateral:
         assert outras == sorted(outras, key=chave), outras
         assert outras == ["/site/avatares.html", "/chat",
                           "/site/loja.html",
-                          "/site/marketplace.html", "/site/protomaps.html",
+                          "/site/protomaps.html",
                           "/site/radio.html",
                           "/site/verificacao.html"], outras
         # (c) nenhum rótulo de grupo: a ordem sozinha organiza — e o CTA
@@ -2478,7 +2491,7 @@ class TestIconesDoMenuLateral:
         # o MENU segue curado (não virou lista das 15) — as que estão,
         # estão por decisão da reorganização (fases 1+2)
         no_menu = [p for p in paginas if f"/site/{p}" in menu]
-        assert len(no_menu) == 6, no_menu
+        assert len(no_menu) == 5, no_menu
 
     def test_icone_do_painel_igual_ao_do_site(self) -> None:
         """Os itens compartilhados (Painel/Chat/Site/Admin/Curadoria) falam
@@ -3000,7 +3013,7 @@ setTimeout(() => {
         if not node:
             return
         pagina = (Path(__file__).resolve().parents[1]
-                  / "site" / "marketplace.html").read_text(encoding="utf-8")
+                  / "site_admin" / "marketplace.html").read_text(encoding="utf-8")
         achado = pagina.split("<script>", 1)[1].rsplit("</script>", 1)[0]
         with _tempfile.NamedTemporaryFile(
                 "w", suffix=".mjs", delete=False, encoding="utf-8") as f:
@@ -3526,6 +3539,58 @@ class TestPaginasInternasDoDono:
         _s, js, _h = _request(port, "GET", "/chat")
         assert b'proximo === "/legado"' in js
         assert b'proximoBoot === "/legado"' in js
+
+    def test_marketplace_e_administrativo_e_nao_publico(self, serve,
+                                                        tmp_path: Path,
+                                                        monkeypatch) -> None:
+        """16/12/2026 (ordem do dono: *"se marketplace é admin, esta no
+        local errado, transfira para a cessão admin"*): o Marketplace saiu
+        de site/ e mora em site_admin/; a rota /marketplace exige sessão
+        de ADMIN — anônimo cai no login, conta comum cai no /site, admin
+        vê. O endereço antigo /site/marketplace.html deixa de existir."""
+        import urllib.error
+        import urllib.request
+
+        class _SemRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+
+        abre = urllib.request.build_opener(_SemRedirect)
+
+        def pedir(rota: str, token: str = ""):
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}{rota}", method="GET")
+            if token:
+                req.add_header("Authorization", "Bearer " + token)
+            try:
+                with abre.open(req, timeout=10) as r:
+                    return r.status, r.read(), dict(r.headers)
+            except urllib.error.HTTPError as exc:
+                return exc.code, exc.read(), dict(exc.headers)
+
+        monkeypatch.chdir(Path(__file__).resolve().parents[1])
+        srv, toks = self._dono_e_comum(serve, tmp_path)
+        port = srv.bound_port
+        # endereço antigo: 404 para todo mundo
+        st, _, _ = _request(port, "GET", "/site/marketplace.html")
+        assert st == 404, "marketplace ainda está no site público"
+        # rota administrativa
+        st, _, h = pedir("/marketplace")
+        assert st == 302, "marketplace deveria redirecionar o anônimo"
+        assert h.get("location", h.get("Location")) == "/chat?next=/marketplace", h
+        st, _, h = pedir("/marketplace", toks["comum"])
+        assert st == 302, "marketplace deveria fechar a conta comum"
+        assert h.get("location", h.get("Location")) == "/site", h
+        st, body, _ = _request(
+            port, "GET", "/marketplace",
+            headers={"Authorization": "Bearer " + toks["dono"]})
+        assert st == 200, "marketplace deveria abrir para o admin"
+        assert b"Plugin Marketplace" in body
+        assert b'name="robots"' in body and b"noindex" in body
+        # o /chat devolve o ?next=/marketplace depois do login (allowlist)
+        _s, js, _h = _request(port, "GET", "/chat")
+        assert b'proximo === "/marketplace"' in js
+        assert b'proximoBoot === "/marketplace"' in js
 
     def test_dev_local_sem_auth_continua_aberto(self, serve,
                                                 tmp_path: Path) -> None:

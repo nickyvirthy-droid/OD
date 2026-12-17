@@ -12,6 +12,35 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Marketplace movido para a área admin (/marketplace) (sem bump) 🜄 (2026-12-16, 43ª parte)
+
+**Origem:** ordem do dono (16/12): *"se marketplace é admin, esta no local
+errado, transfira para a cessão admin"*.
+
+- `site/marketplace.html` → **`site_admin/marketplace.html`** (`git mv`), com
+  `<meta name="robots" content="noindex">`; link do Marketplace removido dos
+  rodapés de todas as páginas de `site/` e `site_admin/` e do template de
+  `tools/gerar_ecossistema.py`.
+- Rota nova **`GET /marketplace`** (admin): mesmo gate do Legado — sem sessão
+  → 302 `/chat?next=/marketplace`; conta comum → 302 `/site`; admin → a
+  página. O endereço antigo `/site/marketplace.html` não existe mais (404).
+  `_legado_admin_gate` virou parametrizado (`rota="/legado"`) e atende os
+  dois; `/marketplace` entrou em `PAGE_PATHS`, `AUTH_EXEMPT_PATHS` e na
+  allowlist do `?next` do `/chat` (login e boot).
+- Menu (`site/od-nav.js`): Marketplace saiu do MENU público e entrou no
+  `BLOCO_ADMIN` (ícone 🏪, rota `/marketplace`), em A-Z no bloco: Curadoria →
+  Homebox → Legado → **Marketplace** → Painel → Admin → Baixar APK (logado);
+  anônimo: públicas → Painel → Baixar APK.
+- Testes: `ROUTES` 167; **`test_marketplace_e_administrativo_e_nao_publico`**
+  (novo, espelha o do Legado: 404 no endereço antigo, 302 login/conta comum,
+  200 admin com `noindex`, allowlist do `/chat`); menu/bloco admin/A-Z/órfãs
+  ajustados (MENU canônico 15 itens; 5 páginas no menu público); varredura de
+  variáveis CSS inexistentes agora inclui `site_admin/`.
+- Provas: `tests/test_api.py` **244 passed**; suíte completa **6572 passed,
+  17 skipped** (273,32 s, exit 0); restart verde; ao vivo `/site/
+  marketplace.html` 404 e `/marketplace` 302 → `/chat?next=/marketplace`
+  (anônimo); Chrome em `/site/` sem Marketplace no menu público.
+
 ## [1.48.1] — Marketplace nas cores do sistema + cores do site inteiro (todas as páginas) (sem bump) 🜄 (2026-12-16, 42ª parte)
 
 **Origem:** ordem do dono (16/12): *"ok. mesma coisa, ajustar cores. Me

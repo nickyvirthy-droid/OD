@@ -49,7 +49,6 @@ RODAPE = """<footer class="site">
       <a href="/site#historico">Histórico</a>
       <a href="/site/protomaps.html">ProtoMaps</a>
       <a href="/site/loja.html">Loja</a>
-      <a href="/site/marketplace.html">Marketplace</a>
       <a href="/site/verificacao.html">Verificar peça</a>
       <a href="/site/avatares.html">Avatares</a>
       <a href="/chat">Chat</a>

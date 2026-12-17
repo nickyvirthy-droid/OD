@@ -995,6 +995,18 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       guardas novas de var inexistente, cores no od.css e JS do
       marketplace. **Próximas do menu (A-Z): ProtoMaps, Rádio Nicky,
       Verificar peça.**
+      **16/12 (43ª) — Marketplace movido para a área admin** (ordem do
+      dono: *"se marketplace é admin, esta no local errado, transfira para
+      a cessão admin"*): `site/marketplace.html` → `site_admin/
+      marketplace.html` (noindex), rota `/marketplace` com gate de sessão
+      + papel admin (anônimo → `/chat?next=/marketplace`; conta comum →
+      `/site`; admin → página), `/site/marketplace.html` 404, link fora
+      dos rodapés e do template do ecossistema; no `od-nav.js` saiu do
+      MENU público e entrou no `BLOCO_ADMIN` (Curadoria → Homebox →
+      Legado → Marketplace → Painel → Admin). Guarda nova
+      `test_marketplace_e_administrativo_e_nao_publico`; `test_api`
+      **244 passed**; suíte **6572 passed / 17 skipped**. **Próximas do
+      menu (A-Z): ProtoMaps, Rádio Nicky, Verificar peça.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases
