@@ -369,6 +369,27 @@ class TestRotas:
         # …e Verde Sistema continua sendo o --sucesso do sistema
         assert "--sucesso: #00D47E" in css
 
+    def test_area_do_ouvinte_so_tem_os_tres_style_de_cor(self) -> None:
+        """18/12 (fase 5, 52ª): os 24 style= inline da página viraram
+        classes no od.css (`.od-bloco`, `.od-campo`, `.od-grade`…). Ficam
+        só os 3 de cor — contrato de
+        `test_card_tocando_agora_distingue_as_linhas_por_cor`, que lê
+        `color:var()` da linha do HTML. O JS também não escreve mais
+        `style.display` (alterna o atributo `hidden`)."""
+        from integrations.api import server
+
+        pagina = Path(server.__file__).resolve().parents[2] / "site" / "radio-pro.html"
+        html = pagina.read_text(encoding="utf-8")
+        linhas = [l for l in html.splitlines() if 'style="' in l]
+        assert len(linhas) == 3, (
+            "style= alem dos 3 contratuais de cor — o corpo de estilo "
+            "vive em od.css, não na página:")
+        for esperado in ('id="agoraCurio"', 'id="agoraProxima"',
+                         'id="ouvintes"'):
+            assert any(esperado in l for l in linhas), esperado
+        assert "style.display" not in html, (
+            "o JS voltou a escrever style.display — use o atributo hidden")
+
 
 # ---------------------------------------------------------------------------
 #  2ª fonte de letra (lrclib → lyrics.ovh) — ordem do dono 04/11

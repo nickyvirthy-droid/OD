@@ -286,3 +286,52 @@ Abissal ao lado das irmãs "Prevista"). **Restart nenhum.**
 resta **`radio-pro`, só com ordem dele** (regra 26).
 
 ---
+
+## §7 — Fase 5 fecha: radio-pro sem style= inline (52ª parte, 14h05)
+
+**Pedido:** dono — *"agora"* (última da fase 5). Diagnóstico **mostrado
+antes** e opção **A** escolhida: enxugar os `style=`.
+
+**Diagnóstico (medido, antes de mudar):**
+- **Conteúdo completo, 0 lacunas** — badge *"Área do ouvinte · Só para
+  quem tem conta"*, tagline, migalha e os 3 cards (Tocando agora /
+  Letra / Pedido). A **home não menciona rádio nenhuma vez** (medido,
+  nada a espelhar); a rádio pública descreve a área exatamente
+  (*"letra da música e pedido para quem tem conta"*).
+- **Achado estrutural: 24 `style=` inline, o pior do site** (home 6,
+  histórico 4, releases 3). Desmembrado: 3 contrato (as cores da ordem
+  de 16/12 — a guarda lê `color:var()` da linha do HTML), 2 estado do
+  JS (`display:none` do `letraGrade`/`traducaoCol`), 19 presentacionais.
+
+**Mudança (opção A):**
+1. 19 presentacionais → classes novas no `od.css`, bloco `.od-*` na
+   seção `.od-area` (`.od-bloco`, `.od-campo`, `.od-grade`, `.od-pre`,
+   `.od-status`…); `.od-grade[hidden]{display:none}` porque a classe
+   venceria o `[hidden]` do navegador;
+2. os 2 `display:none` → atributo `hidden` (JS alterna `hidden` em 6
+   pontos — `style.display` sumiu do arquivo);
+3. **os 3 de cor ficaram intocados** — contrato de
+   `test_card_tocando_agora_distingue_as_linhas_por_cor`.
+
+**Guarda nova:** `test_area_do_ouvinte_so_tem_os_tres_style_de_cor` —
+trava a página em exatamente 3 `style=` (os ids das cores) e proíbe
+`style.display` no JS.
+
+**Provas:** `test_radio_pro` **62 passed** (+1); guardas críticas
+**4 passed**; `test_api` **253 passed**; suíte `.venv` **6582 passed /
+17 skipped / 0 failed** (269,19 s). Chrome com login (receita CDP do
+`navegador_chrome.md`: sessão do dono emitida no banco do serviço e
+**apagada em seguida**) em 2 cortes — **sem letra** (grade oculta via
+`hidden`) e **com letra** (grade em grid pela classe). Para não culpar a
+mudança pelo menu lateral que cobre a esquerda: `git stash` + corte da
+página antiga = **mesmo menu** (pré-existente do `od-nav.js`).
+**Restart nenhum** (estáticos).
+
+**Registros:** CHANGELOG 52ª (sem bump), TODO §9, PENDENCIAS nº 13,
+`session.json` (`fase5_radio_pro_2026_12_18`), `ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.
+
+**Estado:** **fase 5 COMPLETA — as 5 frentes do ecossistema + `radio-pro`
+fechadas**; próxima fase só com ordem dele (regra 26).
+
+---

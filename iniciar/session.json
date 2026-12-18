@@ -10044,6 +10044,14 @@
     "pedido": "Dono: \"prossiga\" (fila da living, fase 5/regra 26) — pagina ecossistema-nicoly-valentina, diagnostico mostrado antes e opcao A escolhida (aplicar o ID no card Abissal).",
     "feito": "51a parte: pagina MAIS RICA que a home (sigilo OD // NV – SIGIL, formato NV-[COLEÇÃO]-[HASH], micro-gravacao de 2 a 5 mm, 3 colecoes com estados, link ao Registro Mestre); 0 style=, gerador sincronizado, frente destacada na nav. 1 achado: o ID NV-SJ-2026-0001 estava na home (tag do card) e na verificacao (placeholder + exemplo do input) mas NAO na pagina da frente — card Abissal ganhou a tag 'Em criacao · NV-SJ-2026-0001'. Verificado antes: a frase da home que contem o ID nasce colada ao card vizinho (o '→' nao fecha sentenca), nao derruba a guarda de frases. Nota de metodo: um 'EM COMUM' do cotejo era artefato da segmentacao da guarda (comportamento desde a medicao de 12/12, nao achado da pagina). Guarda nova test_ecossistema_nicoly_primeiro_ciclo_com_id. Provas: guardas da fase 5 4 passed + nova 1 passed, test_api 253 passed (+1), suite .venv 6581 passed / 17 skipped / 0 failed (272,71 s), Chrome em 2 cortes. Restart nenhum.",
     "estado": "entregue",
-    "next": "As 5 frentes do ecossistema ESTAO FECHADAS. Da fase 5 so resta radio-pro, so com ordem dele (regra 26)."
+    "next": "As 5 frentes do ecossistema ESTAO FECHADAS. radio-pro saiu na 52a — a fase 5 esta COMPLETA (5 frentes + radio-pro)."
+  },
+  "fase5_radio_pro_2026_12_18": {
+    "updated_at": "2026-12-18T14:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: \"agora\" (ultima da fase 5/regra 26) — pagina radio-pro, diagnostico mostrado antes e opcao A escolhida (enxugar os style= inline).",
+    "feito": "52a parte: conteudo COMPLETO, 0 lacunas (badge, tagline, migalha, 3 cards; a home nao menciona radio — nada a espelhar; a radio publica descreve a area exatamente). Achado: 24 style= inline, o pior do site (home 6, historico 4). 19 presentacionais viraram classes novas no od.css (bloco .od-* na secao .od-area: .od-bloco, .od-campo, .od-grade, .od-pre, .od-status...); 2 display:none viraram atributo hidden (JS alterna hidden, nao mais style.display); os 3 de cor FICARAM — contrato da guarda de 16/12 (test_card_tocando_agora_distingue_as_linhas_por_cor), que le color:var() da propria linha do HTML. Guarda nova test_area_do_ouvinte_so_tem_os_tres_style_de_cor (trava em 3 style= e proibe style.display no JS). Provas: test_radio_pro 62 passed (+1), guardas criticas 4 passed, test_api 253 passed, suite .venv 6582 passed / 17 skipped / 0 failed (269,19 s), Chrome com login (receita CDP — sessao do dono emitida no banco e apagada) em 2 cortes: sem letra (grade oculta) e com letra (grade em grid); corte da pagina antiga via stash confirma que o menu lateral que cobre a esquerda e PRE-EXISTENTE. Restart nenhum (estaticos).",
+    "estado": "entregue",
+    "next": "Fila da fase 5 COMPLETA — 5 frentes do ecossistema + radio-pro fechadas. Proxima fase so com ordem dele (regra 26)."
   }
 }

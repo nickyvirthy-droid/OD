@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Fase 5 fecha: `radio-pro` sem style= inline (24 → 3, só as cores contratuais) (sem bump) 🜄 (2026-12-18, 52ª parte)
+
+**Origem:** fase 5 (regra 26) — ordem do dono *"agora"*; página
+`radio-pro` escolhida e **diagnóstico mostrado antes de mudar**; opção
+**A** escolhida na pergunta (enxugar os `style=`); autor **OpenCode
+(MiMo)**.
+
+- **Diagnóstico (medido):** conteúdo **completo, 0 lacunas** — badge,
+  tagline, migalha e os 3 cards (Tocando agora / Letra / Pedido); a
+  home não menciona rádio (medido), nada a espelhar; a rádio pública
+  descreve a área exatamente (*"letra da música e pedido para quem tem
+  conta"*). **Achado estrutural: 24 `style=` inline, o pior do site**
+  (home 6, histórico 4, releases 3, análise 3).
+- **Mudança:** 19 presentacionais (padding, margin, font-size, borda,
+  flex/grid) viraram classes novas no `od.css` — bloco `.od-*` na
+  seção `.od-area` (`.od-bloco`, `.od-campo`, `.od-grade`, `.od-pre`,
+  `.od-status`…); os 2 `display:none` viraram atributo `hidden` (o JS
+  agora alterna `hidden`, não mais `style.display`); **os 3 de cor
+  ficaram** — contrato de
+  `test_card_tocando_agora_distingue_as_linhas_por_cor` (ordem do dono
+  16/12), que lê `color:var()` da própria linha do HTML.
+- **Guarda nova:** `test_area_do_ouvinte_so_tem_os_tres_style_de_cor`
+  — trava a página em 3 `style=` (só as cores) e proíbe `style.display`
+  no JS; voltar a encher a página derruba a trava.
+- **Provas:** `test_radio_pro` **62 passed** (+1); guardas críticas
+  **4 passed**; `test_api` **253 passed**; suíte `.venv` **6582 passed
+  / 17 skipped / 0 failed** (269,19 s); Chrome com login (receita CDP
+  do `navegador_chrome.md` — sessão do dono emitida no banco e apagada
+  em seguida) em 2 cortes: **sem letra** (grade oculta) e **com letra**
+  (grade em grid). Comparação com o corte da página antiga (stash):
+  o menu lateral que cobre a esquerda é **pré-existente**, não da
+  mudança. **Restart nenhum** (estáticos).
+- **Fila da fase 5: COMPLETA** — as 5 frentes do ecossistema +
+  `radio-pro` fechadas.
+
 ## [1.48.1] — Fase 5: `ecossistema-nicoly-valentina` com o ID do primeiro ciclo — **5 frentes fechadas** (sem bump) 🜄 (2026-12-18, 51ª parte)
 
 **Origem:** fase 5 (regra 26) — fila da living (*"prossiga"*); página

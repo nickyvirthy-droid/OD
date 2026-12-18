@@ -1142,6 +1142,23 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       **253 passed** (+1); suíte **6581 passed / 17 skipped** (272,71 s);
       Chrome em 2 cortes. **As 5 frentes do ecossistema estão fechadas —
       da fase 5 só resta `radio-pro`.**
+      **18/12 (52ª) — `radio-pro` com os style= enxugados: fase 5
+      COMPLETA** (**OpenCode (MiMo)**, ordem *"agora"*, diagnóstico
+      mostrado antes, opção **A** escolhida): conteúdo **completo, 0
+      lacunas** (a home não menciona rádio — nada a espelhar); achado:
+      **24 `style=` inline, o pior do site** → 19 presentacionais viraram
+      classes no `od.css` (bloco `.od-*` na seção `.od-area`), 2
+      `display:none` viraram atributo `hidden` (JS alterna `hidden`) e
+      **os 3 de cor ficaram** (contrato da guarda de 16/12, que lê
+      `color:var()` da linha do HTML). Guarda nova
+      `test_area_do_ouvinte_so_tem_os_tres_style_de_cor` (trava em 3 e
+      proíbe `style.display`); `test_radio_pro` **62 passed** (+1),
+      `test_api` **253 passed**, suíte **6582 passed / 17 skipped**
+      (269,19 s); Chrome com login (receita CDP, sessão emitida e
+      apagada) em 2 cortes — sem letra (grade oculta) e com letra (grade
+      em grid); corte da página antiga (stash) confirma que o menu
+      lateral é pré-existente. **Restart nenhum. Fila da fase 5:
+      COMPLETA — 5 frentes + radio-pro.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

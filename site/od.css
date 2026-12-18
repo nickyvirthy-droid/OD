@@ -626,6 +626,35 @@ blockquote footer { margin-top: 12px; color: var(--muted); font-size: .8rem;
 }
 .od-area audio:focus { outline: none; box-shadow: var(--focus-ring); }
 
+/* Área do ouvinte (/radio-pro) — 18/12 (fase 5): os 24 style= inline da
+   página viraram classes aqui; ficaram na página só os 3 de cor
+   (contrato da guarda de 16/12, que lê color:var() da linha do HTML). */
+.od-bloco { padding: 24px 20px; }
+.od-bloco + .od-bloco { margin-top: 24px; }
+.od-bloco h2 { margin-top: 8px; }
+.od-agora { margin-top: 10px; font-size: 1.12rem; font-weight: 600; }
+.od-curio { margin-top: 10px; font-size: .9rem; line-height: 1.55; }
+.od-proxima { margin-top: 6px; font-size: .9rem; }
+.od-ouvintes { margin-top: 6px; font-size: .88rem; }
+.od-status { color: var(--muted); font-size: .9rem; }
+.od-status-menor { color: var(--muted); font-size: .85rem; margin-top: 8px; }
+.od-status-pedido { color: var(--muted); font-size: .88rem; }
+.od-nota { color: var(--muted); font-size: .9rem; margin-top: 6px; }
+.od-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px; margin-top: 14px; }
+.od-grade[hidden] { display: none; }
+.od-pre { white-space: pre-wrap; font-family: inherit; line-height: 1.6;
+  margin: 8px 0 0; font-size: .98rem; }
+.od-busca-linha { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.od-campo { padding: 10px 12px; border-radius: 8px;
+  border: 1px solid var(--border-lit); background: transparent; color: inherit; }
+.od-campo-busca { flex: 1; min-width: 220px; }
+.od-campo-cheio { width: 100%; margin-top: 12px; }
+.od-lista { width: 100%; margin-top: 12px; padding: 8px; }
+.od-acoes { margin-top: 12px; display: flex; gap: 12px; align-items: center;
+  flex-wrap: wrap; }
+.od-meus-pedidos { margin-top: 16px; font-size: .9rem; color: var(--muted); }
+
 /* Fotos adicionais (prefixo "zzz" = adicionais, dono 12/10) — miniaturas
    que abrem a foto em tamanho cheio numa aba nova. */
 .adicionais { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));

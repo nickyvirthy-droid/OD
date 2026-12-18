@@ -32,60 +32,60 @@
 <section class="od-area">
   <div class="wrap">
 
-    <div class="card" id="agoraCard" style="padding:24px 20px;">
+    <div class="card od-bloco" id="agoraCard">
       <div class="kicker">Tocando agora</div>
-      <div id="agoraMusica" style="font-size:1.12rem;font-weight:600;margin-top:10px;">Carregando…</div>
+      <div id="agoraMusica" class="od-agora">Carregando…</div>
       <!-- Cores para distinguir as linhas (16/12, ordem do dono: "próxima e
            ouvintes confunde com a curiosidade. coloque cores para
            distinguir") — semântica de conhecimento/cores_sistema.md:
            curiosidade neutra (muted), Próxima em Ciano Dados (info
            neutra) e ouvintes em Verde Sistema (online/métrica). -->
-      <div id="agoraCurio" style="color:var(--muted);margin-top:10px;font-size:.9rem;line-height:1.55;"></div>
-      <div id="agoraProxima" style="color:var(--ciano);margin-top:6px;font-size:.9rem;">Próxima: —</div>
-      <div id="ouvintes" style="color:var(--sucesso);margin-top:6px;font-size:.88rem;"></div>
+      <div id="agoraCurio" class="od-curio" style="color:var(--muted);"></div>
+      <div id="agoraProxima" class="od-proxima" style="color:var(--ciano);">Próxima: —</div>
+      <div id="ouvintes" class="od-ouvintes" style="color:var(--sucesso);"></div>
     </div>
 
-    <div class="card" style="margin-top:24px;padding:24px 20px;">
+    <div class="card od-bloco">
       <div class="kicker">Letra</div>
-      <h2 style="margin-top:8px;">Letra da música</h2>
-      <div id="letraStatus" style="color:var(--muted);font-size:.9rem;">Buscando…</div>
-      <div id="letraGrade" style="display:none;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:14px;">
+      <h2>Letra da música</h2>
+      <div id="letraStatus" class="od-status">Buscando…</div>
+      <div id="letraGrade" class="od-grade" hidden>
         <div>
           <div class="kicker">Original</div>
-          <pre id="letra" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin:8px 0 0;font-size:.98rem;"></pre>
+          <pre id="letra" class="od-pre"></pre>
         </div>
-        <div id="traducaoCol" style="display:none;">
+        <div id="traducaoCol" hidden>
           <div class="kicker">Tradução</div>
-          <div id="traducaoStatus" style="color:var(--muted);font-size:.85rem;margin-top:8px;"></div>
-          <pre id="traducao" style="white-space:pre-wrap;font-family:inherit;line-height:1.6;margin:8px 0 0;font-size:.98rem;"></pre>
+          <div id="traducaoStatus" class="od-status-menor"></div>
+          <pre id="traducao" class="od-pre"></pre>
         </div>
       </div>
     </div>
 
-    <div class="card" style="margin-top:24px;padding:24px 20px;">
+    <div class="card od-bloco">
       <div class="kicker">Pedido</div>
-      <h2 style="margin-top:8px;">Pedir uma música</h2>
-      <p style="color:var(--muted);font-size:.9rem;margin-top:6px;">
+      <h2>Pedir uma música</h2>
+      <p class="od-nota">
         Escolha entre as músicas do servidor ou cole o link de um vídeo ou
         lista do YouTube — o sistema baixa, classifica e traz para o acervo.
         Se quiser, deixe um recado — a locutora lê antes de tocar. Sem
         recado, ela avisa que é um pedido seu.
       </p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <div class="od-busca-linha">
         <input id="busca" type="search" placeholder="Buscar por artista ou música"
-               style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
+               class="od-campo od-campo-busca">
         <button id="btnBuscar" class="btn" type="button">Buscar</button>
       </div>
-      <select id="lista" size="8" style="width:100%;margin-top:12px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;"></select>
+      <select id="lista" size="8" class="od-campo od-lista"></select>
       <input id="link" type="url" maxlength="500" placeholder="…ou cole o link do YouTube (vídeo ou playlist)"
-             style="width:100%;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
+             class="od-campo od-campo-cheio">
       <input id="recado" type="text" maxlength="200" placeholder="Recado para a locutora (opcional, até 200 caracteres)"
-             style="width:100%;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
-      <div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+             class="od-campo od-campo-cheio">
+      <div class="od-acoes">
         <button id="btnPedir" class="btn btn-primary" type="button">Enviar pedido</button>
-        <span id="pedidoStatus" style="color:var(--muted);font-size:.88rem;"></span>
+        <span id="pedidoStatus" class="od-status-pedido"></span>
       </div>
-      <div id="meusPedidos" style="margin-top:16px;font-size:.9rem;color:var(--muted);"></div>
+      <div id="meusPedidos" class="od-meus-pedidos"></div>
     </div>
 
   </div>
@@ -156,19 +156,19 @@
           ? "Neste instante a rádio está com a locução no ar, sem música."
           : "Não encontrei a letra desta música."));
       if (el) el.textContent = "";
-      if (grade) grade.style.display = "none";
-      if (col) col.style.display = "none";
+      if (grade) grade.hidden = true;
+      if (col) col.hidden = true;
       texto("traducao", "");
       texto("traducaoStatus", "");
       return;
     }
     texto("letraStatus", l.cache ? "Letra guardada em cache." : "");
     if (el) el.textContent = l.letra || "";
-    if (grade) grade.style.display = "grid";
+    if (grade) grade.hidden = false;
     // Lista paralela (17/11): só pede de novo quando a música do ar muda.
     if (traducaoChave !== musicaAtual) {
       texto("traducao", "");
-      if (col) col.style.display = "none";
+      if (col) col.hidden = true;
       pedeTraducao();
     }
   }
@@ -177,7 +177,7 @@
     var col = $("traducaoCol");
     var pre = $("traducao");
     var ok = !!(t && t.ok && t.texto);
-    if (col) col.style.display = ok ? "" : "none";
+    if (col) col.hidden = !ok;
     if (pre) pre.textContent = ok ? t.texto : "";
     texto("traducaoStatus", "");
   }
@@ -187,7 +187,7 @@
     var pedida = musicaAtual;
     traducaoEmCurso = true;
     var col = $("traducaoCol");
-    if (col) col.style.display = "";
+    if (col) col.hidden = false;
     texto("traducaoStatus", "Traduzindo…");
     fetch("/api/radio/pro/traducao", {
       credentials: "same-origin",
