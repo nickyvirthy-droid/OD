@@ -1095,6 +1095,23 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       "aguardando ajustes" corrigidas. **Fase 5 continua: faltam 3
       `ecossistema-*` (FAB, Living Systems, Nicoly Valentina) e
       `radio-pro`, só com ordem dele.**
+      **18/12 (50ª) — `ecossistema-fab`: selo na intro + formato do ID**
+      (**OpenCode (MiMo)**, dono: *"pode fazer"*; diagnóstico mostrado
+      antes, opção **A** escolhida): página **completa nos processos**
+      (diferente da systems — os 3 processos, selo/ID, estado e
+      rastreabilidade já estavam lá; 0 `style=`, classes no `od.css`,
+      gerador sincronizado, FAB destacada na nav). Só 2 pontuais: a home
+      fechava *"termina gravado com selo OD"* (a página cortava no
+      "gravado —") → intro com **"gravado com o selo OD"**; e o card
+      Laser falava em "ID canônico" **sem dizer qual** → inciso
+      **"— formato OD-[CATEGORIA]-[ANO]-[SEQ] —"** (só a marca-mãe e a
+      home tinham o formato). Ambos redigidos sem cópia literal (artigo e
+      inciso quebram a substring normalizada). Só a FAB regenerou;
+      guarda nova `test_ecossistema_fab_com_os_detalhes_da_home` (2
+      marcadores); `test_api` **252 passed** (+1); suíte **6580 passed /
+      17 skipped** (287,70 s); Chrome headless em 2 cortes. **Fase 5
+      continua: faltam 2 `ecossistema-*` (Living Systems, Nicoly
+      Valentina) e `radio-pro`, só com ordem dele.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

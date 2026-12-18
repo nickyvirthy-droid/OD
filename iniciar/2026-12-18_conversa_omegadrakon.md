@@ -157,3 +157,51 @@ Living Systems, Nicoly Valentina) e `radio-pro`, só com ordem dele**
 (regra 26).
 
 ---
+
+## §4 — Fase 5: ecossistema-fab, selo na intro + formato do ID (50ª parte, 12h58)
+
+**Pedido:** dono — *"pode fazer"* (fila da 49ª). Mesmo fluxo da fase 5:
+diagnóstico **mostrado antes de mudar** e opção **A** escolhida na
+pergunta.
+
+**Diagnóstico (medido):** `ecossistema-fab` **completa nos processos** —
+diferente da systems, não havia lacuna estrutural: 0 `style=`, todas as
+classes no `od.css`, gerador sincronizado, migalha + nav com **FAB
+destacada** (`aria-current`), guarda de frases verde (3 frases da home
+quase-iguais, nenhuma cópia literal) e a seção `.frentes` renderizando
+sem regra própria (herda o layout global — só `.frentes-nav` precisa do
+reset). Os 3 processos (resina, laser 0,1 mm, CNC), selo/ID, estado *"Em
+estruturação"* e *"a mesma engenharia de rastreabilidade aplicada à
+matéria"* já estavam na página.
+
+**Os 2 pontuais (opção A):**
+1. a home fecha o enunciado com *"…termina gravado **com selo OD**"* e a
+   página cortava no "gravado —" (o selo só aparecia no card do laser) →
+   intro: *"…termina gravado **com o selo OD** —…"* (o artigo "o" quebra
+   a substring normalizada: cópia literal derrubaria a guarda);
+2. o card Laser dizia *"o ID canônico"* **sem dizer qual** — o formato
+   `OD-[CATEGORIA]-[ANO]-[SEQ]` só existia em `omega-drakon` e na home →
+   inciso *"— formato OD-[CATEGORIA]-[ANO]-[SEQ] —"* (a frase da home é
+   "Formato … gravado junto ao selo — cada item…": o texto novo diverge
+   logo depois, não é substring).
+
+Só a FAB regenerou; as 4 irmãas byte-idênticas.
+
+**Guarda nova:** `test_ecossistema_fab_com_os_detalhes_da_home` (2
+marcadores).
+
+**Provas:** guardas da fase 5 **4 passed** (frase, gerador, frentes,
+links) + a nova **1 passed**; `test_api` **252 passed** (+1); suíte
+completa `.venv` **6580 passed / 17 skipped / 0 failed** (287,70 s);
+Chrome headless 1360×900 em 2 cortes — topo (intro com "com o selo OD"
+e card Laser com o formato) e fundo (estado + chips com FAB em azul).
+**Restart nenhum.**
+
+**Registros:** CHANGELOG 50ª (sem bump), TODO §9, PENDENCIAS nº 13,
+`session.json` (`fase5_ecossistema_fab_2026_12_18`), `ATRIBUICOES.md`,
+esta transcrição, `txt.txt`, Telegram.
+
+**Estado:** fase 5 em andamento — **faltam 2 `ecossistema-*` (Living
+Systems, Nicoly Valentina) e `radio-pro`, só com ordem dele** (regra 26).
+
+---

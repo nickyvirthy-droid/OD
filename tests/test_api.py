@@ -1147,6 +1147,23 @@ class TestTemaFixoEscuro:
                 f"ecossistema-systems.html: fato medido sumiu {fato!r} — "
                 "o corpo vive em tools/gerar_ecossistema.py, não na página")
 
+    def test_ecossistema_fab_com_os_detalhes_da_home(self) -> None:
+        """18/12 (fase 5, 50ª): a FAB estava completa nos processos, mas a
+        home fechava o enunciado com "termina gravado com selo OD" (a
+        página cortava no "gravado —" e o selo só aparecia no card do
+        laser) e o card Laser falava em "ID canônico" sem dizer qual — o
+        formato OD-[CATEGORIA]-[ANO]-[SEQ] só existia na marca-mãe e na
+        home. Cópia literal da home derrubaria a guarda de frases: os dois
+        entram com artigo/redação própria ("com o selo OD", inciso "—
+        formato ... —")."""
+        from tools.gerar_ecossistema import SITE
+        html = (SITE / "ecossistema-fab.html").read_text(encoding="utf-8")
+        for fato in ("termina gravado com o selo OD",
+                     "formato OD-[CATEGORIA]-[ANO]-[SEQ]"):
+            assert fato in html, (
+                f"ecossistema-fab.html: detalhe medido sumiu {fato!r} — "
+                "o corpo vive em tools/gerar_ecossistema.py, não na página")
+
     def test_cores_principais_e_complementares_no_od_css(self) -> None:
         """16/12, ordem do dono: "use todas as cores, as principais e as
         complementares" + "atualiza as cores do site inteiro". As 5 canonicas

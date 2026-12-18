@@ -12,6 +12,39 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Fase 5: `ecossistema-fab` — selo OD na intro + formato do ID no card Laser (sem bump) 🜄 (2026-12-18, 50ª parte)
+
+**Origem:** fase 5 (regra 26) — ordem do dono *"pode fazer"* (fila da 49ª);
+página `ecossistema-fab` escolhida e **diagnóstico mostrado antes de
+mudar**; opção **A** escolhida na pergunta (aplicar os 2 pontuais);
+autor **OpenCode (MiMo)**.
+
+- **Diagnóstico (medido, nada perdido):** 0 `style=` e 0 `<style>`
+  (toda do `od.css`), todas as classes existem (`.frentes` é só a seção
+  da 48ª, que herda o layout global — os chips têm `.frentes-nav`),
+  gerador sincronizado, migalha + nav com **FAB destacada**
+  (`aria-current`), guarda de frases verde (3 frases da home quase-iguais,
+  nenhuma cópia literal). **Diferente da systems: aqui não havia lacuna
+  estrutural** — os 3 processos (resina, laser 0,1 mm, CNC), selo/ID, o
+  estado *"Em estruturação"* e *"a mesma engenharia de rastreabilidade
+  aplicada à matéria"* já estavam na página.
+- **Os 2 pontuais (opção A):** (1) a home fechava o enunciado com
+  *"termina gravado com selo OD"* e a página cortava no "gravado —" (o
+  selo só aparecia no card do laser) → intro ganhou **"gravado com o
+  selo OD"**; (2) o card Laser falava em *"ID canônico"* **sem dizer
+  qual** — o formato `OD-[CATEGORIA]-[ANO]-[SEQ]` só existia na
+  marca-mãe e na home → virou inciso **"— formato OD-[CATEGORIA]-[ANO]-
+  [SEQ] —"**. Ambos **redigidos com palavras próprias** (artigo/inciso:
+  cópia literal da home — frase normalizada sem pontuação — derrubava a
+  trava). Só a FAB regenerou; as 4 irmãas byte-idênticas.
+- **Guarda nova:** `test_ecossistema_fab_com_os_detalhes_da_home` (2
+  marcadores — corpo mexido fora do gerador = falha).
+- **Provas:** guardas da fase 5 **4 passed** (frase, gerador, frentes,
+  links) + a nova **1 passed**; `test_api` **252 passed** (+1); suíte
+  `.venv` **6580 passed / 17 skipped / 0
+  failed** (287,70 s); Chrome headless em 2 cortes (topo com intro +
+  card Laser, fundo com estado + chips FAB destacada). **Restart nenhum.**
+
 ## [1.48.1] — Fase 5: `ecossistema-systems` completada com os 5 fatos que só a home tinha (sem bump) 🜄 (2026-12-18, 49ª parte)
 
 **Origem:** fase 5 (regra 26) — ordem do dono *"vamos ao proximo"*; página
