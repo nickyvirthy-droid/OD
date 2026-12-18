@@ -12,6 +12,44 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Fase 5: `ecossistema-systems` completada com os 5 fatos que só a home tinha (sem bump) 🜄 (2026-12-18, 49ª parte)
+
+**Origem:** fase 5 (regra 26) — ordem do dono *"vamos ao proximo"*; página
+`ecossistema-systems` escolhida e **diagnóstico mostrado antes de mudar**;
+opção **A** escolhida na pergunta (completar a página); autor **OpenCode
+(MiMo)**.
+
+- **Diagnóstico (medido, nada perdido):** 0 `style=` e 0 `<style>` (a página
+  já nasce toda do `od.css`), todas as classes existem no `od.css`, gerador
+  sincronizado desde a 48ª, chips das 5 frentes vivos e **0 duplicidades
+  novas** — a "barra lateral" dos screenshots é o menu lateral oficial do
+  dono (formato Órion), presente em todas as páginas, não é defeito.
+- **Achado:** a home linka *"Conhecer o Systems por inteiro →"*, mas a
+  página "por inteiro" ficava **atrás da home em 5 detalhes** que só ela
+  tinha: stack sem `Funnel + SSH`/`--user`, card sem `132 Actions`, sem
+  `/dashboard e /admin`, sem o nome `odrunner` e intro sem "plataforma de
+  IA pessoal".
+- **Entrega:** os 5 fatos entram no corpo de
+  `tools/gerar_ecossistema.py` (fonte única) redigidos **com palavras
+  próprias** — a guarda *"home não repete frases"* compara sentença
+  normalizada (`norm` remove pontuação), então cópia literal da home
+  derrubava a trava; cada texto ganhou palavras de ligação que mudam a
+  sequência sem perder o fato. Página regenerada (só ela mudou; as 4
+  irmãas byte-idênticas).
+- **Guarda nova:** `test_ecossistema_systems_com_os_fatos_da_home` — os 6
+  marcadores dos 5 fatos na página (regressão = corpo mexido fora do
+  gerador).
+- **Provas:** guarda + 2 guardas da fase 5 **3 passed**; `test_api`
+  **251 passed** (+1); suíte `.venv` **6579 passed / 17 skipped / 0
+  failed** (298,48 s); Chrome headless 1360×900 em 3 cortes (topo com
+  intro e `132 ACTIONS`, meio com `/dashboard e /admin` + `odrunner` +
+  stack `Tailscale (Funnel + SSH) e systemd --user`, fundo com dl-card e
+  chips). **Restart nenhum.**
+- **Reconciliado no mesmo turno:** `avatares` — os ajustes do dono foram
+  aplicados **15/12** (`f4c8b7d` rótulo "Da Criação", `7498d88`,
+  `2de8d05`) e ele confirmou em 18/12 (*"avatares já foi mudado"*); as
+  notas "aguardando ajustes" em PENDENCIAS/session.json atualizadas.
+
 ## [1.48.1] — Fase 5: ecossistema-omega-drakon com navegação entre as 5 frentes + gerador sincronizado (sem bump) 🜄 (2026-12-18, 48ª parte)
 
 **Origem:** fase 5 (regra 26) — página `ecossistema-omega-drakon` escolhida

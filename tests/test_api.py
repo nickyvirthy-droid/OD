@@ -1129,6 +1129,24 @@ class TestTemaFixoEscuro:
             "od.css: .frentes-nav sem `position: static` — os chips "
             "herdam o nav fixo da barra")
 
+    def test_ecossistema_systems_com_os_fatos_da_home(self) -> None:
+        """18/12 (fase 5): a home linka "Conhecer o Systems por inteiro →",
+        mas a página "por inteiro" estava atrás da home em 5 detalhes que só
+        ela tinha — intro sem "plataforma de IA", card sem 132 Actions, sem
+        /dashboard e /admin, sem o nome odrunner e stack sem Funnel + SSH e
+        systemd --user. A trava de frases proíbe copiar a home literalmente,
+        então os fatos entram redigidos com palavras próprias; esta guarda
+        segura os 6 marcadores na página."""
+        from tools.gerar_ecossistema import SITE
+        html = (SITE / "ecossistema-systems.html").read_text(encoding="utf-8")
+        for fato in ("uma plataforma de IA pessoal", "<h3>132 Actions</h3>",
+                     "painéis /dashboard e /admin",
+                     "usuário dedicado odrunner",
+                     "Tailscale (Funnel + SSH)", "systemd --user"):
+            assert fato in html, (
+                f"ecossistema-systems.html: fato medido sumiu {fato!r} — "
+                "o corpo vive em tools/gerar_ecossistema.py, não na página")
+
     def test_cores_principais_e_complementares_no_od_css(self) -> None:
         """16/12, ordem do dono: "use todas as cores, as principais e as
         complementares" + "atualiza as cores do site inteiro". As 5 canonicas

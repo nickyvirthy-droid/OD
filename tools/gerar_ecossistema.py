@@ -150,9 +150,10 @@ PAGINAS: list[tuple[str, str, str, str, str, str]] = [
     <div class="sec-head">
       <div class="kicker">Escopo</div>
       <h2>A Plataforma Soberana</h2>
-      <p>O núcleo de software do ecossistema: uma IA pessoal que roda em
-      hardware próprio, decide sem depender de nuvem alheia e conversa por
-      qualquer superfície — celular, navegador, Telegram ou voz.</p>
+      <p>O núcleo de software do ecossistema: uma plataforma de IA pessoal
+      que roda em hardware próprio, conversa por qualquer superfície —
+      celular, navegador, Telegram ou voz — e não depende de nuvem alheia
+      para decidir.</p>
     </div>
     <div class="grid g4">
       <div class="card">
@@ -178,10 +179,10 @@ PAGINAS: list[tuple[str, str, str, str, str, str]] = [
       </div>
       <div class="card">
         <div class="num">Ações</div>
-        <h3>Catálogo Determinístico</h3>
-        <p>Clima real, temperatura do servidor, luzes e casa via Home
-        Assistant, Gmail/Agenda/Drive, monitoramento e telemetria — fast-path
-        sem LLM.</p>
+        <h3>132 Actions</h3>
+        <p>Catálogo determinístico com fast-path sem LLM: clima real,
+        temperatura do servidor, luzes e casa via Home Assistant,
+        Gmail/Agenda/Drive, monitoramento e telemetria.</p>
       </div>
       <div class="card">
         <div class="num">Superfícies</div>
@@ -201,19 +202,21 @@ PAGINAS: list[tuple[str, str, str, str, str, str]] = [
         <div class="num">Confiança</div>
         <h3>Auto-Reparo &amp; Supervisão</h3>
         <p>Sondas de saúde, reinício autônomo supervisado, trilhas de
-        auditoria JSONL e painéis de observação do organismo inteiro.</p>
+        auditoria JSONL e painéis /dashboard e /admin — o organismo inteiro
+        sob observação.</p>
       </div>
       <div class="card">
         <div class="num">Execução</div>
         <h3>Control Bridge</h3>
-        <p>Ponte de execução local com allowlist, escopo de filesystem,
-        usuário dedicado e auditoria — infraestrutura de execução, jamais
-        autoridade arquitetural.</p>
+        <p>Ponte de execução local com allowlist, escopo de filesystem e
+        auditoria no usuário dedicado odrunner — infraestrutura de execução,
+        jamais autoridade arquitetural.</p>
       </div>
     </div>
     <div class="pleiade-note">Stack: Python 3.12 · Flutter · PostgreSQL ·
-    llama.cpp · Mosquitto MQTT · Home Assistant · Tailscale · systemd ·
-    GitHub. Tudo em hardware próprio — nenhum dado de conversa sai da casa.</div>
+    llama.cpp · Mosquitto MQTT · Home Assistant · Tailscale (Funnel + SSH)
+    e systemd --user · GitHub. Tudo em hardware próprio — nenhum dado de
+    conversa sai da casa.</div>
   </div>
 </section>
 

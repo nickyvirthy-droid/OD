@@ -93,7 +93,67 @@ interlinkam` (5 × 4 irmãas + o reset de `position`).
 `ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
 
 **Estado:** fase 5 em andamento — **faltam 4 `ecossistema-*` e
-`radio-pro`, só com ordem dele** (regra 26); `avatares.html` segue
-aguardando os ajustes dele.
+`radio-pro`, só com ordem dele** (regra 26); `avatares` **fechada** no
+turno seguinte (ajustes do dono confirmados por ele em 18/12).
+
+---
+
+## §3 — Fase 5: ecossistema-systems completa com os 5 fatos da home (49ª parte, 11h10)
+
+**Pedido:** dono — *"avatares já foi mudado, ja falei sobre isso. vamos ao
+proximo"*. Conferido o `avatares` no mesmo turno (regra 32): rótulo "Da
+conversa de criação" → "Da Criação" já estava no commit `f4c8b7d`
+(15/12 13:59), parágrafo final removido em `7498d88` (14h01) e cores do
+sistema em `2de8d05` (14h11) — **o dono tem razão**: as notas
+"aguardando ajustes" estavam desatualizadas e foram corrigidas em
+PENDENCIAS (nº 9 e nº 13) e `session.json`.
+
+**Diagnóstico (mostrado antes de mudar — padrão da fase 5):**
+`ecossistema-systems` saudável medida por inteiro: 0 `style=` e 0
+`<style>` (a página já nasce toda do `od.css`), todas as classes existem
+no CSS (`.g4` com media queries de 1024/780px, `.pleiade-note`,
+`.dl-card`, `.btn-*`), gerador sincronizado desde a 48ª, chips das 5
+frentes vivos. A "barra lateral" visível nos screenshots é o **menu
+lateral oficial** (formato Órion, `od.css` linha 222) — presente em todas
+as páginas, não defeito. A duplicidade com a home é a relação teaser ×
+completa sancionada pela allowlist medida em 12/12.
+
+**Achado:** a home linka *"Conhecer o Systems por inteiro →"*, mas a
+página "por inteiro" ficava **atrás da home em 5 detalhes** (medidos um a
+um): stack sem `Funnel + SSH`/`systemd --user`; card Ações com
+`Catálogo Determinístico` em vez de `132 Actions`; card Confiança sem
+`/dashboard e /admin`; card Execução sem o nome `odrunner`; e a intro sem
+`"plataforma de IA pessoal"`.
+
+**Opção A escolhida na pergunta (completar a página).** Os 5 fatos
+entraram no corpo de `tools/gerar_ecossistema.py` **redigidos com palavras
+próprias**: a guarda `test_nao_repete_frase_que_ja_existe_em_outra_pagina`
+compara sentença normalizada (`norm` remove pontuação e colapsa espaços),
+então cópia literal da home faria a frase dela virar substring da página e
+derrubava a trava — cada texto ganhou palavras de ligação que mudam a
+sequência sem perder o fato (intro reordena o final, stack usa "e
+systemd --user", Confiança fecha com "— o organismo inteiro sob
+observação", Execução move o `odrunner` para o fim da frase). Só a
+systems regenerou; as 4 irmãas byte-idênticas.
+
+**Guarda nova:** `test_ecossistema_systems_com_os_fatos_da_home` — os 6
+marcadores dos 5 fatos na página (corpo mexido fora do gerador = falha).
+
+**Provas:** guardas da fase 5 **3 passed** (gerador == disco, frentes
+interlinkadas, fatos); `test_api` **251 passed** (+1); suíte completa
+`.venv` **6579 passed / 17 skipped / 0 failed** (298,48 s); Chrome
+headless 1360×900 em 3 cortes — topo (intro nova + `132 ACTIONS`),
+meio (`/dashboard e /admin`, `odrunner`, stack `Tailscale (Funnel + SSH)
+e systemd --user`), fundo (dl-card + chips com SYSTEMS destacado em
+azul). **Restart nenhum.**
+
+**Registros:** CHANGELOG 49ª (sem bump), TODO §9, PENDENCIAS nº 9
+(avatares reconciliado) + nº 13, `session.json`
+(`fase5_ecossistema_systems_2026_12_18`), `ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.
+
+**Estado:** fase 5 em andamento — **faltam 3 `ecossistema-*` (FAB,
+Living Systems, Nicoly Valentina) e `radio-pro`, só com ordem dele**
+(regra 26).
 
 ---

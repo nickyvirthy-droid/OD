@@ -1073,6 +1073,28 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       provou card e chips nas páginas `omega-drakon` e `systems`.
       **Fase 5 continua: faltam 4 `ecossistema-*` e `radio-pro`, só com
       ordem dele.**
+      **18/12 (49ª) — `ecossistema-systems` completa com os 5 fatos da
+      home** (**OpenCode (MiMo)**, dono: *"vamos ao proximo"*; diagnóstico
+      mostrado antes, opção **A** escolhida): página saudável medida por
+      inteiro (0 `style=`, classes no `od.css`, gerador sincronizado desde
+      a 48ª, chips vivos; a "barra lateral" dos screenshots é o menu
+      lateral oficial Órion, não defeito), mas a home linkava *"Conhecer o
+      Systems por inteiro →"* e a página ficava **atrás da home em 5
+      detalhes**: stack sem `Funnel + SSH`/`systemd --user`, card sem
+      `132 Actions`, sem `/dashboard e /admin`, sem `odrunner` e intro sem
+      "plataforma de IA pessoal". Os 5 entraram no corpo do gerador
+      **redigidos com palavras próprias** (a guarda de frases compara
+      sentença normalizada — `norm` remove pontuação, então cópia literal
+      derrubava a trava); só a systems regenerou, as 4 irmãas byte-idênticas.
+      Guarda nova `test_ecossistema_systems_com_os_fatos_da_home` (6
+      marcadores); `test_api` **251 passed** (+1); suíte **6579 passed /
+      17 skipped** (298,48 s); Chrome headless em 3 cortes (topo, meio,
+      fundo). **Reconciliado no mesmo turno:** `avatares` — ajustes
+      aplicados **15/12** (`f4c8b7d`, `7498d88`, `2de8d05`) e confirmados
+      pelo dono 18/12 (*"avatares já foi mudado"*); notas
+      "aguardando ajustes" corrigidas. **Fase 5 continua: faltam 3
+      `ecossistema-*` (FAB, Living Systems, Nicoly Valentina) e
+      `radio-pro`, só com ordem dele.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

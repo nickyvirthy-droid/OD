@@ -10012,6 +10012,14 @@
     "pedido": "Dono: fase 5 (regra 26) — pagina ecossistema-omega-drakon escolhida na pergunta; diagnostico mostrado antes de mudar e opcao B escolhida (\"A + navegacao entre as 5 frentes\").",
     "feito": "48a parte: 1) gerador sincronizado — tools/gerar_ecossistema.py emitia os 3 links do Google Fonts que a 40a tirou das paginas (regenerar quebrava o site offline sem guarda); template limpo, montar() extraido, main() reescrito. 2) card morto 'Ver o ecossistema' (span.tag gray) virou <a class=card href=/site#ecossistema> com .seta. 3) secao .frentes no template: chips das 5 frentes no vocabulario .tag, atual com aria-current=page (fundo azul, texto preto), reset position: static em .frentes-nav (o nav global da barra fixa capturava os chips — achado na prova ao vivo). 4) 2 guardas novas: gerador==disco byte a byte e frentes interlinkadas. Provas: test_api 250 passed (+2), suite .venv 6578 passed / 17 skipped / 0 failed (294,87 s), Chrome headless em omega-drakon e systems (card + 5 chips). Restart nenhum.",
     "estado": "entregue",
-    "next": "Fase 5 continua: faltam 4 ecossistema-* e radio-pro, so com ordem dele (regra 26); avatares.html aguarda ajustes do dono."
+    "next": "Fase 5 continua: faltam 4 ecossistema-* e radio-pro, so com ordem dele (regra 26); avatares fechada (dono confirmou 18/12: 'ja foi mudado')."
+  },
+  "fase5_ecossistema_systems_2026_12_18": {
+    "updated_at": "2026-12-18T11:10:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: \"vamos ao proximo\" (fase 5, regra 26) — pagina ecossistema-systems, diagnostico mostrado antes de mudar e opcao A escolhida (completar a pagina).",
+    "feito": "49a parte: a home linkava 'Conhecer o Systems por inteiro' mas a pagina ficava atras da home em 5 detalhes so dela (stack sem Funnel+SSH/--user, card sem 132 Actions, sem /dashboard e /admin, sem odrunner, intro sem 'plataforma de IA pessoal'). Os 5 entraram no corpo de tools/gerar_ecossistema.py redigidos com palavras proprias — a guarda de frases compara sentenca normalizada (norm remove pontuacao), entao copia literal da home derrubava a trava. So a systems regenerou (4 irmaas byte-identicas). Guarda nova test_ecossistema_systems_com_os_fatos_da_home (6 marcadores). Reconciliado no mesmo turno: avatares (ajustes do dono aplicados 15/12 — f4c8b7d, 7498d88, 2de8d05 — e confirmados por ele 18/12: 'avatares ja foi mudado'); notas 'aguardando ajustes' corrigidas em PENDENCIAS e session.json. Provas: guardas da fase 5 3 passed, test_api 251 passed (+1), suite .venv 6579 passed / 17 skipped / 0 failed (298,48 s), Chrome headless em 3 cortes (topo, meio, fundo). Restart nenhum.",
+    "estado": "entregue",
+    "next": "Fase 5 continua: faltam 3 ecossistema-* (fab, living-systems, nicoly-valentina) e radio-pro, so com ordem dele (regra 26)."
   }
 }
