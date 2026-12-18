@@ -952,3 +952,187 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
 .radio-pub .rd-ultimas .rd-hora { color: var(--ciano); font-weight: 500; }
 .radio-pub .rd-cards { margin-top: 24px; }
 .radio-pub .card p + p { margin-top: 10px; }
+
+/* --- Verificação de autenticidade (18/12, ordem do dono: última página
+   do menu público em A-Z) — MESMA receita das entregas 41ª–46ª: isto
+   saiu do <style> da página (site/verificacao.html) para a fonte única;
+   SÓ COR/comportamento de apresentação, a estrutura continua a que era.
+   Sem :root local: Verde Sistema/Âmbar/Vermelho já nascem aqui
+   (conhecimento/cores_sistema.md via :root). Escopo .verificacao para
+   não vazar (selos, cards e campos são nomes genéricos).            */
+.verificacao h1 {
+  font-size: clamp(1.6rem, 4.5vw, 2.4rem); font-weight: 800;
+  letter-spacing: .14em; text-transform: uppercase; margin-top: 10px;
+}
+.verificacao .intro { margin-top: 14px; color: var(--muted); max-width: 640px; }
+
+.verificacao .busca {
+  margin-top: 36px;
+  background: linear-gradient(165deg, rgba(0,136,255,.10), var(--bg2) 45%);
+  border: 1px solid rgba(0,136,255,.40); border-radius: 10px; padding: 26px;
+  box-shadow: inset 0 2px 0 var(--azul);
+}
+.verificacao .busca label {
+  display: block; font-size: .7rem; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+}
+.verificacao .busca .linha { display: flex; gap: 12px; flex-wrap: wrap; }
+.verificacao .busca input {
+  flex: 1 1 260px; background: var(--bg3); border: 1px solid var(--border-lit);
+  border-radius: 6px; color: var(--texto); font-family: 'Orbitron', monospace;
+  font-size: 1rem; letter-spacing: .1em; padding: 13px 16px;
+  text-transform: uppercase;
+}
+.verificacao .busca input:focus {
+  outline: none; border-color: var(--azul);
+  box-shadow: 0 0 0 3px var(--azul-soft);
+}
+.verificacao .busca button {
+  background: var(--azul); color: var(--bg); border: 0; border-radius: 6px;
+  padding: 13px 26px; font-family: 'Montserrat', sans-serif; font-weight: 600;
+  font-size: .8rem; letter-spacing: .14em; text-transform: uppercase;
+  cursor: pointer;
+}
+.verificacao .busca button:hover { filter: brightness(1.12); }
+.verificacao .busca button:disabled { opacity: .55; cursor: wait; }
+.verificacao .dica { margin-top: 12px; font-size: .8rem; color: var(--muted); }
+.verificacao .dica code { color: var(--azul); letter-spacing: .06em; }
+
+/* Ocultos até o JS (antes: style="display:none" inline — os9 viraram
+   classe; o JS alterna via classList, mesmo efeito). */
+.verificacao .oculto { display: none; }
+
+/* Cartão QR de posse (antes com border-left e margens inline). */
+.verificacao .posse { border-left: 4px solid var(--verde); }
+.verificacao .posse-t { margin-top: 8px; }
+.verificacao .posse-centro { margin-top: 14px; text-align: center; }
+.verificacao .posse .dica { text-align: center; }
+.verificacao #posse-codigo {
+  font-size: 1.25rem; letter-spacing: .14em; color: var(--verde);
+}
+
+.verificacao #resultado { margin-top: 24px; }
+.verificacao .peca {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 28px; border-left: 4px solid var(--border-lit);
+}
+.verificacao .peca.ok { border-left-color: var(--verde); }
+.verificacao .peca.warn { border-left-color: var(--ambar); }
+.verificacao .peca.err { border-left-color: var(--vermelho); }
+.verificacao .selo {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'Orbitron', sans-serif; font-size: .78rem; font-weight: 700;
+  letter-spacing: .18em; text-transform: uppercase;
+  padding: 7px 14px; border-radius: 999px; border: 1px solid;
+}
+.verificacao .selo.ok {
+  color: var(--verde); border-color: rgba(0,212,126,.5);
+  background: rgba(0,212,126,.08);
+}
+.verificacao .selo.warn {
+  color: var(--ambar); border-color: rgba(255,184,0,.5);
+  background: rgba(255,184,0,.08);
+}
+.verificacao .selo.err {
+  color: var(--vermelho); border-color: rgba(255,0,0,.5);
+  background: rgba(255,0,0,.08);
+}
+.verificacao .topo {
+  display: flex; gap: 22px; align-items: flex-start; margin-top: 16px;
+  flex-wrap: wrap;
+}
+.verificacao .topo .texto { flex: 1 1 260px; min-width: 240px; }
+.verificacao .peca h2 { font-size: 1.15rem; letter-spacing: .08em; }
+.verificacao .peca .sub { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+.verificacao .foto-peca {
+  flex: 0 0 auto; width: 190px; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--border); background: var(--bg3);
+}
+.verificacao .foto-peca img { display: block; width: 100%; height: auto; }
+.verificacao .campos {
+  margin-top: 20px; display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px;
+}
+.verificacao .campo {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; padding: 12px 14px;
+}
+.verificacao .campo b {
+  display: block; font-size: .64rem; letter-spacing: .18em;
+  text-transform: uppercase; color: var(--muted); font-weight: 500;
+}
+.verificacao .campo span {
+  font-family: 'Orbitron', monospace; font-size: .95rem; letter-spacing: .06em;
+}
+.verificacao .dono {
+  margin-top: 18px; padding: 14px 16px; border-radius: 6px;
+  background: var(--azul-soft); border: 1px solid rgba(0,136,255,.35);
+  font-size: .92rem;
+}
+.verificacao .dono b {
+  color: var(--azul); font-family: 'Orbitron', monospace;
+  letter-spacing: .06em;
+}
+.verificacao .nota { margin-top: 16px; font-size: .78rem; color: var(--muted); }
+
+/* Sala de bate-papo da peça */
+.verificacao .sala {
+  margin-top: 18px; background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 24px;
+}
+.verificacao .sala h3 {
+  font-size: .95rem; letter-spacing: .12em; text-transform: uppercase;
+}
+.verificacao .sala .quem { margin-top: 6px; font-size: .82rem; color: var(--muted); }
+.verificacao .msgs {
+  margin-top: 16px; max-height: 340px; overflow-y: auto; display: flex;
+  flex-direction: column; gap: 10px; padding-right: 6px;
+}
+.verificacao .msg {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 10px 14px;
+}
+.verificacao .msg .meta { font-size: .72rem; color: var(--muted); }
+.verificacao .msg .meta b {
+  color: var(--azul); font-family: 'Orbitron', monospace; font-weight: 500;
+  letter-spacing: .05em;
+}
+.verificacao .msg .txt {
+  margin-top: 4px; font-size: .92rem; white-space: pre-wrap;
+  word-break: break-word;
+}
+.verificacao .vazio {
+  margin-top: 14px; font-size: .85rem; color: var(--muted);
+  font-style: italic;
+}
+.verificacao .sala .enviar {
+  margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;
+}
+.verificacao .sala .enviar input {
+  flex: 1 1 240px; background: var(--bg3); border: 1px solid var(--border-lit);
+  border-radius: 6px; color: var(--texto); font-size: .92rem; padding: 11px 14px;
+}
+.verificacao .sala .enviar input:focus {
+  outline: none; border-color: var(--azul);
+  box-shadow: 0 0 0 3px var(--azul-soft);
+}
+.verificacao .sala .enviar button {
+  background: var(--azul); color: var(--bg); border: 0; border-radius: 6px;
+  padding: 11px 22px; font-family: 'Montserrat', sans-serif; font-weight: 600;
+  font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+  cursor: pointer;
+}
+.verificacao .sala .enviar button:hover { filter: brightness(1.12); }
+.verificacao .sala .login-note {
+  margin-top: 14px; font-size: .85rem; color: var(--muted);
+}
+.verificacao .sala .login-note a { border-bottom: 1px dotted var(--azul); }
+
+.verificacao .passos { margin-top: 44px; border: 0; padding: 0; }
+.verificacao .card h3 { margin: 10px 0 6px; font-size: .9rem; text-transform: uppercase; }
+.verificacao .card p { color: var(--muted); font-size: .86rem; }
+
+@media (max-width: 720px) {
+  .verificacao .grid { grid-template-columns: 1fr; }
+  .verificacao .foto-peca { width: 100%; }
+}

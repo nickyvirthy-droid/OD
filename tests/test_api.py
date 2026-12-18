@@ -1072,6 +1072,25 @@ class TestTemaFixoEscuro:
             falta = sorted(usadas - definidas - definidas_pagina)
             assert not falta, (pagina.name, falta)
 
+    def test_verificacao_sem_style_inline_e_estilo_no_od_css(self) -> None:
+        """18/12 (47a parte): a pagina da Verificacao virou fonte unica —
+        todo o estilo especifico vive no bloco .verificacao do od.css e a
+        pagina nao tem mais nenhum style= inline (os 9 viraram classe
+        .oculto/.posse e o JS alterna classList, nao display)."""
+        raiz = self._raiz()
+        html = (raiz / "site" / "verificacao.html").read_text(encoding="utf-8")
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        assert 'style="' not in html, "style= inline voltou para a pagina"
+        assert "style.display" not in html, "JS voltou a mexer em display"
+        assert '<body class="verificacao">' in html
+        # escopo no od.css (selo/card/campo sao nomes genericos — so aqui)
+        for seletor in (".verificacao .busca", ".verificacao .selo",
+                        ".verificacao .oculto", ".verificacao .sala",
+                        ".verificacao .posse"):
+            assert seletor in css, seletor
+        # as regras que as guardas do test_api exigem NO HTML continuam
+        assert "main.wrap { padding: 130px 24px 70px; }" in html
+
     def test_cores_principais_e_complementares_no_od_css(self) -> None:
         """16/12, ordem do dono: "use todas as cores, as principais e as
         complementares" + "atualiza as cores do site inteiro". As 5 canonicas

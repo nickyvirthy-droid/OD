@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Verificação de autenticidade: fonte única no `od.css`, zero `style=` inline (sem bump) 🜄 (2026-12-18, 47ª parte)
+
+**Origem:** fila das páginas do menu público em A-Z — **última da lista**
+(pendência nº 13; depois da 46ª, `Verificar peça` era a única restante);
+autor **OpenCode (MiMo)**.
+
+- **Fonte única (`site/verificacao.html` → `site/od.css`):** o `<style>`
+  local inteiro (formulário, selo, resultado, sala de bate-papo e passos)
+  saiu para o bloco `.verificacao` do `od.css` (+184 linhas), **escopado
+  em `.verificacao`** — `.selo`, `.card`, `.campo` e `.busca` são nomes
+  genéricos e não podem vazar para as outras páginas. Só ficam no HTML as
+  duas regras que as guardas do `test_api` exigem na própria página:
+  `.wrap { max-width: 880px }` e `main.wrap { padding: 130px 24px 70px }`.
+- **`:root` local removido:** Verde Sistema `#00D47E`, Âmbar `#FFB800` e
+  Vermelho `#FF0000` já nascem no `:root` do `od.css` com os mesmos
+  valores — a paleta duplicada saiu.
+- **9 `style=` inline → classes:** cartão de posse (`.posse` com borda
+  verde e código centrado no `od.css`), ocultos (`.oculto` — os
+  `display:none` do HTML) e `.passos` (`border:0; padding:0`, que o
+  `section` global do `od.css` (`padding: 80px 0; border-bottom`)
+  impunha). Sobraram 0 `style=` na página.
+- **JS:** os 12 pontos de `style.display = …` viraram
+  `classList.add/remove('oculto')` — mesmo efeito, zero inline.
+- **Guarda nova:** `test_verificacao_sem_style_inline_e_estilo_no_od_css`
+  (zero `style=`/`style.display`, `<body class="verificacao">`, os 5
+  seletores no `od.css` e a regra `main.wrap` no HTML).
+- **Provas:** `tests/test_api.py` **248 passed** (+1); suíte completa
+  (`.venv/bin/python`) **6576 passed / 17 skipped / 0 failed** (286,10 s)
+  — coleta **6553/6593** idêntica com e sem a mudança (python3/`.venv`),
+  continuidade exata dos 6575/17 da 46ª. Chrome headless 1360×900 em
+  **3 estados**: inicial (idêntico ao de antes — migração invisível),
+  `?posse=` (borda verde e código em `rgb(0, 212, 126)`) e
+  `?codigo=NV-SJ-2026-0001` (card real da peça no Registro Mestre).
+  **Restart nenhum** (estáticos lidos do disco).
+
 ## [1.48.1] — Rádio Nicky pública nas cores do sistema e status semântico (sem bump) 🜄 (2026-12-16, 46ª parte)
 
 **Origem:** fila das páginas do menu público em A-Z (dono: *"ok, vamos a

@@ -1042,6 +1042,20 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       headless conferido (`rgb(0, 212, 126)` / `rgb(255, 107, 0)`); `test_api`
       + `test_radio_pro` **308 passed**; suíte **6575 passed / 17 skipped**.
       **Próxima do menu (A-Z): Verificar peça.**
+      **18/12 (47ª) — Verificação de autenticidade: fonte única no `od.css`**
+      (**OpenCode (MiMo)**; última do menu público em A-Z, pendência nº 13):
+      o `<style>` local inteiro saiu para o bloco `.verificacao` do `od.css`
+      (+184 linhas, escopado para não vazar), `:root` local removido ( Verde/Âmbar/Vermelho já nascem no `:root` global), **9 `style=` inline →
+      classes** (`.posse`, `.oculto`, `.passos`) e **12 pontos de
+      `style.display` no JS → `classList`** — sobraram 0 `style=` e as duas
+      regras exigidas pelas guardas continuam no HTML (`.wrap` max-width e
+      `main.wrap` 130px). Guarda nova
+      `test_verificacao_sem_style_inline_e_estilo_no_od_css`; `test_api`
+      **248 passed**; suíte **6576 passed / 17 skipped** (coleta idêntica
+      com e sem a mudança); Chrome headless em 3 estados (inicial idêntico,
+      `?posse=` com borda verde e `?codigo=NV-SJ-2026-0001` com card real).
+      **Menu público em A-Z completo — próxima só com ordem dele** (avatares
+      aguardando ajustes; fase 5 com os 5 `ecossistema-*` sob ordem dele).
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

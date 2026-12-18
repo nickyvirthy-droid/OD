@@ -9997,5 +9997,13 @@
     "feito": "Sessao encerrada em estado verde e limpo: 1) 44a parte (c52e3f9): menu do site so publico + Bearer no Marketplace; 2) 45a parte (e009994): ProtoMaps nas cores do sistema e controles escuros; 3) 46a parte (07988ee): Radio Nicky publica com Proxima em verde e Ouvintes em laranja; /radio-pro mantida sem alteracao conforme decisao do dono.",
     "estado": "encerrado",
     "next": "Na retomada: ultima pagina do menu publico em A-Z e Verificar peca (/site/verificacao.html); depois seguir a fila de docs/PENDENCIAS.md (avatares.html aguardando ajustes do dono e fase 5 com os 5 ecossistema-* sob ordem dele)."
+  },
+  "verificacao_fonte_unica_odcss_2026_12_18": {
+    "updated_at": "2026-12-18T09:10:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (fila de 16/12, ordem dele): Verificar peça — ultima pagina do menu publico em A-Z (nota de encerramento: \"Ao retomar: Verificar peca\").",
+    "feito": "47a parte: o <style> local inteiro saiu para o bloco .verificacao no od.css (+184 linhas, escopado para nao vazar .selo/.card/.campo genericos), :root local removido (Verde/Ambel/Vermelho ja nascem no :root global), 9 style= inline viraram classes (.posse/.oculto/.passos) e 12 style.display do JS viraram classList — sobrou 0 style= na pagina e as 2 regras das guardas continuam no HTML. Guarda nova test_verificacao_sem_style_inline_e_estilo_no_od_css; test_api 248 passed (+1); suite .venv 6576 passed / 17 skipped (286,10 s); Chrome headless em 3 estados (inicial identico, ?posse= borda verde + codigo rgb(0,212,126), ?codigo=NV-SJ-2026-0001 card real); restart nenhum. Menu publico em A-Z COMPLETO.",
+    "estado": "entregue",
+    "next": "Proxima so com ordem do dono: avatares.html aguardando ajustes dele, ou fase 5 (5 ecossistema-*) sob ordem nova (regra 26). Telegram do menu A-Z de 16/12 (36a, que ficou sem enviar) fechado junto com a mensagem desta entrega."
   }
 }
