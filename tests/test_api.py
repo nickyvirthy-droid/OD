@@ -1091,6 +1091,44 @@ class TestTemaFixoEscuro:
         # as regras que as guardas do test_api exigem NO HTML continuam
         assert "main.wrap { padding: 130px 24px 70px; }" in html
 
+    def test_ecossistema_gerador_sincronizado_com_o_disco(self) -> None:
+        """18/12 (fase 5): as 5 ecossistema-* são GERADAS por
+        tools/gerar_ecossistema.py — disco == gerador, byte a byte. A 40ª
+        tirou os links do Google Fonts das páginas e não do gerador:
+        sem esta guarda, regenerar reintroduzia fonte externa e quebrava
+        o site offline."""
+        from tools.gerar_ecossistema import PAGINAS, montar, SITE
+        for pagina in PAGINAS:
+            disco = (SITE / pagina[0]).read_text(encoding="utf-8")
+            assert disco == montar(pagina), (
+                f"{pagina[0]}: disco ≠ gerador — rode "
+                "`.venv/bin/python tools/gerar_ecossistema.py` e confira "
+                "o diff antes de commitar")
+
+    def test_ecossistema_frentes_se_interlinkam(self) -> None:
+        """18/12 (fase 5, opção B do dono): as 5 frentes se linkam entre
+        si — antes tinham 0 links para as irmãs (só a home conectava o
+        conjunto) e o card 'Ver o ecossistema' da marca-mãe era um span
+        morto, com cara de botão e sem navegação."""
+        from tools.gerar_ecossistema import PAGINAS, SITE
+        irmas = [p[0] for p in PAGINAS]
+        assert len(irmas) == 5, irmas
+        for arquivo in irmas:
+            html = (SITE / arquivo).read_text(encoding="utf-8")
+            for alvo in irmas:
+                if alvo == arquivo:
+                    continue
+                assert f"/site/{alvo}" in html, (arquivo, alvo)
+        # o <nav> da seção casa com o seletor global `nav { position:
+        # fixed; z-index: 100 }` da barra do site — sem o reset na
+        # classe, os chips pintam no topo da página (defeito visto na
+        # prova visual de 18/12).
+        import re
+        css = (SITE / "od.css").read_text(encoding="utf-8")
+        assert re.search(r"\.frentes-nav \{[^}]*position: static", css), (
+            "od.css: .frentes-nav sem `position: static` — os chips "
+            "herdam o nav fixo da barra")
+
     def test_cores_principais_e_complementares_no_od_css(self) -> None:
         """16/12, ordem do dono: "use todas as cores, as principais e as
         complementares" + "atualiza as cores do site inteiro". As 5 canonicas

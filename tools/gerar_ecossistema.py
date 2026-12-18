@@ -127,12 +127,12 @@ PAGINAS: list[tuple[str, str, str, str, str, str]] = [
         site institucional do ecossistema inteiro.</p>
         <span class="tag">Em operação</span>
       </div>
-      <div class="card">
+      <a class="card" href="/site#ecossistema">
         <h3>As outras frentes</h3>
         <p>Cada sub-marca tem página própria com o escopo e o estado real —
         sem promessa de prazo, sem ornamento sem função.</p>
-        <span class="tag gray">Ver o ecossistema</span>
-      </div>
+        <span class="seta">Ver o ecossistema →</span>
+      </a>
     </div>
   </div>
 </section>
@@ -431,9 +431,49 @@ PAGINAS: list[tuple[str, str, str, str, str, str]] = [
 ]
 
 
-def main() -> int:
-    for arquivo, titulo, kicker, h1, tagline, corpo in PAGINAS:
-        html = f"""<!doctype html>
+#: As 5 frentes do ecossistema, na ordem da home — a navegação entre as
+#: irmãs (fase 5, opção B do dono em 18/12: as 5 páginas passam a se
+#: interligar; antes tinham 0 links entre si e só a home conectava o
+#: conjunto). A página atual nasce marcada com aria-current="page".
+FRENTES: list[tuple[str, str]] = [
+    ("ecossistema-omega-drakon.html", "Omega Drakon"),
+    ("ecossistema-systems.html", "Systems"),
+    ("ecossistema-fab.html", "FAB"),
+    ("ecossistema-living-systems.html", "Living Systems"),
+    ("ecossistema-nicoly-valentina.html", "Nicoly Valentina"),
+]
+
+
+def nav_frentes(arquivo: str) -> str:
+    """Seção final com chips para as 5 frentes (vocabulário .tag do
+    od.css; a atual destacada por aria-current="page")."""
+    itens = "\n".join(
+        f'      <a href="/site/{alvo}"'
+        + (' aria-current="page"' if alvo == arquivo else "")
+        + f">{nome}</a>"
+        for alvo, nome in FRENTES
+    )
+    return f"""<section class="frentes">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Ecossistema</div>
+      <h2>As Cinco Frentes</h2>
+    </div>
+    <nav class="frentes-nav" aria-label="Frentes do ecossistema">
+{itens}
+    </nav>
+  </div>
+</section>"""
+
+
+def montar(pagina: tuple[str, str, str, str, str, str]) -> str:
+    """Monta o HTML de uma página — fonte única do template. O teste
+    `test_ecossistema_gerador_sincronizado_com_o_disco` importa esta
+    função e compara com o disco byte a byte (a 40ª tirou os links do
+    Google Fonts das páginas e não do gerador: sem esta guarda,
+    regenerar reintroduzia fonte externa e quebrava o site offline)."""
+    arquivo, titulo, kicker, h1, tagline, corpo = pagina
+    return f"""<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -441,9 +481,6 @@ def main() -> int:
 <title>{titulo}</title>
 <meta name="description" content="{kicker} — Omega Drakon. {tagline}.">
 <link rel="icon" href="/site/favicon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site/od.css">
 </head>
 <body>
@@ -459,10 +496,17 @@ def main() -> int:
 </header>
 
 {corpo}
+{nav_frentes(arquivo)}
+
 {RODAPE}"""
-        destino = SITE / arquivo
+
+
+def main() -> int:
+    for pagina in PAGINAS:
+        html = montar(pagina)
+        destino = SITE / pagina[0]
         destino.write_text(html, encoding="utf-8")
-        print(f"  {arquivo}  ({len(html)} bytes)")
+        print(f"  {pagina[0]}  ({len(html)} bytes)")
     print(f"{len(PAGINAS)} páginas geradas em {SITE}")
     return 0
 

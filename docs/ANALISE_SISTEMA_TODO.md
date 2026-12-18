@@ -1056,6 +1056,23 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `?posse=` com borda verde e `?codigo=NV-SJ-2026-0001` com card real).
       **Menu público em A-Z completo — próxima só com ordem dele** (avatares
       aguardando ajustes; fase 5 com os 5 `ecossistema-*` sob ordem dele).
+      **18/12 (48ª) — Fase 5 aberta: `ecossistema-omega-drakon`** (**OpenCode
+      (MiMo)**, página escolhida por ele, diagnóstico mostrado antes e opção
+      **B** escolhida na pergunta): 0 `style=` na página (já era toda do
+      `od.css`), mas **gerador ≠ disco** — `tools/gerar_ecossistema.py`
+      emitia os 3 links do Google Fonts que a 40ª tirou das páginas
+      (regenerar quebrava o site offline sem teste que pegasse) → template
+      limpo, `montar()` extraído e guarda `test_ecossistema_gerador_
+      sincronizado_com_o_disco`; card `Ver o ecossistema` (span morto) virou
+      `<a class="card" href="/site#ecossistema">` com `.seta`; seção final
+      `.frentes` com **chips das 5 frentes** (antes 0 links entre irmãs),
+      atual com `aria-current="page"` e reset `position: static` (o `nav`
+      global da barra fixa capturava os chips — achado na prova ao vivo).
+      Segunda guarda `test_ecossistema_frentes_se_interlinkam`; `test_api`
+      **250 passed**; suíte **6578 passed / 17 skipped**; Chrome headless
+      provou card e chips nas páginas `omega-drakon` e `systems`.
+      **Fase 5 continua: faltam 4 `ecossistema-*` e `radio-pro`, só com
+      ordem dele.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

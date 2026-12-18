@@ -10005,5 +10005,13 @@
     "feito": "47a parte: o <style> local inteiro saiu para o bloco .verificacao no od.css (+184 linhas, escopado para nao vazar .selo/.card/.campo genericos), :root local removido (Verde/Ambel/Vermelho ja nascem no :root global), 9 style= inline viraram classes (.posse/.oculto/.passos) e 12 style.display do JS viraram classList — sobrou 0 style= na pagina e as 2 regras das guardas continuam no HTML. Guarda nova test_verificacao_sem_style_inline_e_estilo_no_od_css; test_api 248 passed (+1); suite .venv 6576 passed / 17 skipped (286,10 s); Chrome headless em 3 estados (inicial identico, ?posse= borda verde + codigo rgb(0,212,126), ?codigo=NV-SJ-2026-0001 card real); restart nenhum. Menu publico em A-Z COMPLETO.",
     "estado": "entregue",
     "next": "Proxima so com ordem do dono: avatares.html aguardando ajustes dele, ou fase 5 (5 ecossistema-*) sob ordem nova (regra 26). Telegram do menu A-Z de 16/12 (36a, que ficou sem enviar) fechado junto com a mensagem desta entrega."
+  },
+  "fase5_ecossistema_omega_drakon_2026_12_18": {
+    "updated_at": "2026-12-18T09:45:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: fase 5 (regra 26) — pagina ecossistema-omega-drakon escolhida na pergunta; diagnostico mostrado antes de mudar e opcao B escolhida (\"A + navegacao entre as 5 frentes\").",
+    "feito": "48a parte: 1) gerador sincronizado — tools/gerar_ecossistema.py emitia os 3 links do Google Fonts que a 40a tirou das paginas (regenerar quebrava o site offline sem guarda); template limpo, montar() extraido, main() reescrito. 2) card morto 'Ver o ecossistema' (span.tag gray) virou <a class=card href=/site#ecossistema> com .seta. 3) secao .frentes no template: chips das 5 frentes no vocabulario .tag, atual com aria-current=page (fundo azul, texto preto), reset position: static em .frentes-nav (o nav global da barra fixa capturava os chips — achado na prova ao vivo). 4) 2 guardas novas: gerador==disco byte a byte e frentes interlinkadas. Provas: test_api 250 passed (+2), suite .venv 6578 passed / 17 skipped / 0 failed (294,87 s), Chrome headless em omega-drakon e systems (card + 5 chips). Restart nenhum.",
+    "estado": "entregue",
+    "next": "Fase 5 continua: faltam 4 ecossistema-* e radio-pro, so com ordem dele (regra 26); avatares.html aguarda ajustes do dono."
   }
 }

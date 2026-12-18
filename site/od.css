@@ -1136,3 +1136,28 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
   .verificacao .grid { grid-template-columns: 1fr; }
   .verificacao .foto-peca { width: 100%; }
 }
+
+/* --- Navegação entre as 5 frentes do ecossistema (18/12, fase 5 —
+   ordem do dono, opção B: as 5 páginas passam a se interligar; antes
+   tinham 0 links entre si e só a home conectava o conjunto). Chips no
+   vocabulário .tag (mesmo font-size/padding/rádio), Azul Elétrico como
+   único destaque e a página atual marcada por aria-current="page".   */
+.frentes-nav {
+  /* reset do seletor global `nav` da barra do site: position fixed,
+     z-index 100, fundo e filete. Sem isto, o elemento casa e os chips
+     voam para o topo da página (defeito visto na prova de 18/12).    */
+  position: static; z-index: auto; background: none;
+  backdrop-filter: none; border-bottom: 0;
+  display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px;
+}
+.frentes-nav a {
+  display: inline-block; font-size: .68rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--azul); text-decoration: none;
+  border: 1px solid rgba(0,136,255,.4); padding: 3px 10px;
+  border-radius: 999px;
+}
+.frentes-nav a:hover { background: var(--azul-soft); border-color: var(--azul); }
+.frentes-nav a[aria-current="page"] {
+  background: var(--azul); border-color: var(--azul);
+  color: var(--bg); font-weight: 600;
+}

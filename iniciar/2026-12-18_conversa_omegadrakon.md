@@ -51,3 +51,49 @@ dono:** `avatares.html` aguardando ajustes dele, ou **fase 5** (os 5
 `ecossistema-*`) sob ordem nova (regra 26).
 
 ---
+## §2 — Fase 5: ecossistema-omega-drakon, navegação entre as 5 frentes (48ª parte, 09h45)
+
+**Ordem do dono:** fase 5 (regra 26) — página `ecossistema-omega-drakon`
+escolhida por ele; **diagnóstico mostrado antes de mudar** (padrão da fase)
+e, na pergunta, ele escolheu a **opção B: "A + navegação entre as 5
+frentes"**. **Autor:** OpenCode (MiMo).
+
+**Diagnóstico (medido antes):** 0 `style=` e 0 `<style>` — a página já
+nascia toda do `od.css`; rodapé/nav canônicos; dois achados: **(1)** o
+gerador ainda emitia os 3 links do **Google Fonts** que a 40ª removeu das
+páginas (as 5 diferiam do gerador só por isso — regenerar quebrava o site
+offline, sem guarda); **(2)** o card `Ver o ecossistema` era um `<span>`
+morto com cara de botão e as 5 frentes tinham **0 links entre si** (só a
+home conectava o conjunto).
+
+**O que mudou (opção B):**
+- `tools/gerar_ecossistema.py`: template limpo (fontes externas fora),
+  `montar()` extraída (fonte única do template) e `main()` passou a usá-la;
+  constante `FRENTES` + `nav_frentes()` com a seção final `.frentes`
+  (chips das 5, `aria-current="page"` na atual); card do corpo virou
+  `<a class="card" href="/site#ecossistema">` com `.seta`.
+- `site/od.css`: bloco `.frentes-nav` (chips no vocabulário `.tag`,
+  Azul Elétrico único destaque) **com `position: static`** — a prova ao
+  vivo achou que o seletor global `nav { position: fixed; z-index: 100 }`
+  da barra capturava os chips e os jogava no topo da página.
+- As 5 páginas regeneradas (+16 linhas de nav cada; omega-drakon + o card).
+
+**Guardas novas:** `test_ecossistema_gerador_sincronizado_com_o_disco`
+(disco == `montar()` byte a byte nas 5) e `test_ecossistema_frentes_se_
+interlinkam` (5 × 4 irmãas + o reset de `position`).
+
+**Provas:** `test_api` **250 passed** (+2); suíte completa `.venv`
+**6578 passed / 17 skipped / 0 failed** (294,87 s); Chrome headless
+1360×900 em `omega-drakon` e `systems`: card `VER O ECOSSISTEMA →`, seção
+*As Cinco Frentes* com os 5 chips (atual `rgb(10, 10, 10)` sobre
+`rgb(0, 136, 255)`, irmãs em azul). **Restart nenhum.**
+
+**Registros:** CHANGELOG 48ª (sem bump), TODO §9, PENDENCIAS nº 13,
+`session.json` (`fase5_ecossistema_omega_drakon_2026_12_18`),
+`ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+**Estado:** fase 5 em andamento — **faltam 4 `ecossistema-*` e
+`radio-pro`, só com ordem dele** (regra 26); `avatares.html` segue
+aguardando os ajustes dele.
+
+---

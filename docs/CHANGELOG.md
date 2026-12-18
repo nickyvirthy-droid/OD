@@ -12,6 +12,42 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Fase 5: ecossistema-omega-drakon com navegação entre as 5 frentes + gerador sincronizado (sem bump) 🜄 (2026-12-18, 48ª parte)
+
+**Origem:** fase 5 (regra 26) — página `ecossistema-omega-drakon` escolhida
+pelo dono; diagnóstico **mostrado antes de mudar** e opção **B** escolhida
+na pergunta (*"A + navegação entre as 5 frentes"*); autor **OpenCode (MiMo)**.
+
+- **Diagnóstico (medido, nada perdido):** 0 `style=` e 0 `<style>` — a
+  página já nasce toda do `od.css` (nesta página fase 5 é conteúdo, não
+  cor); rodapé/nav canônicos byte-idênticos (gerador), sem links mortos.
+- **Achado 1 — gerador ≠ disco (arriscado):** `tools/gerar_ecossistema.py`
+  ainda emitia os 3 links do **Google Fonts** que a 40ª removeu das
+  páginas (as 5 diferiam do gerador só por isso): regenerar reintroduzia
+  fonte externa e quebrava o site offline, **sem teste que pegasse**.
+  Template limpo; `main()` passou a usar a função `montar()` extraída e a
+  guarda nova `test_ecossistema_gerador_sincronizado_com_o_disco` cobra
+  disco == gerador byte a byte nas 5.
+- **Achado 2 — card morto:** `Ver o ecossistema` era `<span class="tag
+  gray">` com cara de botão e sem navegação → virou `<a class="card"
+  href="/site#ecossistema">` com `.seta` (mesma receita dos cards da home).
+- **Navegação entre as 5 frentes (opção B):** seção final `.frentes` no
+  template do gerador — chips no vocabulário `.tag` (`od.css`), página
+  atual marcada com `aria-current="page"` (fundo Azul Elétrico, texto
+  Preto). **Antes: 0 links entre as 5 irmãs** (só a home conectava o
+  conjunto). Reset `position: static` em `.frentes-nav` — o seletor
+  global `nav` (barra fixa) capturava os chips e os jogava no topo,
+  achado na prova ao vivo e coberto pela guarda.
+- **Guardas novas (2):** `test_ecossistema_gerador_sincronizado_com_o_disco`
+  + `test_ecossistema_frentes_se_interlinkam` (5 × 4 irmãas + reset de
+  `position`).
+- **Provas:** `test_api` **250 passed** (+2); suíte completa `.venv`
+  **6578 passed / 17 skipped / 0 failed** (294,87 s); Chrome headless
+  1360×900: card com `VER O ECOSSISTEMA →` e a seção *As Cinco Frentes*
+  com os 5 chips (atual `rgb(10, 10, 10)` sobre `rgb(0, 136, 255)`,
+  irmãs em azul) conferidos em `omega-drakon` e `systems`. **Restart
+  nenhum** (estáticos; o gerador roda offline).
+
 ## [1.48.1] — Verificação de autenticidade: fonte única no `od.css`, zero `style=` inline (sem bump) 🜄 (2026-12-18, 47ª parte)
 
 **Origem:** fila das páginas do menu público em A-Z — **última da lista**
