@@ -205,3 +205,40 @@ esta transcrição, `txt.txt`, Telegram.
 Systems, Nicoly Valentina) e `radio-pro`, só com ordem dele** (regra 26).
 
 ---
+
+## §5 — Fase 5: ecossistema-living-systems diagnosticada sem mudança (13h40)
+
+**Pedido:** dono — *"prossiga"* (fila da 50ª). Diagnóstico **mostrado
+antes** e opção **A** escolhida na pergunta: *"nada muda, sigo para a
+Nicoly"*.
+
+**Diagnóstico (medido — nada mudou no produto):**
+- **0 lacunas de informação.** Cotejo frase a frase dos **2 cards da
+  home** × página: h2 *"Sistemas Vivos do Mundo Físico"* ✓, intro com
+  *"paludários, dioramas e ecossistemas fechados monitorados"* ✓,
+  tagline *"a expressão literal de 'tecnologia que respira'"* ✓,
+  *"observa, reage e mantém algo vivo"* (intro + card *Monitoramento*
+  com "sondas de saúde da plataforma") ✓ e *"deixa de ser metáfora"* ✓
+  (a home: "A promessa do lema, sem metáfora"). Nenhuma cópia literal —
+  guarda de frases verde.
+- **0 `style=`**, todas as classes no `od.css`, gerador sincronizado
+  (guarda da 48ª), migalha + nav com **LIVING SYSTEMS destacada**
+  (`aria-current`), Chrome headless em 2 cortes (topo, fundo).
+- **Pontual menor anotado sem ação:** a home a etiqueta *"Próxima fase"*
+  (seção Produtos, junto com a FAB) e a página não espelha o rótulo —
+  mas já diz mais (*"quando a FAB estiver operacional"*), sem ganho de
+  informação espelhando.
+
+**Arquivo de produto modificado: nenhum** (página, gerador e `od.css`
+intocados) — por isso **sem entrada no CHANGELOG** (o CHANGELOG é
+registro de mudanças; isto foi análise fechada).
+
+**Registros:** TODO §9, PENDENCIAS nº 13, `session.json`
+(`fase5_ecossistema_living_systems_2026_12_18`,
+estado `diagnosticada_sem_mudanca`), `ATRIBUICOES.md`, esta transcrição,
+`txt.txt`.
+
+**Estado:** fila da fase 5 — **`nicoly-valentina` (última das 5 frentes)
+e `radio-pro`, só com ordem dele** (regra 26).
+
+---

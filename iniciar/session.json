@@ -10028,6 +10028,14 @@
     "pedido": "Dono: \"pode fazer\" (fila da 49a, fase 5/regra 26) — pagina ecossistema-fab, diagnostico mostrado antes de mudar e opcao A escolhida (aplicar os 2 pontuais).",
     "feito": "50a parte: a pagina estava COMPLETA nos processos (diferente da systems — 3 processos, selo/ID, estado e rastreabilidade ja estavam la; 0 style=, classes no od.css, gerador sincronizado, FAB destacada na nav). 2 pontuais: (1) a home fechava 'termina gravado com selo OD' e a pagina cortava no 'gravado —' (selo so no card do laser) -> intro com 'gravado com o selo OD'; (2) o card Laser falava em 'ID canonico' sem dizer qual — o formato OD-[CATEGORIA]-[ANO]-[SEQ] so existia na marca-mae e na home -> inciso '— formato OD-[CATEGORIA]-[ANO]-[SEQ] —'. Ambos redigidos sem copia literal (artigo/inciso quebram a substring normalizada — a guarda de frases compara sentenca sem pontuacao). So a FAB regenerou (4 irmaas byte-identicas). Guarda nova test_ecossistema_fab_com_os_detalhes_da_home (2 marcadores). Provas: guardas da fase 5 4 passed + nova 1 passed, test_api 252 passed (+1), suite .venv 6580 passed / 17 skipped / 0 failed (287,70 s), Chrome headless em 2 cortes (topo com intro+card Laser, fundo com estado+chips). Restart nenhum.",
     "estado": "entregue",
-    "next": "Fase 5 continua: faltam 2 ecossistema-* (living-systems, nicoly-valentina) e radio-pro, so com ordem dele (regra 26)."
+    "next": "Fase 5 continua: falta 1 ecossistema-* (nicoly-valentina) — a living-systems foi diagnosticada sem mudanca e radio-pro, so com ordem dele (regra 26)."
+  },
+  "fase5_ecossistema_living_systems_2026_12_18": {
+    "updated_at": "2026-12-18T13:40:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: \"prossiga\" (fila da 50a, fase 5/regra 26) — pagina ecossistema-living-systems, diagnostico mostrado antes e opcao A escolhida (nada muda, seguir para a nicoly).",
+    "feito": "Diagnostico SEM mudanca (nao conta como parte — nada mudou no produto): 0 lacunas de informacao. Cotejo frase a frase dos 2 cards da home x pagina: h2 'Sistemas Vivos do Mundo Fisico', intro com 'paludarios, dioramas e ecossistemas fechados monitorados', tagline \"a expressao literal de 'tecnologia que respira'\", 'observa, reage e mantem algo vivo' (intro + card Monitoramento com 'sondas da plataforma') e 'deixa de ser metafora' — tudo presente, nenhuma copia literal (guarda verde). 0 style=, classes no od.css, gerador sincronizado, frente destacada na nav, Chrome em 2 cortes. Unico pontual menor: a home a etiqueta 'Proxima fase' (secao Produtos) e a pagina nao espelha o rotulo — mas ja diz mais ('quando a FAB estiver operacional'), sem ganho de informacao. Arquivo de produto NENHUM modificado; so registros.",
+    "estado": "diagnosticada_sem_mudanca",
+    "next": "Fila da fase 5: ecossistema-nicoly-valentina (ultima das 5 frentes) e radio-pro, so com ordem dele (regra 26)."
   }
 }

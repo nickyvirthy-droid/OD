@@ -1112,6 +1112,20 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       17 skipped** (287,70 s); Chrome headless em 2 cortes. **Fase 5
       continua: faltam 2 `ecossistema-*` (Living Systems, Nicoly
       Valentina) e `radio-pro`, só com ordem dele.**
+      **18/12 — `ecossistema-living-systems` DIAGNOSTICADA SEM MUDANÇA**
+      (não conta como parte — nada mudou no produto; opção A do dono):
+      **0 lacunas de informação** — cotejo frase a frase dos 2 cards da
+      home × página: h2 "Sistemas Vivos do Mundo Físico", intro com
+      "paludários, dioramas e ecossistemas fechados monitorados", tagline
+      "a expressão literal de 'tecnologia que respira'", "observa, reage
+      e mantém algo vivo" (intro + card *Monitoramento* com "sondas da
+      plataforma") e "deixa de ser metáfora" — tudo presente, nenhuma
+      cópia literal (guarda verde). 0 `style=`, classes no `od.css`,
+      gerador sincronizado, frente destacada na nav, Chrome em 2 cortes.
+      Único pontual menor: a home a etiqueta "Próxima fase" (seção
+      Produtos) e a página não espelha o rótulo — mas já diz mais
+      ("quando a FAB estiver operacional"), sem ganho de informação.
+      **Fila: `nicoly-valentina` (última das 5 frentes) e `radio-pro`.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases
