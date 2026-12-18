@@ -1164,6 +1164,22 @@ class TestTemaFixoEscuro:
                 f"ecossistema-fab.html: detalhe medido sumiu {fato!r} — "
                 "o corpo vive em tools/gerar_ecossistema.py, não na página")
 
+    def test_ecossistema_nicoly_primeiro_ciclo_com_id(self) -> None:
+        """18/12 (fase 5, 51ª): a home etiqueta o primeiro ciclo com
+        `Em criação · NV-SJ-2026-0001` (mesmo ID que a verificação usa
+        de exemplo), mas o card Abissal da página da frente dizia só
+        "Primeiro ciclo. Em criação." — a frente que explica a coleção
+        não mostrava o ID. A frase da home que contém o ID nasce colada
+        ao card vizinho (o `→` não fecha sentença), então o espelho na
+        tag não derruba a guarda de frases."""
+        from tools.gerar_ecossistema import SITE
+        html = (SITE / "ecossistema-nicoly-valentina.html").read_text(
+            encoding="utf-8")
+        assert "Em criação · NV-SJ-2026-0001" in html, (
+            "ecossistema-nicoly-valentina.html: card Abissal sem o ID do "
+            "primeiro ciclo (a home e a verificação usam NV-SJ-2026-0001) — "
+            "o corpo vive em tools/gerar_ecossistema.py, não na página")
+
     def test_cores_principais_e_complementares_no_od_css(self) -> None:
         """16/12, ordem do dono: "use todas as cores, as principais e as
         complementares" + "atualiza as cores do site inteiro". As 5 canonicas

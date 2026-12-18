@@ -242,3 +242,47 @@ estado `diagnosticada_sem_mudanca`), `ATRIBUICOES.md`, esta transcrição,
 e `radio-pro`, só com ordem dele** (regra 26).
 
 ---
+
+## §6 — Fase 5: ecossistema-nicoly-valentina com o ID do primeiro ciclo — 5 frentes fechadas (51ª parte, 13h34)
+
+**Pedido:** dono — *"prossiga"* (fila da living). Diagnóstico **mostrado
+antes** e opção **A** escolhida: aplicar o ID no card Abissal.
+
+**Diagnóstico (medido, antes de mudar):**
+- **0 `style=`**, todas as classes no `od.css`, gerador sincronizado,
+  migalha + nav com **NICOLY VALENTINA destacada**, Chrome em 2 cortes.
+- A página é **mais rica que a home**: sigilo `OD // NV – SIGIL`,
+  formato `NV-[COLEÇÃO]-[HASH]` (ex.: `NV-ABI-7F3A`), micro-gravação de
+  2 a 5 mm, as **3 coleções** (Abissal em criação, Draconis e Lumen Nox
+  previstas) e link para o Registro Mestre. Os 2 cards da home estão
+  cobertos (ciclos fechados, laser, ID, QR, primeiro ciclo em criação).
+- **Nota de método:** um "EM COMUM" do cotejo inicial era **artefato da
+  segmentação da guarda** — frases entre cards se colam porque o `→` não
+  fecha sentença; reproduzi a lógica real da guarda e confirmei: **nenhuma
+  frase da home** está na página (comportamento desde a medição de
+  12/12, não achado desta página).
+
+**1 achado (opção A aplicada):** o ID **`NV-SJ-2026-0001`** estava na
+home (tag do card `Em criação · NV-SJ-2026-0001`) e na verificacao
+(placeholder e exemplo do input), mas **não na página da frente** — o
+card Abissal dizia só *"Primeiro ciclo. Em criação."* → tag virou
+**`Em criação · NV-SJ-2026-0001`** (mesmo vocabulário dos 3 cards).
+Antes de mexer, confirmei com a lógica real da guarda que a frase da
+home que contém o ID nasce colada ao card vizinho e **não** derruba a
+trava. Só a nicoly regenerou; as 4 irmãas byte-idênticas.
+
+**Guarda nova:** `test_ecossistema_nicoly_primeiro_ciclo_com_id`.
+
+**Provas:** guardas da fase 5 **4 passed** + a nova **1 passed**;
+`test_api` **253 passed** (+1); suíte completa `.venv` **6581 passed /
+17 skipped / 0 failed** (272,71 s); Chrome headless em 2 cortes (tag do
+Abissal ao lado das irmãs "Prevista"). **Restart nenhum.**
+
+**Registros:** CHANGELOG 51ª (sem bump), TODO §9, PENDENCIAS nº 13,
+`session.json` (`fase5_ecossistema_nicoly_valentina_2026_12_18`),
+`ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+**Estado:** **as 5 frentes do ecossistema estão fechadas** — da fase 5 só
+resta **`radio-pro`, só com ordem dele** (regra 26).
+
+---

@@ -10036,6 +10036,14 @@
     "pedido": "Dono: \"prossiga\" (fila da 50a, fase 5/regra 26) — pagina ecossistema-living-systems, diagnostico mostrado antes e opcao A escolhida (nada muda, seguir para a nicoly).",
     "feito": "Diagnostico SEM mudanca (nao conta como parte — nada mudou no produto): 0 lacunas de informacao. Cotejo frase a frase dos 2 cards da home x pagina: h2 'Sistemas Vivos do Mundo Fisico', intro com 'paludarios, dioramas e ecossistemas fechados monitorados', tagline \"a expressao literal de 'tecnologia que respira'\", 'observa, reage e mantem algo vivo' (intro + card Monitoramento com 'sondas da plataforma') e 'deixa de ser metafora' — tudo presente, nenhuma copia literal (guarda verde). 0 style=, classes no od.css, gerador sincronizado, frente destacada na nav, Chrome em 2 cortes. Unico pontual menor: a home a etiqueta 'Proxima fase' (secao Produtos) e a pagina nao espelha o rotulo — mas ja diz mais ('quando a FAB estiver operacional'), sem ganho de informacao. Arquivo de produto NENHUM modificado; so registros.",
     "estado": "diagnosticada_sem_mudanca",
-    "next": "Fila da fase 5: ecossistema-nicoly-valentina (ultima das 5 frentes) e radio-pro, so com ordem dele (regra 26)."
+    "next": "Fila da fase 5: ecossistema-nicoly-valentina (ultima das 5) ja saiu na 51a — resta radio-pro, so com ordem dele (regra 26)."
+  },
+  "fase5_ecossistema_nicoly_valentina_2026_12_18": {
+    "updated_at": "2026-12-18T13:34:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: \"prossiga\" (fila da living, fase 5/regra 26) — pagina ecossistema-nicoly-valentina, diagnostico mostrado antes e opcao A escolhida (aplicar o ID no card Abissal).",
+    "feito": "51a parte: pagina MAIS RICA que a home (sigilo OD // NV – SIGIL, formato NV-[COLEÇÃO]-[HASH], micro-gravacao de 2 a 5 mm, 3 colecoes com estados, link ao Registro Mestre); 0 style=, gerador sincronizado, frente destacada na nav. 1 achado: o ID NV-SJ-2026-0001 estava na home (tag do card) e na verificacao (placeholder + exemplo do input) mas NAO na pagina da frente — card Abissal ganhou a tag 'Em criacao · NV-SJ-2026-0001'. Verificado antes: a frase da home que contem o ID nasce colada ao card vizinho (o '→' nao fecha sentenca), nao derruba a guarda de frases. Nota de metodo: um 'EM COMUM' do cotejo era artefato da segmentacao da guarda (comportamento desde a medicao de 12/12, nao achado da pagina). Guarda nova test_ecossistema_nicoly_primeiro_ciclo_com_id. Provas: guardas da fase 5 4 passed + nova 1 passed, test_api 253 passed (+1), suite .venv 6581 passed / 17 skipped / 0 failed (272,71 s), Chrome em 2 cortes. Restart nenhum.",
+    "estado": "entregue",
+    "next": "As 5 frentes do ecossistema ESTAO FECHADAS. Da fase 5 so resta radio-pro, so com ordem dele (regra 26)."
   }
 }

@@ -1126,6 +1126,22 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       Produtos) e a página não espelha o rótulo — mas já diz mais
       ("quando a FAB estiver operacional"), sem ganho de informação.
       **Fila: `nicoly-valentina` (última das 5 frentes) e `radio-pro`.**
+      **18/12 (51ª) — `ecossistema-nicoly-valentina` com o ID do primeiro
+      ciclo: 5 frentes fechadas** (**OpenCode (MiMo)**, diagnóstico
+      mostrado antes, opção **A** escolhida): página **mais rica que a
+      home** (sigilo `OD // NV – SIGIL`, formato `NV-[COLEÇÃO]-[HASH]`,
+      micro-gravação 2–5 mm, 3 coleções, link ao Registro Mestre); 0
+      `style=`, gerador sincronizado, frente destacada na nav. **1 achado:**
+      `NV-SJ-2026-0001` estava na home e na verificacao mas não na página —
+      card Abissal ganhou a tag **`Em criação · NV-SJ-2026-0001`**
+      (frase da home que contém o ID nasce colada ao card vizinho, não
+      derruba a guarda). Nota de método: um "EM COMUM" do cotejo era
+      artefato da segmentação da guarda (`→` não fecha sentença —
+      comportamento desde 12/12). Guarda nova
+      `test_ecossistema_nicoly_primeiro_ciclo_com_id`; `test_api`
+      **253 passed** (+1); suíte **6581 passed / 17 skipped** (272,71 s);
+      Chrome em 2 cortes. **As 5 frentes do ecossistema estão fechadas —
+      da fase 5 só resta `radio-pro`.**
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

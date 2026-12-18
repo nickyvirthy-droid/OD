@@ -12,6 +12,37 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Fase 5: `ecossistema-nicoly-valentina` com o ID do primeiro ciclo — **5 frentes fechadas** (sem bump) 🜄 (2026-12-18, 51ª parte)
+
+**Origem:** fase 5 (regra 26) — fila da living (*"prossiga"*); página
+`ecossistema-nicoly-valentina` escolhida e **diagnóstico mostrado antes
+de mudar**; opção **A** escolhida na pergunta (aplicar o ID no card
+Abissal); autor **OpenCode (MiMo)**.
+
+- **Diagnóstico (medido, nada perdido):** 0 `style=`, todas as classes
+  no `od.css`, gerador sincronizado, migalha + nav com a frente
+  destacada, Chrome em 2 cortes. A página é **mais rica que a home**
+  (sigilo `OD // NV – SIGIL`, formato `NV-[COLEÇÃO]-[HASH]`,
+  micro-gravação 2–5 mm, as 3 coleções com estados, link ao Registro
+  Mestre) e os 2 cards da home estão cobertos (ciclos, laser,
+  `NV-ABI-7F3A`, cartão com QR, primeiro ciclo em criação).
+- **Nota de método:** um "EM COMUM" do cotejo inicial era **artefato da
+  segmentação da guarda** — frases entre cards se colam porque `→` não
+  fecha sentença (comportamento pré-existente desde a medição de 12/12,
+  não achado da página).
+- **1 achado:** o ID **`NV-SJ-2026-0001`** existia na home (tag do card)
+  e na verificacao (placeholder e exemplo do input), mas **não na página
+  da frente** — o card Abissal dizia só *"Primeiro ciclo. Em criação."*
+  → tag virou **`Em criação · NV-SJ-2026-0001`** (mesmo vocabulário dos
+  3 cards). Verificado antes: a frase da home que contém o ID nasce
+  colada ao card vizinho e **não** derruba a guarda de frases.
+- **Guarda nova:** `test_ecossistema_nicoly_primeiro_ciclo_com_id`.
+- **Provas:** guardas da fase 5 **4 passed** + a nova **1 passed**;
+  `test_api` **253 passed** (+1); suíte `.venv` **6581 passed / 17
+  skipped / 0 failed** (272,71 s); Chrome headless em 2 cortes (tag do
+  Abissal ao lado das irmãs "Prevista"). **Restart nenhum.**
+- **Fila da fase 5 fecha as 5 frentes:** só resta `radio-pro`.
+
 ## [1.48.1] — Fase 5: `ecossistema-fab` — selo OD na intro + formato do ID no card Laser (sem bump) 🜄 (2026-12-18, 50ª parte)
 
 **Origem:** fase 5 (regra 26) — ordem do dono *"pode fazer"* (fila da 49ª);
