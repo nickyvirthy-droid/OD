@@ -49,3 +49,73 @@ legítima do próprio serviço).
 `txt.txt`, Telegram.
 
 **Estado:** entregue; próxima fase só com ordem dele (regra 26).
+
+---
+
+## §2 — Vigia da Rede: rastreio de entradas, silêncio de 24h e aviso no reaparecimento (54ª parte, 03h56)
+
+**Pedido:** dono (19/12): *"sistema esta me mostrando tres dispositivos
+desconhecidos na rede. um deles diz ser a 5 dias, precisa melhorar isso.
+tem como saber mais sobre o dispositivo, rastrear as informações, saber
+hora que entrou na rede, quantas vezes, se passou de 24 horas deixar de
+alertar e avisar quando reaparecer"*. Ele escolheu a **opção A** da
+proposta (5 pontos) na hora.
+
+**Diagnóstico (antes de mudar, dados reais do estado):**
+
+| Pendente | Desde | Situação |
+|---|---|---|
+| Samsung `E8:11:32…` | 10/12 | **sumiu em 13/12** e continuava alertando |
+| Galaxy-A07 `B2:D8:33…` | 13/12 | o *"5 dias"* — presente |
+| Galaxy-A15 `D2:DF:7A…` | 13/12 | presente |
+| `D6:15:EE…` | 15/12 | presente, sem nome |
+
+Os 3 "desconhecidos" = **MAC aleatorizado** (bit de administração local
+B2/D2/D6) — por isso o fabricante nunca batia. Não havia: contador de
+entradas, hora de entrada, silêncio automático, detecção de saída/volta.
+
+**O que passou a existir:**
+1. **Rastreio** por pendente: `entradas` + `ultima_entrada` (hora da
+   entrada atual) + `saiu_em`;
+2. **Saída confirmada** = ausente do ARP **e** da UI do roteador por
+   **>30 min** (`OD_VIGIA_SAIDA_MIN`) — ping perdido não vira falso
+   "saiu" → evento `dispositivo_saiu`;
+3. **Reaparecer** → `entradas++`, janela de 24h nova, evento
+   `dispositivo_reapareceu`, **o aviso volta**;
+4. **24h e some** (`OD_VIGIA_JANELA_H`): >24h desde a ENTRADA →
+   `silenciado` — **some do Telegram**, fica no `/admin` como
+   *🔇 silenciado >24h*;
+5. **`mac_aleatorizado()`** — o alerta e o painel dizem *"MAC
+   aleatorizado (celular)"* em vez de deixar o "desconhecido" parecer
+   invasor.
+
+**Superfícies:** alerta do Telegram (linha com *"3ª entrada · entrou
+19/12 02:44"*, filtro de silenciados), painel `/admin` (coluna
+**Entradas**, status 🔇, *(MAC aleatorizado)*, ajuda nova) e chat (linha
+enriquecida). `actions.py` **intocado** (outra sessão trabalhando lá) —
+merge do JSON feito no `server.py`.
+
+**Provas:** 15 guardas novas; **suíte 6596 passed / 17 skipped / 0
+failed** (295,83 s — a 1ª rodada falhou em `test_radio_agora` por eu
+editar o `server.py` **durante** o run: `inspect.getsource` leu o
+arquivo do disco com o número de linha antigo; re-rodada limpa zerou);
+**produção**: o timer de 5 min (roda o código da árvore) já gravou o
+rastreio, disparou `dispositivo_saiu` do Samsung às 03:25 e a linha de
+estado sai com `silenciado: true` nos 4; **visual**: Chrome com login
+(medido: o painel chama `/auth/me` com Bearer do
+`localStorage.od_session_token` — só o cookie dá 401 e o JS manda pra
+`/chat`; resolvido semeando o token no origin) em `/admin`, screenshot +
+texto da tabela com as 4 linhas conferidas.
+
+**Restart:** `systemctl --user restart od-core` **autorizado pelo dono
+na hora** (regra 7.3 — verde; e ele escolheu "reiniciar agora" ciente do
+`actions.py` alheio): PID 2784908 → **3448951** (03:46), NRestarts 0,
+`/health` ok, journal **0 erros**. O restart carregou junto o código da
+outra sessão (`power_entity` via env) — **autorizado e disclosed**, não
+commitado.
+
+**Registros:** CHANGELOG 54ª (sem bump), TODO §9, `session.json`
+(`vigia_rastreio_2026_12_19`), `ATRIBUICOES.md`, esta transcrição,
+`txt.txt`, Telegram.
+
+**Estado:** entregue; próxima fase só com ordem dele (regra 26).

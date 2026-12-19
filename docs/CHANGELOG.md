@@ -12,6 +12,69 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Vigia da Rede: rastreio de entradas, silêncio de 24h e aviso no reaparecimento (sem bump) 🜄 (2026-12-19, 54ª parte)
+
+**Origem:** ordem do dono (19/12): *"sistema esta me mostrando tres
+dispositivos desconhecidos na rede. um deles diz ser a 5 dias, precisa
+melhorar isso. tem como saber mais sobre o dispositivo, rastrear as
+informações, saber hora que entrou na rede, quantas vezes, se passou de
+24 horas deixar de alertar e avisar quando reaparecer"*; autor
+**OpenCode (MiMo)**.
+
+- **Medido antes (dados reais):** 4 pendentes — Samsung `E8:11:32…`
+  **sumiu da rede em 13/12** e continuava alertando (6 dias); Galaxy-A07
+  e A15 na rede **desde 13/12** (o *"5 dias"* que ele viu); `D6:15:EE…`
+  desde 15/12. Fabricante *"desconhecido"* nos 3 = **MAC aleatorizado**
+  (bit de administração local: B2/D2/D6) — OUI nunca bate, não é
+  invasor. Não existia contador de entradas, hora de entrada, silêncio
+  automático nem detecção de saída/volta.
+- **Vigia (`tools/monitor/network_watchdog.py`):** rastreio por pendente
+  — `entradas` (quantas vezes entrou), `ultima_entrada` (hora da entrada
+  atual) e `saiu_em` (**saída confirmada** = ausente do ARP **e** da UI
+  do roteador por > `OD_VIGIA_SAIDA_MIN` (30 min) — ping perdido não vira
+  falso "saiu"; evento `dispositivo_saiu`); voltou → `entradas++`,
+  janela de alerta nova + evento `dispositivo_reapareceu`; >
+  `OD_VIGIA_JANELA_H` (24 h) desde a ENTRADA → **`silenciado`**;
+  `mac_aleatorizado()` (bit local do MAC, fonte única).
+- **Alerta (`integrations/notifier.py`):** `formata_dispositivo` ganhou
+  *"3ª entrada · entrou 19/12 02:44"*, *"🔇 silenciado >24h (sem aviso)"*
+  e *"MAC aleatorizado (celular)"* (calculado do próprio MAC); o
+  `_check_network` **filtra os silenciados** (nota *"+N silenciado(s)
+  >24h (voltam quando reaparecerem)"*) — todos silenciados → ok com a
+  nota, sem spam.
+- **Painel `/admin` (`server.py`):** coluna **Entradas** (contador + hora
+  da entrada), status `🔇 silenciado >24h`, *(MAC aleatorizado)* na
+  fabricante, campos novos no JSON via merge sobre `resumo_pendentes`
+  (**`actions.py` intacto** — outra sessão trabalha lá) e texto de ajuda
+  novo. Chat (`core/intents.py`): a linha do pendente passa a se
+  enriquecer com o rastreio do estado.
+- **Guardas:** 15 novas — rastreio puro (`TestRastreioPresenca`: bit
+  local, normalização, ping perdido vs saída, reaparecimento, janela
+  23 h/25 h, projeção), ciclo **saída + volta em processo**, filtro de
+  silenciados na sonda (2), formato do alerta (4) e painel
+  (`test_rastreio_de_entradas_e_silencio_no_painel`, com datas relativas
+  ao relógio — não depende do calendário).
+- **Provas:** suíte `.venv` **6596 passed / 17 skipped / 0 failed**
+  (295,83 s) — a 1ª rodada teve 1 falha em `test_radio_agora`
+  (`inspect.getsource`): **artefato de eu editar o `server.py` durante o
+  run** (número de linha do módulo carregado vs arquivo do disco);
+  re-rodada limpa, sem tocar em arquivo, = 0 failed. **Produção real:** o
+  timer de 5 min já gravou `entradas`/`saiu_em`, disparou
+  `dispositivo_saiu` do Samsung às 03:25 (fora desde 13/12) e a linha de
+  estado sai com `silenciado: true` nos 4 pendentes. **Prova visual:**
+  Chrome com login (receita CDP — sessão emitida e apagada; **medido:**
+  o painel chama `/auth/me` com Bearer do `localStorage.od_session_token`
+  — só o cookie dá 401 e manda pra `/chat`) capturando `/admin` + o
+  **texto real da tabela**: 4 linhas com `🔇 silenciado >24h`, `1×entrou
+  …` e `(MAC aleatorizado)`; D6 vivo com `· ✅ conectado agora`.
+- **Restart:** `systemctl --user restart od-core` **autorizado pelo
+  dono** na hora (regra 7.3, verde) — PID 2784908 → **3448951** (03:46),
+  NRestarts 0, `/health` ok (orchestrator/llm/audit up), journal **0
+  erros**. Nota: a árvore tem `tools/actions/actions.py` de **outra
+  sessão** (rádio `power_entity` via env, parado desde 18/12 15h) — o
+  restart carregou o código dele junto, **autorizado e disclosed**; não
+  foi commitado nem revertido.
+
 ## [1.48.1] — Rádio: as duas páginas iguais — Próxima em verde e ouvintes em laranja (sem bump) 🜄 (2026-12-19, 53ª parte)
 
 **Origem:** ordem do dono (18/12): *"coloque as duas paginas de radio

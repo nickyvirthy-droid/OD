@@ -8769,15 +8769,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 467815,
-      "commit": "f0d7a47",
-      "branch": "master",
-      "iniciado_em": "2026-12-06T11:15:00-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 653912,
       "commit": "dc05a56",
       "branch": "master",
@@ -9044,6 +9035,15 @@
       "commit": "d2baf43",
       "branch": "master",
       "iniciado_em": "2026-12-18T15:54:47-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 3448951,
+      "commit": "43abb6c",
+      "branch": "master",
+      "iniciado_em": "2026-12-19T03:46:32-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
@@ -10060,6 +10060,14 @@
     "pedido": "Dono (18/12): \"coloque as duas paginas de radio iguais: proxima em verde e ouvintes em laranja\".",
     "feito": "53a parte: medido antes, a publica (site/radio.html, bloco .radio-pub) JA ESTAVA verde/laranja (#agoraProxima var(--verde), #agoraOuvintes var(--laranja) — guarda 16/12 no test_api); so a /radio-pro mudou: Proxima --ciano -> --verde (#00D47E) e ouvintes --sucesso -> --laranja (#FF6B00), os MESMOS tokens da publica; comentario do card atualizado com a ordem de 18/12 (16/12 fica documentado no proprio comentario). Guarda test_card_tocando_agora_distingue_as_linhas_por_cor atualizada para o novo contrato (muted, verde, laranja) + hex do manual; continua exigindo 3 linhas distintas; guarda da publica intocada. Provas: guardas das duas paginas 3 + 2 passed, suite .venv 6582 passed / 17 skipped / 0 failed (276,73 s), Chrome com login (CDP, sessao emitida e apagada) nas duas paginas + conferencia POR PIXEL (verde e laranja detectados nas linhas de Proxima/ouvintes, ciano sumiu do card). Restart nenhum nesta entrega (estaticos); o log automatico do servico registra restart proprio em 18/12 15:42 (pos-52a, d2baf43). NOTA: a arvore tambem tem tools/actions/actions.py MODIFICADO POR OUTRA SESSAO (power_entity via OD_RADIO_POWER_ENTITY + aprovacao_humana_em_curso) — NAO commitado nem revertido, fica para quem esta trabalhando nele.",
     "estado": "entregue",
-    "next": "Proxima fase so com ordem dele (regra 26). A arvore tem trabalho de outra sessao em tools/actions/actions.py (nao meu)."
+    "next": "54a: vigia da rede (rastreio + silencio 24h) entregue no mesmo dia — ver vigia_rastreio_2026_12_19. Proxima fase so com ordem dele (regra 26)."
+  },
+  "vigia_rastreio_2026_12_19": {
+    "updated_at": "2026-12-19T03:56:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (19/12): \"sistema esta me mostrando tres dispositivos desconhecidos na rede. um deles diz ser a 5 dias, precisa melhorar isso. tem como saber mais sobre o dispositivo, rastrear as informacoes, saber hora que entrou na rede, quantas vezes, se passou de 24 horas deixar de alertar e avisar quando reaparecer\".",
+    "feito": "54a parte. Medido antes: 4 pendentes reais — Samsung E8 sumiu em 13/12 e ainda alertava; Galaxy-A07/A15 na rede desde 13/12 (o '5 dias' do dono); D6 desde 15/12; os 3 'desconhecidos' sao MAC aleatorizado (bit local B2/D2/D6), nao invasor. Vigia (network_watchdog.py): entradas + ultima_entrada + saiu_em (saida confirmada = ausente do ARP E da UI >30 min, OD_VIGIA_SAIDA_MIN — ping perdido nao conta; evento dispositivo_saiu); voltou -> entradas++ + janela nova + evento dispositivo_reapareceu; >24h desde a ENTRADA (OD_VIGIA_JANELA_H) -> silenciado; mac_aleatorizado() fonte unica. Alerta (notifier): formata_dispositivo com 'N entrada - entrou DD/MM HH:MM', 'silenciado >24h' e 'MAC aleatorizado (celular)'; _check_network FILTRA silenciados (nota '+N silenciado(s) >24h'); todos -> ok com nota. Painel /admin (server.py): coluna Entradas (contador + hora), status silenciado, (MAC aleatorizado) na fabricante, JSON com merge sobre resumo_pendentes (actions.py INTACTO — outra sessao la), ajuda nova; chat (core/intents.py) enriquece a linha do pendente. 15 guardas novas; suite .venv 6596 passed / 17 skipped / 0 failed (295,83 s — a 1a rodada teve 1 falha getsource ARTEFATO de eu editar server.py durante o run; re-rodada limpa zerou). Prova de producao: timer de 5 min ja gravou entradas/saiu_em, disparou dispositivo_saiu do Samsung as 03:25 e a linha de estado sai com silenciado=true nos 4. Prova visual: Chrome + login (medido: /admin chama /auth/me com Bearer do localStorage.od_session_token — so cookie da 401 e mandava pra /chat) em /admin, texto da tabela conferido: 4 linhas com silenciado >24h, 1x entrou DD/MM HH:MM e (MAC aleatorizado); D6 conectado agora. Restart od-core AUTORIZADO pelo dono (regra 7.3, verde): PID 2784908 -> 3448951 (03:46), NRestarts 0, /health ok, journal 0 erros — carregou junto o actions.py de OUTRA SESSAO (radio power_entity, autorizado e disclosed; nao commitado).",
+    "estado": "entregue",
+    "next": "Proxima fase so com ordem dele (regra 26). actions.py de outra sessao segue na arvore (nao meu)."
   }
 }

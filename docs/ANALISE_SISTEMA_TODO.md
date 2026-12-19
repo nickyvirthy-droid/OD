@@ -1173,6 +1173,35 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       (verde/laranja nas linhas, ciano sumiu do card). **Restart nenhum
       nesta entrega** (o log do serviço registra restart próprio em
       18/12 15:42, pós-52ª).
+      **19/12 (54ª) — Vigia da Rede: rastreio de entradas, silêncio de
+      24h e aviso no reaparecimento** (**OpenCode (MiMo)**, ordem do dono
+      de 19/12): pedido — *"saber mais sobre o dispositivo, rastrear as
+      informações, saber hora que entrou na rede, quantas vezes, se
+      passou de 24 horas deixar de alertar e avisar quando reaparecer"*.
+      Medido antes: 4 pendentes reais — Samsung sumiu em 13/12 e ainda
+      alertava; Galaxy-A07/A15 na rede desde 13/12 (o *"5 dias"*); os 3
+      "desconhecidos" são **MAC aleatorizado** (bit local B2/D2/D6), não
+      invasor. **Vigia:** `entradas` + `ultima_entrada` + `saiu_em`
+      (saída confirmada = ausente do ARP **e** da UI >30 min —
+      `OD_VIGIA_SAIDA_MIN`), volta → `entradas++` + janela nova + evento
+      `dispositivo_reapareceu`, >24 h da entrada (`OD_VIGIA_JANELA_H`) →
+      **`silenciado`**; `mac_aleatorizado()`. **Alerta:** linha com *"Nª
+      entrada · entrou DD/MM HH:MM"*, *"🔇 silenciado >24h"* e *"MAC
+      aleatorizado (celular)"*; `_check_network` filtra silenciados.
+      **Painel:** coluna Entradas, status 🔇, *(MAC aleatorizado)*, JSON
+      com merge sobre `resumo_pendentes` (**actions.py intacto** — outra
+      sessão), ajuda nova; chat enriquece a linha. **15 guardas novas;
+      suíte 6596 passed / 17 skipped / 0 failed** (295,83 s; a 1ª
+      rodada teve 1 falha `getsource` por eu editar o `server.py`
+      durante o run — re-rodada limpa zerou). **Produção:** timer já gravou o
+      rastreio, `dispositivo_saiu` do Samsung às 03:25 e `silenciado:
+      true` nos 4. **Prova visual:** Chrome + login (medido: painel pede
+      Bearer do `localStorage.od_session_token`; só cookie → 401 →
+      `/chat`) em `/admin` com texto da tabela conferido. **Restart
+      od-core autorizado pelo dono (regra 7.3):** PID 2784908 → 3448951
+      (03:46), NRestarts 0, `/health` ok, journal 0 erros — carregou
+      junto o `actions.py` de outra sessão (**autorizado e disclosed**;
+      não commitado).
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases
