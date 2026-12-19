@@ -343,7 +343,17 @@ então o vigia do servidor.
 - **Fonte:** backup mais recente do cartão antigo em `data/legado_cartao_drakon_2026-12-19/home_alex/Alex/Backup/20250810-030001/` — 10 dumps `.sql.gz` MariaDB (`auxiliar`, `biblia`, `computador`, `estacao`, `exames`, `juridico`, `nicky`, `pessoal`, `usuario`, `veiculo`).
 - **Destino:** PostgreSQL do sistema (`OD_DB_URL`, base `od`), um schema por banco original. O schema `public` não foi tocado.
 - **Ferramenta criada:** `tools/importar_bancos_rasp.py` — converte DDL/DML MariaDB para PostgreSQL e aplica com `psql`; modos `--listar`, `--converter`, `--aplicar`, `--conferir`.
-- **Carga (19/12, ~13h):** 10 schemas, 99 tabelas, **421.743 linhas**; contagem de cada tabela conferida contra o dump (`--aplicar` terminou com "conferido: todas as contagens batem com os dumps"). Destaques: `biblia` 404.494 linhas (7 tabelas), `estacao` 14.497, `computador` 2.457, `auxiliar` 253; `nicky` e `veiculo` estão vazios no backup.
+- **Carga (19/12, ~13h):** 10 schemas, 100 tabelas, **421.743 linhas**; contagem de cada tabela conferida contra o dump (`--aplicar` terminou com "conferido: todas as contagens batem com os dumps"). Destaques: `biblia` 404.494 linhas (7 tabelas), `estacao` 14.497, `computador` 2.457, `auxiliar` 253; `nicky` e `veiculo` estão vazios no backup.
 - **Conversões registradas:** `AUTO_INCREMENT` → identidade + sequência; datas zero → NULL (em `pessoal.principal`); `COMMENT`/`ENGINE`/`CHARSET`/`KEY`/`FULLTEXT` removidos; tipos ajustados (ver `docs/CARTAO_DRAKON_ANTIGO.md` §8).
 - **Provas:** `psql` conferiu schema a schema e contagens; `python3 -m py_compile` ok; sem mudança no código da aplicação (só ferramenta nova).
 - **Registros:** `tools/importar_bancos_rasp.py`, `docs/CARTAO_DRAKON_ANTIGO.md` §8, `docs/CHANGELOG.md` 59ª parte, `docs/PENDENCIAS.md` nº 1, `iniciar/session.json` (`bancos_rasp_no_postgres_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`, Telegram.
+
+## §11 — Análise dos bancos do cartão antigo (60ª parte, 13h35)
+
+- **Dono:** *"analise esses bancos agora, eles devem e já fazem parte do sistema. se tiver alguma duvida me pergunte, vamos usalos"*.
+- **Feito:** perfil completo dos 10 schemas importados, sem expor dados pessoais/clínicos: `biblia` (404.351 versículos, 13 traduções com texto, 14 versões, 76 livros, 39 estudos só com título, versão 14 "Omega Drakon" vazia, 794 textos vazios, 2 duplicados), `estacao` (14.497 leituras, sensor "Uno", 22/11/2023–18/03/2024, ~10 min entre leituras, 10 buracos >1h), `computador.internet` (2.457 testes, 14/03–12/06/2021), `exames` (20 resultados 2018–2023 de 1 titular), `pessoal.principal` (19 pessoas; senhas antigas fracas/MD5; demais 21 tabelas vazias), `juridico.firma` (1 registro), `auxiliar` (50 tabelas de domínio), `usuario` (2 linhas de teste), `nicky` e `veiculo` vazios. Total: **100 tabelas, 65 com dados, 35 vazias**.
+- **Correção:** contagem de tabelas na 59ª parte estava 99; são **100** (corrigido em CHANGELOG, sessão, transcrição, atribuições e txt.txt).
+- **Análise escrita:** `docs/BANCOS_RASP_ANALISE.md` (panorama, detalhe por banco, relações, riscos, usos propostos e dúvidas abertas).
+- **Provas:** consultas SQL via `psql` (`OD_DB_URL`); nenhum dado pessoal impresso; sem mudança de código.
+- **Registros:** `docs/BANCOS_RASP_ANALISE.md`, `docs/CHANGELOG.md` 60ª parte, `iniciar/session.json` (`analise_bancos_rasp_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Próximo:** dono responde às dúvidas (uso da Bíblia, histórico de estação/internet, dados sensíveis, importação dos logs do Nicky, limpeza de versículos/senhas).

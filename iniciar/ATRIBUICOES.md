@@ -8635,7 +8635,17 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 
 - **Autor:** Freebuff (Buffy).
 - **Pedido do dono:** *"voce salvou o banco de dados do rasp. coloque eles dentro do sistema, transfira para o banco do sistema"*.
-- **Criados:** `tools/importar_bancos_rasp.py` (conversão MariaDB → PostgreSQL e carga via `psql`); 10 schemas no banco `od`: `auxiliar`, `biblia`, `computador`, `estacao`, `exames`, `juridico`, `nicky`, `pessoal`, `usuario`, `veiculo` — 99 tabelas, 421.743 linhas.
+- **Criados:** `tools/importar_bancos_rasp.py` (conversão MariaDB → PostgreSQL e carga via `psql`); 10 schemas no banco `od`: `auxiliar`, `biblia`, `computador`, `estacao`, `exames`, `juridico`, `nicky`, `pessoal`, `usuario`, `veiculo` — 100 tabelas, 421.743 linhas.
 - **Modificados:** `docs/CARTAO_DRAKON_ANTIGO.md` (§8 com tabela de contagens e conversões), `docs/CHANGELOG.md` (59ª parte), `docs/PENDENCIAS.md` nº 1, `iniciar/session.json` (`bancos_rasp_no_postgres_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§10), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Intenção e prova:** trazer os dados do backup mais recente do cartão (2025-08-10) para dentro do sistema. Prova: `--aplicar` terminou com "conferido: todas as contagens batem com os dumps"; `--conferir` lista os 10 schemas; `py_compile` ok. Schema `public` não foi tocado. Os arquivos originais continuam em `data/legado_cartao_drakon_2026-12-19/` (fora do Git).
 - **Estado:** entregue.
+
+## Análise dos bancos do cartão antigo (19/12/2026 13h35)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"analise esses bancos agora, eles devem e já fazem parte do sistema. se tiver alguma duvida me pergunte, vamos usalos"*.
+- **Criados:** `docs/BANCOS_RASP_ANALISE.md` (panorama, detalhe por banco, relações, riscos, usos propostos, dúvidas abertas e exemplos de consulta).
+- **Modificados:** `docs/CHANGELOG.md` (60ª parte + correção de 99 → 100 tabelas na 59ª), `iniciar/session.json` (`analise_bancos_rasp_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§11), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** entender o conteúdo, a qualidade e os riscos dos 10 schemas antes de usá-los. Prova: consultas SQL via `psql` (`OD_DB_URL`) — 100 tabelas, 65 com dados, 35 vazias, 421.743 linhas; nenhum dado pessoal/clínico impresso; `py_compile` não se aplica (sem código novo).
+- **Achados principais:** `biblia` é o banco mais útil (404.351 versículos, 13 traduções; 794 textos vazios, 2 duplicados, versão 14 vazia); `estacao` tem 4 meses de leituras (sensor "Uno", 2023–2024); `computador.internet` tem 3 meses de testes de 2021; `exames` (20), `pessoal.principal` (19 pessoas com senhas antigas fracas) e `juridico.firma` (1) são sensíveis; `nicky` e `veiculo` estão vazios.
+- **Estado:** entregue; aguardando respostas do dono sobre o uso.

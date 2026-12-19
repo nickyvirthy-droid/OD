@@ -1,0 +1,142 @@
+# Bancos do cartão antigo do Raspberry — análise (19/12/2026)
+
+> Fonte: backup MariaDB de **10/08/2025** (`Alex/Backup/20250810-030001`),
+> convertido e carregado no PostgreSQL do sistema (base `od`) por
+> `tools/importar_bancos_rasp.py`. **10 schemas, 100 tabelas, 65 com dados,
+> 35 vazias, 421.743 linhas.** O schema `public` do sistema não foi tocado.
+> Dados pessoais e clínicos **não** são reproduzidos aqui (só contagens e
+> formatos). Originais preservados em
+> `data/legado_cartao_drakon_2026-12-19/` (fora do Git).
+
+## 1. Panorama
+
+| Schema | Tabelas | Com dados | Linhas | O que é |
+|---|---:|---:|---:|---|
+| `biblia` | 7 | 7 | 404.494 | Bíblia em 13 traduções + cadastro de livros/estudos |
+| `estacao` | 1 | 1 | 14.497 | leituras de temperatura/umidade de um sensor "Uno" |
+| `computador` | 1 | 1 | 2.457 | testes de velocidade de internet (2021) |
+| `auxiliar` | 50 | 50 | 253 | tabelas de domínio (sexo, estado, cidade, cores, etc.) |
+| `exames` | 3 | 3 | 20 | resultados de hemograma, sangue e urina |
+| `pessoal` | 22 | 1 | 19 | cadastro principal (19 pessoas); 21 tabelas vazias |
+| `juridico` | 6 | 1 | 1 | 1 firma; 5 tabelas vazias |
+| `usuario` | 2 | 1 | 2 | tabelas de teste do app antigo |
+| `nicky` | 1 | 0 | 0 | `conversa` vazia (as conversas antigas estão nos logs em arquivo) |
+| `veiculo` | 7 | 0 | 0 | todas vazias |
+
+## 2. Detalhe por banco
+
+### 2.1 `biblia` — o de maior valor e o mais íntegro
+- **404.351 versículos**, **13 traduções com texto** (Almeida nas 6 versões,
+  NVI, NVT, KJA, Basic English, NIV, ASV, Almeida Recebida, Almeida Antiga),
+  todas com 66 livros e até 150 capítulos.
+- **76 livros**, 2 testamentos, 11 grupos, 39 estudos (só referência e título;
+  o texto dos 39 estudos está vazio), 1 autor.
+- **Versão 14 "Omega Drakon" está vazia** (0 versículos) — parece reservada
+  para uma tradução/paráfrase própria.
+- **Falhas pontuais:** 793 versículos vazios na NTLH + 1 na NVT (794 no
+  total) e **2 chaves repetidas** (vrs 11, liv 19, cap 76, v 1 e vrs 11,
+  liv 43, cap 1, v 38). Nada que impeça o uso; dá para corrigir depois.
+- `usuario.ALEX PROJETI_bíblia` (provável plano de leitura) está vazia;
+  `usuario.ALEX PROJETI_teste` tem só 2 linhas de teste.
+
+### 2.2 `estacao` — histórico curto da estação meteorológica
+- 14.497 leituras, **1 sensor: "Uno"**, de **22/11/2023 a 18/03/2024**
+  (~4 meses; 3.663 leituras nos últimos 30 dias).
+- Intervalo típico de ~10 min (mediana 600 s); **10 buracos maiores que 1 h**
+  (um deles de ~7,8 dias).
+- Temperatura 18,0–49,0 °C; umidade 21–39 % (valores baixos para a região —
+  conferir calibração/posição do sensor). Sem nulos.
+- Não há coleta nova desde março/2024. Não há outro sensor.
+
+### 2.3 `computador` — histórico de testes de internet
+- 2.457 testes de **14/03/2021 a 12/06/2021** (~3 meses). Campos: `datahora`,
+  `download`, `upload`, `ping`, `perdido` (unidades provavelmente Mbps/ms/%,
+  não documentadas).
+- Médias: download 88,5 · upload 57,5 · ping 6,5 ms · perda 0,3 %. Faixas:
+  download 0,9–94,8 · upload 1,1–76,6 · ping 0,7–46,8 ms · perda até 25,7.
+- Upload sobe de ~29 (março) para ~73 (junho). Sem duplicados.
+
+### 2.4 `exames` — dados clínicos sensíveis
+- 20 registros: `Hemograma` 7, `Sangue` 7, `UrinaT1` 6, de **20/01/2018 a
+  18/01/2023**.
+- Todos ligados a **um único titular** (`nome` = id 1 de `pessoal.principal`).
+- Contém valores clínicos e morfologia — **não expor em chat/LLM/público**.
+
+### 2.5 `pessoal` — cadastro de pessoas (dados pessoais sensíveis)
+- Só `principal` tem dados: **19 registros**, ids 1–19. Nascimentos de
+  1903 a 2000; todos com e-mail, CPF, senha, `chave` e `bot` preenchidos.
+- **Senhas antigas:** 17 com 32 caracteres (aspecto de hash MD5), 1 com 3 e
+  1 com 8 (fracas/curtas). **Não servem para autenticar o OmegaDrakon** — o
+  sistema tem login próprio (`public.users`). Recomendo limpar essas senhas
+  ou manter o schema fora de qualquer login.
+- `situacao` = 1 em todos; `privilegio` 0–9 (10 pessoas no nível 9).
+- As outras 21 tabelas (documentos, dependentes, família, profissão, saúde,
+  etc.) estão **vazias**. `alteradoem`/`criadoem` não foram analisados por
+  poderem identificar pessoas.
+
+### 2.6 `juridico`
+- Só `firma` tem 1 registro (CNPJ preenchido, sem responsável ligado, sem
+  data de fundação). `anexo`, `contatout`, `contatos`, `fone` e
+  `observacoes` vazias. Dado de terceiro/empresa — tratar como sensível.
+
+### 2.7 `nicky` e `veiculo`
+- `nicky.conversa` está **vazia**; as 76 conversas antigas estão nos logs de
+  arquivo (`data/legado_cartao_drakon_2026-12-19/home_alex/Alex/Nicky/...`).
+- `veiculo` tem 7 tabelas e **nenhum registro**.
+
+### 2.8 `auxiliar` e `usuario`
+- `auxiliar`: 50 tabelas pequenas (253 linhas) de domínio do cadastro antigo
+  (sexo, estado, cidade, cores, cabelo, religião, escolaridade etc.). Vários
+  dados são de teste (ex.: 3 estados, 1 cidade). Serve de dicionário para
+  interpretar `pessoal`/`juridico`/`veiculo` se um dia for usar esses
+  cadastros.
+- `usuario`: duas tabelas de teste; uma vazia, outra com 2 linhas.
+
+## 3. Relações e riscos
+- **Não há chaves estrangeiras declaradas.** As ligações são por convenção:
+  `exames.*.nome` → `pessoal.principal.id` (confirmado: 1/1 nos três exames);
+  `juridico.firma.responsavel` → `pessoal.principal.id` (vazio no único
+  registro); `auxiliar.*.id` → códigos textuais usados em `pessoal.principal`.
+- **Sensibilidade:** `pessoal`, `exames` e `juridico` têm dados pessoais,
+  clínicos e de empresa. Devem ficar fora de respostas públicas, do chat e
+  do RAG; se virarem consulta, só em área administrativa com controle de
+  acesso.
+- **Senhas antigas:** não reutilizar; idealmente apagar a coluna ou os
+  valores antes de qualquer uso do cadastro.
+- **Qualidade:** `biblia` tem 794 textos vazios e 2 duplicados; `estacao`
+  tem 10 buracos e umidade com cara de calibração; os demais estão
+  consistentes. Os schemas `nicky` e `veiculo` (8 tabelas) e as demais
+  27 tabelas vazias não têm dado útil por enquanto.
+- **Conversão aplicada na carga:** `AUTO_INCREMENT` → identidade; datas zero
+  do MySQL → NULL; sem `KEY`/`FULLTEXT`/`COMMENT`/`ENGINE`/`COLLATE`.
+
+## 4. Usos propostos (a decidir com o dono)
+1. **Bíblia:** consulta por referência e busca por palavra (ação no
+   assistant/API) e/ou página de leitura. Decidir se entra no RAG (a Bíblia
+   não é o AIML barrado em 14/12) e se a versão "Omega Drakon" (vazia)
+   fica reservada.
+2. **Estação + internet:** página/relatório de histórico no painel; não há
+   coleta atual. Decidir se o monitoramento novo (quando o Pi voltar) passa
+   a gravar nesses mesmos schemas.
+3. **Pessoal/exames/jurídico:** manter só no banco (arquivo morto) ou criar
+   módulo restrito no admin? Não levar para chat/LLM.
+4. **Nicky:** importar os 76 logs de arquivo para `nicky.conversa`? (não
+   veio no dump).
+5. **Limpeza:** corrigir os 794 versículos vazios/2 duplicados? Apagar as
+   senhas antigas de `pessoal.principal`?
+
+## 5. Dúvidas abertas
+- Para que usar primeiro e com qual forma de acesso (chat, API, página do
+  site, painel admin)?
+- A Bíblia deve responder no chat (consulta direta, sem inventar) ou só
+  ficar disponível para consulta?
+- Os dados de saúde/pessoais podem aparecer no admin ou ficam só no banco?
+- O sensor "Uno" ainda existe? A coleta nova pode continuar nesse schema?
+
+## 6. Como consultar (exemplos, seguro para rodar)
+```bash
+set -a; . ./.env; set +a
+psql "$OD_DB_URL" -c 'select count(*) from biblia.versiculos;'
+psql "$OD_DB_URL" -c "select vrs_nome from biblia.versoes order by 1;"
+psql "$OD_DB_URL" -c 'select sensor, min(data), max(data) from estacao.dados group by 1;'
+```

@@ -12,6 +12,30 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Análise dos bancos do cartão antigo; correção da contagem de tabelas (sem bump) 🜄 (2026-12-19, 60ª parte)
+
+**Origem:** mensagem do dono (19/12, ~13h30): *"analise esses bancos agora,
+eles devem e já fazem parte do sistema. se tiver alguma duvida me pergunte,
+vamos usalos"*. Autor **Freebuff (Buffy)**.
+
+- **Análise completa em `docs/BANCOS_RASP_ANALISE.md`:** 10 schemas, **100
+tabelas** (65 com dados, 35 vazias), 421.743 linhas. Destaques: `biblia`
+(404.351 versículos, 13 traduções com texto, versão 14 "Omega Drakon"
+vazia, 794 textos vazios, 2 duplicados); `estacao` (14.497 leituras do sensor
+"Uno", 22/11/2023–18/03/2024); `computador.internet` (2.457 testes de 2021);
+`exames` (20 resultados de 1 titular, 2018–2023); `pessoal.principal` (19
+pessoas; senhas antigas fracas/MD5; 21 tabelas vazias); `juridico.firma` (1
+registro); `auxiliar` (50 tabelas de domínio); `nicky` e `veiculo` vazios.
+- **Correção:** a 59ª parte dizia 99 tabelas; o certo é **100** (corrigido em
+CHANGELOG, sessão, transcrição, atribuições e `txt.txt`).
+- **Riscos registrados:** `pessoal`, `exames` e `juridico` são dados
+sensíveis (não expor em chat/LLM/público); senhas antigas não servem para
+login; sem chaves estrangeiras declaradas.
+- **Sem mudança de código;** consultas via `psql` (`OD_DB_URL`). Registros:
+`iniciar/session.json` (`analise_bancos_rasp_2026_12_19`),
+`iniciar/2026-12-19_conversa_omegadrakon.md` §11, `iniciar/ATRIBUICOES.md`,
+`txt.txt`. Dúvidas de uso enviadas ao dono.
+
 ## [1.48.1] — Bancos do cartão antigo do Raspberry importados para o PostgreSQL do sistema (sem bump) 🜄 (2026-12-19, 59ª parte)
 
 **Origem:** mensagem do dono (19/12, ~12h40): *"voce salvou o banco de dados do
@@ -23,7 +47,7 @@ Autor **Freebuff (Buffy)**.
 - **Destino:** PostgreSQL do sistema (`OD_DB_URL`, base `od`) — **10 schemas**
   com os nomes originais: `auxiliar`, `biblia`, `computador`, `estacao`,
   `exames`, `juridico`, `nicky`, `pessoal`, `usuario`, `veiculo`. Total
-  **99 tabelas e 421.743 linhas**; `public` não foi alterado.
+  **100 tabelas e 421.743 linhas**; `public` não foi alterado.
 - **Ferramenta nova:** `tools/importar_bancos_rasp.py` (`--listar`,
   `--converter`, `--aplicar`, `--conferir`) converte DDL/DML MariaDB para
   PostgreSQL e aplica via `psql`.

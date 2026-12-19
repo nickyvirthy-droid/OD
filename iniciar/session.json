@@ -1,9 +1,18 @@
 {
+  "analise_bancos_rasp_2026_12_19": {
+    "updated_at": "2026-12-19T13:35:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'analise esses bancos agora, eles devem e ja fazem parte do sistema. se tiver alguma duvida me pergunte, vamos usalos'.",
+    "feito": "Analise completa dos 10 schemas importados em docs/BANCOS_RASP_ANALISE.md. Total 100 tabelas (65 com dados, 35 vazias), 421.743 linhas. Destaques: biblia 404.351 versiculos/13 traducoes (versao 14 Omega Drakon vazia; 794 textos vazios; 2 duplicados); estacao 14.497 leituras 2023-11-22 a 2024-03-18 (sensor Uno); computador.internet 2.457 testes 2021; exames 20 resultados de 1 titular; pessoal.principal 19 pessoas com senhas antigas fracas; juridico.firma 1 registro; auxiliar 50 tabelas de dominio; nicky e veiculo vazios.",
+    "duvidas": "Forma de uso da Biblia (chat/API/pagina/RAG), historico de estacao/internet, exposicao dos dados sensiveis, importacao dos 76 logs do Nicky para nicky.conversa, limpeza de versiculos vazios e senhas antigas.",
+    "provas": "consultas SQL via psql; nenhum dado pessoal impresso; sem mudanca de codigo.",
+    "registros": "docs/BANCOS_RASP_ANALISE.md, docs/CHANGELOG.md 60a parte, iniciar/2026-12-19_conversa_omegadrakon.md secao 11, iniciar/ATRIBUICOES.md, txt.txt"
+  },
   "bancos_rasp_no_postgres_2026_12_19": {
     "updated_at": "2026-12-19T13:05:00-03:00",
     "autor": "Freebuff (Buffy)",
     "pedido": "Dono: 'voce salvou o banco de dados do rasp. coloque eles dentro do sistema, transfira para o banco do sistema'.",
-    "feito": "Os 10 bancos MariaDB do backup 20250810-030001 do cartao antigo foram convertidos e importados para o PostgreSQL do sistema (OD_DB_URL, base od) como 10 schemas: auxiliar, biblia, computador, estacao, exames, juridico, nicky, pessoal, usuario, veiculo. Total 99 tabelas e 421.743 linhas.",
+    "feito": "Os 10 bancos MariaDB do backup 20250810-030001 do cartao antigo foram convertidos e importados para o PostgreSQL do sistema (OD_DB_URL, base od) como 10 schemas: auxiliar, biblia, computador, estacao, exames, juridico, nicky, pessoal, usuario, veiculo. Total 100 tabelas e 421.743 linhas.",
     "ferramenta": "tools/importar_bancos_rasp.py (--listar/--converter/--aplicar/--conferir)",
     "provas": "psql aplicou os 10 schemas e conferiu todas as contagens contra os dumps; public intocado; py_compile ok.",
     "registros": "docs/CARTAO_DRAKON_ANTIGO.md secao 8, docs/CHANGELOG.md 59a parte, docs/PENDENCIAS.md no 1, iniciar/2026-12-19_conversa_omegadrakon.md secao 10, iniciar/ATRIBUICOES.md, txt.txt"
