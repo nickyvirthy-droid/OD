@@ -336,3 +336,14 @@ então o vigia do servidor.
 - **Registros:** `docs/SEGUNDO_NO.md` (§Estado do primeiro boot), `docs/PENDENCIAS.md` nº 1, `docs/CHANGELOG.md` 58ª parte, `iniciar/session.json` (`roteador_sem_pi_na_lan_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Provas:** saída JSON do `vigia_rich.py` (29 clientes, 60 eventos); nenhum teste de código rodou (sem mudança de código).
 - **Próximo:** dono confere LEDs/cartão/cabo e avisa; busca na LAN de novo e `ssh od@<ip>`.
+
+## §10 — Bancos do cartão antigo transferidos para o PostgreSQL do sistema (59ª parte, 13h05)
+
+- **Dono:** *"voce salvou o banco de dados do rasp. coloque eles dentro do sistema, transfira para o banco do sistema"*.
+- **Fonte:** backup mais recente do cartão antigo em `data/legado_cartao_drakon_2026-12-19/home_alex/Alex/Backup/20250810-030001/` — 10 dumps `.sql.gz` MariaDB (`auxiliar`, `biblia`, `computador`, `estacao`, `exames`, `juridico`, `nicky`, `pessoal`, `usuario`, `veiculo`).
+- **Destino:** PostgreSQL do sistema (`OD_DB_URL`, base `od`), um schema por banco original. O schema `public` não foi tocado.
+- **Ferramenta criada:** `tools/importar_bancos_rasp.py` — converte DDL/DML MariaDB para PostgreSQL e aplica com `psql`; modos `--listar`, `--converter`, `--aplicar`, `--conferir`.
+- **Carga (19/12, ~13h):** 10 schemas, 99 tabelas, **421.743 linhas**; contagem de cada tabela conferida contra o dump (`--aplicar` terminou com "conferido: todas as contagens batem com os dumps"). Destaques: `biblia` 404.494 linhas (7 tabelas), `estacao` 14.497, `computador` 2.457, `auxiliar` 253; `nicky` e `veiculo` estão vazios no backup.
+- **Conversões registradas:** `AUTO_INCREMENT` → identidade + sequência; datas zero → NULL (em `pessoal.principal`); `COMMENT`/`ENGINE`/`CHARSET`/`KEY`/`FULLTEXT` removidos; tipos ajustados (ver `docs/CARTAO_DRAKON_ANTIGO.md` §8).
+- **Provas:** `psql` conferiu schema a schema e contagens; `python3 -m py_compile` ok; sem mudança no código da aplicação (só ferramenta nova).
+- **Registros:** `tools/importar_bancos_rasp.py`, `docs/CARTAO_DRAKON_ANTIGO.md` §8, `docs/CHANGELOG.md` 59ª parte, `docs/PENDENCIAS.md` nº 1, `iniciar/session.json` (`bancos_rasp_no_postgres_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`, Telegram.

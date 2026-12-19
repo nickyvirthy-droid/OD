@@ -12,6 +12,31 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Bancos do cartão antigo do Raspberry importados para o PostgreSQL do sistema (sem bump) 🜄 (2026-12-19, 59ª parte)
+
+**Origem:** mensagem do dono (19/12, ~12h40): *"voce salvou o banco de dados do
+rasp. coloque eles dentro do sistema, transfira para o banco do sistema"*.
+Autor **Freebuff (Buffy)**.
+
+- **Fonte:** backup MariaDB mais recente do cartão antigo
+  (`Alex/Backup/20250810-030001/`, 10 dumps `.sql.gz`).
+- **Destino:** PostgreSQL do sistema (`OD_DB_URL`, base `od`) — **10 schemas**
+  com os nomes originais: `auxiliar`, `biblia`, `computador`, `estacao`,
+  `exames`, `juridico`, `nicky`, `pessoal`, `usuario`, `veiculo`. Total
+  **99 tabelas e 421.743 linhas**; `public` não foi alterado.
+- **Ferramenta nova:** `tools/importar_bancos_rasp.py` (`--listar`,
+  `--converter`, `--aplicar`, `--conferir`) converte DDL/DML MariaDB para
+  PostgreSQL e aplica via `psql`.
+- **Conversões:** `AUTO_INCREMENT` → identidade + sequência; datas zero →
+  NULL; `COMMENT`/`ENGINE`/`CHARSET`/`COLLATE`/`KEY`/`FULLTEXT KEY` removidos;
+  tipos ajustados.
+- **Provas:** `--aplicar` terminou com "conferido: todas as contagens batem
+  com os dumps"; `py_compile` ok; nenhuma mudança no código da aplicação.
+- **Registros:** `docs/CARTAO_DRAKON_ANTIGO.md` §8, `docs/PENDENCIAS.md` nº 1,
+  `iniciar/session.json` (`bancos_rasp_no_postgres_2026_12_19`),
+  `iniciar/2026-12-19_conversa_omegadrakon.md` §10,
+  `iniciar/ATRIBUICOES.md`, `txt.txt`.
+
 ## [1.48.1] — Roteador consultado: o Pi não está na lista de clientes (sem bump) 🜄 (2026-12-19, 58ª parte)
 
 **Origem:** mensagem do dono (19/12, ~12h15): *"nao conectou o rasp? precisa

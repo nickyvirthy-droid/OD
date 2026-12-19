@@ -1,4 +1,13 @@
 {
+  "bancos_rasp_no_postgres_2026_12_19": {
+    "updated_at": "2026-12-19T13:05:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'voce salvou o banco de dados do rasp. coloque eles dentro do sistema, transfira para o banco do sistema'.",
+    "feito": "Os 10 bancos MariaDB do backup 20250810-030001 do cartao antigo foram convertidos e importados para o PostgreSQL do sistema (OD_DB_URL, base od) como 10 schemas: auxiliar, biblia, computador, estacao, exames, juridico, nicky, pessoal, usuario, veiculo. Total 99 tabelas e 421.743 linhas.",
+    "ferramenta": "tools/importar_bancos_rasp.py (--listar/--converter/--aplicar/--conferir)",
+    "provas": "psql aplicou os 10 schemas e conferiu todas as contagens contra os dumps; public intocado; py_compile ok.",
+    "registros": "docs/CARTAO_DRAKON_ANTIGO.md secao 8, docs/CHANGELOG.md 59a parte, docs/PENDENCIAS.md no 1, iniciar/2026-12-19_conversa_omegadrakon.md secao 10, iniciar/ATRIBUICOES.md, txt.txt"
+  },
   "roteador_sem_pi_na_lan_2026_12_19": {
     "updated_at": "2026-12-19T12:20:00-03:00",
     "autor": "Freebuff (Buffy)",

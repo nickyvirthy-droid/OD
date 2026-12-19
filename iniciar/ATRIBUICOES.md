@@ -8630,3 +8630,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Modificados:** `docs/SEGUNDO_NO.md` (§Estado do primeiro boot), `docs/PENDENCIAS.md` nº 1, `docs/CHANGELOG.md` (58ª parte), `iniciar/session.json` (`roteador_sem_pi_na_lan_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§9), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Intenção e prova:** confirmar no roteador se o Pi pediu IP. Prova: lista de clientes e registro de eventos devolvidos pelo `vigia_rich.py` (rc=0); sem mudança de código; testes não rodaram.
 - **Estado:** entregue; bloqueado em o dono conferir LEDs do Pi (vermelho aceso / verde piscando), cartão encaixado e cabo/porta Ethernet. Quando aparecer: `ssh od@<ip>` → `vcgencmd get_throttled` → `apt update && sudo apt full-upgrade`.
+
+## Bancos do cartão antigo transferidos para o PostgreSQL do sistema (19/12/2026 13h05)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"voce salvou o banco de dados do rasp. coloque eles dentro do sistema, transfira para o banco do sistema"*.
+- **Criados:** `tools/importar_bancos_rasp.py` (conversão MariaDB → PostgreSQL e carga via `psql`); 10 schemas no banco `od`: `auxiliar`, `biblia`, `computador`, `estacao`, `exames`, `juridico`, `nicky`, `pessoal`, `usuario`, `veiculo` — 99 tabelas, 421.743 linhas.
+- **Modificados:** `docs/CARTAO_DRAKON_ANTIGO.md` (§8 com tabela de contagens e conversões), `docs/CHANGELOG.md` (59ª parte), `docs/PENDENCIAS.md` nº 1, `iniciar/session.json` (`bancos_rasp_no_postgres_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§10), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** trazer os dados do backup mais recente do cartão (2025-08-10) para dentro do sistema. Prova: `--aplicar` terminou com "conferido: todas as contagens batem com os dumps"; `--conferir` lista os 10 schemas; `py_compile` ok. Schema `public` não foi tocado. Os arquivos originais continuam em `data/legado_cartao_drakon_2026-12-19/` (fora do Git).
+- **Estado:** entregue.

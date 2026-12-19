@@ -171,3 +171,36 @@ Lições medidas no cartão antigo, aplicadas ao Raspberry Pi OS Lite 64-bit:
 - **Ponteiros:** `docs/SEGUNDO_NO.md` §Lições, `docs/PENDENCIAS.md` nº 1,
   `docs/ANALISE_SISTEMA_TODO.md` §4 (backlog), CHANGELOG 56ª parte,
   `iniciar/` e Telegram.
+
+## 8. Bancos importados para o PostgreSQL do sistema (19/12/2026)
+
+Os 10 dumps MariaDB do backup mais recente (`Alex/Backup/20250810-030001/`)
+foram convertidos e transferidos para o banco do sistema (`OD_DB_URL`,
+PostgreSQL `od`), **um schema por banco original** — os dados agora vivem no
+servidor; os arquivos originais continuam preservados em
+`data/legado_cartao_drakon_2026-12-19/` (fora do Git).
+
+| Schema | Tabelas | Linhas | Observação |
+|---|---:|---:|---|
+| `auxiliar` | 50 | 253 | tabelas de domínio (cidades, cores, estados etc.) |
+| `biblia` | 7 | 404.494 | `versiculos` 404.351, `estudo` 39 |
+| `computador` | 1 | 2.457 | `internet` |
+| `estacao` | 1 | 14.497 | `dados` |
+| `exames` | 3 | 20 | `Hemograma`, `Sangue`, `UrinaT1` |
+| `juridico` | 6 | 1 | `firma` |
+| `nicky` | 1 | 0 | `conversa` (estava vazia no backup) |
+| `pessoal` | 22 | 19 | `principal` 19 |
+| `usuario` | 2 | 2 | `ALEX PROJETI_teste` |
+| `veiculo` | 7 | 0 | sem dados no backup |
+
+- **Ferramenta:** `tools/importar_bancos_rasp.py` (`--listar`, `--converter`,
+  `--aplicar`, `--conferir`) — lê o backup mais recente, converte a sintaxe
+  MariaDB para PostgreSQL e aplica via `psql`.
+- **Conversões:** `AUTO_INCREMENT` → identidade (com sequência acertada);
+  `char`/`varchar` → `varchar`; `datetime`/`timestamp` → `timestamp`;
+  `float` → `real`; datas zero (`0000-00-00`) → `NULL` (9+2 ocorrências em
+  `pessoal.principal`); `COMMENT`, `ENGINE`, `CHARSET`, `COLLATE`, `KEY` e
+  `FULLTEXT KEY` não vão.
+- **Conferência:** todas as contagens do banco batem com os dumps
+  (`--aplicar` termina com `conferido: todas as contagens batem com os
+  dumps`). O schema `public` do sistema não foi alterado.
