@@ -12,6 +12,38 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Fonte do Pi analisada; Pi ligado pelo dono ainda não aparece na LAN (sem bump) 🜄 (2026-12-19, 57ª parte)
+
+**Origem:** mensagem do dono (19/12, ~10h50): *"liguei, tambem coloquei na
+pasta analise os dados da fonte do rasp"*. Autor **Freebuff (Buffy)**.
+
+- **Análise da fonte (`analise/Digitalizado_20261219-1044.pdf`, regra 22):**
+  foto da etiqueta — adaptador CA **SEMP**, fabricado por Scolcomp Industrial
+  Eletrônica da Amazônia Ltda (CNPJ 07.637.620/0001-85, PPM Conexão
+  Amazônia, indústria brasileira); entrada 100–240 V ~ 50/60 Hz 0,4 A;
+  saída **5 V ⎓ 2,2 A** (11 W). Contra a recomendação do Raspberry Pi
+  (5,1 V 2,5 A, 12,75 W), fica ~1,4 W abaixo e sem margem de tensão.
+  Pi sozinho (rede + SSH) consome ~0,4–0,6 A em repouso e picos de
+  ~1,2–1,5 A — cabe, mas para medir no primeiro acesso com
+  `vcgencmd get_throttled` (0x0 = ok; bit 0/16 = subtensão agora/já ocorreu)
+  e `dmesg | grep -i voltage`; se acusar, trocar por 5 V ≥ 2,5 A com cabo
+  curto. **Destino:** foto preservada em `data/pi/fonte_rasp_2026-12-19.pdf`
+  (262.586 B, sha256 `5dcff467…85a8`, fora do Git, entra no snapshot da HD);
+  etiqueta e avaliação em `docs/SEGUNDO_NO.md` §Fonte de alimentação;
+  `analise/` ficou **vazia**.
+- **Primeiro boot — estado (19/12 10h55–11h15):** o dono ligou o Pi com o
+  cartão novo e esta fonte; o cartão já não está no leitor do servidor.
+  **O Pi não apareceu na LAN**: `arp-scan` nas duas interfaces (`enp2s0`,
+  `wlx…`), `nmap -sn` no `192.168.0.0/24`, escuta de ARP/DHCP por 45 s no
+  `enp2s0`, vizinhança IPv6 — nenhum MAC Raspberry (`b8:27:eb`), nenhum
+  `*.local`. Roteador `192.168.0.1` (TP-Link) no ar, exige login. Conferir no
+  Pi: cabo Ethernet nos dois lados, LEDs do conector, cartão até o fim, LED
+  verde piscando. Registrado em `docs/SEGUNDO_NO.md` §Estado do primeiro boot
+  e em `docs/PENDENCIAS.md` nº 1; TODO §Continuidade + backlog §4 ganhou 2
+  checkboxes (fonte/medição; achar o Pi na LAN).
+- **Sem mudança de código** e sem bump. `tests` não rodaram (só docs e
+  movimentação de arquivo fora do Git).
+
 ## [1.48.1] — Cartão antigo do Pi analisado, preservado e cartão gravado (sem bump) 🜄 (2026-12-19, 56ª parte)
 
 **Origem:** ordem do dono (19/12): *"conectei o cartão na usb, antes de gravar

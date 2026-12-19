@@ -1,4 +1,17 @@
 {
+  "primeiro_boot_pi_fonte_analisada_2026_12_19": {
+    "updated_at": "2026-12-19T11:20:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'liguei, tambem coloquei na pasta analise os dados da fonte do rasp'.",
+    "fonte_analisada": "analise/Digitalizado_20261219-1044.pdf (foto da etiqueta, 262586 B, sha256 5dcff467...85a8): adaptador CA SEMP, fabricado por Scolcomp Industrial Eletronica da Amazonia Ltda (CNPJ 07.637.620/0001-85, PPM Conexao Amazonia, industria brasileira); entrada 100-240 V ~ 50/60 Hz 0,4 A; saida 5 V = 2,2 A (11 W). Contra a recomendacao do Pi (5,1 V 2,5 A / 12,75 W): ~1,4 W abaixo, sem margem de tensao. Pi sozinho (rede+SSH) ~0,4-0,6 A repouso, picos 1,2-1,5 A: cabe com pouca folga; medir 'vcgencmd get_throttled' (0x0 ok; bit 0/16 subtensao agora/ja ocorreu) e 'dmesg | grep -i voltage' no primeiro acesso; se acusar, trocar por 5 V >= 2,5 A com cabo curto.",
+    "destino_pdf": "movido de analise/ para data/pi/fonte_rasp_2026-12-19.pdf (fora do Git, entra no snapshot da HD); analise/ VAZIA (regra 22). Etiqueta e avaliacao em docs/SEGUNDO_NO.md §Fonte de alimentacao.",
+    "primeiro_boot": "Dono ligou o Pi 3 com o cartao novo e esta fonte ~10h50; cartao ja nao esta no leitor do servidor. O Pi NAO apareceu na LAN entre 10h55 e 11h15: arp-scan em enp2s0 e wlx000f0037acf0, nmap -sn 192.168.0.0/24, tcpdump ARP/DHCP 45 s em enp2s0, vizinhanca IPv6 — nenhum MAC Raspberry (b8:27:eb), nenhum *.local. Roteador 192.168.0.1 (TP-Link) responde 200 mas exige login. Hosts vistos: .1 router, .108, .111, .119, .192, .138, .171, .211, .205 servidor, .250 servidor.",
+    "a_conferir_no_pi": "cabo Ethernet nos dois lados (Pi e porta LAN do roteador), LEDs do conector aceso/piscando, cartao encaixado ate o fim, LED vermelho aceso e verde piscando (leitura do cartao).",
+    "registros": "docs/CHANGELOG.md (57a parte), docs/SEGUNDO_NO.md (§Fonte, §Estado do primeiro boot), docs/ANALISE_SISTEMA_TODO.md (§Continuidade item 1 + backlog §4: +2 checkboxes, 8 abertos), docs/PENDENCIAS.md nº 1, iniciar/2026-12-19_conversa_omegadrakon.md (§8), iniciar/ATRIBUICOES.md, txt.txt, Telegram",
+    "provas": "PDF convertido com gs e lido visualmente; sha256 conferido; analise/ vazia; sem mudanca de codigo (sem testes).",
+    "estado_medido": "HEAD 1b0fdb8 (antes deste commit); arvore limpa; od-core/od-llm/od-migracao-temp ativos (nao tocados).",
+    "proximo": "Aguardar o dono conferir cabo/LEDs do Pi; quando ele aparecer na LAN: ssh od@<ip>, vcgencmd get_throttled, apt update && full-upgrade, nome estavel, chave SSH e vigia do servidor."
+  },
   "retomada_2026_12_16_1004": {
     "updated_at": "2026-12-16T10:12:00-03:00",
     "autor": "OpenCode (MiMo)",

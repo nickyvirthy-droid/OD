@@ -16,7 +16,8 @@ quiser depois.
 | Item | Valor |
 |---|---|
 | Placa | Raspberry Pi 3 Model B (64-bit, 1 GB RAM, Wi-Fi 802.11n + Ethernet) |
-| Fonte e cartão | já com o dono |
+| Fonte | **SEMP** (fabricada por Scolcomp), entrada 100–240 V, saída **5 V ⎓ 2,2 A** (11 W) — analisada em 19/12, ver §Fonte de alimentação |
+| Cartão | microSD 32 GB com o sistema novo (gravado em 19/12) |
 | Leitor | leitor USB, ligado ao servidor para gravar o cartão |
 | Papel decidido em 10/12 | **Rasp = vigia**, ESP8266 = sensor (o ESP não roda Python; o Pi pode) |
 
@@ -42,6 +43,57 @@ quiser depois.
   (o pipe da senha do `sudo -S` consumia o stdin e dava EOF); agora o script
   valida a senha do sudo por pipe e roda o filho com `sudo -n`, herdando o
   stdin de verdade — confirmação funciona em terminal e em pipe.
+
+## Fonte de alimentação (analisada em 19/12)
+
+O dono depositou a foto da etiqueta da fonte em `analise/`
+(`Digitalizado_20261219-1044.pdf`, 1 página, 262.586 B, sha256
+`5dcff4673e04ed68966b0d6dfa603e68b50408f6d623504aa0be3d1bc43785a8`);
+a foto foi preservada em `data/pi/fonte_rasp_2026-12-19.pdf` (fora do Git,
+entra no snapshot da HD) e a pasta `analise/` ficou vazia (regra 22).
+
+**Etiqueta (lida da foto):**
+
+| Campo | Valor |
+|---|---|
+| Marca | SEMP — Adaptador CA |
+| Fabricante | Scolcomp Industrial Eletrônica da Amazônia Ltda — CNPJ 07.637.620/0001-85 — PPM Conexão Amazônia — Indústria Brasileira |
+| Entrada | 100–240 V ~ 50/60 Hz, 0,4 A |
+| Saída | **5 V ⎓ 2,2 A** (11 W) |
+
+**Avaliação para o Pi 3B:**
+
+- A fonte oficial do Raspberry Pi é **5,1 V ⎓ 2,5 A** (12,75 W). A SEMP dá
+  **11 W** — cerca de 1,4 W a menos que o recomendado. A tensão (5,0 V em vez
+  de 5,1 V) também é a mínima, sem margem para a queda no cabo.
+- **Uso do Pi sozinho (sem monitor, sem USB, só rede e SSH):** consome em
+  torno de 0,4–0,6 A em repouso e picos de ~1,2–1,5 A — cabe nos 2,2 A com
+  pouca folga. O primeiro boot (expansão do cartão, chaves SSH) é o momento
+  de maior consumo.
+- **Uso com USB (teclado, pendrive, câmera) ou carga alta:** pode faltar
+  corrente. O Pi avisa por software quando a tensão cai:
+  `vcgencmd get_throttled` (0x0 = tudo ok; bit 0 = subtensão agora; bit 16 =
+  subtensão já ocorreu) e `dmesg | grep -i voltage`.
+- **Recomendação:** usar esta fonte para o primeiro boot e o vigia; medir
+  `vcgencmd get_throttled` no primeiro acesso; se aparecer subtensão ou o Pi
+  reiniciar sob carga, trocar por uma fonte **5 V / 5,1 V ≥ 2,5 A** (ideal
+  3 A) com cabo USB curto e grosso. O conector deve ser micro-USB (é o do
+  Pi 3B).
+
+## Estado do primeiro boot (19/12, 11h15)
+
+- O dono **ligou o Pi 3 com o cartão novo e esta fonte** por volta das
+  10h50. O cartão já não está no leitor USB do servidor (foi para o Pi).
+- **O Pi ainda não apareceu na LAN** (buscas de 10h55 a 11h15):
+  `arp-scan` nas duas interfaces (`enp2s0` e `wlx…`), `nmap -sn` no
+  `192.168.0.0/24`, escuta de ARP/DHCP por 45 s no `enp2s0` e vizinhança
+  IPv6 — nenhum MAC Raspberry Pi (prefixo `b8:27:eb`) e nenhum `*.local`
+  novo. O roteador (`192.168.0.1`, TP-Link) está no ar mas exige login.
+- **O que conferir no Pi:** cabo Ethernet nos dois lados (Pi e porta LAN do
+  roteador), LEDs do conector aceso/piscando, cartão encaixado até o fim,
+  LED vermelho aceso e LED verde piscando (leitura do cartão). Se o LED
+  verde não piscar, o boot não chegou a ler o cartão.
+- Quando ele aparecer, o IP sai no roteador; depois é `ssh od@<ip>`.
 
 ## Como gravar o cartão (quando o leitor USB estiver plugado)
 
@@ -71,6 +123,8 @@ Depois é só tirar o cartão com segurança e pôr no Pi 3.
 2. Ligue a fonte e espere 1–2 minutos (o primeiro boot redimensiona o sistema).
 3. Descubra o IP no roteador (ou `ping raspberrypi.local`).
 4. Entre: `ssh od@<ip>` com a senha padrão da OD.
+5. No primeiro acesso: `vcgencmd get_throttled` (fonte) e
+   `sudo apt update && sudo apt full-upgrade`.
 
 ## Depois do primeiro boot — deixar o nó pronto para evoluir
 

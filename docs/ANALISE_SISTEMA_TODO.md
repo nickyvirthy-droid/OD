@@ -770,8 +770,9 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > pipeline de código (`core/suggestions.py` nem similar — grep no repo);
 > esta seção **é** o mecanismo (regra 21 do `iniciar/RULES.md`), versionada
 > pelo git e apresentada a ele na leitura do TODO. Fila = a ordem da lista.
-> **Em 19/12: 7 itens abertos** (eram 11 quando o contador foi escrito — o
-> `ntfy` saiu em 19/12, os outros já estavam fechados por entrega).
+> **Em 19/12: 8 itens abertos** (eram 11 quando o contador foi escrito — o
+> `ntfy` saiu em 19/12, os outros já estavam fechados por entrega; +1 em
+> 19/12 11h: fonte do Pi).
 
 - [x] **Canal local de avisos (`ntfy`) como sink do notifier** — resolve o
       buraco do item 1 da lista de pendências: hoje o Telegram é o **único**
@@ -2689,8 +2690,13 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       Git; análise em `docs/CARTAO_DRAKON_ANTIGO.md`), **defeito do
       `--gravar` corrigido** (stdin engolido pelo `sudo -S`) e **cartão
       gravado e conferido** (Debian 13 trixie arm64, `ssh` + `userconf.txt`
-      com usuário `od`). Falta o dono pôr o cartão no Pi 3 na rede e o
-      primeiro boot; (b) **PWA offline** — bloqueado na prática: service
+      com usuário `od`). **19/12 11h: dono ligou o Pi com o cartão novo e a
+      fonte SEMP 5 V 2,2 A** (foto da etiqueta analisada; preservada em
+      `data/pi/fonte_rasp_2026-12-19.pdf`; `docs/SEGUNDO_NO.md` §Fonte) —
+      busca na LAN (arp-scan nas duas interfaces, `nmap -sn`, ARP/DHCP por
+      45 s, IPv6) não achou MAC Raspberry (`b8:27:eb`); aguardando o dono
+      conferir cabo/LEDs. Fonte 2,2 A fica abaixo dos 2,5 A recomendados:
+      medir `vcgencmd get_throttled` no primeiro acesso; (b) **PWA offline** — bloqueado na prática: service
       worker só registra em contexto seguro e `http://192.168.0.205` não é
       (exigiria Tailscale HTTPS ou `mkcert`).
 - [x] **Acervo:** baixar ~25 GB de ZIMs (Wikipédia PT completa, WikiMed,
@@ -3572,6 +3578,22 @@ dono. O que já existe e o que falta está em cada item.
       **Fica no backlog:** os outros 5 timers (`od-pg-dump`, `od-os-updater`,
       `od-ociosidade`, `od-memory-consolidate`, `od-pg-restore`) ainda usam
       `Requires=` — mesmo padrão, fora do escopo deste lote.
+- [ ] **Fonte do Pi 3B: medir subtensão e, se preciso, trocar por 5 V ≥ 2,5 A**
+      — resolve a margem curta da fonte SEMP 5 V 2,2 A (11 W) contra os
+      2,5 A (12,75 W) recomendados. **Prós:** mede-se no primeiro acesso com
+      `vcgencmd get_throttled` (0x0 = ok; bit 0/16 = subtensão agora/já
+      ocorreu) e `dmesg | grep -i voltage`; fonte oficial ou 5 V 3 A com cabo
+      curto elimina reinícios sob carga. **Contras:** compra nova só se a
+      medição mostrar problema; a fonte atual deve bastar para o Pi sozinho
+      (rede + SSH + vigia). **Estado:** aberto; espera o Pi na rede.
+- [ ] **Primeiro boot do Pi na rede: encontrar o Pi e fazer o `ssh od@<ip>`**
+      — resolve a busca na LAN que ainda não achou MAC Raspberry (`b8:27:eb`)
+      (arp-scan nas duas interfaces, `nmap -sn`, ARP/DHCP por 45 s, IPv6).
+      **Prós:** fecha o primeiro boot; depois vêm `apt full-upgrade`,
+      `vcgencmd get_throttled`, nome estável, vigia e chave SSH. **Contras:**
+      depende de o dono conferir cabo Ethernet nos dois lados, LEDs e
+      encaixe do cartão (não testável do servidor). **Estado:** aberto;
+      aguardando o dono.
 
 ---
 

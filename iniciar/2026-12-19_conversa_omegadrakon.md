@@ -283,3 +283,45 @@ ser retirado com segurança.
 **Próximo passo:** dono põe o cartão no Pi 3 com cabo Ethernet e liga a
 fonte; depois `ssh od@<ip>` (senha padrão OD), `apt update && full-upgrade`,
 então o vigia do servidor.
+
+## §8 — Fonte do Pi analisada; Pi ligado pelo dono ainda não aparece na LAN (57ª parte, 11h20)
+
+- **Dono:** *"liguei, tambem coloquei na pasta analise os dados da fonte do rasp"*.
+- **Caixa `analise/` (regra 22):** `Digitalizado_20261219-1044.pdf` (1 página,
+  262.586 B, sha256 `5dcff4673e04ed68966b0d6dfa603e68b50408f6d623504aa0be3d1bc43785a8`)
+  — foto da etiqueta da fonte. Convertida com `gs` (PNG 150 dpi) e lida.
+- **Etiqueta:** adaptador CA **SEMP**; fabricante Scolcomp Industrial
+  Eletrônica da Amazônia Ltda (CNPJ 07.637.620/0001-85, PPM Conexão
+  Amazônia, indústria brasileira); entrada **100–240 V ~ 50/60 Hz 0,4 A**;
+  saída **5 V ⎓ 2,2 A** (11 W).
+- **Avaliação:** a fonte oficial do Pi é 5,1 V 2,5 A (12,75 W) — a SEMP dá
+  ~1,4 W menos e tensão mínima sem margem. Pi sozinho (rede + SSH) fica em
+  ~0,4–0,6 A em repouso, picos ~1,2–1,5 A: cabe com pouca folga. Medir
+  `vcgencmd get_throttled` (0x0 ok; bit 0 = subtensão agora, bit 16 = já
+  ocorreu) e `dmesg | grep -i voltage`; se acusar, trocar por 5 V ≥ 2,5 A
+  com cabo curto e grosso. **Destino:** foto preservada em
+  `data/pi/fonte_rasp_2026-12-19.pdf` (fora do Git, snapshot da HD);
+  etiqueta e avaliação em `docs/SEGUNDO_NO.md` §Fonte de alimentação;
+  `analise/` **vazia**; 2 checkboxes novos no backlog §4 do TODO (fonte;
+  achar o Pi na LAN).
+- **Primeiro boot:** o dono ligou o Pi com o cartão novo e esta fonte por
+  volta das 10h50; o cartão já não está no leitor do servidor. **O Pi não
+  apareceu na LAN** (10h55–11h15): `arp-scan` em `enp2s0` e
+  `wlx000f0037acf0`, `nmap -sn 192.168.0.0/24`, escuta de ARP/DHCP por 45 s
+  no `enp2s0`, vizinhança IPv6 — nenhum MAC Raspberry (`b8:27:eb`), nenhum
+  `*.local`. Roteador `192.168.0.1` (TP-Link) responde HTTP 200 mas exige
+  login. Hosts vistos: `.1` roteador, `.108`, `.111`, `.119`, `.192`,
+  `.138`, `.171`, `.211`, `.205` e `.250` (servidor).
+- **A conferir no Pi:** cabo Ethernet nos dois lados (Pi e porta LAN do
+  roteador), LEDs do conector aceso/piscando, cartão encaixado até o fim,
+  LED vermelho aceso e LED verde piscando (leitura do cartão).
+- **Registros:** `docs/SEGUNDO_NO.md` (§Fonte, §Estado do primeiro boot),
+  `docs/ANALISE_SISTEMA_TODO.md` (§Continuidade item 1, backlog §4),
+  `docs/PENDENCIAS.md` nº 1, `docs/CHANGELOG.md` 57ª parte,
+  `iniciar/session.json` (`primeiro_boot_pi_fonte_analisada_2026_12_19`),
+  `iniciar/ATRIBUICOES.md`, `txt.txt`, Telegram.
+- **Provas:** etiqueta lida visualmente do PNG; sha256 do original conferido
+  após mover; `analise/` vazia. Sem mudança de código; testes não rodaram.
+- **Próximo:** dono confere cabo/LEDs; quando o Pi aparecer na LAN:
+  `ssh od@<ip>` → `vcgencmd get_throttled` → `apt update && apt full-upgrade`
+  → nome estável → chave SSH → vigia do servidor.
