@@ -1500,6 +1500,9 @@ _RADIO_STREAM_URL = os.environ.get(
     "OD_RADIO_STREAM_URL", "http://127.0.0.1:8600/radio.mp3"
 )
 _RADIO_SINK = os.environ.get("OD_RADIO_SINK", "@DEFAULT_SINK@")
+_RADIO_POWER_ENTITY = os.environ.get(
+    "OD_RADIO_POWER_ENTITY", "switch.note_servidor_socket_1"
+)
 
 # volume clamp 0–150% (pactl permite >100%)
 def _radio_volume_clamp(v: int) -> int:
@@ -1589,7 +1592,7 @@ def radio_play(
     stream_url: str = "",
     volume: int = 70,
     sink: str = "",
-    power_entity: str = "switch.note_servidor_socket_1",
+    power_entity: str = "",
     auto_power: bool = True,
 ) -> dict[str, Any]:
     """Inicia a rádio no stream URL (ffplay) na placa de som padrão.
@@ -1598,7 +1601,7 @@ def radio_play(
         stream_url: URL do stream (padrão: OD_RADIO_STREAM_URL ou http://127.0.0.1:8600/radio.mp3)
         volume: Volume 0–150 (padrão 70)
         sink: Sink PulseAudio (padrão: @DEFAULT_SINK@)
-        power_entity: Entity do Home Assistant para ligar/desligar a energia da caixa (padrão: switch.note_servidor_socket_1)
+        power_entity: Entity do Home Assistant para ligar/desligar a energia da caixa (padrão: OD_RADIO_POWER_ENTITY ou switch.note_servidor_socket_1)
         auto_power: Se True, liga a energia antes de tocar e desliga ao parar (padrão: True)
 
     O player usado é ffplay (vem com ffmpeg) — sem interface gráfica,
@@ -1608,6 +1611,7 @@ def radio_play(
 
     url = stream_url or _RADIO_STREAM_URL
     sink = sink or _RADIO_SINK
+    power_entity = power_entity or _RADIO_POWER_ENTITY
     vol = _radio_volume_clamp(volume)
 
     with _RADIO_LOCK:
@@ -1637,8 +1641,9 @@ def radio_play(
                 "hint": hint,
             }
 
-        # Liga a energia da caixa (se auto_power e entity configurada)
-        if auto_power and power_entity:
+    # Liga a energia da caixa (se auto_power e entity configurada)
+    if auto_power and power_entity:
+        with aprovacao_humana_em_curso():
             power_result = ha_device_control(
                 entity_id=power_entity,
                 on=True,
@@ -1658,35 +1663,35 @@ def radio_play(
                 if not power_result.get("ok"):
                     return _unavailable("radio_play", f"falha ao confirmar energia: {power_result.get('error')}")
 
-        # Seta volume inicial no sink
-        _run(["pactl", "set-sink-volume", sink, f"{vol}%"])
+    # Seta volume inicial no sink
+    _run(["pactl", "set-sink-volume", sink, f"{vol}%"])
 
-        # Inicia ffplay sem vídeo, sem interface, saída PulseAudio
-        # -nodisp: sem janela de vídeo
-        # -autoexit: sai quando stream acaba
-        # -loglevel error: log mínimo
-        cmd = [
-            "ffplay",
-            "-nodisp",
-            "-autoexit",
-            "-loglevel",
-            "error",
-            "-af",
-            f"volume={vol/100:.2f}",  # volume interno do ffplay também
-            url,
-        ]
-        try:
-            _RADIO_PROCESS = subprocess.Popen(
-                cmd,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                start_new_session=True,  # grupo de processo próprio
-                env={**os.environ, "OD_RADIO_CHILD": "1"},
-            )
-        except FileNotFoundError:
-            return _unavailable("radio_play", "ffplay não encontrado (instale ffmpeg)")
-        except Exception as exc:
-            return _unavailable("radio_play", f"falha ao iniciar ffplay: {exc}")
+    # Inicia ffplay sem vídeo, sem interface, saída PulseAudio
+    # -nodisp: sem janela de vídeo
+    # -autoexit: sai quando stream acaba
+    # -loglevel error: log mínimo
+    cmd = [
+        "ffplay",
+        "-nodisp",
+        "-autoexit",
+        "-loglevel",
+        "error",
+        "-af",
+        f"volume={vol/100:.2f}",  # volume interno do ffplay também
+        url,
+    ]
+    try:
+        _RADIO_PROCESS = subprocess.Popen(
+            cmd,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,  # grupo de processo próprio
+            env={**os.environ, "OD_RADIO_CHILD": "1"},
+        )
+    except FileNotFoundError:
+        return _unavailable("radio_play", "ffplay não encontrado (instale ffmpeg)")
+    except Exception as exc:
+        return _unavailable("radio_play", f"falha ao iniciar ffplay: {exc}")
 
     return {
         "ok": True,
@@ -1699,7 +1704,7 @@ def radio_play(
 
 
 def radio_stop(
-    power_entity: str = "switch.note_servidor_socket_1",
+    power_entity: str = "",
     auto_power: bool = True,
 ) -> dict[str, Any]:
     """Para a rádio (mata TODO ffplay da rádio) e opcionalmente desliga a caixa.
@@ -1710,25 +1715,29 @@ def radio_stop(
     """
     global _RADIO_PROCESS
 
+    power_entity = power_entity or _RADIO_POWER_ENTITY
+
     # Desliga a energia da caixa (se auto_power) - faz isso ANTES de verificar o processo
     # para garantir que a energia seja desligada mesmo se a rádio já estava parada
     power_turned_off = False
     if auto_power and power_entity:
-        power_result = ha_device_control(
-            entity_id=power_entity,
-            on=False,
-            user_id="alex",
-            alvo="caixa de som",
-        )
-        if not power_result.get("ok") and not power_result.get("needs_confirmation"):
-            log.warn("radio_stop: falha ao desligar energia", error=power_result.get("error"))
-        elif power_result.get("needs_confirmation"):
+        with aprovacao_humana_em_curso():
             power_result = ha_device_control(
                 entity_id=power_entity,
                 on=False,
                 user_id="alex",
                 alvo="caixa de som",
             )
+        if not power_result.get("ok") and not power_result.get("needs_confirmation"):
+            log.warn("radio_stop: falha ao desligar energia", error=power_result.get("error"))
+        elif power_result.get("needs_confirmation"):
+            with aprovacao_humana_em_curso():
+                power_result = ha_device_control(
+                    entity_id=power_entity,
+                    on=False,
+                    user_id="alex",
+                    alvo="caixa de som",
+                )
             if not power_result.get("ok"):
                 log.warn("radio_stop: falha ao confirmar desligar", error=power_result.get("error"))
             else:
@@ -4847,12 +4856,12 @@ CATALOG: list[dict[str, Any]] = [
               "stream_url": {**S, "default": ""},
               "volume": {**I, "default": 70},
               "sink": {**S, "default": ""},
-              "power_entity": {**S, "default": "switch.note_servidor_socket_1"},
+              "power_entity": {**S, "default": _RADIO_POWER_ENTITY},
               "auto_power": {**B, "default": True},
           }}),
     _spec("radio_stop", "iot", "Para a rádio e opcionalmente desliga a energia da caixa", radio_stop,
           {"properties": {
-              "power_entity": {**S, "default": "switch.note_servidor_socket_1"},
+              "power_entity": {**S, "default": _RADIO_POWER_ENTITY},
               "auto_power": {**B, "default": True},
           }}),
     _spec("radio_volume", "iot", "Ajusta volume da rádio (0–150%) via pactl", radio_volume,

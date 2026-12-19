@@ -1180,6 +1180,22 @@ class TestTemaFixoEscuro:
             "primeiro ciclo (a home e a verificação usam NV-SJ-2026-0001) — "
             "o corpo vive em tools/gerar_ecossistema.py, não na página")
 
+    def test_ecossistema_living_systems_conceitos_e_estado(self) -> None:
+        """19/12 (fase 5): Living Systems tem 3 conceitos no Escopo e
+        o estado "Conceitual · sem protótipo" — a home menciona a
+        interdependência com a FAB mas a página é a fonte autoritativa.
+        A guarda evita que o gerador perca os 3 conceitos ou o tag de estado."""
+        from tools.gerar_ecossistema import SITE
+        html = (SITE / "ecossistema-living-systems.html").read_text(
+            encoding="utf-8")
+        for fato in ("Ecossistemas Fechados", "Monitoramento Contínuo",
+                     "Dioramas &amp; Paludários",
+                     "Conceitual · sem protótipo",
+                     "a FAB estiver operacional"):
+            assert fato in html, (
+                f"ecossistema-living-systems.html: fato medido sumiu {fato!r} — "
+                "o corpo vive em tools/gerar_ecossistema.py, não na página")
+
     def test_cores_principais_e_complementares_no_od_css(self) -> None:
         """16/12, ordem do dono: "use todas as cores, as principais e as
         complementares" + "atualiza as cores do site inteiro". As 5 canonicas
