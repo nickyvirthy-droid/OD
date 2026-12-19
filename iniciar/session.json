@@ -1,4 +1,12 @@
 {
+  "credenciais_pessoal_principal_no_cofre_2026_12_19": {
+    "updated_at": "2026-12-19T14:07:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'salvar em outro lugar de outro jeito' (credenciais de pessoal.principal); explicou que pessoal e o cadastro de pessoas (usuarios do sistema antigo, amigos, conhecidos) e que auxiliar eram dicionarios de tipos (ex.: sexo 0/F/M); perguntou como e onde se cadastram os usuarios no sistema atual.",
+    "feito": "Dump previo do schema pessoal (22 tabelas) em data/legado_cartao_drakon_2026-12-19/bancos_retirados/pessoal_2026-12-19.sql.gz (fora do Git, chmod 600). 19 itens criados no cofre do sistema (Vaultwarden, conta de servico) via integrations.vault: LEGADO_PESSOAL_PRINCIPAL_01 a _19 (usuario = e-mail, campo senha = hash antigo, nota = id, nome, chave e lembrete). Depois UPDATE pessoal.principal SET senha='', chave='', lembrete=NULL nas 19 linhas; conferido 0 linhas com credencial. Docs atualizados com as explicacoes do dono e com o cadastro de usuarios atual (public.users; /auth/register; admin so lista, reseta senha, define papel user/familia e apaga).",
+    "provas": "gzip -t ok; 22 CREATE TABLE no dump; listar do cofre conta 19 itens LEGADO_PESSOAL_PRINCIPAL_*; obter do item 01 confirmou password e username presentes sem imprimir valores; UPDATE 19 e SELECT com filtro = 0.",
+    "registros": "docs/BANCOS_RASP_TABELAS.md secao 3, docs/BANCOS_RASP_ANALISE.md, docs/CHANGELOG.md 64a parte, iniciar/2026-12-19_conversa_omegadrakon.md secao 15, iniciar/ATRIBUICOES.md, txt.txt"
+  },
   "analise_pessoal_principal_2026_12_19": {
     "updated_at": "2026-12-19T13:42:00-03:00",
     "autor": "Freebuff (Buffy)",

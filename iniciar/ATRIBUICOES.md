@@ -8678,3 +8678,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Achados:** 19 linhas; e-mail válido/único em 19/19; CPF confiável em só 1 de 19; 15 nascimentos nulos; sexo com 12 vazios/nulos e 1 código inválido (`Ma`); privilégio 0–9 (10 no 9); senhas antigas fracas/MD5; `exames` aponta para o id 1; 0 e-mails em comum com `public.users` e 0 nomes com `public.pessoas`.
 - **Recomendação:** arquivo morto no banco, sem exposição; opcionalmente limpar `senha`/`chave` com dump antes. Não importar para `users` nem `pessoas`.
 - **Estado:** entregue; próxima: `biblia.versoes`.
+
+## Credenciais de `pessoal.principal` movidas para o cofre do sistema (19/12/2026 14h07)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"salvar em outro lugar de outro jeito"* (credenciais de `pessoal.principal`); explicou que `pessoal` é o cadastro de pessoas do sistema antigo (usuários, amigos, conhecidos) e que `auxiliar` eram dicionários de tipos (ex.: `auxiliar.sexo` = 0/F/M; por isso `Ma` é inválido); perguntou como e onde se cadastram os usuários no sistema atual.
+- **Feito:** dump prévio do schema `pessoal` (22 tabelas) em `data/legado_cartao_drakon_2026-12-19/bancos_retirados/pessoal_2026-12-19.sql.gz` (fora do Git, modo 600); 19 itens no cofre do sistema (Vaultwarden, conta de serviço) `LEGADO_PESSOAL_PRINCIPAL_01`…`_19` via `integrations.vault` (usuário = e-mail, campo senha = hash antigo, nota = id, nome, `chave`, `lembrete`); `UPDATE pessoal.principal SET senha='', chave='', lembrete=NULL` (19 linhas; 0 com credencial).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§1 e §3: para que servia, cadastro de usuários atual, decisão do dono), `docs/BANCOS_RASP_ANALISE.md` (§1, §2.5, §2.8, §4 item 5, §6), `docs/CHANGELOG.md` (64ª parte), `iniciar/session.json` (`credenciais_pessoal_principal_no_cofre_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§15), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** preservar as credenciais fora do banco (cofre) e responder onde ficam as contas do sistema atual. Prova: `gzip -t` ok, 22 `CREATE TABLE` no dump, listagem do cofre com 19 itens `LEGADO_PESSOAL_PRINCIPAL_*`, item 01 com `password`/`username` presentes sem valores impressos, `UPDATE 19` e `SELECT` filtrado = 0. Nenhum dado pessoal ou segredo impresso; sem código novo.
+- **Estado:** entregue; próxima tabela: `biblia.versoes`.

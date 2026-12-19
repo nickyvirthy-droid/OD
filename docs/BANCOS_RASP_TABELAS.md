@@ -35,7 +35,7 @@ Primeiro as duas candidatas à compatibilidade, depois por valor de uso e
 tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
 1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
-2. `pessoal.principal` — analisada; aguardando decisão do dono
+2. `pessoal.principal` — analisada; **credenciais (senha/chave/lembrete) movidas para o cofre do sistema e colunas limpas** por decisão do dono (19/12)
 3. `biblia`: `versoes`, `livros`, `testamentos`, `autor`, `grupo`, `estudo`, `versiculos` (próxima: `biblia.versoes`)
 4. `estacao.dados`
 5. `computador.internet`
@@ -98,6 +98,19 @@ lugar nenhum.
 
 ## 3. Tabela 2 — `pessoal.principal`
 
+**Para que servia (dono, 19/12):** `pessoal` é o **cadastro de pessoas** do
+sistema antigo — os usuários do sistema, amigos, conhecidos, seres humanos
+em geral. `auxiliar` eram **dicionários de tipos** usados para evitar
+digitação livre (ex.: `auxiliar.sexo` = 0/F/M); por isso valores como `Ma`
+em `pessoal.principal.sexo` são inválidos.
+
+**No sistema atual:** as contas ficam em `public.users` (login próprio) e
+são criadas pela página `/auth/register` do chat/site (ou
+`POST /auth/register` com `username`, `email`, `password`); conta nova
+nasce com papel `user` e o admin (`/admin`, seção "Contas") só lista,
+troca senha, atribui `user`/`familia` e apaga. Não há importação de
+`pessoal.principal`.
+
 **Estrutura (19 linhas, ids 1–19):** `id` inteiro (identidade, PK), `nome`
 varchar(100) obrigatório, `sexo` char(2), `nascimento` date, `email`
 varchar(100) obrigatório e **único**, `cpf` varchar(12), `senha` varchar(100)
@@ -142,8 +155,17 @@ estrangeira declarada.
 **Risco:** dados pessoais sensíveis (nome, e-mail, CPF, nascimento, senhas
 antigas). **Não expor em chat, LLM, site ou API pública.**
 
-**Recomendação:** manter só como arquivo morto no banco (sem tela e sem
-consulta pública). Se o dono quiser, limpar a coluna `senha` (e `chave`)
-antes de qualquer uso — com dump antes. Não importar para `users` nem
+**Decisão do dono (19/12/2026):** *"salvar em outro lugar de outro jeito"* —
+as credenciais saíram do banco e foram para o **cofre do sistema**
+(Vaultwarden, conta de serviço), como 19 itens `LEGADO_PESSOAL_PRINCIPAL_01`
+a `LEGADO_PESSOAL_PRINCIPAL_19` (id = número final; usuário = e-mail;
+"senha" = hash antigo; nota = id, nome, `chave` e `lembrete`), via
+`integrations.vault`. Depois, nas 19 linhas: `senha = ''`, `chave = ''`,
+`lembrete = NULL` (conferido: 0 linhas com credencial). Dump anterior à
+limpeza em `data/legado_cartao_drakon_2026-12-19/bancos_retirados/pessoal_2026-12-19.sql.gz`
+(fora do Git, modo 600, as 22 tabelas do schema `pessoal`).
+
+**Recomendação restante:** manter os demais dados só como arquivo morto no
+banco (sem tela e sem consulta pública). Não importar para `users` nem
 `pessoas`.
 

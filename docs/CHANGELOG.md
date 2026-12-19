@@ -12,6 +12,39 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Credenciais de `pessoal.principal` movidas para o cofre (sem bump) 🜄 (2026-12-19, 64ª parte)
+
+**Origem:** mensagem do dono (19/12, ~13h50): *"salvar em outro lugar de
+outro jeito"* (credenciais de `pessoal.principal`); explicou que `pessoal`
+é o cadastro de pessoas — usuários do sistema antigo, amigos, conhecidos —
+e que `auxiliar` eram dicionários de tipos (ex.: sexo 0/F/M, por isso `Ma`
+é inválido); perguntou *"como e onde cadastra os usuários"* no sistema
+atual. Autor **Freebuff (Buffy)**.
+
+- **Dump antes:** schema `pessoal` (22 tabelas) em
+  `data/legado_cartao_drakon_2026-12-19/bancos_retirados/pessoal_2026-12-19.sql.gz`
+  (fora do Git, modo 600; `gzip -t` ok).
+- **Cofre:** 19 itens `LEGADO_PESSOAL_PRINCIPAL_01`…`_19` no Vaultwarden
+  (conta de serviço, via `integrations.vault`): usuário = e-mail, campo de
+  senha = hash antigo, nota = id, nome, `chave` e `lembrete`. Listagem
+  confirmou os 19; leitura do item 01 confirmou os campos sem mostrar valor.
+- **Banco:** `UPDATE pessoal.principal SET senha='', chave='', lembrete=NULL`
+  → 19 linhas; conferido: 0 linhas com credencial. Nenhum dado pessoal
+  impresso.
+- **Explicações do dono (docs):** `pessoal` = cadastro de pessoas do sistema
+  antigo; `auxiliar` = dicionários de tipos/domínio. Registrado em
+  `docs/BANCOS_RASP_TABELAS.md` §3 e `docs/BANCOS_RASP_ANALISE.md` (§1 e
+  §2.5/§2.8), junto com o cadastro de usuários do sistema atual:
+  `public.users` via `/auth/register` (chat/site) ou `POST /auth/register`;
+  conta nova nasce `user`; painel `/admin` só lista, reseta senha, define
+  papel `user`/`familia` e apaga; `admin` é o dono (`OD_OWNER_USERNAME` ou
+  `OD_API_KEY`).
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §3,
+  `docs/BANCOS_RASP_ANALISE.md`, `iniciar/session.json`
+  (`credenciais_pessoal_principal_no_cofre_2026_12_19`),
+  `iniciar/2026-12-19_conversa_omegadrakon.md` §15, `iniciar/ATRIBUICOES.md`,
+  `txt.txt`. Próxima: `biblia.versoes`.
+
 ## [1.48.1] — Análise da tabela `pessoal.principal` (sem bump) 🜄 (2026-12-19, 63ª parte)
 
 **Origem:** mensagem do dono (19/12, ~13h35): *"pode seguir"* (próxima da

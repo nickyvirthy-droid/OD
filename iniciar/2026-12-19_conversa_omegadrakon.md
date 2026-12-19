@@ -388,3 +388,16 @@ então o vigia do servidor.
 - **Provas:** SQL via `psql` e DDL original do dump; nenhum dado pessoal impresso.
 - **Registros:** `docs/BANCOS_RASP_TABELAS.md` §3, `docs/CHANGELOG.md` 63ª parte, `iniciar/session.json` (`analise_pessoal_principal_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Próximo:** `biblia.versoes`.
+
+## §15 — Credenciais de `pessoal.principal` para o cofre; explicações do dono sobre `pessoal`/`auxiliar`; cadastro de usuários atual (64ª parte, 14h07)
+
+- **Dono:** *"salvar em outro lugar de outro jeito. pessoas é o banco de cadasro de pessoas, são os usuários, amigos, conhecidos...seres humanos no geral. auxiliares era usado para escolher tipos definidos para evitar digitação de dados diversos como achou em sexo que era so F ou M e apareceu um Ma"* + *"são os usuários do sistema"* + *"como e onde cadastra os usuários"*.
+- **Pedido:** tirar as credenciais antigas de `pessoal.principal` do banco e guardá-las em outro lugar, de outro jeito; registrar o que eram `pessoal` (cadastro de pessoas — usuários do sistema antigo) e `auxiliar` (dicionários de tipos; `auxiliar.sexo` = 0/F/M, por isso `Ma` é inválido).
+- **Feito:**
+  - Dump antes: `pg_dump --schema=pessoal` (22 tabelas) → `data/legado_cartao_drakon_2026-12-19/bancos_retirados/pessoal_2026-12-19.sql.gz` (fora do Git, `chmod 600`, `gzip -t` ok).
+  - 19 itens no cofre do sistema (Vaultwarden, conta de serviço) via `integrations.vault`: `LEGADO_PESSOAL_PRINCIPAL_01`…`_19` — usuário = e-mail, campo senha = hash antigo, nota = id, nome, `chave` e `lembrete`. Listagem do cofre mostra os 19; leitura do item 01 confirmou `password` e `username` sem imprimir valores.
+  - `UPDATE pessoal.principal SET senha='', chave='', lembrete=NULL` → 19 linhas; conferido: 0 linhas com credencial.
+- **Resposta (cadastro de usuários no sistema atual):** tabela `public.users` no PostgreSQL; a conta nasce pela página `/auth/register` do chat/site (ou `POST /auth/register` com `username`, `email`, `password`: usuário ≥3, senha ≥6, e-mail com `@`, usuário/e-mail únicos), sempre com papel `user`; o painel `/admin` (seção "Contas") só lista, reseta senha, define papel `user`/`familia` e apaga; `admin` é o dono (`OD_OWNER_USERNAME`) ou a `OD_API_KEY`; no Telegram `/entrar <usuário> <senha>` só vincula o chat a uma conta existente.
+- **Provas:** SQL via `psql`; `listar()`/`obter()` do `integrations.vault`; `grep -c 'CREATE TABLE'` no dump = 22; nenhum nome, e-mail, hash ou senha impresso. Sem código novo.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §3, `docs/BANCOS_RASP_ANALISE.md`, `docs/CHANGELOG.md` 64ª parte, `iniciar/session.json` (`credenciais_pessoal_principal_no_cofre_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Próximo:** `biblia.versoes` (quando o dono mandar seguir).

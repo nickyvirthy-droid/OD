@@ -19,9 +19,9 @@
 | `biblia` | 7 | 7 | 404.494 | Bíblia em 13 traduções + cadastro de livros/estudos |
 | `estacao` | 1 | 1 | 14.497 | leituras de temperatura/umidade de um sensor "Uno" |
 | `computador` | 1 | 1 | 2.457 | testes de velocidade de internet (2021) |
-| `auxiliar` | 50 | 50 | 253 | tabelas de domínio (sexo, estado, cidade, cores, etc.) |
+| `auxiliar` | 50 | 50 | 253 | dicionários de tipos/domínio (sexo, estado, cidade, cores, etc.) |
 | `exames` | 3 | 3 | 20 | resultados de hemograma, sangue e urina |
-| `pessoal` | 22 | 1 | 19 | cadastro principal (19 pessoas); 21 tabelas vazias |
+| `pessoal` | 22 | 1 | 19 | cadastro de pessoas do sistema antigo (19 pessoas); 21 tabelas vazias |
 | `juridico` | 6 | 1 | 1 | 1 firma; 5 tabelas vazias |
 | `usuario` | 2 | 1 | 2 | tabelas de teste do app antigo |
 | `veiculo` | 7 | 0 | 0 | todas vazias |
@@ -65,13 +65,16 @@
 - Todos ligados a **um único titular** (`nome` = id 1 de `pessoal.principal`).
 - Contém valores clínicos e morfologia — **não expor em chat/LLM/público**.
 
-### 2.5 `pessoal` — cadastro de pessoas (dados pessoais sensíveis)
+### 2.5 `pessoal` — cadastro de pessoas do sistema antigo (dados pessoais sensíveis)
+- **Para que servia (dono, 19/12):** cadastro de pessoas — usuários do
+  sistema, amigos, conhecidos, seres humanos em geral.
 - Só `principal` tem dados: **19 registros**, ids 1–19. Nascimentos de
   1903 a 2000; todos com e-mail, CPF, senha, `chave` e `bot` preenchidos.
 - **Senhas antigas:** 17 com 32 caracteres (aspecto de hash MD5), 1 com 3 e
   1 com 8 (fracas/curtas). **Não servem para autenticar o OmegaDrakon** — o
-  sistema tem login próprio (`public.users`). Recomendo limpar essas senhas
-  ou manter o schema fora de qualquer login.
+  sistema tem login próprio (`public.users`). Em 19/12, por ordem do dono,
+  foram para o cofre do sistema (19 itens `LEGADO_PESSOAL_PRINCIPAL_01..19`)
+  e as colunas `senha`/`chave`/`lembrete` foram limpas no PostgreSQL.
 - `situacao` = 1 em todos; `privilegio` 0–9 (10 pessoas no nível 9).
 - As outras 21 tabelas (documentos, dependentes, família, profissão, saúde,
   etc.) estão **vazias**. `alteradoem`/`criadoem` não foram analisados por
@@ -91,10 +94,11 @@
 
 ### 2.8 `auxiliar` e `usuario`
 - `auxiliar`: 50 tabelas pequenas (253 linhas) de domínio do cadastro antigo
-  (sexo, estado, cidade, cores, cabelo, religião, escolaridade etc.). Vários
-  dados são de teste (ex.: 3 estados, 1 cidade). Serve de dicionário para
-  interpretar `pessoal`/`juridico`/`veiculo` se um dia for usar esses
-  cadastros.
+  (sexo, estado, cidade, cores, cabelo, religião, escolaridade etc.). Por
+  explicação do dono (19/12), eram **dicionários de tipos** para evitar
+  digitação livre (ex.: `auxiliar.sexo` = 0/F/M). Vários dados são de teste
+  (ex.: 3 estados, 1 cidade). Serve de dicionário para interpretar
+  `pessoal`/`juridico`/`veiculo` se um dia for usar esses cadastros.
 - `usuario`: duas tabelas de teste; uma vazia, outra com 2 linhas.
 
 ## 3. Relações e riscos
@@ -128,8 +132,9 @@
 4. **Nicky:** **decidido pelo dono em 19/12 — não usar** (era do sistema
    antigo). O schema `nicky` foi retirado do PostgreSQL para backup; os 126
    logs em arquivo ficam como arquivo morto.
-5. **Limpeza:** corrigir os 794 versículos vazios/2 duplicados? Apagar as
-   senhas antigas de `pessoal.principal`?
+5. **Limpeza:** corrigir os 794 versículos vazios/2 duplicados? As senhas
+   antigas de `pessoal.principal` **já saíram** (19/12: 19 itens no cofre
+   `LEGADO_PESSOAL_PRINCIPAL_01..19`; colunas limpas no banco).
 
 ## 5. Dúvidas abertas
 - Para que usar primeiro e com qual forma de acesso (chat, API, página do
@@ -147,7 +152,8 @@ eram `nicky.conversa` (≈ `conversation_messages`, mas com estrutura diferente 
 vazia — schema **retirado para backup** em 19/12 por decisão do dono) e
 `pessoal.principal` (≈ `users`/`pessoas`, sem chaves em comum).
 A análise uma a uma, com a ordem escolhida, está em
-`docs/BANCOS_RASP_TABELAS.md` (próxima: `pessoal.principal`).
+`docs/BANCOS_RASP_TABELAS.md` (tabela 2, `pessoal.principal`, com credenciais
+já no cofre; próxima: `biblia.versoes`).
 
 ## 7. Como consultar (exemplos, seguro para rodar)
 ```bash
