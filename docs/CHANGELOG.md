@@ -12,6 +12,27 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Análise da tabela `pessoal.principal` (sem bump) 🜄 (2026-12-19, 63ª parte)
+
+**Origem:** mensagem do dono (19/12, ~13h35): *"pode seguir"* (próxima da
+ordem escolhida). Autor **Freebuff (Buffy)**.
+
+- **Tabela 2 — `pessoal.principal`:** 19 linhas (ids 1–19); 21 tabelas irmãs
+  vazias; `email` único e válido em 19/19; CPF confiável em só 1 de 19; 15
+  nascimentos nulos; sexo com 12 vazios/nulos e 1 código inválido (`Ma`);
+  privilégio 0–9 (10 no nível 9); senhas antigas: 17 de 32 hex (aspecto MD5),
+  1 de 3 e 1 de 8 caracteres.
+- **Relações:** `exames` aponta para o id 1; `juridico.firma.responsavel`
+  vazio; códigos usam `auxiliar.*`; sem FK declarada.
+- **Compatibilidade:** 0 e-mails em comum com `public.users` e 0 nomes com
+  `public.pessoas` (efetivo policial, 92). Não mesclar.
+- **Recomendação:** arquivo morto no banco, sem exposição; opcionalmente
+  limpar senhas antigas com dump antes. Nenhum dado pessoal impresso.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §3,
+  `iniciar/session.json` (`analise_pessoal_principal_2026_12_19`),
+  `iniciar/2026-12-19_conversa_omegadrakon.md` §14, `iniciar/ATRIBUICOES.md`,
+  `txt.txt`. Próxima: `biblia.versoes`.
+
 ## [1.48.1] — Schema `nicky` retirado do PostgreSQL para backup (sem bump) 🜄 (2026-12-19, 62ª parte)
 
 **Origem:** mensagem do dono (19/12, ~13h30): *"nicky conversa pode mandar

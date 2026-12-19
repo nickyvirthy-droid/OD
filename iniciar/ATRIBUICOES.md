@@ -8668,3 +8668,13 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Modificados:** `docs/BANCOS_RASP_ANALISE.md`, `docs/BANCOS_RASP_TABELAS.md`, `docs/CARTAO_DRAKON_ANTIGO.md` §8, `docs/PENDENCIAS.md` nº 1, `docs/CHANGELOG.md` (62ª parte), `iniciar/session.json` (`nicky_retirado_para_backup_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§13), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Intenção e prova:** atender a decisão do dono de descartar o que era do sistema antigo sem perder o registro. Prova: dump conferido (`CREATE SCHEMA`/`CREATE TABLE`) antes do drop; `psql` com `ON_ERROR_STOP=1`; consulta final: 9 schemas importados, 99 tabelas. Nenhum dado sensível impresso.
 - **Estado:** entregue; próxima tabela: `pessoal.principal`.
+
+## Análise da tabela `pessoal.principal` (19/12/2026 13h42)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"pode seguir"* (continuação da análise tabela por tabela).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§3, tabela 2), `docs/CHANGELOG.md` (63ª parte), `iniciar/session.json` (`analise_pessoal_principal_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§14), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** avaliar a tabela de cadastro antigo e sua compatibilidade com o sistema. Prova: consultas SQL via `psql` (`OD_DB_URL`) e DDL do dump original; nenhum nome, e-mail, CPF ou senha impresso.
+- **Achados:** 19 linhas; e-mail válido/único em 19/19; CPF confiável em só 1 de 19; 15 nascimentos nulos; sexo com 12 vazios/nulos e 1 código inválido (`Ma`); privilégio 0–9 (10 no 9); senhas antigas fracas/MD5; `exames` aponta para o id 1; 0 e-mails em comum com `public.users` e 0 nomes com `public.pessoas`.
+- **Recomendação:** arquivo morto no banco, sem exposição; opcionalmente limpar `senha`/`chave` com dump antes. Não importar para `users` nem `pessoas`.
+- **Estado:** entregue; próxima: `biblia.versoes`.

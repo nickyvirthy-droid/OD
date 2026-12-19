@@ -1,4 +1,13 @@
 {
+  "analise_pessoal_principal_2026_12_19": {
+    "updated_at": "2026-12-19T13:42:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'pode seguir' (tabela 2 da ordem: pessoal.principal).",
+    "feito": "Analise de pessoal.principal em docs/BANCOS_RASP_TABELAS.md secao 3. 19 linhas (ids 1-19), 21 tabelas irmas vazias. E-mail valido e unico em 19/19; CPF confiavel em so 1 de 19 (11 sem CPF; demais 1,2,3,6,12 chars); 15 nascimentos nulos (4 datas: 1903, 1911, 1976, 2000); sexo 8 nulos, 4 vazios, 2 F, 4 M, 1 'Ma' invalido; religiao/escolaridade/sangue 18 vazios + 1 '0'; situacao=1 todos; privilegio 0-8 uma vez cada e 10 no 9; bot=Nicky todos; alteradopor=0 todos; criadopor nulo em 18; criadoem nulo em 12 (7 entre 2018-11-01 e 2018-12-01); alteradoem 2018-11-25 a 2019-04-06; lembrete vazio em 16; senhas 17 de 32 hex (MD5-like), 1 de 3, 1 de 8 chars. Relacoes: exames aponta para id 1; juridico.firma.responsavel vazio; codigos usam auxiliar.*; sem FK. Compatibilidade: 0 e-mails em comum com public.users; 0 nomes com public.pessoas.",
+    "recomendacao": "Manter so como arquivo morto no banco, sem tela/consulta publica/chat/LLM; opcionalmente limpar coluna senha e chave com dump antes; nao importar para users nem pessoas.",
+    "provas": "consultas SQL via psql (OD_DB_URL), DDL original do dump; nenhum nome, e-mail, CPF ou senha impresso.",
+    "registros": "docs/BANCOS_RASP_TABELAS.md secao 3, docs/CHANGELOG.md 63a parte, iniciar/2026-12-19_conversa_omegadrakon.md secao 14, iniciar/ATRIBUICOES.md, txt.txt"
+  },
   "nicky_retirado_para_backup_2026_12_19": {
     "updated_at": "2026-12-19T13:32:00-03:00",
     "autor": "Freebuff (Buffy)",

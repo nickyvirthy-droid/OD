@@ -376,3 +376,15 @@ então o vigia do servidor.
 - **Provas:** dump conferido antes do drop; `DROP SCHEMA` com `ON_ERROR_STOP=1`; `information_schema` confirma 9 schemas / 99 tabelas.
 - **Registros:** `docs/BANCOS_RASP_ANALISE.md`, `docs/BANCOS_RASP_TABELAS.md`, `docs/CARTAO_DRAKON_ANTIGO.md` §8, `docs/PENDENCIAS.md` nº 1, `docs/CHANGELOG.md` 62ª parte, `iniciar/session.json` (`nicky_retirado_para_backup_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Próximo:** tabela 2, `pessoal.principal`.
+
+## §14 — Análise da tabela `pessoal.principal` (63ª parte, 13h42)
+
+- **Dono:** *"pode seguir"* (tabela 2 da ordem).
+- **Estrutura:** 19 linhas (ids 1–19); 21 tabelas irmãs de `pessoal` vazias; `email` único; sem FK declarada.
+- **Qualidade:** e-mail válido e único em 19/19; CPF confiável em só 1 de 19 (11 sem CPF; os outros com 1, 2, 3, 6 ou 12 caracteres); 15 nascimentos nulos (4 datas: 1903, 1911, 1976 e 2000 — 1976 é o padrão da coluna); sexo 8 nulos, 4 vazios, 2 `F`, 4 `M`, 1 `Ma` (inválido); religião/escolaridade/sangue 18 vazios + 1 `0` em cada; situação 1 em todos; privilégio 0–8 uma vez cada e 10 no nível 9; `bot` = `Nicky` em todos; `alteradopor` 0 em todos; `criadopor` nulo em 18; `criadoem` nulo em 12 (7 entre 01/11/2018 e 01/12/2018); `alteradoem` 25/11/2018 a 06/04/2019; lembrete vazio em 16; senhas antigas: 17 de 32 hex (aspecto MD5), 1 de 3 e 1 de 8 caracteres.
+- **Relações:** `exames` (20 resultados) aponta para o id 1; `juridico.firma.responsavel` vazio; códigos usam `auxiliar.*`.
+- **Compatibilidade:** 0 e-mails em comum com `public.users`; 0 nomes em comum com `public.pessoas` (92 registros). Não mesclar.
+- **Risco e recomendação:** dados pessoais sensíveis. Manter só como arquivo morto no banco, sem chat/LLM/site/API pública. Opcional: limpar `senha`/`chave` com dump antes. Não importar para `users` nem `pessoas`.
+- **Provas:** SQL via `psql` e DDL original do dump; nenhum dado pessoal impresso.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §3, `docs/CHANGELOG.md` 63ª parte, `iniciar/session.json` (`analise_pessoal_principal_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Próximo:** `biblia.versoes`.

@@ -35,8 +35,8 @@ Primeiro as duas candidatas à compatibilidade, depois por valor de uso e
 tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
 1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
-2. `pessoal.principal` — próxima (compatível com `users`/`pessoas`)
-3. `biblia`: `versoes`, `livros`, `testamentos`, `autor`, `grupo`, `estudo`, `versiculos`
+2. `pessoal.principal` — analisada; aguardando decisão do dono
+3. `biblia`: `versoes`, `livros`, `testamentos`, `autor`, `grupo`, `estudo`, `versiculos` (próxima: `biblia.versoes`)
 4. `estacao.dados`
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
@@ -93,3 +93,57 @@ lugar nenhum.
   cabe bem em `pergunta`/`resposta`).
 
 **Decidido pelo dono:** não usar. Schema retirado do banco para backup.
+
+---
+
+## 3. Tabela 2 — `pessoal.principal`
+
+**Estrutura (19 linhas, ids 1–19):** `id` inteiro (identidade, PK), `nome`
+varchar(100) obrigatório, `sexo` char(2), `nascimento` date, `email`
+varchar(100) obrigatório e **único**, `cpf` varchar(12), `senha` varchar(100)
+obrigatória, `lembrete` varchar(25), `situacao` smallint obrigatória,
+`privilegio` varchar(1) obrigatório, `chave` varchar(10) obrigatória, `sangue`,
+`religiao`, `escolaridade`, `bot` varchar(20) obrigatório, `alteradopor`
+inteiro, `alteradoem`/`criadoem` timestamp, `criadopor` inteiro.
+As outras **21 tabelas de `pessoal` estão vazias**. O MySQL original era
+MyISAM, `latin1`, com `AUTO_INCREMENT=20`.
+
+**Qualidade dos dados:**
+- **E-mail:** 19/19 no formato básico, sem vazio e sem repetido.
+- **CPF:** 11 sem CPF (8 nulos + 3 vazios); dos 8 preenchidos, só 1 tem 11
+  dígitos. Os demais têm 1, 2, 3, 6 ou 12 caracteres — parecem lixo de teste.
+  **Não é base confiável de CPF.**
+- **Nascimento:** 15 nulos; 4 datas (anos 1903, 1911, 1976 e 2000). 1976 é o
+  valor padrão da coluna no MySQL — pode ser preenchimento automático.
+- **Sexo:** 8 nulos, 4 vazios, 2 `F`, 4 `M`, 1 `Ma` (fora do dicionário
+  `auxiliar.sexo`: 0/F/M).
+- **Religião, escolaridade, sangue:** em cada uma, 18 vazias e 1 com `0`.
+- **Situação:** 1 em todos. **Privilégio:** um registro em cada nível 0–8 e
+  10 no nível 9. **Bot:** `Nicky` em todos. **Alteradopor:** 0 em todos.
+  **Criadopor:** nulo em 18; **criadoem:** nulo em 12 (7 preenchidos entre
+  01/11/2018 e 01/12/2018); **alteradoem:** 25/11/2018 a 06/04/2019.
+- **Lembrete:** vazio em 16, preenchido em 3.
+- **Senhas antigas:** 17 com 32 caracteres hexadecimais (aspecto de MD5), 1
+  com 3 e 1 com 8 caracteres. **Não servem para autenticar o OmegaDrakon e não
+  devem ser reutilizadas.**
+
+**Relações:** `exames` (Hemograma, Sangue, UrinaT1 — 20 resultados) aponta
+para o id 1; `juridico.firma.responsavel` está vazio; os códigos `sexo`,
+`religiao`, `escolaridade` e `sangue` usam `auxiliar.*`. Não há chave
+estrangeira declarada.
+
+**Compatibilidade com o sistema:**
+- `public.users` (2 usuários): **0 e-mails em comum**; formato de senha
+  diferente; não dá para mesclar login.
+- `public.pessoas` (efetivo policial, 92): **0 nomes iguais** (comparação sem
+  diferenciar maiúsculas e ignorando espaços).
+- Sem chave em comum com nenhuma tabela do `public`.
+
+**Risco:** dados pessoais sensíveis (nome, e-mail, CPF, nascimento, senhas
+antigas). **Não expor em chat, LLM, site ou API pública.**
+
+**Recomendação:** manter só como arquivo morto no banco (sem tela e sem
+consulta pública). Se o dono quiser, limpar a coluna `senha` (e `chave`)
+antes de qualquer uso — com dump antes. Não importar para `users` nem
+`pessoas`.
+
