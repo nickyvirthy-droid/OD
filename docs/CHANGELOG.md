@@ -12,6 +12,51 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Cartão antigo do Pi analisado, preservado e cartão gravado (sem bump) 🜄 (2026-12-19, 56ª parte)
+
+**Origem:** ordem do dono (19/12): *"conectei o cartão na usb, antes de gravar
+analise o que tem dentro"* + *"tente mais uma vez"* + *"siga o padrão, faça a
+analise, absorção daquilo que seja util, estudo daquilo que pode ser melhorado"*.
+Autor **Freebuff (Buffy)**.
+
+- **Análise do cartão antigo (`drakon`)** em `docs/CARTAO_DRAKON_ANTIGO.md`:
+  Raspbian 12 32 bits (mar/2024), usuário `alex`, hostname `drakon`, última
+  atividade 15/11/2025; 13 GB usados; CasaOS + Docker + Apache/MariaDB/Samba
+  /mosquitto/CUPS/NFS; site PHP antigo 700 MB; `/home/alex/Alex` 335 MB
+  (Nicky AIML + 76 logs 2022→2025, `Backup/` 280 MB de dumps SQL de 10
+  bancos, Desenvolvimento, Kiosk, Inicio); Bookshelf 197 MB; `DATA/` 17 MB;
+  `RaspController/monitoring_v12.py`. Equivalências medidas: o AIML já foi
+  analisado em `docs/ANALISE_AIML_NICKY.md` (22/10, 1406 arquivos/338 MB); o
+  cartão traz versão parcial + logs até 07/2025 e Nicky0 (2021→2022);
+  `Legado` tem os docs do Nicky mas não estes logs.
+- **Absorção/preservação antes de apagar:** `data/legado_cartao_drakon_2026-12-19/`
+  (1,3 GB, 1558 arquivos; fora do Git, entra no snapshot da HD): `home_alex/`
+  (Alex, Bookshelf, pastas pessoais, `.bash_history`, RaspController, DATA),
+  `var_www_html/` (site antigo inteiro), `etc_resumo/` e `README.md`.
+  Conferência: 1554 arquivos na origem e no destino + `rsync --checksum
+  --dry-run` sem nenhuma diferença. Alerta registrado (sem o valor): senha
+  do MySQL em texto puro em `db.py`/`dbbackup.py` antigos — exposta, não
+  reutilizar.
+- **Estudo das melhorias para o novo nó** em `docs/SEGUNDO_NO.md` §Lições do
+  cartão antigo (7 itens: sistema leve, segredos fora do código, chave SSH,
+  backup fora do cartão, vigia que avisa pelo ntfy/Telegram, imagem
+  atualizada, rede simples). Backlog do TODO (§4) ganhou 2 checkboxes (vigia
+  no Pi; chave SSH).
+- **Defeito corrigido (regra 25):** `tools/preparar_cartao_pi.py --gravar`
+  quebrava com `EOFError` na confirmação digitada, porque o pipe da senha do
+  `sudo -S` consumia o stdin e fechava a entrada. Correção: `_como_root`
+  valida a senha com `sudo -S -v` por pipe e roda o filho com `sudo -n`,
+  herdando o stdin de verdade (terminal e pipe funcionam).
+- **Cartão gravado e conferido:** `/dev/sdd` (28,9 GB, "Storage Device")
+  recebeu `2026-12-18-raspios-trixie-arm64-lite.img.xz` em 252,7 s (3,12 GB,
+  `dd` rc=0); conferido montado em leitura: `bootfs` com `ssh` vazio +
+  `userconf.txt` (1 linha, usuário `od`), `rootfs` = Debian 13 trixie
+  **arm64 64-bit**. `data/pi/ultima_gravacao.json` atualizado.
+- **Registros:** TODO §Continuidade + backlog, `docs/PENDENCIAS.md` nº 1,
+  `docs/SEGUNDO_NO.md`, `docs/CARTAO_DRAKON_ANTIGO.md`, `iniciar/` (session,
+  transcrição §7, ATRIBUICOES), `txt.txt`, Telegram. Próximo passo: dono põe
+  o cartão no Pi 3 na rede (cabo Ethernet) e o primeiro boot.
+
 ## [1.48.1] — Segundo nó: cartão do Raspberry Pi 3B preparado e compra nº 3 fechada (sem bump) 🜄 (2026-12-19, 55ª parte)
 
 **Origem:** ordem do dono (19/12): *"pode fechar a compra, o backup fora da

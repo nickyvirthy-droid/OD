@@ -213,3 +213,73 @@ evoluir"*. Autor: **Freebuff (Buffy)**.
 **Registros:** CHANGELOG 55ª, TODO §Continuidade, `docs/PENDENCIAS.md` nº 1,
 `docs/COMPRAS.md` #3, `docs/SEGUNDO_NO.md`, `session.json`
 (`segundo_no_pi_preparo_2026_12_19`), `ATRIBUICOES.md`, `txt.txt`, Telegram.
+
+## §7 — Cartão antigo do Pi analisado, preservado e cartão gravado (56ª parte, 10h45)
+
+**Pedido:** *"conectei o cartão na usb, antes de gravar analise o que tem
+dentro"* → *"tente mais uma vez"* → *"siga o padrão, faça a análise,
+absorção daquilo que seja útil, estudo daquilo que pode ser melhorado"*.
+Autor: **Freebuff (Buffy)**.
+
+**Análise (somente leitura, montagem `ro`):** cartão `/dev/sdd` 28,9 GB
+(leitor USB Super Top) com o nó antigo **`drakon`**: Raspbian 12 bookworm
+32 bits (build 15/03/2024, stage4 com desktop), usuário `alex`, última
+atividade 15/11/2025, 13 GB usados. Serviços: CasaOS + Docker (1,9 GB),
+Apache, MariaDB, Samba, rclone, Mosquitto, CUPS, NFS, SSH; app
+`big-bear-wordpress` sem conteúdo. Conteúdo próprio: site PHP antigo
+(`/var/www/html`, 700 MB: `projeti/` 511 MB, `card/` 99 MB, `artes/`
+45 MB, `nicky/` 26 MB, fotos/docs/certificados); `home/alex/Alex` 335 MB
+(`Nicky/` AIML + `PascAlice.exe` + 76 logs 2022→2025, `Backup/` 280 MB de
+dumps SQL de 10 bancos com `dbbackup.py`, `Desenvolvimento/` 24 MB com
+`Nicky0/` 2021→2022 e scripts, `Inicio/`, `Kiosk/`, `Cuco/`, `Noip/`,
+`SpeedMonitor/`); `Bookshelf` 197 MB (~70 livros); `DATA/` 17 MB;
+`RaspController/monitoring_v12.py`.
+
+**Equivalência medida:** o AIML já foi analisado em
+`docs/ANALISE_AIML_NICKY.md` (22/10, 1406 arquivos / 338 MB); o cartão traz
+versão parcial + logs até 07/2025 + `Nicky0` (2021→2022). O `Legado` tem
+documentação do Nicky (v0.1→v0.7), mas não estes logs.
+
+**Absorção/preservação:** `data/legado_cartao_drakon_2026-12-19/` (1,3 GB,
+1558 arquivos; fora do Git por `data/`, mas incluído no snapshot da HD por
+`core/hd_backup.py`): `home_alex/` (Alex, Bookshelf, pastas pessoais,
+`bash_history.txt`, RaspController, DATA), `var_www_html/` (site antigo
+inteiro), `etc_resumo/` e `README.md`. Conferência: 1554 arquivos na origem
+e no destino + `rsync --checksum --dry-run` sem nenhuma diferença.
+Privacidade: dados pessoais (dumps SQL, livros, fotos, certificados) —
+não vão para site/docs/Git. Achado de segurança: os scripts antigos
+`db.py` e `dbbackup.py` têm senha do MySQL em texto puro (valor não
+copiado; tratar como exposta e não reutilizar).
+
+**Estudo das melhorias:** `docs/CARTAO_DRAKON_ANTIGO.md` (análise completa
++ 7 lições) e `docs/SEGUNDO_NO.md` §Lições do cartão antigo: sistema leve
+(Trixie 64 bits Lite, sem desktop/CasaOS), segredos fora do código, chave
+SSH, backup fora do cartão (servidor + snapshot HD + Telegram), vigia que
+avisa pelo ntfy/Telegram, imagem atualizada, rede simples (Ethernet).
+Backlog do TODO §4 ganhou 2 checkboxes (vigia no Pi; chave SSH no Pi).
+
+**Defeito corrigido (regra 25):** `tools/preparar_cartao_pi.py --gravar`
+quebrava com `EOFError` na confirmação digitada: o `sudo -S` com
+`input=senha` consumia o stdin. Agora `_como_root` valida a senha com
+`sudo -S -v` por pipe e roda o filho com `sudo -n`, herdando o stdin de
+verdade (terminal e pipe funcionam). `py_compile` ok.
+
+**Gravação e prova:** `/dev/sdd` gravado em 19/12 10:40
+(`2026-12-19T10:40:12-0300`) com
+`2026-12-18-raspios-trixie-arm64-lite.img.xz` (sha256 conferido):
+3.120.562.176 bytes (3,12 GB) em 252,7 s, `dd` rc=0, usuário `od` criado.
+Conferido montado em leitura: `bootfs` tem `ssh` (0 B) e `userconf.txt`
+(1 linha, usuário `od`); `rootfs` = Debian GNU/Linux 13 (trixie), bash
+ELF 64-bit ARM aarch64; partições `sdd1` bootfs 512M e `sdd2` rootfs 2,4G.
+`data/pi/ultima_gravacao.json` atualizado. Cartão desmontado; leitor pode
+ser retirado com segurança.
+
+**Registros:** CHANGELOG 56ª, TODO §Continuidade + backlog,
+`docs/PENDENCIAS.md` nº 1, `docs/SEGUNDO_NO.md`,
+`docs/CARTAO_DRAKON_ANTIGO.md`, `session.json`
+(`cartao_pi_drakon_analisado_gravado_2026_12_19`), `ATRIBUICOES.md`,
+`txt.txt`, Telegram.
+
+**Próximo passo:** dono põe o cartão no Pi 3 com cabo Ethernet e liga a
+fonte; depois `ssh od@<ip>` (senha padrão OD), `apt update && full-upgrade`,
+então o vigia do servidor.

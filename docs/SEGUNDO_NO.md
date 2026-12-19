@@ -28,6 +28,20 @@ quiser depois.
   SHA-256 conferido contra o arquivo `.sha256` oficial:
   `f825dceb1d0e3429b920a51cd21fb41a20d806e1f4c13290830c320729cc9ccf`.
 - **Script de gravação:** `tools/preparar_cartao_pi.py`.
+- **Cartão antigo analisado e preservado (19/12, 10h40):** o cartão do dono
+  estava com o sistema antigo `drakon` (Raspbian 12 32 bits + CasaOS + site
+  PHP + Nicky AIML). Antes de apagar, o conteúdo próprio foi copiado para
+  `data/legado_cartao_drakon_2026-12-19/` (1,3 GB, 1558 arquivos, fora do
+  Git, entra no snapshot da HD) e analisado em `docs/CARTAO_DRAKON_ANTIGO.md`.
+- **Cartão gravado e conferido (19/12, 10h40):** `/dev/sdd` gravado com a
+  imagem de 18/12 em 252,7 s (3,12 GB, `dd` rc=0); conferido montado em
+  leitura: bootfs tem `ssh` vazio + `userconf.txt` (1 linha, usuário `od`),
+  rootfs é **Debian 13 (trixie) arm64 64-bit**. Registro em
+  `data/pi/ultima_gravacao.json`.
+- **Correção no script (19/12):** `--gravar` quebrava na confirmação digitada
+  (o pipe da senha do `sudo -S` consumia o stdin e dava EOF); agora o script
+  valida a senha do sudo por pipe e roda o filho com `sudo -n`, herdando o
+  stdin de verdade — confirmação funciona em terminal e em pipe.
 
 ## Como gravar o cartão (quando o leitor USB estiver plugado)
 
@@ -71,6 +85,31 @@ na rede:
 - só então entra o **vigia do servidor** (serviço pequeno que verifica o
   servidor e avisa pelo `ntfy`/Telegram quando ele cai). Ele será **um** dos
   serviços do nó, não o limite dele.
+
+## Lições do cartão antigo
+
+O antigo nó `drakon` foi medido antes da gravação (`docs/CARTAO_DRAKON_ANTIGO.md`);
+as melhorias aplicadas no novo nó:
+
+1. **Sistema leve:** o antigo tinha bookworm 32 bits com desktop + CasaOS +
+   Docker + Apache + MariaDB + Samba (13 GB ocupados, 20+ serviços). O novo
+   é Trixie 64 bits Lite, só base + SSH; cada serviço entra quando houver
+   motivo.
+2. **Segredos fora do código:** os scripts antigos tinham senha do MySQL em
+   texto puro. No novo, credencial só no `.env` do servidor, nunca em script
+   rastreado; a senha antiga está comprometida e não se reutiliza.
+3. **Acesso por chave:** o antigo só tinha senha. No novo, primeiro acesso
+   por senha (usuário `od`), depois adicionar chave SSH (backlog do TODO).
+4. **Backup não morre junto:** os dumps mensais antigos ficavam só no próprio
+   cartão. O conteúdo agora vive no servidor + snapshot HD + Telegram (o que
+   é essencial).
+5. **Vigia avisa de fora:** o script local `monitoring_v12.py` não avisava
+   ninguém; o vigia do novo nó avisa pelo `ntfy`/Telegram quando o servidor
+   cai (pendência nº 1; `monitoring_v12.py` está no arquivo como referência).
+6. **Imagem atualizada:** a imagem antiga era de março/2024 e ficou parada
+   desde novembro/2025; o novo começa na build de 18/12/2026.
+7. **Rede simples:** o antigo tinha Wi-Fi salvo com senha; o novo começa por
+   cabo Ethernet + SSH, sem Wi-Fi configurado.
 
 ## Limites
 

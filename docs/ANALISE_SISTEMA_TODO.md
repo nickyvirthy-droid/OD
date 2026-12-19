@@ -2574,8 +2574,25 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       **Prós:** um app só, canal offline sem instalar nada extra. **Contras:**
       tudo exige isenção de bateria igual à do ntfy hoje, e nenhum dos caminhos
       cobre "servidor desligado" (continua sendo o item nº 1 da lista — segundo
-      nó). **Estado:** ideia anotada a pedido do dono; discutir as
+      nó).       **Estado:** ideia anotada a pedido do dono; discutir as
       possibilidades antes de qualquer implementação.
+
+- [ ] **Vigia no segundo nó (Raspberry Pi 3B): primeiro serviço do cartão
+      novo** — depois do primeiro boot, instalar o serviço pequeno que checa
+      o servidor e avisa pelo `ntfy`/Telegram quando ele cai. **Prós:** fecha
+      a parte "segundo nó de verdade" da pendência nº 1; o Pi já está com
+      o SO novo gravado; base de leitura em
+      `data/legado_cartao_drakon_2026-12-19/home_alex/RaspController/monitoring_v12.py`.
+      **Contras:** depende do Pi entrar na rede (ethernet, `ssh od@<ip>`) e
+      de um mínimo de configuração (ntfy/Telegram no nó); fica na mesma casa,
+      então não cobre falta de luz. **Estado:** aberto; espera o Pi na rede.
+- [ ] **Chave SSH no Pi e desligar senha no SSH** — depois do primeiro boot,
+      colocar a chave pública do dono em `~od/.ssh/authorized_keys` e só então
+      (decisão dele) desligar `PasswordAuthentication`. **Prós:** o cartão
+      antigo não tinha chave; reduz força-bruta e evita depender da senha
+      padrão OD. **Contras:** perda da chave exige acesso físico/monitor;
+      precisa do dono gerar/enviar a chave. **Estado:** aberto; espera o Pi na
+      rede.
 
 ### Continuidade (plano de 12/11 — `docs/CONTINUIDADE.md`)
 
@@ -2667,8 +2684,13 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       — imagem Raspberry Pi OS Lite 64-bit (build 2026-12-18, sha256 conferido)
       em `data/pi/` + `tools/preparar_cartao_pi.py` (grava, liga SSH, cria o
       usuário `od`); o Pi recebe o SO padrão e não fica travado num serviço
-      só (`docs/SEGUNDO_NO.md`). Falta o dono plugar o leitor USB e o nó na
-      rede; (b) **PWA offline** — bloqueado na prática: service
+      só (`docs/SEGUNDO_NO.md`). **19/12 (10h40): cartão antigo analisado**
+      (dados preservados em `data/legado_cartao_drakon_2026-12-19/`, fora do
+      Git; análise em `docs/CARTAO_DRAKON_ANTIGO.md`), **defeito do
+      `--gravar` corrigido** (stdin engolido pelo `sudo -S`) e **cartão
+      gravado e conferido** (Debian 13 trixie arm64, `ssh` + `userconf.txt`
+      com usuário `od`). Falta o dono pôr o cartão no Pi 3 na rede e o
+      primeiro boot; (b) **PWA offline** — bloqueado na prática: service
       worker só registra em contexto seguro e `http://192.168.0.205` não é
       (exigiria Tailscale HTTPS ou `mkcert`).
 - [x] **Acervo:** baixar ~25 GB de ZIMs (Wikipédia PT completa, WikiMed,

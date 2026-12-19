@@ -76,9 +76,15 @@ def _como_root() -> None:
     senha = _senha_sudo()
     if not senha:
         sys.exit("Preciso de root para gravar o cartão e não achei SUDO_PASSWORD no .env.")
+    # Valida a senha do sudo por pipe e depois roda o filho com `sudo -n`,
+    # herdando o stdin de verdade — assim a confirmação digitada (TTY ou
+    # pipe) não é engolida pelo `sudo -S` (defeito achado em 19/12).
+    aut = subprocess.run(["sudo", "-S", "-p", "", "-v"],
+                         input=senha + "\n", text=True)
+    if aut.returncode != 0:
+        sys.exit("sudo recusou a senha de SUDO_PASSWORD.")
     proc = subprocess.run(
-        ["sudo", "-S", "-p", "", sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]],
-        input=senha + "\n", text=True,
+        ["sudo", "-n", sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]]
     )
     sys.exit(proc.returncode)
 
