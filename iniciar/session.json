@@ -8769,24 +8769,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 1388852,
-      "commit": "11cf912",
-      "branch": "master",
-      "iniciado_em": "2026-12-05T13:39:44-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 1257,
-      "commit": "76114a9",
-      "branch": "master",
-      "iniciado_em": "2026-12-06T03:33:41-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 467815,
       "commit": "f0d7a47",
       "branch": "master",
@@ -9044,6 +9026,24 @@
       "commit": "bcd028f",
       "branch": "master",
       "iniciado_em": "2026-12-16T21:33:38-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2772664,
+      "commit": "d2baf43",
+      "branch": "master",
+      "iniciado_em": "2026-12-18T15:42:14-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2784908,
+      "commit": "d2baf43",
+      "branch": "master",
+      "iniciado_em": "2026-12-18T15:54:47-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
@@ -10052,6 +10052,14 @@
     "pedido": "Dono: \"agora\" (ultima da fase 5/regra 26) — pagina radio-pro, diagnostico mostrado antes e opcao A escolhida (enxugar os style= inline).",
     "feito": "52a parte: conteudo COMPLETO, 0 lacunas (badge, tagline, migalha, 3 cards; a home nao menciona radio — nada a espelhar; a radio publica descreve a area exatamente). Achado: 24 style= inline, o pior do site (home 6, historico 4). 19 presentacionais viraram classes novas no od.css (bloco .od-* na secao .od-area: .od-bloco, .od-campo, .od-grade, .od-pre, .od-status...); 2 display:none viraram atributo hidden (JS alterna hidden, nao mais style.display); os 3 de cor FICARAM — contrato da guarda de 16/12 (test_card_tocando_agora_distingue_as_linhas_por_cor), que le color:var() da propria linha do HTML. Guarda nova test_area_do_ouvinte_so_tem_os_tres_style_de_cor (trava em 3 style= e proibe style.display no JS). Provas: test_radio_pro 62 passed (+1), guardas criticas 4 passed, test_api 253 passed, suite .venv 6582 passed / 17 skipped / 0 failed (269,19 s), Chrome com login (receita CDP — sessao do dono emitida no banco e apagada) em 2 cortes: sem letra (grade oculta) e com letra (grade em grid); corte da pagina antiga via stash confirma que o menu lateral que cobre a esquerda e PRE-EXISTENTE. Restart nenhum (estaticos).",
     "estado": "entregue",
-    "next": "Fila da fase 5 COMPLETA — 5 frentes do ecossistema + radio-pro fechadas. Proxima fase so com ordem dele (regra 26)."
+    "next": "Fila da fase 5 COMPLETA — 5 frentes + radio-pro fechadas (53a: cores iguais nas duas radios). Proxima fase so com ordem dele (regra 26)."
+  },
+  "radio_cores_iguais_2026_12_19": {
+    "updated_at": "2026-12-19T02:34:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (18/12): \"coloque as duas paginas de radio iguais: proxima em verde e ouvintes em laranja\".",
+    "feito": "53a parte: medido antes, a publica (site/radio.html, bloco .radio-pub) JA ESTAVA verde/laranja (#agoraProxima var(--verde), #agoraOuvintes var(--laranja) — guarda 16/12 no test_api); so a /radio-pro mudou: Proxima --ciano -> --verde (#00D47E) e ouvintes --sucesso -> --laranja (#FF6B00), os MESMOS tokens da publica; comentario do card atualizado com a ordem de 18/12 (16/12 fica documentado no proprio comentario). Guarda test_card_tocando_agora_distingue_as_linhas_por_cor atualizada para o novo contrato (muted, verde, laranja) + hex do manual; continua exigindo 3 linhas distintas; guarda da publica intocada. Provas: guardas das duas paginas 3 + 2 passed, suite .venv 6582 passed / 17 skipped / 0 failed (276,73 s), Chrome com login (CDP, sessao emitida e apagada) nas duas paginas + conferencia POR PIXEL (verde e laranja detectados nas linhas de Proxima/ouvintes, ciano sumiu do card). Restart nenhum nesta entrega (estaticos); o log automatico do servico registra restart proprio em 18/12 15:42 (pos-52a, d2baf43). NOTA: a arvore tambem tem tools/actions/actions.py MODIFICADO POR OUTRA SESSAO (power_entity via OD_RADIO_POWER_ENTITY + aprovacao_humana_em_curso) — NAO commitado nem revertido, fica para quem esta trabalhando nele.",
+    "estado": "entregue",
+    "next": "Proxima fase so com ordem dele (regra 26). A arvore tem trabalho de outra sessao em tools/actions/actions.py (nao meu)."
   }
 }

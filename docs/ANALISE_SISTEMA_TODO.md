@@ -1159,6 +1159,20 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       em grid); corte da página antiga (stash) confirma que o menu
       lateral é pré-existente. **Restart nenhum. Fila da fase 5:
       COMPLETA — 5 frentes + radio-pro.**
+      **19/12 (53ª) — Rádio: as duas páginas iguais — Próxima em verde
+      e ouvintes em laranja** (**OpenCode (MiMo)**, ordem do dono de
+      18/12): medida antes, a pública **já estava** verde/laranja
+      (`.radio-pub`, guarda 16/12 no `test_api`) — só a `/radio-pro`
+      mudou: Próxima `--ciano` → `--verde` (#00D47E), ouvintes
+      `--sucesso` → `--laranja` (#FF6B00), mesmos tokens da pública.
+      Guarda `test_card_tocando_agora_distingue_as_linhas_por_cor`
+      atualizada para o novo contrato (muted, verde, laranja) + hex do
+      manual; guarda da pública intacta. Guardas das duas páginas
+      **3 + 2 passed**; suíte **6582 passed / 17 skipped** (276,73 s);
+      Chrome com login nas duas páginas + conferência **por pixel**
+      (verde/laranja nas linhas, ciano sumiu do card). **Restart nenhum
+      nesta entrega** (o log do serviço registra restart próprio em
+      18/12 15:42, pós-52ª).
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

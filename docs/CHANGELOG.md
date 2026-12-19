@@ -12,6 +12,35 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Rádio: as duas páginas iguais — Próxima em verde e ouvintes em laranja (sem bump) 🜄 (2026-12-19, 53ª parte)
+
+**Origem:** ordem do dono (18/12): *"coloque as duas paginas de radio
+iguais: proxima em verde e ouvintes em laranja"*; autor **OpenCode
+(MiMo)**.
+
+- **Medido antes:** a pública (`site/radio.html`, bloco `.radio-pub`)
+  **já estava** verde/laranja — `#agoraProxima { color: var(--verde) }`
+  e `#agoraOuvintes { color: var(--laranja) }` (guarda 16/12 no
+  `test_api`); a privada (`/radio-pro`) usava ciano/sucesso — **só ela
+  mudou**.
+- **Mudança:** `radio-pro.html` — Próxima `--ciano` → **`--verde`
+  (#00D47E)** e ouvintes `--sucesso` → **`--laranja` (#FF6B00)**, os
+  MESMOS tokens da pública; comentário do card atualizado com a ordem
+  de 18/12 (o histórico de 16/12 fica documentado no comentário).
+- **Guarda:** `test_card_tocando_agora_distingue_as_linhas_por_cor`
+  atualizada para o novo contrato **(muted, verde, laranja)** + hex do
+  manual (`--verde: #00D47E`, `--laranja: #FF6B00`) — continua
+  exigindo 3 linhas distintas entre si. A guarda da pública (16/12)
+  intocada.
+- **Provas:** guardas das duas páginas **3 + 2 passed**; suíte `.venv`
+  **6582 passed / 17 skipped / 0 failed** (276,73 s); Chrome com login
+  (receita CDP — sessão emitida e apagada) nas **duas** páginas +
+  conferência **por pixel** (verde e laranja detectados nas linhas de
+  Próxima/ouvintes; ciano sumiu do card).
+- **Restart:** nenhum nesta entrega (estáticos). O log automático do
+  serviço registra um restart próprio em 18/12 15:42 (pós-52ª,
+  `d2baf43`) — não foi desta entrega.
+
 ## [1.48.1] — Fase 5 fecha: `radio-pro` sem style= inline (24 → 3, só as cores contratuais) (sem bump) 🜄 (2026-12-18, 52ª parte)
 
 **Origem:** fase 5 (regra 26) — ordem do dono *"agora"*; página

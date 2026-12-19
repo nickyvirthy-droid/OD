@@ -340,10 +340,15 @@ class TestRotas:
         """16/12, ordem do dono: *"próxima e ouvintes confunde com a
         curiosidade. coloque cores para distinguir"*.
 
+        18/12, ordem do dono: *"coloque as duas paginas de radio iguais:
+        proxima em verde e ouvintes em laranja"* — a radio-pro passa a
+        usar os MESMOS tokens da radio pública
+        (`.radio-pub #agoraProxima/#agoraOuvintes` no od.css).
+
         Semântica fixa de `conhecimento/cores_sistema.md`: curiosidade
-        neutra (muted), **Próxima** em Ciano Dados (info neutra) e
-        **ouvintes** em Verde Sistema (online/métrica = `--sucesso`).
-        As três precisam ser DIFERENTES entre si — é o contrato.
+        neutra (muted), **Próxima** em Verde Sistema (`--verde`) e
+        **ouvintes** em Laranja Energia (`--laranja`). As três precisam
+        ser DIFERENTES entre si — é o contrato.
         """
         import re
 
@@ -362,12 +367,12 @@ class TestRotas:
         curio = cor_de("agoraCurio")
         proxima = cor_de("agoraProxima")
         ouvintes = cor_de("ouvintes")
-        assert (curio, proxima, ouvintes) == ("muted", "ciano", "sucesso")
+        assert (curio, proxima, ouvintes) == ("muted", "verde", "laranja")
         assert len({curio, proxima, ouvintes}) == 3, "linhas iguais = confusão"
-        # a secundária Ciano existe no od.css com o hex do manual
-        assert "--ciano: #06B6D4" in css
-        # …e Verde Sistema continua sendo o --sucesso do sistema
-        assert "--sucesso: #00D47E" in css
+        # Verde Sistema existe no od.css com o hex do manual
+        assert "--verde: #00D47E" in css
+        # …e Laranja Energia idem
+        assert "--laranja: #FF6B00" in css
 
     def test_area_do_ouvinte_so_tem_os_tres_style_de_cor(self) -> None:
         """18/12 (fase 5, 52ª): os 24 style= inline da página viraram
