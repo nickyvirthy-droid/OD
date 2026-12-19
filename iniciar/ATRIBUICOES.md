@@ -9,6 +9,22 @@
 
 ---
 
+## 19/12/2026 (05h30) — "O que falta fazer": leitura da lista de pendências
+
+**Autor:** Freebuff (Buffy). Pedido do dono: *"o que falta fazer"* (regra 32
+— ler `docs/PENDENCIAS.md`, sem refazer pesquisa). Nenhum código alterado.
+
+**Resposta:** **8 pendências abertas**, todas travadas em decisão/informação/
+credencial do dono: nº 3, 7, 8, 9/13 (fase 5 completa), 1, 5, 18. Compras
+(`docs/COMPRAS.md`): 4 itens (1 aberto, 2 suspenso, 3 aberto, 4 condicionado).
+
+**Arquivos:** `iniciar/session.json` (`pendencias_2026_12_19`), transcrição
+19/12 (§4), esta entrada.
+
+**Estado:** só registro; aguardando ordem do dono.
+
+---
+
 ## 19/12/2026 (05h18) — Retomada por checkpoint: estado verde medido
 
 **Autor:** Freebuff (Buffy). Pedido do dono: *"leia iniciar"* (regra 3).

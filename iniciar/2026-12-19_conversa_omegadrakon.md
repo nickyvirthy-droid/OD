@@ -140,3 +140,21 @@ rede), ambas de OpenCode (MiMo).
 `iniciar/ATRIBUICOES.md`, esta transcrição.
 
 **Estado:** pronto; próximo passo só com ordem do dono (regra 26).
+
+---
+
+## §4 — "O que falta fazer": leitura de `docs/PENDENCIAS.md` (05h30)
+
+**Pedido:** dono: *"o que falta fazer"* (regra 32 — ler a lista canônica, sem
+refazer pesquisa). Autor: **Freebuff (Buffy)**. Nenhum código alterado.
+
+**Lido:** **8 pendências abertas**, todas travadas em decisão/informação/
+credencial do dono: nº 3 (Homebox: itens da Fase Nicky), nº 7 (app com todas
+as opções do site), nº 8 (Jellyfin: definir bibliotecas), nº 9/13 (site uma
+página por vez — fase 5 completa), nº 1 (segundo nó/vigia externa), nº 5
+(Meta/WhatsApp: senha do Facebook + 3 valores no `.env`), nº 18 (Kaggle).
+Compras (`docs/COMPRAS.md`): 4 itens — 1 Bluetooth aberto, 2 medidores
+suspenso, 3 mídia off-site aberto, 4 rádios LoRa condicionado.
+
+**Registros:** `iniciar/session.json` (`pendencias_2026_12_19`),
+`iniciar/ATRIBUICOES.md`, esta transcrição.

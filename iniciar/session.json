@@ -10077,5 +10077,12 @@
     "estado_medido": "brief_multi_ia: versao 1.48.1, HEAD == origin/master == a99077a, arvore limpa. od-core, od-llm e od-migracao-temp active. /health com X-API-Key OK: ok=true, status=up, 37 checks, 0 nao-up. analise/ VAZIA (regra 22). txt.txt (19/12 04:32) so com resumos das entregas do dia; sem pedido novo do dono.",
     "ultimas_entregas": "53a (radio: as duas paginas com proxima verde e ouvintes laranja) e 54a (vigia da rede: rastreio de entradas, silencio de 24h, aviso no reaparecimento, MAC aleatorizado); 54a com restart autorizado do od-core (PID 3448951).",
     "proximo": "Nada executado neste turno alem de leitura e registro. Aguardar ordem do dono: proxima fase so com ordem dele (regra 26)."
+  },
+  "pendencias_2026_12_19": {
+    "updated_at": "2026-12-19T05:30:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'o que falta fazer' (regra 32: ler docs/PENDENCIAS.md, sem refazer pesquisa).",
+    "resposta": "8 pendencias abertas, todas travadas em decisao/informacao/credencial do dono: nº 3 (Homebox: itens da Fase Nicky), nº 7 (app com todas as opcoes do site), nº 8 (Jellyfin: definir bibliotecas), nº 9/13 (uma pagina por vez: fase 5 completa — 5 frentes + radio-pro + cores iguais das radios; proxima so com ordem dele), nº 1 (segundo no de verdade/vigia externa), nº 5 (Meta/WhatsApp: senha do Facebook + 3 valores no .env), nº 18 (Kaggle). Compras em docs/COMPRAS.md: 4 itens (1 aberto Bluetooth, 2 suspenso medidores, 3 aberto midia off-site, 4 condicionado radios LoRa).",
+    "proximo": "Nada executado; aguardando ordem do dono."
   }
 }
