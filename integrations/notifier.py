@@ -51,6 +51,9 @@ from core.logger import get_logger
 from core.orchestrator import Orchestrator
 from core.queda_energia import detectar_queda, resumo_queda
 from core.supervision import CRASH_LOOP_RESTARTS, get_supervision
+# Fonte única do bit de administração local do MAC (rastreio do vigia,
+# 19/12): sem importar o módulo inteiro em cada linha do alerta.
+from tools.monitor.network_watchdog import mac_aleatorizado
 
 __signature__ = "OD // CORE"
 
@@ -626,6 +629,24 @@ def _desde_curto(iso: Optional[str]) -> str:
     return f"{momento.day:02d}/{momento.month:02d}"
 
 
+def _hora_curta(iso: Optional[str]) -> str:
+    """'2026-12-13T11:32:00-03:00' → '13/12 11:32' (ou '' se ilegível).
+
+    A HORA da entrada era o dado que faltava no alerta (ordem do dono,
+    19/12: "saber hora que entrou na rede").
+    """
+    if not iso:
+        return ""
+    try:
+        momento = datetime.fromisoformat(str(iso))
+    except ValueError:
+        return ""
+    return (
+        f"{momento.day:02d}/{momento.month:02d} "
+        f"{momento.hour:02d}:{momento.minute:02d}"
+    )
+
+
 def formata_dispositivo(pendente: dict) -> str:
     """Uma linha de pendente para o alerta do dono (função pura, testada).
 
@@ -635,7 +656,10 @@ def formata_dispositivo(pendente: dict) -> str:
 
     Sem o campo ``conectado`` (linha de estado gravada pelo vigia antes
     desta versão) a função NÃO afirma status nenhum — manda o dado que
-    existe em vez de chutar.
+    existe em vez de chutar. Mesma regra para o rastreio novo (19/12):
+    ``entradas``/``ultima_entrada`` ausentes caem no ``desde`` e o aviso
+    continua saindo do jeito antigo; ``silenciado`` só entra quando a
+    projeção rica o manda — o MAC aleatorizado, não: sai do próprio MAC.
     """
     mac = str(pendente.get("mac") or "?")
     fab = pendente.get("fabricante") or "?"
@@ -652,9 +676,21 @@ def formata_dispositivo(pendente: dict) -> str:
         visto = _visto_quando(pendente.get("ultima_vez"))
         partes.append(f"fora da rede · visto {visto}" if visto
                       else "fora da rede")
+    # Rastreio (19/12): quantas vezes entrou + a HORA da entrada atual;
+    # voltou depois de sair vira "3ª entrada · entrou 19/12 02:44".
+    entradas = int(pendente.get("entradas") or 1)
+    entrou = _hora_curta(pendente.get("ultima_entrada"))
     desde = _desde_curto(pendente.get("desde"))
-    if desde:
-        partes.append(f"pendente desde {desde}")
+    if entradas > 1 and entrou:
+        partes.append(f"{entradas}ª entrada · entrou {entrou}")
+    elif entrou or desde:
+        partes.append(f"pendente desde {entrou or desde}")
+    if pendente.get("silenciado"):
+        partes.append("🔇 silenciado >24h (sem aviso)")
+    # Bit de administração local calculado do PRÓPIO MAC (fonte única no
+    # vigia) — funciona até em linha de estado gravada antes desta versão.
+    if mac_aleatorizado(mac):
+        partes.append("MAC aleatorizado (celular)")
     return " · ".join(partes)
 
 
@@ -681,9 +717,13 @@ def _check_network(notifier: "ProactiveNotifier") -> CheckResult:
       (WARN; repete a cada cooldown enquanto o dono não reconhecer — é o
       lembrete pedido: "avise se alguém tentar invadir"). Cada pendente é
       formatado por ``formata_dispositivo`` com **status de conexão**,
-      **última vista** e **desde quando** pendente (projeção rica do vigia)
-      e o texto aponta **onde responder** (painel /admin ou o chat) — o
-      "Responda quando reconhecer" antigo não tinha canal nenhum;
+      **última vista**, **desde quando** pendente, **quantas vezes entrou**
+      e **a que horas** (projeção rica do vigia) e o texto aponta **onde
+      responder** (painel /admin ou o chat) — o "Responda quando
+      reconhecer" antigo não tinha canal nenhum;
+    - pendente **silenciado** (janela de 24h desde a entrada venceu —
+      ordem do dono, 19/12) fica DE FORA do alerta: some do Telegram,
+      continua no /admin e volta a avisar sozinho quando reaparecer;
     - ``pendentes_seguranca`` (login errado/DoS/bloqueio no roteador,
       Failed password/Invalid user no sshd) → ``net:seguranca``;
     - sem pendências → ok com o resumo de dispositivos ativos.
@@ -729,13 +769,24 @@ def _check_network(notifier: "ProactiveNotifier") -> CheckResult:
             )
 
         pendentes_novos = estado.get("pendentes_novos") or []
-        if pendentes_novos:
+        # Silêncio de 24h (ordem do dono, 19/12): pendente cuja janela de
+        # alerta venceu some do Telegram — continua no /admin como
+        # "silenciado" e volta a avisar sozinho quando reaparecer.
+        pendentes_ativos = [
+            p for p in pendentes_novos if not p.get("silenciado")
+        ]
+        silenciados = len(pendentes_novos) - len(pendentes_ativos)
+        if pendentes_ativos:
             resumos = [
-                formata_dispositivo(p) for p in pendentes_novos[:3]
+                formata_dispositivo(p) for p in pendentes_ativos[:3]
             ]
             extra = (
-                f" +{len(pendentes_novos) - 3} outro(s)"
-                if len(pendentes_novos) > 3 else ""
+                f" +{len(pendentes_ativos) - 3} outro(s)"
+                if len(pendentes_ativos) > 3 else ""
+            )
+            nota_sil = (
+                f" · {silenciados} silenciado(s) >24h (voltam quando "
+                f"reaparecerem)" if silenciados else ""
             )
             return CheckResult(
                 ok=False,
@@ -744,7 +795,8 @@ def _check_network(notifier: "ProactiveNotifier") -> CheckResult:
                 key="net:dispositivo-novo",
                 detail=(
                     f"Dispositivo(s) desconhecido(s) na rede: "
-                    f"{'; '.join(resumos)}{extra}. {ONDE_RESPONDER}"
+                    f"{'; '.join(resumos)}{extra}{nota_sil}. "
+                    f"{ONDE_RESPONDER}"
                 ),
             )
 
@@ -767,10 +819,16 @@ def _check_network(notifier: "ProactiveNotifier") -> CheckResult:
             )
 
         ativos = estado.get("conhecidos_ativos", "?")
-        return CheckResult(
-            ok=True, source="network",
-            detail=f"Rede sob vigia — {ativos} dispositivo(s) conhecido(s) ativo(s).",
+        detalhe = (
+            f"Rede sob vigia — {ativos} dispositivo(s) conhecido(s) "
+            f"ativo(s)."
         )
+        if silenciados:
+            detalhe += (
+                f" {silenciados} pendente(s) silenciado(s) >24h — sem "
+                f"aviso; voltam ao alerta quando reaparecerem."
+            )
+        return CheckResult(ok=True, source="network", detail=detalhe)
     except Exception as exc:
         return CheckResult(
             ok=True,

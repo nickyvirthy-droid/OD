@@ -19,6 +19,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -141,6 +142,103 @@ class TestClassificar:
             {"94:3A:91:53:E2:8E": "192.168.0.202"}, inventario
         )
         assert novos == [] and vistos == ["94:3A:91:53:E2:8E"]
+
+
+# ---------------------------------------------------------------------------
+# Rastreio de presença — ordem do dono (19/12/2026): "saber hora que entrou
+# na rede, quantas vezes, se passou de 24 horas deixar de alertar e avisar
+# quando reaparecer"
+# ---------------------------------------------------------------------------
+
+
+class TestRastreioPresenca:
+    """Contrato novo do vigia (19/12): `entradas`/`ultima_entrada`/
+    `saiu_em` persistidos no estado + `silenciado`/`aleatorizado` na
+    projeção rica que vira alerta."""
+
+    MAC = "B2:D8:33:98:63:FF"      # MAC aleatorizado real (Galaxy-A07)
+    TS = "2026-12-19T03:00:00-03:00"
+
+    @staticmethod
+    def _pendente(**extra) -> dict:
+        base = {
+            "mac": "B2:D8:33:98:63:FF", "ip": "192.168.0.235",
+            "fabricante": "desconhecido",
+            "desde": "2026-12-13T11:32:00-03:00",
+        }
+        base.update(extra)
+        return base
+
+    def test_mac_aleatorizado_detecta_o_bit_local(self) -> None:
+        assert vw.mac_aleatorizado("B2:D8:33:98:63:FF") is True
+        assert vw.mac_aleatorizado("D2:DF:7A:41:76:4D") is True
+        # OUI de verdade (Samsung) — bit local desligado
+        assert vw.mac_aleatorizado("E8:11:32:B0:A3:E7") is False
+        assert vw.mac_aleatorizado("lixo") is False
+        assert vw.mac_aleatorizado("") is False
+
+    def test_primeira_entrada_normaliza_sem_evento(self) -> None:
+        """Pendente gravado antes desta versão nasce com 1ª entrada = `desde`."""
+        p = self._pendente()
+        eventos = vw.atualiza_presenca(
+            [p], {self.MAC: {"ultima_vez": self.TS}}, {self.MAC}, self.TS)
+        assert p["entradas"] == 1
+        assert p["ultima_entrada"] == "2026-12-13T11:32:00-03:00"
+        assert p["saiu_em"] is None
+        assert eventos == []
+
+    def test_ping_perdido_nao_confirma_saida(self) -> None:
+        """Ausente 10 min (celular dormindo) com `ultima_vez` recente =
+        falso alarme — só confirma saída depois do limiar."""
+        p = self._pendente()
+        reg = {self.MAC: {"ultima_vez": "2026-12-19T02:50:00-03:00"}}
+        eventos = vw.atualiza_presenca([p], reg, set(), self.TS)
+        assert p["saiu_em"] is None
+        assert eventos == []
+
+    def test_ausente_50_min_confirma_saida(self) -> None:
+        p = self._pendente()
+        visto = "2026-12-19T02:10:00-03:00"          # 50 min > 30
+        eventos = vw.atualiza_presenca(
+            [p], {self.MAC: {"ultima_vez": visto}}, set(), self.TS)
+        assert p["saiu_em"] == visto
+        assert [e["tipo"] for e in eventos] == ["dispositivo_saiu"]
+
+    def test_reaparecimento_incrementa_e_reabre_janela(self) -> None:
+        p = self._pendente(
+            entradas=1, ultima_entrada="2026-12-13T11:32:00-03:00",
+            saiu_em="2026-12-18T10:00:00-03:00")
+        eventos = vw.atualiza_presenca(
+            [p], {self.MAC: {"ultima_vez": self.TS}}, {self.MAC}, self.TS)
+        assert p["entradas"] == 2
+        assert p["ultima_entrada"] == self.TS   # janela de 24h recomeça
+        assert p["saiu_em"] is None
+        assert [e["tipo"] for e in eventos] == ["dispositivo_reapareceu"]
+        assert eventos[0]["entradas"] == 2
+
+    def test_janela_de_24h_silencia_e_23h_nao(self) -> None:
+        disp = {self.MAC: {"nome": "Galaxy-A07"}}
+        sil = vw.pendentes_ricos(
+            [self._pendente(ultima_entrada="2026-12-18T02:00:00-03:00")],
+            disp, {self.MAC}, self.TS)
+        assert sil[0]["silenciado"] is True        # 25 h desde a entrada
+        ativo = vw.pendentes_ricos(
+            [self._pendente(ultima_entrada="2026-12-18T04:00:00-03:00")],
+            disp, {self.MAC}, self.TS)
+        assert ativo[0]["silenciado"] is False     # 23 h — ainda alerta
+
+    def test_projecao_traz_o_rastreio_inteiro(self) -> None:
+        p = self._pendente(
+            entradas=3, ultima_entrada="2026-12-19T02:44:00-03:00")
+        ricos = vw.pendentes_ricos(
+            [p], {self.MAC: {"nome": "Galaxy-A07"}}, set(), self.TS)
+        r = ricos[0]
+        assert r["entradas"] == 3
+        assert r["ultima_entrada"] == "2026-12-19T02:44:00-03:00"
+        assert r["saiu_em"] is None
+        assert r["silenciado"] is False            # janela nova (<24 h)
+        assert r["aleatorizado"] is True
+        assert r["nome"] == "Galaxy-A07"           # projeção antiga intacta
 
 
 # ---------------------------------------------------------------------------
@@ -466,6 +564,49 @@ class TestVigiaEmProcesso:
         assert r["novos"] == 0 and r["pendentes_novos"] == 1  # segue pendente
         alvo = self._estado(tmp_path)["dispositivos"]["94:3A:91:53:E2:8E"]
         assert alvo["ip"] == "192.168.0.210" and alvo["ultima_vez"]
+
+    def test_ciclo_confirma_saida_e_reaparecimento(
+        self, vigia, tmp_path: Path, monkeypatch,
+    ) -> None:
+        """19/12: saída confirmada (>30 min sem ARP) + volta → `entradas=2`,
+        janela de 24h nova e os dois eventos no log (o "avisar quando
+        reaparecer" do dono, medido de ponta a ponta no ciclo)."""
+        mac = "94:3A:91:53:E2:8E"
+        monkeypatch.setenv(
+            "OD_VIGIA_VIZINHOS_JSON",
+            '{"94:3A:91:53:E2:8E": "192.168.0.202"}')
+        vigia.ciclo()                                   # 1ª entrada
+        # some da rede com a última vista envelhecida 50 min (> limiar)
+        estado = self._estado(tmp_path)
+        antigo = (
+            datetime.now(vigia.Fuso) - timedelta(minutes=50)
+        ).isoformat(timespec="seconds")
+        estado["dispositivos"][mac]["ultima_vez"] = antigo
+        (tmp_path / "estado.json").write_text(
+            json.dumps(estado), encoding="utf-8")
+        monkeypatch.setenv("OD_VIGIA_VIZINHOS_JSON", "{}")
+        vigia.ciclo()
+        pend = next(p for p in self._estado(tmp_path)["pendentes_novos"]
+                    if p["mac"] == mac)
+        assert pend["saiu_em"] == antigo
+        assert pend["entradas"] == 1
+        # volta pra rede → 2ª entrada, janela nova e eventos no log
+        monkeypatch.setenv(
+            "OD_VIGIA_VIZINHOS_JSON",
+            '{"94:3A:91:53:E2:8E": "192.168.0.202"}')
+        vigia.ciclo()
+        pend = next(p for p in self._estado(tmp_path)["pendentes_novos"]
+                    if p["mac"] == mac)
+        assert pend["entradas"] == 2
+        assert pend["saiu_em"] is None
+        tipos = [l["tipo"] for l in self._linhas(tmp_path)]
+        assert "dispositivo_saiu" in tipos
+        assert "dispositivo_reapareceu" in tipos
+        rico = next(
+            p for p in self._linhas(tmp_path)[-1]["pendentes_novos"]
+            if p["mac"] == mac)
+        assert rico["entradas"] == 2
+        assert rico["silenciado"] is False      # janela recomeçou agora
 
     def test_ciclo_passa_o_alcance_do_env_para_a_varredura(
         self, vigia, tmp_path: Path, monkeypatch,

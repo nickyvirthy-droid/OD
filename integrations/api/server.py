@@ -2078,14 +2078,20 @@ _ADMIN_PAGE_HTML = """<!doctype html>
     <table style="margin-top:10px">
       <thead><tr>
         <th>#</th><th>MAC</th><th>Nome</th><th>Fabricante</th><th>IP</th>
-        <th>Status</th><th>Última vez</th><th>Pendente desde</th><th>Ações</th>
+        <th>Status</th><th>Última vez</th><th>Pendente desde</th>
+        <th>Entradas</th><th>Ações</th>
       </tr></thead>
-      <tbody id="vigia-lista"><tr><td colspan="9" class="muted">Carregando…</td></tr></tbody>
+      <tbody id="vigia-lista"><tr><td colspan="10" class="muted">Carregando…</td></tr></tbody>
     </table>
     <p class="muted" style="font-size:0.75rem;margin-top:6px">
       Inventário em <code>logs/network_watchdog_estado.json</code> (Vigia da
       Rede, ciclo de 5 min via <code>network-watchdog.timer</code>). Sem
       pendências a tabela fica vazia e o aviso para de repetir.
+      <b>Rastreio (19/12):</b> a coluna <b>Entradas</b> mostra quantas vezes
+      o aparelho entrou e a hora da entrada atual; pendente na rede há mais
+      de 24 h fica <b>🔇 silenciado</b> — some do Telegram, continua aqui —
+      e volta a avisar sozinho quando <b>reaparecer</b>. "MAC aleatorizado"
+      é privacidade de celular (MAC sorteado por rede), não invasor.
     </p>
   </section>
   <section>
@@ -2644,9 +2650,32 @@ function vigiaQuando(iso) {
   return "há " + Math.floor(s / 86400) + " d";
 }
 function vigiaStatus(p) {
-  if (p.conectado === true) return "✅ conectado agora";
-  if (p.conectado === false) return "⏸ fora da rede";
-  return '<span class="muted">—</span>';  // linha de estado antiga
+  let base = null;
+  if (p.conectado === true) base = "✅ conectado agora";
+  else if (p.conectado === false) base = "⏸ fora da rede";
+  // Silêncio de 24h (19/12): some do Telegram mas fica visível aqui.
+  if (p.silenciado) {
+    return "🔇 silenciado >24h" + (base ? " · " + base : "");
+  }
+  return base || '<span class="muted">—</span>';  // linha de estado antiga
+}
+function vigiaDataCurta(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const z = n => String(n).padStart(2, "0");
+  return z(d.getDate()) + "/" + z(d.getMonth() + 1) + " " +
+         z(d.getHours()) + ":" + z(d.getMinutes());
+}
+function vigiaEntradas(p) {
+  // Rastreio (19/12): quantas vezes entrou + a hora da entrada atual.
+  const n = p.entradas || 1;
+  let txt = vigiaEsc(n) + "×";
+  const quando = vigiaDataCurta(p.ultima_entrada);
+  if (quando) {
+    txt += '<br><span class="muted">entrou ' + vigiaEsc(quando) + "</span>";
+  }
+  return txt;
 }
 async function vigiaLoad() {
   try {
@@ -2681,7 +2710,7 @@ async function vigiaLoad() {
             : "nenhuma pendência — sem aviso novo");
     const tbody = document.getElementById("vigia-lista");
     if (!linhas.length) {
-      tbody.innerHTML = '<tr><td colspan="9" class="muted">— nenhum dispositivo desconhecido pendente —</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="10" class="muted">— nenhum dispositivo desconhecido pendente —</td></tr>';
       return;   // não toca em vigiaMsg: a confirmação da última ação fica
     }
     tbody.innerHTML = linhas.map(p =>
@@ -2689,11 +2718,13 @@ async function vigiaLoad() {
         "<td>" + vigiaEsc(p.n) + "</td>" +
         '<td><code>' + vigiaEsc(p.mac) + "</code></td>" +
         "<td>" + (p.nome ? vigiaEsc(p.nome) : '<span class="muted">—</span>') + "</td>" +
-        "<td>" + vigiaEsc(p.fabricante || "?") + "</td>" +
+        "<td>" + vigiaEsc(p.fabricante || "?") +
+          (p.aleatorizado ? ' <span class="muted">(MAC aleatorizado)</span>' : "") + "</td>" +
         "<td>" + vigiaEsc(p.ip || "?") + "</td>" +
         "<td>" + vigiaStatus(p) + "</td>" +
         "<td>" + vigiaQuando(p.ultima_vez) + "</td>" +
         "<td>" + vigiaEsc(String(p.desde || "—").slice(0, 16).replace("T", " ")) + "</td>" +
+        "<td>" + vigiaEntradas(p) + "</td>" +
         "<td>" +
           '<button data-acao="conhecer" data-alvo="' + vigiaEsc(p.mac) + '">✅ Reconhecer</button> ' +
           '<button data-acao="bloquear" data-alvo="' + vigiaEsc(p.mac) + '" class="danger">🛑 Bloquear</button>' +
@@ -11257,8 +11288,13 @@ class APIHandler(BaseHTTPRequestHandler):
 
         O inventário já traz `nome`/`ultima_vez`; o "conectado agora" é
         medido na hora pela tabela ARP (a linha do log só a cada 5 min).
+        Rastreio (19/12): `entradas`/`ultima_entrada`/`saiu_em` vêm do
+        estado (gravados pelo vigia) e `silenciado`/`aleatorizado` da
+        projeção rica — merge por posição sobre `resumo_pendentes` (que
+        projeta só os campos antigos; actions.py não foi tocado).
         Contrato: {ok, existe, pendentes: [{n, mac, ip, fabricante, nome,
-        conectado, ultima_vez, desde}], total, ciclos, ultima_varredura}.
+        conectado, ultima_vez, desde, entradas, ultima_entrada, saiu_em,
+        silenciado, aleatorizado}], total, ciclos, ultima_varredura}.
         """
         self._require_admin()
         from tools.actions.actions import resumo_pendentes
@@ -11286,10 +11322,19 @@ class APIHandler(BaseHTTPRequestHandler):
             set(vigia.vizinhos_sem_ping()),
             vigia.agora_iso(),
         )
+        resumo = resumo_pendentes(ricos)
+        # Rastreio (19/12): campos novos que `resumo_pendentes` (actions.py)
+        # não projeta — merge por posição, as duas listas vêm do mesmo `ricos`.
+        for item, rico in zip(resumo, ricos):
+            item["entradas"] = rico.get("entradas") or 1
+            item["ultima_entrada"] = rico.get("ultima_entrada")
+            item["saiu_em"] = rico.get("saiu_em")
+            item["silenciado"] = bool(rico.get("silenciado"))
+            item["aleatorizado"] = bool(rico.get("aleatorizado"))
         self._json(200, {
             "ok": True,
             "existe": True,
-            "pendentes": resumo_pendentes(ricos),
+            "pendentes": resumo,
             "total": len(ricos),
             "pendentes_seguranca": pendentes_seg,
             "total_seguranca": len(pendentes_seg),

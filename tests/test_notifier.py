@@ -1175,6 +1175,55 @@ class TestCheckNetwork:
             import os
             os.environ.pop("OD_LOG_DIR", None)
 
+    def test_silenciado_some_do_alerta(self, tmp_path: Path) -> None:
+        """19/12: pendente com janela >24h NÃO alerta; o ativo continua
+        e o texto avisa quantos estão silenciados."""
+        from integrations.notifier import _check_network
+
+        self._estado_dir(
+            tmp_path,
+            '{"ts":"t","tipo":"estado","ativos":15,"conhecidos_ativos":13,'
+            '"pendentes_novos":['
+            '{"mac":"AA:00:00:00:00:01","ip":"192.168.0.101",'
+            '"fabricante":"X","desde":"t","silenciado":true},'
+            '{"mac":"AC:A7:04:F0:8F:88","ip":"192.168.0.224",'
+            '"fabricante":"Espressif","desde":"t","silenciado":false}],'
+            '"pendentes_seguranca":[],"rich":true}',
+        )
+        notifier = make_notifier(orch(OnlineProvider()))
+        try:
+            result = _check_network(notifier)
+            assert result.ok is False
+            assert result.key == "net:dispositivo-novo"
+            assert "AC:A7:04:F0:8F:88" in result.detail      # ativo alerta
+            assert "AA:00:00:00:00:01" not in result.detail  # silenciado, fora
+            assert "1 silenciado" in result.detail
+        finally:
+            import os
+            os.environ.pop("OD_LOG_DIR", None)
+
+    def test_todos_silenciados_voltam_ok(self, tmp_path: Path) -> None:
+        """Só silenciados → sonda ok (sem spam), mas a nota diz por quê —
+        e o pendente continua no /admin até reaparecer."""
+        from integrations.notifier import _check_network
+
+        self._estado_dir(
+            tmp_path,
+            '{"ts":"t","tipo":"estado","ativos":15,"conhecidos_ativos":14,'
+            '"pendentes_novos":[{"mac":"AA:00:00:00:00:01",'
+            '"ip":"192.168.0.101","fabricante":"X","desde":"t",'
+            '"silenciado":true}],"pendentes_seguranca":[],"rich":true}',
+        )
+        notifier = make_notifier(orch(OnlineProvider()))
+        try:
+            result = _check_network(notifier)
+            assert result.ok is True
+            assert "silenciado" in result.detail
+            assert "voltam ao alerta quando reaparecerem" in result.detail
+        finally:
+            import os
+            os.environ.pop("OD_LOG_DIR", None)
+
 
 # ===========================================================================
 # Observabilidade / Alertas Telegram — item 3.6 do TODO (2026-10-16)
@@ -1657,6 +1706,44 @@ class TestFormataDispositivo:
         assert "conectado agora" not in linha
         assert "fora da rede" not in linha
         assert "pendente desde 21/10" in linha
+
+    def test_primeira_entrada_com_a_hora(self) -> None:
+        """19/12: 'hora que entrou na rede' — a 1ª entrada é o `desde`,
+        agora com a HORA junto na linha do alerta."""
+        from integrations.notifier import formata_dispositivo
+
+        linha = formata_dispositivo({
+            **self.BASE, "entradas": 1,
+            "ultima_entrada": "2026-11-16T18:09:50-03:00",
+            "conectado": True})
+        assert "pendente desde 16/11 18:09" in linha
+        assert "conectado agora" in linha
+
+    def test_volta_para_rede_mostra_a_entrada_nova(self) -> None:
+        """Saiu e voltou → contador + hora da entrada atual no aviso."""
+        from integrations.notifier import formata_dispositivo
+
+        linha = formata_dispositivo({
+            **self.BASE, "entradas": 3,
+            "ultima_entrada": "2026-12-19T02:44:00-03:00",
+            "conectado": True})
+        assert "3ª entrada · entrou 19/12 02:44" in linha
+        assert "pendente desde" not in linha
+
+    def test_silenciado_e_mac_aleatorizado_na_linha(self) -> None:
+        """Silêncio >24h (só chega em listagem/admin — o alerta filtra) e
+        o bit local do MAC, calculado do próprio MAC."""
+        from integrations.notifier import formata_dispositivo
+
+        linha = formata_dispositivo({**self.BASE, "silenciado": True})
+        assert "🔇 silenciado >24h (sem aviso)" in linha
+        assert "MAC aleatorizado (celular)" in linha   # A2 = bit local
+        # OUI de verdade (Samsung) não recebe o aviso de aleatorizado
+        limpa = formata_dispositivo(
+            {"mac": "E8:11:32:B0:A3:E7", "ip": "192.168.0.240",
+             "fabricante": "Samsung Electronics Co.,Ltd",
+             "desde": "2026-12-10T10:07:07-03:00"})
+        assert "MAC aleatorizado" not in limpa
 
     def test_visto_quando_relativo(self) -> None:
         from datetime import datetime, timedelta, timezone

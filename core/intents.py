@@ -1747,11 +1747,44 @@ def _formata_radio(action: str, data: dict[str, Any]) -> Optional[str]:
     return None
 
 
+def _enriquece_pendente(pendente: dict) -> dict:
+    """Junta o rastreio do vigia (19/12) à projeção enxuta da action.
+
+    `resumo_pendentes` (actions.py) projeta só os campos antigos; as
+    entradas, a hora da entrada, o silêncio de 24h e o MAC aleatorizado
+    vivem no MESMO estado que o vigia grava — lido aqui por linha. Qualquer
+    falha de leitura devolve a linha como estava: informação que falta
+    nunca derruba a resposta do chat.
+    """
+    mac = str(pendente.get("mac") or "")
+    if not mac:
+        return pendente
+    try:
+        from tools.monitor import network_watchdog as vigia
+        chave = vigia.normaliza_mac(mac)
+        bruto = next(
+            (p for p in vigia.carregar_estado().get("pendentes_novos") or []
+             if vigia.normaliza_mac(str(p.get("mac") or "")) == chave),
+            None,
+        )
+    except Exception:
+        return pendente
+    if bruto is None:
+        return pendente
+    return {
+        **pendente,
+        "entradas": bruto.get("entradas") or 1,
+        "ultima_entrada": bruto.get("ultima_entrada") or bruto.get("desde"),
+        "silenciado": vigia.silenciado(bruto, vigia.agora_iso()),
+        "aleatorizado": vigia.mac_aleatorizado(chave),
+    }
+
+
 def _linha_pendente(pendente: dict) -> str:
     """Linha numerada de um pendente — reaproveita o formatador do notifier."""
     from integrations.notifier import formata_dispositivo
 
-    linha = formata_dispositivo(pendente)
+    linha = formata_dispositivo(_enriquece_pendente(pendente))
     numero = pendente.get("n")
     return f"  {numero}. {linha}" if numero else f"  • {linha}"
 

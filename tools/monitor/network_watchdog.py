@@ -26,6 +26,19 @@ Descrição: VIGIA DA REDE — inventário de dispositivos da LAN + detecção d
                 sshd do servidor (Failed password/Invalid user). Eventos de
                 segurança também ficam pendentes até `--ack-seguranca`.
 
+           RASTREIO DE PRESENÇA (19/12/2026, ordem do dono: "saber hora
+           que entrou na rede, quantas vezes, se passou de 24 horas deixar
+           de alertar e avisar quando reaparecer"):
+             * cada pendente guarda `entradas` (quantas vezes entrou) e
+               `ultima_entrada` (hora da entrada atual);
+             * saída CONFIRMADA = ausente do ARP **e** da UI do roteador
+               por > OD_VIGIA_SAIDA_MIN (ping perdido não vira falso
+               "saiu") → evento `dispositivo_saiu`;
+             * voltou depois de sair → `entradas++`, janela de alerta nova,
+               evento `dispositivo_reapareceu` e o aviso volta;
+             * > OD_VIGIA_JANELA_H desde a ENTRADA atual → `silenciado`:
+               some do Telegram (fica no /admin como "silenciado").
+
            Proteção: o vigia NÃO bloqueia sozinho (escolha do dono:
            "alerta primeiro"). `--bloquear MAC` é modo de OPERADOR — roda
            sob ordem e adiciona o MAC à lista de negação do roteador pela
@@ -48,9 +61,13 @@ Saída (JSON-lines, <OD_LOG_DIR>/network_watchdog.log):
    {ts, tipo:"estado", ativos, pendentes_novos[], pendentes_seguranca[], rich}
                                        # ÚLTIMA linha = contrato da sonda
      cada pendente: {mac, ip, fabricante, desde, nome, ultima_vez,
-                     conectado}        # nome/ultima_vez/conectado = projeção
-                                       # rica (pendentes_ricos) — o alerta
-                                       # diz se o aparelho está na rede agora
+                     conectado, entradas, ultima_entrada, saiu_em,
+                     silenciado, aleatorizado}
+                                       # projeção rica (pendentes_ricos) — o
+                                       # alerta diz se o aparelho está na
+                                       # rede agora, quantas vezes entrou e
+                                       # a que horas, se está silenciado
+                                       # (>24h) e se o MAC é aleatorizado
 
 Configuração (env, todas opcionais):
    OD_LOG_DIR            diretório de logs/estado     (padrão <repo>/logs)
@@ -62,6 +79,10 @@ Configuração (env, todas opcionais):
                          (padrão /home/alex/od-vigia-venv/bin/python)
    OD_ROUTER_IP          gateway (compartilhado com router_monitor)
    OD_VIGIA_MAX_LOG_BYTES rotação do log (padrão 5 MiB)
+   OD_VIGIA_SAIDA_MIN    min sem ARP nem UI até a saída ser confirmada
+                         (padrão 30 — ping perdido não conta como saída)
+   OD_VIGIA_JANELA_H     h da janela de alerta desde a ENTRADA atual;
+                         venceu → pendente silenciado (padrão 24)
    ROUTER_ADMIN_PASSWORD senha da UI do roteador (só a camada rica usa;
                          vem do EnvironmentFile da unit — nunca é logada)
 
@@ -114,6 +135,17 @@ VENV_PY = os.environ.get(
 SCRIPT_RICH = Path(__file__).resolve().parent / "vigia_rich.py"
 MAX_LOG_BYTES = int(os.environ.get("OD_VIGIA_MAX_LOG_BYTES", str(5 * 1024 * 1024)))
 
+# Rastreio de presença (ordem do dono, 19/12/2026): "saber hora que entrou
+# na rede, quantas vezes, se passou de 24 horas deixar de alertar e avisar
+# quando reaparecer".
+#   * saída CONFIRMADA: ausente do ARP **e** da UI do roteador por mais de
+#     N minutos — um ping perdido (celular dormindo) não vira falso "saiu";
+#   * janela de alerta: N horas depois da ENTRADA atual o pendente some do
+#     Telegram (fica no /admin como silenciado); sair e voltar abre janela
+#     nova e o aviso volta junto.
+SAIDA_CONFIRMADA_MIN = int(os.environ.get("OD_VIGIA_SAIDA_MIN", "30"))
+JANELA_ALERTA_H = int(os.environ.get("OD_VIGIA_JANELA_H", "24"))
+
 Fuso = timezone(timedelta(hours=-3))
 
 
@@ -140,6 +172,22 @@ def normaliza_mac(mac: str) -> str:
 def prefixo_oui(mac: str) -> str:
     """Primeiros 6 hex do MAC (bloco OUI), sem separadores."""
     return re.sub(r"[^0-9A-Fa-f]", "", mac).upper()[:6]
+
+
+def mac_aleatorizado(mac: str) -> bool:
+    """True quando o MAC tem o bit de administração LOCAL ligado.
+
+    Celulares (Android/iOS) sorteiam um MAC por rede: o primeiro octeto
+    nasce com o bit 1 ligado (B2, D2, D6, A2…), o OUI nunca bate e o
+    fabricante sai "desconhecido" no alerta — foi exatamente o que o dono
+    viu em 19/12 ("três dispositivos desconhecidos… um diz ser há 5
+    dias"). Sinalizar a propriedade do MAC evita o pânico: é aparelho
+    móvel com privacidade ligada, não um invasor sem identidade.
+    """
+    try:
+        return bool(int(normaliza_mac(mac).split(":")[0], 16) & 0b10)
+    except (ValueError, IndexError, AttributeError):
+        return False
 
 
 def vizinhos_lan(texto_ip_neigh: str, rede: str = REDE) -> dict[str, str]:
@@ -393,6 +441,34 @@ def registrar(linhas: list[dict]) -> None:
 # -- Ciclo principal ----------------------------------------------------------
 
 
+def _decorrido(fim: str, inicio: str) -> Optional[timedelta]:
+    """Delta entre dois ISO (None quando ilegível/mistura de fuso).
+
+    Nunca derruba o ciclo por data ruim: devolve None e o chamador trata
+    como "sem informação" (mesma lição de `_visto_quando` no notifier).
+    """
+    try:
+        return datetime.fromisoformat(str(fim)) - datetime.fromisoformat(
+            str(inicio)
+        )
+    except (ValueError, TypeError):
+        return None
+
+
+def silenciado(pendente: dict, ts: str) -> bool:
+    """Janela de alerta venceu → some do Telegram (ordem do dono, 19/12).
+
+    A janela é contada da ENTRADA ATUAL (`ultima_entrada`): aparelho que
+    fica 24h seguidas pendente cala — era o caso do "5 dias" que ele viu
+    em 19/12 — e quem sai e volta ganha janela nova, com o aviso junto.
+    """
+    inicio = str(
+        pendente.get("ultima_entrada") or pendente.get("desde") or ts
+    )
+    delta = _decorrido(ts, inicio)
+    return delta is not None and delta > timedelta(hours=JANELA_ALERTA_H)
+
+
 def pendentes_ricos(
     pendentes: list[dict],
     dispositivos: dict[str, dict],
@@ -410,17 +486,82 @@ def pendentes_ricos(
 
     Pura (sem I/O) de propósito: o estado persistido continua enxuto — a
     projeção só entra na linha `tipo=estado`, que é o contrato da sonda.
+
+    Rastreio (19/12): `entradas`/`ultima_entrada`/`saiu_em` vêm do estado
+    (gravados por `atualiza_presenca`); `silenciado` e `aleatorizado` são
+    CALCULADOS aqui (o silêncio depende do `ts` do ciclo — linha de estado
+    antiga sem esses campos cai nos mesmos defaults honestos).
     """
     ricos: list[dict] = []
     for p in pendentes:
         reg = dispositivos.get(p.get("mac", ""), {}) or {}
+        inicio = str(p.get("ultima_entrada") or p.get("desde") or ts)
         ricos.append({
             **p,
             "nome": reg.get("nome") or "",
             "ultima_vez": reg.get("ultima_vez") or p.get("desde") or ts,
             "conectado": bool(p.get("mac")) and p.get("mac") in presentes,
+            "entradas": int(p.get("entradas") or 1),
+            "ultima_entrada": inicio,
+            "saiu_em": p.get("saiu_em"),
+            "silenciado": silenciado({"ultima_entrada": inicio}, ts),
+            "aleatorizado": mac_aleatorizado(p.get("mac") or ""),
         })
     return ricos
+
+
+def atualiza_presenca(
+    pendentes: list[dict],
+    dispositivos: dict[str, dict],
+    presentes: Any,
+    ts: str,
+) -> list[dict]:
+    """Rastreio de entrada/saída dos pendentes (ordem do dono, 19/12).
+
+    Normaliza campos antigos (`entradas`/`ultima_entrada`/`saiu_em` —
+    pendente gravado antes desta versão nasce com 1ª entrada = `desde`) e
+    detecta, a cada ciclo:
+      * saída CONFIRMADA: ausente de ARP **e** da UI por >
+        `SAIDA_CONFIRMADA_MIN` → grava `saiu_em` + evento
+        `dispositivo_saiu` (um ping perdido, com `ultima_vez` recente, não
+        confirma saída);
+      * reaparecimento: `saiu_em` preenchido e o MAC voltou a estar
+        `presentes` → `entradas++`, `ultima_venida = ts`, limpa `saiu_em` +
+        evento `dispositivo_reapareceu` (janela de 24h recomeça e o aviso
+        volta, que é o "avisar quando reaparecer" pedido).
+
+    Pura (sem I/O): muta os pendentes em place (o `ciclo` persiste) e
+    devolve os eventos para o log.
+    """
+    eventos: list[dict] = []
+    for p in pendentes:
+        mac = str(p.get("mac") or "")
+        if "entradas" not in p:
+            p["entradas"] = 1
+            p["ultima_entrada"] = p.get("desde") or ts
+            p["saiu_em"] = None
+        reg = dispositivos.get(mac) or {}
+        visto = str(reg.get("ultima_vez") or p.get("ultima_entrada") or ts)
+        if mac and mac in presentes:
+            if p.get("saiu_em"):
+                p["entradas"] = int(p.get("entradas") or 1) + 1
+                p["ultima_entrada"] = ts
+                p["saiu_em"] = None
+                eventos.append({
+                    "ts": ts, "tipo": "dispositivo_reapareceu", "mac": mac,
+                    "ip": p.get("ip", ""), "entradas": p["entradas"],
+                })
+        elif not p.get("saiu_em"):
+            ausente = _decorrido(ts, visto)
+            if ausente is not None and ausente > timedelta(
+                minutes=SAIDA_CONFIRMADA_MIN
+            ):
+                p["saiu_em"] = visto
+                eventos.append({
+                    "ts": ts, "tipo": "dispositivo_saiu", "mac": mac,
+                    "ip": p.get("ip", ""), "ausente_desde": visto,
+                })
+    return eventos
 
 
 def ciclo(*, seed: bool = False) -> dict:
@@ -554,6 +695,12 @@ def ciclo(*, seed: bool = False) -> dict:
             registro["conhecido"] = True
         estado["pendentes_novos"] = []
         estado["pendentes_seguranca"] = []
+    # Rastreio de entrada/saída (19/12): normaliza campos antigos, confirma
+    # saída (ausência >30 min) e registra o reaparecimento (contador + janela
+    # de 24h nova). Depois a projeção enriquece a linha de estado.
+    eventos += atualiza_presenca(
+        estado["pendentes_novos"], dispositivos, presentes, ts
+    )
     # Projeção rica dos pendentes para a linha de estado: o alerta do
     # notifier passa a dizer se o aparelho AINDA está na rede e quando foi
     # visto da última vez (pedido do dono 19/11 — só MAC + IP não dizia

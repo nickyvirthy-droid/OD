@@ -6243,6 +6243,45 @@ class TestAdminVigia:
         assert p["conectado"] is False          # fora da rede agora
         assert data["ciclos"] == 12
 
+    def test_rastreio_de_entradas_e_silencio_no_painel(
+        self, serve, tmp_path: Path, monkeypatch,
+    ) -> None:
+        """19/12: entradas, hora da entrada, silêncio >24h e MAC
+        aleatorizado chegam ao painel (merge sobre `resumo_pendentes`,
+        sem tocar em actions.py). Datas relativas ao relógio de teste."""
+        from datetime import datetime, timedelta, timezone
+
+        fuso = timezone(timedelta(hours=-3))
+        janela_nova = (datetime.now(fuso)
+                       - timedelta(hours=2)).isoformat(timespec="seconds")
+        janela_velha = (datetime.now(fuso)
+                        - timedelta(days=6)).isoformat(timespec="seconds")
+        self._isolado(
+            tmp_path, monkeypatch,
+            json.dumps([
+                {"mac": "B2:D8:33:98:63:FF", "ip": "192.168.0.235",
+                 "fabricante": "desconhecido", "desde": janela_velha,
+                 "entradas": 3, "ultima_entrada": janela_nova},
+                {"mac": "D6:15:EE:FF:76:B5", "ip": "192.168.0.171",
+                 "fabricante": "desconhecido", "desde": janela_velha,
+                 "entradas": 1, "ultima_entrada": janela_velha},
+            ]),
+        )
+        srv = serve(make_orch(tmp_path))
+        status, body, _h = _request(srv.bound_port, "GET", "/admin/vigia")
+        data = _json_response((status, body, _h))
+        assert status == 200 and data["total"] == 2
+        ativo, velho = data["pendentes"]
+        # voltou 3x e a janela atual tem 2 h → alertando
+        assert ativo["entradas"] == 3
+        assert ativo["ultima_entrada"] == janela_nova
+        assert ativo["silenciado"] is False
+        assert ativo["saiu_em"] is None
+        assert ativo["aleatorizado"] is True    # B2 = bit local ligado
+        # 6 dias na mesma janela → silenciado (some do Telegram)
+        assert velho["silenciado"] is True
+        assert velho["aleatorizado"] is True    # D6 = bit local ligado
+
     def test_conhecer_pelo_painel_encerra_a_pendencia(
         self, serve, tmp_path: Path, monkeypatch,
     ) -> None:
