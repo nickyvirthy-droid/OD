@@ -1,4 +1,14 @@
 {
+  "compatibilidade_e_ordem_bancos_rasp_2026_12_19": {
+    "updated_at": "2026-12-19T13:25:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'verifique se existem tabelas compativeis no sistema. depois vamos analisar todas, uma de cada vez, voce escolhe a ordem'.",
+    "compatibilidade": "public tem 14 tabelas (assinaturas, conversation_messages, frases_passado, frases_proxima, intro_curiosidade, llm_cache, pessoas, registry_chat, registry_collections, registry_items, sessions, telegram_links, user_prefs, users). Nenhum nome repetido e nenhuma FK ligando legado e sistema. Candidatas por conteudo: nicky.conversa ~ conversation_messages (estrutura diferente; legado vazio; conversas antigas em 126 logs); pessoal.principal ~ users (senhas antigas nao servem para login) e ~ pessoas (efetivo policial, 92 registros, sem chave em comum). Demais schemas sem equivalente.",
+    "ordem": "docs/BANCOS_RASP_TABELAS.md: 1 nicky.conversa; 2 pessoal.principal; 3 biblia (versoes, livros, testamentos, autor, grupo, estudo, versiculos); 4 estacao.dados; 5 computador.internet; 6 exames; 7 juridico; 8 pessoal restante (21 vazias); 9 auxiliar (50 dominio, alfabetica); 10 usuario; 11 veiculo (7 vazias).",
+    "tabela_1": "nicky.conversa: 0 linhas; id identidade PK, user int not null, pergunta text not null, resposta text, funcao text, respondido varchar(1). Codigo antigo grava em arquivos .log (76 em Alex/Nicky/conversa: 2022-05-29 a 2025-07-01, 1266 blocos; 50 em Desenvolvimento/Nicky0/conversa: 2021-03-02 a 2022-05-31, 305 blocos; formato HH:MM:SS --> / usuario: pergunta|traducao / Nicky: resposta|traducao). Sem uso no projeto atual. Recomendacao: nao importar sem decisao do dono.",
+    "provas": "consultas SQL via psql (OD_DB_URL) e leitura de contagens dos logs; nenhum dado pessoal/conteudo de conversa impresso; sem codigo novo.",
+    "registros": "docs/BANCOS_RASP_TABELAS.md, docs/BANCOS_RASP_ANALISE.md secao 6, docs/CHANGELOG.md 61a parte, iniciar/2026-12-19_conversa_omegadrakon.md secao 12, iniciar/ATRIBUICOES.md, txt.txt"
+  },
   "analise_bancos_rasp_2026_12_19": {
     "updated_at": "2026-12-19T13:35:00-03:00",
     "autor": "Freebuff (Buffy)",

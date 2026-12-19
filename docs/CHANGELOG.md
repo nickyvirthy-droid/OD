@@ -12,6 +12,27 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Compatibilidade com o schema `public` e início da análise tabela por tabela (sem bump) 🜄 (2026-12-19, 61ª parte)
+
+**Origem:** mensagem do dono (19/12, ~13h20): *"verifique se existem tabelas
+compativeis no sistema. depois vamos analisar todas, uma de cada vez, voce
+escolhe a ordem"*. Autor **Freebuff (Buffy)**.
+
+- **Compatibilidade:** o `public` tem 14 tabelas; nenhum nome se repete e
+  nenhuma chave estrangeira liga legado e sistema. Candidatas por conteúdo:
+  `nicky.conversa` ≈ `conversation_messages` (conceito, estrutura diferente;
+  legado vazio) e `pessoal.principal` ≈ `users`/`pessoas` (senhas antigas não
+  servem para login; `pessoas` é o efetivo policial, sem chave em comum).
+- **Ordem definida e primeiro item analisado** em
+  `docs/BANCOS_RASP_TABELAS.md`: `nicky.conversa` (0 linhas; conversas antigas
+  em 126 logs de arquivo — 76 do Nicky com 1.266 blocos (2022–2025) e 50 do
+  Nicky0 com 305 blocos (2021–2022)). Recomendação: não importar sem decisão
+  do dono.
+- **Sem mudança de código;** consultas via `psql`. Registros:
+  `iniciar/session.json` (`compatibilidade_e_ordem_bancos_rasp_2026_12_19`),
+  `iniciar/2026-12-19_conversa_omegadrakon.md` §12, `iniciar/ATRIBUICOES.md`,
+  `txt.txt`.
+
 ## [1.48.1] — Análise dos bancos do cartão antigo; correção da contagem de tabelas (sem bump) 🜄 (2026-12-19, 60ª parte)
 
 **Origem:** mensagem do dono (19/12, ~13h30): *"analise esses bancos agora,

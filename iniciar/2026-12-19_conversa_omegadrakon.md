@@ -357,3 +357,13 @@ então o vigia do servidor.
 - **Provas:** consultas SQL via `psql` (`OD_DB_URL`); nenhum dado pessoal impresso; sem mudança de código.
 - **Registros:** `docs/BANCOS_RASP_ANALISE.md`, `docs/CHANGELOG.md` 60ª parte, `iniciar/session.json` (`analise_bancos_rasp_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Próximo:** dono responde às dúvidas (uso da Bíblia, histórico de estação/internet, dados sensíveis, importação dos logs do Nicky, limpeza de versículos/senhas).
+
+## §12 — Compatibilidade com o schema `public` e ordem da análise tabela por tabela (61ª parte, 13h25)
+
+- **Dono:** *"verifique se existem tabelas compativeis no sistema. depois vamos analisar todas, uma de cada vez, voce escolhe a ordem"*.
+- **Compatibilidade:** `public` tem 14 tabelas; nenhum nome se repete e nenhuma chave estrangeira liga legado e sistema. Candidatas por conteúdo: `nicky.conversa` ≈ `conversation_messages` (estrutura diferente; legado vazio) e `pessoal.principal` ≈ `users`/`pessoas` (senhas antigas não servem para login; `pessoas` é o efetivo policial, 92 registros, sem chave em comum). Demais schemas sem equivalente.
+- **Ordem escolhida** (`docs/BANCOS_RASP_TABELAS.md`): 1) `nicky.conversa`; 2) `pessoal.principal`; 3) `biblia`; 4) `estacao.dados`; 5) `computador.internet`; 6) `exames`; 7) `juridico`; 8) restante de `pessoal` (21 vazias); 9) `auxiliar` (50 de domínio); 10) `usuario`; 11) `veiculo` (7 vazias).
+- **Tabela 1 — `nicky.conversa`:** 0 linhas; `id` identidade/PK, `user` int, `pergunta` texto, `resposta` texto, `funcao` texto, `respondido` varchar(1). O código antigo não grava nela: grava 126 arquivos `.log` (76 em `Alex/Nicky/conversa`, 1.266 blocos, 29/05/2022–01/07/2025; 50 em `Desenvolvimento/Nicky0/conversa`, 305 blocos, 02/03/2021–31/05/2022), com data/hora e formato `usuário: pergunta|tradução` / `Nicky: resposta|tradução`. Recomendação: não importar sem decisão do dono.
+- **Provas:** consultas SQL via `psql` e contagem dos logs; nenhum conteúdo de conversa ou dado pessoal impresso; sem código novo.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md`, `docs/BANCOS_RASP_ANALISE.md` §6, `docs/CHANGELOG.md` 61ª parte, `iniciar/session.json` (`compatibilidade_e_ordem_bancos_rasp_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Próximo:** tabela 2, `pessoal.principal`.

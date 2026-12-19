@@ -8649,3 +8649,13 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Intenção e prova:** entender o conteúdo, a qualidade e os riscos dos 10 schemas antes de usá-los. Prova: consultas SQL via `psql` (`OD_DB_URL`) — 100 tabelas, 65 com dados, 35 vazias, 421.743 linhas; nenhum dado pessoal/clínico impresso; `py_compile` não se aplica (sem código novo).
 - **Achados principais:** `biblia` é o banco mais útil (404.351 versículos, 13 traduções; 794 textos vazios, 2 duplicados, versão 14 vazia); `estacao` tem 4 meses de leituras (sensor "Uno", 2023–2024); `computador.internet` tem 3 meses de testes de 2021; `exames` (20), `pessoal.principal` (19 pessoas com senhas antigas fracas) e `juridico.firma` (1) são sensíveis; `nicky` e `veiculo` estão vazios.
 - **Estado:** entregue; aguardando respostas do dono sobre o uso.
+
+## Compatibilidade com o sistema e início da análise tabela por tabela (19/12/2026 13h25)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"verifique se existem tabelas compativeis no sistema. depois vamos analisar todas, uma de cada vez, voce escolhe a ordem"*.
+- **Criados:** `docs/BANCOS_RASP_TABELAS.md` (compatibilidade, ordem escolhida e análise da tabela 1, `nicky.conversa`).
+- **Modificados:** `docs/BANCOS_RASP_ANALISE.md` (§6 com o resumo da compatibilidade; exemplos passaram a §7), `docs/CHANGELOG.md` (61ª parte), `iniciar/session.json` (`compatibilidade_e_ordem_bancos_rasp_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§12), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** saber se algum banco antigo encaixa nas tabelas atuais e organizar a análise uma a uma. Prova: `psql` (`OD_DB_URL`) listou as 14 tabelas de `public` e as 100 dos schemas importados — nenhum nome repetido, nenhuma FK entre eles; contagem dos logs do Nicky (126 arquivos, 1.571 blocos). Nenhum dado sensível ou conteúdo de conversa impresso; sem código novo.
+- **Achados:** candidatas só por conteúdo — `nicky.conversa` ≈ `conversation_messages` (vazia; estrutura diferente) e `pessoal.principal` ≈ `users`/`pessoas` (sem chave comum; senhas antigas não servem para login); demais schemas sem equivalente. Ordem: `nicky.conversa`, `pessoal.principal`, `biblia`, `estacao`, `computador`, `exames`, `juridico`, restante de `pessoal`, `auxiliar`, `usuario`, `veiculo`.
+- **Estado:** entregue; próxima tabela: `pessoal.principal`.

@@ -133,7 +133,16 @@
 - Os dados de saúde/pessoais podem aparecer no admin ou ficam só no banco?
 - O sensor "Uno" ainda existe? A coleta nova pode continuar nesse schema?
 
-## 6. Como consultar (exemplos, seguro para rodar)
+## 6. Compatibilidade com o sistema e análise tabela por tabela
+
+O schema `public` tem 14 tabelas e **nenhuma tem o mesmo nome** nem chave
+estrangeira ligada aos schemas do cartão. As únicas candidatas por conteúdo
+são `nicky.conversa` (≈ `conversation_messages`, mas com estrutura diferente e
+vazia) e `pessoal.principal` (≈ `users`/`pessoas`, sem chaves em comum).
+A análise uma a uma, com a ordem escolhida, está em
+`docs/BANCOS_RASP_TABELAS.md` (começou por `nicky.conversa`).
+
+## 7. Como consultar (exemplos, seguro para rodar)
 ```bash
 set -a; . ./.env; set +a
 psql "$OD_DB_URL" -c 'select count(*) from biblia.versiculos;'
