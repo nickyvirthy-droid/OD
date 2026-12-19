@@ -770,9 +770,10 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > pipeline de código (`core/suggestions.py` nem similar — grep no repo);
 > esta seção **é** o mecanismo (regra 21 do `iniciar/RULES.md`), versionada
 > pelo git e apresentada a ele na leitura do TODO. Fila = a ordem da lista.
-> Hoje: 11 itens abertos.
+> **Em 19/12: 7 itens abertos** (eram 11 quando o contador foi escrito — o
+> `ntfy` saiu em 19/12, os outros já estavam fechados por entrega).
 
-- [ ] **Canal local de avisos (`ntfy`) como sink do notifier** — resolve o
+- [x] **Canal local de avisos (`ntfy`) como sink do notifier** — resolve o
       buraco do item 1 da lista de pendências: hoje o Telegram é o **único**
       canal e ele morre junto com a internet. **Prós:** entrega no celular
       dentro da LAN mesmo com a internet fora; o encaixe já existe (o
@@ -784,6 +785,14 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       **não substitui o Telegram** (só vale dentro de casa); exige
       instalar o app ntfy no celular (ação do dono); se o servidor cair, o canal
       cai junto — isso é o canal local, **não** o "segundo nó".
+      **FEITO 08/12 — marcado só em 19/12 (a marcação tinha ficado para
+      trás):** `integrations/ntfy.py` (`publicar` + `montar_ntfy`), sink
+      ligado no `runtime/launcher.py` (Telegram + ntfy + push nos mesmos
+      alertas), container **`od-ntfy`** em `127.0.0.1:2586` + `192.168.0.205:2586`
+      (`docker/ntfy-server.yml`, `auth-default-access: deny-all` + token
+      `od-core` no `OD_NTFY_TOKEN`), `tests/test_ntfy.py` 14 passed —
+      `docs/PENDENCIAS.md` nº 1 já registra a entrega. **Resta só a ação do
+      dono:** instalar o app ntfy no celular dele.
 - [ ] **PWA offline do site para uso na LAN** — abrir painel/inventário sem
       internet. **Prós:** service worker + cache resolvem assets; nenhuma
       dependência nova; útil quando o OD local está no ar e a internet não.
