@@ -188,7 +188,7 @@ servidor; os arquivos originais continuam preservados em
 | `estacao` | 1 | 14.497 | `dados` |
 | `exames` | 3 | 20 | `Hemograma`, `Sangue`, `UrinaT1` |
 | `juridico` | 6 | 1 | `firma` |
-| `nicky` | 1 | 0 | `conversa` (estava vazia no backup) |
+| `nicky` | 1 | 0 | `conversa` (vazia; schema retirado do PostgreSQL em 19/12 para backup, fora do Git) |
 | `pessoal` | 22 | 19 | `principal` 19 |
 | `usuario` | 2 | 2 | `ALEX PROJETI_teste` |
 | `veiculo` | 7 | 0 | sem dados no backup |

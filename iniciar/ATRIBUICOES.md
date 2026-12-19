@@ -8659,3 +8659,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Intenção e prova:** saber se algum banco antigo encaixa nas tabelas atuais e organizar a análise uma a uma. Prova: `psql` (`OD_DB_URL`) listou as 14 tabelas de `public` e as 100 dos schemas importados — nenhum nome repetido, nenhuma FK entre eles; contagem dos logs do Nicky (126 arquivos, 1.571 blocos). Nenhum dado sensível ou conteúdo de conversa impresso; sem código novo.
 - **Achados:** candidatas só por conteúdo — `nicky.conversa` ≈ `conversation_messages` (vazia; estrutura diferente) e `pessoal.principal` ≈ `users`/`pessoas` (sem chave comum; senhas antigas não servem para login); demais schemas sem equivalente. Ordem: `nicky.conversa`, `pessoal.principal`, `biblia`, `estacao`, `computador`, `exames`, `juridico`, restante de `pessoal`, `auxiliar`, `usuario`, `veiculo`.
 - **Estado:** entregue; próxima tabela: `pessoal.principal`.
+
+## Schema `nicky` retirado do PostgreSQL para backup (19/12/2026 13h32)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"nicky conversa pode mandar para backup, não vamos usar, era para o sistema antigo"*.
+- **Feito:** dump compactado do schema `nicky` em `data/legado_cartao_drakon_2026-12-19/bancos_retirados/nicky_2026-12-19.sql.gz` (fora do Git) e `DROP SCHEMA nicky CASCADE` no PostgreSQL; a tabela estava vazia.
+- **Modificados:** `docs/BANCOS_RASP_ANALISE.md`, `docs/BANCOS_RASP_TABELAS.md`, `docs/CARTAO_DRAKON_ANTIGO.md` §8, `docs/PENDENCIAS.md` nº 1, `docs/CHANGELOG.md` (62ª parte), `iniciar/session.json` (`nicky_retirado_para_backup_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§13), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** atender a decisão do dono de descartar o que era do sistema antigo sem perder o registro. Prova: dump conferido (`CREATE SCHEMA`/`CREATE TABLE`) antes do drop; `psql` com `ON_ERROR_STOP=1`; consulta final: 9 schemas importados, 99 tabelas. Nenhum dado sensível impresso.
+- **Estado:** entregue; próxima tabela: `pessoal.principal`.

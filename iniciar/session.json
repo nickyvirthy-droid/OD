@@ -1,4 +1,12 @@
 {
+  "nicky_retirado_para_backup_2026_12_19": {
+    "updated_at": "2026-12-19T13:32:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'nicky conversa pode mandar para backup, nao vamos usar, era para o sistema antigo'.",
+    "feito": "Schema nicky (tabela conversa, 0 linhas) retirado do PostgreSQL: pg_dump --schema=nicky compactado em data/legado_cartao_drakon_2026-12-19/bancos_retirados/nicky_2026-12-19.sql.gz (fora do Git, contem CREATE SCHEMA e CREATE TABLE) e DROP SCHEMA nicky CASCADE. Banco agora com 9 schemas importados e 99 tabelas (65 com dados, 34 vazias, 421.743 linhas); public intocado. Logs antigos em arquivo nao tocados.",
+    "provas": "pg_dump conferido por grep antes do drop; psql ON_ERROR_STOP=1 executou DROP SCHEMA; consulta em information_schema confirmou 9 schemas e 99 tabelas.",
+    "registros": "docs/BANCOS_RASP_ANALISE.md, docs/BANCOS_RASP_TABELAS.md, docs/CARTAO_DRAKON_ANTIGO.md secao 8, docs/PENDENCIAS.md no 1, docs/CHANGELOG.md 62a parte, iniciar/2026-12-19_conversa_omegadrakon.md secao 13, iniciar/ATRIBUICOES.md, txt.txt"
+  },
   "compatibilidade_e_ordem_bancos_rasp_2026_12_19": {
     "updated_at": "2026-12-19T13:25:00-03:00",
     "autor": "Freebuff (Buffy)",

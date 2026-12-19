@@ -2,8 +2,12 @@
 
 > Fonte: backup MariaDB de **10/08/2025** (`Alex/Backup/20250810-030001`),
 > convertido e carregado no PostgreSQL do sistema (base `od`) por
-> `tools/importar_bancos_rasp.py`. **10 schemas, 100 tabelas, 65 com dados,
-> 35 vazias, 421.743 linhas.** O schema `public` do sistema não foi tocado.
+> `tools/importar_bancos_rasp.py`. **9 schemas no banco, 99 tabelas, 65 com
+> dados, 34 vazias, 421.743 linhas.** O schema `public` do sistema não foi
+> tocado. O schema `nicky` (1 tabela vazia) foi retirado do banco em 19/12
+> por decisão do dono; dump em
+> `data/legado_cartao_drakon_2026-12-19/bancos_retirados/nicky_2026-12-19.sql.gz`
+> (fora do Git).
 > Dados pessoais e clínicos **não** são reproduzidos aqui (só contagens e
 > formatos). Originais preservados em
 > `data/legado_cartao_drakon_2026-12-19/` (fora do Git).
@@ -20,7 +24,6 @@
 | `pessoal` | 22 | 1 | 19 | cadastro principal (19 pessoas); 21 tabelas vazias |
 | `juridico` | 6 | 1 | 1 | 1 firma; 5 tabelas vazias |
 | `usuario` | 2 | 1 | 2 | tabelas de teste do app antigo |
-| `nicky` | 1 | 0 | 0 | `conversa` vazia (as conversas antigas estão nos logs em arquivo) |
 | `veiculo` | 7 | 0 | 0 | todas vazias |
 
 ## 2. Detalhe por banco
@@ -79,9 +82,11 @@
   data de fundação). `anexo`, `contatout`, `contatos`, `fone` e
   `observacoes` vazias. Dado de terceiro/empresa — tratar como sensível.
 
-### 2.7 `nicky` e `veiculo`
-- `nicky.conversa` está **vazia**; as 76 conversas antigas estão nos logs de
-  arquivo (`data/legado_cartao_drakon_2026-12-19/home_alex/Alex/Nicky/...`).
+### 2.7 `veiculo` e `nicky` (retirado do banco)
+- `nicky.conversa` estava **vazia** e o schema foi **retirado do PostgreSQL**
+  em 19/12 (dump em backup, fora do Git; decisão do dono: era do sistema
+  antigo, não vamos usar). As 76 conversas antigas (e mais 50 do Nicky0)
+  continuam nos logs de arquivo (`data/legado_cartao_drakon_2026-12-19/home_alex/Alex/Nicky/...`).
 - `veiculo` tem 7 tabelas e **nenhum registro**.
 
 ### 2.8 `auxiliar` e `usuario`
@@ -105,7 +110,7 @@
   valores antes de qualquer uso do cadastro.
 - **Qualidade:** `biblia` tem 794 textos vazios e 2 duplicados; `estacao`
   tem 10 buracos e umidade com cara de calibração; os demais estão
-  consistentes. Os schemas `nicky` e `veiculo` (8 tabelas) e as demais
+  consistentes. `veiculo` (7 tabelas) e as demais
   27 tabelas vazias não têm dado útil por enquanto.
 - **Conversão aplicada na carga:** `AUTO_INCREMENT` → identidade; datas zero
   do MySQL → NULL; sem `KEY`/`FULLTEXT`/`COMMENT`/`ENGINE`/`COLLATE`.
@@ -120,8 +125,9 @@
    a gravar nesses mesmos schemas.
 3. **Pessoal/exames/jurídico:** manter só no banco (arquivo morto) ou criar
    módulo restrito no admin? Não levar para chat/LLM.
-4. **Nicky:** importar os 76 logs de arquivo para `nicky.conversa`? (não
-   veio no dump).
+4. **Nicky:** **decidido pelo dono em 19/12 — não usar** (era do sistema
+   antigo). O schema `nicky` foi retirado do PostgreSQL para backup; os 126
+   logs em arquivo ficam como arquivo morto.
 5. **Limpeza:** corrigir os 794 versículos vazios/2 duplicados? Apagar as
    senhas antigas de `pessoal.principal`?
 
@@ -137,10 +143,11 @@
 
 O schema `public` tem 14 tabelas e **nenhuma tem o mesmo nome** nem chave
 estrangeira ligada aos schemas do cartão. As únicas candidatas por conteúdo
-são `nicky.conversa` (≈ `conversation_messages`, mas com estrutura diferente e
-vazia) e `pessoal.principal` (≈ `users`/`pessoas`, sem chaves em comum).
+eram `nicky.conversa` (≈ `conversation_messages`, mas com estrutura diferente e
+vazia — schema **retirado para backup** em 19/12 por decisão do dono) e
+`pessoal.principal` (≈ `users`/`pessoas`, sem chaves em comum).
 A análise uma a uma, com a ordem escolhida, está em
-`docs/BANCOS_RASP_TABELAS.md` (começou por `nicky.conversa`).
+`docs/BANCOS_RASP_TABELAS.md` (próxima: `pessoal.principal`).
 
 ## 7. Como consultar (exemplos, seguro para rodar)
 ```bash

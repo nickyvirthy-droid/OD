@@ -367,3 +367,12 @@ então o vigia do servidor.
 - **Provas:** consultas SQL via `psql` e contagem dos logs; nenhum conteúdo de conversa ou dado pessoal impresso; sem código novo.
 - **Registros:** `docs/BANCOS_RASP_TABELAS.md`, `docs/BANCOS_RASP_ANALISE.md` §6, `docs/CHANGELOG.md` 61ª parte, `iniciar/session.json` (`compatibilidade_e_ordem_bancos_rasp_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Próximo:** tabela 2, `pessoal.principal`.
+
+## §13 — Schema `nicky` retirado para backup (62ª parte, 13h32)
+
+- **Dono:** *"nicky conversa pode mandar para backup, não vamos usar, era para o sistema antigo"*.
+- **Feito:** `pg_dump --schema=nicky` compactado em `data/legado_cartao_drakon_2026-12-19/bancos_retirados/nicky_2026-12-19.sql.gz` (fora do Git; contém `CREATE SCHEMA` e `CREATE TABLE`, conferido) e `DROP SCHEMA nicky CASCADE` no PostgreSQL. A tabela `nicky.conversa` estava vazia (0 linhas).
+- **Banco agora:** 9 schemas importados, 99 tabelas (65 com dados, 34 vazias), 421.743 linhas; `public` intocado. Os 126 logs antigos em arquivo não foram tocados.
+- **Provas:** dump conferido antes do drop; `DROP SCHEMA` com `ON_ERROR_STOP=1`; `information_schema` confirma 9 schemas / 99 tabelas.
+- **Registros:** `docs/BANCOS_RASP_ANALISE.md`, `docs/BANCOS_RASP_TABELAS.md`, `docs/CARTAO_DRAKON_ANTIGO.md` §8, `docs/PENDENCIAS.md` nº 1, `docs/CHANGELOG.md` 62ª parte, `iniciar/session.json` (`nicky_retirado_para_backup_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Próximo:** tabela 2, `pessoal.principal`.

@@ -12,6 +12,27 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Schema `nicky` retirado do PostgreSQL para backup (sem bump) 🜄 (2026-12-19, 62ª parte)
+
+**Origem:** mensagem do dono (19/12, ~13h30): *"nicky conversa pode mandar
+para backup, não vamos usar, era para o sistema antigo"*. Autor **Freebuff
+(Buffy)**.
+
+- **Decisão:** o schema `nicky` (tabela `conversa`, vazia) não será usado.
+- **Backup:** `pg_dump --schema=nicky` compactado em
+  `data/legado_cartao_drakon_2026-12-19/bancos_retirados/nicky_2026-12-19.sql.gz`
+  (fora do Git). Conferido: contém `CREATE SCHEMA` e `CREATE TABLE`.
+- **Banco:** `DROP SCHEMA nicky CASCADE` executado com `ON_ERROR_STOP=1`.
+  Agora são **9 schemas e 99 tabelas** importadas (65 com dados, 34 vazias,
+  421.743 linhas); `public` intocado. Os 126 logs antigos em arquivo não
+  foram tocados (arquivo morto).
+- **Registros atualizados:** `docs/BANCOS_RASP_ANALISE.md`,
+  `docs/BANCOS_RASP_TABELAS.md`, `docs/CARTAO_DRAKON_ANTIGO.md` §8,
+  `docs/PENDENCIAS.md` nº 1, `iniciar/session.json`
+  (`nicky_retirado_para_backup_2026_12_19`),
+  `iniciar/2026-12-19_conversa_omegadrakon.md` §13, `iniciar/ATRIBUICOES.md`,
+  `txt.txt`. Próxima tabela: `pessoal.principal`.
+
 ## [1.48.1] — Compatibilidade com o schema `public` e início da análise tabela por tabela (sem bump) 🜄 (2026-12-19, 61ª parte)
 
 **Origem:** mensagem do dono (19/12, ~13h20): *"verifique se existem tabelas

@@ -7,8 +7,9 @@
 
 Conferido em 19/12/2026 (~13h20) via `psql` (`OD_DB_URL`).
 
-- **Nenhum nome de tabela se repete** entre o `public` (14 tabelas) e os 10
-  schemas importados (100 tabelas).
+- **Nenhum nome de tabela se repete** entre o `public` (14 tabelas) e os 9
+  schemas importados que ficaram no banco (99 tabelas; o schema `nicky` saiu
+  para backup em 19/12).
 - **Nenhuma chave estrangeira** liga legado e sistema.
 - Tabelas do sistema (`public`): `assinaturas`, `conversation_messages`,
   `frases_passado`, `frases_proxima`, `intro_curiosidade`, `llm_cache`,
@@ -33,8 +34,8 @@ Sem equivalente no sistema: `biblia`, `estacao`, `computador`, `exames`,
 Primeiro as duas candidatas à compatibilidade, depois por valor de uso e
 tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
-1. `nicky.conversa` — compatível com `conversation_messages` (nesta rodada)
-2. `pessoal.principal` — compatível com `users`/`pessoas`
+1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
+2. `pessoal.principal` — próxima (compatível com `users`/`pessoas`)
 3. `biblia`: `versoes`, `livros`, `testamentos`, `autor`, `grupo`, `estudo`, `versiculos`
 4. `estacao.dados`
 5. `computador.internet`
@@ -48,6 +49,13 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 ---
 
 ## 2. Tabela 1 — `nicky.conversa`
+
+**Decisão do dono (19/12):** *"nicky conversa pode mandar para backup, não
+vamos usar, era para o sistema antigo"*. **Feito:** dump compactado em
+`data/legado_cartao_drakon_2026-12-19/bancos_retirados/nicky_2026-12-19.sql.gz`
+(fora do Git), depois `DROP SCHEMA nicky CASCADE` no PostgreSQL. A tabela
+estava vazia; os logs em arquivo não foram tocados. Total no banco: 9 schemas,
+99 tabelas.
 
 **Estrutura:** `id` inteiro (identidade, chave primária), `user` inteiro
 obrigatório, `pergunta` texto obrigatório, `resposta` texto, `funcao` texto,
@@ -84,6 +92,4 @@ lugar nenhum.
 - (c) importar para `nicky.conversa` (perde data/hora e o formato `|` não
   cabe bem em `pergunta`/`resposta`).
 
-**Recomendação:** (a) por enquanto, ou (b) só se o dono quiser o histórico
-antigo pesquisável no chat, com perfil separado `nicky` e limpeza dos rótulos
-de teste. Não decidido.
+**Decidido pelo dono:** não usar. Schema retirado do banco para backup.
