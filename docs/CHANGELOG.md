@@ -12,6 +12,28 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Roteador consultado: o Pi não está na lista de clientes (sem bump) 🜄 (2026-12-19, 58ª parte)
+
+**Origem:** mensagem do dono (19/12, ~12h15): *"nao conectou o rasp? precisa
+fazer alguma coisa na primeira inicialização. ele esta conectado na rede pelo
+cabo, não coloquei monitor. olhe o roteador, deve ter aparecido o ip"*.
+Autor **Freebuff (Buffy)**.
+
+- **Rede:** `arp-scan` em `enp2s0` e `wlx000f0037acf0` e `nmap -sn` no
+  `192.168.0.0/24` — nenhum MAC Raspberry (`b8:27:eb`).
+- **Roteador (Archer C6):** lido pela camada rica do vigia
+  (`tools/monitor/vigia_rich.py`, senha do `.env`): **29 clientes, nenhum é
+  o Pi**; registro de eventos (60 linhas) sem DHCP/evento do Pi.
+- **Primeiro boot sem monitor:** o cartão já tem `ssh` + `userconf.txt`
+  (usuário `od`); não falta nada — o Pi pede IP sozinho. Sem IP no roteador,
+  o boot não chegou à rede.
+- **A conferir:** cartão encaixado, LED vermelho aceso, LED verde piscando,
+  LEDs do conector Ethernet, cabo nos dois lados (testar outra porta/cabo).
+- **Registros:** `docs/SEGUNDO_NO.md`, `docs/PENDENCIAS.md` nº 1,
+  `iniciar/session.json` (`roteador_sem_pi_na_lan_2026_12_19`),
+  `iniciar/2026-12-19_conversa_omegadrakon.md` §9,
+  `iniciar/ATRIBUICOES.md`, `txt.txt`. Sem mudança de código; testes não rodaram.
+
 ## [1.48.1] — Fonte do Pi analisada; Pi ligado pelo dono ainda não aparece na LAN (sem bump) 🜄 (2026-12-19, 57ª parte)
 
 **Origem:** mensagem do dono (19/12, ~10h50): *"liguei, tambem coloquei na

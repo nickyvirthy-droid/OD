@@ -80,7 +80,7 @@ entra no snapshot da HD) e a pasta `analise/` ficou vazia (regra 22).
   3 A) com cabo USB curto e grosso. O conector deve ser micro-USB (é o do
   Pi 3B).
 
-## Estado do primeiro boot (19/12, 11h15)
+## Estado do primeiro boot (19/12, 12h20)
 
 - O dono **ligou o Pi 3 com o cartão novo e esta fonte** por volta das
   10h50. O cartão já não está no leitor USB do servidor (foi para o Pi).
@@ -88,11 +88,18 @@ entra no snapshot da HD) e a pasta `analise/` ficou vazia (regra 22).
   `arp-scan` nas duas interfaces (`enp2s0` e `wlx…`), `nmap -sn` no
   `192.168.0.0/24`, escuta de ARP/DHCP por 45 s no `enp2s0` e vizinhança
   IPv6 — nenhum MAC Raspberry Pi (prefixo `b8:27:eb`) e nenhum `*.local`
-  novo. O roteador (`192.168.0.1`, TP-Link) está no ar mas exige login.
+  novo. O roteador (`192.168.0.1`, Archer C6) foi lido às 12h20 pela camada
+  rica do vigia (`tools/monitor/vigia_rich.py`): **29 clientes, nenhum é o
+  Pi**, e o registro de eventos (60 linhas) não tem DHCP/evento do Pi. Ou
+  seja, o Pi ainda não chegou à rede.
+- **Primeiro boot sem monitor:** o cartão já tem `ssh` e `userconf.txt`
+  (usuário `od`); o Pi pede IP por DHCP sozinho ao ligar. Nada mais a
+  preparar no cartão.
 - **O que conferir no Pi:** cabo Ethernet nos dois lados (Pi e porta LAN do
   roteador), LEDs do conector aceso/piscando, cartão encaixado até o fim,
   LED vermelho aceso e LED verde piscando (leitura do cartão). Se o LED
-  verde não piscar, o boot não chegou a ler o cartão.
+  verde não piscar, o boot não chegou a ler o cartão. Testar também outra
+  porta LAN do roteador e outro cabo.
 - Quando ele aparecer, o IP sai no roteador; depois é `ssh od@<ip>`.
 
 ## Como gravar o cartão (quando o leitor USB estiver plugado)

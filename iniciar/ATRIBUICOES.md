@@ -8621,3 +8621,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Modificados:** `docs/SEGUNDO_NO.md` (§Fonte de alimentação, §Estado do primeiro boot, Hardware, passo 5 do primeiro boot), `docs/ANALISE_SISTEMA_TODO.md` (§Continuidade item 1, backlog §4 +2 checkboxes, contador 8), `docs/PENDENCIAS.md` nº 1, `docs/CHANGELOG.md` (57ª parte), `iniciar/session.json` (`primeiro_boot_pi_fonte_analisada_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§8), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Intenção e prova:** ler a fonte da foto (gs + leitura visual); conferir se o Pi apareceu na LAN (arp-scan em `enp2s0` e `wlx000f0037acf0`, `nmap -sn 192.168.0.0/24`, tcpdump ARP/DHCP 45 s, vizinhança IPv6) — **nenhum MAC `b8:27:eb` Raspberry**; o cartão já não está no leitor do servidor. Sem mudança de código; sem testes.
 - **Estado:** entregue o que o servidor alcança; o primeiro boot depende do dono conferir cabo Ethernet nos dois lados, LEDs e encaixe do cartão.
+
+## Roteador Archer C6 consultado; o Pi não está na lista de clientes (19/12/2026 12h20)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"nao conectou o rasp? precisa fazer alguma coisa na primeira inicialização. ele esta conectado na rede pelo cabo, não coloquei monitor. olhe o roteador, deve ter aparecido o ip"*.
+- **Feito:** `arp-scan` nas duas interfaces e `nmap -sn` no `192.168.0.0/24` — nenhum MAC Raspberry (`b8:27:eb`). Roteador acessado pela camada rica do vigia (`tools/monitor/vigia_rich.py` com `ROUTER_ADMIN_PASSWORD` do `.env`, nunca impressa): **29 clientes, nenhum é o Pi**; 60 linhas do registro de eventos sem DHCP/evento do Pi.
+- **Modificados:** `docs/SEGUNDO_NO.md` (§Estado do primeiro boot), `docs/PENDENCIAS.md` nº 1, `docs/CHANGELOG.md` (58ª parte), `iniciar/session.json` (`roteador_sem_pi_na_lan_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§9), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** confirmar no roteador se o Pi pediu IP. Prova: lista de clientes e registro de eventos devolvidos pelo `vigia_rich.py` (rc=0); sem mudança de código; testes não rodaram.
+- **Estado:** entregue; bloqueado em o dono conferir LEDs do Pi (vermelho aceso / verde piscando), cartão encaixado e cabo/porta Ethernet. Quando aparecer: `ssh od@<ip>` → `vcgencmd get_throttled` → `apt update && sudo apt full-upgrade`.

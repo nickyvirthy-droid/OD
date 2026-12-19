@@ -325,3 +325,14 @@ então o vigia do servidor.
 - **Próximo:** dono confere cabo/LEDs; quando o Pi aparecer na LAN:
   `ssh od@<ip>` → `vcgencmd get_throttled` → `apt update && apt full-upgrade`
   → nome estável → chave SSH → vigia do servidor.
+
+## §9 — Roteador (Archer C6) consultado: o Pi não está na lista de clientes (58ª parte, 12h20)
+
+- **Dono:** *"nao conectou o rasp? precisa fazer alguma coisa na primeira inicialização. ele esta conectado na rede pelo cabo, não coloquei monitor. olhe o roteador, deve ter aparecido o ip"*.
+- **Rede de novo:** `arp-scan` em `enp2s0` e `wlx000f0037acf0`, `nmap -sn 192.168.0.0/24` — só roteador `.1` e hosts já conhecidos; nenhum MAC Raspberry (`b8:27:eb`).
+- **Roteador:** acessado com a camada rica do vigia (`tools/monitor/vigia_rich.py`, senha `ROUTER_ADMIN_PASSWORD` do `.env`, nunca impressa). **Lista de clientes do Archer C6 com 29 dispositivos; nenhum é o Pi** (sem nome novo, sem MAC Raspberry, sem IP novo). Registro de eventos (60 linhas) sem DHCP/evento do Pi.
+- **Primeiro boot sem monitor:** o cartão já foi gravado com `ssh` e `userconf.txt` (usuário `od`, hash SHA-512) — **não precisa de teclado/monitor**; ao ligar, o Pi deve pedir IP por DHCP sozinho. Se não aparece, o boot não chegou à rede.
+- **A conferir no Pi:** cartão encaixado até o fim, LED vermelho aceso, LED verde piscando (leitura do cartão); LEDs do conector Ethernet acesos/piscando; cabo nos dois lados (Pi e porta LAN do roteador — testar outra porta/cabo).
+- **Registros:** `docs/SEGUNDO_NO.md` (§Estado do primeiro boot), `docs/PENDENCIAS.md` nº 1, `docs/CHANGELOG.md` 58ª parte, `iniciar/session.json` (`roteador_sem_pi_na_lan_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Provas:** saída JSON do `vigia_rich.py` (29 clientes, 60 eventos); nenhum teste de código rodou (sem mudança de código).
+- **Próximo:** dono confere LEDs/cartão/cabo e avisa; busca na LAN de novo e `ssh od@<ip>`.

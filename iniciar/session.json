@@ -1,4 +1,14 @@
 {
+  "roteador_sem_pi_na_lan_2026_12_19": {
+    "updated_at": "2026-12-19T12:20:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'nao conectou o rasp? precisa fazer alguma coisa na primeira inicializacao. ele esta conectado na rede pelo cabo, nao coloquei monitor. olhe o roteador, deve ter aparecido o ip'.",
+    "verificado": "arp-scan nas duas interfaces e nmap -sn 192.168.0.0/24: nenhum MAC Raspberry (b8:27:eb). Roteador Archer C6 lido pela camada rica do vigia (tools/monitor/vigia_rich.py, senha do .env): 29 clientes, nenhum e o Pi; 60 linhas do registro de eventos sem DHCP/evento do Pi.",
+    "primeiro_boot": "Cartao ja gravado com ssh + userconf.txt (usuario od) - nao precisa de monitor; o Pi deve pedir IP por DHCP sozinho. Sem IP no roteador, o boot nao chegou a rede.",
+    "a_conferir": "Cartao encaixado ate o fim, LED vermelho aceso, LED verde piscando (leitura do cartao); LEDs do conector Ethernet acesos/piscando; cabo nos dois lados e outra porta/cabo do roteador.",
+    "registros": "docs/SEGUNDO_NO.md, docs/PENDENCIAS.md no 1, docs/CHANGELOG.md 58a parte, iniciar/2026-12-19_conversa_omegadrakon.md secao 9, iniciar/ATRIBUICOES.md, txt.txt",
+    "proximo": "Dono confere LEDs/cartao/cabo e avisa; repetir busca na LAN e entrar por ssh od@<ip>."
+  },
   "primeiro_boot_pi_fonte_analisada_2026_12_19": {
     "updated_at": "2026-12-19T11:20:00-03:00",
     "autor": "Freebuff (Buffy)",
