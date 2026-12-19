@@ -178,3 +178,38 @@ em microSD + energia + rede.
 
 **Registros:** `iniciar/session.json` (`duvidas_compra_hd_rasp_2026_12_19`),
 `iniciar/ATRIBUICOES.md`, esta transcrição.
+
+---
+
+## §6 — Compra nº 3 fechada + cartão do Raspberry Pi 3B preparado (55ª parte, 06h05)
+
+**Pedido:** *"pode fechar a compra, o backup fora da casa fazemos dentro do
+telegram"*; *"o rasp está completo com fonte e cartão. assim que chegar em
+casa plugo o cartão no servidor usando um leitor usb, já pode deixar tudo
+preparado para a formatação e instalação do sistema"*; *"o rasp pode fazer
+bem mais do que isso, não deixe ele travado, prepare para que ele possa
+evoluir"*. Autor: **Freebuff (Buffy)**.
+
+**Feito:**
+- `docs/COMPRAS.md` #3 **FECHADA** (⚪): HD Backups serve de mídia; cópia
+  fora da casa pelo Telegram; riscos aceitos: mesma casa e NTFS sem
+  criptografia. Ponteiros no TODO e em `PENDENCIAS.md` atualizados.
+- **Imagem:** `data/pi/2026-12-18-raspios-trixie-arm64-lite.img.xz`
+  (Raspberry Pi OS Lite 64-bit, build oficial 2026-12-18, 557.418.100
+  bytes), sha256 oficial conferido (`f825dceb1d0e…`).
+- **Novo `tools/preparar_cartao_pi.py`:** `--listar` (marca o disco do
+  sistema), `--verificar` (sha256), `--gravar /dev/sdX` (exige USB, recusa o
+  disco do sistema e cartão menor que a imagem, desmonta, `dd` com
+  progresso, e deixa o cartão com SSH ligado + usuário `od` com a senha
+  padrão OD em hash SHA-512). O Pi recebe o SO padrão, sem nada travado —
+  pode evoluir para qualquer coisa em Linux ARM64 (`docs/SEGUNDO_NO.md`).
+- **Provas:** `--verificar` OK; `--listar` → `sda` marcado como disco do
+  sistema, `sdb`/`sdc` USB; `--gravar /dev/sda` recusado; `py_compile` ok.
+  **Gravação real ainda não rodada** (nenhum leitor USB/cartão plugado).
+
+**Próximo passo:** dono pluga o leitor USB → `--listar` → `--gravar /dev/sdX`
+→ cartão no Pi 3 com cabo de rede → `ssh od@<ip>` → depois o vigia.
+
+**Registros:** CHANGELOG 55ª, TODO §Continuidade, `docs/PENDENCIAS.md` nº 1,
+`docs/COMPRAS.md` #3, `docs/SEGUNDO_NO.md`, `session.json`
+(`segundo_no_pi_preparo_2026_12_19`), `ATRIBUICOES.md`, `txt.txt`, Telegram.

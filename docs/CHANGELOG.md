@@ -12,6 +12,32 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.48.1] — Segundo nó: cartão do Raspberry Pi 3B preparado e compra nº 3 fechada (sem bump) 🜄 (2026-12-19, 55ª parte)
+
+**Origem:** ordem do dono (19/12): *"pode fechar a compra, o backup fora da
+casa fazemos dentro do telegram"* e *"o rasp esta completo com fonte e cartão.
+assim que chegar em casa plugo o cartão no servidor usando um leitor usb, já
+pode deixar tudo preparado para a formatação e instalação do sistema"* +
+*"o rasp pode fazer bem mais do que isso, não deixe ele travado, prepare para
+que ele possa evoluir"*. Autor **Freebuff (Buffy)**.
+
+- **Compra nº 3 (mídia off-site) FECHADA** (`docs/COMPRAS.md`): o HD Backups
+  que já é usado serve como mídia; cópia fora da casa pelo Telegram; riscos
+  aceitos e registrados (mesma casa, NTFS sem criptografia). Ponteiros em
+  `docs/ANALISE_SISTEMA_TODO.md` e `docs/PENDENCIAS.md` atualizados.
+- **Imagem do Pi baixada e conferida:** `data/pi/2026-12-18-raspios-trixie-arm64-lite.img.xz`
+  (Raspberry Pi OS Lite 64-bit, build oficial 2026-12-18, 524 MB), SHA-256
+  oficial conferido: `f825dceb1d0e…`.
+- **Novo `tools/preparar_cartao_pi.py`:** `--listar` (mostra discos e marca o
+  disco do sistema), `--verificar` (sha256), `--gravar /dev/sdX` (exige disco
+  USB, recusa o disco do sistema e cartão menor que a imagem, desmonta,
+  grava com `dd`, e deixa o cartão com SSH ligado + usuário `od` com a senha
+  padrão OD). O Pi recebe o SO padrão — **não fica travado** num serviço só:
+  pode evoluir para qualquer coisa em Linux ARM64 (`docs/SEGUNDO_NO.md`).
+- **Provas:** `--verificar` OK; `--listar` mostra `sda` marcado como disco do
+  sistema, `sdb`/`sdc` USB; `--gravar /dev/sda` recusado; `py_compile` ok.
+  A gravação no cartão ainda não foi rodada (o leitor USB não está plugado).
+
 ## [1.48.1] — Vigia da Rede: rastreio de entradas, silêncio de 24h e aviso no reaparecimento (sem bump) 🜄 (2026-12-19, 54ª parte)
 
 **Origem:** ordem do dono (19/12): *"sistema esta me mostrando tres

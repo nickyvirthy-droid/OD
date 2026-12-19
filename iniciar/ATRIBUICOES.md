@@ -9,6 +9,31 @@
 
 ---
 
+## 19/12/2026 (06h05) — Compra nº 3 fechada + cartão do Raspberry Pi 3B preparado (55ª)
+
+**Autor:** Freebuff (Buffy). Ordem do dono: fechar a compra nº 3 (backup fora
+da casa fica no Telegram) e preparar a formatação/instalação do Pi 3B, **sem
+deixá-lo travado** num serviço só.
+
+- `docs/COMPRAS.md` #3 → ⚪ fechada (HD Backups = mídia; riscos aceitos).
+- Imagem Raspberry Pi OS Lite 64-bit (build 2026-12-18) baixada em `data/pi/`
+  e sha256 oficial conferido.
+- **Novo** `tools/preparar_cartao_pi.py` (`--listar`, `--verificar`,
+  `--gravar /dev/sdX`).
+- **Novo** `docs/SEGUNDO_NO.md` (SO padrão, SSH, usuário `od`; o Pi pode
+  evoluir para qualquer serviço Linux ARM64).
+- `docs/ANALISE_SISTEMA_TODO.md` §Continuidade, `docs/PENDENCIAS.md` nº 1,
+  `docs/CHANGELOG.md` 55ª, `iniciar/session.json`
+  (`segundo_no_pi_preparo_2026_12_19`), transcrição 19/12 (§6), `txt.txt`.
+
+**Provas:** `--verificar` OK; `--listar` OK (sda marcado como disco do
+sistema, sdb/sdc USB); `--gravar /dev/sda` recusado; `py_compile` ok.
+Gravação real não rodada (leitor USB não está plugado).
+
+**Estado:** pronto para gravar quando o dono plugar o leitor USB.
+
+---
+
 ## 19/12/2026 (05h50) — Dúvidas do dono: compra nº 3 (HD Backup) e item 1 (segundo nó)
 
 **Autor:** Freebuff (Buffy). Respondido sem mudança de código.
