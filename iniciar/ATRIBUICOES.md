@@ -9,6 +9,31 @@
 
 ---
 
+## 19/12/2026 (05h18) — Retomada por checkpoint: estado verde medido
+
+**Autor:** Freebuff (Buffy). Pedido do dono: *"leia iniciar"* (regra 3).
+Nenhuma mudança de código — leitura, medição e registro.
+
+**Estado medido:** `brief_multi_ia.py` → versão 1.48.1, **HEAD ==
+`origin/master` == `a99077a`**, **árvore limpa**; `od-core`, `od-llm` e
+`od-migracao-temp` active; `/health` (com `X-API-Key`) → `ok=true`,
+`status=up`, **37 checks, 0 não-up**; **`analise/` vazia** (regra 22);
+`txt.txt` (19/12 04:32) só com os resumos das entregas do dia, **sem
+pedido novo do dono**.
+
+**Últimas entregas:** 53ª (as duas páginas de rádio iguais — próxima
+verde, ouvintes laranja) e 54ª (vigia da rede: rastreio de entradas,
+silêncio de 24h, aviso no reaparecimento, MAC aleatorizado; restart do
+`od-core` autorizado, PID 3448951).
+
+**Arquivos:** `iniciar/session.json` (entrada `retomada_2026_12_19_0518`),
+`iniciar/2026-12-19_conversa_omegadrakon.md` (§3), esta entrada.
+
+**Estado:** pronto, nada pela metade. **Próximo passo:** aguardar ordem
+do dono — próxima fase só com ordem dele (regra 26).
+
+---
+
 ## 16/12/2026 (15h45) — Chat (`/chat`): fonte Inter + paleta oficial (páginas do menu)
 
 **Autor:** Freebuff (Buffy). Ordem do dono: seguir as **páginas do menu em

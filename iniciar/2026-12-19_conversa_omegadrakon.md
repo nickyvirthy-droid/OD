@@ -119,3 +119,24 @@ commitado.
 `txt.txt`, Telegram.
 
 **Estado:** entregue; próxima fase só com ordem dele (regra 26).
+
+---
+
+## §3 — Retomada por checkpoint: estado verde medido (05h18)
+
+**Pedido:** dono: *"leia iniciar"* (regra 3). Autor: **Freebuff (Buffy)**.
+Nenhuma mudança de código — leitura, medição e registro.
+
+**Estado medido:** `brief_multi_ia.py` → versão 1.48.1, **HEAD ==
+`origin/master` == `a99077a`**, **árvore limpa**; `od-core`, `od-llm` e
+`od-migracao-temp` active; `/health` (com `X-API-Key`) → `ok=true`,
+`status=up`, **37 checks, 0 não-up**; **`analise/` vazia** (regra 22);
+`txt.txt` (19/12 04:32) sem pedido novo do dono.
+
+**Últimas entregas:** 53ª (rádio: as duas páginas iguais) e 54ª (vigia da
+rede), ambas de OpenCode (MiMo).
+
+**Arquivos:** `iniciar/session.json` (`retomada_2026_12_19_0518`),
+`iniciar/ATRIBUICOES.md`, esta transcrição.
+
+**Estado:** pronto; próximo passo só com ordem do dono (regra 26).
