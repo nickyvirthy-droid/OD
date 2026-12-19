@@ -9,6 +9,21 @@
 
 ---
 
+## 19/12/2026 (05h50) — Dúvidas do dono: compra nº 3 (HD Backup) e item 1 (segundo nó)
+
+**Autor:** Freebuff (Buffy). Respondido sem mudança de código.
+
+- **Compra nº 3:** o HD Backups já é usado pelo `hd_backup.py`, mas a linha
+  ficou aberta por 2 motivos registrados: fica na mesma casa e é NTFS sem
+  criptografia. Medido: o HD **não está plugado** agora (`lsblk`).
+- **Item 1:** o Raspberry Pi 3 Model B do dono **serve** como vigia; o ESP8266
+  fica como sensor. Falta cartão microSD com SO + energia + rede.
+
+**Arquivos:** `iniciar/session.json` (`duvidas_compra_hd_rasp_2026_12_19`),
+transcrição 19/12 (§5), esta entrada. **Estado:** aguardando decisão do dono.
+
+---
+
 ## 19/12/2026 (05h30) — "O que falta fazer": leitura da lista de pendências
 
 **Autor:** Freebuff (Buffy). Pedido do dono: *"o que falta fazer"* (regra 32

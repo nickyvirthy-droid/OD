@@ -158,3 +158,23 @@ suspenso, 3 mídia off-site aberto, 4 rádios LoRa condicionado.
 
 **Registros:** `iniciar/session.json` (`pendencias_2026_12_19`),
 `iniciar/ATRIBUICOES.md`, esta transcrição.
+
+---
+
+## §5 — Dúvidas: compra nº 3 (HD Backup) e item 1 (segundo nó no Raspberry) (05h50)
+
+**Pedido:** *"mídia de backup fora da máquina é o HD Backup que já usamos,
+porque ainda é pendência? o item 1, segundo nó, só depende do Rasp, esse que
+tenho serve?"* Autor: **Freebuff (Buffy)**. Nenhum código alterado.
+
+**Medido:** `core/hd_backup.py` já grava o snapshot no HD Backups
+(`/home/alex/HD_Backups`, NTFS, montagem manual); `lsblk` agora só mostra
+`sdb` Mídia e `sdc` Arquivos — **o HD Backups não está plugado**. O TODO
+(§Continuidade) e `docs/COMPRAS.md` #3 mantêm a compra aberta por 2 motivos:
+o HD fica na mesma casa e não tem criptografia. Segundo nó: o vigia é um
+script Python leve em outro aparelho da LAN; o **Raspberry Pi 3 Model B**
+cadastrado no Homebox em 10/12 (Rasp = vigia, ESP = sensor) serve; falta SO
+em microSD + energia + rede.
+
+**Registros:** `iniciar/session.json` (`duvidas_compra_hd_rasp_2026_12_19`),
+`iniciar/ATRIBUICOES.md`, esta transcrição.
