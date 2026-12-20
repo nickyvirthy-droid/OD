@@ -9,6 +9,25 @@
 
 ---
 
+## 20/12/2026 (19h00) — Conferência: 100/100 tabelas analisadas (92ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"ja olhamos todos os bancos,
+voce disse que tinha 100"*.
+
+- **Conferido:** 10 bancos = **100 tabelas, 421.743 linhas** (importação
+  de 19/12) e **100/100 analisadas** na ordem §1 — `nicky` 1, `pessoal`
+  22, `biblia` 7, `estacao` 1, `computador` 1, `exames` 3, `juridico` 6,
+  `auxiliar` 50, `usuario` 2, `veiculo` 7.
+- **Destino hoje:** **66 no banco** (`biblia`+`exames`+`juridico`+
+  `auxiliar`), **34 em backup** (dumps conferidos em `bancos_retirados/`),
+  **13 `public`** do sistema (fora dos 100). **Banco: 5 schemas, 79
+  tabelas.**
+- **Aberto, só com ordem do dono:** pendência **22** (duplicatas) e
+  **23** (veículos).
+- **Modificados:** `iniciar/session.json`
+  (`conferencia_100_tabelas_2026_12_20`), este livro, transcrição (92ª).
+  Nada alterado no banco, sem código novo.
+
 ## 20/12/2026 (18h30) — `usuario` + `veiculo` para backup; `veiculo` vira pendência (91ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"essas duas tabelas pode

@@ -1,4 +1,12 @@
 {
+  "conferencia_100_tabelas_2026_12_20": {
+    "updated_at": "2026-12-20T19:00:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'ja olhamos todos os bancos, voce disse que tinha 100' - conferencia de cobertura.",
+    "conferido": "Sim - 10 bancos (bancos.txt do cartao) = 100 tabelas / 421.743 linhas importadas em 19/12 (65 com dados, 35 vazias), analisadas 100/100 na ordem §1: nicky 1 (backup 19/12), pessoal 22 (principal unificada em pessoas/users; 21 vazias + schema backup 20/12), biblia 7 (fechado §12), estacao 1 (backup 20/12), computador 1 (backup 20/12), exames 3 (tabela viva), juridico 6 (88a), auxiliar 50 (89a), usuario 2 (90a, backup 20/12), veiculo 7 (90a, backup 20/12 - pendencia 23). Destino: 66 seguem no banco (biblia 7, exames 3, juridico 6, auxiliar 50), 34 em bancos_retirados/ (dumps conferidos), 13 tabelas public sao do sistema atual (fora dos 100). Banco hoje: 5 schemas, 79 tabelas.",
+    "aberto_so_com_ordem": "Pendencia 22 (duplicatas) e 23 (terminar cadastro de veiculos dos carros do dono).",
+    "registro": "iniciar/session.json (este), iniciar/2026-12-19_conversa_omegadrakon.md (92a parte), iniciar/ATRIBUICOES.md."
+  },
   "backup_usuario_veiculo_2026_12_20": {
     "updated_at": "2026-12-20T18:30:00-03:00",
     "autor": "OpenCode (MiMo)",
