@@ -611,3 +611,13 @@ então o vigia do servidor.
 - **Provas:** `psql` (estrutura, chaves/índices, contagens, datas, nulos, vazios, ligação com `public.pessoas`) e `grep` no código.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§15, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.4), `docs/CHANGELOG.md` ([1.49.19]), `iniciar/session.json` (`exames_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `juridico` (`firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`).
+
+## 85ª parte — Retomada por checkpoint: estado verde medido (2026-12-20, 15h41)
+
+- **Autor:** OpenCode (MiMo).
+- **Pedido do dono:** *"leia iniciar"* (regra 3). Nenhuma mudança de código — leitura, medição e registro.
+- **Estado medido:** `brief_multi_ia` → versão 1.48.1, **HEAD == `origin/master` == `a2d76d9`**, **árvore limpa**; `od-core`, `od-llm`, `od-migracao-temp`, `od-vigia-do-pi` e `od-backup-pi.timer` **active**; Pi `od-pi` acessível por SSH (`.210`); **`/home/alex/analise` vazia** (regra 22); `txt.txt` (20/12 15h25) **sem pedido novo** do dono — última linha é a 84ª entrega (`exames`).
+- **`/health` na 1ª leitura (15h38):** `degraded` — único check fora: `latencia` (`health p95=282.6ms`, site p95=1.5ms). **Causa medida:** uma única amostra lenta (282,6 ms) na série de **n=5** da sonda `od-io-probe` (timer de 5 min), onde o p95 é praticamente o máximo; o aquecimento já descartou 1 amostra (38,8 ms). Medição manual: 15 chamadas com **mediana 4,6 ms** (máx 182,7 ms só na 1ª, fria); `journalctl od-core -p err` desde 12h **sem nenhuma entrada**. Rodada da sonda às 15h39: `health p95=11,67 ms` (aquecimento de 242,4 ms descartado) → **`/health` voltou a `ok=true`, `status=up`, 37 checks, 0 fora**. **Transitório e autossolvido** — nenhuma correção necessária; sem código alterado.
+- **Provas:** `brief_multi_ia.py`, `systemctl --user is-active`, `curl /health` (2 leituras + pós-sonda), 15 chamadas cronometradas, `journalctl -p err`, `data/io_monitor.json`, `ssh od@192.168.0.210`.
+- **Modificados:** `iniciar/session.json` (`retomada_2026_12_20_1541`), `iniciar/ATRIBUICOES.md`, esta transcrição.
+- **Estado:** pronto. Próxima da ordem: `juridico` (`firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`) — só com ordem do dono (regra 26).

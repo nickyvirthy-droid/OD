@@ -9,6 +9,28 @@
 
 ---
 
+## 20/12/2026 (15h41) — Retomada por checkpoint: estado verde medido (85ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"leia iniciar"* (regra 3).
+Nenhuma mudança de código — leitura, medição e registro.
+
+- **Estado:** versão 1.48.1, HEAD == `origin/master` == `a2d76d9`, árvore
+  limpa; `od-core`/`od-llm`/`od-migracao-temp`/`od-vigia-do-pi`/
+  `od-backup-pi.timer` active; Pi `od-pi` no ar (SSH `.210`);
+  `/home/alex/analise` vazia (regra 22); `txt.txt` sem pedido novo (última
+  linha = 84ª entrega, `exames`).
+- **`/health`:** 1ª leitura `degraded` (só `latencia`, `health p95=282.6ms`)
+  → causa medida: 1 amostra lenta numa série de n=5 da sonda `od-io-probe`
+  (p95 ≈ máximo); manual com mediana 4,6 ms; journal sem erros; rodada das
+  15h39 devolveu `p95=11.67ms` → **`up`, 37 checks, 0 fora**. Transitório,
+  autossolvido, sem correção.
+
+- **Arquivos:** `iniciar/session.json` (`retomada_2026_12_20_1541`),
+  `iniciar/ATRIBUICOES.md`, transcrição (85ª parte).
+- **Estado:** pronto; próximo passo só com ordem do dono (regra 26):
+  `juridico` (`firma`, `anexo`, `contatoout`, `contatos`, `fone`,
+  `observacoes`).
+
 ## 19/12/2026 (06h05) — Compra nº 3 fechada + cartão do Raspberry Pi 3B preparado (55ª)
 
 **Autor:** Freebuff (Buffy). Ordem do dono: fechar a compra nº 3 (backup fora

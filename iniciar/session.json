@@ -1,4 +1,13 @@
 {
+  "retomada_2026_12_20_1541": {
+    "updated_at": "2026-12-20T15:41:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'leia iniciar' (retomada por checkpoint, regra 3). Nenhuma mudanca de codigo - leitura, medicao e registro.",
+    "estado_medido": "brief_multi_ia: versao 1.48.1, HEAD == origin/master == a2d76d9, arvore limpa. od-core, od-llm, od-migracao-temp, od-vigia-do-pi e od-backup-pi.timer active. Pi od-pi acessivel por ssh (192.168.0.210, hostname od-pi). /home/alex/analise VAZIA (regra 22). txt.txt (20/12 15h25, 43957 B) sem pedido novo do dono - ultima linha e a 84a entrega (exames).",
+    "health": "GET /health (X-API-Key) na 1a leitura 15h38: ok=false, status=degraded, 37 checks, unico fora = latencia ('p95 acima de 250ms - site p95=1.5ms; health p95=282.6ms'). Causa medida: ruido de UMA amostra lenta (282,6 ms) numa serie de n=5 da sonda od-io-probe (timer de 5 min, /etc/systemd/system), onde p95 ~= maximo; aquecimento descartou 1 (38,8 ms). Medicao manual: 15 chamadas com mediana 4,6 ms e max 182,7 ms (1a fria); journal od-core -p err desde 12h sem nenhuma entrada. Rodada da sonda 15h39: health p95=11,67 ms (aquecimento 242,4 ms descartado) -> /health voltou a ok=true, status=up, 37 checks, 0 fora. TRANSITORIO, autossolvido, nenhuma correcao necessaria; sem codigo alterado.",
+    "registro": "iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-19_conversa_omegadrakon.md (85a parte).",
+    "proximo": "juridico: firma, anexo, contatoout, contatos, fone, observacoes (proxima da ordem em docs/BANCOS_RASP_TABELAS.md §1) - so com ordem do dono."
+  },
   "exames_2026_12_20": {
     "updated_at": "2026-12-20T15:25:00-03:00",
     "autor": "Freebuff (Buffy)",
