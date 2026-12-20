@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.20] — Duplicidade no banco medida (2026-12-20, 87ª parte)
+
+**Origem:** dono: *"calma que agora fiquei intrigado, deve ter dados repetidos
+no banco"*, após ver que os 20 exames são do `pessoas.id = 95` (86ª parte).
+Autor **OpenCode (MiMo)**. **Sem mudança de código, sem bump de versão, nada
+alterado no banco** — só medição (regra 5).
+
+- **Varredura de linha inteira** (`md5(row_to_json)`) em **todas as 88
+  tabelas**: **nenhuma** com linha idêntica.
+- **`public.conversation_messages` — duplicata real:** 382 linhas, **115 em
+  56 grupos idênticos** (`user_id`+`profile`+`role`+`content`+`ts`), **59
+  excedentes** (15,4%). **23 trocas duplas coladas** (user, resposta, user,
+  resposta idênticos em sequência) = mesma troca gravada 2×; 1 grupo com 3
+  e 1 com 4 cópias; 7 grupos não-colados; 3 com `llm_used` diferente entre
+  cópias. Por usuário: **alex 55 grupos / 58 excedentes**, teste 1 / 1 —
+  batendo com o dono logado. Causa provável: `add_interaction()` chamado 2×
+  no mesmo turno (os dois pontos do orquestrador, `_record_terminal` e
+  `_post_process`, estão em caminhos distintos — **causa ainda não fechada**).
+- **`public.pessoas` — 2 pares duplicados:** `alex` (id 1 `conta` × 105
+  `pessoal`) e `teste` (id 2 `conta` × 107 `pessoal`) — mesmo titular em duas
+  origens. **Falsos positivos:** `EDUARDO` 57/81 e `ROBERTO` 21/30 são
+  pessoas **diferentes** (matrícula e posto distintos — o `nome` do efetivo é
+  só o primeiro nome). 0 e-mails, 0 CPFs e 0 matrículas repetidos.
+- **`llm_cache` NÃO é duplicata:** `make_key()` = `sha256(normalizado +
+  perfil)` (`memory/cache.py:167`) — "bom dia" com 7 chaves são 7 perfis.
+- **`registry_chat` NÃO é duplicata:** `NV-SJ-2026-0003` 2× são as duas
+  mensagens (pergunta/resposta) de uma conversa sobre a mesma peça.
+- **Limpos:** `biblia` (só os 2 versículos conhecidos da Basic English —
+  Salmos 76:1 e João 1:38; livros/versões/estudos sem repetição),
+  `exames` (datas repetidas entre as 3 tabelas = exames diferentes no mesmo
+  dia), `auxiliar`/`juridico`/`usuario`/`veiculo` (0 valores de chave
+  repetidos), `sessions` (25 tokens distintos).
+- **Destino:** pendência **nº 22** em `docs/PENDENCIAS.md` — o dono vai
+  verificar mais pra frente.
+
 ## [1.49.19] — `exames` analisadas (2026-12-20, 84ª parte)
 
 **Origem:** dono: *"pode analisar exames. esse é um banco com meus exames

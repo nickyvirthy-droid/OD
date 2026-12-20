@@ -630,3 +630,19 @@ então o vigia do servidor.
 - **Provas:** `psql` (`\d public.pessoas`, `SELECT ... WHERE id = 95`, contagem dos 3 grupos de exames por `nome = 95`).
 - **Modificados:** `iniciar/session.json` (`exames_titular_id95_2026_12_20`), `iniciar/ATRIBUICOES.md`, esta transcrição.
 - **Estado:** respondido; nada alterado no banco. Próxima da ordem: `juridico`.
+
+## 87ª parte — Suspeita de dados repetidos: varredura completa do banco (2026-12-20, 16h20)
+
+- **Autor:** OpenCode (MiMo).
+- **Pedido do dono:** *"calma que agora fiquei intrigado, deve ter dados repetidos no banco"* (depois de ver, na 86ª, que os 20 exames são do `pessoas.id = 95`).
+- **Medido (regra 5, nada alterado):**
+  - **Varredura de linha inteira** (`md5(row_to_json)`) em **todas as 88 tabelas**: **nenhuma** com linha idêntica.
+  - **`public.conversation_messages` — duplicata real:** 382 linhas, **115 em 56 grupos idênticos**, **59 excedentes** (15,4%). **23 trocas duplas coladas** (user/resposta/user/resposta idênticos em sequência = mesma troca gravada 2×); 1 grupo com 3 cópias, 1 com 4; 7 não-colados; 3 com `llm_used` diferente. **Por usuário: alex 55 grupos / 58 excedentes, teste 1 / 1** — o do dono logado aparece mesmo como `alex`. `add_interaction()` grava user e resposta com o **mesmo `now`** (projeto, não bug); os dois pontos de gravação do orquestrador (`_record_terminal` linha 3911, `_post_process` linha 4006) estão em caminhos distintos — **causa da gravação dupla ainda não fechada**.
+  - **`public.pessoas`:** 2 pares duplicados — `alex` (id 1 `conta` × 105 `pessoal`) e `teste` (id 2 `conta` × 107 `pessoal`). **Falsos positivos:** `EDUARDO` 57/81 e `ROBERTO` 21/30 são pessoas **diferentes** (matrícula e posto distintos; o `nome` do efetivo é só o primeiro nome). 0 e-mails, 0 CPFs, 0 matrículas repetidos.
+  - **`llm_cache` não é duplicata:** `make_key()` = `sha256(normalizado + perfil)` (`memory/cache.py:167`) — "bom dia" com 7 chaves são 7 perfis.
+  - **`registry_chat` não é duplicata:** `NV-SJ-2026-0003` 2× são as duas mensagens (pergunta/resposta) de uma conversa sobre a mesma peça.
+  - **Limpos:** `biblia` (só os 2 versículos conhecidos da Basic English: Salmos 76:1 e João 1:38; livros/versões/estudos sem repetição), `exames` (datas repetidas entre as 3 tabelas = exames diferentes no mesmo dia), `auxiliar`/`juridico`/`usuario`/`veiculo` (0 valores de chave repetidos), `sessions` (25 tokens distintos).
+- **Decisão do dono:** *"vou precisar verificar isso mais pra frente porque eu sou usuário logado, dever aparecer como alex"* → pendência **nº 22** em `docs/PENDENCIAS.md` (abertas 11 → 12), no fim da fila.
+- **Provas:** `psql` (bloco `DO` com `md5(row_to_json)`, agrupamentos por chave natural, contagens por usuário, sequência de ids 1190–1210), leitura de `memory/history.py`, `memory/cache.py` e `core/orchestrator.py`.
+- **Modificados:** `docs/PENDENCIAS.md` (nº 22), `docs/CHANGELOG.md` ([1.49.20], sem bump), `iniciar/session.json` (`duplicidade_banco_2026_12_20`), `iniciar/ATRIBUICOES.md`, esta transcrição.
+- **Estado:** diagnóstico entregue; **nada alterado no banco, sem mudança de código, testes não rodaram**. Próxima da ordem: `juridico`.

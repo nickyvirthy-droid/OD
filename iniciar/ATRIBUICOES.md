@@ -9,6 +9,33 @@
 
 ---
 
+## 20/12/2026 (16h20) — Suspeita de dados repetidos: varredura completa do banco (87ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"deve ter dados repetidos no
+banco"*; depois adiou: *"vou precisar verificar isso mais pra frente porque
+eu sou usuário logado, dever aparecer como alex"*.
+
+- **Medido (nada alterado):** varredura `md5(row_to_json)` nas **88 tabelas**
+  → nenhuma linha idêntica. Duplicata real em **`conversation_messages`**:
+  59 excedentes em 56 grupos (23 trocas duplas coladas = mesma troca gravada
+  2×); por usuário **alex 55 grupos / teste 1**. `pessoas`: 2 pares
+  (conta × pessoal: `alex` 1/105, `teste` 2/107); `EDUARDO`/`ROBERTO` são
+  pessoas diferentes (falso positivo do primeiro nome). `llm_cache` é por
+  projeto (chave inclui perfil, `memory/cache.py:167`); `registry_chat` é
+  conversa por peça; `biblia` só os 2 versículos conhecidos; `exames`,
+  `auxiliar`, `juridico`, `usuario`, `veiculo`, `sessions` limpos.
+- **Causa da gravação dupla:** `add_interaction()` usa o mesmo `now` para os
+  dois (projeto); os dois pontos do orquestrador estão em caminhos distintos
+  — **não fechada**.
+- **Provas:** `psql` (bloco `DO`, agrupamentos por chave natural, sequência
+  de ids 1190–1210), leitura de `memory/history.py`, `memory/cache.py`,
+  `core/orchestrator.py`.
+- **Modificados:** `docs/PENDENCIAS.md` (nº 22, abertas 11 → 12),
+  `docs/CHANGELOG.md` ([1.49.20], sem bump), `iniciar/session.json`
+  (`duplicidade_banco_2026_12_20`), transcrição (87ª), este livro.
+- **Estado:** diagnóstico entregue, sem mudança de código. Pendência nº 22
+  espera o dono. Próxima da ordem: `juridico`.
+
 ## 20/12/2026 (15h52) — Titular dos exames (`pessoas.id = 95`) identificado (86ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"me mostre quem é"* (o id 95

@@ -10,7 +10,7 @@
 > **O que não entra aqui:** compra (regra 31 → `docs/COMPRAS.md`) e o que já
 > foi fechado. O detalhe técnico de cada linha continua no TODO, seção indicada.
 
-## Abertas (11)
+## Abertas (12)
 
 > **Ordem de execução (13/12):** por antiguidade, com **duas exceções do
 > dono**: nº 1 (vigia) e nº 5 (WhatsApp/Meta) vão **para o fim da fila** —
@@ -34,6 +34,9 @@
 > o schema `estacao` foi retirado para backup.
 > **nº 21 (20/12):** **Medir velocidade da internet** — possibilidade futura;
 > o sistema não mede hoje e o schema `computador` foi retirado para backup.
+> **nº 22 (20/12):** **Dados repetidos no banco** — medição feita a pedido do
+> dono (*"deve ter dados repetidos no banco"*); ele adiou a verificação
+> (*"vou precisar verificar isso mais pra frente"*), fica no fim da fila.
 
 | # | Entrou em | Pendência | Tipo | Onde está o detalhe |
 |---|---|---|---|---|
@@ -78,6 +81,8 @@
 | 20 | 20/12 | **Estação meteorológica — recriar do zero no futuro** com os campos certos (schema `estacao` antigo retirado para backup) | decisão do dono | TODO §9 (item "Estação meteorológica — recriar do zero no futuro") |
 
 | 21 | 20/12 | **Medir velocidade da internet (possibilidade futura)** — o sistema não faz essa medição hoje (só inventário da LAN e latência de serviços locais); schema `computador` antigo retirado para backup | decisão do dono (só com ordem) | TODO §9 (item "Medir velocidade da internet — possibilidade futura") |
+
+| 22 | 20/12 | **Dados repetidos no banco — verificação do dono adiada**: medido hoje, `public.conversation_messages` tem **59 linhas excedentes** (56 grupos iguais; 23 trocas duplas coladas = mesma troca gravada 2×) e `public.pessoas` tem **2 pares duplicados** (conta × pessoal: `alex` 1/105 e `teste` 2/107). Resto do banco limpo (0 linhas idênticas, 0 e-mail/CPF/matícula repetido, `llm_cache` por projeto = chave por perfil, 2 versículos duplicados já conhecidos na Basic English). Dono: *"vou precisar verificar isso mais pra frente porque eu sou usuário logado, dever aparecer como alex"* | decisão do dono (verificar) | CHANGELOG [1.49.20]; `iniciar/session.json` (`duplicidade_banco_2026_12_20`) |
 
 ## Como manter
 

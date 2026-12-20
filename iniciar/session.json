@@ -1,4 +1,13 @@
 {
+  "duplicidade_banco_2026_12_20": {
+    "updated_at": "2026-12-20T16:20:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'calma que agora fiquei intrigado, deve ter dados repetidos no banco' (apos ver que os 20 exames sao do pessoas.id 95, que e ele); depois: 'vou precisar verificar isso mais pra frente porque eu sou usuario logado, dever aparecer como alex'.",
+    "medido": "Varredura md5(row_to_json) em todas as 88 tabelas: NENHUMA linha identica. Achados: (1) public.conversation_messages - 382 linhas, 115 em 56 grupos identicos (user_id+profile+role+content+ts), 59 excedentes (15,4%); 23 trocas duplas coladas (user/resposta/user/resposta identicos em sequencia = mesma troca gravada 2x), 1 grupo com 3 e 1 com 4 copias, 7 nao-colados, 3 com llm_used diferente; por usuario: alex 55 grupos/58 excedentes, teste 1/1 - confirma que o do dono logado aparece como alex. add_interaction() usa o MESMO now para user e assistant (projeto, nao bug); os 2 pontos de gravacao no orquestrador (_record_terminal linha 3911 e _post_process linha 4006) estao em caminhos distintos - causa da gravacao dupla AINDA NAO FECHADA. (2) public.pessoas - 2 pares duplicados: alex (id 1 conta x 105 pessoal) e teste (id 2 conta x 107 pessoal); falsos positivos EDUARDO 57/81 e ROBERTO 21/30 (matricula/posto diferentes = pessoas diferentes, nome so tem primeiro nome); 0 emails, 0 CPFs, 0 matriculas repetidos. (3) llm_cache NAO e duplicata: make_key = sha256(normalizado + perfil) em memory/cache.py:167 - 'bom dia' com 7 chaves sao 7 perfis. (4) registry_chat NAO e duplicata: NV-SJ-2026-0003 2x sao as 2 mensagens (pergunta/resposta) de uma conversa sobre a mesma peca. Limpos: biblia (so os 2 versiculos conhecidos da Basic English: Salmos 76:1 e Joao 1:38; livros/versoes/estudos sem repeticao), exames (datas repetidas entre as 3 tabelas = exames diferentes no mesmo dia), auxiliar/juridico/usuario/veiculo (0 valores de chave repetidos), sessions (25 tokens distintos).",
+    "decisao_dono": "Adiou a verificacao: 'vou precisar verificar isso mais pra frente porque eu sou usuario logado, dever aparecer como alex'.",
+    "registro": "docs/PENDENCIAS.md no 22 (abertas 11->12), docs/CHANGELOG.md [1.49.20], iniciar/session.json (este), iniciar/2026-12-19_conversa_omegadrakon.md (87a parte), iniciar/ATRIBUICOES.md.",
+    "proximo": "juridico: firma, anexo, contatoout, contatos, fone, observacoes (proxima da ordem §1) - so com ordem do dono. Duplicatas: pendencia 22, espera o dono."
+  },
   "exames_titular_id95_2026_12_20": {
     "updated_at": "2026-12-20T15:52:00-03:00",
     "autor": "OpenCode (MiMo)",
