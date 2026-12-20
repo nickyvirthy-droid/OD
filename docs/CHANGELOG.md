@@ -12,6 +12,23 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.17] — `computador.internet` analisada (2026-12-20, 82ª parte)
+
+**Origem:** dono: *"prossiga"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código e sem alterar o banco.
+
+- `computador.internet`: **2.457 testes**, de 14/03/2021 a 12/06/2021;
+  6 colunas todas NOT NULL, `id` identidade PK; só PK, sem unique/FK/índice;
+  0 nulos e 0 duplicatas de `datahora`; sequência em 2.457.
+- Unidades confirmadas no código legado `SpeedMonitor/speed.py`: ping em ms,
+  download/upload em Mbps, perdido em %. Faixas: download 0,91–94,80 (média
+  88,50), upload 1,10–76,63 (57,45), ping 0,71–46,79 (6,54), perdido
+  0–25,70 % (0,30). Mediana de ~1 h entre testes; 7 buracos > 2 h (2 > 1 dia).
+- Upload sobe de ~29 (março) para ~73 Mbps (maio/junho); download estável.
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §14 (Tabela 11) e §1;
+  `docs/BANCOS_RASP_ANALISE.md` §2.3; sessão, transcrição e atribuições.
+  Próxima da ordem: `exames` (`Hemograma`, `Sangue`, `UrinaT1`).
+
 ## [1.49.16] — Schema `estacao` retirado para backup; recriar do zero no TODO (2026-12-20, 81ª parte)
 
 **Origem:** dono: *"estação está desativado no momento, coloque no TODO

@@ -584,3 +584,12 @@ então o vigia do servidor.
 - **Provas:** `pg_dump`/`zcat` (estrutura e linhas), `psql` (DROP e contagem), `grep` (sem uso no código).
 - **Modificados:** `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`, `docs/BANCOS_RASP_TABELAS.md` (§13, §1), `docs/BANCOS_RASP_ANALISE.md` (panorama, §2.2), `docs/CHANGELOG.md` ([1.49.16]), `iniciar/session.json` (`estacao_backup_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `computador.internet`.
+
+## 82ª parte — `computador.internet` analisada (2026-12-20, 15h00)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"prossiga"*.
+- **Feito:** SQL `computador.internet`: 2.457 testes, de 14/03/2021 21:00:27 a 12/06/2021 16:30:21 (91 dias); 6 colunas todas NOT NULL (`id` integer identidade PK, `datahora` timestamp padrão `CURRENT_TIMESTAMP`, `download`/`upload`/`ping`/`perdido` real); só PK, sem UNIQUE/FK/outro índice; sequência em 2.457 = maior id; ids 1–2.457 sem buraco; 0 nulos e 0 duplicatas de `datahora`. Unidades confirmadas no código legado `home_alex/Alex/SpeedMonitor/speed.py` (`/usr/bin/speedtest`): ping em ms, download e upload em Mbps, perdido em % (Loss). Horário: maioria às :30 (1.982), :15 159, :00 152, :45 160; mediana de ~1 h (3.599 s), mín 7 min 10 s, máx 4 d 22 h 28 min; 7 buracos > 2 h (2 > 1 dia: 26/03 e 11/04/2021). Médias por mês (testes/dl/up/ping/perd): mar 768 / 85,8 / 29,4 / 7,4 / 0,3; abr 671 / 88,4 / 66,4 / 6,6 / 0,4; mai 738 / 91,7 / 72,6 / 6,5 / 0,4; jun 280 / 87,5 / 73,1 / 4,0 / 0,0. Faixas: download 0,91–94,80 (média 88,50), upload 1,10–76,63 (57,45), ping 0,71–46,79 (6,54), perdido 0,00–25,70 % (0,30); perdido=0 em 2.036 linhas; outliers: 8 download < 10 Mbps, 2 upload < 5 Mbps, 157 ping > 30 ms. Nada alterado no banco.
+- **Provas:** `psql` (estrutura, chaves/índices, nulos, faixas, por mês, intervalos, extremos, sequência) e leitura do `speed.py` legado.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§14, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.3), `docs/CHANGELOG.md` ([1.49.17]), `iniciar/session.json` (`computador_internet_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `exames` (`Hemograma`, `Sangue`, `UrinaT1`).

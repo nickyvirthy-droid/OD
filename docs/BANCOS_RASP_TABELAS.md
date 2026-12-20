@@ -49,9 +49,8 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
    `testamentos`, `autor`, `grupo`, `estudo` e `versiculos` (analisadas; ver
    §11 e o fechamento do schema em §12)
 4. `estacao.dados` — analisada (ver §13) e **retirada para backup em 20/12** (dono: estação desativada; recriar do zero no futuro)
-5. `computador.internet` (próxima)
-5. `computador.internet`
-6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
+5. `computador.internet` — analisada (ver §14)
+6. `exames`: `Hemograma`, `Sangue`, `UrinaT1` (próxima)
 7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`
 8. `pessoal`: as 21 tabelas restantes (vazias) — retiradas junto com o schema `pessoal` em 20/12 (backup)
 9. `auxiliar`: as 50 tabelas de domínio (em ordem alfabética)
@@ -761,3 +760,54 @@ CASCADE` no PostgreSQL. Banco agora com **8 schemas importados e 89 tabelas**.
 O TODO guarda a recriação do zero (item "Estação meteorológica — recriar do
 zero no futuro") e `docs/PENDENCIAS.md` nº 20. Próxima da ordem (§1):
 `computador.internet`.
+
+---
+
+## 14. Tabela 11 — `computador.internet` (20/12/2026)
+
+**Estrutura:** 6 colunas, todas NOT NULL: `id` integer (identidade, PK
+`internet_pkey`), `datahora` timestamp (padrão `CURRENT_TIMESTAMP`),
+`download`, `upload`, `ping` e `perdido` (as 4 `real`). Só a PK; sem UNIQUE,
+sem FK, sem outro índice. Sequência `computador.internet_id_seq` em 2.457
+(igual ao maior `id`); ids 1–2.457 sem buraco.
+
+**Origem:** código legado `home_alex/Alex/SpeedMonitor/speed.py` (no cartão):
+roda `/usr/bin/speedtest`, lê Latency/Download/Upload/Loss e grava sem
+`datahora` (o banco preenche). **Unidades pelo código:** `ping` em ms,
+`download`/`upload` em Mbps e `perdido` em %. (O arquivo legado tem senha do
+MySQL antigo; não reproduzida.)
+
+- **2.457 testes**, de **14/03/2021 21:00:27 a 12/06/2021 16:30:21**
+  (91 dias). **0 nulos**, **0 duplicatas** de `datahora`.
+- **Horário:** a maioria às :30 (1.982 linhas); :15 159, :00 152 e :45 160.
+  Intervalo mediano **3.599 s (~1 h)**; mínimo 7 min 10 s, máximo
+  **4 dias 22 h 28 min** (até 26/03/2021). 7 buracos > 2 h, 2 > 1 dia
+  (26/03 e 11/04/2021); 0 intervalos não positivos.
+- **Por mês** (testes · download · upload · ping · perdido — médias):
+
+| Mês | Testes | Download | Upload | Ping | Perdido |
+|---|---:|---:|---:|---:|---:|
+| 2021-03 | 768 | 85,8 | 29,4 | 7,4 | 0,3 |
+| 2021-04 | 671 | 88,4 | 66,4 | 6,6 | 0,4 |
+| 2021-05 | 738 | 91,7 | 72,6 | 6,5 | 0,4 |
+| 2021-06 | 280 | 87,5 | 73,1 | 4,0 | 0,0 |
+
+**Faixas (mín / méd / máx):**
+
+| Coluna | Mín | Méd | Máx |
+|---|---:|---:|---:|
+| `download` (Mbps) | 0,91 | 88,50 | 94,80 |
+| `upload` (Mbps) | 1,10 | 57,45 | 76,63 |
+| `ping` (ms) | 0,71 | 6,54 | 46,79 |
+| `perdido` (%) | 0,00 | 0,30 | 25,70 |
+
+- **Sem zeros** em download, upload e ping. `perdido=0` em 2.036 linhas;
+  421 > 0 e 13 > 5 %.
+- **Pontos fora do padrão:** 8 testes com download < 10 Mbps (mínimo 0,91 em
+  30/03/2021), 2 com upload < 5 Mbps e 157 com ping > 30 ms.
+- **Tendência:** download estável (~86–92 Mbps); **upload sobe de ~29
+  (março) para ~73 Mbps (maio/junho)**; ping cai de 7,4 para 4,0 ms.
+- O sistema (`public`) não tem tabela de teste de velocidade nem referência a
+  `computador`; só `tools/importar_bancos_rasp.py` cita o schema. Serve como
+  histórico. **Nada foi alterado no banco.** Próxima da ordem (§1):
+  `exames` (`Hemograma`, `Sangue`, `UrinaT1`).

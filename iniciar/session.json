@@ -1,4 +1,12 @@
 {
+  "computador_internet_2026_12_20": {
+    "updated_at": "2026-12-20T15:00:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'prossiga' (proxima da ordem: computador.internet).",
+    "feito": "SQL computador.internet: 2457 linhas, 6 colunas todas NOT NULL (id integer identidade PK; datahora timestamp default CURRENT_TIMESTAMP; download, upload, ping, perdido real); so PK internet_pkey, sem UNIQUE/FK/outro indice; sequencia computador.internet_id_seq em 2457 = max id; ids 1-2457 sem buraco. 14/03/2021 21:00:27 a 12/06/2021 16:30:21 (91 dias); 0 nulos; 0 duplicatas de datahora. Unidades confirmadas no codigo legado home_alex/Alex/SpeedMonitor/speed.py (/usr/bin/speedtest): ping em ms, download e upload em Mbps, perdido em %% (Loss); grava sem datahora (default do banco). Horario: maioria as :30 (1982), :15 159, :00 152, :45 160; intervalo mediano 3599 s (~1 h), min 7m10s, max 4d22h28m (ate 26/03/2021); 7 buracos >2h, 2 >1 dia (26/03 e 11/04/2021); 0 nao positivos. Por mes: 2021-03 768 testes (dl 85.8, up 29.4, ping 7.4, perd 0.3); 2021-04 671 (88.4, 66.4, 6.6, 0.4); 2021-05 738 (91.7, 72.6, 6.5, 0.4); 2021-06 280 (87.5, 73.1, 4.0, 0.0). Faixas: download 0.91-94.80 (med 88.50), upload 1.10-76.63 (57.45), ping 0.71-46.79 (6.54), perdido 0.00-25.70 (0.30). Sem zeros em dl/up/ping; perdido=0 em 2036, >0 em 421, >5 em 13. Outliers: 8 download <10 Mbps (min 0.91 em 30/03/2021), 2 upload <5 Mbps, 157 ping >30 ms. Tendencia: download estavel (~86-92); upload sobe de ~29 para ~73 Mbps; ping cai de 7.4 para 4.0 ms. public nao tem tabela de velocidade nem referencia; so tools/importar_bancos_rasp.py cita o schema. Nada alterado no banco. O arquivo legado tem senha antiga do MySQL, nao reproduzida.",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §14 (Tabela 11) e §1; docs/BANCOS_RASP_ANALISE.md §2.3; CHANGELOG [1.49.17] (82a parte); sessao, transcricao, ATRIBUICOES, txt.txt.",
+    "proximo": "exames: Hemograma, Sangue, UrinaT1 (proxima da ordem §1)."
+  },
   "estacao_backup_2026_12_20": {
     "updated_at": "2026-12-20T14:45:00-03:00",
     "autor": "Freebuff (Buffy)",

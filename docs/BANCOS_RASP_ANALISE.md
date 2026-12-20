@@ -84,6 +84,13 @@
 - Não há coleta nova desde março/2024. Não há outro sensor.
 
 ### 2.3 `computador` — histórico de testes de internet
+
+> **Conferido em 20/12/2026 (tabela por tabela, 82ª parte):** `computador.internet`
+> tem 6 colunas NOT NULL, só PK `id` (ids 1–2.457, sequência em 2.457), sem
+> UNIQUE/FK/outro índice; 0 nulos e 0 duplicatas de `datahora`. Unidades
+> confirmadas no código legado `SpeedMonitor/speed.py`: ping em ms, download
+> e upload em Mbps, perdido em %. Mediana de ~1 h entre testes; 7 buracos
+> > 2 h (2 > 1 dia). Ver `docs/BANCOS_RASP_TABELAS.md` §14.
 - 2.457 testes de **14/03/2021 a 12/06/2021** (~3 meses). Campos: `datahora`,
   `download`, `upload`, `ping`, `perdido` (unidades provavelmente Mbps/ms/%,
   não documentadas).

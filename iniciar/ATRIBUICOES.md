@@ -8856,3 +8856,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Provas:** `pg_dump`/`zcat` (estrutura e 14.497 linhas no COPY), `psql` (`DROP SCHEMA`, 8 schemas, 89 tabelas), `grep` (sem uso no código).
 - **Modificados:** `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`, `docs/BANCOS_RASP_TABELAS.md` (§13, §1), `docs/BANCOS_RASP_ANALISE.md` (panorama, §2.2), `docs/CHANGELOG.md` ([1.49.16]), `iniciar/session.json` (`estacao_backup_2026_12_20`), transcrição (81ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima da ordem: `computador.internet`.
+
+## 82ª parte — `computador.internet` analisada (2026-12-20, 15h00)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"prossiga"*.
+- **Feito:** `computador.internet` tem 2.457 testes, de 14/03/2021 a 12/06/2021; 6 colunas todas NOT NULL (`id` integer identidade PK, `datahora` timestamp, `download`/`upload`/`ping`/`perdido` real); só PK, sem UNIQUE/FK/índice; sequência em 2.457; 0 nulos e 0 duplicatas de `datahora`. Unidades confirmadas no código legado `SpeedMonitor/speed.py`: ping em ms, download/upload em Mbps, perdido em %. Faixas: download 0,91–94,80 (média 88,50), upload 1,10–76,63 (57,45), ping 0,71–46,79 (6,54), perdido 0–25,70 % (0,30); mediana de ~1 h entre testes, 7 buracos > 2 h (2 > 1 dia); upload sobe de ~29 para ~73 Mbps. Nada alterado no banco.
+- **Provas:** `psql` (`\d`, `pg_constraint`/`pg_indexes`, nulos, faixas, por mês, intervalos, extremos, sequência), leitura do `speed.py` legado.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§14 Tabela 11, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.3), `docs/CHANGELOG.md` ([1.49.17]), `iniciar/session.json` (`computador_internet_2026_12_20`), transcrição (82ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima da ordem: `exames` (`Hemograma`, `Sangue`, `UrinaT1`).
