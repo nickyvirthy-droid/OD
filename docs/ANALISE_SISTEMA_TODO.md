@@ -2578,8 +2578,13 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       nó).       **Estado:** ideia anotada a pedido do dono; discutir as
       possibilidades antes de qualquer implementação.
 
-- [ ] **Vigia no segundo nó (Raspberry Pi 3B): primeiro serviço do cartão
-      novo** — depois do primeiro boot, instalar o serviço pequeno que checa
+- [x] **Vigia no segundo nó (Raspberry Pi 3B): primeiro serviço do cartão
+      novo** — **ENTREGUE 20/12 (70ª parte):** `od-vigia.service` no Pi
+      (`/opt/od-vigia/vigia.py`, fonte em `tools/monitor/vigia_pi.py`, unit
+      `tools/monitor/od-vigia.service`); testa `http://192.168.0.205:8000/` a
+      cada 60 s, avisa por Telegram e ntfy após 3 falhas seguidas (repete a
+      cada 30 min) e avisa na volta; 6 testes em `tests/test_vigia_pi.py`.
+      Antes: instalar o serviço pequeno que checa
       o servidor e avisa pelo `ntfy`/Telegram quando ele cai. **Prós:** fecha
       a parte "segundo nó de verdade" da pendência nº 1; o Pi já está com
       o SO novo gravado; base de leitura em

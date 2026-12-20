@@ -189,3 +189,16 @@ as melhorias aplicadas no novo nó:
   `unattended-upgrades` instalados; fuso `America/Sao_Paulo`;
   `vcgencmd get_throttled` = `0x0` (fonte SEMP ok em repouso).
 - **Falta:** instalar o vigia do servidor no Pi.
+
+## Vigia do servidor (70ª parte, 20/12/2026)
+
+- **Arquivos no projeto:** `tools/monitor/vigia_pi.py` (fonte) e
+  `tools/monitor/od-vigia.service` (unit systemd).
+- **No Pi:** `/opt/od-vigia/vigia.py`, `/etc/od-vigia/vigia.env` (600 root:
+  Telegram + ntfy + URL), `/etc/systemd/system/od-vigia.service`
+  (`enabled`, `active`, `Restart=always`).
+- **O que faz:** testa `http://192.168.0.205:8000/` a cada 60 s; após 3
+  falhas seguidas avisa por Telegram e ntfy; repete a cada 30 min enquanto o
+  servidor estiver fora; avisa quando volta com a duração.
+- **Teste:** `sudo python3 /opt/od-vigia/vigia.py --teste` → `health ... ok`,
+  `telegram=ok ntfy=ok`; `tests/test_vigia_pi.py` 6/6.

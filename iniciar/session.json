@@ -1,4 +1,12 @@
 {
+  "vigia_pi_2026_12_20": {
+    "updated_at": "2026-12-20T12:05:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'instale' (vigia do servidor no Pi).",
+    "feito": "Criado tools/monitor/vigia_pi.py (stdlib): testa http://192.168.0.205:8000/ a cada 60 s; apos 3 falhas seguidas avisa por Telegram e ntfy; repete a cada 30 min enquanto fora; avisa na volta com duracao; modo --teste. Unit tools/monitor/od-vigia.service. Instalado no Pi (od-pi): /opt/od-vigia/vigia.py, /etc/od-vigia/vigia.env (600 root, com TELEGRAM_BOT_TOKEN, OD_TELEGRAM_ADMINS, OD_NTFY_URL/TOPIC/TOKEN e OD_VIGIA_URL), /etc/systemd/system/od-vigia.service; enable --now; testes em tests/test_vigia_pi.py.",
+    "provas": "pytest tests/test_vigia_pi.py: 6 passed; systemctl is-active/is-enabled: active/enabled; journalctl mostra 'vigia iniciado: url=http://192.168.0.205:8000/ intervalo=60s falhas=3'; --teste: 'health ... ok', 'telegram=ok ntfy=ok'.",
+    "estado": "Vigia rodando no Pi. A decisao sobre desligar senha no SSH fica com o dono (chave ja instalada). Proxima tabela: biblia.versoes."
+  },
   "pi_atualizado_hostname_2026_12_20": {
     "updated_at": "2026-12-20T11:50:00-03:00",
     "autor": "Freebuff (Buffy)",

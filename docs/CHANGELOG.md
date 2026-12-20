@@ -12,6 +12,31 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.5] — Vigia do servidor instalado no Pi (`od-vigia.service`) (2026-12-20, 70ª parte)
+
+**Origem:** dono: *"instale"* (o vigia do servidor no Pi, combinado na 69ª
+parte). Autor **Freebuff (Buffy)**.
+
+- **Código:** `tools/monitor/vigia_pi.py` (só biblioteca padrão): testa
+  `http://192.168.0.205:8000/` a cada 60 s; após 3 falhas seguidas avisa por
+  Telegram (externo) e ntfy (LAN, best-effort); repete o aviso a cada 30 min
+  enquanto o servidor estiver fora; avisa quando volta com a duração. Modo
+  `--teste` confere o health e manda um aviso de teste.
+- **Serviço:** `tools/monitor/od-vigia.service` → instalado no Pi como
+  `/etc/systemd/system/od-vigia.service` (User=od, Restart=always,
+  EnvironmentFile `/etc/od-vigia/vigia.env` 600 root com Telegram/ntfy).
+  Script em `/opt/od-vigia/vigia.py`.
+- **Provas:** `tests/test_vigia_pi.py` 6/6 passaram; no Pi o serviço está
+  `active`/`enabled`; `journalctl -u od-vigia` mostra `vigia iniciado:
+  url=http://192.168.0.205:8000/ intervalo=60s falhas=3`; `--teste` →
+  `health ... ok`, `telegram=ok ntfy=ok`.
+- **Registros:** `docs/PENDENCIAS.md` (nº 1), `docs/ANALISE_SISTEMA_TODO.md`
+  (backlog), `docs/SEGUNDO_NO.md`, `iniciar/session.json`
+  (`vigia_pi_2026_12_20`), `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-19_conversa_omegadrakon.md` (§21), `txt.txt`.
+- **Próximo:** decisão aberta do dono sobre desligar senha no SSH (a chave já
+  está instalada); depois `biblia.versoes`.
+
 ## [1.49.4] — Pi atualizado, nome `od-pi`, prompt de senha mantido (2026-12-20, 69ª parte)
 
 **Origem:** dono pediu *"deixe o prompt para impedir acesso de estranhos, faça

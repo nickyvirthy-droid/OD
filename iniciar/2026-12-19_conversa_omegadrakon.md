@@ -456,3 +456,13 @@ então o vigia do servidor.
 - **Modificados:** `docs/CHANGELOG.md` (69ª parte), `docs/SEGUNDO_NO.md`, `iniciar/session.json` (`pi_atualizado_hostname_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§20), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Intenção e prova:** deixar o nó atualizado e seguro, mantendo o login por senha na tela. Sem código novo; testes do projeto não rodaram.
 - **Estado:** Pi pronto. Próximo: vigia do servidor no Pi; depois `biblia.versoes`.
+
+## 70ª parte — Vigia do servidor instalado no Pi (2026-12-20, 12h05)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"instale"* (o vigia do servidor no Pi).
+- **Feito:** `tools/monitor/vigia_pi.py` (só stdlib) — testa `http://192.168.0.205:8000/` a cada 60 s; após 3 falhas seguidas avisa por Telegram (externo) e ntfy (LAN, best-effort); repete a cada 30 min enquanto fora; avisa quando volta com a duração; modo `--teste`. Unit `tools/monitor/od-vigia.service`. No `od-pi`: `/opt/od-vigia/vigia.py`, `/etc/od-vigia/vigia.env` (600 root, com credenciais Telegram/ntfy copiadas do `.env`, nunca impressas) e `/etc/systemd/system/od-vigia.service`; `enable --now`.
+- **Provas:** `pytest tests/test_vigia_pi.py` 6 passed; `systemctl is-active`/`is-enabled` = active/enabled; `journalctl -u od-vigia` mostra `vigia iniciado: url=http://192.168.0.205:8000/ intervalo=60s falhas=3`; `--teste` → `health ... ok` e `telegram=ok ntfy=ok`.
+- **Modificados:** `tools/monitor/vigia_pi.py`, `tools/monitor/od-vigia.service`, `tests/test_vigia_pi.py` (novos), `docs/CHANGELOG.md` (70ª parte), `docs/PENDENCIAS.md` (nº 1), `docs/ANALISE_SISTEMA_TODO.md`, `docs/SEGUNDO_NO.md`, `iniciar/session.json` (`vigia_pi_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§21), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** avisar o dono quando o servidor cair. Prova: testes locais e teste real no Pi (Telegram e ntfy aceitaram). O cenário de queda real não foi desligado o servidor para testar; a lógica está coberta nos testes.
+- **Estado:** vigia rodando no Pi. Próximo: decisão do dono sobre senha no SSH; depois `biblia.versoes`.
