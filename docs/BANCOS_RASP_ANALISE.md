@@ -2,12 +2,15 @@
 
 > Fonte: backup MariaDB de **10/08/2025** (`Alex/Backup/20250810-030001`),
 > convertido e carregado no PostgreSQL do sistema (base `od`) por
-> `tools/importar_bancos_rasp.py`. **9 schemas no banco, 99 tabelas, 65 com
-> dados, 34 vazias, 421.743 linhas.** O schema `public` do sistema não foi
+> `tools/importar_bancos_rasp.py`. Na importação eram 9 schemas, 99 tabelas,
+> 65 com dados, 34 vazias, 421.743 linhas; **hoje são 8 schemas e 89 tabelas**
+> (saíram `nicky`, `pessoal` e `estacao`). O schema `public` do sistema não foi
 > tocado. O schema `nicky` (1 tabela vazia) foi retirado do banco em 19/12
 > por decisão do dono; dump em
 > `data/legado_cartao_drakon_2026-12-19/bancos_retirados/nicky_2026-12-19.sql.gz`
-> (fora do Git).
+> (fora do Git). `pessoal` saiu em 20/12 (unido em `public.pessoas`) e
+> `estacao` saiu em 20/12 (backup em
+> `data/legado_cartao_drakon_2026-12-19/bancos_retirados/estacao_2026-12-20.sql.gz`).
 > Dados pessoais e clínicos **não** são reproduzidos aqui (só contagens e
 > formatos). Originais preservados em
 > `data/legado_cartao_drakon_2026-12-19/` (fora do Git).
@@ -17,7 +20,7 @@
 | Schema | Tabelas | Com dados | Linhas | O que é |
 |---|---:|---:|---:|---|
 | `biblia` | 7 | 7 | 404.351 | Bíblia em 13 traduções + cadastro de livros/estudos |
-| `estacao` | 1 | 1 | 14.497 | leituras de temperatura/umidade de um sensor "Uno" |
+| `estacao` | 1 | 1 | 14.497 | leituras de temperatura/umidade de um sensor "Uno" — **retirado para backup em 20/12** (dono: recriar do zero no futuro) |
 | `computador` | 1 | 1 | 2.457 | testes de velocidade de internet (2021) |
 | `auxiliar` | 50 | 50 | 253 | dicionários de tipos/domínio (sexo, estado, cidade, cores, etc.) |
 | `exames` | 3 | 3 | 20 | resultados de hemograma, sangue e urina |
@@ -66,7 +69,12 @@
 > `real` são todas preenchidas; `temperaturaf` e `indicef` são só a conversão
 > para Fahrenheit de `temperaturac` e `indicec`; 14.496 intervalos (mediana
 > 600 s; 10 buracos > 1 h, 3 > 1 dia). Ver
-> `docs/BANCOS_RASP_TABELAS.md` §13.
+> `docs/BANCOS_RASP_TABELAS.md` §13. **Retirado para backup em 20/12/2026**
+> (decisão do dono: estação desativada, recriar do zero com os campos
+> certos) — dump em
+> `data/legado_cartao_drakon_2026-12-19/bancos_retirados/estacao_2026-12-20.sql.gz`
+> (fora do Git) e `DROP SCHEMA estacao CASCADE`; banco com 8 schemas e 89
+> tabelas.
 - 14.497 leituras, **1 sensor: "Uno"**, de **22/11/2023 a 18/03/2024**
   (~4 meses; 3.663 leituras nos últimos 30 dias).
 - Intervalo típico de ~10 min (mediana 600 s); **10 buracos maiores que 1 h**

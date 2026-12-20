@@ -3629,6 +3629,24 @@ dono. O que já existe e o que falta está em cada item.
       informações; definir o formato (texto, planilha ou fotos) antes de
       importar.
 
+### Estação meteorológica — recriar do zero no futuro (guardado 20/12, ordem do dono)
+
+> Dono (20/12): *"estação está desativado no momento, coloque no TODO para
+> recriar no futuro e jogue esse banco no backup, quando criarmos outro vamos
+> iniciar do zero com os campos certos"*. O schema `estacao` (tabela `dados`,
+> 14.497 linhas, sensor `Uno`, 22/11/2023 a 18/03/2024) foi **retirado do
+> banco** e está em
+> `data/legado_cartao_drakon_2026-12-19/bancos_retirados/estacao_2026-12-20.sql.gz`
+> (fora do Git; 14.497 linhas no dump conferidas).
+
+- [ ] **Recriar a estação meteorológica do zero**, quando o dono quiser,
+      com os campos certos desde o início: desenhar a tabela nova (sugestão:
+      id, data/hora com fuso, sensor com identificador, temperatura em °C,
+      umidade em %, com chave e índice; as colunas em Fahrenheit e o índice
+      térmico calculado podem ficar fora ou ser derivados). Calibrar/conferir
+      a posição do sensor (os dados antigos tinham 18–49 °C e 21–39 % de
+      umidade). Nada migrado: começa vazia.
+
 ---
 
 > **Nota:** Este TODO é vivo. Itens podem ser reordenados, divididos ou descartados conforme aprendizado durante a execução. A filosofia é **"entregar valor incremental a cada 2 semanas"** — não reescrita big-bang.

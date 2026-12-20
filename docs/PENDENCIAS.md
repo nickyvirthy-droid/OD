@@ -10,7 +10,7 @@
 > **O que não entra aqui:** compra (regra 31 → `docs/COMPRAS.md`) e o que já
 > foi fechado. O detalhe técnico de cada linha continua no TODO, seção indicada.
 
-## Abertas (9)
+## Abertas (10)
 
 > **Ordem de execução (13/12):** por antiguidade, com **duas exceções do
 > dono**: nº 1 (vigia) e nº 5 (WhatsApp/Meta) vão **para o fim da fila** —
@@ -30,6 +30,8 @@
 > **nº 19 (20/12):** **Versão 14 `Omega Drakon`** — entrou por ordem do dono
 > *"guarde no TODO e vamos para o próximo"*; fica no fim da fila, esperando
 > os dados dele.
+> **nº 20 (20/12):** **Estação meteorológica** — recriar do zero no futuro;
+> o schema `estacao` foi retirado para backup.
 
 | # | Entrou em | Pendência | Tipo | Onde está o detalhe |
 |---|---|---|---|---|
@@ -70,6 +72,8 @@
 | 08/12 | Sessão semanal / I1 / pools / VRAM | fechados por medição (ver TODO) |
 
 | 19 | 20/12 | **Versão 14 `Omega Drakon` — popular com as 13 versões + bíblias físicas** (texto, autores reais, 4 campos de livro, estudo e estrutura nova para índices/notas) | decisão do dono (dados das bíblias físicas) | TODO §9 (item "Versão 14 `Omega Drakon`") |
+
+| 20 | 20/12 | **Estação meteorológica — recriar do zero no futuro** com os campos certos (schema `estacao` antigo retirado para backup) | decisão do dono | TODO §9 (item "Estação meteorológica — recriar do zero no futuro") |
 
 ## Como manter
 

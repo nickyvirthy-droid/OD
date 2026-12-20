@@ -12,6 +12,26 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.16] — Schema `estacao` retirado para backup; recriar do zero no TODO (2026-12-20, 81ª parte)
+
+**Origem:** dono: *"estação está desativado no momento, coloque no TODO
+para recriar no futuro e jogue esse banco no backup, quando criarmos outro
+vamos iniciar do zero com os campos certos"*. Autor **Freebuff (Buffy)**.
+Sem mudança de código.
+
+- **Backup:** `pg_dump -n estacao` → `data/legado_cartao_drakon_2026-12-19/
+  bancos_retirados/estacao_2026-12-20.sql.gz` (fora do Git, 600; `CREATE
+  SCHEMA`, `CREATE TABLE estacao.dados` e 14.497 linhas no `COPY`
+  conferidos). Depois `DROP SCHEMA estacao CASCADE`. Banco: **8 schemas e
+  89 tabelas**.
+- **TODO:** novo bloco em `docs/ANALISE_SISTEMA_TODO.md` §9 "Estação
+  meteorológica — recriar do zero no futuro" (campos certos desde o início;
+  sugestão de estrutura; calibrar sensor); pendência nº 20 em
+  `docs/PENDENCIAS.md` (abertas: 9 → 10).
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §13 e §1,
+  `docs/BANCOS_RASP_ANALISE.md` (panorama e §2.2), sessão, transcrição e
+  atribuições. Próxima da ordem: `computador.internet`.
+
 ## [1.49.15] — Versão 14 guardada no TODO + `estacao.dados` analisada (2026-12-20, 80ª parte)
 
 **Origem:** dono: *"guarde no TODO e vamos para o próximo"* (sobre a versão

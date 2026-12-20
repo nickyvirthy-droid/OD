@@ -575,3 +575,12 @@ então o vigia do servidor.
 - **Provas:** `psql` (estrutura, chaves/índices, nulos, faixas, conversões, intervalos, por mês).
 - **Modificados:** `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`, `docs/BANCOS_RASP_TABELAS.md` (§13, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.2), `docs/CHANGELOG.md` ([1.49.15]), `iniciar/session.json` (`estacao_dados_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `computador.internet`.
+
+## 81ª parte — schema `estacao` retirado para backup; recriar do zero no TODO (2026-12-20, 14h45)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"estação está desativado no momento, coloque no TODO para recriar no futuro e jogue esse banco no backup, quando criarmos outro vamos iniciar do zero com os campos certos"*.
+- **Feito:** backup do schema `estacao` via `pg_dump -n estacao | gzip` em `data/legado_cartao_drakon_2026-12-19/bancos_retirados/estacao_2026-12-20.sql.gz` (fora do Git, chmod 600); dump conferido: `CREATE SCHEMA estacao`, `CREATE TABLE estacao.dados` e 14.497 linhas no `COPY`. Depois `DROP SCHEMA estacao CASCADE` (o schema tinha 1 tabela). Banco agora com 8 schemas importados e 89 tabelas. Nenhum código do projeto usava `estacao`. TODO: novo bloco "Estação meteorológica — recriar do zero no futuro" em `docs/ANALISE_SISTEMA_TODO.md` §9 (campos certos desde o início; sugestão com id, data/hora com fuso, sensor, temperatura em °C, umidade em %, chave e índice; calibrar o sensor). Pendência nº 20 em `docs/PENDENCIAS.md` (abertas 9 → 10).
+- **Provas:** `pg_dump`/`zcat` (estrutura e linhas), `psql` (DROP e contagem), `grep` (sem uso no código).
+- **Modificados:** `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`, `docs/BANCOS_RASP_TABELAS.md` (§13, §1), `docs/BANCOS_RASP_ANALISE.md` (panorama, §2.2), `docs/CHANGELOG.md` ([1.49.16]), `iniciar/session.json` (`estacao_backup_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `computador.internet`.

@@ -48,7 +48,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 3. `biblia` — **fechado em 20/12** (7 de 7 tabelas): `versoes`, `livros`,
    `testamentos`, `autor`, `grupo`, `estudo` e `versiculos` (analisadas; ver
    §11 e o fechamento do schema em §12)
-4. `estacao.dados` (analisada; ver §13)
+4. `estacao.dados` — analisada (ver §13) e **retirada para backup em 20/12** (dono: estação desativada; recriar do zero no futuro)
 5. `computador.internet` (próxima)
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
@@ -748,5 +748,16 @@ buracos > 1 h estão em 14–18/03/2024 (fim da coleta) e um em 13/03.
 ou sensor sem calibração; conferir posição antes de usar como referência
 climática. A coleta parou em 18/03/2024 (não há registro posterior nos
 dados). O sistema (`public`) não tem tabela de clima nem referência a
-`estacao`; serve como histórico. **Nada foi alterado no banco.** Próxima
-da ordem (§1): `computador.internet`.
+`estacao`; serve como histórico.
+
+**Decisão do dono (20/12/2026):** *"estação está desativado no momento,
+coloque no TODO para recriar no futuro e jogue esse banco no backup, quando
+criarmos outro vamos iniciar do zero com os campos certos"*. **Feito:**
+`pg_dump -n estacao` compactado em
+`data/legado_cartao_drakon_2026-12-19/bancos_retirados/estacao_2026-12-20.sql.gz`
+(fora do Git, 600; conferido: `CREATE SCHEMA estacao`, `CREATE TABLE
+estacao.dados` e 14.497 linhas no `COPY`), depois `DROP SCHEMA estacao
+CASCADE` no PostgreSQL. Banco agora com **8 schemas importados e 89 tabelas**.
+O TODO guarda a recriação do zero (item "Estação meteorológica — recriar do
+zero no futuro") e `docs/PENDENCIAS.md` nº 20. Próxima da ordem (§1):
+`computador.internet`.

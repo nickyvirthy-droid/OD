@@ -1,4 +1,12 @@
 {
+  "estacao_backup_2026_12_20": {
+    "updated_at": "2026-12-20T14:45:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: estacao desativada no momento; guardar no TODO para recriar no futuro e jogar o banco no backup; quando criar outro, comecar do zero com os campos certos.",
+    "feito": "Backup: pg_dump -n estacao compactado em data/legado_cartao_drakon_2026-12-19/bancos_retirados/estacao_2026-12-20.sql.gz (fora do Git, chmod 600); conferido: CREATE SCHEMA estacao, CREATE TABLE estacao.dados e 14497 linhas no COPY; depois DROP SCHEMA estacao CASCADE. Banco agora com 8 schemas importados (auxiliar, biblia, computador, exames, juridico, public, usuario, veiculo) e 89 tabelas. Nenhum codigo do projeto usava o schema estacao. TODO: bloco 'Estacao meteorologica - recriar do zero no futuro' em docs/ANALISE_SISTEMA_TODO.md §9 (campos certos desde o inicio, sugestao de estrutura com id, data/hora com fuso, sensor, temperatura C, umidade %%, chave e indice; calibrar sensor); pendencia nº 20 em docs/PENDENCIAS.md (abertas 9->10).",
+    "registro": "docs/ANALISE_SISTEMA_TODO.md §9; docs/PENDENCIAS.md nº 20; docs/BANCOS_RASP_TABELAS.md §13 e §1; docs/BANCOS_RASP_ANALISE.md panorama e §2.2; CHANGELOG [1.49.16] (81a parte); sessao, transcricao, ATRIBUICOES, txt.txt.",
+    "proximo": "computador.internet (proxima da ordem §1)."
+  },
   "estacao_dados_2026_12_20": {
     "updated_at": "2026-12-20T14:35:00-03:00",
     "autor": "Freebuff (Buffy)",
