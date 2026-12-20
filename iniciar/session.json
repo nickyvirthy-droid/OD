@@ -1,4 +1,13 @@
 {
+  "pi_nova_tentativa_2026_12_20": {
+    "updated_at": "2026-12-20T10:41:50-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'antes de continuar vamos tentar acessar o rasp novamente'.",
+    "feito": "Varredura nova da rede: interfaces enp2s0 (192.168.0.205) e wlx000f0037acf0 (192.168.0.250); arp-scan nas duas; nmap -sn e varredura da porta 22 em 192.168.0.0/24; roteador Archer C6 lido pelo vigia_rich.py (senha do .env, nunca impressa).",
+    "resultado": "Nenhum Raspberry Pi encontrado. arp-scan: 8 aparelhos na wlan, nenhum MAC Raspberry (b8:27:eb). nmap -sn: 9 IPs; porta 22 aberta so em 192.168.0.1 (roteador), 192.168.0.205 e .250 (o proprio servidor). Roteador: 18 clientes, nenhum e o Pi; 60 linhas do registro sem DHCP/evento do Pi (so DHCP do TV .192).",
+    "provas": "Saida do arp-scan, do nmap e JSON do vigia_rich.py (rc=0). Sem mudanca de codigo; testes nao rodaram.",
+    "estado": "Pi continua fora da LAN; depende de o dono conferir cartao/LEDs/cabo/porta Ethernet."
+  },
   "pessoas_unificadas_2026_12_20": {
     "updated_at": "2026-12-20T10:05:00-03:00",
     "autor": "Freebuff (Buffy)",

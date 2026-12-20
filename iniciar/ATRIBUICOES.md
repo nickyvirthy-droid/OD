@@ -8697,3 +8697,13 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§0, §1, §3, §4), `docs/BANCOS_RASP_ANALISE.md` (§2.4, §2.5, §3, §4, §6), `docs/CHANGELOG.md` (65ª parte), `iniciar/session.json` (`pessoas_unificadas_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§16), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Intenção e prova:** atender à decisão do dono de ter uma única tabela de pessoas e corrigir o destino errado das credenciais. Prova: SQL pós-migração (2/92/19; 0 órfãs; `Hemograma.nome` = 95; sem `users`/`pessoal`; `public` com 13 tabelas); `UserStore` no PostgreSQL devolve 2 contas; 125 testes de `tests/test_auth.py` passaram; `od-core` `active` após reinício. Nenhum dado pessoal ou segredo impresso.
 - **Estado:** entregue; próxima tabela: `biblia.versoes`.
+
+## 66ª parte — Nova tentativa de achar o Raspberry Pi na rede (2026-12-20, 10h41)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"antes de continuar vamos tentar acessar o rasp novamente"*.
+- **Feito:** `arp-scan` em `enp2s0` e `wlx000f0037acf0`; `nmap -sn` e varredura da porta 22 em `192.168.0.0/24`; roteador Archer C6 lido por `tools/monitor/vigia_rich.py` (senha do `.env`, nunca impressa).
+- **Resultado:** Pi não encontrado. Nenhum MAC Raspberry (`b8:27:00`/`b8:27:eb`); porta 22 aberta só em `.1`, `.205` e `.250`; roteador com 18 clientes, nenhum é o Pi; 60 linhas do registro sem DHCP/evento do Pi.
+- **Modificados:** `docs/CHANGELOG.md` (66ª parte), `iniciar/session.json` (`pi_nova_tentativa_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§17), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** ver se o Pi já aparece na rede. Prova: saída do `arp-scan`/`nmap` e JSON do `vigia_rich.py` (rc=0); sem código novo; testes não rodaram.
+- **Estado:** Pi continua fora da LAN; aguardando o dono conferir cartão/LEDs/cabo/porta Ethernet. Próxima tabela: `biblia.versoes`.

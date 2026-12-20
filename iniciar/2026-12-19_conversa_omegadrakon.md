@@ -414,3 +414,12 @@ então o vigia do servidor.
 - **Provas:** SQL pós-migração (2/92/19; 0 órfãs; Hemograma.nome = 95; sem `users`/`pessoal`); `UserStore` no PostgreSQL com 2 contas; nenhum dado pessoal impresso.
 - **Registros:** `docs/BANCOS_RASP_TABELAS.md` §0/§1/§3/§4, `docs/BANCOS_RASP_ANALISE.md` §2.4/§2.5/§3/§4/§6, `docs/CHANGELOG.md` 65ª parte, `iniciar/session.json` (`pessoas_unificadas_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Próximo:** `biblia.versoes` (quando o dono mandar seguir).
+
+## §17 — Nova tentativa de achar o Raspberry Pi na rede (66ª parte, 20/12, 10h41)
+
+- **Dono:** *"antes de continuar vamos tentar acessar o rasp novamente"*.
+- **Feito:** `arp-scan` em `enp2s0` (192.168.0.205) e `wlx000f0037acf0` (192.168.0.250); `nmap -sn` e varredura da porta 22 em `192.168.0.0/24`; roteador Archer C6 lido por `tools/monitor/vigia_rich.py` (`ROUTER_ADMIN_PASSWORD` do `.env`, nunca impressa).
+- **Resultado:** **Pi não encontrado.** Nenhum MAC Raspberry (`b8:27:eb`); 8 aparelhos responderam ao arp-scan (roteador, servidor, notebooks, TVs, lâmpadas, Echo). Porta 22 aberta só em `.1` (roteador), `.205` e `.250` (o próprio servidor). Roteador: **18 clientes** (antes 29), nenhum é o Pi; 60 linhas do registro sem DHCP/evento do Pi (só DHCP da TV `.192`).
+- **Provas:** saída do `arp-scan`/`nmap` e JSON do `vigia_rich.py` (rc=0); sem mudança de código; testes não rodaram.
+- **Registros:** `docs/CHANGELOG.md` 66ª parte, `iniciar/session.json` (`pi_nova_tentativa_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** o Pi continua fora da LAN; depende de o dono conferir cartão/LEDs/cabo/porta Ethernet. Próxima tabela: `biblia.versoes`.

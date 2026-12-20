@@ -12,6 +12,21 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.1] — Nova tentativa de achar o Raspberry Pi na rede (2026-12-20, 66ª parte)
+
+**Origem:** pedido do dono: *"antes de continuar vamos tentar acessar o rasp
+novamente"*. Autor **Freebuff (Buffy)**. Sem mudança de código.
+
+- **Varredura:** `arp-scan` em `enp2s0` e `wlx000f0037acf0`; `nmap -sn` e
+  varredura da porta 22 em `192.168.0.0/24`; roteador Archer C6 lido com
+  `tools/monitor/vigia_rich.py` (senha do `.env`, nunca impressa).
+- **Resultado:** **Pi não encontrado.** Nenhum MAC Raspberry (`b8:27:eb`).
+  Porta 22 aberta só no roteador (`.1`), no `.205` e no `.250` (o próprio
+  servidor). Roteador com **18 clientes** (antes 29), nenhum é o Pi; 60 linhas
+  do registro sem DHCP/evento do Pi (só o DHCP da TV `.192`).
+- **Estado:** continua dependendo de o dono conferir cartão/LEDs/cabo/porta
+  Ethernet do Pi. Próxima tabela segue: `biblia.versoes`.
+
 ## [1.49.0] — Bases de pessoas unidas em `public.pessoas`; itens do cofre removidos 🜄 (2026-12-20, 65ª parte)
 
 **Origem:** mensagens do dono (20/12): *"acho user, usuário, pessoal e pessoa
