@@ -8813,3 +8813,11 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Feito:** `biblia.autor` tem 1 linha (1 = "Desconhecido"), `aut_id` smallint identidade PK e `aut_nome` varchar(50) NOT NULL UNIQUE; sem FK no schema `biblia`; os 76 livros têm `liv_aut_id=1` (autor genérico). Nenhum autor real cadastrado. Nada alterado no banco.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§8 e §1), `docs/CHANGELOG.md` ([1.49.11]), `iniciar/session.json`, transcrição (76ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `biblia.grupo`.
+
+## 77ª parte — `biblia.grupo` analisada (2026-12-20, 14h30)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** "siga".
+- **Feito:** `biblia.grupo` tem 11 linhas (11 grupos: Lei, Históricos, Sapienciais, Profetas, Evangelhos, Cartas, Revelações, Apócrifos), `grp_id` smallint identidade PK e `grp_nome` varchar(50) NOT NULL UNIQUE; sem FK no schema `biblia`; os 76 livros usam os 11 grupos (0 órfãos). Atos (NT) no grupo 2; Oração de Manassés no grupo 1 (provável engano). Nada alterado no banco.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§9 e §1), `docs/CHANGELOG.md` ([1.49.12]), `iniciar/session.json`, transcrição (77ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `biblia.estudo`.

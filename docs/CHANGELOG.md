@@ -12,6 +12,21 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.12] — `biblia.grupo` analisada (2026-12-20, 77ª parte)
+
+**Origem:** dono: *"siga"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código e sem alterar o banco.
+
+- `biblia.grupo`: 11 linhas — Pentateuco ou Lei, Históricos, Sapienciais ou
+  Poéticos, Profetas Maiores/Menores, Evangelhos, Cartas dos Apóstolos,
+  Revelações, e 3 grupos de Apócrifos. Colunas `grp_id` smallint identidade
+  PK e `grp_nome` varchar(50) NOT NULL UNIQUE.
+- Sem chave estrangeira no schema `biblia`; os 76 livros usam os 11 grupos
+  (0 órfãos). Atos (NT) está no grupo 2 (Históricos); Oração de Manassés
+  está no grupo 1 (Pentateuco), provável erro.
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §9 (Tabela 7) e §1, sessão,
+  transcrição e atribuições.
+
 ## [1.49.11] — `biblia.autor` analisada (2026-12-20, 76ª parte)
 
 **Origem:** dono: *"sim"*. Autor **Freebuff (Buffy)**. Sem mudança de

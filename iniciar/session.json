@@ -1,4 +1,12 @@
 {
+  "biblia_grupo_2026_12_20": {
+    "updated_at": "2026-12-20T14:30:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'siga' (proxima tabela da ordem: biblia.grupo).",
+    "feito": "SQL: biblia.grupo tem 11 linhas (1 Pentateuco ou Lei, 2 Livros Historicos, 3 Livros Sapienciais ou Poeticos, 4 Profetas Maiores, 5 Profetas Menores, 6 Livros Historicos - Evangelhos, 7 Cartas dos Apostolos ou Epistolas, 8 Livros Profeticos - Revelacoes, 9 Historicos - Apocrifos, 10 Sapienciais - Apocrifos, 11 Profeticos - Apocrifos), colunas grp_id smallint identidade PK e grp_nome varchar(50) NOT NULL UNIQUE. Sem FK no schema biblia. Os 76 livros usam os 11 grupos, 0 orfaos. Atos (NT) no grupo 2; Oracao de Manasses no grupo 1 (provavel engano). Nada alterado no banco.",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §9 (Tabela 7) e §1, CHANGELOG [1.49.12] (77a parte), sessao, transcricao, ATRIBUICOES, txt.txt.",
+    "proximo": "biblia.estudo (proxima da ordem)."
+  },
   "biblia_autor_2026_12_20": {
     "updated_at": "2026-12-20T14:15:00-03:00",
     "autor": "Freebuff (Buffy)",

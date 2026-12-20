@@ -539,3 +539,12 @@ então o vigia do servidor.
 - **Provas:** `psql` (`\d`, linhas, `pg_constraint`, contagem de `livros.liv_aut_id`).
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§8 Tabela 6, §1), `docs/CHANGELOG.md` ([1.49.11]), `iniciar/session.json` (`biblia_autor_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `biblia.grupo`.
+
+## 77ª parte — `biblia.grupo` analisada (2026-12-20, 14h30)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"siga"*.
+- **Feito:** SQL: `biblia.grupo` tem 11 linhas (Pentateuco ou Lei; Históricos; Sapienciais ou Poéticos; Profetas Maiores; Profetas Menores; Históricos - Evangelhos; Cartas dos Apóstolos ou Epistolas; Proféticos - Revelações; e 3 grupos de Apócrifos), colunas `grp_id` smallint identidade PK e `grp_nome` varchar(50) NOT NULL UNIQUE (`grupo_grp_nome_key`). Sem FK no schema `biblia`; os 76 livros usam os 11 grupos, 0 órfãos. Atos (NT) está no grupo 2 (Históricos); Oração de Manassés no grupo 1 (Pentateuco), provável erro. Nada alterado no banco.
+- **Provas:** `psql` (`\d`, linhas, `pg_constraint`, contagem e nomes por grupo, órfãos).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§9 Tabela 7, §1), `docs/CHANGELOG.md` ([1.49.12]), `iniciar/session.json` (`biblia_grupo_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `biblia.estudo`.

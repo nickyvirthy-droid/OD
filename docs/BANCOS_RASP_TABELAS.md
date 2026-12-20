@@ -45,7 +45,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
 1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
 2. `pessoal.principal` — analisada; credenciais limpas em 19/12 e **unida com `public.users` e `public.pessoas` em `public.pessoas`** em 20/12 (originais em backup, fora do banco)
-3. `biblia`: `versoes` (analisada), `livros` (analisada), `testamentos` (analisada), `autor` (analisada), `grupo`, `estudo`, `versiculos` (próxima: `biblia.grupo`)
+3. `biblia`: `versoes` (analisada), `livros` (analisada), `testamentos` (analisada), `autor` (analisada), `grupo` (analisada), `estudo`, `versiculos` (próxima: `biblia.estudo`)
 4. `estacao.dados`
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
@@ -495,3 +495,42 @@ PK `autor_pkey`) e `aut_nome` varchar(50) (UNIQUE `autor_aut_nome_key`).
   reais (um por linha) ou o campo vira "Desconhecido" em todos. Também é
   possível que alguns livros tenham mais de um autor (ex.: Salmos).
   Nada foi alterado no banco. Próxima tabela: `biblia.grupo`.
+
+---
+
+## 9. Tabela 7 — `biblia.grupo` (20/12/2026)
+
+**Estrutura:** 2 colunas, ambas NOT NULL: `grp_id` smallint (identidade,
+PK `grupo_pkey`) e `grp_nome` varchar(50) (UNIQUE `grupo_grp_nome_key`).
+
+| id | Nome | Livros | Composição |
+|---:|---|---:|---|
+| 1 | Pentateuco ou Lei | 6 | Gênesis a Deuteronômio + **Oração de Manassés** |
+| 2 | Livros Históricos | 13 | Josué a Ester (12) + **Atos** (NT) |
+| 3 | Livros Sapienciais ou Poéticos | 5 | Jó, Salmos, Provérbios, Eclesiastes, Cântico dos Cânticos |
+| 4 | Livros Proféticos - Profetas Maiores | 5 | Isaías, Jeremias, Lamentações, Ezequiel, Daniel |
+| 5 | Livros Proféticos - Profetas Menores | 12 | Oséias a Malaquias |
+| 6 | Livros Históricos - Evangelhos | 4 | Mateus, Marcos, Lucas, João |
+| 7 | Cartas dos Apóstolos ou Epistolas | 21 | Romanos a Judas |
+| 8 | Livros Proféticos - Revelações | 1 | Apocalipse |
+| 9 | Livros Históricos - Apócrifos | 6 | Tobias a IV Macabeus |
+| 10 | Livros Sapienciais - Apócrifos | 2 | Sabedoria, Eclesiástico |
+| 11 | Livros Proféticos - Apócrifos | 1 | Baruc |
+
+- **11 linhas**, sem vazios, sem ids repetidos e sem nomes repetidos.
+- **Sem chave estrangeira** ligando `biblia.livros.liv_grp_id` a
+  `biblia.grupo.grp_id` (o schema `biblia` tem só 7 PK e 4 UNIQUE, nenhuma
+  FK). A ligação existe só pelo valor: os 76 livros usam os 11 grupos, com
+  **0 órfãos** (nenhum livro aponta para grupo inexistente).
+- **Atos (livro 44)** está no grupo 2 (Históricos) — o grupo 2 mistura
+  12 livros do AT com 1 do NT. Coerente com a posição NT 5, mas o grupo é
+  "do Antigo Testamento" no nome.
+- **Oração de Manassés (livro 74)** está no grupo 1 (Pentateuco) — já
+  apontado na §6 como provável erro; os outros 9 deuterocanônicos estão nos
+  grupos 9, 10 e 11.
+- **Nomes:** os grupos 4, 5, 8 e 9–11 usam prefixo "Livros ..." com
+  hífen; o grupo 7 escreve "Epistolas" sem acento. Só texto, nada vazio.
+- **Para a versão 14:** é um dicionário fixo de 11 linhas (categoria de
+  cada livro). Não precisa de campo novo. A classificação de cada livro
+  (em `livros.liv_grp_id`) já cobre todos os 76. Nada foi alterado no banco.
+  Próxima tabela: `biblia.estudo`.
