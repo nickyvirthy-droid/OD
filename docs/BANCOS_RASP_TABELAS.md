@@ -50,7 +50,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
    §11 e o fechamento do schema em §12)
 4. `estacao.dados` — analisada (ver §13) e **retirada para backup em 20/12** (dono: estação desativada; recriar do zero no futuro)
 5. `computador.internet` — analisada (ver §14) e **retirada para backup em 20/12** (medição de internet; recriar no futuro só se o dono quiser)
-6. `exames`: `Hemograma`, `Sangue`, `UrinaT1` (próxima)
+6. `exames`: `Hemograma`, `Sangue`, `UrinaT1` — analisadas (ver §15); **dados clínicos privados, acesso só admin**; tabela viva (o dono atualiza)
 7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`
 8. `pessoal`: as 21 tabelas restantes (vazias) — retiradas junto com o schema `pessoal` em 20/12 (backup)
 9. `auxiliar`: as 50 tabelas de domínio (em ordem alfabética)
@@ -826,3 +826,44 @@ MySQL antigo; não reproduzida.)
  guarda a medição como possibilidade futura (item "Medir velocidade da
  internet — possibilidade futura") e `docs/PENDENCIAS.md` nº 21. Próxima da
  ordem (§1): `exames` (`Hemograma`, `Sangue`, `UrinaT1`).
+
+---
+
+## 15. Tabela 12 — `exames`: `Hemograma`, `Sangue`, `UrinaT1` (20/12/2026)
+
+> **Privacidade:** são **exames médicos do dono**. Aqui ficam só estrutura,
+> contagens, datas e formato — **nenhum valor clínico foi copiado** para o
+> repo nem para o chat. Acesso **só admin**; não expor em site público, API
+> pública ou chat/LLM. O dono informou (20/12) que **vai continuar
+> atualizando** (pelo menos 1 exame por ano) e que vai pedir ajuda.
+
+**Estrutura:** 3 tabelas, cada uma com `id` integer (identidade, PK), `nome`
+integer NOT NULL (titular) e `data` date NOT NULL, mais as colunas do exame.
+Cada tabela tem **PK em `id` e UNIQUE em `data`** (`Hemograma_pkey` /
+`Hemograma_data_key`, `Sangue_pkey` / `Sangue_data_key`, `UrinaT1_pkey` /
+`UrinaT1_data_key`); nenhum outro índice; **sem FK** no schema `exames`.
+
+| Tabela | Linhas | ids | Colunas | Observações de colunas |
+|---|---:|---|---:|---|
+| `Hemograma` | 7 | 1–7 | 27 | quase tudo NOT NULL; `Plasmocitos` varchar(15) aceita nulo (5 nulos); 2 textos vazios em `morfologiaeritrocitaria` e 2 em `morfologialeucocitaria` |
+| `Sangue` | 7 | 1–7 | 14 | valores `smallint`/`numeric`; nulos só em `colesterolvldl` (2), `creatinina`, `transaminaseoxalaceticatgo`, `transaminasepiruvicatgp`, `potassio` e `psatotalantigenoprostaticoespecifico` (1 cada) |
+| `UrinaT1` | 6 | 1–6 | 26 | `volume` smallint e vários `varchar(25)` separados (aspecto, cor, pH, densidade, sedimento); 0 nulos; 1 `odor` em branco |
+
+- **20 exames no total**, de **20/01/2018 a 18/01/2023**.
+- **Datas:** `Hemograma` e `Sangue` têm as mesmas **7 datas** (20/01/2018,
+  12/04/2018, 16/02/2019, 15/01/2020, 10/02/2021, 20/05/2022, 18/01/2023);
+  `UrinaT1` tem as **6 primeiras** (falta 18/01/2023). 6 datas têm os três
+  exames juntos.
+- **Titular:** `nome` = **95** nos 20 registros (1 único titular; 0 órfãos em
+  `public.pessoas`). É o id 95 de `public.pessoas`, origem `pessoal`, que era
+  o id 1 de `pessoal.principal` (remapeado na união de 20/12). Sem FK: a
+  ligação é por valor.
+- **Sem exposição:** nenhum código do sistema (API, site, core, runtime) usa
+  o schema `exames`; só o script de importação cita o nome. O conteúdo clínico
+  não aparece em docs, chat ou testes.
+- **Para o futuro:** o **UNIQUE só em `data`** funciona com 1 titular; se um
+  dia houver mais pessoas, a chave certa é (`nome`, `data`). Colunas de
+  texto como `ph`, `densidade` e as de sedimento são `varchar` (aceitam
+  qualquer texto). **Nada foi alterado no banco.** Próxima da ordem (§1):
+  `juridico` (`firma`, `anexo`, `contatoout`, `contatos`, `fone`,
+  `observacoes`).

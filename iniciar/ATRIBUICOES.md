@@ -8874,3 +8874,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Provas:** `grep` no código (sem medição de velocidade), `pg_dump`/`zcat` (estrutura e 2.457 linhas), `psql` (DROP e contagem).
 - **Modificados:** `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`, `docs/BANCOS_RASP_TABELAS.md` (§14, §1), `docs/BANCOS_RASP_ANALISE.md` (panorama, §2.3), `docs/CHANGELOG.md` ([1.49.18]), `iniciar/session.json` (`computador_backup_2026_12_20`), transcrição (83ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima da ordem: `exames` (`Hemograma`, `Sangue`, `UrinaT1`).
+
+## 84ª parte — `exames` analisadas (2026-12-20, 15h25)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"pode analisar exames. esse é um banco com meus exames médicos, é particular e serve apenas para mim. então permanece com acesso adm"*; *"todos os anos tenho pelo menos um exame, vou continuar atualizando essa tabela, voce vai me ajudar, ja sabe..."*.
+- **Feito:** `exames` tem 3 tabelas — `Hemograma` (7 linhas, 27 colunas), `Sangue` (7, 14) e `UrinaT1` (6, 26) — 20 exames, de 20/01/2018 a 18/01/2023. Cada uma com `id` identidade PK e `data` UNIQUE; sem FK; ids 1–7/1–7/1–6. `nome` = 95 nos 20 registros (1 titular; `public.pessoas` id 95, origem `pessoal`), ligação por valor. Hemograma e Sangue com as mesmas 7 datas; UrinaT1 com as 6 primeiras. Nenhum valor clínico copiado. Nenhum código do sistema usa o schema. Privacidade: acesso só admin; tabela viva (o dono continua atualizando). Nada alterado no banco.
+- **Provas:** `psql` (`\d`, `pg_constraint`/`pg_indexes`, contagens, datas, nulos, strings vazias, ligação com `public.pessoas`), `grep` (sem uso no código).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§15 Tabela 12, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.4), `docs/CHANGELOG.md` ([1.49.19]), `iniciar/session.json` (`exames_2026_12_20`), transcrição (84ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima da ordem: `juridico` (`firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`).

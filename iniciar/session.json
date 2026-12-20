@@ -1,4 +1,12 @@
 {
+  "exames_2026_12_20": {
+    "updated_at": "2026-12-20T15:25:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: analisar exames (banco de exames medicos dele, particular, acesso adm); disse que todos os anos tem pelo menos um exame, vai continuar atualizando a tabela e vai pedir ajuda.",
+    "feito": "SQL exames (so estrutura, contagens, datas e formato; nenhum valor clinico copiado): 3 tabelas - Hemograma 7 linhas/27 colunas, Sangue 7/14, UrinaT1 6/26 = 20 exames, de 20/01/2018 a 18/01/2023. Cada tabela: id integer identidade PK + UNIQUE em data (Hemograma_pkey/Hemograma_data_key, Sangue_pkey/Sangue_data_key, UrinaT1_pkey/UrinaT1_data_key), nenhum outro indice, sem FK no schema. ids 1-7/1-7/1-6 sem buraco. nome=95 nos 20 registros (1 titular, 0 orfaos em public.pessoas id 95 origem pessoal, que era id 1 de pessoal.principal remapeado em 20/12); ligacao por valor. Datas: Hemograma e Sangue com as mesmas 7 datas (20/01/2018, 12/04/2018, 16/02/2019, 15/01/2020, 10/02/2021, 20/05/2022, 18/01/2023); UrinaT1 com as 6 primeiras (falta 18/01/2023); 6 datas com os 3 juntos. Nulos: Hemograma so Plasmocitos varchar(15) (5 nulos; 2 vazios em morfologiaeritrocitaria e 2 em morfologialeucocitaria); Sangue nulos em colesterolvldl (2), creatinina, transaminaseoxalaceticatgo, transaminasepiruvicatgp, potassio e psatotalantigenoprostaticoespecifico (1 cada); UrinaT1 0 nulos, 1 odor em branco. Nenhum codigo do sistema usa o schema (so o importador cita o nome). Privacidade: so admin, nao expor em site/API publica/chat/LLM. Tabela viva: dono continua atualizando. Nada alterado no banco.",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §15 (Tabela 12) e §1; docs/BANCOS_RASP_ANALISE.md §2.4; CHANGELOG [1.49.19] (84a parte); sessao, transcricao, ATRIBUICOES, txt.txt.",
+    "proximo": "juridico: firma, anexo, contatoout, contatos, fone, observacoes (proxima da ordem §1)."
+  },
   "computador_backup_2026_12_20": {
     "updated_at": "2026-12-20T15:10:00-03:00",
     "autor": "Freebuff (Buffy)",

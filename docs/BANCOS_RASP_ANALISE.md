@@ -103,6 +103,15 @@
 - Upload sobe de ~29 (março) para ~73 (junho). Sem duplicados.
 
 ### 2.4 `exames` — dados clínicos sensíveis
+
+> **Conferido em 20/12/2026 (tabela por tabela, 84ª parte):** as 3 tabelas
+> (`Hemograma` 7, `Sangue` 7, `UrinaT1` 6) têm PK em `id` e UNIQUE em `data`,
+> sem FK; ids 1–7 / 1–7 / 1–6; sem outros índices. `nome` = 95 nos 20
+> registros (liga por valor a `public.pessoas.id` 95, origem `pessoal`);
+> datas de 20/01/2018 a 18/01/2023 (Hemograma e Sangue com as mesmas 7 datas;
+> UrinaT1 com as 6 primeiras). Dados clínicos privados, acesso só admin;
+> tabela viva (o dono continua atualizando). Nenhum valor clínico copiado.
+> Ver `docs/BANCOS_RASP_TABELAS.md` §15.
 - 20 registros: `Hemograma` 7, `Sangue` 7, `UrinaT1` 6, de **20/01/2018 a
   18/01/2023**.
 - Todos ligados a **um único titular** (`nome` = id do titular na tabela

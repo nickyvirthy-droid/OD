@@ -602,3 +602,12 @@ então o vigia do servidor.
 - **Provas:** `grep` (sem medição de velocidade no código), `pg_dump`/`zcat`, `psql` (DROP e contagem).
 - **Modificados:** `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`, `docs/BANCOS_RASP_TABELAS.md` (§14, §1), `docs/BANCOS_RASP_ANALISE.md` (panorama, §2.3), `docs/CHANGELOG.md` ([1.49.18]), `iniciar/session.json` (`computador_backup_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `exames` (`Hemograma`, `Sangue`, `UrinaT1`).
+
+## 84ª parte — `exames` analisadas (2026-12-20, 15h25)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"pode analisar exames. esse é um banco com meus exames médicos, é particular e serve apenas para mim. então permanece com acesso adm"*; *"todos os anos tenho pelo menos um exame, vou continuar atualizando essa tabela, voce vai me ajudar, ja sabe..."*.
+- **Feito:** SQL `exames` (só estrutura, contagens, datas e formato; **nenhum valor clínico copiado**): 3 tabelas — `Hemograma` (7 linhas, 27 colunas), `Sangue` (7, 14) e `UrinaT1` (6, 26) — 20 exames, de 20/01/2018 a 18/01/2023. Cada uma tem `id` integer identidade PK e `data` date UNIQUE (`Hemograma_pkey`/`Hemograma_data_key`, `Sangue_pkey`/`Sangue_data_key`, `UrinaT1_pkey`/`UrinaT1_data_key`); nenhum outro índice; sem FK no schema. Ids 1–7/1–7/1–6. `nome` = 95 nos 20 registros (1 titular, 0 órfãos em `public.pessoas` id 95, origem `pessoal`, que era o id 1 de `pessoal.principal`). Datas: Hemograma e Sangue com as mesmas 7 (20/01/2018, 12/04/2018, 16/02/2019, 15/01/2020, 10/02/2021, 20/05/2022, 18/01/2023); UrinaT1 com as 6 primeiras; 6 datas com os 3 juntos. Nulos: Hemograma só `Plasmocitos` (5) e 2+2 textos vazios nas morfologias; Sangue nulos em 6 colunas (máx 2); UrinaT1 0 nulos, 1 `odor` em branco. Nenhum código do sistema usa o schema. Privacidade: só admin; não expor em site/API pública/chat/LLM. Tabela viva: o dono continua atualizando e vai pedir ajuda. Nada alterado no banco.
+- **Provas:** `psql` (estrutura, chaves/índices, contagens, datas, nulos, vazios, ligação com `public.pessoas`) e `grep` no código.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§15, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.4), `docs/CHANGELOG.md` ([1.49.19]), `iniciar/session.json` (`exames_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `juridico` (`firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`).

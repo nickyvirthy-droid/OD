@@ -12,6 +12,28 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.19] — `exames` analisadas (2026-12-20, 84ª parte)
+
+**Origem:** dono: *"pode analisar exames. esse é um banco com meus exames
+médicos, é particular e serve apenas para mim. então permanece com acesso
+adm"* e *"todos os anos tenho pelo menos um exame, vou continuar atualizando
+essa tabela, voce vai me ajudar, ja sabe..."*. Autor **Freebuff (Buffy)**.
+Sem mudança de código e sem alterar o banco. **Nenhum valor clínico copiado.**
+
+- `exames`: 3 tabelas — `Hemograma` (7 linhas, 27 colunas), `Sangue` (7, 14),
+  `UrinaT1` (6, 26) — 20 exames, de 20/01/2018 a 18/01/2023. Cada uma com
+  `id` identidade PK e `data` UNIQUE; sem FK; ids 1–7/1–7/1–6.
+- `nome` = 95 nos 20 registros (1 titular; `public.pessoas` id 95, origem
+  `pessoal`); ligação por valor. Hemograma e Sangue com as mesmas 7 datas;
+  UrinaT1 com as 6 primeiras.
+- Privacidade: acesso só admin; não expor em site/API pública/chat/LLM.
+  Nenhum código do sistema usa o schema. Tabela viva: o dono continua
+  atualizando (pelo menos 1 exame por ano).
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §15 (Tabela 12) e §1;
+  `docs/BANCOS_RASP_ANALISE.md` §2.4; sessão, transcrição e atribuições.
+  Próxima da ordem: `juridico` (`firma`, `anexo`, `contatoout`, `contatos`,
+  `fone`, `observacoes`).
+
 ## [1.49.18] — Medição de internet no TODO; schema `computador` retirado para backup (2026-12-20, 83ª parte)
 
 **Origem:** dono: *"essa era uma tabela com dados sobre a internet, acho que
