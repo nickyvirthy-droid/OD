@@ -28,8 +28,8 @@
 | `exames` | 3 | 3 | 20 | resultados de hemograma, sangue e urina |
 | `pessoal` | 22 | 1 | 19 | cadastro de pessoas do sistema antigo (19 pessoas); 21 tabelas vazias |
 | `juridico` | 6 | 1 | 1 | firmas/instituições (o dono: "não são pessoas mas tem email, telefone"); 1 firma, 5 tabelas vazias — **detalhe §16 das TABELAS** |
-| `usuario` | 2 | 1 | 2 | tabelas de teste do app antigo |
-| `veiculo` | 7 | 0 | 0 | todas vazias |
+| `usuario` | 2 | 1 | 2 | tabelas por usuário do app antigo (`ALEX PROJETI_*`); 2 linhas de teste — **detalhe §18 das TABELAS** |
+| `veiculo` | 7 | 0 | 0 | todas vazias **sempre** (0 INSERTs no dump) e **sem PK** — **detalhe §18** |
 
 ## 2. Detalhe por banco
 
@@ -164,7 +164,11 @@
   em 19/12 (dump em backup, fora do Git; decisão do dono: era do sistema
   antigo, não vamos usar). As 76 conversas antigas (e mais 50 do Nicky0)
   continuam nos logs de arquivo (`data/legado_cartao_drakon_2026-12-19/home_alex/Alex/Nicky/...`).
-- `veiculo` tem 7 tabelas e **nenhum registro**.
+- `veiculo`: 7 tabelas e **nenhum registro — e nunca teve** (0 `INSERT INTO`
+  no dump MariaDB original). **0 constraints em todo o schema** (nem PK: a
+  palavra `primary` não existe no dump). Só `cores` em `auxiliar` cobre um
+  campo dele (`cor`); combustível/marca/modelo não têm domínio.
+  Detalhe em `docs/BANCOS_RASP_TABELAS.md` §18.
 
 ### 2.8 `auxiliar` — dicionários de padrão (o dono, 20/12: *"uso para não
 digit­ar coisas repetidas e manter o padrão — Rua General Osório, uns
@@ -187,7 +191,9 @@ digitam R no lugar de rua…"*)
   **0 valores repetidos internos** (bate com a varredura da 87ª).
 - Detalhe completo (tabela de domínios × consumidores, achados, provas) em
   `docs/BANCOS_RASP_TABELAS.md` §17.
-- `usuario` (2 tabelas de teste) continua pendente — item 10 da ordem.
+- `usuario` (2 tabelas, 2 linhas de teste; nome por usuário
+  `ALEX PROJETI_<algo>`) e `veiculo` (7 vazias) analisados na 90ª —
+  `docs/BANCOS_RASP_TABELAS.md` §18. **Ordem §1 fechada (11/11).**
 
 ## 3. Relações e riscos
 - **Não há chaves estrangeiras declaradas.** As ligações são por convenção:

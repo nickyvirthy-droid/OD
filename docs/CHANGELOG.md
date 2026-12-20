@@ -12,6 +12,40 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.23] — `usuario` + `veiculo` analisados: ordem §1 FECHADA (2026-12-20, 90ª parte)
+
+**Origem:** dono: *"sim"* (seguir com `usuario` item 10 e `veiculo` item 11).
+Autor **OpenCode (MiMo)**. Sem mudança de código e **nada alterado no banco**.
+
+- **`usuario` — 2 tabelas de teste, 2 linhas:** estrutura idêntica nas
+  duas (`id` identity PK, `lista` varchar(250) NOT NULL, `completo`,
+  `prioridade` — só PK, sem UNIQUE/FK/índice): `ALEX PROJETI_bíblia` **0
+  linhas**, `ALEX PROJETI_teste` **2** (conteúdo de teste, não copiado).
+  **Nome por usuário** (`ALEX PROJETI_<algo>`) — o app antigo criava tabela
+  por pessoa e por lista; mesmo formato dos logs de chat. Sequência parada
+  em 2. Sem uso no sistema atual.
+- **`veiculo` — 7 tabelas vazias e sempre vazias:** `veiculo`, `revisao`,
+  `pneus`, `bateria`, `motor`, `acidente`, `opcionais` (32 campos smallint:
+  airbag, alarme, 4x4, GPS, teto solar…; a única sem `id`). **0 linhas
+  hoje e 0 `INSERT INTO` no dump MariaDB original** — nunca teve dado
+  (diferente de `estacao`/`computador`). **0 constraints em todo o schema —
+  nem PK** (a palavra `primary` não existe no dump); `veiculo` nas filhas é
+  por convenção, sem FK. Sem uso no sistema atual. Se reviver: `cor` cobre
+  `auxiliar.cores`, mas combustível/marca/modelo **não têm domínio**.
+- **Achados:** (1) **ordem §1 FECHADA — 11 de 11**; (2) `veiculo` separa-se
+  de `estacao`/`computador` por ter sido sempre vazio **e** sempre sem PK;
+  (3) `usuario` é o único schema por-usuário — modelo certo hoje seria
+  coluna `user_id`, não tabela com nome de gente; (4) 0 dado real nos dois
+  (2 linhas são teste) — nada a preservar, nada a limpar, 0 duplicidade
+  possível.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §18 (Tabela 15) e §1
+  (itens 10–11 + nota de fechamento), `docs/BANCOS_RASP_ANALISE.md` §2.7,
+  §2.8 e panorama, `iniciar/session.json` (`usuario_veiculo_2026_12_20`),
+  transcrição 90ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** ordem §1 completa. **Próximo passo só com ordem do dono** —
+  `usuario`/`veiculo` são candidatos a backup (como `estacao`/`computador`)
+  ou manutenção; é decisão dele.
+
 ## [1.49.22] — `auxiliar` analisado (2026-12-20, 89ª parte)
 
 **Origem:** dono explicou o propósito: *"uso as tabelas auxiliares para não

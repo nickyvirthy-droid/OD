@@ -677,3 +677,15 @@ então o vigia do servidor.
 - **Provas:** `psql` (`information_schema.columns`, `pg_constraint`, contagem por `query_to_xml`, varredura de valor repetido, comparação `pessoas` × domínio com `NOT EXISTS`), grep de código.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§17 Tabela 14, §1 item 9), `docs/BANCOS_RASP_ANALISE.md` (§2.8, panorama), `docs/CHANGELOG.md` ([1.49.22]), `iniciar/session.json` (`auxiliar_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`, esta transcrição.
 - **Estado:** entregue; **nada alterado no banco, sem mudança de código, testes não rodaram**. Próxima da ordem (§1): **10. `usuario`** (2 tabelas de teste) e **11. `veiculo`** (7 vazias) — com isso a ordem §1 fecha.
+
+## 90ª parte — `usuario` + `veiculo`: ordem §1 FECHADA (2026-12-20, 18h00)
+
+- **Autor:** OpenCode (MiMo).
+- **Pedido do dono:** *"sim"* — seguir com `usuario` (item 10) e `veiculo` (item 11).
+- **Feito:**
+  - **`usuario` — 2 tabelas, 2 linhas:** estrutura idêntica nas duas (`id` identity PK, `lista` NOT NULL, `completo`, `prioridade`; só PK): `ALEX PROJETI_bíblia` **0 linhas**, `ALEX PROJETI_teste` **2** (teste, não copiado). **Nome por usuário** (`ALEX PROJETI_<algo>`) — o app antigo criava tabela por pessoa e por lista; mesmo formato dos logs de chat. Sequência parada em 2. Sem uso no sistema.
+  - **`veiculo` — 7 tabelas vazias e sempre vazias:** `veiculo`, `revisao`, `pneus`, `bateria`, `motor`, `acidente`, `opcionais` (32 campos smallint — airbag, 4x4, GPS, teto solar…; a única sem `id`). **0 linhas hoje e 0 `INSERT INTO` no dump original** — nunca teve dado. **0 constraints em todo o schema — nem PK** (a palavra `primary` não existe no dump); ligação por convenção, sem FK. Sem uso no sistema. Se reviver: `cor` cobre `auxiliar.cores`, mas combustível/marca/modelo **não têm domínio**.
+- **Achados:** (1) **ordem §1 FECHADA — 11 de 11**; (2) `veiculo` separa-se de `estacao`/`computador` por ser sempre vazio **e** sempre sem PK; (3) `usuario` é o único schema por-usuário — modelo certo hoje seria coluna `user_id`; (4) 0 dado real nos dois — nada a preservar, nada a limpar, 0 duplicidade possível.
+- **Provas:** `psql` (`\d`, `pg_constraint`, `pg_index`, `pg_sequences`, contagens, estrutura), DDL dos dumps `usuario.sql.gz`/`veiculo.sql.gz` (grep `primary` = 0, `INSERT INTO` = 0 em veiculo), grep de código.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§18 Tabela 15, §1 itens 10–11 + nota de fechamento), `docs/BANCOS_RASP_ANALISE.md` (§2.7, §2.8, panorama), `docs/CHANGELOG.md` ([1.49.23]), `iniciar/session.json` (`usuario_veiculo_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`, esta transcrição.
+- **Estado:** entregue; **nada alterado no banco, sem mudança de código, testes não rodaram**. **Ordem §1 completa (11/11).** Próximo passo **só com ordem do dono**: `usuario`/`veiculo` candidatos a backup ou manutenção; pendência nº 22 (duplicatas) espera ele.

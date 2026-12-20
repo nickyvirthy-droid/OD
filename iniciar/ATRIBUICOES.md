@@ -9,6 +9,37 @@
 
 ---
 
+## 20/12/2026 (18h00) — `usuario` + `veiculo`: ordem §1 FECHADA (90ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"sim"* (seguir com `usuario`
+item 10 e `veiculo` item 11).
+
+- **`usuario` — 2 tabelas, 2 linhas:** `ALEX PROJETI_bíblia` 0 linhas,
+  `ALEX PROJETI_teste` 2 (teste, não copiado); estrutura idêntica (id
+  identity PK, `lista` NOT NULL, `completo`, `prioridade`; só PK). **Nome
+  por usuário** — o app antigo criava tabela por pessoa e por lista (mesmo
+  formato dos logs de chat). Sem uso no sistema.
+- **`veiculo` — 7 tabelas vazias e sempre vazias:** 0 linhas hoje **e 0
+  `INSERT INTO` no dump original** (nunca teve dado — ao contrário de
+  `estacao`/`computador`); **0 constraints em todo o schema, nem PK** (a
+  palavra `primary` não existe no dump); `opcionais` tem 32 campos smallint
+  e é a única sem `id`. Sem uso no sistema; se reviver, `cor` cobre
+  `auxiliar.cores`, mas combustível/marca/modelo não têm domínio.
+- **Achados:** **ordem §1 FECHADA — 11 de 11**; `usuario` é o único schema
+  por-usuário (modelo certo hoje seria `user_id`); 0 dado real nos dois —
+  nada a preservar, nada a limpar, 0 duplicidade possível.
+- **Provas:** `psql` (estrutura, constraints, índices, sequências,
+  contagens), DDL dos dumps (`primary` = 0 e `INSERT INTO` = 0 em
+  `veiculo`), grep de código.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§18, §1 itens 10–11 +
+  nota de fechamento), `docs/BANCOS_RASP_ANALISE.md` (§2.7, §2.8,
+  panorama), `docs/CHANGELOG.md` ([1.49.23]), `iniciar/session.json`
+  (`usuario_veiculo_2026_12_20`), transcrição (90ª), este livro,
+  `txt.txt`.
+- **Estado:** entregue; nada alterado no banco, sem código novo.
+  **Próximo passo só com ordem do dono** — `usuario`/`veiculo` candidatos
+  a backup ou manutenção; pendência nº 22 também espera ele.
+
 ## 20/12/2026 (17h30) — `auxiliar` analisado: os dicionários de padrão (89ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono (propósito, por ele mesmo):

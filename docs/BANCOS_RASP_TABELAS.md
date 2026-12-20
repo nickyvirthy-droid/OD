@@ -54,8 +54,10 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes` — analisadas (ver §16)
 8. `pessoal`: as 21 tabelas restantes (vazias) — retiradas junto com o schema `pessoal` em 20/12 (backup)
 9. `auxiliar`: as 50 tabelas de domínio (em ordem alfabética) — analisadas (ver §17)
-10. `usuario`: `ALEX PROJETI_bíblia`, `ALEX PROJETI_teste`
-11. `veiculo`: 7 tabelas (vazias)
+10. `usuario`: `ALEX PROJETI_bíblia`, `ALEX PROJETI_teste` — analisadas (ver §18)
+11. `veiculo`: 7 tabelas (vazias, **sempre** — 0 INSERTs no dump original) — analisadas (ver §18)
+
+> **Ordem §1 FECHADA em 20/12/2026 (90ª parte): 11 de 11.**
 
 ---
 
@@ -1019,3 +1021,69 @@ comparação `pessoas` × domínio com `NOT EXISTS`), grep de código.
 **Próxima da ordem (§1):** **10. `usuario`** (`ALEX PROJETI_bíblia`,
 `ALEX PROJETI_teste` — 2 tabelas de teste) e depois **11. `veiculo`**
 (7 vazias) — com isso a ordem §1 fecha.
+
+---
+
+## 18. Tabela 15 — `usuario` e `veiculo`: os dois últimos da ordem (20/12/2026)
+
+**Pedido do dono (90ª parte):** *"sim"* — seguir com `usuario` (item 10) e
+`veiculo` (item 11). **Com esta seção a ordem da §1 fecha: 11 de 11.**
+
+### `usuario` — 2 tabelas de teste (2 linhas)
+
+- Duas tabelas **idênticas em estrutura** (`id` identity PK, `lista`
+  varchar(250) NOT NULL, `completo` char(1), `prioridade` char(1) — só
+  PK, sem UNIQUE/FK/índice): `ALEX PROJETI_bíblia` (**0 linhas**) e
+  `ALEX PROJETI_teste` (**2 linhas** — conteúdo de teste, valores não
+  copiados). Sequência da `teste` parada em 2.
+- **Nome por usuário:** `ALEX PROJETI_<algo>` — o app antigo criava uma
+  tabela **por pessoa e por lista** (aí o nome com espaço e acento). É o
+  mesmo formato dos logs de chat (`ALEX PROJETI_20220608.log`,
+  `core/chat_audit.py`) — o usuário era a unidade, não uma coluna.
+- No dump MariaDB original as duas têm `PRIMARY KEY (id)` e a `teste` nasce
+  com `AUTO_INCREMENT=3`; o dump tem **1 INSERT** (as 2 linhas de teste).
+- **Sem uso no sistema atual** (grep: nenhum código cita `usuario`).
+
+### `veiculo` — 7 tabelas, todas vazias (sempre estiveram)
+
+- `veiculo` (cadastro: patrimônio, placa, chassi, renavam, marca/modelo,
+  cor, combustível, câmbio, km…), `revisao`, `pneus`, `bateria`, `motor`,
+  `acidente` (danos, peças, valor) e `opcionais` (32 campos `smallint`:
+  airbag, alarme, ar-condicionado, 4x4, GPS, teto solar… — **a única sem
+  `id`**: a PK seria o próprio `veiculo`).
+- **0 linhas em todas** — e no dump MariaDB original também: **0
+  `INSERT INTO`**. Ou seja, **nunca teve dado** (diferente de `estacao`/
+  `computador`, que foram cheios e depois retirados).
+- **0 constraints em todo o schema** — nem PK. No dump original **não
+  existe a palavra `primary`** (nem nas 7 tabelas): o app antigo não
+  criava chave nenhuma; o importador trouxe o schema **como estava**.
+  Colunas `veiculo integer` nas 6 filhas apontam para `veiculo.id` **por
+  convenção, sem FK** (mesmo padrão de todo o legado).
+- **Sem uso no sistema atual** (grep: nenhum código cita `veiculo`).
+- Domínios que usaria se um dia voltar: `cor` (→ `auxiliar.cores`, 8),
+  `combustivel`/`marca`/`modelo`/`especietipo` — **não têm domínio em
+  `auxiliar`** (só `cores`); `municipio` → `auxiliar.cidade` (1).
+
+### Achados
+
+1. **Ordem §1 fechada** — 11 de 11 itens analisados (1 retirados para
+   backup por decisão do dono, 2 unidos em `public.pessoas`, `biblia`
+   fechado 7/7, `estacao`/`computador` retirados, `exames`, `juridico`,
+   `auxiliar`, `usuario`, `veiculo` analisados).
+2. **`veiculo` nunca teve dado e nunca teve PK** — dois "sempre" que
+   separam esse schema de `estacao`/`computador` (que tinham dados).
+3. **`usuario` é o único schema que nasceu por-usuário** — sinal de que o
+   app antigo modelava lista por pessoa; se reviver, o modelo certo hoje é
+   coluna `user_id`, não tabela com nome de gente.
+4. **0 linhas de dado real** nos dois schemas (2 linhas são teste) — nada
+   a preservar, nada a limpar; nenhuma duplicidade possível.
+
+**Provas:** `psql` (`\d` nas 2 tabelas de `usuario`, `pg_constraint`,
+`pg_sequences`, contagens via `query_to_xml`, estrutura das 7 de `veiculo`),
+DDL do dump `usuario.sql.gz` e `veiculo.sql.gz` (grep `primary` = 0,
+`INSERT INTO` = 0), grep de código.
+
+**Estado:** **ordem §1 completa.** Próximo passo só com ordem do dono —
+as duas tabelas de `usuario` e as 7 de `veiculo` são candidatas a
+retirada para backup (como `estacao`/`computador`) ou manutenção, decisão
+dele.

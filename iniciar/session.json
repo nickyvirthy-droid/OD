@@ -1,4 +1,14 @@
 {
+  "usuario_veiculo_2026_12_20": {
+    "updated_at": "2026-12-20T18:00:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'sim' - seguir com usuario (item 10) e veiculo (item 11) da ordem §1.",
+    "feito": "SQL usuario: 2 tabelas identicas em estrutura (id identity PK, lista varchar(250) NOT NULL, completo char(1), prioridade char(1); so PK, sem UNIQUE/FK/indice) - ALEX PROJETI_biblia 0 linhas, ALEX PROJETI_teste 2 linhas (conteudo de teste, nao copiado); sequencia da teste parada em 2. NOME POR USUARIO (ALEX PROJETI_<algo>): o app antigo criava tabela por pessoa e por lista, mesmo formato dos logs de chat (core/chat_audit.py). Dump MariaDB: as 2 com PRIMARY KEY (id), teste com AUTO_INCREMENT=3, 1 INSERT no dump todo. Sem uso no sistema atual (grep: nenhum codigo cita usuario). SQL veiculo: 7 tabelas - veiculo (patrimonio, municipio, aquisicao, combustivel, placa, chassi, motor, renavam, marca, modelo, fabricacao, especietipo, capacidade, cor, pneu, portas, cambio, km), revisao, pneus, bateria, motor, acidente (danos, documentos, valor, pecas), opcionais (32 campos smallint: airbag, alarme, arcondicionado, arquente, bancocouro, gps, tetosolar, tracao4x4 etc; UNICA sem id - a PK seria o proprio veiculo). 0 linhas em todas E 0 INSERT INTO no dump MariaDB original = SEMPRE vazias (diferente de estacao/computador, que tinham dados). 0 constraints em todo o schema - NEM PK (a palavra 'primary' nao existe no dump); veiculo.integer nas 6 filhas liga por convencao, sem FK. Sem uso no sistema atual. Se reviver: cor cobre auxiliar.cores (8), mas combustivel/marca/modelo/especietipo NAO tem dominio em auxiliar; municipio usaria auxiliar.cidade (1).",
+    "achados": "(1) ORDEM §1 FECHADA - 11 de 11 itens analisados; (2) veiculo separa-se de estacao/computador por ter sido sempre vazio E sempre sem PK; (3) usuario e o unico schema por-usuário - modelo certo hoje seria coluna user_id, nao tabela com nome de gente; (4) 0 dado real nos dois schemas (2 linhas sao teste) - nada a preservar, nada a limpar, 0 duplicidade possivel.",
+    "provas": "psql (\\d nas 2 de usuario, pg_constraint, pg_index, pg_sequences, contagens via query_to_xml, estrutura das 7 de veiculo, constraints do schema), DDL dos dumps usuario.sql.gz e veiculo.sql.gz (grep primary=0, INSERT INTO=0 em veiculo), grep de codigo.",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §18 (Tabela 15) e §1 (itens 10-11 + nota de fechamento); docs/BANCOS_RASP_ANALISE.md §2.7, §2.8 e panorama; docs/CHANGELOG.md [1.49.23] (90a parte); iniciar/session.json (este), iniciar/2026-12-19_conversa_omegadrakon.md (90a parte), iniciar/ATRIBUICOES.md, txt.txt.",
+    "proximo": "Ordem §1 completa. So com ordem do dono: usuario/veiculo sao candidatos a backup (como estacao/computador) ou manutencao - decisao dele. Pendencia 22 (duplicatas) tambem espera ele."
+  },
   "auxiliar_2026_12_20": {
     "updated_at": "2026-12-20T17:30:00-03:00",
     "autor": "OpenCode (MiMo)",
