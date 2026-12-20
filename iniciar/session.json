@@ -1,4 +1,12 @@
 {
+  "pi_online_ssh_wifi_2026_12_20": {
+    "updated_at": "2026-12-20T14:40:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'rodou, tela esta pedindo a senha'.",
+    "feito": "Pi ligou com o cartao configurado; HDMI mostra o login de console. Pi encontrado na rede pelo cabo em 192.168.0.210 (MAC b8:27:eb:ba:fa:ac); SSH od@192.168.0.210 autenticou com a senha padrao do projeto (OD_SENHA_PADRAO, nunca impressa). hostname raspberrypi, aarch64, Debian 13 trixie, raiz 28G com 11% usada, vcgencmd throttled=0x0 (sem subvoltagem). Wi-Fi wlan0 estava indisponivel porque o rfkill estava em soft-block (soft=1); destravado com 'nmcli radio wifi on' e perfil Drakon ativado: wlan0 com IP fixo 192.168.0.211/24, ping ok do servidor. Destravamento gravado em /var/lib/systemd/rfkill (0) e NetworkManager.state (WirelessEnabled=true). Chave SSH publica do servidor (id_ed25519) instalada em /home/od/.ssh/authorized_keys; ssh od@192.168.0.210 por chave OK.",
+    "provas": "ping .210 ok; ssh od com senha -> OK; ping .211 ok; nmcli -t dev status com wlan0:wifi:connected:Drakon; ip -br addr wlan0 192.168.0.211/24; ssh por chave sem senha -> KEY_OK.",
+    "estado": "Pi na rede: cabo .210 e Wi-Fi .211, usuario od, chave SSH instalada. Falta: apt update/full-upgrade, nome estavel, vigia."
+  },
   "pi_cartao_analisado_hdmi_ip_wifi_2026_12_20": {
     "updated_at": "2026-12-20T11:17:35-03:00",
     "autor": "Freebuff (Buffy)",

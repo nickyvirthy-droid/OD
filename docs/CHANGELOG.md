@@ -12,6 +12,32 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.3] — Raspberry Pi online: HDMI, SSH, IP fixo e Wi-Fi (2026-12-20, 68ª parte)
+
+**Origem:** dono ligou o Pi com o cartão configurado e avisou: *"rodou, tela
+esta pedindo a senha"*. Autor **Freebuff (Buffy)**. Sem mudança de código do
+projeto.
+
+- **HDMI/console:** o Pi bootou e mostra o login de texto na TV. Usuário `od`;
+  a senha é a padrão do projeto (`OD_SENHA_PADRAO` no `.env`, nunca impressa).
+- **Rede:** achado pelo cabo em **192.168.0.210** (MAC `b8:27:eb:ba:fa:ac`).
+  `ssh od@192.168.0.210` autenticou: hostname `raspberrypi`, `aarch64`,
+  Debian 13 trixie, raiz 28G com 11% usada, `vcgencmd get_throttled` = `0x0`.
+- **Wi-Fi:** `wlan0` estava `unavailable` porque o rfkill estava em soft-block
+  (`soft=1`). Destravado com `nmcli radio wifi on`; perfil `Drakon` conectou e
+  `wlan0` ficou com o IP fixo **192.168.0.211/24** (ping OK do servidor). O
+  destravamento ficou salvo (`/var/lib/systemd/rfkill/...wlan` = 0;
+  `WirelessEnabled=true`).
+- **Acesso por chave:** chave pública do servidor (`~/.ssh/id_ed25519.pub`)
+  instalada em `/home/od/.ssh/authorized_keys`; SSH por chave funciona.
+- **Provas:** ping `.210` e `.211`; SSH com senha e depois por chave (`KEY_OK`);
+  `nmcli -t dev status` com `wlan0:wifi:connected:Drakon`; `ip -br addr`.
+- **Registros:** `iniciar/session.json` (`pi_online_ssh_wifi_2026_12_20`),
+  `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-19_conversa_omegadrakon.md` (§19),
+  `txt.txt`.
+- **Próximo:** `apt update && apt full-upgrade`, nome estável, vigia; depois
+  `biblia.versoes` quando o dono mandar.
+
 ## [1.49.2] — Cartão do Pi conferido; HDMI ativo, IP fixo e Wi-Fi (2026-12-20, 67ª parte)
 
 **Origem:** dono colocou o cartão no servidor e pediu: *"ative a HDMI e fixe

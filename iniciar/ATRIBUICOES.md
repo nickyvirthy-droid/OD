@@ -8716,3 +8716,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Modificados:** `docs/CHANGELOG.md` (67ª parte), `iniciar/session.json` (`pi_cartao_analisado_hdmi_ip_wifi_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§18), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Provas:** `lsblk`, `lsusb`, `blkid`, `sfdisk`, `fsck.vfat -n`, `e2fsck -fn`; conteúdo conferido com senha mascarada; `.210`/`.211` livres no ping. Sem código novo; testes não rodaram.
 - **Estado:** cartão pronto para o Pi com HDMI; IPs fixos .210 (cabo) e .211 (Wi-Fi), usuário `od`.
+
+## 68ª parte — Raspberry Pi online: HDMI, SSH, IP fixo e Wi-Fi (2026-12-20, 14h40)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"rodou, tela esta pedindo a senha"*.
+- **Feito:** o Pi bootou com o cartão configurado; a HDMI mostra o login de texto (usuário `od`, senha padrão do projeto). Achado na LAN pelo cabo em `192.168.0.210` (MAC `b8:27:eb:ba:fa:ac`); `ssh od@192.168.0.210` autenticou: hostname `raspberrypi`, `aarch64`, Debian 13 trixie, raiz 28G (11% usada), `vcgencmd get_throttled` = `0x0`. `wlan0` estava indisponível por soft-block do rfkill; destravado com `nmcli radio wifi on`; perfil `Drakon` conectou e `wlan0` ficou com IP fixo `192.168.0.211/24`. Destravamento salvo. Chave pública SSH do servidor instalada em `/home/od/.ssh/authorized_keys`.
+- **Provas:** ping `.210`/`.211`; SSH com senha e por chave (`KEY_OK`); `nmcli -t dev status` (`wlan0:wifi:connected:Drakon`); `ip -br addr`.
+- **Modificados:** `docs/CHANGELOG.md` (68ª parte), `iniciar/session.json` (`pi_online_ssh_wifi_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§19), `iniciar/ATRIBUICOES.md`, `txt.txt`. Sem código novo; testes não rodaram.
+- **Estado:** Pi online em `.210` (cabo) e `.211` (Wi-Fi), usuário `od`, chave SSH pronta. Próxima tabela: `biblia.versoes`.

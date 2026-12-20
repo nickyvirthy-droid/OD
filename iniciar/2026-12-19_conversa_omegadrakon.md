@@ -436,3 +436,13 @@ então o vigia do servidor.
 - **Provas:** `lsblk`, `lsusb`, `blkid`, `sfdisk`, `fsck.vfat -n`, `e2fsck -fn`, arquivos conferidos com senha mascarada. Sem mudança de código; testes não rodaram.
 - **Registros:** `docs/CHANGELOG.md` 67ª parte, `iniciar/session.json` (`pi_cartao_analisado_hdmi_ip_wifi_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Próximo:** dono tira o cartão, põe no Pi com cabo HDMI e liga; depois busca na LAN em `.210` (cabo) e `.211` (Wi-Fi) e `ssh od@<ip>`.
+
+## 68ª parte — Raspberry Pi online: HDMI, SSH, IP fixo e Wi-Fi (2026-12-20, 14h40)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"rodou, tela esta pedindo a senha"*.
+- **Feito:** HDMI funcionando: o Pi mostra o login de console (usuário `od`, senha = `OD_SENHA_PADRAO`, nunca impressa). Achado na rede pelo cabo em `192.168.0.210` (MAC `b8:27:eb:ba:fa:ac`); `ssh od@192.168.0.210` autenticou. Estado: `raspberrypi`, `aarch64`, Debian 13 trixie, raiz 28G (11% usada), `vcgencmd get_throttled` = `0x0`. Wi-Fi: `wlan0` estava `unavailable` por soft-block do rfkill (`soft=1`); destravado com `nmcli radio wifi on`; perfil `Drakon` conectou e `wlan0` recebeu `192.168.0.211/24` (gw/DNS .1). O destravamento ficou salvo. Chave pública do servidor instalada em `/home/od/.ssh/authorized_keys`; SSH por chave OK.
+- **Provas:** ping `.210` e `.211`; SSH com senha e por chave (`KEY_OK`); `nmcli -t dev status` (`wlan0:wifi:connected:Drakon`); `ip -br addr show wlan0`.
+- **Modificados:** `docs/CHANGELOG.md` (68ª parte), `iniciar/session.json` (`pi_online_ssh_wifi_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§19), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** confirmar o primeiro boot com HDMI e rede fixa. Prova: os testes acima; sem código novo; testes do projeto não rodaram.
+- **Estado:** Pi online em `.210` (cabo) e `.211` (Wi-Fi). Próximo: `apt update && apt full-upgrade`, nome estável, vigia; depois `biblia.versoes`.
