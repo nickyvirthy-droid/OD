@@ -275,3 +275,50 @@ autores — não mexer** (nem nos vazios nem nos duplicados). A **versão 14
 divergências e já pode ter campos extras (trabalho em andamento dele; vai
 precisar de ajuda no futuro). Nada foi alterado no banco. Próxima tabela:
 `biblia.livros`.
+
+### Mapa da versão 14 — `Omega Drakon` (pedido do dono, 20/12/2026)
+
+Levantado por SQL (`OD_DB_URL`) e pelo código do site antigo no cartão
+(`data/legado_cartao_drakon_2026-12-19/var_www_html/html/app/biblia*.php`).
+Nada foi alterado.
+
+**O que existe hoje:**
+
+- `biblia.versoes` tem **1 linha** para a 14 (`vrs_id=14`, `vrs_nome='Omega
+  Drakon'`), e **0 versículos** em `biblia.versiculos`. Nenhuma tabela ou
+  coluna do banco referencia `vrs_id=14` além de `ver_vrs_id`.
+- **Não há campos extras no banco atual:** `biblia.versoes` tem só `vrs_id`
+  e `vrs_nome`; `biblia.versiculos` tem só `ver_id`, `ver_vrs_id`,
+  `ver_liv_id`, `ver_capitulo`, `ver_versiculo`, `ver_texto`.
+- **Schema `biblia` completo (7 tabelas):** `autor` (1: Desconhecido),
+  `grupo` (11, com 3 de apócrifos), `testamentos` (2), `estudo` (39 linhas,
+  todas de Gênesis, sem coluna de versão), `livros` (76), `versiculos`
+  (404.494) e `versoes` (14).
+- **Onde podem estar os "campos a mais":** o site PHP antigo gravava por
+  versículo em tabelas por livro com as colunas `capitulo`, `versiculo`,
+  `texto`, `titulo`, `assunto`, `estudo` e `capver`
+  (`biblia.php`/`bibliaatu.php`). Essas tabelas por livro **não existem**
+  no banco importado (só as 7 acima). Ou seja, o desenho antigo previa
+  título/assunto/estudo por versículo; o banco atual não tem isso.
+- `usuario."ALEX PROJETI_bíblia"` e `usuario."ALEX PROJETI_teste"` estão
+  vazias (colunas `id`, `lista`, `completo`, `prioridade`) — listas do app
+  antigo, não guardam texto bíblico.
+
+**Vazios da NTLH (id 5) — 793 posições:** todas as 793 têm a mesma
+referência **com texto** em pelo menos outra versão (793/793). Ou seja, a
+posição existe; é o texto da NTLH que está em branco. Não são só profetas:
+são 37 livros (`gn, ex, lv, nm, dt, js, jz, rt, 1sm, 2sm, 1rs, 2rs, 1cr,
+2cr, ed, ne, et, jó, sl, pv, ct, is, jr, ez, dn, jl, zc, mt, mc, lc, jo, at,
+rm, 1co, 2co, hb, ap`), com concentração em Números (215; cap. 7 tem 72),
+I Crônicas (143), Neemias (94; cap. 7 tem 53), Esdras (76; cap. 2 tem 53).
+O vazio da NVT (id 7) é Salmos 95:95 (numeração). Não dá para concluir que
+seja "autor que não considera o profeta": os textos existem nas outras 12.
+
+**Os 10 livros sem versículo:** Tobias, Judite, I e II Macabeus (grupo 9 —
+Históricos Apócrifos), Sabedoria e Eclesiástico (grupo 10 — Sapienciais
+Apócrifos), Baruc (grupo 11 — Proféticos Apócrifos, `liv_id=73`), Oração de
+Manassés (`liv_id=74`, cadastrado no grupo 1 — Pentateuco, provável engano
+de cadastro) e III e IV Macabeus (grupo 9). Todos com `liv_tes_id=1`
+(Antigo Testamento) e `liv_posicao` espalhada (40 a 232). Nenhuma das 13
+traduções tem versículo desses 10 (todas são do cânon protestante, 66
+livros).

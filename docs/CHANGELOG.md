@@ -12,6 +12,29 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.8] — Mapa da versão 14 `Omega Drakon` (2026-12-20, 73ª parte)
+
+**Origem:** dono: *"pode mapear"* (a versão 14 da Bíblia, dele). Autor
+**Freebuff (Buffy)**. Sem mudança de código e sem alterar o banco.
+
+- **Hoje:** a versão 14 tem 1 linha em `biblia.versoes` e **0 versículos**;
+  nenhuma tabela/coluna a referencia além de `ver_vrs_id`. Sem campos extras
+  no banco atual.
+- **Schema `biblia`:** 7 tabelas — `autor` 1, `grupo` 11 (3 de apócrifos),
+  `testamentos` 2, `estudo` 39 (todos de Gênesis), `livros` 76,
+  `versiculos` 404.494, `versoes` 14.
+- **Pista dos "campos a mais":** o site PHP antigo previa por versículo
+  `titulo`, `assunto`, `estudo` e `capver` em tabelas por livro
+  (`biblia.php`/`bibliaatu.php`); essas tabelas não vieram no banco.
+- **Vazios:** os 793 da NTLH têm texto na mesma referência em outra versão
+  (793/793); 37 livros, concentrados em Números (215), I Crônicas (143),
+  Neemias (94), Esdras (76). O vazio da NVT é Salmos 95:95.
+- **10 livros sem versículo:** deuterocanônicos (grupos 9/10/11; Oração de
+  Manassés no grupo 1, provável engano de cadastro); `tes_id=1`.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` (§5), `iniciar/session.json`
+  (`biblia_versoes_2026_12_20`), `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-19_conversa_omegadrakon.md` (§24), `txt.txt`.
+
 ## [1.49.7] — `biblia.versoes` analisada (2026-12-20, 72ª parte)
 
 **Origem:** dono: *"sim"* (seguir com `biblia.versoes`). Autor **Freebuff

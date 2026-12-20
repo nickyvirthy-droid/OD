@@ -492,3 +492,12 @@ então o vigia do servidor.
 
 - **Dono:** as 13 versões são traduções de vários autores — não mexer; a versão 14 `Omega Drakon` é dele, criada para tirar as divergências; pode ter campos extras (trabalho em andamento); pedirá ajuda no futuro.
 - **Feito:** registrado em `docs/BANCOS_RASP_TABELAS.md` §5 e `iniciar/session.json`. Nada alterado no banco.
+
+## 73ª parte — Mapa da versão 14 `Omega Drakon` (2026-12-20, 13h00)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"pode mapear"* (a versão 14 da Bíblia, dele); comentou que os vazios devem ser de autores que não consideram certos profetas e dos 10 livros que muitos dizem não fazer parte da Bíblia.
+- **Feito:** mapa da versão 14 e do schema `biblia`: a versão 14 é 1 linha em `biblia.versoes` com 0 versículos; não há campos extras no banco atual; o site PHP antigo previa `titulo`, `assunto`, `estudo`, `capver` por versículo em tabelas por livro que não vieram. Os 793 vazios da NTLH têm texto na mesma referência em outra versão (793/793), em 37 livros (Números 215, I Crônicas 143, Neemias 94, Esdras 76…); o vazio da NVT é Salmos 95:95. Os 10 livros sem versículo são os deuterocanônicos, com grupos próprios (9/10/11) e Oração de Manassés no grupo 1 (provável engano de cadastro).
+- **Provas:** `psql` (`information_schema`, contagens, consultas de vazios e livros sem versículo) e leitura do código PHP do legado. Nada alterado no banco; sem código novo; testes do projeto não rodaram.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§5), `docs/CHANGELOG.md` (73ª parte), `iniciar/session.json`, `iniciar/2026-12-19_conversa_omegadrakon.md` (§24), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue; próximo: `biblia.livros`.
