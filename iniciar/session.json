@@ -1,4 +1,12 @@
 {
+  "analise_pasta_raiz_fotos_biblias_2026_12_20": {
+    "updated_at": "2026-12-20T13:30:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'ja mandei para a pasta analise. falando nisso acho melhor colocar a pasta analise na raiz, fora do sistema, ela não faz parte de OD, é a pasta de absorção'; e 'não vamos mexer nas 13 versões, apenas a 14 que será completada'.",
+    "feito": "Pasta analise/ movida de /home/alex/OmegaDrakon/analise para /home/alex/analise (fora do Git e do projeto); continha 3 fotos (IMG_20261220_131117.jpg 2,8 MB, 131126.jpg 3,3 MB, 131133.jpg 4,7 MB). RULES.md regras 17 e 22 atualizadas com o novo local. Fotos analisadas (copias reduzidas em /tmp, nada copiado para o repo): (1) indice tematico 'Ajuda com os problemas da vida'/'Orientacao' — ~35 assuntos (Aborto, Adulto, Paz, Perdao, Solidao, Suicidio, Tentacao, Ansiedade, Culpa, Depressao, Medo...) com referencias e pagina; (2) indice doutrinario numerado (pags. 1652-1653), secoes 5-13 (Ceu, Comemoracao/Missa, Criacao, Cronologia, Cruz, Curas/Linguas, Diabo/Demonios, Ecumenismo, Espirito/Espiritismo) com subitens A/B/C e referencias; (3) pagina de Biblia de estudo (Genesis 2, pags. 6-7) com notas de rodape por versiculo, referencias cruzadas e comentario. Confirmado: as 13 versoes nao serao tocadas; so a 14 sera completada.",
+    "registro": "iniciar/RULES.md (17/22), docs/BANCOS_RASP_TABELAS.md §5, iniciar/session.json, transcricao §24 (nota 2), ATRIBUICOES, txt.txt, CHANGELOG [1.49.8] (nota).",
+    "proximo": "Dono confirma se as fotos ficam em /home/alex/analise ou vao para arquivo (zip/HD); definir o desenho dos campos de referencia de pesquisa da versao 14 e seguir biblia.livros."
+  },
   "biblia_versao_14_requisito_2026_12_20": {
     "updated_at": "2026-12-20T13:20:00-03:00",
     "autor": "Freebuff (Buffy)",

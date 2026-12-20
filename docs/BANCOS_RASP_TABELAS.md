@@ -291,6 +291,32 @@ mas só 11 livros têm texto: Gênesis (data e assunto) e os 10
 deuterocanônicos (ids 67–76, todos os 4 campos). Os outros 65 livros têm os
 campos em branco. `biblia.estudo` tem 39 linhas, todas de Gênesis.
 
+**Fotos das bíblias físicas (dono, 20/12/2026):** 3 fotos depositadas em
+`/home/alex/analise` (pasta de absorção, agora fora do projeto). O que
+mostram (só a estrutura; o conteúdo não foi copiado para o repo):
+
+1. **Índice temático** (*"Ajuda com os problemas da vida"* / *"Orientação"*):
+   ~35 assuntos (Aborto, Adultério, Paz, Perdão, Pornografia, Preocupado,
+   Problema, Procurando Deus, Relacionamentos, Solidão, Suicídio, Tentação,
+   Tentação Sexual, Traição de Amigos, Tristeza/Sofrimento, Vício, Ansiedade,
+   Blasfêmia, Cobiça, Culpa, Depressão, Desejo Descontrolado, Desespero,
+   Desonestidade, Dúvida, Embriaguez, Estresse, Fofoca, Guerra, Imoralidade
+   Sexual, Insegurança, Justiça Própria, Medo, Mentira) — cada um com
+   referências (livro cap:vers) e nº de página.
+2. **Índice doutrinário numerado** (págs. 1652–1653): seções 5–13 (Céu;
+   Comemoração/Missa; Criação; Cronologia; Cruz; Curas, Línguas; Diabo,
+   Demônios; Ecumenismo; Espírito, Espiritismo), cada uma com subitens
+   A/B/C e referências.
+3. **Página de bíblia de estudo** (Gênesis 2, págs. 6–7): texto bíblico,
+   notas de rodapé por versículo com referências cruzadas e explicações, e
+   coluna de comentário versículo a versículo.
+
+Isso mostra o que o dono chama de **referências de pesquisa**: índices por
+assunto, índices doutrinários, notas de rodapé e comentário por versículo.
+A **versão 14** deve absorver todos esses campos, em todos os livros, sem
+campo vazio. As **13 versões existentes não serão tocadas** (confirmado pelo
+dono em 20/12).
+
 ### Mapa da versão 14 — `Omega Drakon` (pedido do dono, 20/12/2026)
 
 Levantado por SQL (`OD_DB_URL`) e pelo código do site antigo no cartão

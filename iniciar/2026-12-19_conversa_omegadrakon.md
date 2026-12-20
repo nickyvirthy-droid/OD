@@ -506,3 +506,9 @@ então o vigia do servidor.
 
 - **Dono:** como todos os livros estão no mesmo banco, os que têm campo a mais abrem campos que ficam vazios nos que não têm. A versão 14 dele vai absorver todos e não ter campos vazios; os campos são referências de pesquisa. Vai mandar fotos das bíblias físicas para mostrar do que se trata.
 - **Feito:** conferido por SQL: em `biblia.livros` (76), `liv_data`, `liv_assunto`, `liv_tema` e `liv_proposito` existem em todas, mas só 11 livros têm texto (Gênesis: data e assunto; 10 deuterocanônicos ids 67–76: os 4). Os outros 65 estão em branco. `biblia.estudo`: 39 linhas, todas de Gênesis. Requisito registrado em `docs/BANCOS_RASP_TABELAS.md` §5 e `iniciar/session.json`. Nada alterado no banco. Aguardando as fotos.
+
+## 73ª parte (nota 2) — Pasta `analise` na raiz e fotos das bíblias (2026-12-20, 13h30)
+
+- **Dono:** mandou as fotos para `analise/`; pediu para colocar a pasta `analise` na raiz, fora do sistema, pois "não faz parte de OD, é a pasta de absorção"; confirmou: *"não vamos mexer nas 13 versões, apenas a 14 que será completada"*.
+- **Feito:** `analise/` movida de `/home/alex/OmegaDrakon/analise` para `/home/alex/analise` (continha 3 fotos, 10,8 MB). `iniciar/RULES.md` regras 17 e 22 atualizadas com o novo local. Fotos analisadas sem copiar conteúdo para o repo: (1) índice temático "Ajuda com os problemas da vida"/"Orientação" (~35 assuntos com referências e página); (2) índice doutrinário numerado (págs. 1652–1653, seções 5–13 com subitens A/B/C e referências); (3) página de bíblia de estudo (Gênesis 2, págs. 6–7) com notas de rodapé, referências cruzadas e comentário por versículo. Registrado em `docs/BANCOS_RASP_TABELAS.md` §5, `iniciar/session.json` (`analise_pasta_raiz_fotos_biblias_2026_12_20`), `txt.txt` e CHANGELOG.
+- **Estado:** fotos intactas em `/home/alex/analise`; aguardando o dono dizer se arquiva as fotos e como quer os campos da versão 14.

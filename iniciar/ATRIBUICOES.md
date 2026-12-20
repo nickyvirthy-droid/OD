@@ -8782,3 +8782,10 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Pedido do dono:** a versão 14 vai absorver todos os campos de referência de pesquisa, sem campos vazios; vai mandar fotos das bíblias físicas.
 - **Feito:** conferido por SQL que `liv_data`, `liv_assunto`, `liv_tema` e `liv_proposito` existem nos 76 livros de `biblia.livros`, mas só 11 têm texto (Gênesis e os 10 deuterocanônicos). Registrado em `docs/BANCOS_RASP_TABELAS.md` §5, `iniciar/session.json` (`biblia_versao_14_requisito_2026_12_20`), transcrição §24 (nota), `txt.txt` e `docs/CHANGELOG.md` (nota em [1.49.8]). Nada alterado no banco.
 - **Estado:** aguardando fotos das bíblias físicas do dono.
+
+## 73ª parte (nota 2) — Pasta `analise` fora do projeto e fotos das bíblias (2026-12-20, 13h30)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** fotos enviadas para `analise/`; mover `analise` para a raiz, fora do sistema ("não faz parte de OD, é a pasta de absorção"); não mexer nas 13 versões, só completar a 14.
+- **Feito:** `analise/` movida para `/home/alex/analise` com as 3 fotos (10,8 MB); `iniciar/RULES.md` regras 17 e 22 atualizadas; fotos analisadas (índice temático ~35 assuntos; índice doutrinário numerado seções 5–13; página de bíblia de estudo com notas e comentário por versículo) — estrutura registrada em `docs/BANCOS_RASP_TABELAS.md` §5 sem copiar conteúdo.
+- **Estado:** fotos intactas em `/home/alex/analise`; aguardando decisão do dono sobre arquivar as fotos e o desenho dos campos da versão 14.

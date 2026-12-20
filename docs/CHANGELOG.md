@@ -24,6 +24,14 @@ campos vazios; vai enviar fotos das bíblias físicas. Conferido no banco:
 na tabela inteira, mas só 11 livros têm texto (Gênesis e os 10
 deuterocanônicos); 65 estão em branco.
 
+**Nota 2 (pasta `analise` e fotos):** a pasta `analise/` saiu do projeto e
+foi para `/home/alex/analise` (pasta de absorção; regras 17 e 22 de
+`iniciar/RULES.md` atualizadas). 3 fotos das bíblias físicas analisadas:
+índice temático (~35 assuntos com referências e página), índice doutrinário
+numerado (seções 5–13 com subitens e referências) e página de bíblia de
+estudo (Gênesis 2) com notas de rodapé e comentário por versículo. Só a
+versão 14 será completada; as 13 não serão tocadas.
+
 - **Hoje:** a versão 14 tem 1 linha em `biblia.versoes` e **0 versículos**;
   nenhuma tabela/coluna a referencia além de `ver_vrs_id`. Sem campos extras
   no banco atual.
