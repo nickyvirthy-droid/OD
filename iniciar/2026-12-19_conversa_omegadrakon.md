@@ -521,3 +521,12 @@ então o vigia do servidor.
 - **Provas:** `psql` (`\d`, contagens por testamento/grupo/autor, lista ordenada, capítulos reais × cadastrados, campos preenchidos).
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§6 Tabela 4, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.1), `docs/CHANGELOG.md` ([1.49.9]), `iniciar/session.json` (`biblia_livros_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima tabela: `biblia.testamentos`.
+
+## 75ª parte — `biblia.testamentos` analisada (2026-12-20, 14h00)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"sim, siga"*.
+- **Feito:** SQL: `biblia.testamentos` tem 2 linhas (`tes_id` 1 = Antigo Testamento, 2 = Novo Testamento), colunas `tes_id` smallint identidade PK e `tes_nome` varchar(30) NOT NULL; sem UNIQUE em `tes_nome`. Confirmado em `pg_constraint`: o schema `biblia` não tem nenhuma chave estrangeira (só 7 PK e 4 UNIQUE). Em `biblia.livros`, 49 livros com `liv_tes_id=1` e 27 com `2` — todos batem com esta tabela. Nada alterado no banco.
+- **Provas:** `psql` (`\d`, linhas, `pg_constraint`, contagem de livros por testamento).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§7 Tabela 5, §1), `docs/CHANGELOG.md` ([1.49.10]), `iniciar/session.json` (`biblia_testamentos_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `biblia.autor`.

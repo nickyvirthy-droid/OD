@@ -45,7 +45,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
 1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
 2. `pessoal.principal` — analisada; credenciais limpas em 19/12 e **unida com `public.users` e `public.pessoas` em `public.pessoas`** em 20/12 (originais em backup, fora do banco)
-3. `biblia`: `versoes` (analisada), `livros` (analisada), `testamentos`, `autor`, `grupo`, `estudo`, `versiculos` (próxima: `biblia.testamentos`)
+3. `biblia`: `versoes` (analisada), `livros` (analisada), `testamentos` (analisada), `autor`, `grupo`, `estudo`, `versiculos` (próxima: `biblia.autor`)
 4. `estacao.dados`
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
@@ -446,3 +446,27 @@ tabela só para todos os livros, com 4 campos de referência de pesquisa que
 só alguns livros usam. Para a **versão 14**, todos os 76 livros devem ter os
 4 campos preenchidos (sem vazio). Nada foi alterado. Próxima tabela:
 `biblia.testamentos`.
+
+---
+
+## 7. Tabela 5 — `biblia.testamentos` (20/12/2026)
+
+**Estrutura:** 2 colunas, ambas NOT NULL: `tes_id` smallint (identidade,
+PK) e `tes_nome` varchar(30). Só a PK; `tes_nome` não é único.
+
+| id | Nome | Livros em `biblia.livros` |
+|---:|---|---:|
+| 1 | Antigo Testamento | 49 |
+| 2 | Novo Testamento | 27 |
+
+- **2 linhas**, sem vazios e sem duplicatas de id.
+- **Sem chave estrangeira** ligando `biblia.livros.liv_tes_id` a
+  `biblia.testamentos.tes_id` (confirmado em `pg_constraint`: o schema
+  `biblia` tem só 7 PK e 4 UNIQUE, nenhuma FK). A ligação existe só pelo
+  valor: 49 livros com `liv_tes_id=1` e 27 com `liv_tes_id=2` — todos
+  batem com os dois ids desta tabela.
+- **Só identifica** os dois testamentos, com nome completo em português. Não
+  guarda contagem de livros nem ordem.
+- Para a **versão 14** e o `Omega Drakon`: é um dicionário fixo de 2 linhas;
+  não precisa de campo novo. Nada foi alterado. Próxima tabela:
+  `biblia.autor`.

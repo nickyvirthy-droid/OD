@@ -8797,3 +8797,11 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Feito:** fotos apagadas de `/home/alex/analise` (pasta vazia). Análise de `biblia.livros` por SQL: 76 livros (49 AT, 27 NT), 11 grupos, posições com buracos no AT (deuterocanônicos em 40, 126, 171–172, 181–184, 231–232), `liv_capitulos` bate com os versículos (vazio em III/IV Macabeus), autor único "Desconhecido", 7 nomes com alternativos, sem FK; os 4 campos de pesquisa estão vazios em 65 de 76 (só Gênesis e os 10 deuterocanônicos têm); Oração de Manassés no grupo 1 (provável engano). Nada alterado no banco.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§6 e §1), `docs/BANCOS_RASP_ANALISE.md` (§2.1), `docs/CHANGELOG.md` ([1.49.9]), `iniciar/session.json`, transcrição (74ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `biblia.testamentos`.
+
+## 75ª parte — `biblia.testamentos` analisada (2026-12-20, 14h00)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** "sim, siga".
+- **Feito:** `biblia.testamentos` tem 2 linhas (1 Antigo Testamento, 2 Novo Testamento), `tes_id` smallint identidade PK e `tes_nome` varchar(30) NOT NULL; sem FK em todo o schema `biblia`; `livros.liv_tes_id` 49 (1) e 27 (2) batem. Nada alterado no banco.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§7 e §1), `docs/CHANGELOG.md` ([1.49.10]), `iniciar/session.json`, transcrição (75ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `biblia.autor`.

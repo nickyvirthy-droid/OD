@@ -1,4 +1,12 @@
 {
+  "biblia_testamentos_2026_12_20": {
+    "updated_at": "2026-12-20T14:00:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'sim, siga' (proxima tabela da ordem: biblia.testamentos).",
+    "feito": "SQL: biblia.testamentos tem 2 linhas (1 Antigo Testamento, 2 Novo Testamento), colunas tes_id smallint identidade PK e tes_nome varchar(30) NOT NULL, sem unique em nome, sem FK em todo o schema biblia (so 7 PK e 4 UNIQUE em pg_constraint). livros.liv_tes_id: 49 com 1, 27 com 2 — todos batem. Nada alterado no banco.",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §7 (Tabela 5) e §1, CHANGELOG [1.49.10] (75a parte), sessao, transcricao, ATRIBUICOES, txt.txt.",
+    "proximo": "biblia.autor (proxima da ordem)."
+  },
   "biblia_livros_2026_12_20": {
     "updated_at": "2026-12-20T13:45:00-03:00",
     "autor": "Freebuff (Buffy)",

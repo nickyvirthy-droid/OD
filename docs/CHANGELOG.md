@@ -12,6 +12,20 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.10] — `biblia.testamentos` analisada (2026-12-20, 75ª parte)
+
+**Origem:** dono: *"sim, siga"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código e sem alterar o banco.
+
+- `biblia.testamentos`: 2 linhas — 1 Antigo Testamento (49 livros), 2 Novo
+  Testamento (27 livros). Colunas `tes_id` smallint identidade PK e
+  `tes_nome` varchar(30) NOT NULL; sem UNIQUE em nome.
+- Nenhuma chave estrangeira no schema `biblia` (só 7 PK e 4 UNIQUE em
+  `pg_constraint`); a ligação com `biblia.livros` existe só pelo valor de
+  `liv_tes_id`, e todos os 76 livros batem.
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §7 (Tabela 5) e §1, sessão,
+  transcrição e atribuições.
+
 ## [1.49.9] — `biblia.livros` analisada; fotos apagadas (2026-12-20, 74ª parte)
 
 **Origem:** dono: *"as fotos eram só pra orientação dos serviços, pode apagar.
