@@ -1,4 +1,12 @@
 {
+  "pi_cartao_analisado_hdmi_ip_wifi_2026_12_20": {
+    "updated_at": "2026-12-20T11:17:35-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'coloquei o cartão no servidor' -> 'troquei o plug' -> 'ative a HDMI e fixe um IP, assim evitamos muito trabalho, ative o WIFI também'.",
+    "feito": "Cartão detectado em /dev/sde (leitor GEMBIRD 28,9 GB) depois de trocar a porta USB. Partições montadas em somente leitura e conferidas: bootfs vfat (505 MB) ok, rootfs ext4 ok; fsck.vfat e e2fsck -fn sem erros. Bootfs tem ssh (0 B) e userconf.txt (usuário od). Rootfs Debian 13 trixie, sem usuário od ainda e sem chaves SSH: o primeiro boot não chegou ao systemd; porém a partição 2 já foi ampliada para 28,4 GB (script resize_early do initramfs), sinal de que o kernel/initramfs rodou ao menos uma vez. Rootfs continua com 2,4 GB de sistema de arquivos. Alterações gravadas no cartão: config.txt com hdmi_force_hotplug=1; cmdline.txt com net.ifnames=0; perfis NetworkManager em /etc/NetworkManager/system-connections (600 root): od-cabo (eth0 fixo 192.168.0.210/24, gw/DNS 192.168.0.1) e od-wifi (SSID Drakon, senha lida do netplan do servidor sem imprimir, wlan0 fixo 192.168.0.211/24, gw/DNS 192.168.0.1, métrica 600). Cartão sincronizado e desmontado.",
+    "provas": "lsblk, lsusb, blkid, sfdisk, fsck.vfat -n, e2fsck -fn; arquivos do cartão conferidos com senha mascarada; .210 e .211 livres no ping; nenhum segredo impresso.",
+    "estado": "Cartão pronto para voltar ao Pi com cabo HDMI. IPs fixos: cabo 192.168.0.210, Wi-Fi 192.168.0.211 (usuário od)."
+  },
   "pi_nova_tentativa_2026_12_20": {
     "updated_at": "2026-12-20T10:41:50-03:00",
     "autor": "Freebuff (Buffy)",

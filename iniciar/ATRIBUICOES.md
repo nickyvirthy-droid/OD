@@ -8707,3 +8707,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Modificados:** `docs/CHANGELOG.md` (66ª parte), `iniciar/session.json` (`pi_nova_tentativa_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§17), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Intenção e prova:** ver se o Pi já aparece na rede. Prova: saída do `arp-scan`/`nmap` e JSON do `vigia_rich.py` (rc=0); sem código novo; testes não rodaram.
 - **Estado:** Pi continua fora da LAN; aguardando o dono conferir cartão/LEDs/cabo/porta Ethernet. Próxima tabela: `biblia.versoes`.
+
+## 67ª parte — Cartão do Pi conferido; HDMI ativo, IP fixo e Wi-Fi (2026-12-20, 11h17)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** cartão no servidor; *"ative a HDMI e fixe um IP, assim evitamos muito trabalho, ative o WIFI também"*.
+- **Feito:** cartão lido em `/dev/sde` (leitor GEMBIRD); `fsck.vfat -n` e `e2fsck -fn` sem erros; rootfs sem primeiro boot completo (partição já ampliada pelo initramfs). Gravados no cartão: `hdmi_force_hotplug=1` no `config.txt`; `net.ifnames=0` no `cmdline.txt`; perfis NetworkManager `od-cabo` (eth0 192.168.0.210/24) e `od-wifi` (SSID Drakon, wlan0 192.168.0.211/24), perfis 600 root. Senha do Wi-Fi lida do netplan do servidor sem imprimir. Cartão sincronizado e desmontado.
+- **Modificados:** `docs/CHANGELOG.md` (67ª parte), `iniciar/session.json` (`pi_cartao_analisado_hdmi_ip_wifi_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§18), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Provas:** `lsblk`, `lsusb`, `blkid`, `sfdisk`, `fsck.vfat -n`, `e2fsck -fn`; conteúdo conferido com senha mascarada; `.210`/`.211` livres no ping. Sem código novo; testes não rodaram.
+- **Estado:** cartão pronto para o Pi com HDMI; IPs fixos .210 (cabo) e .211 (Wi-Fi), usuário `od`.

@@ -12,6 +12,29 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.2] — Cartão do Pi conferido; HDMI ativo, IP fixo e Wi-Fi (2026-12-20, 67ª parte)
+
+**Origem:** dono colocou o cartão no servidor e pediu: *"ative a HDMI e fixe
+um IP, assim evitamos muito trabalho, ative o WIFI também"*. Autor **Freebuff
+(Buffy)**. Sem mudança de código do projeto.
+
+- **Cartão lido (`/dev/sde`, leitor GEMBIRD 28,9 GB):** após trocar a porta USB.
+  `fsck.vfat` e `e2fsck -fn` sem erros; bootfs com `ssh` e `userconf.txt`
+  (usuário `od`). Rootfs Debian 13 (trixie) sem usuário `od` e sem chaves
+  SSH: o primeiro boot não chegou ao systemd. A partição 2 foi ampliada de
+  2,4 GB para 28,4 GB pelo script do initramfs (`resize_early`), então o
+  kernel/initramfs já rodou ao menos uma vez.
+- **HDMI:** `hdmi_force_hotplug=1` no `config.txt` (força a saída mesmo sem
+  detecção do monitor).
+- **Rede fixa:** `net.ifnames=0` no `cmdline.txt` (garante `eth0`/`wlan0`) e
+  perfis NetworkManager no rootfs (600 root): `od-cabo` (eth0,
+  **192.168.0.210/24**, gw/DNS 192.168.0.1) e `od-wifi` (SSID Drakon,
+  wlan0, **192.168.0.211/24**, gw/DNS 192.168.0.1, métrica 600). A senha do
+  Wi-Fi foi lida do netplan do servidor e não foi impressa.
+- **Estado:** cartão sincronizado e desmontado; IPs .210/.211 livres. Próximo:
+  dono põe o cartão no Pi com cabo HDMI; busca na LAN em `.210`/`.211` e
+  `ssh od@<ip>`.
+
 ## [1.49.1] — Nova tentativa de achar o Raspberry Pi na rede (2026-12-20, 66ª parte)
 
 **Origem:** pedido do dono: *"antes de continuar vamos tentar acessar o rasp

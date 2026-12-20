@@ -423,3 +423,16 @@ então o vigia do servidor.
 - **Provas:** saída do `arp-scan`/`nmap` e JSON do `vigia_rich.py` (rc=0); sem mudança de código; testes não rodaram.
 - **Registros:** `docs/CHANGELOG.md` 66ª parte, `iniciar/session.json` (`pi_nova_tentativa_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** o Pi continua fora da LAN; depende de o dono conferir cartão/LEDs/cabo/porta Ethernet. Próxima tabela: `biblia.versoes`.
+
+## §18 — Cartão do Pi conferido; HDMI ativo, IP fixo e Wi-Fi (67ª parte, 20/12, 11h17)
+
+- **Dono:** *"coloquei o cartão no servidor"* → *"troquei o plug"* → *"ative a HDMI e fixe um IP, assim evitamos muito trabalho, ative o WIFI também"*.
+- **Cartão (leitor GEMBIRD, `/dev/sde`, 28,9 GB):** partições montadas em leitura; `fsck.vfat -n` e `e2fsck -fn` sem erros. Bootfs com `ssh` (0 B) e `userconf.txt` (usuário `od`). Rootfs Debian 13 trixie sem `/home/od` e sem chaves SSH: o primeiro boot não chegou ao systemd. Porém a partição 2 já foi ampliada de 2,4 GB para 28,4 GB pelo script do initramfs (`resize_early`): o kernel/initramfs rodou ao menos uma vez. O sistema de arquivos ainda tem 2,4 GB.
+- **Feito no cartão:**
+  - `config.txt`: `hdmi_force_hotplug=1` (HDMI sempre ativo, mesmo sem detectar a TV).
+  - `cmdline.txt`: `net.ifnames=0` (garante os nomes `eth0` e `wlan0`).
+  - Perfis NetworkManager (`/etc/NetworkManager/system-connections`, 600 root): `od-cabo` (eth0 fixo **192.168.0.210/24**, gw/DNS 192.168.0.1, métrica 100) e `od-wifi` (SSID Drakon, wlan0 fixo **192.168.0.211/24**, gw/DNS 192.168.0.1, métrica 600). Senha do Wi-Fi lida do netplan do servidor; não impressa.
+  - `.210` e `.211` conferidos livres; cartão sincronizado e desmontado.
+- **Provas:** `lsblk`, `lsusb`, `blkid`, `sfdisk`, `fsck.vfat -n`, `e2fsck -fn`, arquivos conferidos com senha mascarada. Sem mudança de código; testes não rodaram.
+- **Registros:** `docs/CHANGELOG.md` 67ª parte, `iniciar/session.json` (`pi_cartao_analisado_hdmi_ip_wifi_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Próximo:** dono tira o cartão, põe no Pi com cabo HDMI e liga; depois busca na LAN em `.210` (cabo) e `.211` (Wi-Fi) e `ssh od@<ip>`.
