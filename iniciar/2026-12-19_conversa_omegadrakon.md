@@ -621,3 +621,12 @@ então o vigia do servidor.
 - **Provas:** `brief_multi_ia.py`, `systemctl --user is-active`, `curl /health` (2 leituras + pós-sonda), 15 chamadas cronometradas, `journalctl -p err`, `data/io_monitor.json`, `ssh od@192.168.0.210`.
 - **Modificados:** `iniciar/session.json` (`retomada_2026_12_20_1541`), `iniciar/ATRIBUICOES.md`, esta transcrição.
 - **Estado:** pronto. Próxima da ordem: `juridico` (`firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`) — só com ordem do dono (regra 26).
+
+## 86ª parte — Quem é o titular `nome = 95` dos exames (2026-12-20, 15h52)
+
+- **Autor:** OpenCode (MiMo).
+- **Pedido do dono:** *"você falou que os exames são da pessoa id 95, me mostre quem é"*.
+- **Feito:** SQL em `public.pessoas` id 95 → **é o próprio dono** (coluna `origem` = `pessoal`; era o id 1 de `pessoal.principal`, remapeado para 95 na unificação da 65ª parte). Os dados de identificação (nome, e-mail, nascimento, CPF) foram mostrados **somente no chat, para ele** — **nada copiado para o repositório**. Confirmado por SQL: os **20 exames** apontam para 95 (Hemograma 7, Sangue 7, UrinaT1 6). É cadastro legado, não conta de login (`username` vazio; `role` user; `situacao` 1; `bot` Nicky; criado 01/11/2018, alterado 06/04/2019).
+- **Provas:** `psql` (`\d public.pessoas`, `SELECT ... WHERE id = 95`, contagem dos 3 grupos de exames por `nome = 95`).
+- **Modificados:** `iniciar/session.json` (`exames_titular_id95_2026_12_20`), `iniciar/ATRIBUICOES.md`, esta transcrição.
+- **Estado:** respondido; nada alterado no banco. Próxima da ordem: `juridico`.

@@ -9,6 +9,21 @@
 
 ---
 
+## 20/12/2026 (15h52) — Titular dos exames (`pessoas.id = 95`) identificado (86ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"me mostre quem é"* (o id 95
+citado na 84ª).
+
+- **Feito:** SQL em `public.pessoas` id 95 → **é o próprio dono** (`origem`
+  = `pessoal`; antigo `pessoal.principal` id 1, remapeado na 65ª). Identificação
+  mostrada **só no chat**; **nenhum dado pessoal copiado para o repo**.
+  Confirmado: **20/20 exames** apontam para 95 (Hemograma 7, Sangue 7,
+  UrinaT1 6). Cadastro legado, não conta de login.
+- **Provas:** `psql` (`\d`, `SELECT` por id, contagem por `nome = 95`).
+- **Modificados:** `iniciar/session.json` (`exames_titular_id95_2026_12_20`),
+  transcrição (86ª), este livro.
+- **Estado:** respondido; nada alterado no banco.
+
 ## 20/12/2026 (15h41) — Retomada por checkpoint: estado verde medido (85ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"leia iniciar"* (regra 3).

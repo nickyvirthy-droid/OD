@@ -1,4 +1,12 @@
 {
+  "exames_titular_id95_2026_12_20": {
+    "updated_at": "2026-12-20T15:52:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'voce falou que os exames sao da pessoa id 95, me mostre quem e'.",
+    "feito": "SQL em public.pessoas id 95: e o PROPRIO DONO (origem 'pessoal', antigo pessoal.principal id 1 remapeado em 20/12 na unificacao da 65a parte). Nome/e-mail/nascimento/cpf mostrados SÓ no chat para ele; NADA copiado para o repo. Confirmado por SQL: os 20 exames apontam para 95 (Hemograma 7, Sangue 7, UrinaT1 6). Campos de conta vazios (username '') porque e cadastro legado, nao conta de login; role user, situacao 1, bot 'Nicky', criadoem 01/11/2018, alteradoem 06/04/2019. Nada alterado no banco.",
+    "registro": "iniciar/session.json (este), iniciar/2026-12-19_conversa_omegadrakon.md (86a parte), iniciar/ATRIBUICOES.md.",
+    "proximo": "juridico: firma, anexo, contatoout, contatos, fone, observacoes (proxima da ordem §1) - so com ordem do dono."
+  },
   "retomada_2026_12_20_1541": {
     "updated_at": "2026-12-20T15:41:00-03:00",
     "autor": "OpenCode (MiMo)",
