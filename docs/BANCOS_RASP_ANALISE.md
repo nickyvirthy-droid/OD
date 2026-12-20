@@ -24,7 +24,7 @@
 | `biblia` | 7 | 7 | 404.351 | Bíblia em 13 traduções + cadastro de livros/estudos |
 | `estacao` | 1 | 1 | 14.497 | leituras de temperatura/umidade de um sensor "Uno" — **retirado para backup em 20/12** (dono: recriar do zero no futuro) |
 | `computador` | 1 | 1 | 2.457 | testes de velocidade de internet (2021) — **retirado para backup em 20/12** (medição como possibilidade futura) |
-| `auxiliar` | 50 | 50 | 253 | dicionários de tipos/domínio (sexo, estado, cidade, cores, etc.) |
+| `auxiliar` | 50 | 50 | 253 | **dicionários de padrão** (dono, 20/12: evitar digitação livre — "R" vs "Rua"); PK+UNIQUE no valor; consumidores: `pessoas` e `juridico`; 0 uso em código — **detalhe §17 das TABELAS** |
 | `exames` | 3 | 3 | 20 | resultados de hemograma, sangue e urina |
 | `pessoal` | 22 | 1 | 19 | cadastro de pessoas do sistema antigo (19 pessoas); 21 tabelas vazias |
 | `juridico` | 6 | 1 | 1 | firmas/instituições (o dono: "não são pessoas mas tem email, telefone"); 1 firma, 5 tabelas vazias — **detalhe §16 das TABELAS** |
@@ -166,14 +166,28 @@
   continuam nos logs de arquivo (`data/legado_cartao_drakon_2026-12-19/home_alex/Alex/Nicky/...`).
 - `veiculo` tem 7 tabelas e **nenhum registro**.
 
-### 2.8 `auxiliar` e `usuario`
-- `auxiliar`: 50 tabelas pequenas (253 linhas) de domínio do cadastro antigo
-  (sexo, estado, cidade, cores, cabelo, religião, escolaridade etc.). Por
-  explicação do dono (19/12), eram **dicionários de tipos** para evitar
-  digitação livre (ex.: `auxiliar.sexo` = 0/F/M). Vários dados são de teste
-  (ex.: 3 estados, 1 cidade). Serve de dicionário para interpretar
-  `pessoal`/`juridico`/`veiculo` se um dia for usar esses cadastros.
-- `usuario`: duas tabelas de teste; uma vazia, outra com 2 linhas.
+### 2.8 `auxiliar` — dicionários de padrão (o dono, 20/12: *"uso para não
+digit­ar coisas repetidas e manter o padrão — Rua General Osório, uns
+digitam R no lugar de rua…"*)
+
+- **50 tabelas, 253 linhas, 0 vazias** — todas com o mesmo desenho: 2
+  colunas (`id` + valor), **PK + UNIQUE na coluna de valor** (impede o
+  termo repetido, que é exatamente a proteção contra a digitação livre),
+  sem FK e sem índice. `id` `varchar` em 48 (código alfanumérico: `F`,
+  `19400-000`) e `integer` em 2.
+- **Consumidores hoje:** `public.pessoas` (sexo, sangue, religião,
+  escolaridade, situação, privilégio) e `juridico` (13 campos de endereço/
+  contato, por nome de coluna sem FK). **Nenhum código do sistema** lê
+  `auxiliar` (grep: só o importador cita o nome).
+- **Achados:** `pessoas.sexo` com **1 valor fora do domínio (`Ma`)**;
+  `pessoas.privilegio` com **18 de 19 fora do domínio** (domínio `0/P/U`,
+  dados `0`–`9` — vocabulários distintos); preenchimento baixíssimo em
+  `pessoas` (sexo 7/113, sangue/religião/escolaridade 1 cada); ~30
+  domínios órfãos do cadastro antigo (`delito`, `armatipo`, `dms`…);
+  **0 valores repetidos internos** (bate com a varredura da 87ª).
+- Detalhe completo (tabela de domínios × consumidores, achados, provas) em
+  `docs/BANCOS_RASP_TABELAS.md` §17.
+- `usuario` (2 tabelas de teste) continua pendente — item 10 da ordem.
 
 ## 3. Relações e riscos
 - **Não há chaves estrangeiras declaradas.** As ligações são por convenção:

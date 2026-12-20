@@ -12,6 +12,40 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.22] — `auxiliar` analisado (2026-12-20, 89ª parte)
+
+**Origem:** dono explicou o propósito: *"uso as tabelas auxiliares para não
+ter que ficar digitando coisas repetidas e para manter o padrão, por
+exemplo: Rua General Osório, outros podem digitar R no lugar de rua ou gal
+no lugar de general e isso poderia parecer endereços diferentes"*.
+Autor **OpenCode (MiMo)**. Sem mudança de código e **nada alterado no banco**.
+
+- **50 tabelas, 253 linhas, 0 vazias** — desenho idêntico em todas: 2
+  colunas (`id` + valor), **PK + UNIQUE na coluna de valor** (é a trava
+  contra a digitação livre que o dono descreveu), sem FK, sem índice;
+  `id` `varchar` em 48 e `integer` em 2.
+- **Consumidores:** `public.pessoas` (sexo, sangue, religião, escolaridade,
+  situação, privilégio) e `juridico` (13 campos de endereço/contato, por
+  nome de coluna sem FK, tabelas vazias). **0 código do sistema** lê
+  `auxiliar` (grep: só o importador cita o nome).
+- **Achado 1:** `pessoas.sexo` tem **1 valor fora do domínio: `Ma`**
+  (domínio aceita `0`/`F`/`M`) — 7 preenchidos, 6 conformes.
+- **Achado 2:** `pessoas.privilegio` **não bate com `auxiliar.privilegio`**
+  — domínio é `0`/`P`/`U`, dados são `0`–`9` (**18 de 19 fora**; `9` 10×):
+  o cadastro antigo usava escala própria e ignorava o domínio; hoje quem
+  manda é `role` (113× `user`).
+- **Achado 3:** preenchimento baixíssimo em `pessoas` (113 linhas): sexo 7,
+  situação 19, privilégio 19, sangue/religião/escolaridade 1 cada.
+- **Achado 4:** ~30 domínios **órfãos** do cadastro antigo (`delito`,
+  `armatipo`, `dms`, `cnhcat`…) — nenhum campo os referencia.
+- **Achado 5:** **0 valores repetidos** dentro das 50 tabelas (a UNIQUE já
+  impedia; bate com a varredura da 87ª).
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §17 (Tabela 14) e §1,
+  `docs/BANCOS_RASP_ANALISE.md` §2.8 e panorama, `iniciar/session.json`
+  (`auxiliar_2026_12_20`), transcrição 89ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Próxima da ordem (§1):** **10. `usuario`** (2 tabelas de teste) e
+  **11. `veiculo`** (7 vazias) — com isso a ordem §1 fecha.
+
 ## [1.49.21] — `juridico` analisado (2026-12-20, 88ª parte)
 
 **Origem:** dono: *"prossiga com juridico. Juridico são as firmas,

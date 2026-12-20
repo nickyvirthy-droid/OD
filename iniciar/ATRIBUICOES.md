@@ -9,6 +9,35 @@
 
 ---
 
+## 20/12/2026 (17h30) — `auxiliar` analisado: os dicionários de padrão (89ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono (propósito, por ele mesmo):
+*"uso as tabelas auxiliares para não ter que ficar digitando coisas
+repetidas e para manter o padrão, por exemplo: Rua General Osório, outros
+podem digitar R no lugar de rua ou gal no lugar de general e isso poderia
+parecer endereços diferentes"*.
+
+- **Feito:** **50 tabelas, 253 linhas, 0 vazias** — desenho idêntico em
+  todas: 2 colunas (`id` + valor), **PK + UNIQUE na coluna de valor** (a
+  trava contra digitação livre que ele descreveu), sem FK, sem índice;
+  `id` `varchar` em 48, `integer` em 2.
+- **Consumidores:** `public.pessoas` (6 campos) e `juridico` (13 campos,
+  por nome de coluna sem FK, tabelas vazias). **0 código do sistema** lê
+  `auxiliar` (grep: só o importador cita o nome).
+- **Achados:** `pessoas.sexo` com **`Ma` fora do domínio** (`0`/`F`/`M`);
+  `pessoas.privilegio` **18 de 19 fora** (domínio `0`/`P`/`U`, dados
+  `0`–`9`); preenchimento baixíssimo (sexo 7/113, sangue/religião/
+  escolaridade 1 cada); **~30 domínios órfãos** (`delito`, `armatipo`,
+  `dms`…); **0 valores repetidos** internos.
+- **Provas:** `psql` (estrutura, constraints, contagens, varredura de
+  valor repetido, comparação `pessoas` × domínio), grep de código.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§17, §1 item 9),
+  `docs/BANCOS_RASP_ANALISE.md` (§2.8, panorama), `docs/CHANGELOG.md`
+  ([1.49.22]), `iniciar/session.json` (`auxiliar_2026_12_20`), transcrição
+  (89ª), este livro, `txt.txt`.
+- **Estado:** entregue; nada alterado no banco, sem código novo. Próxima:
+  **10. `usuario`** e **11. `veiculo`** — fecha a ordem §1.
+
 ## 20/12/2026 (16h55) — `juridico` analisado: firmas e instituições (88ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"prossiga com juridico.

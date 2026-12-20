@@ -661,3 +661,19 @@ então o vigia do servidor.
 - **Provas:** `psql` (`\d`, `pg_constraint`, `pg_index`, `information_schema.columns`, contagem, `pg_sequences`, `LEFT JOIN public.pessoas`), DDL do dump `juridico.sql.gz`, `SELECT`s nos domínios `auxiliar`.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§16 Tabela 13, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.6, panorama), `docs/CHANGELOG.md` ([1.49.21]), `iniciar/session.json` (`juridico_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`, esta transcrição.
 - **Estado:** entregue; **nada alterado no banco, sem mudança de código, testes não rodaram**. Próxima da ordem (§1): **9. `auxiliar`** (50 tabelas de domínio; o item 8 já saiu com o `DROP SCHEMA pessoal`).
+
+## 89ª parte — `auxiliar` analisado: os dicionários de padrão (2026-12-20, 17h30)
+
+- **Autor:** OpenCode (MiMo).
+- **Pedido do dono:** ele mesmo explica o propósito — *"uso as tabelas auxiliares para não ter que ficar digitando coisas repetidas e para manter o padrão, por exemplo: Rua General Osório, outros podem digitar R no lugar de rua ou gal no lugar de general e isso poderia parecer endereços diferentes"*.
+- **Feito:** SQL `auxiliar` — **50 tabelas, 253 linhas, 0 vazias** (máx. 13: `familiavinculo`; mín. 1: `cidade`, `delito`). Desenho **idêntico nas 50**: 2 colunas (`id` + valor), **PK + UNIQUE na coluna de valor** — é exatamente a trava contra a digitação livre que o dono descreveu (o termo repetido não passa); sem FK, sem índice. `id` `varchar` em 48 (código alfanumérico, ex.: `F`, `19400-000`) e `integer` em 2.
+- **Consumidores:** `public.pessoas` (sexo, sangue, religião, escolaridade, situação, privilégio) e `juridico` (13 campos de endereço/contato, por nome de coluna **sem FK**; tabelas vazias). **0 código do sistema lê `auxiliar`** (grep: só o importador cita o nome).
+- **Achados:**
+  1. `pessoas.sexo` com **1 valor fora do domínio: `Ma`** (domínio aceita `0`/`F`/`M`) — 7 preenchidos, 6 conformes.
+  2. `pessoas.privilegio` **não bate** com `auxiliar.privilegio` — domínio `0`/`P`/`U`, dados **`0`–`9`** (**18 de 19 fora**; `9` 10×): o cadastro antigo usava escala própria; hoje quem manda é `role` (113× `user`).
+  3. **Preenchimento baixíssimo** em `pessoas` (113 linhas): sexo 7, situação 19, privilégio 19, sangue/religião/escolaridade **1 cada**.
+  4. **~30 domínios órfãos** do cadastro antigo (`delito`, `armatipo`, `dms`, `cnhcat`…) — nenhum campo os referencia.
+  5. **0 valores repetidos** dentro das 50 tabelas (a UNIQUE já impedia; bate com a varredura da 87ª).
+- **Provas:** `psql` (`information_schema.columns`, `pg_constraint`, contagem por `query_to_xml`, varredura de valor repetido, comparação `pessoas` × domínio com `NOT EXISTS`), grep de código.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§17 Tabela 14, §1 item 9), `docs/BANCOS_RASP_ANALISE.md` (§2.8, panorama), `docs/CHANGELOG.md` ([1.49.22]), `iniciar/session.json` (`auxiliar_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`, esta transcrição.
+- **Estado:** entregue; **nada alterado no banco, sem mudança de código, testes não rodaram**. Próxima da ordem (§1): **10. `usuario`** (2 tabelas de teste) e **11. `veiculo`** (7 vazias) — com isso a ordem §1 fecha.

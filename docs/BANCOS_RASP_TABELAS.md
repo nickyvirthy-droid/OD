@@ -53,7 +53,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1` — analisadas (ver §15); **dados clínicos privados, acesso só admin**; tabela viva (o dono atualiza)
 7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes` — analisadas (ver §16)
 8. `pessoal`: as 21 tabelas restantes (vazias) — retiradas junto com o schema `pessoal` em 20/12 (backup)
-9. `auxiliar`: as 50 tabelas de domínio (em ordem alfabética)
+9. `auxiliar`: as 50 tabelas de domínio (em ordem alfabética) — analisadas (ver §17)
 10. `usuario`: `ALEX PROJETI_bíblia`, `ALEX PROJETI_teste`
 11. `veiculo`: 7 tabelas (vazias)
 
@@ -943,3 +943,79 @@ domínios em `auxiliar`. **Nada alterado no banco.**
 **Próxima da ordem (§1):** item 8 (`pessoal` restante — 21 vazias, retiradas
 junto com o schema em 20/12) já está resolvido; segue **9. `auxiliar`** (as
 50 tabelas de domínio).
+
+---
+
+## 17. Tabela 14 — `auxiliar`: as 50 tabelas de domínio (20/12/2026)
+
+**Pedido do dono (89ª parte):** ele mesmo explica o propósito — *"uso as
+tabelas auxiliares para não ter que ficar digitando coisas repetidas e para
+manter o padrão, por exemplo: Rua General Osório, outros podem digitar R no
+lugar de rua ou gal no lugar de general e isso poderia parecer endereços
+diferentes"*.
+
+**Panorama:** 50 tabelas, **253 linhas no total** (1 a 13 por tabela) — 0
+tabelas vazias. Padrão **idêntico em todas as 50**: 2 colunas (`id` +
+valor), **`id` `varchar` em 48** (código alfanumérico, ex.: `sexo.id` =
+`F`) e **`integer` em 2** (`classificacao`, `situacao`); **1 PK + 1
+UNIQUE por tabela** (a UNIQUE é sempre sobre a coluna de valor — garante
+exatamente o padrão que o dono descreveu: **o mesmo termo não pode ser
+cadastrado duas vezes**); **0 índices além disso, 0 FK** — as ligações são
+**por valor, sem chave**.
+
+### Os domínios que interessam ao sistema atual
+
+| Domínio | Conteúdo | Consumidor |
+|---|---|---|
+| `sexo` | 0 Indefinido, F Feminino, M Masculino | `public.pessoas.sexo` |
+| `sangue` | 0 vazio, 1 A+ … 8 AB- | `pessoas.sangue` |
+| `religiao` | 0 vazio, 1 Católico, 2 Crente, 3 Ateu, 4 Espírita | `pessoas.religiao` |
+| `escolaridade` | 0 vazio, 1 Primário, 2 Secundário, 3 Superior (Completo) | `pessoas.escolaridade` |
+| `situacao` | 1 Indefinida, 2 Falecido, 3 Ativo, 4 Aposentado | `pessoas.situacao` (smallint) |
+| `privilegio` | **0 Omega Drakon, P Policial, U Usuário** | `pessoas.privilegio` |
+| `lograt` + `logra` | Rua/Avenida/Viela + 7 nomes de rua | `juridico.contatos` (vazia) |
+| `fonet` / `contato` | Telefone/Celular/Fax · Telefone/Celular/E-mail/Site/MSN/ICQ/WhatsAPP/Skype | `juridico.fone` / `contatoout` (vazias) |
+| `cidade`/`estado`/`pais`/`bairro`/`complemento`/`residenciat`/`altitudet` | endereço por código (cidade tem **1**: Presidente Venceslau; estado **3**: vazio/RJ/SP; país **2**) | `juridico.contatos` (vazia) |
+| `firmaclassificacao` | Indefinida/Agricultura/Pesca/Fábrica | `juridico.firma.classificacao` (vazio) |
+
+Os outros **~30 domínios** (`delito`, `armatipo`, `armacalibre`, `dms`,
+`cnhcat`, `cabelo*`, `cutis`, `olhos`, `anatomico`, `alergia`, `aparelho`,
+`marcas`, `familiavinculo`, `gosto`, `curso*`, `idioma`…)
+eram do **cadastro antigo de pessoas/ocorrências** e hoje **nenhum campo
+os referencia** — são dicionário órfão, úteis só se o cadastro antigo for
+revivido.
+
+### Achados
+
+1. **Propósito confirmado pelo dono e pelo desenho:** UNIQUE na coluna de
+   valor = **antidigitação livre**. Ex.: `lograt` só aceita `Rua`/`Avenida`/
+   `Viela` — "R", "Av." e "gal" não passam. É o mesmo princípio do
+   `auxiliar.contato` (2 = E-mail) visto na 88ª.
+2. **`pessoas.sexo` tem 1 valor fora do domínio: `Ma`** (o domínio aceita
+   só `0`/`F`/`M`) — provável erro de digitação de `M`+lixo; 7 preenchidos,
+   6 conformes. **Nada alterado** (dono decide).
+3. **`pessoas.privilegio` não bate com `auxiliar.privilegio`:** o domínio
+   tem **`0`/`P`/`U`**, mas os 19 valores preenchidos são **`0`–`9`**
+   (18 fora do domínio; `9` aparece 10×). Ou seja, o sistema antigo
+   **usava escala numérica própria e ignorava o domínio** — os dois
+   vocabulários coexistem; hoje `role` (113× `user`) é que manda no
+   sistema atual. Só 1 pessoa tem valor do domínio.
+4. **Baixíssimo preenchimento em `pessoas`** (113 linhas): `sexo` 7,
+   `situacao` 19, `privilegio` 19, `sangue` 1, `religiao` 1,
+   `escolaridade` 1 — os domínios quase não foram usados no cadastro
+   unificado (a unificação da 65ª não trouxe esses campos do legado).
+5. **Consumo real: 0 código do sistema** referencia `auxiliar` (grep em
+   `core/`, `runtime/`, `tools/`, `integrations/`, `memory/`, `site/` — só
+   `tools/importar_bancos_rasp.py` cita o nome). Os 13 campos de domínio
+   em `juridico` apontam para cá **por nome de coluna, sem FK**, e as
+   tabelas de `juridico` estão vazias — hoje o vínculo é **teórico**.
+6. **Nenhuma duplicidade interna:** varredura por valor repetido dentro
+   das 50 tabelas = **0** (a UNIQUE já impedia; bate com a 87ª).
+
+**Provas:** `psql` (`information_schema.columns`, `pg_constraint`,
+contagem por tabela via `query_to_xml`, varredura de valor repetido,
+comparação `pessoas` × domínio com `NOT EXISTS`), grep de código.
+
+**Próxima da ordem (§1):** **10. `usuario`** (`ALEX PROJETI_bíblia`,
+`ALEX PROJETI_teste` — 2 tabelas de teste) e depois **11. `veiculo`**
+(7 vazias) — com isso a ordem §1 fecha.
