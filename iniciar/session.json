@@ -1,4 +1,14 @@
 {
+  "avaliacao_refazer_juridico_auxiliar_2026_12_20": {
+    "updated_at": "2026-12-20T19:45:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "nota_dono": "20/12, pos-avaliacao: dono esclareceu 'ie = inscrição estadual'. Confirmou a leitura: firma tem UM CNPJ (nacional), IE e por estado e pode nao existir (isentas) - logo a chave de negocio da firma e o CNPJ e a UNIQUE (cnpj, ie) nunca segurou isso com ie NULL. Na opcao B o certo e UNIQUE (cnpj): uma linha = uma firma.",
+    "pedido": "Dono: 'os bancos juridico e auxiliares nao precisam ser refeitos? estao bem assim?'.",
+    "resposta": "auxiliar: ESTA BEM - nao precisa refazer (PK+UNIQUE na coluna de valor = a trava contra digitacao livre que ele quer; 0 duplicatas; dicionario cresce quando usa - cidade 1 e logra 7 nao sao defeito; opcionais futuros: FK de verdade e destino dos ~30 orfaos; as 2 sujeiras sao em pessoas: sexo 'Ma' e privilegio 0-9 fora do dominio). juridico: NAO ESTA PRONTO para o uso que ele descreveu - 3 problemas medidos: (1) nenhuma coluna liga as 5 tabelas a firma (nao existe firma_id; era modelo de firma unica, AUTO_INCREMENT=2); (2) a UNIQUE (cnpj, ie) NAO protege o CNPJ - PROVADO com tabela temporaria nesta sessao: ie e NULL na firma real (default NULL) e no PostgreSQL NULL != NULL, entao o mesmo CNPJ entra 2x (a unica protecao do schema vale zero); (3) observacoes.obs e bytea (BLOB antigo). O resto esta bom e coerente com o padrao dele (email/telefone por codigo com dominio auxiliar, endereco por codigo) - so alimentar dominios e, se quiser, preencher responsavel. Contexto: nenhum codigo usa os 2 schemas hoje, sem urgencia; juridico AINDA ESTA NO banco (nao foi para backup).",
+    "opcoes_para_o_dono": "A) deixar guardado assim e refazer so na hora de usar; B) refazer juridico com modelo certo agora (firma_id + FK nas 5 filhas, indice unico de CNPJ que funcione, bytea->text) com dump de seguranca antes. auxiliar: nenhuma opcao necessaria.",
+    "registro": "iniciar/session.json (este), iniciar/2026-12-19_conversa_omegadrakon.md (93a parte), iniciar/ATRIBUICOES.md.",
+    "decisao": "Aguardando ordem do dono. Nada alterado no banco (a prova da UNIQUE foi em tabela TEMPORARIA, descartada com a sessao)."
+  },
   "conferencia_100_tabelas_2026_12_20": {
     "updated_at": "2026-12-20T19:00:00-03:00",
     "autor": "OpenCode (MiMo)",

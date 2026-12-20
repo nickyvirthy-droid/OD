@@ -711,3 +711,14 @@ então o vigia do servidor.
 - **Destino hoje:** **66 no banco** (`biblia` 7, `exames` 3, `juridico` 6, `auxiliar` 50), **34 em backup** (`bancos_retirados/`, dumps conferidos), **13 `public`** do sistema atual (fora dos 100). **Banco: 5 schemas, 79 tabelas.**
 - **Aberto, só com ordem do dono:** pendência **22** (duplicatas) e **23** (veículos dos carros dele).
 - **Modificados:** `iniciar/session.json` (`conferencia_100_tabelas_2026_12_20`), `iniciar/ATRIBUICOES.md`, esta transcrição. Sem mudança de código e **nada alterado no banco**.
+
+## 93ª parte — Avaliação: `juridico` e `auxiliar` precisam ser refeitos? (2026-12-20, 19h30)
+
+- **Autor:** OpenCode (MiMo).
+- **Pedido do dono:** *"os bancos juridico e auxiliares não precisam ser refeitos? estão bem assim?"*.
+- **Resposta — `auxiliar`: está bem, não refazer.** PK + UNIQUE na coluna de valor é exatamente a proteção dele contra digitação livre; 0 duplicatas; dicionário cresce quando usa (`cidade` 1, `logra` 7 não são defeito). Opcionais futuros (não agora): FK de verdade e destino dos ~30 órfãos. As 2 sujeiras estão em `pessoas` (`sexo` `Ma`, `privilegio` `0`–`9` fora do domínio).
+- **Resposta — `juridico`: não está pronto** para o uso que ele descreveu (firmas com e-mail/telefone). 3 problemas medidos: (1) **nenhuma coluna liga as 5 tabelas à `firma`** (sem `firma_id`; era modelo de firma única); (2) **a `UNIQUE (cnpj, ie)` não protege o CNPJ** — **provado nesta sessão com tabela temporária**: `ie` é NULL na firma real e no PostgreSQL `NULL ≠ NULL`, então o mesmo CNPJ entra 2× (a única proteção do schema vale zero); (3) `observacoes.obs` é `bytea`. O resto está bom e coerente com o padrão dele (e-mail/telefone/endereço por código com domínio `auxiliar`).
+- **Contexto:** nenhum código usa os 2 schemas hoje (sem urgência) e `juridico` **ainda está no banco** (não foi para backup).
+- **Opções dadas:** A) deixar guardado e refazer na hora de usar; B) refazer `juridico` com modelo certo agora (`firma_id` + FK, CNPJ único de verdade, `bytea` → `text`) com dump antes. `auxiliar`: nenhuma opção necessária.
+- **Modificados:** `iniciar/session.json` (`avaliacao_refazer_juridico_auxiliar_2026_12_20`), `iniciar/ATRIBUICOES.md`, esta transcrição. **Nada alterado no banco** (a prova da UNIQUE rodou em **tabela temporária**, descartada com a sessão); sem mudança de código.
+- **Nota do dono (logo em seguida):** *"inscrição estadual = ie"* — confirmou a leitura: firma tem **um CNPJ** (nacional), a IE é **por estado** e pode não existir (isentas); logo a chave de negócio é o **CNPJ** e a `UNIQUE (cnpj, ie)` nunca segurou isso com `ie` NULL. Na opção B o certo é **`UNIQUE (cnpj)`** — uma linha = uma firma. Registrado em `session.json` (campo `nota_dono`).

@@ -9,6 +9,35 @@
 
 ---
 
+## 20/12/2026 (19h30) — Avaliação: `juridico` e `auxiliar` precisam ser refeitos? (93ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"os bancos juridico e
+auxiliares não precisam ser refeitos? estão bem assim?"*.
+
+- **`auxiliar`: está bem, não refazer.** PK + UNIQUE na coluna de valor é
+  a proteção contra digitação livre que ele quer; 0 duplicatas; dicionário
+  cresce quando usa (`cidade` 1, `logra` 7 não são defeito). Opcionais
+  futuros: FK de verdade e destino dos ~30 órfãos. As 2 sujeiras são em
+  `pessoas` (`sexo` `Ma`, `privilegio` `0`–`9` fora do domínio).
+- **`juridico`: não está pronto** para o uso dele (firmas com
+  e-mail/telefone): (1) **sem `firma_id`** — as 5 tabelas não pertencem a
+  firma nenhuma; (2) **`UNIQUE (cnpj, ie)` não protege o CNPJ** — provado
+  com **tabela temporária** nesta sessão (`ie` é NULL e `NULL ≠ NULL` no
+  PostgreSQL → mesmo CNPJ entra 2×); (3) `observacoes.obs` é `bytea`.
+  O resto é coerente com o padrão dele (código + domínio `auxiliar`).
+- **Contexto:** nenhum código usa os 2 schemas (sem urgência) e
+  `juridico` ainda está no banco.
+- **Opções dadas:** A) deixar guardado e refazer na hora de usar;
+  B) refazer `juridico` agora (`firma_id` + FK, **`UNIQUE (cnpj)`**,
+  `bytea` → `text`) com dump antes. `auxiliar`: nenhuma ação.
+- **Nota do dono:** *"inscrição estadual = ie"* — firma tem **um CNPJ**,
+  IE é por estado e pode não existir → chave de negócio é o CNPJ; na opção
+  B, **`UNIQUE (cnpj)`** (uma linha = uma firma).
+- **Modificados:** `iniciar/session.json`
+  (`avaliacao_refazer_juridico_auxiliar_2026_12_20`, com `nota_dono`),
+  este livro, transcrição (93ª), `txt.txt`. **Nada alterado no banco**
+  (prova em tabela temporária, descartada com a sessão); sem código novo.
+
 ## 20/12/2026 (19h00) — Conferência: 100/100 tabelas analisadas (92ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"ja olhamos todos os bancos,
