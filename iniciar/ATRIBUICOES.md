@@ -8761,3 +8761,8 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Provas:** saídas do `psql` (`\d`, contagens por versão, vazios por livro, duplicados, livros sem versículo). Sem código novo; testes do projeto não rodaram.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§1 e §5), `docs/BANCOS_RASP_ANALISE.md` (§2.1), `docs/CHANGELOG.md` (72ª parte), `iniciar/session.json` (`biblia_versoes_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§23), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue; decisões abertas do dono (versão 14 vazia, 794 vazios, 2 duplicados). Próxima tabela: `biblia.livros`.
+
+## 72ª parte (nota) — decisão do dono sobre `biblia.versoes` (2026-12-20, 12h55)
+
+- **Dono:** as 13 versões são traduções de vários autores — **não mexer**; a versão 14 `Omega Drakon` é dele, criada para tirar as divergências, pode ter campos extras (em trabalho) e ele pedirá ajuda no futuro.
+- **Feito:** decisão registrada em `docs/BANCOS_RASP_TABELAS.md` §5 e `iniciar/session.json` (`biblia_versoes_2026_12_20`). Nada alterado no banco.

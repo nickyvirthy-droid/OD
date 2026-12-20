@@ -269,6 +269,9 @@ obrigatório. **14 linhas** — nenhuma outra coluna, nenhuma referência.
   de Manassés, III e IV Macabeus (deuterocanônicos, `liv_id` 67–76). O
   cadastro tem 76 livros; só 66 são usados.
 
-**Decisão aberta do dono:** o que fazer com a versão 14 vazia, com os 794
-textos vazios (NTLH/NVT) e com os duplicados da versão 11. Próxima tabela:
+**Decisão do dono (20/12/2026):** as **13 versões são traduções de vários
+autores — não mexer** (nem nos vazios nem nos duplicados). A **versão 14
+`Omega Drakon` é do dono**: foi criada justamente para resolver essas
+divergências e já pode ter campos extras (trabalho em andamento dele; vai
+precisar de ajuda no futuro). Nada foi alterado no banco. Próxima tabela:
 `biblia.livros`.

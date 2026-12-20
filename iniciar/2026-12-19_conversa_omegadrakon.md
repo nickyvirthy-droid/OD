@@ -487,3 +487,8 @@ então o vigia do servidor.
 - **Provas:** saídas do `psql` (`\d`, contagens por `vrs_id`, vazios por livro, duplicados por chave, livros sem versículo).
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§1 e §5), `docs/BANCOS_RASP_ANALISE.md` (§2.1), `docs/CHANGELOG.md` (72ª parte), `iniciar/session.json` (`biblia_versoes_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§23), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue; decisões abertas do dono (versão 14 vazia, 794 vazios, 2 duplicados). Próxima tabela: `biblia.livros`.
+
+## 72ª parte (nota) — decisão do dono sobre `biblia.versoes` (2026-12-20, 12h55)
+
+- **Dono:** as 13 versões são traduções de vários autores — não mexer; a versão 14 `Omega Drakon` é dele, criada para tirar as divergências; pode ter campos extras (trabalho em andamento); pedirá ajuda no futuro.
+- **Feito:** registrado em `docs/BANCOS_RASP_TABELAS.md` §5 e `iniciar/session.json`. Nada alterado no banco.

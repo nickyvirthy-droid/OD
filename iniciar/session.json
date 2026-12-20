@@ -5,7 +5,8 @@
     "pedido": "Dono: 'sim' (analisar biblia.versoes, próximo da fila).",
     "feito": "SQL no schema biblia: biblia.versoes tem 14 linhas (vrs_id, vrs_nome). 13 traducoes completas (66 livros; 31.102 a 31.105 versiculos conforme a versao; so 5 livros variam 1 versiculo: I Reis, Joao, II Corintios, III Joao, Apocalipse). Versao 14 'Omega Drakon' vazia (0 versiculos). 794 textos vazios: 793 na NTLH (id 5, 37 livros: Numeros 215, I Cronicas 143, Neemias 94, Esdras 76...) e 1 na NVT (id 7, Salmos 95:95). 2 duplicados de chave na Basic English (id 11): Salmos 76:1 (textos 78 e 62 chars) e Joao 1:38 (168 e 1 chars). 10 livros cadastrados (deuterocanonicos, ids 67-76) sem versiculo; cadastro tem 76 livros, 66 usados.",
     "provas": "psql OD_DB_URL: \\d biblia.versoes/livros/versiculos; contagens por vrs_id; vazios por livro; duplicados por chave; livros sem versiculo.",
-    "estado": "Analisada e documentada (BANCOS_RASP_TABELAS §5, BANCOS_RASP_ANALISE 2.1). Decisoes abertas do dono: versao 14 vazia, 794 vazios, 2 duplicados. Proxima tabela: biblia.livros."
+    "estado": "Analisada e documentada; nada alterado. Proxima tabela: biblia.livros.",
+    "decisao_dono": "13 versoes sao traducoes de varios autores — nao mexer. Versao 14 Omega Drakon e do dono, criada para resolver as divergencias; pode ter campos extras (trabalho em andamento dele); ajuda pedida para o futuro. Nada alterado no banco."
   },
   "backup_pi_vigia_servidor_dedupe_2026_12_20": {
     "updated_at": "2026-12-20T12:35:00-03:00",
