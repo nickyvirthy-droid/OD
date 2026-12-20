@@ -501,3 +501,8 @@ então o vigia do servidor.
 - **Provas:** `psql` (`information_schema`, contagens, consultas de vazios e livros sem versículo) e leitura do código PHP do legado. Nada alterado no banco; sem código novo; testes do projeto não rodaram.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§5), `docs/CHANGELOG.md` (73ª parte), `iniciar/session.json`, `iniciar/2026-12-19_conversa_omegadrakon.md` (§24), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue; próximo: `biblia.livros`.
+
+## 73ª parte (nota) — requisito da versão 14 `Omega Drakon` (2026-12-20, 13h20)
+
+- **Dono:** como todos os livros estão no mesmo banco, os que têm campo a mais abrem campos que ficam vazios nos que não têm. A versão 14 dele vai absorver todos e não ter campos vazios; os campos são referências de pesquisa. Vai mandar fotos das bíblias físicas para mostrar do que se trata.
+- **Feito:** conferido por SQL: em `biblia.livros` (76), `liv_data`, `liv_assunto`, `liv_tema` e `liv_proposito` existem em todas, mas só 11 livros têm texto (Gênesis: data e assunto; 10 deuterocanônicos ids 67–76: os 4). Os outros 65 estão em branco. `biblia.estudo`: 39 linhas, todas de Gênesis. Requisito registrado em `docs/BANCOS_RASP_TABELAS.md` §5 e `iniciar/session.json`. Nada alterado no banco. Aguardando as fotos.

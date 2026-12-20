@@ -17,6 +17,13 @@
 **Origem:** dono: *"pode mapear"* (a versão 14 da Bíblia, dele). Autor
 **Freebuff (Buffy)**. Sem mudança de código e sem alterar o banco.
 
+**Nota (requisito da versão 14):** o dono definiu que a versão 14 vai
+absorver todos os campos de referência de pesquisa de todos os livros, sem
+campos vazios; vai enviar fotos das bíblias físicas. Conferido no banco:
+`biblia.livros` tem `liv_data`, `liv_assunto`, `liv_tema` e `liv_proposito`
+na tabela inteira, mas só 11 livros têm texto (Gênesis e os 10
+deuterocanônicos); 65 estão em branco.
+
 - **Hoje:** a versão 14 tem 1 linha em `biblia.versoes` e **0 versículos**;
   nenhuma tabela/coluna a referencia além de `ver_vrs_id`. Sem campos extras
   no banco atual.

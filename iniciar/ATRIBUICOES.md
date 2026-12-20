@@ -8775,3 +8775,10 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Provas:** saídas do `psql` (information_schema, contagens, vazios, livros sem versículo) e leitura de `var_www_html/html/app/biblia*.php` do legado. Sem código novo; testes do projeto não rodaram.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§5, mapa), `docs/CHANGELOG.md` (73ª parte), `iniciar/session.json` (`biblia_versoes_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§24), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima tabela: `biblia.livros`.
+
+## 73ª parte (nota) — Requisito da versão 14 `Omega Drakon` (2026-12-20, 13h20)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** a versão 14 vai absorver todos os campos de referência de pesquisa, sem campos vazios; vai mandar fotos das bíblias físicas.
+- **Feito:** conferido por SQL que `liv_data`, `liv_assunto`, `liv_tema` e `liv_proposito` existem nos 76 livros de `biblia.livros`, mas só 11 têm texto (Gênesis e os 10 deuterocanônicos). Registrado em `docs/BANCOS_RASP_TABELAS.md` §5, `iniciar/session.json` (`biblia_versao_14_requisito_2026_12_20`), transcrição §24 (nota), `txt.txt` e `docs/CHANGELOG.md` (nota em [1.49.8]). Nada alterado no banco.
+- **Estado:** aguardando fotos das bíblias físicas do dono.

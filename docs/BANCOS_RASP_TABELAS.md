@@ -276,6 +276,21 @@ divergências e já pode ter campos extras (trabalho em andamento dele; vai
 precisar de ajuda no futuro). Nada foi alterado no banco. Próxima tabela:
 `biblia.livros`.
 
+**Requisito da versão 14 (dono, 20/12/2026):** *"os livros que possuem
+campo a mais abrem campos que ficam vazios nos que não possuem. Minha versão
+vai absorver todos e não ter campos vazios. Os campos são referências de
+pesquisa."* Ou seja: a tabela é uma só para todos os livros, então um livro
+com dados de pesquisa cria colunas que os outros deixam em branco. Na versão
+14, todos os livros devem ter preenchidos todos os campos de referência de
+pesquisa. O dono vai enviar fotos das bíblias físicas para mostrar quais
+são esses campos e como aparecem.
+
+Conferido no banco (20/12): `biblia.livros` tem 76 linhas e as colunas
+`liv_data`, `liv_assunto`, `liv_tema` e `liv_proposito` existem para todas —
+mas só 11 livros têm texto: Gênesis (data e assunto) e os 10
+deuterocanônicos (ids 67–76, todos os 4 campos). Os outros 65 livros têm os
+campos em branco. `biblia.estudo` tem 39 linhas, todas de Gênesis.
+
 ### Mapa da versão 14 — `Omega Drakon` (pedido do dono, 20/12/2026)
 
 Levantado por SQL (`OD_DB_URL`) e pelo código do site antigo no cartão

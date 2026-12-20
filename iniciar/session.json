@@ -1,4 +1,12 @@
 {
+  "biblia_versao_14_requisito_2026_12_20": {
+    "updated_at": "2026-12-20T13:20:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'como todos os livros estão dentro do mesmo banco, os que possuem campo a mais abrem campos que ficam vazios nas que não possuem. minha versão vai absorver todos e não ter campos vazios, é o que desejo. os campos são referencias de pesquisa. vou mandar fotos das minhas biblias fisicas para ter ideia do que estamos falando.'",
+    "feito": "Confirmado por SQL em biblia.livros: 76 livros, colunas liv_data/liv_assunto/liv_tema/liv_proposito nao nulas em todos, mas com texto so em 11 (Genesis: data e assunto; os 10 deuterocanonicos ids 67-76: os 4 campos). Requisito da versao 14 registrado: absorver todos os campos de referencia de pesquisa de todas as versoes/livros, sem campos vazios. Aguardando fotos das biblias fisicas do dono. Nada alterado no banco.",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §5, iniciar/2026-12-19_conversa_omegadrakon.md (§24 nota), iniciar/ATRIBUICOES.md, txt.txt, CHANGELOG [1.49.8] (nota).",
+    "proximo": "Dono envia fotos das biblias fisicas; depois seguimos com biblia.livros e o desenho dos campos de pesquisa da versao 14."
+  },
   "biblia_versoes_2026_12_20": {
     "updated_at": "2026-12-20T12:50:00-03:00",
     "autor": "Freebuff (Buffy)",
