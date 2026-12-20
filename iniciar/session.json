@@ -1,4 +1,12 @@
 {
+  "biblia_estudo_2026_12_20": {
+    "updated_at": "2026-12-20T14:45:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'segue' (proxima tabela da ordem: biblia.estudo).",
+    "feito": "SQL: biblia.estudo tem 39 linhas, todas de Genesis (livro 1), capitulos 1-18 (1-4 linhas por capitulo; quase sempre versiculo 1, com extras em alguns capitulos), sem duplicatas de (capitulo,versiculo) nem de titulo, e os 39 versiculos existem em biblia.versiculos. Colunas todas NOT NULL: est_id integer identidade PK, est_liv_id/est_capitulo/est_versiculo smallint, est_titulo varchar(255), est_estudo text; so PK, sem FK. est_titulo tem 10-55 caracteres; est_estudo esta VAZIO (length 0) nas 39 linhas. Sem coluna de versao. Nada alterado no banco.",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §10 (Tabela 8) e §1, CHANGELOG [1.49.13] (78a parte), sessao, transcricao, ATRIBUICOES, txt.txt.",
+    "proximo": "biblia.versiculos (proxima da ordem)."
+  },
   "biblia_grupo_2026_12_20": {
     "updated_at": "2026-12-20T14:30:00-03:00",
     "autor": "Freebuff (Buffy)",

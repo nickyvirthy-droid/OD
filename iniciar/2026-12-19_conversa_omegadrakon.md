@@ -548,3 +548,12 @@ então o vigia do servidor.
 - **Provas:** `psql` (`\d`, linhas, `pg_constraint`, contagem e nomes por grupo, órfãos).
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§9 Tabela 7, §1), `docs/CHANGELOG.md` ([1.49.12]), `iniciar/session.json` (`biblia_grupo_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `biblia.estudo`.
+
+## 78ª parte — `biblia.estudo` analisada (2026-12-20, 14h45)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"segue"*.
+- **Feito:** SQL: `biblia.estudo` tem 39 linhas, todas de Gênesis (livro 1), capítulos 1–18 (1–4 linhas por capítulo; quase sempre o versículo 1, com extras em alguns capítulos), sem duplicatas de (capítulo, versículo) nem de título; os 39 versículos existem em `biblia.versiculos`. Colunas todas NOT NULL: `est_id` integer identidade PK, `est_liv_id`/`est_capitulo`/`est_versiculo` smallint, `est_titulo` varchar(255), `est_estudo` text; só PK, sem FK. `est_titulo` tem 10–55 caracteres; `est_estudo` está **vazio** (length 0) nas 39 linhas. Sem coluna de versão. Nada alterado no banco. O conteúdo dos títulos não foi copiado para o repo.
+- **Provas:** `psql` (`\d`, contagens por capítulo, tamanhos, duplicatas, existência dos versículos, `pg_constraint`).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§10 Tabela 8, §1), `docs/CHANGELOG.md` ([1.49.13]), `iniciar/session.json` (`biblia_estudo_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `biblia.versiculos`.

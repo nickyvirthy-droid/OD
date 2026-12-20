@@ -8821,3 +8821,11 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Feito:** `biblia.grupo` tem 11 linhas (11 grupos: Lei, Históricos, Sapienciais, Profetas, Evangelhos, Cartas, Revelações, Apócrifos), `grp_id` smallint identidade PK e `grp_nome` varchar(50) NOT NULL UNIQUE; sem FK no schema `biblia`; os 76 livros usam os 11 grupos (0 órfãos). Atos (NT) no grupo 2; Oração de Manassés no grupo 1 (provável engano). Nada alterado no banco.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§9 e §1), `docs/CHANGELOG.md` ([1.49.12]), `iniciar/session.json`, transcrição (77ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `biblia.estudo`.
+
+## 78ª parte — `biblia.estudo` analisada (2026-12-20, 14h45)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** "segue".
+- **Feito:** `biblia.estudo` tem 39 linhas, todas de Gênesis (livro 1), capítulos 1–18, sem duplicatas; os 39 versículos existem em `biblia.versiculos`; `est_id` identidade PK e demais colunas NOT NULL (`est_titulo` varchar(255), `est_estudo` text); sem FK; `est_estudo` está vazio nas 39 linhas (só há títulos); sem coluna de versão. Nada alterado no banco.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§10 e §1), `docs/CHANGELOG.md` ([1.49.13]), `iniciar/session.json`, transcrição (78ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `biblia.versiculos`.

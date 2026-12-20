@@ -12,6 +12,21 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.13] — `biblia.estudo` analisada (2026-12-20, 78ª parte)
+
+**Origem:** dono: *"segue"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código e sem alterar o banco.
+
+- `biblia.estudo`: 39 linhas, todas de Gênesis (livro 1), capítulos 1–18;
+  1–4 títulos por capítulo; sem duplicatas; os 39 versículos existem em
+  `biblia.versiculos`. Colunas todas NOT NULL: `est_id` identidade PK,
+  `est_liv_id`, `est_capitulo`, `est_versiculo` smallint, `est_titulo`
+  varchar(255), `est_estudo` text. Só PK, sem FK.
+- `est_estudo` está vazio (texto de 0 caracteres) nas 39 linhas: só existem
+  títulos. Sem coluna de versão.
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §10 (Tabela 8) e §1, sessão,
+  transcrição e atribuições.
+
 ## [1.49.12] — `biblia.grupo` analisada (2026-12-20, 77ª parte)
 
 **Origem:** dono: *"siga"*. Autor **Freebuff (Buffy)**. Sem mudança de

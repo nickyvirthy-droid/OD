@@ -45,7 +45,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
 1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
 2. `pessoal.principal` — analisada; credenciais limpas em 19/12 e **unida com `public.users` e `public.pessoas` em `public.pessoas`** em 20/12 (originais em backup, fora do banco)
-3. `biblia`: `versoes` (analisada), `livros` (analisada), `testamentos` (analisada), `autor` (analisada), `grupo` (analisada), `estudo`, `versiculos` (próxima: `biblia.estudo`)
+3. `biblia`: `versoes` (analisada), `livros` (analisada), `testamentos` (analisada), `autor` (analisada), `grupo` (analisada), `estudo` (analisada), `versiculos` (próxima: `biblia.versiculos`)
 4. `estacao.dados`
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
@@ -534,3 +534,34 @@ PK `grupo_pkey`) e `grp_nome` varchar(50) (UNIQUE `grupo_grp_nome_key`).
   cada livro). Não precisa de campo novo. A classificação de cada livro
   (em `livros.liv_grp_id`) já cobre todos os 76. Nada foi alterado no banco.
   Próxima tabela: `biblia.estudo`.
+
+---
+
+## 10. Tabela 8 — `biblia.estudo` (20/12/2026)
+
+**Estrutura:** 6 colunas, todas NOT NULL: `est_id` integer (identidade, PK
+`estudo_pkey`), `est_liv_id` smallint, `est_capitulo` smallint,
+`est_versiculo` smallint, `est_titulo` varchar(255) e `est_estudo` text.
+Só a PK; sem UNIQUE; nenhuma FK (o schema `biblia` tem só 7 PK e 4 UNIQUE).
+
+- **39 linhas**, todas do **livro 1 (Gênesis)**, nos capítulos **1 a 18**
+  (Gênesis tem 50; faltam 19 a 50). Nenhuma linha em outro livro.
+- **Cobertura por capítulo:** 1–4 linhas por capítulo; 18 capítulos no
+  total. Os versículos indicados são quase sempre o **versículo 1**; em
+  outros capítulos há marcações extras (ex.: cap. 2 com vers. 4 e 18; cap.
+  8 com 1, 6, 13, 20; cap. 17 com 1, 9, 15, 23).
+- **Sem duplicatas:** nenhum par (livro, capítulo, versículo) repetido e
+  nenhum título repetido.
+- **Os 39 versículos existem** em `biblia.versiculos`: 0 não encontrados.
+- **`est_titulo` é o único campo com texto:** 10 a 55 caracteres (média
+  27,5). Não copiei o conteúdo para o repo (regra do projeto).
+- **`est_estudo` está VAZIO nas 39 linhas** (texto de comprimento 0 — não
+  NULL). Ou seja: há títulos de estudo, mas **nenhum comentário** gravado.
+- **Sem coluna de versão** — a tabela não diz a qual das 14 versões o
+  estudo pertence; o estudo é do livro/capítulo/versículo, não do texto.
+- **Para a versão 14:** o estudo por versículo (requisito de §5) ainda não
+  tem texto; a tabela só tem títulos em Gênesis 1–18. A versão 14 precisa
+  receber o texto do comentário/estudo de todos os 76 livros (ou pelo
+  menos do que existir). A ligação com o versículo é por valor (o schema
+  não tem FK). Nada foi alterado no banco. Próxima tabela:
+  `biblia.versiculos`.
