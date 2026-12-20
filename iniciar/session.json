@@ -1,4 +1,13 @@
 {
+  "juridico_2026_12_20": {
+    "updated_at": "2026-12-20T16:55:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'prossiga com juridico. Juridico são as firmar, instituições financeiras que não são pessoas mas tem email, telefone, etc'. Antes: 'não entendi porque pesquisou fora do banco' (respondido: o banco mostra o que esta repetido, o codigo mostra se e erro ou de projeto).",
+    "feito": "SQL juridico: 6 tabelas, 1 linha no schema inteiro - so firma (id 1; nome e CNPJ preenchidos, valores NAO copiados; fantasia/ie/fundacao/responsavel NULL/situacao/fechamento/classificacao vazios; criadopor 1; criadoem e alteradoem 27/02/2021 19:44; CNPJ com 14 digitos em mascara antiga 17641738/0001-30). anexo, contatoout, contatos, fone e observacoes VAZIAS. Chaves: 6 PK + 1 UNIQUE firma_cnpj_ie_key (cnpj,ie); nenhuma FK no schema; nenhum indice alem disso; firma_id_seq=1 e as outras 5 sequencias nunca usadas. ACHADO 1: nenhuma coluna das 5 tabelas aponta para firma (nao existe firma_id) - modelo era de firma unica (dump AUTO_INCREMENT=2); para cadastro de varias firmas falta a chave. ACHADO 2: nao existe coluna de email em firma; email entraria em contatoout (tipo char(2)+contato) com dominio auxiliar.contato (0 Telefone, 1 Celular, 2 E-mail, 3 Site, 4 MSN, 5 ICQ, 6 WhatsAPP, 7 Skype) e telefone em fone.fonet <-> auxiliar.fonet (1 Celular, 2 Fax, 3 Telefone) - as duas vazias. ACHADO 3: contatos e endereco 100% por codigo (logra char(5) <-> auxiliar.logra 7 ruas, cidade char(11) <-> auxiliar.cidade, estado 3, pais, bairro, complemento, residenciat, altitudet) sem FK e sem rua por extenso; tem ptref, latitude/longitude char(11), cep. ACHADO 4: observacoes.obs e bytea (BLOB do MyISAM) - 0 linhas, migrar para text se for usar. Sem uso no sistema (so tools/importar_bancos_rasp.py cita o nome); dado de empresa/terceiro, so admin.",
+    "provas": "psql (\\d, pg_constraint, pg_index, information_schema.columns, contagem, pg_sequences, LEFT JOIN public.pessoas), DDL do dump data/legado_cartao_drakon_2026-12-19/home_alex/Alex/Backup/20250810-030001/juridico.sql.gz, SELECTs nos dominios auxiliar.",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §16 (Tabela 13) e §1; docs/BANCOS_RASP_ANALISE.md §2.6 e panorama; docs/CHANGELOG.md [1.49.21] (88a parte); iniciar/session.json (este), iniciar/2026-12-19_conversa_omegadrakon.md (88a parte), iniciar/ATRIBUICOES.md, txt.txt.",
+    "proximo": "auxiliar: as 50 tabelas de domínio (item 9 da ordem §1; o item 8, pessoal restante, ja foi resolvido com o DROP SCHEMA em 20/12)."
+  },
   "duplicidade_banco_2026_12_20": {
     "updated_at": "2026-12-20T16:20:00-03:00",
     "autor": "OpenCode (MiMo)",

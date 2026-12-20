@@ -51,7 +51,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 4. `estacao.dados` — analisada (ver §13) e **retirada para backup em 20/12** (dono: estação desativada; recriar do zero no futuro)
 5. `computador.internet` — analisada (ver §14) e **retirada para backup em 20/12** (medição de internet; recriar no futuro só se o dono quiser)
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1` — analisadas (ver §15); **dados clínicos privados, acesso só admin**; tabela viva (o dono atualiza)
-7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`
+7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes` — analisadas (ver §16)
 8. `pessoal`: as 21 tabelas restantes (vazias) — retiradas junto com o schema `pessoal` em 20/12 (backup)
 9. `auxiliar`: as 50 tabelas de domínio (em ordem alfabética)
 10. `usuario`: `ALEX PROJETI_bíblia`, `ALEX PROJETI_teste`
@@ -867,3 +867,79 @@ Cada tabela tem **PK em `id` e UNIQUE em `data`** (`Hemograma_pkey` /
   qualquer texto). **Nada foi alterado no banco.** Próxima da ordem (§1):
   `juridico` (`firma`, `anexo`, `contatoout`, `contatos`, `fone`,
   `observacoes`).
+
+---
+
+## 16. Tabela 13 — `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes` (20/12/2026)
+
+**Pedido do dono (88ª parte):** *"prossiga com juridico. Juridico são as
+firmas, instituições financeiras que não são pessoas mas tem email, telefone,
+etc"*.
+
+**Panorama:** 6 tabelas, **1 linha no schema inteiro** (`firma`); as outras 5
+estão **vazias**.
+
+### `firma` (1 linha — valores não copiados)
+
+- `id` 1; **`nome` e `cnpj` preenchidos** (dado de empresa/terceiro: valores
+  não copiados para o repo); `fantasia`, `ie`, `fundacao`, `responsavel`,
+  `situacao`, `fechamento` e `classificacao` **vazios**; `criadopor` 1;
+  `criadoem` e `alteradoem` = 27/02/2021 19:44.
+- `cnpj` está no **formato antigo** (14 dígitos, sem os pontos do primeiro
+  grupo: `17641738/0001-30` em vez de `17.641.738/0001-30`) — dígitos
+  corretos, só a máscara é a velha.
+- Chaves: `firma_pkey` (PK `id`) + **`firma_cnpj_ie_key` UNIQUE (`cnpj`,
+  `ie`)** — a única UNIQUE de todo o schema.
+- **`responsavel` está NULL** → não há ligação com `public.pessoas` (nada a
+  remapear; a 65ª parte já registrava "vazio"). 0 órfãos por construção.
+
+### As 5 tabelas vazias (estrutura medida no dump MariaDB original)
+
+| Tabela | Colunas | O que é |
+|---|---|---|
+| `fone` | `fonet` char(2), `numero` varchar(15) **NOT NULL**, `ramal` char(5), `alteradopor`, `alteradoem` | telefone da firma; tipo por código |
+| `contatoout` | `tipo` char(2), `contato` varchar(100) **NOT NULL**, `alteradopor`, `alteradoem` | contato genérico (e-mail, site, MSN…) |
+| `contatos` | `lograt`, `logra` char(5) **NOT NULL**, `numero` varchar(10), `complemento`, `residenciat`, `bairro` char(5), `cidade` char(11), `estado`, `pais`, `cxpostal` char(5), `ptref` varchar(50), `latitude`/`longitude` char(11), `altitude` char(5), `altitudet` char(1), `cep` varchar(10), `alteradopor`, `alteradoem` | **endereço** — tudo por código, sem texto livre |
+| `anexo` | `anexo` varchar(25) **NOT NULL**, `descricao` varchar(100), `arquivo` varchar(255), `alteradopor`, `alteradoem` | arquivo/anexo ligado (por convenção) |
+| `observacoes` | `obs` **bytea** **NOT NULL**, `alteradopor`, `alteradoem` | observação livre |
+
+### Achados
+
+1. **Nenhuma coluna liga as 5 tabelas à `firma`** — não existe `firma_id`
+   (nem `firma`) em `fone`, `contatoout`, `contatos`, `anexo` ou
+   `observacoes`; só `alteradopor`. O modelo antigo era de **firma única**
+   (dump com `AUTO_INCREMENT=2`, ou seja, nascida com 1 linha). Para virar
+   cadastro de **várias** firmas/instituições — o que o dono descreveu —
+   **falta a chave de ligação**; sem ela, telefone/endereço/anexo/observação
+   não pertencem a firma nenhuma.
+2. **Não existe coluna de e-mail em `firma`**: o e-mail moraria em
+   `contatoout` (`tipo` + `contato`), cujo domínio é `auxiliar.contato`
+   (**0 Telefone, 1 Celular, 2 E-mail, 3 Site, 4 MSN, 5 ICQ, 6 WhatsAPP,
+   7 Skype**); o telefone próprio é `fone.fonet` ↔ `auxiliar.fonet`
+   (0 vazio, 1 Celular, 2 Fax, 3 Telefone). **As duas estão vazias.**
+3. **Endereço é 100% por código:** `contatos.logra` char(5) ↔
+   `auxiliar.logra` (7 ruas), `lograt` ↔ `auxiliar.lograt`, `bairro`,
+   `cidade` char(11) ↔ `auxiliar.cidade` (1), `estado` (3), `pais`,
+   `complemento`, `residenciat`, `altitudet` — ligação **por valor, sem FK**;
+   não há campo de rua por extenso (o nome vem do `auxiliar`).
+4. **`observacoes.obs` é `bytea`** (era `BLOB` no MyISAM): texto gravado como
+   binário — 0 linhas hoje, **nada a converter agora**; se a tabela for usar,
+   migrar para `text` (busca e ordenação passam a funcionar).
+5. **Chaves:** só **6 PK + 1 UNIQUE** (`firma (cnpj, ie)`); **nenhuma FK em
+   todo o schema** e nenhum índice além do PK/UNIQUE. Sequências:
+   `firma_id_seq` = 1; as outras 5 **nunca usadas**.
+6. **Origem:** dump MariaDB 10.11 do Pi, `latin1_swedish_ci`, MyISAM (sem FK,
+   como todos os demais schemas legados).
+7. **Sem uso no sistema:** nenhum código (API, site, core, runtime) consulta
+   `juridico`; só `tools/importar_bancos_rasp.py` cita o nome.
+8. **Privacidade:** dado de empresa/terceiro — **só admin**, não expor em
+   site/API pública/chat/LLM (mesma regra de `exames`).
+
+**Provas:** `psql` (`\d` por tabela, `pg_constraint`, `pg_index`,
+`information_schema.columns`, contagem por tabela, `pg_sequences`, ligação
+com `public.pessoas`) + DDL original do dump `juridico.sql.gz` + leitura dos
+domínios em `auxiliar`. **Nada alterado no banco.**
+
+**Próxima da ordem (§1):** item 8 (`pessoal` restante — 21 vazias, retiradas
+junto com o schema em 20/12) já está resolvido; segue **9. `auxiliar`** (as
+50 tabelas de domínio).

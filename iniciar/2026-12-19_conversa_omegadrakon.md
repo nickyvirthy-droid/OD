@@ -646,3 +646,18 @@ então o vigia do servidor.
 - **Provas:** `psql` (bloco `DO` com `md5(row_to_json)`, agrupamentos por chave natural, contagens por usuário, sequência de ids 1190–1210), leitura de `memory/history.py`, `memory/cache.py` e `core/orchestrator.py`.
 - **Modificados:** `docs/PENDENCIAS.md` (nº 22), `docs/CHANGELOG.md` ([1.49.20], sem bump), `iniciar/session.json` (`duplicidade_banco_2026_12_20`), `iniciar/ATRIBUICOES.md`, esta transcrição.
 - **Estado:** diagnóstico entregue; **nada alterado no banco, sem mudança de código, testes não rodaram**. Próxima da ordem: `juridico`.
+
+## 88ª parte — `juridico` analisado: firmas e instituições (2026-12-20, 16h55)
+
+- **Autor:** OpenCode (MiMo).
+- **Pedido do dono:** *"não entendi porque pesquisou fora do banco"* → respondido: o banco mostra **o que** está repetido, o código mostra **se é erro ou de projeto** (daí a leitura de `memory/cache.py` e `core/orchestrator.py` na 87ª). E: *"prossiga com juridico. Juridico são as firmas, instituições financeiras que não são pessoas mas tem email, telefone, etc"*.
+- **Feito:** SQL `juridico` — **6 tabelas, 1 linha no schema inteiro**: só `firma` (id 1) tem registro, com **nome e CNPJ preenchidos** (valores não copiados) e `fantasia`, `ie`, `fundacao`, **`responsavel` NULL**, `situacao`, `fechamento`, `classificacao` vazios; criada em 27/02/2021. CNPJ com 14 dígitos em **máscara antiga** (`17641738/0001-30`). `anexo`, `contatoout`, `contatos`, `fone`, `observacoes` **vazias**.
+- **Achados:**
+  1. **Sem chave de ligação:** nenhuma coluna das 5 tabelas aponta para `firma` (não existe `firma_id`) — o modelo era de **firma única** (dump com `AUTO_INCREMENT=2`). Para cadastro de várias firmas/instituições **falta a chave**.
+  2. **Não existe e-mail em `firma`:** ele entraria em `contatoout` (`tipo` + `contato`), domínio `auxiliar.contato` (**0 Telefone, 1 Celular, 2 E-mail, 3 Site, 4 MSN, 5 ICQ, 6 WhatsAPP, 7 Skype**); telefone é `fone.fonet` ↔ `auxiliar.fonet` (1 Celular, 2 Fax, 3 Telefone). **As duas vazias.**
+  3. **Endereço 100% por código:** `contatos.logra` char(5) ↔ `auxiliar.logra` (7 ruas), `cidade` char(11) ↔ `auxiliar.cidade`, `estado` (3), `pais`, `bairro`, `complemento`, `residenciat`, `altitudet` — sem FK e **sem rua por extenso**; tem `ptref`, `latitude`/`longitude`, `cep`.
+  4. **`observacoes.obs` é `bytea`** (BLOB do MyISAM) — 0 linhas; se for usar, migrar para `text`.
+- **Chaves:** 6 PK + 1 UNIQUE (`firma (cnpj, ie)`); **nenhuma FK** no schema; `firma_id_seq` = 1 e as outras 5 sequências nunca usadas. Nenhum código do sistema usa o schema (só o importador cita o nome). Privacidade: dado de empresa/terceiro, **só admin**.
+- **Provas:** `psql` (`\d`, `pg_constraint`, `pg_index`, `information_schema.columns`, contagem, `pg_sequences`, `LEFT JOIN public.pessoas`), DDL do dump `juridico.sql.gz`, `SELECT`s nos domínios `auxiliar`.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§16 Tabela 13, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.6, panorama), `docs/CHANGELOG.md` ([1.49.21]), `iniciar/session.json` (`juridico_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`, esta transcrição.
+- **Estado:** entregue; **nada alterado no banco, sem mudança de código, testes não rodaram**. Próxima da ordem (§1): **9. `auxiliar`** (50 tabelas de domínio; o item 8 já saiu com o `DROP SCHEMA pessoal`).

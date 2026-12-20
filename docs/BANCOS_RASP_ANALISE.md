@@ -27,7 +27,7 @@
 | `auxiliar` | 50 | 50 | 253 | dicionários de tipos/domínio (sexo, estado, cidade, cores, etc.) |
 | `exames` | 3 | 3 | 20 | resultados de hemograma, sangue e urina |
 | `pessoal` | 22 | 1 | 19 | cadastro de pessoas do sistema antigo (19 pessoas); 21 tabelas vazias |
-| `juridico` | 6 | 1 | 1 | 1 firma; 5 tabelas vazias |
+| `juridico` | 6 | 1 | 1 | firmas/instituições (o dono: "não são pessoas mas tem email, telefone"); 1 firma, 5 tabelas vazias — **detalhe §16 das TABELAS** |
 | `usuario` | 2 | 1 | 2 | tabelas de teste do app antigo |
 | `veiculo` | 7 | 0 | 0 | todas vazias |
 
@@ -139,10 +139,25 @@
   etc.) estão **vazias**. `alteradoem`/`criadoem` não foram analisados por
   poderem identificar pessoas.
 
-### 2.6 `juridico`
-- Só `firma` tem 1 registro (CNPJ preenchido, sem responsável ligado, sem
-  data de fundação). `anexo`, `contatout`, `contatos`, `fone` e
-  `observacoes` vazias. Dado de terceiro/empresa — tratar como sensível.
+### 2.6 `juridico` — firmas e instituições (não são pessoas)
+
+- **6 tabelas, 1 linha no schema inteiro:** só `firma` tem registro (nome e
+  CNPJ preenchidos, **sem** responsável ligado, sem data de fundação, sem
+  situação/classificação). `anexo`, `contatoout`, `contatos`, `fone` e
+  `observacoes` **vazias**. Dado de terceiro/empresa — tratar como sensível.
+- **O dono descreveu o propósito (20/12):** *"firmas, instituições
+  financeiras que não são pessoas mas tem email, telefone, etc"* — bate com a
+  estrutura: `fone` (telefone), `contatoout` (e-mail/site por `tipo`),
+  `contatos` (endereço), `anexo` e `observacoes`. **Hoje não há e-mail
+  nenhum gravado** (a coluna de e-mail em `firma` não existe; o de
+  `contatoout` está vazio).
+- **Três lacunas medidas para o futuro cadastro de firmas:** (a) **nenhuma
+  coluna liga as 5 tabelas à `firma`** (não existe `firma_id` — o modelo era
+  de firma única, `AUTO_INCREMENT=2`); (b) `observacoes.obs` é **bytea** (BLOB
+  antigo), texto em binário; (c) endereço é 100% por código de `auxiliar`
+  (`logra`, `cidade` etc.), sem rua por extenso.
+- Detalhe completo (estrutura, domínios, chaves, provas) em
+  `docs/BANCOS_RASP_TABELAS.md` §16.
 
 ### 2.7 `veiculo` e `nicky` (retirado do banco)
 - `nicky.conversa` estava **vazia** e o schema foi **retirado do PostgreSQL**

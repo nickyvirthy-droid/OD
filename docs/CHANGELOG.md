@@ -12,6 +12,41 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.21] — `juridico` analisado (2026-12-20, 88ª parte)
+
+**Origem:** dono: *"prossiga com juridico. Juridico são as firmas,
+instituições financeiras que não são pessoas mas tem email, telefone, etc"*.
+Autor **OpenCode (MiMo)**. Sem mudança de código e **nada alterado no banco**.
+
+- **6 tabelas, 1 linha no schema inteiro:** só `firma` (id 1) tem registro —
+  nome e CNPJ preenchidos (valores não copiados), fantasia/ie/fundação/
+  **responsavel NULL**/situação/fechamento/classificação vazios, criada em
+  27/02/2021. CNPJ no formato antigo (14 dígitos, máscara velha). `anexo`,
+  `contatoout`, `contatos`, `fone`, `observacoes` **vazias**.
+- **Achado 1 — sem chave de ligação:** **nenhuma coluna** das 5 tabelas aponta
+  para `firma` (não existe `firma_id`); o modelo era de **firma única**
+  (dump com `AUTO_INCREMENT=2`). Para virar cadastro de várias
+  firmas/instituições, **falta a chave**.
+- **Achado 2 — não existe e-mail em `firma`:** o e-mail entraria por
+  `contatoout` (`tipo` char(2) + `contato`), domínio `auxiliar.contato`
+  (0 Telefone, 1 Celular, **2 E-mail**, 3 Site, 4 MSN, 5 ICQ, 6 WhatsAPP,
+  7 Skype); telefone é `fone.fonet` ↔ `auxiliar.fonet` (1 Celular, 2 Fax,
+  3 Telefone). **As duas tabelas estão vazias.**
+- **Achado 3 — endereço 100% por código:** `contatos.logra` char(5) ↔
+  `auxiliar.logra` (7 ruas), `cidade` char(11) ↔ `auxiliar.cidade`, `estado`
+  (3) etc., sem FK e sem rua por extenso.
+- **Achado 4:** `observacoes.obs` é **bytea** (BLOB do MyISAM) — 0 linhas
+  hoje; se for usar, migrar para `text`.
+- **Chaves:** 6 PK + 1 UNIQUE (`firma (cnpj, ie)`); **nenhuma FK** no schema;
+  `firma_id_seq` = 1 e as outras 5 sequências nunca usadas. Nenhum código do
+  sistema usa o schema (só o importador cita o nome). Privacidade: dado de
+  empresa/terceiro, só admin.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §16 (Tabela 13) e §1,
+  `docs/BANCOS_RASP_ANALISE.md` §2.6 e panorama, `iniciar/session.json`
+  (`juridico_2026_12_20`), transcrição 88ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Próxima da ordem (§1):** item 8 já resolvido (schema `pessoal` retirado);
+  segue **9. `auxiliar`** (50 tabelas de domínio).
+
 ## [1.49.20] — Duplicidade no banco medida (2026-12-20, 87ª parte)
 
 **Origem:** dono: *"calma que agora fiquei intrigado, deve ter dados repetidos

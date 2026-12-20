@@ -9,6 +9,33 @@
 
 ---
 
+## 20/12/2026 (16h55) — `juridico` analisado: firmas e instituições (88ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"prossiga com juridico.
+Juridico são as firmas, instituições financeiras que não são pessoas mas tem
+email, telefone, etc"*.
+
+- **Feito:** 6 tabelas, **1 linha no schema inteiro** — só `firma` (nome e
+  CNPJ preenchidos, **valores não copiados**; `responsavel` NULL; criada em
+  27/02/2021; CNPJ em máscara antiga). `anexo`, `contatoout`, `contatos`,
+  `fone`, `observacoes` **vazias**.
+- **Achados:** (1) **nenhuma coluna liga as 5 tabelas à `firma`** (não existe
+  `firma_id` — modelo de firma única, `AUTO_INCREMENT=2`); (2) **não existe
+  e-mail em `firma`** — ele entraria em `contatoout` com domínio
+  `auxiliar.contato` (2 = E-mail) e telefone em `fone`/`auxiliar.fonet`,
+  **ambos vazios**; (3) endereço 100% por código de `auxiliar` (sem rua por
+  extenso); (4) `observacoes.obs` é **bytea** (BLOB antigo).
+- **Chaves:** 6 PK + 1 UNIQUE (`firma (cnpj, ie)`), **nenhuma FK**, sequências
+  paradas; nenhum código do sistema usa o schema; só admin (empresa/terceiro).
+- **Provas:** `psql` (estrutura, constraints, índices, contagens, sequências,
+  junção com `pessoas`), DDL do dump `juridico.sql.gz`, domínios `auxiliar`.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§16, §1),
+  `docs/BANCOS_RASP_ANALISE.md` (§2.6, panorama), `docs/CHANGELOG.md`
+  ([1.49.21]), `iniciar/session.json` (`juridico_2026_12_20`), transcrição
+  (88ª), este livro, `txt.txt`.
+- **Estado:** entregue; nada alterado no banco, sem código novo. Próxima:
+  **9. `auxiliar`** (50 tabelas de domínio).
+
 ## 20/12/2026 (16h20) — Suspeita de dados repetidos: varredura completa do banco (87ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"deve ter dados repetidos no
