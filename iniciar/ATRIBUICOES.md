@@ -9,6 +9,44 @@
 
 ---
 
+## 20/12/2026 (18h10) — Opção B no `juridico` + `sexo` numérico + bug do pool (94ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"sexo Ma fi onde percebi que
+precisava padronizar. e deveria ser numero… 0,1,2. privilégio é uma escala
+numérica… 0 master.. **Opção B**"*.
+
+- **`juridico` — Opção B aplicada** (dump de segurança **antes**:
+  `bancos_retirados/juridico_2026-12-20.sql.gz`, 600, conferido): (1)
+  **`firma_id NOT NULL` + FK + índice** nas 5 filhas (`fone`, `contatoout`,
+  `contatos`, `anexo`, `observacoes`); (2) `UNIQUE (cnpj, ie)` →
+  **`UNIQUE (cnpj)`** (`ie` NULL zerava a proteção — provado na 93ª);
+  (3) `observacoes.obs` **`bytea` → `text`**. Verificado: 12 constraints
+  (6 PK, 5 FK, 1 UNIQUE), `firma` intacta. `responsavel` sem FK para
+  `pessoas` (pendente de ordem).
+- **`sexo` numérico:** `auxiliar.sexo` → **`0` Não definido, `1`
+  Masculino, `2` Feminino**; `pessoas.sexo` `text` → **`smallint NOT NULL
+  DEFAULT 0`** (`M`/`MA` → 1, `F` → 2, resto → 0). Distribuição: 0 × 106,
+  1 × 5, 2 × 2 (o `Ma` → 1, batendo com o id 95). **0 referências a
+  `sexo` em código/testes** (medido antes).
+- **`privilegio` (dono):** escala numérica sem domínio — 9 usuário comum,
+  8 usuário com senha, … **0 master**. `pessoas.privilegio` `0`–`9` está
+  certo; **`auxiliar.privilegio` (`0`/`P`/`U`) está errada** — decisão
+  pendente (apagar ou guardar).
+- **Bug medido (pendência nº 24):** o `ALTER` em `pessoas` ficou 2 min
+  esperando lock — **2 conexões `idle in transaction`** desde 10h04
+  (**7h27!**) e 12h33 (4h59) segurando `AccessShareLock` (dono:
+  `runtime.launcher all`). **Causa raiz:** `storage/database.py` —
+  **`release()` devolve a conexão pg8000 ao pool sem `rollback()`**.
+  Liberado com `pg_terminate_backend` (2×); serviço verificado OK; **nova
+  conexão vazia apareceu em seguida** → vazamento continua. Correção
+  proposta pronta, **falta ordem do dono**.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§16 nota, §17),
+  `docs/BANCOS_RASP_ANALISE.md` (§2.6, §2.8), `docs/CHANGELOG.md`
+  ([1.49.25], sem bump), `docs/PENDENCIAS.md` (nº 24; abertas 13 → 14),
+  `iniciar/session.json` (`opcao_b_juridico_sexo_numerico_2026_12_20`),
+  este livro, transcrição (94ª), `txt.txt`. **Banco alterado com ordem do
+  dono**; sem mudança de código.
+
 ## 20/12/2026 (19h30) — Avaliação: `juridico` e `auxiliar` precisam ser refeitos? (93ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"os bancos juridico e

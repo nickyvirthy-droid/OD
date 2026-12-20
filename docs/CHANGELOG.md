@@ -12,6 +12,54 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.25] — `juridico` refeito (Opção B) + `sexo` numérico (2026-12-20, 94ª parte)
+
+**Origem:** dono: *"sexo Ma fi onde percebi que precisava padronizar. e
+deveria ser numero, onde não definido, masculino e feminino vem do auxiliar
+como 0,1,2. privilégio é uma escala numérica, não tem no auxiliar pr ser
+apenas isso, nivel 9 usuário comum, 8 usuário com senha,… 0 master..
+Opção B"*. Autor **OpenCode (MiMo)**. **Mudanças no banco com ordem do
+dono; sem mudança de código (sem bump).**
+
+- **`juridico` — Opção B aplicada** (dump de segurança antes:
+  `bancos_retirados/juridico_2026-12-20.sql.gz`, 600, conferido com a linha
+  da `firma`): (1) **`firma_id integer NOT NULL` + FK + índice** nas 5
+  filhas (`fone`, `contatoout`, `contatos`, `anexo`, `observacoes`) — as 5
+  agora pertencem a uma `firma`; (2) `UNIQUE (cnpj, ie)` → **`UNIQUE
+  (cnpj)`** (`ie` NULL fazia a antiga valer zero — provado na 93ª;
+  `cnpj` NOT NULL → único de verdade); (3) `observacoes.obs` **`bytea` →
+  `text`**. Verificado: 12 constraints (6 PK, 5 FK, 1 UNIQUE), `firma`
+  intacta (1 linha). `responsavel` continua sem FK para `pessoas`
+  (pendente de ordem).
+- **`sexo` padronizado pelo dono:** `auxiliar.sexo` virou **`0` Não
+  definido, `1` Masculino, `2` Feminino** (linhas `F`/`M` → `2`/`1`) e
+  `pessoas.sexo` passou de `text` para **`smallint NOT NULL DEFAULT 0`**
+  (`M`/`MA` → 1, `F` → 2, resto → 0). Distribuição: **0 × 106, 1 × 5,
+  2 × 2**; o `Ma` (id 105) → 1, batendo com o id 95 (mesmo titular).
+  Confirmado antes: **0 referências a `sexo` em código/testes**.
+- **`privilegio` — escala confirmada pelo dono:** 9 usuário comum, 8
+  usuário com senha, … **0 master**. `pessoas.privilegio` `0`–`9` está
+  **correto**; a tabela `auxiliar.privilegio` (`0`/`P`/`U`) é que está
+  errada — **decisão pendente** (apagar ou manter guardada).
+- **Bloqueio medido e causa raiz encontrada (vira pendência nº 24):** o
+  `ALTER` em `pessoas` ficou **2 min esperando lock** — 2 conexões estavam
+  **`idle in transaction` desde 10h04 (7h27) e 12h33 (4h59)** segurando
+  `AccessShareLock` (dono: `runtime.launcher all`, pid 951114). Causa:
+  `storage/database.py` — **`release()` devolve a conexão pg8000 ao pool
+  sem `rollback()`** (o `_begin()` limpa, mas o caminho comum de `query()`
+  não). Liberado com `pg_terminate_backend` nos 2; serviço verificado
+  (`od-core` active, `/health` respondendo, 0 erros de DB) e **uma nova
+  conexão vazia apareceu em seguida** — o vazamento continua. Correção
+  proposta: `rollback()` no `release()` + suíte.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §16 (nota 94ª) e §17
+  (achados 2–3 resolvidos), `docs/BANCOS_RASP_ANALISE.md`, `docs/CHANGELOG.md`
+  ([1.49.25]), `docs/PENDENCIAS.md` nº 24 (abertas 13 → 14),
+  `iniciar/session.json` (`opcao_b_juridico_sexo_numerico_2026_12_20`),
+  transcrição 94ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** aplicado e verificado. **Só com ordem do dono:** pendência
+  **24** (corrigir o pool), decisão sobre `auxiliar.privilegio`, FK de
+  `responsavel`, e as pendências 22/23.
+
 ## [1.49.24] — `usuario` + `veiculo` para backup; `veiculo` vira pendência (2026-12-20, 91ª parte)
 
 **Origem:** dono: *"essas duas tabelas pode colocar em backup, veiculos

@@ -947,6 +947,19 @@ estão **vazias**.
 com `public.pessoas`) + DDL original do dump `juridico.sql.gz` + leitura dos
 domínios em `auxiliar`. **Nada alterado no banco.**
 
+> **Atualização (94ª parte, 20/12) — refeito pela Opção B, ordem do dono:**
+> dump de segurança em
+> `data/legado_cartao_drakon_2026-12-19/bancos_retirados/juridico_2026-12-20.sql.gz`
+> (600, conferido com a linha da `firma`); depois: (1) **`firma_id integer
+> NOT NULL` + FK + índice** em `fone`, `contatoout`, `contatos`, `anexo` e
+> `observacoes` (as 5 agora pertencem a uma `firma`); (2) `UNIQUE (cnpj,
+> ie)` **trocada por `UNIQUE (cnpj)`** — com `ie` NULL a antiga não
+> segurava nada (provado na 93ª); `cnpj` é NOT NULL → CNPJ único de
+> verdade; (3) `observacoes.obs` **`bytea` → `text`**. Verificado: 12
+> constraints (6 PK, 5 FK, 1 UNIQUE) e a `firma` intacta (1 linha). O
+> `responsavel` (integer, NULL) continua **sem FK** para `public.pessoas` —
+> pendente de ordem.
+
 **Próxima da ordem (§1):** item 8 (`pessoal` restante — 21 vazias, retiradas
 junto com o schema em 20/12) já está resolvido; segue **9. `auxiliar`** (as
 50 tabelas de domínio).
@@ -1001,12 +1014,26 @@ revivido.
 2. **`pessoas.sexo` tem 1 valor fora do domínio: `Ma`** (o domínio aceita
    só `0`/`F`/`M`) — provável erro de digitação de `M`+lixo; 7 preenchidos,
    6 conformes. **Nada alterado** (dono decide).
+   > **Resolvido na 94ª (20/12), ordem do dono:** o domínio virou
+   > **numérico** — `0` = Não definido, `1` = Masculino, `2` = Feminino
+   > (linhas `F`/`M` remapeadas para `2`/`1`) — e `pessoas.sexo` passou de
+   > `text` para **`smallint NOT NULL DEFAULT 0`** (`M`/`MA` → 1, `F` → 2,
+   > resto → 0). Distribuição: 0 × 106, 1 × 5, 2 × 2. O `Ma` (id 105) →
+   > **1**, batendo com o id 95 (mesmo titular). Dono: *"sexo Ma foi onde
+   > percebi que precisava padronizar"*.
 3. **`pessoas.privilegio` não bate com `auxiliar.privilegio`:** o domínio
    tem **`0`/`P`/`U`**, mas os 19 valores preenchidos são **`0`–`9`**
    (18 fora do domínio; `9` aparece 10×). Ou seja, o sistema antigo
    **usava escala numérica própria e ignorava o domínio** — os dois
    vocabulários coexistem; hoje `role` (113× `user`) é que manda no
    sistema atual. Só 1 pessoa tem valor do domínio.
+   > **Resolvido pelo dono na 94ª (20/12):** *"privilégio é uma escala
+   > numérica, não tem no auxiliar por ser apenas isso — nível **9**
+   > usuário comum, **8** usuário com senha, … **0** master"*. Logo:
+   > `pessoas.privilegio` `0`–`9` está **correto** (é a escala, sem
+   > domínio) e a tabela **`auxiliar.privilegio` (`0`/`P`/`U`) é que está
+   > errada** — decisão pendente: apagar ou manter guardada. A escala
+   > completa vale para o futuro: 0 master … 9 usuário comum.
 4. **Baixíssimo preenchimento em `pessoas`** (113 linhas): `sexo` 7,
    `situacao` 19, `privilegio` 19, `sangue` 1, `religiao` 1,
    `escolaridade` 1 — os domínios quase não foram usados no cadastro

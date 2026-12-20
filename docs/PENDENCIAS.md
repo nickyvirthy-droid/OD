@@ -10,7 +10,7 @@
 > **O que não entra aqui:** compra (regra 31 → `docs/COMPRAS.md`) e o que já
 > foi fechado. O detalhe técnico de cada linha continua no TODO, seção indicada.
 
-## Abertas (13)
+## Abertas (14)
 
 > **Ordem de execução (13/12):** por antiguidade, com **duas exceções do
 > dono**: nº 1 (vigia) e nº 5 (WhatsApp/Meta) vão **para o fim da fila** —
@@ -40,6 +40,10 @@
 > **nº 23 (20/12):** **Cadastro de veículos — terminar depois** (os carros do
 > dono): `usuario`/`veiculo` foram para backup; recriar com o modelo certo
 > (PK, FK, domínios) **só com ordem dele**.
+> **nº 24 (20/12):** **Pool sem rollback — conexões `idle in transaction`** —
+> bug medido durante a Opção B (bloqueou DDL em `pessoas` por 7h27); causa
+> raiz em `storage/database.py` (`release()` sem `rollback`); correção
+> proposta pronta, **falta ordem do dono**.
 
 | # | Entrou em | Pendência | Tipo | Onde está o detalhe |
 |---|---|---|---|---|
@@ -87,6 +91,7 @@
 
 | 22 | 20/12 | **Dados repetidos no banco — verificação do dono adiada**: medido hoje, `public.conversation_messages` tem **59 linhas excedentes** (56 grupos iguais; 23 trocas duplas coladas = mesma troca gravada 2×) e `public.pessoas` tem **2 pares duplicados** (conta × pessoal: `alex` 1/105 e `teste` 2/107). Resto do banco limpo (0 linhas idênticas, 0 e-mail/CPF/matícula repetido, `llm_cache` por projeto = chave por perfil, 2 versículos duplicados já conhecidos na Basic English). Dono: *"vou precisar verificar isso mais pra frente porque eu sou usuário logado, dever aparecer como alex"* | decisão do dono (verificar) | CHANGELOG [1.49.20]; `iniciar/session.json` (`duplicidade_banco_2026_12_20`) |
 | 23 | 20/12 | **Terminar o cadastro de veículos dos carros do dono** — ele estava montando e *"vamos terminar ela depois"*; schemas `usuario`/`veiculo` (7 tabelas sempre vazias) retirados para backup. Antes de recriar: PK/índices (não tinha nem `primary`), `veiculo_id` + FK nas 6 filhas, domínios que faltam em `auxiliar` (combustível/marca/modelo) e repensar `opcionais` (32 colunas) | decisão do dono (só com ordem) | TODO §9 (item "Cadastro de veículos — terminar depois") |
+| 24 | 20/12 | **Pool sem rollback — conexões ficam `idle in transaction`** (bug medido na 94ª): `storage/database.py` `release()` devolve a conexão pg8000 ao pool **sem `rollback()`** — todo `SELECT` deixa a transação aberta e a conexão parada segura `AccessShareLock` (bloqueou o DDL em `pessoas` por **7h27**; 2 backends mortos com `pg_terminate_backend` destravaram; **o vazamento continua** — nova conexão vazia apareceu em seguida). Impacto: bloqueia DDL, mantém snapshot antigo (impede VACUUM) e pode servir dado de transação antiga. Correção proposta: `rollback()` no `release()` (ou após `query()` com `owned=True`) + suíte | bug — falta ordem do dono | `storage/database.py` (`release` linha ~266, `query` linha ~458, `_begin` já limpa) |
 
 ## Como manter
 

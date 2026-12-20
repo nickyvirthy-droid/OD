@@ -158,6 +158,9 @@
   (`logra`, `cidade` etc.), sem rua por extenso.
 - Detalhe completo (estrutura, domínios, chaves, provas) em
   `docs/BANCOS_RASP_TABELAS.md` §16.
+- **Refeito pela Opção B em 20/12 (94ª, ordem do dono):** `firma_id` + FK
+  + índice nas 5 filhas, `UNIQUE (cnpj)` no lugar de `(cnpj, ie)` e
+  `obs` `bytea` → `text`; dump de segurança antes. Ver §16 (nota 94ª).
 
 ### 2.7 `veiculo` e `nicky` (retirado do banco)
 - `nicky.conversa` estava **vazia** e o schema foi **retirado do PostgreSQL**
@@ -183,12 +186,18 @@ digitam R no lugar de rua…"*)
   escolaridade, situação, privilégio) e `juridico` (13 campos de endereço/
   contato, por nome de coluna sem FK). **Nenhum código do sistema** lê
   `auxiliar` (grep: só o importador cita o nome).
-- **Achados:** `pessoas.sexo` com **1 valor fora do domínio (`Ma`)**;
-  `pessoas.privilegio` com **18 de 19 fora do domínio** (domínio `0/P/U`,
-  dados `0`–`9` — vocabulários distintos); preenchimento baixíssimo em
-  `pessoas` (sexo 7/113, sangue/religião/escolaridade 1 cada); ~30
-  domínios órfãos do cadastro antigo (`delito`, `armatipo`, `dms`…);
-  **0 valores repetidos internos** (bate com a varredura da 87ª).
+- **Achados:** `pessoas.sexo` com **1 valor fora do domínio (`Ma`)** —
+  **padronizado na 94ª (ordem do dono):** domínio numérico `0`/`1`/`2`
+  (Não definido/Masculino/Feminino) e `pessoas.sexo` → `smallint NOT NULL
+  DEFAULT 0` (o `Ma` virou 1); `pessoas.privilegio` com **18 de 19 fora
+  do domínio** (domínio `0/P/U`, dados `0`–`9`) — **dono confirmou na
+  94ª:** privilégio é **escala numérica sem domínio** (9 usuário comum,
+  8 usuário com senha, … 0 master), então os dados estão certos e
+  **`auxiliar.privilegio` é que está errada** (decisão pendente);
+  preenchimento baixíssimo em `pessoas` (sexo 7/113, sangue/religião/
+  escolaridade 1 cada); ~30 domínios órfãos do cadastro antigo (`delito`,
+  `armatipo`, `dms`…); **0 valores repetidos internos** (bate com a
+  varredura da 87ª).
 - Detalhe completo (tabela de domínios × consumidores, achados, provas) em
   `docs/BANCOS_RASP_TABELAS.md` §17.
 - `usuario` (2 tabelas, 2 linhas de teste; nome por usuário
