@@ -8752,3 +8752,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Provas:** 103 passed (test_backup, test_pg_dump_diario, test_vigia_do_pi) + 6 em test_vigia_pi já existentes (total 109); serviço do vigia active; timer enabled; backup rodou 2× e a 2ª pulou os 4 itens; `--teste` do vigia: pi ok, telegram=ok ntfy=ok; Pi com ~/backups/od = 19M.
 - **Modificados:** `core/backup.py`, `runtime/pg_dump_diario.py`, `tools/monitor/vigia_pi.py`, `tools/backup_para_pi.py`, `tools/monitor/vigia_do_pi.py`, `runtime/systemd/od-vigia-do-pi.service`, `runtime/systemd/od-backup-pi.service`, `runtime/systemd/od-backup-pi.timer`, `tests/test_backup.py`, `tests/test_pg_dump_diario.py`, `tests/test_vigia_do_pi.py`, `docs/CHANGELOG.md` (71ª parte), `docs/SEGUNDO_NO.md`, `iniciar/session.json`, `iniciar/2026-12-19_conversa_omegadrakon.md` (§22), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próximo: `biblia.versoes`.
+
+## 72ª parte — `biblia.versoes` analisada (2026-12-20, 12h50)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"sim"* (analisar `biblia.versoes`).
+- **Feito:** consultas SQL (`OD_DB_URL`) em `biblia.versoes`, `biblia.livros` e `biblia.versiculos`: 14 versões (13 completas, 66 livros, 31.102–31.105 versículos; só 5 livros variam 1 versículo), versão 14 `Omega Drakon` vazia; 794 vazios (793 na NTLH id 5 em 37 livros; 1 na NVT id 7, Salmos 95:95); 2 duplicados de chave na Basic English id 11 (Salmos 76:1 e João 1:38); 10 livros cadastrados (deuterocanônicos, ids 67–76) sem versículo.
+- **Provas:** saídas do `psql` (`\d`, contagens por versão, vazios por livro, duplicados, livros sem versículo). Sem código novo; testes do projeto não rodaram.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§1 e §5), `docs/BANCOS_RASP_ANALISE.md` (§2.1), `docs/CHANGELOG.md` (72ª parte), `iniciar/session.json` (`biblia_versoes_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§23), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue; decisões abertas do dono (versão 14 vazia, 794 vazios, 2 duplicados). Próxima tabela: `biblia.livros`.

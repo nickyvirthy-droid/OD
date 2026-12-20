@@ -29,6 +29,13 @@
 ## 2. Detalhe por banco
 
 ### 2.1 `biblia` — o de maior valor e o mais íntegro
+
+> **Conferido em 20/12/2026 (tabela por tabela):** `biblia.versoes` tem 14
+> linhas — 13 traduções completas (66 livros, ~31.102–31.105 versículos) e a
+> versão **Omega Drakon vazia**; os 794 textos vazios estão em 2 versões
+> (793 na NTLH id 5, 1 na NVT id 7) e os 2 duplicados na Basic English
+> id 11; 10 livros cadastrados (deuterocanônicos) não têm versículo. Ver
+> `docs/BANCOS_RASP_TABELAS.md` §5.
 - **404.351 versículos**, **13 traduções com texto** (Almeida nas 6 versões,
   NVI, NVT, KJA, Basic English, NIV, ASV, Almeida Recebida, Almeida Antiga),
   todas com 66 livros e até 150 capítulos.

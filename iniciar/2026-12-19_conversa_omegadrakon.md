@@ -478,3 +478,12 @@ então o vigia do servidor.
 - **Provas:** `pytest tests/test_backup.py tests/test_pg_dump_diario.py tests/test_vigia_do_pi.py tests/test_vigia_pi.py` — 109 passed; `od-vigia-do-pi` active; `od-backup-pi.timer` enabled; backup rodou 2× (2ª pulou os 4 itens); `--teste`: pi ok, telegram=ok ntfy=ok; Pi com 19M em `~/backups/od`.
 - **Modificados:** `core/backup.py`, `runtime/pg_dump_diario.py`, `tools/backup_para_pi.py`, `tools/monitor/vigia_do_pi.py`, `tools/monitor/vigia_pi.py`, `runtime/systemd/od-vigia-do-pi.service`, `od-backup-pi.service`, `od-backup-pi.timer`, `tests/test_backup.py`, `tests/test_pg_dump_diario.py`, `tests/test_vigia_do_pi.py`, `docs/CHANGELOG.md` (71ª parte), `docs/SEGUNDO_NO.md`, `iniciar/session.json` (`backup_pi_vigia_servidor_dedupe_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§22), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próximo: `biblia.versoes`.
+
+## 72ª parte — `biblia.versoes` analisada (2026-12-20, 12h50)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"sim"* (analisar `biblia.versoes`).
+- **Feito:** SQL no Postgres: `biblia.versoes` tem 14 linhas. 13 traduções completas (66 livros; 31.102 a 31.105 versículos, diferença de divisão em 5 livros: I Reis, João, II Coríntios, III João, Apocalipse). Versão 14 `Omega Drakon` vazia (0 versículos). 794 textos vazios: 793 na NTLH (id 5, 37 livros; Números 215, I Crônicas 143, Neemias 94, Esdras 76…) e 1 na NVT (id 7, Salmos 95:95). 2 duplicados de chave na Basic English (id 11): Salmos 76:1 (78 e 62 chars) e João 1:38 (168 e 1 char). 10 livros cadastrados (deuterocanônicos, ids 67–76) sem versículo; o cadastro tem 76 livros, 66 usados.
+- **Provas:** saídas do `psql` (`\d`, contagens por `vrs_id`, vazios por livro, duplicados por chave, livros sem versículo).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§1 e §5), `docs/BANCOS_RASP_ANALISE.md` (§2.1), `docs/CHANGELOG.md` (72ª parte), `iniciar/session.json` (`biblia_versoes_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§23), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue; decisões abertas do dono (versão 14 vazia, 794 vazios, 2 duplicados). Próxima tabela: `biblia.livros`.

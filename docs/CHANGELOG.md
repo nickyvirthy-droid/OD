@@ -12,6 +12,27 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.7] — `biblia.versoes` analisada (2026-12-20, 72ª parte)
+
+**Origem:** dono: *"sim"* (seguir com `biblia.versoes`). Autor **Freebuff
+(Buffy)**. Sem mudança de código.
+
+- **14 linhas:** 13 traduções completas (66 livros, 31.102 a 31.105 versículos
+  cada; só 5 livros variam 1 versículo pela divisão do texto) e a versão 14
+  **Omega Drakon vazia** (0 versículos).
+- **794 textos vazios:** 793 na NTLH (id 5, 37 livros) e 1 na NVT (id 7,
+  Salmos 95:95; numeração). As outras 11 não têm vazios.
+- **2 duplicados de chave** na Basic English (id 11): Salmos 76:1 e João
+  1:38 (um texto de 1 caractere). Não há índice único para impedir.
+- **10 livros sem versículo:** os deuterocanônicos (`liv_id` 67–76); o
+  cadastro tem 76 livros, 66 usados.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` (§1 e §5),
+  `docs/BANCOS_RASP_ANALISE.md` (§2.1), `iniciar/session.json`
+  (`biblia_versoes_2026_12_20`), `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-19_conversa_omegadrakon.md` (§23), `txt.txt`.
+- **Próximo:** decisões abertas do dono (versão 14, vazios, duplicados);
+  próxima tabela: `biblia.livros`.
+
 ## [1.49.6] — Backup das senhas no Pi, vigia do Pi no servidor e backup diário só se mudou (2026-12-20, 71ª parte)
 
 **Origem:** dono pediu backup no Pi das coisas muito importantes (como as

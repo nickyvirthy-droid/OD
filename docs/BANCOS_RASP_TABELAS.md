@@ -45,7 +45,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
 1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
 2. `pessoal.principal` — analisada; credenciais limpas em 19/12 e **unida com `public.users` e `public.pessoas` em `public.pessoas`** em 20/12 (originais em backup, fora do banco)
-3. `biblia`: `versoes`, `livros`, `testamentos`, `autor`, `grupo`, `estudo`, `versiculos` (próxima: `biblia.versoes`)
+3. `biblia`: `versoes` (analisada), `livros`, `testamentos`, `autor`, `grupo`, `estudo`, `versiculos` (próxima: `biblia.livros`)
 4. `estacao.dados`
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
@@ -224,3 +224,51 @@ reiniciado depois (`active`).
   (7 linhas); `UserStore` no PostgreSQL: 2 contas (`alex` id 1, `teste` id 2);
   `od-core` `active` após reinício.
 
+
+## 5. Tabela 3 — `biblia.versoes` (20/12/2026)
+
+**Estrutura:** `vrs_id` smallint (identidade, PK), `vrs_nome` varchar(50)
+obrigatório. **14 linhas** — nenhuma outra coluna, nenhuma referência.
+
+| id | Nome | Versículos | Livros | Vazios |
+|---:|---|---:|---:|---:|
+| 1 | 1993 - Almeida Revisada e Atualizada | 31.104 | 66 | 0 |
+| 2 | 1969 - Almeida Revisada e Corrigida | 31.105 | 66 | 0 |
+| 3 | 2009 - Almeida Revisada e Corrigida | 31.105 | 66 | 0 |
+| 4 | 2017 - Nova Almeida Aualizada | 31.105 | 66 | 0 |
+| 5 | 2000 - Nova Tradução na Linguagem de Hoje | 31.103 | 66 | **793** |
+| 6 | Nova Versão Internacional | 31.105 | 66 | 0 |
+| 7 | Nova Versão Transformadora | 31.105 | 66 | **1** |
+| 8 | 1848 - Almeida Antiga | 31.102 | 66 | 0 |
+| 9 | Almeida Recebida | 31.102 | 66 | 0 |
+| 10 | King James Atualizada | 31.105 | 66 | 0 |
+| 11 | Basic English Bible | 31.105 | 66 | 0 |
+| 12 | New International Version | 31.102 | 66 | 0 |
+| 13 | American Standard Version | 31.103 | 66 | 0 |
+| 14 | **Omega Drakon** | **0** | 0 | 0 |
+
+**O que isso diz:**
+
+- **13 traduções completas** (66 livros cada: cânon protestante). O total
+  esperado do cânon é 31.102; algumas versões têm 1 a 3 versículos a mais
+  por diferença de divisão de versículos — só 5 livros variam (I Reis,
+  João, II Coríntios, III João e Apocalipse, 1 versículo de diferença cada).
+- **`Omega Drakon` (id 14) está vazia** — nenhum versículo gravado. É uma
+  versão criada para o projeto; não há texto nela hoje.
+- **Os 794 textos vazios** (medido em 19/12) se concentram em duas versões:
+  **793 na NTLH (id 5)**, espalhados por 37 livros (Números 215, I Crônicas
+  143, Neemias 94, Esdras 76, Jeremias 39, Ezequiel 28…), e **1 na NVT
+  (id 7)** (Salmos 95:95 — numeração). As demais 11 versões não têm vazios.
+  Vazio aqui é `ver_texto` em branco (não NULL — a coluna é NOT NULL).
+- **2 duplicados de chave** (`versão + livro + capítulo + versículo`), ambos
+  na **Basic English Bible (id 11)**: Salmos 76:1 (dois textos, 78 e 62
+  caracteres) e João 1:38 (um texto de 168 caracteres + um de 1 caractere).
+  Não há índice único para impedir; a PK é `ver_id`.
+- **10 livros cadastrados sem nenhum versículo** em nenhuma versão:
+  Tobias, Judite, I e II Macabeus, Sabedoria, Eclesiástico, Baruc, Oração
+  de Manassés, III e IV Macabeus (deuterocanônicos, `liv_id` 67–76). O
+  cadastro tem 76 livros; só 66 são usados.
+
+**Decisão aberta do dono:** o que fazer com a versão 14 vazia, com os 794
+textos vazios (NTLH/NVT) e com os duplicados da versão 11. Próxima tabela:
+`biblia.livros`.
