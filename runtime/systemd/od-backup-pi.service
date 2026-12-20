@@ -1,0 +1,14 @@
+[Unit]
+Description=Omega Drakon - backup diario do .env, chaves e dump para o Raspberry Pi
+Documentation=file:/home/alex/OmegaDrakon/tools/backup_para_pi.py
+After=network-online.target od-pg-dump.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/alex/OmegaDrakon
+ExecStart=/home/alex/OmegaDrakon/.venv/bin/python tools/backup_para_pi.py
+TimeoutStartSec=300
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=od-backup-pi

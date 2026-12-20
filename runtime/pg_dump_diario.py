@@ -45,6 +45,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -91,18 +92,50 @@ def listar_dumps(dir: Path) -> list[Path]:
     return sorted(dir.glob(f"{PREFIXO_PADRAO}*{SUFIXO_PADRAO}"))
 
 
-def podar(dir: Path, manter: int) -> list[Path]:
-    """Mantém os `manter` mais novos; devolve o que foi apagado.
+def mes_do_dump(nome: str) -> str:
+    """'od-2026-12-20_0250.sql.gz' → '2026-12' ("" se fora do padrão)."""
+    m = re.match(rf"^{re.escape(PREFIXO_PADRAO)}(\d{{4}})-(\d{{2}})-", nome)
+    return f"{m.group(1)}-{m.group(2)}" if m else ""
 
-    Nomes ordenam cronologicamente, então "mais novos" = fim da lista.
+
+def podar(dir: Path, manter: int, mensais: int = 0) -> list[Path]:
+    """Mantém os `manter` mais novos (+ 1 por mês, se `mensais > 0`).
+
+    Regra do dono (20/12/2026): dump repetido não vira diário; guarda 1 por
+    mês. Nomes ordenam cronologicamente, então "mais novos" = fim da lista.
     `manter < 1` vira 1: apagar TUDO num dump é acidente, não política.
     """
     dumps = listar_dumps(dir)
     manter = max(1, int(manter))
-    victimas = dumps[: len(dumps) - manter] if len(dumps) > manter else []
+    ficam = set(dumps[len(dumps) - manter:]) if dumps else set()
+    if mensais > 0:
+        meses: list[str] = []
+        for caminho in reversed(dumps):
+            chave = mes_do_dump(caminho.name)
+            if not chave or chave in meses:
+                continue
+            meses.append(chave)
+            if len(meses) <= mensais:
+                ficam.add(caminho)
+    victimas = [c for c in dumps if c not in ficam]
     for caminho in victimas:
         caminho.unlink(missing_ok=True)
     return victimas
+
+
+def _duplicata(estado: dict[str, Any], dumps: list[Path], digesto: str) -> Path | None:
+    """Dump já conhecido com o mesmo sha256 (nome→sha fica no estado)."""
+    if not digesto:
+        return None
+    hashes = dict(estado.get("hashes") or {})
+    antigo = str(estado.get("ultimo_arquivo") or "")
+    ultimo_sha = str(estado.get("ultimo_sha256") or "")
+    if not hashes and antigo and ultimo_sha:
+        hashes[antigo] = ultimo_sha
+    for caminho in dumps:
+        if hashes.get(caminho.name) == digesto:
+            return caminho
+    return None
 
 
 def executar(*, dsn: str, destino: Path, gerador: Gerador) -> dict[str, Any]:
@@ -257,6 +290,7 @@ def rodar(
     *,
     dir: Path | str = DIR_PADRAO,
     manter: int = MANTER_PADRAO,
+    mensais: int = 12,
     agora: float | None = None,
     gerador: Gerador | None = None,
     enviar: Callable[[str], None] | None = None,
@@ -294,20 +328,44 @@ def rodar(
                     espera(ESPERA_PADRAO_S)
         if falha is not None:
             raise falha
-        podados = podar(raiz, manter)
+        # Regra do dono (20/12/2026): diário só se o conteúdo mudou. Se o
+        # dump é igual ao de um arquivo já guardado NO MESMO MÊS, descarta o
+        # novo (não cria repetido); em mês novo fica como representante
+        # mensal. Retenção: `manter` mais novos + 1 por mês (`mensais`).
+        dumps = listar_dumps(raiz)
+        igual = _duplicata(estado, dumps, info["sha256"]) if mensais > 0 else None
+        arquivo_final, bytes_final = info["arquivo"], info["bytes"]
+        if igual is not None:
+            if mes_do_dump(igual.name) == mes_do_dump(info["arquivo"]):
+                destino.unlink(missing_ok=True)
+                arquivo_final = igual.name
+                bytes_final = igual.stat().st_size
+            else:
+                igual = None  # mês novo: fica o representante mensal
+        podados = podar(raiz, manter, mensais=mensais)
+        hashes = {
+            nome: s for nome, s in dict(estado.get("hashes") or {}).items()
+            if (raiz / nome).exists()
+        }
+        if igual is not None:
+            hashes[igual.name] = info["sha256"]
+        else:
+            hashes[arquivo_final] = info["sha256"]
         estado.update(
             {
-                "ultimo_arquivo": info["arquivo"],
-                "ultimo_bytes": info["bytes"],
+                "ultimo_arquivo": arquivo_final,
+                "ultimo_bytes": bytes_final,
                 "ultimo_sha256": info["sha256"],
+                "hashes": hashes,
                 "ultimo_erro": "",
                 "ultimo_sucesso": agora,
             }
         )
         gravar_estado(estado_path, estado)
+        marca = " IGUAL (nao criado novo)" if igual is not None else ""
         print(
-            f"OD // PG DUMP OK {info['arquivo']} {info['bytes']} B "
-            f"sha256={info['sha256'][:12]} podados={len(podados)}"
+            f"OD // PG DUMP OK {arquivo_final} {bytes_final} B "
+            f"sha256={info['sha256'][:12]}{marca} podados={len(podados)}"
         )
         return 0
     except FalhaDump as erro:
@@ -336,11 +394,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--manter", type=int, default=MANTER_PADRAO, help="dumps a manter (default 14)"
     )
+    ap.add_argument(
+        "--mensais", type=int, default=12,
+        help="representantes mensais a manter (0 desliga a deduplicacao)",
+    )
     args = ap.parse_args(argv)
     # Ambiente vence .env (o unit já carrega EnvironmentFile=.env; na
     # roda manual o .env cobre a falta).
     env: dict[str, str] = {**load_env(), **os.environ}
-    return rodar(env, dir=args.dir, manter=args.manter)
+    return rodar(env, dir=args.dir, manter=args.manter, mensais=args.mensais)
 
 
 if __name__ == "__main__":

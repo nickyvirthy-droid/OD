@@ -1,4 +1,12 @@
 {
+  "backup_pi_vigia_servidor_dedupe_2026_12_20": {
+    "updated_at": "2026-12-20T12:35:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'faça um backup no pi de coisas muito importantes como as senhas do env. no servidor construa também um vigia do pi para saber se ele continua trabalhando, pode colocar uma latencia maior para não sobrecarregar. faça o pi trabalhar junto, auxiliando todo o sistema' + revisão dos backups diários: 'se não houver alteração não precisa fazer... só preciso de um por mes se eles foram iguais. backup diário so se diferente, se igual vira mensal'.",
+    "feito": "1) tools/backup_para_pi.py + units od-backup-pi.service/.timer (03:20 diario): envia ao Pi (.210 com fallback .211) .env, chaves SSH (~/.ssh/id_ed25519 e .pub) e o pg_dump mais recente para ~/backups/od/{env,chaves,pg_dumps} (600/700), por stdin com conferencia sha256; rotacao 14 envs, 2 chaves, 3 dumps; igual no mesmo mes e pulado (vira mensal). Rodou: env 9680 B, chave 411/103 B, dump 19376130 B; 2a rodada pulou os 4 (pulado=True). 2) tools/monitor/vigia_do_pi.py + od-vigia-do-pi.service (usuario, no servidor): testa TCP 22 em .210 e .211 a cada 300 s (5 min), alerta apos 3 falhas (15 min) por Telegram+ntfy, repete a cada 60 min, avisa na volta; --teste ok (pi ok, telegram=ok ntfy=ok). 3) Revisao dos backups diarios: core/backup.py ganhou retencao mensal (MENSAIS_PADRAO=12 no perfil estado) e deduplicacao: tar com sha256 igual ao de arquivo do mesmo mes nao e criado (usa o existente), em mes novo e guardado como representante mensal; excluidos do diario data/pi e data/legado_cartao_drakon_2026-12-19 (eram 532 MB + 1,3 GB, tar tinha subido de ~3 MB para 1,8 GB em 20/12); runtime/pg_dump_diario.py: dump com mesmo sha256 no mesmo mes e descartado (guarda 1 por mes; podar com mensais=12).",
+    "provas": "pytest tests/test_backup.py tests/test_pg_dump_diario.py tests/test_vigia_do_pi.py: 103 passed; systemctl --user is-active od-vigia-do-pi = active; od-backup-pi.timer enabled; backup rodou 2x (2a pulou); Pi com ~/backups/od 19M.",
+    "estado": "Backup das senhas/chaves/dump no Pi, vigia do Pi no servidor (5 min) e dedupe mensal nos backups diarios entregues. Proxima tabela: biblia.versoes."
+  },
   "vigia_pi_2026_12_20": {
     "updated_at": "2026-12-20T12:05:00-03:00",
     "autor": "Freebuff (Buffy)",

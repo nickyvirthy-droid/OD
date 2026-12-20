@@ -1,0 +1,19 @@
+[Unit]
+Description=Omega Drakon - vigia do Raspberry Pi (roda no servidor, 5 min)
+Documentation=file:/home/alex/OmegaDrakon/tools/monitor/vigia_do_pi.py
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/alex/OmegaDrakon
+ExecStart=/home/alex/OmegaDrakon/.venv/bin/python tools/monitor/vigia_do_pi.py
+EnvironmentFile=/home/alex/OmegaDrakon/.env
+Restart=always
+RestartSec=15
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=od-vigia-do-pi
+
+[Install]
+WantedBy=default.target

@@ -12,6 +12,43 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.6] — Backup das senhas no Pi, vigia do Pi no servidor e backup diário só se mudou (2026-12-20, 71ª parte)
+
+**Origem:** dono pediu backup no Pi das coisas muito importantes (como as
+senhas do `.env`), um vigia do Pi rodando no servidor com latência maior, o
+Pi trabalhando junto — e revisou o backup diário: *"diário só se diferente,
+se igual vira mensal"*. Autor **Freebuff (Buffy)**.
+
+- **Backup no Pi:** `tools/backup_para_pi.py` + `od-backup-pi.service` e
+  `od-backup-pi.timer` (diário 03:20): envia `.env`, chaves SSH e o pg_dump
+  mais recente para `~/backups/od/{env,chaves,pg_dumps}` (600/700), por
+  stdin, com sha256 conferido; rotação 14/2/3. Igual no mesmo mês é pulado
+  (vira mensal). 1ª rodada: `.env` 9.680 B, chave 411/103 B, dump
+  19.376.130 B; 2ª rodada pulou os 4.
+- **Vigia do Pi (no servidor):** `tools/monitor/vigia_do_pi.py` +
+  `od-vigia-do-pi.service` (unit de usuário): TCP 22 em `.210` e `.211` a
+  cada **5 min** (latência maior para não sobrecarregar); alerta por
+  Telegram + ntfy após 3 falhas (15 min), repete a cada 60 min e avisa na
+  volta. `--teste` → `pi ok`, `telegram=ok ntfy=ok`.
+- **Backup diário só se mudou:**
+  - `core/backup.py`: perfil `estado` ganhou retenção/representante mensal
+    (`OD_BACKUP_MENSAIS`, padrão 12) e deduplicação: tar com sha256 igual
+    ao de um arquivo do mesmo mês não é criado (usa o existente); em mês
+    novo é guardado como representante mensal. `data/pi` e
+    `data/legado_cartao_drakon_2026-12-19` saíram do diário (eram 532 MB
+    + 1,3 GB; o tar tinha passado de ~3 MB para 1,8 GB em 20/12); 72
+    testes antigos continuam passando + 6 novos.
+  - `runtime/pg_dump_diario.py`: dump com mesmo sha256 no mesmo mês é
+    descartado; `podar()` guarda `--manter` (14) + 1 por mês (`--mensais`
+    12); 17 testes antigos + 5 novos.
+  - `tools/backup_para_pi.py`: igual no mesmo mês não reenvia.
+- **Testes:** `pytest tests/test_backup.py tests/test_pg_dump_diario.py
+  tests/test_vigia_do_pi.py tests/test_vigia_pi.py` — 109 passed.
+- **Registros:** `docs/PENDENCIAS.md` (nº 1), `docs/SEGUNDO_NO.md`,
+  `iniciar/session.json` (`backup_pi_vigia_servidor_dedupe_2026_12_20`),
+  `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-19_conversa_omegadrakon.md` (§22),
+  `txt.txt`.
+
 ## [1.49.5] — Vigia do servidor instalado no Pi (`od-vigia.service`) (2026-12-20, 70ª parte)
 
 **Origem:** dono: *"instale"* (o vigia do servidor no Pi, combinado na 69ª

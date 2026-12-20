@@ -1,0 +1,11 @@
+[Unit]
+Description=Timer diario do backup para o Raspberry Pi (03:20, apos o pg_dump)
+
+[Timer]
+OnCalendar=*-*-* 03:20
+AccuracySec=10min
+Persistent=true
+Unit=od-backup-pi.service
+
+[Install]
+WantedBy=timers.target

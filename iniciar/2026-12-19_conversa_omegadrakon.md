@@ -466,3 +466,15 @@ então o vigia do servidor.
 - **Modificados:** `tools/monitor/vigia_pi.py`, `tools/monitor/od-vigia.service`, `tests/test_vigia_pi.py` (novos), `docs/CHANGELOG.md` (70ª parte), `docs/PENDENCIAS.md` (nº 1), `docs/ANALISE_SISTEMA_TODO.md`, `docs/SEGUNDO_NO.md`, `iniciar/session.json` (`vigia_pi_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§21), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Intenção e prova:** avisar o dono quando o servidor cair. Prova: testes locais e teste real no Pi (Telegram e ntfy aceitaram). O cenário de queda real não foi desligado o servidor para testar; a lógica está coberta nos testes.
 - **Estado:** vigia rodando no Pi. Próximo: decisão do dono sobre senha no SSH; depois `biblia.versoes`.
+
+## 71ª parte — Backup no Pi, vigia do Pi no servidor e backup diário só se mudou (2026-12-20, 12h35)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"faça um backup no pi de coisas muito importantes como as senhas do env. no servidor construa também um vigia do pi para saber se ele continua trabalhando, pode colocar uma latencia maior para não sobrecarregar. faça o pi trabalhar junto, auxiliando todo o sistema"* e a revisão do backup diário: *"se não houver alteração não precisa fazer... só preciso de um por mes se eles foram iguais. backup diário so se diferente, se igual vira mensal."*
+- **Feito:**
+  - **Backup no Pi:** `tools/backup_para_pi.py` + `od-backup-pi.service/.timer` (03:20): `.env`, `~/.ssh/id_ed25519(.pub)` e o pg_dump mais recente → `~/backups/od/{env,chaves,pg_dumps}` (600/700, stdin, sha256 conferido; rotação 14/2/3). Igual no mesmo mês é pulado.
+  - **Vigia do Pi (servidor):** `tools/monitor/vigia_do_pi.py` + `od-vigia-do-pi.service` (unit de usuário): TCP 22 em `.210` e `.211`, a cada 5 min; 3 falhas → Telegram + ntfy; repete 60 min; avisa na volta.
+  - **Revisão dos backups diários:** `core/backup.py` (perfil estado): retenção/representante mensal (12) e dedupe — tar com sha256 igual ao de arquivo do mesmo mês não é criado; mês novo guarda o representante. `data/pi` e `data/legado_cartao_drakon_2026-12-19` fora do diário (532 MB + 1,3 GB; tar tinha ido de ~3 MB para 1,8 GB em 20/12). `runtime/pg_dump_diario.py`: dump igual no mês é descartado; poda 14 + 1 por mês.
+- **Provas:** `pytest tests/test_backup.py tests/test_pg_dump_diario.py tests/test_vigia_do_pi.py tests/test_vigia_pi.py` — 109 passed; `od-vigia-do-pi` active; `od-backup-pi.timer` enabled; backup rodou 2× (2ª pulou os 4 itens); `--teste`: pi ok, telegram=ok ntfy=ok; Pi com 19M em `~/backups/od`.
+- **Modificados:** `core/backup.py`, `runtime/pg_dump_diario.py`, `tools/backup_para_pi.py`, `tools/monitor/vigia_do_pi.py`, `tools/monitor/vigia_pi.py`, `runtime/systemd/od-vigia-do-pi.service`, `od-backup-pi.service`, `od-backup-pi.timer`, `tests/test_backup.py`, `tests/test_pg_dump_diario.py`, `tests/test_vigia_do_pi.py`, `docs/CHANGELOG.md` (71ª parte), `docs/SEGUNDO_NO.md`, `iniciar/session.json` (`backup_pi_vigia_servidor_dedupe_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§22), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próximo: `biblia.versoes`.

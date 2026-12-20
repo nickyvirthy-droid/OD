@@ -255,3 +255,56 @@ def test_nao_excluido_do_tar_do_backup() -> None:
     assert "data/pg_dumps" not in EXCLUIDOS_PADRAO
     assert not any(caminho.lower().endswith(s) for s in IGNORAR_SUFIXOS)
     assert _ignorar(caminho) is False
+
+
+# ------------------------------------------- regra do dono 20/12 (dedupe mensal)
+
+def test_dump_igual_no_mesmo_mes_nao_cria_repetido(tmp_path: Path) -> None:
+    env = {"OD_DB_URL": "postgres://sintetico/od"}
+    assert pg.rodar(env, dir=tmp_path, agora=AGORA, gerador=_gerador_ok(),
+                    mensais=12) == 0
+    amanha = AGORA + 86400  # 15/11, mesmo mês
+    assert pg.rodar(env, dir=tmp_path, agora=amanha, gerador=_gerador_ok(),
+                    mensais=12) == 0
+    dumps = pg.listar_dumps(tmp_path)
+    assert len(dumps) == 1
+    estado = json.loads((tmp_path / "estado.json").read_text())
+    assert estado["ultimo_arquivo"] == dumps[0].name
+    assert estado["rodadas"] == 2 and estado["falhas"] == 0
+
+
+def test_dump_igual_em_mes_novo_cria_representante(tmp_path: Path) -> None:
+    env = {"OD_DB_URL": "postgres://sintetico/od"}
+    assert pg.rodar(env, dir=tmp_path, agora=AGORA, gerador=_gerador_ok(),
+                    mensais=12) == 0
+    mes_novo = time.mktime((2026, 12, 1, 2, 50, 0, 0, 0, -1))
+    assert pg.rodar(env, dir=tmp_path, agora=mes_novo, gerador=_gerador_ok(),
+                    mensais=12) == 0
+    assert len(pg.listar_dumps(tmp_path)) == 2
+
+
+def test_dump_diferente_cria_diario(tmp_path: Path) -> None:
+    env = {"OD_DB_URL": "postgres://sintetico/od"}
+    assert pg.rodar(env, dir=tmp_path, agora=AGORA, gerador=_gerador_ok(),
+                    mensais=12) == 0
+    amanha = AGORA + 86400
+    assert pg.rodar(env, dir=tmp_path, agora=amanha,
+                    gerador=_gerador_ok(SQL + b"-- mudou\n"), mensais=12) == 0
+    assert len(pg.listar_dumps(tmp_path)) == 2
+
+
+def test_sem_mensais_mantem_repetido(tmp_path: Path) -> None:
+    env = {"OD_DB_URL": "postgres://sintetico/od"}
+    pg.rodar(env, dir=tmp_path, agora=AGORA, gerador=_gerador_ok(), mensais=0)
+    pg.rodar(env, dir=tmp_path, agora=AGORA + 86400, gerador=_gerador_ok(), mensais=0)
+    assert len(pg.listar_dumps(tmp_path)) == 2
+
+
+def test_podar_mensal_guarda_um_por_mes(tmp_path: Path) -> None:
+    env = {"OD_DB_URL": "postgres://sintetico/od"}
+    for mes in (10, 11, 12):
+        quando = time.mktime((2026, mes, 2, 2, 50, 0, 0, 0, -1))
+        pg.rodar(env, dir=tmp_path, agora=quando,
+                 gerador=_gerador_ok(SQL + str(mes).encode()), manter=1,
+                 mensais=3)
+    assert len(pg.listar_dumps(tmp_path)) == 3

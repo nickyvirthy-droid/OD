@@ -101,6 +101,10 @@ HORA_PADRAO = "03:00"                 # horário LOCAL do snapshot diário
 INTERVALO_PADRAO_S = 900.0            # tick a cada 15 min (decisão barata)
 DIARIOS_PADRAO = 3                    # retenção: mais recentes
 SEMANAIS_PADRAO = 8                   # retenção: 1 por semana ISO
+# Regra do dono (20/12/2026): backup diário só quando o conteúdo MUDA; se
+# for igual ao já guardado no mês, não cria arquivo repetido e fica só um
+# representante por mês (retenção mensal).
+MENSAIS_PADRAO = 12                   # retenção/representante: 1 por mês
 # Estimativa usada só quando ainda não há snapshot medido (primeira
 # rodada): o tamanho real passa a valer no estado depois do 1º sucesso.
 ESTIMATIVA_PADRAO_BYTES = 32 * 1024 ** 2
@@ -113,6 +117,11 @@ FONTES_PADRAO: tuple[str, ...] = (".env", "data")
 EXCLUIDOS_PADRAO: tuple[str, ...] = (
     "data/captures",
     "data/vector_memory",
+    # Grandes e estáticos/recuperáveis: entravam no tar diário e o levavam
+    # de ~3 MB para ~1,8 GB em 20/12 (imagem do Pi é baixável de novo; a
+    # cópia do cartão antigo fica no snapshot das HDs, não no diário).
+    "data/pi",
+    "data/legado_cartao_drakon_2026-12-19",
 )
 # Nunca entram no tar: lixo de build e transferências em andamento.
 IGNORAR_DIRS: tuple[str, ...] = ("__pycache__",)
@@ -252,6 +261,7 @@ PERFIS: dict[str, dict[str, Any]] = {
         "cadencia_dias": CADENCIA_PADRAO_DIAS,
         "diarios": DIARIOS_PADRAO,
         "semanais": SEMANAIS_PADRAO,
+        "mensais": MENSAIS_PADRAO,
         "excluidos": EXCLUIDOS_PADRAO,
     },
     "capturas": {
@@ -266,6 +276,7 @@ PERFIS: dict[str, dict[str, Any]] = {
         "cadencia_dias": CAPTURAS_CADENCIA_DIAS,
         "diarios": 0,  # semanal: 1 arquivo por semana (4 semanas)
         "semanais": CAPTURAS_SEMANAIS_PADRAO,
+        "mensais": 0,  # as capturas são semanais; a regra mensal é do diário
         "excluidos": CAPTURAS_EXCLUIDOS,
     },
 }
@@ -285,6 +296,8 @@ class ConfigBackup:
     intervalo_s: float = INTERVALO_PADRAO_S
     diarios: int = DIARIOS_PADRAO
     semanais: int = SEMANAIS_PADRAO
+    # `mensais > 0` também liga a deduplicação (igual → 1 por mês) no perfil.
+    mensais: int = 0
     fontes: tuple[str, ...] = FONTES_PADRAO
     excluidos: tuple[str, ...] = EXCLUIDOS_PADRAO
     estimativa_bytes: int = ESTIMATIVA_PADRAO_BYTES
@@ -337,6 +350,9 @@ class ConfigBackup:
             semanais=max(
                 0, int(env(f"{chave}_SEMANAIS", str(base["semanais"])))
             ),
+            mensais=max(
+                0, int(env(f"{chave}_MENSAIS", str(base.get("mensais", 0))))
+            ),
             excluidos=excluidos,
             raiz=Path(env(f"{chave}_DIR", str(base["raiz"]))),
             estado_path=Path(
@@ -354,6 +370,7 @@ class ConfigBackup:
             "intervalo_min": round(self.intervalo_s / 60.0, 1),
             "diarios": self.diarios,
             "semanais": self.semanais,
+            "mensais": self.mensais,
             "fontes": list(self.fontes),
             "excluidos": list(self.excluidos),
             "prefixo": self.prefixo,
@@ -502,6 +519,7 @@ def calcular_retencao(
     *,
     diarios: int = DIARIOS_PADRAO,
     semanais: int = SEMANAIS_PADRAO,
+    mensais: int = 0,
     prefixo: str = PREFIXO_PADRAO,
     sufixo: str = r"\.tar\.gz$",
 ) -> Retencao:
@@ -532,7 +550,18 @@ def calcular_retencao(
         semanas.append(semana)
         if len(semanas) <= max(0, semanais):
             semanais_escolhidos.add(nome)
-    ficam = diarios_escolhidos | semanais_escolhidos
+    mensais_escolhidos: set[str] = set()
+    if mensais > 0:
+        meses: list[tuple[int, int]] = []
+        for nome, ts in validos:
+            dt = datetime.fromtimestamp(ts)
+            chave = (dt.year, dt.month)
+            if chave in meses:
+                continue
+            meses.append(chave)
+            if len(meses) <= mensais:
+                mensais_escolhidos.add(nome)
+    ficam = diarios_escolhidos | semanais_escolhidos | mensais_escolhidos
     return Retencao(
         manter=[nome for nome, _ in validos if nome in ficam],
         remover=[nome for nome, _ in validos if nome not in ficam],
@@ -809,6 +838,53 @@ class BackupService:
                 pass
             sha = self._sha256(tmp)
             tamanho = tmp.stat().st_size
+
+            # Regra do dono (20/12): diário só se mudou. Se o conteúdo é igual
+            # ao de um arquivo já guardado NO MESMO MÊS, descarta o novo e não
+            # cria arquivo repetido; em mês novo ele é guardado como o
+            # representante mensal (fica 1 por mês).
+            igual = self._duplicata(estado, raiz, sha)
+            if igual is not None:
+                ts_igual = timestamp_do_nome(igual, self.cfg.prefixo)
+                mes_atual = datetime.fromtimestamp(quando).strftime("%Y-%m")
+                mes_igual = (
+                    datetime.fromtimestamp(ts_igual).strftime("%Y-%m")
+                    if ts_igual is not None else ""
+                )
+                if mes_igual == mes_atual:
+                    try:
+                        tmp.unlink()
+                    except OSError:  # pragma: no cover
+                        pass
+                    tamanho_igual = (raiz / igual).stat().st_size
+                    estado.update({
+                        "ultimo_sucesso": quando,
+                        "ultimo_arquivo": igual,
+                        "ultimo_bytes": int(tamanho_igual),
+                        "ultimo_sha256": sha,
+                        "membros": len(plano),
+                        "rodadas": int(estado.get("rodadas") or 0) + 1,
+                        "falhas": 0,
+                        "ultimo_erro": "",
+                    })
+                    self._lembrar_hash(estado, raiz, igual, sha)
+                    self.gravar_estado(estado)
+                    duracao = self._clock() - inicio
+                    log.info(
+                        "Backup igual ao do mes — nao criado novo arquivo",
+                        perfil=self.cfg.nome,
+                        arquivo=igual,
+                        membros=len(plano),
+                        sha256=sha[:12],
+                        duracao_s=round(duracao, 2),
+                    )
+                    return ResultadoBackup(
+                        acao=RODAR, motivo=motivo, executado=True,
+                        arquivo=igual, membros=len(plano),
+                        bytes=int(tamanho_igual), sha256=sha,
+                        removidos=[], duracao_s=duracao,
+                    )
+
             os.replace(tmp, destino)
 
             estado.update({
@@ -821,6 +897,7 @@ class BackupService:
                 "falhas": 0,
                 "ultimo_erro": "",
             })
+            self._lembrar_hash(estado, raiz, nome, sha)
             removidos = self._aplicar_retencao()
             self.gravar_estado(estado)
             duracao = self._clock() - inicio
@@ -885,6 +962,34 @@ class BackupService:
                 hasher.update(bloco)
         return hasher.hexdigest()
 
+    def _duplicata(self, estado: dict[str, Any], raiz: Path,
+                   sha: str) -> Optional[str]:
+        """Nome de um arquivo já guardado com o mesmo conteúdo (ou None).
+
+        Só vale quando o perfil tem retenção mensal (`cfg.mensais > 0`): é a
+        regra do dono de 20/12 — igual não vira diário repetido, vira
+        mensal. Os hashes ficam no estado (nome → sha256).
+        """
+        if self.cfg.mensais <= 0 or not sha:
+            return None
+        hashes = dict(estado.get("hashes") or {})
+        if not hashes and estado.get("ultimo_arquivo") and estado.get("ultimo_sha256"):
+            hashes[str(estado["ultimo_arquivo"])] = str(estado["ultimo_sha256"])
+        for nome_arq, digest in hashes.items():
+            if digest == sha and (raiz / nome_arq).exists():
+                return str(nome_arq)
+        return None
+
+    @staticmethod
+    def _lembrar_hash(estado: dict[str, Any], raiz: Path,
+                      nome: str, sha: str) -> None:
+        hashes = {
+            n: s for n, s in dict(estado.get("hashes") or {}).items()
+            if (raiz / n).exists()
+        }
+        hashes[nome] = sha
+        estado["hashes"] = hashes
+
     def _aplicar_retencao(self) -> list[str]:
         """Apaga o que passa da retenção (e temporários órfãos)."""
         raiz = self.cfg.raiz
@@ -897,7 +1002,7 @@ class BackupService:
         ]
         retencao = calcular_retencao(
             nomes, diarios=self.cfg.diarios, semanais=self.cfg.semanais,
-            prefixo=self.cfg.prefixo,
+            mensais=self.cfg.mensais, prefixo=self.cfg.prefixo,
         )
         removidos: list[str] = []
         for nome in retencao.remover:

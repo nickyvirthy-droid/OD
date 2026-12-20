@@ -427,6 +427,67 @@ class TestRetencao:
 
 
 # ===========================================================================
+# Regra do dono 20/12: diário só se mudou; igual vira 1 por mês
+# ===========================================================================
+
+class TestDedupeMensal:
+    def _nomes_mensais(self) -> list[str]:
+        return [nome_snapshot(_epoch(f"2026-{m:02d}-15 03:00")) for m in range(1, 13)]
+
+    def test_igual_no_mesmo_mes_nao_cria_arquivo(self, repo: Path, tmp_path: Path) -> None:
+        clock = _Clock("2026-12-20 03:30")
+        svc = _svc(repo, tmp_path, clock=clock, mensais=12)
+        primeiro = svc.rodar_agora()
+        clock.now = _epoch("2026-12-21 03:05")
+        segundo = svc.tick()
+        assert segundo.executado and segundo.arquivo == primeiro.arquivo
+        assert segundo.sha256 == primeiro.sha256
+        assert len(list(svc.cfg.raiz.glob("*.tar.gz"))) == 1
+
+    def test_igual_em_mes_novo_cria_representante(self, repo: Path, tmp_path: Path) -> None:
+        clock = _Clock("2026-11-29 03:30")
+        svc = _svc(repo, tmp_path, clock=clock, mensais=12)
+        primeiro = svc.rodar_agora()
+        clock.now = _epoch("2026-12-01 03:05")
+        segundo = svc.tick()
+        assert segundo.executado and segundo.arquivo != primeiro.arquivo
+        assert segundo.sha256 == primeiro.sha256
+        assert len(list(svc.cfg.raiz.glob("*.tar.gz"))) == 2
+
+    def test_mudanca_de_conteudo_cria_diario(self, repo: Path, tmp_path: Path) -> None:
+        clock = _Clock("2026-12-20 03:30")
+        svc = _svc(repo, tmp_path, clock=clock, mensais=12)
+        primeiro = svc.rodar_agora()
+        (repo / "data" / "telegram_offset.json").write_text("99999", encoding="utf-8")
+        clock.now = _epoch("2026-12-21 03:05")
+        segundo = svc.tick()
+        assert segundo.executado and segundo.arquivo != primeiro.arquivo
+        assert segundo.sha256 != primeiro.sha256
+
+    def test_sem_mensais_mantem_comportamento_antigo(self, repo: Path, tmp_path: Path) -> None:
+        clock = _Clock("2026-12-20 03:30")
+        svc = _svc(repo, tmp_path, clock=clock)  # mensais=0
+        primeiro = svc.rodar_agora()
+        clock.advance(60)
+        segundo = svc.rodar_agora()
+        assert segundo.arquivo != primeiro.arquivo
+
+    def test_retencao_mensal_guarda_um_por_mes(self) -> None:
+        retencao = calcular_retencao(
+            self._nomes_mensais(), diarios=0, semanais=0, mensais=12
+        )
+        assert len(retencao.manter) == 12 and retencao.remover == []
+
+    def test_retencao_mensal_com_dois_no_mes(self) -> None:
+        nomes = self._nomes_mensais() + [
+            nome_snapshot(_epoch("2026-12-20 03:00"))
+        ]
+        retencao = calcular_retencao(nomes, diarios=0, semanais=0, mensais=12)
+        assert "od-2026-12-20_0300.tar.gz" in retencao.manter
+        assert len(retencao.manter) == 12
+
+
+# ===========================================================================
 # Decisão pura (avaliar)
 # ===========================================================================
 

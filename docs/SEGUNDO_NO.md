@@ -202,3 +202,14 @@ as melhorias aplicadas no novo nó:
   servidor estiver fora; avisa quando volta com a duração.
 - **Teste:** `sudo python3 /opt/od-vigia/vigia.py --teste` → `health ... ok`,
   `telegram=ok ntfy=ok`; `tests/test_vigia_pi.py` 6/6.
+
+## Backup no Pi e vigia do Pi (71ª parte, 20/12/2026)
+
+- **Backup das coisas importantes no Pi:** `tools/backup_para_pi.py` +
+  `od-backup-pi.timer` (diário 03:20) envia `.env`, chaves SSH do servidor
+  e o pg_dump mais recente para `/home/od/backups/od/{env,chaves,pg_dumps}`
+  (600/700, sha256 conferido, rotação 14/2/3). Igual no mesmo mês é pulado.
+- **Vigia do Pi no servidor:** `tools/monitor/vigia_do_pi.py` +
+  `od-vigia-do-pi.service` (`systemctl --user` no servidor): TCP 22 em
+  `192.168.0.210` e `.211` a cada 5 min; alerta Telegram + ntfy após 3
+  falhas, repete a cada 60 min, avisa na volta.
