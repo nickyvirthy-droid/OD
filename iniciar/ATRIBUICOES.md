@@ -8838,3 +8838,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Provas:** `psql` (`\d`, contagens por versão/livro/capítulo, tamanhos, duplicatas, numeração, tags/entidades por contagem, `pg_constraint`).
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§11 Tabela 9, §12 fechamento, §1), `docs/BANCOS_RASP_ANALISE.md` (panorama e §2.1), `docs/CHANGELOG.md` ([1.49.14]), `iniciar/session.json` (`biblia_versiculos_2026_12_20`), transcrição (79ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Schema `biblia` fechado. Próxima da ordem: `estacao.dados`.
+
+## 80ª parte — versão 14 guardada no TODO + `estacao.dados` analisada (2026-12-20, 14h35)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"guarde no TODO e vamos para o próximo"* (a versão 14 `Omega Drakon` será populada com as 13 versões + informações das bíblias físicas).
+- **Feito:** novo bloco no TODO (`docs/ANALISE_SISTEMA_TODO.md` §9) "Versão 14 `Omega Drakon` — popular com as 13 versões + bíblias físicas", com 5 subitens (texto, campos de livro, estudo, estrutura nova para índices/notas, entrada dos dados das bíblias físicas); pendência nº 19 em `docs/PENDENCIAS.md` (abertas 8 → 9). `estacao.dados`: 14.497 linhas, 1 sensor `Uno`, 22/11/2023 a 18/03/2024; 7 colunas (só `data` e `sensor` NOT NULL), 0 PK/UNIQUE/FK/índice, 0 nulos, 0 duplicatas; faixas umidade 21–39 %, temperatura 18–49 °C; `temperaturaf` e `indicef` são a conversão exata para Fahrenheit; mediana de 600 s entre leituras, 10 buracos > 1 h (3 > 1 dia). Nada alterado no banco.
+- **Provas:** `psql` (`\d`, `pg_constraint`/`pg_indexes`, nulos, faixas, conversões, intervalos, buracos, por mês).
+- **Modificados:** `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`, `docs/BANCOS_RASP_TABELAS.md` (§13 Tabela 10, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.2), `docs/CHANGELOG.md` ([1.49.15]), `iniciar/session.json` (`estacao_dados_2026_12_20`), transcrição (80ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima da ordem: `computador.internet`.

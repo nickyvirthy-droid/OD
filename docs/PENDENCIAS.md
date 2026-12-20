@@ -10,7 +10,7 @@
 > **O que não entra aqui:** compra (regra 31 → `docs/COMPRAS.md`) e o que já
 > foi fechado. O detalhe técnico de cada linha continua no TODO, seção indicada.
 
-## Abertas (8)
+## Abertas (9)
 
 > **Ordem de execução (13/12):** por antiguidade, com **duas exceções do
 > dono**: nº 1 (vigia) e nº 5 (WhatsApp/Meta) vão **para o fim da fila** —
@@ -27,6 +27,9 @@
 > **nº 18 (15/12):** **Kaggle** (treino do encoder do RAG) — entrou por ordem
 > do dono *"guarde essas informações no TODO, vamos implementar isso com mais
 > tempo no futuro"*; fica **no fim da fila**, esperando conta/token/OK dele.
+> **nº 19 (20/12):** **Versão 14 `Omega Drakon`** — entrou por ordem do dono
+> *"guarde no TODO e vamos para o próximo"*; fica no fim da fila, esperando
+> os dados dele.
 
 | # | Entrou em | Pendência | Tipo | Onde está o detalhe |
 |---|---|---|---|---|
@@ -65,6 +68,8 @@
 | 08/12 | Nobreak com USB (12/11) | dono tem o Attiv 1500 VA em uso → **concluído** |
 | 08/12 | Portas regeradas (item 12 da lista antiga) | `docs/PORTAS.md` medido em 08/12 |
 | 08/12 | Sessão semanal / I1 / pools / VRAM | fechados por medição (ver TODO) |
+
+| 19 | 20/12 | **Versão 14 `Omega Drakon` — popular com as 13 versões + bíblias físicas** (texto, autores reais, 4 campos de livro, estudo e estrutura nova para índices/notas) | decisão do dono (dados das bíblias físicas) | TODO §9 (item "Versão 14 `Omega Drakon`") |
 
 ## Como manter
 

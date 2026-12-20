@@ -12,6 +12,27 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.15] — Versão 14 guardada no TODO + `estacao.dados` analisada (2026-12-20, 80ª parte)
+
+**Origem:** dono: *"guarde no TODO e vamos para o próximo"* (sobre a versão
+14 `Omega Drakon`: vai popular com as 13 versões + informações das bíblias
+físicas). Autor **Freebuff (Buffy)**. Sem mudança de código e sem alterar o
+banco.
+
+- **TODO:** novo bloco "Versão 14 `Omega Drakon` — popular com as 13 versões
+  + bíblias físicas" em `docs/ANALISE_SISTEMA_TODO.md` §9 (5 subitens:
+  texto, campos de livro, estudo, estrutura nova, entrada dos dados das
+  bíblias físicas); pendência nº 19 em `docs/PENDENCIAS.md` (abertas: 8 → 9).
+- `estacao.dados`: 14.497 linhas, 1 sensor (`Uno`), 22/11/2023 a 18/03/2024;
+  7 colunas (só `data` e `sensor` NOT NULL), 0 PK/UNIQUE/FK/índice, 0 nulos,
+  0 duplicatas; `data`+`sensor` ligam por valor (não há FK).
+- Faixas: umidade 21–39 %, temperatura 18–49 °C; `temperaturaf` e `indicef`
+  são a conversão exata para Fahrenheit. Intervalo mediano 600 s; 10 buracos
+  > 1 h (3 > 1 dia). Leitura: calor alto e umidade baixa (conferir sensor).
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §13 (Tabela 10) e §1;
+  `docs/BANCOS_RASP_ANALISE.md` §2.2; sessão, transcrição e atribuições.
+  Próxima da ordem: `computador.internet`.
+
 ## [1.49.14] — `biblia.versiculos` analisada e schema `biblia` fechado (2026-12-20, 79ª parte)
 
 **Origem:** dono: *"siga até o terminho de bíblia"*. Autor **Freebuff

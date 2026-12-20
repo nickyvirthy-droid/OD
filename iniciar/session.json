@@ -1,4 +1,12 @@
 {
+  "estacao_dados_2026_12_20": {
+    "updated_at": "2026-12-20T14:35:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'guarde no TODO e vamos para o proximo' - guardar o plano da versao 14 Omega Drakon no TODO e seguir para estacao.dados.",
+    "feito": "TODO docs/ANALISE_SISTEMA_TODO.md §9: novo bloco 'Versao 14 Omega Drakon - popular com as 13 versoes + biblhas fisicas' com 5 subitens (texto da 14, autores reais + 4 campos de livro, texto de estudo, estrutura nova para indices/notas, entrada dos dados das biblias fisicas); pendencia nº 19 em docs/PENDENCIAS.md (abertas 8->9). SQL estacao.dados: 14497 linhas, 1 sensor ('Uno'), de 22/11/2023 21:56:22 a 18/03/2024 20:12:32 (109 dias com leitura; 133/dia em media); 7 colunas (data timestamp NOT NULL default CURRENT_TIMESTAMP, sensor varchar(25) NOT NULL, e 5 real sem NOT NULL: umidade, temperaturac, temperaturaf, indicec, indicef); 0 PK, 0 UNIQUE, 0 FK, 0 indice; 0 nulos, 0 duplicatas (14497 instantes distintos). Faixas: umidade 21-39 (med 29.7); temperaturac 18-49 (29.4); temperaturaf 64.4-120.2 (84.8); indicec 16.8-60.5 (28.6); indicef 62.2-140.8 (83.6); sem valores implausiveis; temperaturaf e indicef sao a conversao exata F=C*9/5+32 (0 diferencas). Intervalos: mediana 600s (10 min), min 2s, max 7d20h09m; 14377 entre 1-15 min, 60 entre 15min-1h, 49 abaixo de 1min, 0 nao positivos; 10 buracos >1h, 3 >1 dia (ate 09/02/2024 7d20h, 27/12/2023 4d03h, 16/03/2024 1d00h50; demais em 14-18/03/2024 e um em 13/03). Por mes: nov/23 1208, dez/23 3867, jan/24 4462, fev/24 3025, mar/24 1935. Leitura: temperatura alta e umidade sempre baixa (21-39%) - provavel lugar fechado/ao sol ou sensor descalibrado; coleta parou em 18/03/2024; public nao tem tabela de clima nem referencia a estacao. Nada alterado no banco.",
+    "registro": "docs/ANALISE_SISTEMA_TODO.md §9; docs/PENDENCIAS.md nº 19; docs/BANCOS_RASP_TABELAS.md §13 (Tabela 10) e §1; docs/BANCOS_RASP_ANALISE.md §2.2; CHANGELOG [1.49.15] (80a parte); sessao, transcricao, ATRIBUICOES, txt.txt.",
+    "proximo": "computador.internet (proxima da ordem §1)."
+  },
   "biblia_versiculos_2026_12_20": {
     "updated_at": "2026-12-20T14:15:28-03:00",
     "autor": "Freebuff (Buffy)",

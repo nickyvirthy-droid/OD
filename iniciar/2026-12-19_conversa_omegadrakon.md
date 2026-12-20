@@ -566,3 +566,12 @@ então o vigia do servidor.
 - **Provas:** `psql` (estrutura, contagens, integridade, duplicatas, numeração, marcação por contagem, `pg_constraint`).
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§11, §12, §1), `docs/BANCOS_RASP_ANALISE.md`, `docs/CHANGELOG.md` ([1.49.14]), `iniciar/session.json` (`biblia_versiculos_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Schema `biblia` fechado. Próxima: `estacao.dados`.
+
+## 80ª parte — versão 14 guardada no TODO + `estacao.dados` analisada (2026-12-20, 14h35)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"guarde no TODO e vamos para o próximo"*; antes disse que as faltas da versão 14 são justamente onde precisa de ajuda e que vai popular com os dados das outras 13 versões e das suas bíblias físicas.
+- **Feito:** bloco novo no TODO (`docs/ANALISE_SISTEMA_TODO.md` §9): "Versão 14 `Omega Drakon` — popular com as 13 versões + bíblias físicas", com 5 subitens (texto, autores reais + 4 campos de livro, texto de estudo, estrutura nova para índices/notas, entrada dos dados das bíblias físicas); pendência nº 19 em `docs/PENDENCIAS.md` (abertas 8 → 9). SQL `estacao.dados`: 14.497 linhas, 1 sensor (`Uno`), 22/11/2023 21:56:22 a 18/03/2024 20:12:32 (109 dias; média 133/dia); 7 colunas (data timestamp NOT NULL, sensor varchar(25) NOT NULL, 5 `real`); 0 PK, 0 UNIQUE, 0 FK, 0 índice; 0 nulos, 0 duplicatas. Faixas: umidade 21–39 % (média 29,7), temperaturac 18–49 °C (29,4); `temperaturaf` e `indicef` são a conversão exata para Fahrenheit; 0 valores implausíveis. Intervalos: mediana 600 s, mín 2 s, máx 7 d 20 h; 10 buracos > 1 h (3 > 1 dia). A coleta parou em 18/03/2024. Nada alterado no banco.
+- **Provas:** `psql` (estrutura, chaves/índices, nulos, faixas, conversões, intervalos, por mês).
+- **Modificados:** `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`, `docs/BANCOS_RASP_TABELAS.md` (§13, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.2), `docs/CHANGELOG.md` ([1.49.15]), `iniciar/session.json` (`estacao_dados_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `computador.internet`.

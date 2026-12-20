@@ -48,7 +48,8 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 3. `biblia` — **fechado em 20/12** (7 de 7 tabelas): `versoes`, `livros`,
    `testamentos`, `autor`, `grupo`, `estudo` e `versiculos` (analisadas; ver
    §11 e o fechamento do schema em §12)
-4. `estacao.dados` (próxima)
+4. `estacao.dados` (analisada; ver §13)
+5. `computador.internet` (próxima)
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
 7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`
@@ -700,3 +701,52 @@ as ligações existem **só pelo valor** e batem 100%:
   Se a versão 14 for absorver isso, será preciso criar estrutura nova.
 
 Nada foi alterado no banco. Próxima da ordem (§1): `estacao.dados`.
+
+---
+
+## 13. Tabela 10 — `estacao.dados` (20/12/2026)
+
+**Estrutura:** 7 colunas — `data` timestamp (NOT NULL, padrão
+`CURRENT_TIMESTAMP`), `sensor` varchar(25) NOT NULL e 5 colunas `real` sem
+NOT NULL: `umidade`, `temperaturac`, `temperaturaf`, `indicec`, `indicef`.
+**Sem nenhuma chave**: 0 PK, 0 UNIQUE, 0 FK e 0 índice (`pg_indexes` vazio
+para o schema `estacao`).
+
+- **14.497 linhas**, **1 sensor** (`Uno`, Arduino Uno), de
+  **22/11/2023 21:56:22 a 18/03/2024 20:12:32** — 109 dias com leitura
+  (média 133 por dia; mín 1, máx 146).
+- **0 nulos em todas as colunas**, **0 duplicatas**: os 14.497 instantes são
+  distintos.
+- **Por mês:** nov/2023 1.208 · dez/2023 3.867 · jan/2024 4.462 ·
+  fev/2024 3.025 · mar/2024 1.935.
+
+**Faixas (mín / méd / máx):**
+
+| Coluna | Mín | Méd | Máx |
+|---|---:|---:|---:|
+| `umidade` | 21,0 | 29,7 | 39,0 |
+| `temperaturac` | 18,0 | 29,4 | 49,0 |
+| `temperaturaf` | 64,4 | 84,8 | 120,2 |
+| `indicec` | 16,8 | 28,6 | 60,5 |
+| `indicef` | 62,2 | 83,6 | 140,8 |
+
+- **Sem valores implausíveis:** umidade dentro de 0–100; temperatura entre
+  -20 e 60 °C; índice entre -40 e 80.
+- **Colunas redundantes:** `temperaturaf` é exatamente
+  `temperaturac×9/5+32` (diferença > 0,2 °C em 0 de 14.497) e `indicef` é
+  `indicec×9/5+32` (0 de 14.497): são as mesmas medidas em Fahrenheit.
+
+**Intervalo entre leituras:** mediana **600 s (10 min)**; mínimo **2 s**,
+máximo **7 dias 20 h 09 min**. Distribuição dos 14.496 pares: 14.377 entre
+1 e 15 min · 60 entre 15 min e 1 h · 49 abaixo de 1 min · 0 não positivos.
+**10 buracos > 1 h**, sendo 3 > 1 dia: até 09/02/2024 (7 d 20 h 09 min),
+27/12/2023 (4 d 03 h 13 min) e 16/03/2024 (1 d 00 h 50 min). Os demais
+buracos > 1 h estão em 14–18/03/2024 (fim da coleta) e um em 13/03.
+
+**Leitura dos dados:** o sensor marca temperatura alta (18–49 °C, média
+29,4 °C) e umidade sempre baixa (21–39 %) — provável lugar fechado/ao sol
+ou sensor sem calibração; conferir posição antes de usar como referência
+climática. A coleta parou em 18/03/2024 (não há registro posterior nos
+dados). O sistema (`public`) não tem tabela de clima nem referência a
+`estacao`; serve como histórico. **Nada foi alterado no banco.** Próxima
+da ordem (§1): `computador.internet`.

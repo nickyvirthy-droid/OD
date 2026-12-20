@@ -3600,6 +3600,35 @@ dono. O que já existe e o que falta está em cada item.
       encaixe do cartão (não testável do servidor). **Estado:** aberto;
       aguardando o dono.
 
+### Versão 14 `Omega Drakon` — popular com as 13 versões + bíblias físicas (guardado 20/12, ordem do dono)
+
+> Dono (20/12): *"as faltas da 14 é justamente onde vai me ajudar. vou
+> popular com os dados das outras 13 e mais as informações das minhas
+> bíblias"*; *"guarde no TODO e vamos para o próximo"*. Mapa completo em
+> `docs/BANCOS_RASP_TABELAS.md` §5, §11 e §12. **As 13 versões não são
+> tocadas** (decisão do dono, 20/12); só a 14 será completada.
+
+- [ ] **Texto da versão 14**: hoje 0 versículos. Escolher a versão base
+      dentre as 13 e tratar o que as outras têm: 24.504 linhas com tags HTML,
+      10.433 com quebra de linha, 24.586 com espaço nas bordas, 8 referências
+      ausentes em algumas versões e 794 vazios (alerta do que evitar). As 2
+      duplicatas da Basic English não serão tocadas. Avaliar índice único em
+      (versão, livro, capítulo, versículo) para a 14.
+- [ ] **Campos de livro (76 livros)**: autores reais em `biblia.autor` (hoje
+      1 linha "Desconhecido" usada por todos) e os 4 campos de pesquisa
+      (`liv_data`, `liv_assunto`, `liv_tema`, `liv_proposito`) hoje vazios em
+      65 de 76.
+- [ ] **Estudo**: `biblia.estudo` tem 39 linhas só de Gênesis 1–18 e
+      `est_estudo` vazio em todas; falta o texto de estudo de todos os
+      livros.
+- [ ] **Estrutura nova** (não existe no banco): índice temático por assunto,
+      índice doutrinário, notas de rodapé e comentário por versículo — o site
+      PHP antigo previa `titulo`, `assunto`, `estudo` e `capver` por
+      versículo, mas essas tabelas não foram importadas.
+- [ ] **Entrada dos dados das bíblias físicas**: o dono vai mandar as
+      informações; definir o formato (texto, planilha ou fotos) antes de
+      importar.
+
 ---
 
 > **Nota:** Este TODO é vivo. Itens podem ser reordenados, divididos ou descartados conforme aprendizado durante a execução. A filosofia é **"entregar valor incremental a cada 2 semanas"** — não reescrita big-bang.

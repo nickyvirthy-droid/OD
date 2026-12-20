@@ -60,6 +60,13 @@
   `usuario.ALEX PROJETI_teste` tem só 2 linhas de teste.
 
 ### 2.2 `estacao` — histórico curto da estação meteorológica
+
+> **Conferido em 20/12/2026 (tabela por tabela, 80ª parte):** `estacao.dados`
+> não tem PK, UNIQUE, FK nem índice; 0 nulos e 0 duplicatas; as 5 colunas
+> `real` são todas preenchidas; `temperaturaf` e `indicef` são só a conversão
+> para Fahrenheit de `temperaturac` e `indicec`; 14.496 intervalos (mediana
+> 600 s; 10 buracos > 1 h, 3 > 1 dia). Ver
+> `docs/BANCOS_RASP_TABELAS.md` §13.
 - 14.497 leituras, **1 sensor: "Uno"**, de **22/11/2023 a 18/03/2024**
   (~4 meses; 3.663 leituras nos últimos 30 dias).
 - Intervalo típico de ~10 min (mediana 600 s); **10 buracos maiores que 1 h**
