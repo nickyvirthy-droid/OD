@@ -54,10 +54,15 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes` — analisadas (ver §16)
 8. `pessoal`: as 21 tabelas restantes (vazias) — retiradas junto com o schema `pessoal` em 20/12 (backup)
 9. `auxiliar`: as 50 tabelas de domínio (em ordem alfabética) — analisadas (ver §17)
-10. `usuario`: `ALEX PROJETI_bíblia`, `ALEX PROJETI_teste` — analisadas (ver §18)
-11. `veiculo`: 7 tabelas (vazias, **sempre** — 0 INSERTs no dump original) — analisadas (ver §18)
+10. `usuario`: `ALEX PROJETI_bíblia`, `ALEX PROJETI_teste` — analisadas (ver §18) e **retiradas para backup em 20/12** (dono: eram teste)
+11. `veiculo`: 7 tabelas (vazias, **sempre** — 0 INSERTs no dump original) — analisadas (ver §18) e **retiradas para backup em 20/12** (dono: *"estava montando para os meus carros, vamos terminar ela depois"* → pendência nº 23)
 
-> **Ordem §1 FECHADA em 20/12/2026 (90ª parte): 11 de 11.**
+> **Ordem §1 FECHADA em 20/12/2026 (90ª parte): 11 de 11.** Retirados para
+> backup até aqui: `nicky`, `pessoal` (credenciais), `estacao`,
+> `computador`, `usuario`, `veiculo` — dumps em
+> `data/legado_cartao_drakon_2026-12-19/bancos_retirados/` (fora do Git).
+> **Banco restante: 5 schemas, 79 tabelas** (`public` 13, `auxiliar` 50,
+> `biblia` 7, `juridico` 6, `exames` 3).
 
 ---
 
@@ -1083,7 +1088,11 @@ comparação `pessoas` × domínio com `NOT EXISTS`), grep de código.
 DDL do dump `usuario.sql.gz` e `veiculo.sql.gz` (grep `primary` = 0,
 `INSERT INTO` = 0), grep de código.
 
-**Estado:** **ordem §1 completa.** Próximo passo só com ordem do dono —
-as duas tabelas de `usuario` e as 7 de `veiculo` são candidatas a
-retirada para backup (como `estacao`/`computador`) ou manutenção, decisão
-dele.
+**Estado:** **ordem §1 completa.** Em **20/12 (91ª parte)** o dono mandou:
+*"essas duas tabelas pode colocar em backup, veiculos estava montando para
+os meus carros, vamos terminar ela depois"* → dumps em
+`data/legado_cartao_drakon_2026-12-19/bancos_retirados/usuario_veiculo_2026-12-20.sql.gz`
+(2 linhas conferidas) e `DROP SCHEMA usuario CASCADE` + `DROP SCHEMA
+veiculo CASCADE`. **Banco: 5 schemas, 79 tabelas.** O `veiculo` virou
+**pendência nº 23** (TODO §9) para terminar com o modelo certo (PK, FK,
+domínios). `usuario` sem tarefa (era teste).

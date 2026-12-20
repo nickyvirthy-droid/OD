@@ -9,6 +9,35 @@
 
 ---
 
+## 20/12/2026 (18h30) — `usuario` + `veiculo` para backup; `veiculo` vira pendência (91ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"essas duas tabelas pode
+colocar em backup, veiculos estava montando para os meus carros, vamos
+terminar ela depois"*.
+
+- **Backup:** `pg_dump -n usuario -n veiculo` →
+  `data/legado_cartao_drakon_2026-12-19/bancos_retirados/usuario_veiculo_2026-12-20.sql.gz`
+  (600, fora do Git; conferido: 2 `CREATE SCHEMA`, 9 `CREATE TABLE`,
+  9 `COPY` = 2 linhas de teste, as outras 8 vazias).
+- **`DROP SCHEMA usuario CASCADE` + `DROP SCHEMA veiculo CASCADE`.**
+  **Banco: 5 schemas, 79 tabelas** (era 7/88).
+- **Achado:** o `veiculo` era **do dono** — ele estava montando o cadastro
+  para **os seus carros** e não gravou nada → **pendência nº 23**
+  (abertas 12 → 13) + bloco no TODO §9, com o que acertar antes de
+  recriar: PK/índices (não tinha nem `primary`), `veiculo_id` + FK nas 6
+  filhas, domínios que faltam em `auxiliar` (combustível/marca/modelo) e
+  `opcionais` (32 colunas). Nada migrado — começa do zero, só com ordem
+  dele. `usuario` sem tarefa (era teste).
+- **Provas:** `psql` (pós-drop), `zcat` do dump (CREATE/COPY/linhas).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§18, §1),
+  `docs/BANCOS_RASP_ANALISE.md` (§2.7, §2.8, panorama),
+  `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/PENDENCIAS.md` (nº 23),
+  `docs/CHANGELOG.md` ([1.49.24]), `iniciar/session.json`
+  (`backup_usuario_veiculo_2026_12_20`), transcrição (91ª), este livro,
+  `txt.txt`.
+- **Estado:** entregue; banco mudou (com ordem). Só com ordem do dono:
+  pendência **22** (duplicatas) e **23** (terminar os veículos).
+
 ## 20/12/2026 (18h00) — `usuario` + `veiculo`: ordem §1 FECHADA (90ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"sim"* (seguir com `usuario`

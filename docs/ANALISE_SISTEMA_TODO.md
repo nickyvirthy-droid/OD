@@ -3667,6 +3667,38 @@ dono. O que já existe e o que falta está em cada item.
       em Mbps, ping em ms, perda em %, provedor/servidor; chave e índice).
       Não começar sem ordem do dono.
 
+### Cadastro de veículos — terminar depois (guardado 20/12, ordem do dono)
+
+> Dono (20/12): *"essas duas tabelas pode colocar em backup, veiculos estava
+> montando para os meus carros, vamos terminar ela depois"*. Os schemas
+> `usuario` (2 tabelas, 2 linhas de teste) e `veiculo` (7 tabelas **sempre
+> vazias**) foram **retirados do banco** e estão em
+> `data/legado_cartao_drakon_2026-12-19/bancos_retirados/usuario_veiculo_2026-12-20.sql.gz`
+> (fora do Git; 2 linhas no dump conferidas). O `veiculo` era **dele**: ele
+> estava montando o cadastro para os **seus carros** e não chegou a gravar
+> nada.
+
+- [ ] **Terminar o cadastro de veículos dos carros do dono** (pendência
+      nº 23 em `docs/PENDENCIAS.md`). Antes de recriar, acertar o que a
+      análise da 90ª achou: (a) **PK e índices** — o schema original não
+      tinha chave nenhuma (nem `primary` no dump); (b) **chave de ligação**
+      `veiculo_id` nas 6 filhas (`revisao`, `pneus`, `bateria`, `motor`,
+      `acidente`, `opcionais`) com FK de verdade; (c) **domínios que
+      faltam** em `auxiliar` — `combustivel`, `marca`, `modelo`,
+      `especietipo` não têm tabela (só `cor` → `auxiliar.cores`); (d)
+      `opcionais` com 32 colunas `smallint` em uma linha só — considerar
+      transformar em tabela de pares (veiculo, opcional) ou JSON. Os campos
+      do cadastro original estão no dump (placa, chassi, renavam, km,
+      câmbio, portas…). Nada migrado: começa do zero. **Não começar sem
+      ordem do dono.**
+
+### `usuario` — sem tarefa
+
+> As 2 tabelas `ALEX PROJETI_*` eram teste (2 linhas, conteúdo descartável)
+> no modelo antigo de tabela-por-pessoa; foram para o mesmo dump do
+> `veiculo`. Se o modelo de lista por usuário voltar, o certo hoje é coluna
+> `user_id`, não tabela com nome de gente (90ª parte).
+
 ---
 
 > **Nota:** Este TODO é vivo. Itens podem ser reordenados, divididos ou descartados conforme aprendizado durante a execução. A filosofia é **"entregar valor incremental a cada 2 semanas"** — não reescrita big-bang.

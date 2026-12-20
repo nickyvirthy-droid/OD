@@ -28,8 +28,8 @@
 | `exames` | 3 | 3 | 20 | resultados de hemograma, sangue e urina |
 | `pessoal` | 22 | 1 | 19 | cadastro de pessoas do sistema antigo (19 pessoas); 21 tabelas vazias |
 | `juridico` | 6 | 1 | 1 | firmas/instituições (o dono: "não são pessoas mas tem email, telefone"); 1 firma, 5 tabelas vazias — **detalhe §16 das TABELAS** |
-| `usuario` | 2 | 1 | 2 | tabelas por usuário do app antigo (`ALEX PROJETI_*`); 2 linhas de teste — **detalhe §18 das TABELAS** |
-| `veiculo` | 7 | 0 | 0 | todas vazias **sempre** (0 INSERTs no dump) e **sem PK** — **detalhe §18** |
+| `usuario` | 2 | 1 | 2 | tabelas por usuário do app antigo (`ALEX PROJETI_*`); 2 linhas de teste — **retirado para backup em 20/12** (dump conferido) — **detalhe §18 das TABELAS** |
+| `veiculo` | 7 | 0 | 0 | todas vazias **sempre** (0 INSERTs no dump) e **sem PK** — **retirado para backup em 20/12**; dono vai terminar para os carros dele (pendência 23) — **detalhe §18** |
 
 ## 2. Detalhe por banco
 
@@ -192,8 +192,10 @@ digitam R no lugar de rua…"*)
 - Detalhe completo (tabela de domínios × consumidores, achados, provas) em
   `docs/BANCOS_RASP_TABELAS.md` §17.
 - `usuario` (2 tabelas, 2 linhas de teste; nome por usuário
-  `ALEX PROJETI_<algo>`) e `veiculo` (7 vazias) analisados na 90ª —
+  `ALEX PROJETI_<algo>`) e `veiculo` (7 vazias) analisados na 90ª e
+  **retirados para backup em 20/12 (91ª)** —
   `docs/BANCOS_RASP_TABELAS.md` §18. **Ordem §1 fechada (11/11).**
+  `veiculo` volta como pendência nº 23 (os carros do dono).
 
 ## 3. Relações e riscos
 - **Não há chaves estrangeiras declaradas.** As ligações são por convenção:

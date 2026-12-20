@@ -689,3 +689,16 @@ então o vigia do servidor.
 - **Provas:** `psql` (`\d`, `pg_constraint`, `pg_index`, `pg_sequences`, contagens, estrutura), DDL dos dumps `usuario.sql.gz`/`veiculo.sql.gz` (grep `primary` = 0, `INSERT INTO` = 0 em veiculo), grep de código.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§18 Tabela 15, §1 itens 10–11 + nota de fechamento), `docs/BANCOS_RASP_ANALISE.md` (§2.7, §2.8, panorama), `docs/CHANGELOG.md` ([1.49.23]), `iniciar/session.json` (`usuario_veiculo_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`, esta transcrição.
 - **Estado:** entregue; **nada alterado no banco, sem mudança de código, testes não rodaram**. **Ordem §1 completa (11/11).** Próximo passo **só com ordem do dono**: `usuario`/`veiculo` candidatos a backup ou manutenção; pendência nº 22 (duplicatas) espera ele.
+
+## 91ª parte — `usuario` + `veiculo` para backup; `veiculo` vira pendência (2026-12-20, 18h30)
+
+- **Autor:** OpenCode (MiMo).
+- **Pedido do dono:** *"essas duas tabelas pode colocar em backup, veiculos estava montando para os meus carros, vamos terminar ela depois"*.
+- **Feito (mudança no banco, com ordem):**
+  - **Backup:** `pg_dump -n usuario -n veiculo` → `data/legado_cartao_drakon_2026-12-19/bancos_retirados/usuario_veiculo_2026-12-20.sql.gz` (600, fora do Git). **Conferido:** 2 `CREATE SCHEMA`, 9 `CREATE TABLE`, 9 `COPY` = **2 linhas** (as de teste; as outras 8 vazias).
+  - **`DROP SCHEMA usuario CASCADE` + `DROP SCHEMA veiculo CASCADE`.** **Banco: 5 schemas, 79 tabelas** (`public` 13, `auxiliar` 50, `biblia` 7, `juridico` 6, `exames` 3) — era 7/88.
+- **Achado:** o `veiculo` era **do dono** — ele *estava montando o cadastro para os seus carros* (não gravou nada). Virou **pendência nº 23** (abertas 12 → 13) + bloco no TODO §9, com o que acertar antes de recriar: **PK/índices** (o original não tinha nem `primary`), **`veiculo_id` + FK** nas 6 filhas, **domínios que faltam** em `auxiliar` (combustível/marca/modelo/especietipo — só `cor` existe) e **`opcionais`** (32 colunas `smallint` → par (veiculo, opcional) ou JSON). Nada migrado: começa do zero, só com ordem dele.
+- **`usuario` sem tarefa** (era teste; modelo tabela-por-pessoa → hoje seria `user_id`).
+- **Provas:** `psql` (contagens pós-drop, schemas restantes), `zcat` do dump (CREATE/COPY/linhas).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§18, §1 itens 10–11 + nota), `docs/BANCOS_RASP_ANALISE.md` (§2.7, §2.8, panorama), `docs/ANALISE_SISTEMA_TODO.md` (§9, 2 blocos), `docs/PENDENCIAS.md` (nº 23), `docs/CHANGELOG.md` ([1.49.24]), `iniciar/session.json` (`backup_usuario_veiculo_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`, esta transcrição.
+- **Estado:** ordem §1 completa e schemas de teste/uso pessoal fora do banco. **Só com ordem do dono:** pendência **22** (duplicatas) e **23** (terminar os veículos).

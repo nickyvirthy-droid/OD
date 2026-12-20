@@ -1,4 +1,14 @@
 {
+  "backup_usuario_veiculo_2026_12_20": {
+    "updated_at": "2026-12-20T18:30:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'essas duas tabelas pode colocar em backup, veiculos estava montando para os meus carros, vamos terminar ela depois'.",
+    "feito": "Backup: pg_dump -n usuario -n veiculo -> data/legado_cartao_drakon_2026-12-19/bancos_retirados/usuario_veiculo_2026-12-20.sql.gz (600, fora do Git; conferido: 2 CREATE SCHEMA, 9 CREATE TABLE, 9 COPY = 2 linhas - as de teste em ALEX PROJETI_teste, as outras 8 vazias). DROP SCHEMA usuario CASCADE + DROP SCHEMA veiculo CASCADE. Banco restante: 5 schemas, 79 tabelas (public 13, auxiliar 50, biblia 7, juridico 6, exames 3) - era 7 schemas/88 tabelas. Veiculo era DO DONO: ele estava montando o cadastro para os SEUS carros e nao gravou nada.",
+    "pendencia": "nº 23 em docs/PENDENCIAS.md (abertas 12 -> 13) + bloco no TODO §9 'Cadastro de veiculos - terminar depois', com o que acertar antes de recriar: (a) PK e indices (o schema original nao tinha chave nenhuma, nem 'primary' no dump); (b) veiculo_id + FK nas 6 filhas (revisao, pneus, bateria, motor, acidente, opcionais); (c) dominios que faltam em auxiliar (combustivel, marca, modelo, especietipo - so 'cor' tem em auxiliar.cores); (d) opcionais com 32 colunas smallint - considerar par (veiculo, opcional) ou JSON. Campos do cadastro original estao no dump (placa, chassi, renavam, km, cambio, portas...). Nada migrado: comeca do zero. Nao comecar sem ordem do dono.",
+    "usuario_sem_tarefa": "As 2 tabelas ALEX PROJETI_* eram teste (2 linhas, descartaveis), modelo antigo de tabela-por-pessoa; mesmo dump do veiculo. Se lista por usuario voltar, o certo hoje e coluna user_id (90a parte).",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §18 e §1 (itens 10-11 + nota de fechamento); docs/BANCOS_RASP_ANALISE.md §2.7, §2.8 e panorama; docs/ANALISE_SISTEMA_TODO.md §9 (2 blocos novos); docs/PENDENCIAS.md nº 23; docs/CHANGELOG.md [1.49.24] (91a parte); iniciar/session.json (este), iniciar/2026-12-19_conversa_omegadrakon.md (91a parte), iniciar/ATRIBUICOES.md, txt.txt.",
+    "proximo": "Ordem §1 completa. So com ordem do dono: pendencia 22 (duplicatas) e 23 (terminar cadastro de veiculos)."
+  },
   "usuario_veiculo_2026_12_20": {
     "updated_at": "2026-12-20T18:00:00-03:00",
     "autor": "OpenCode (MiMo)",
