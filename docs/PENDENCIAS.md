@@ -10,7 +10,7 @@
 > **O que não entra aqui:** compra (regra 31 → `docs/COMPRAS.md`) e o que já
 > foi fechado. O detalhe técnico de cada linha continua no TODO, seção indicada.
 
-## Abertas (10)
+## Abertas (11)
 
 > **Ordem de execução (13/12):** por antiguidade, com **duas exceções do
 > dono**: nº 1 (vigia) e nº 5 (WhatsApp/Meta) vão **para o fim da fila** —
@@ -32,6 +32,8 @@
 > os dados dele.
 > **nº 20 (20/12):** **Estação meteorológica** — recriar do zero no futuro;
 > o schema `estacao` foi retirado para backup.
+> **nº 21 (20/12):** **Medir velocidade da internet** — possibilidade futura;
+> o sistema não mede hoje e o schema `computador` foi retirado para backup.
 
 | # | Entrou em | Pendência | Tipo | Onde está o detalhe |
 |---|---|---|---|---|
@@ -74,6 +76,8 @@
 | 19 | 20/12 | **Versão 14 `Omega Drakon` — popular com as 13 versões + bíblias físicas** (texto, autores reais, 4 campos de livro, estudo e estrutura nova para índices/notas) | decisão do dono (dados das bíblias físicas) | TODO §9 (item "Versão 14 `Omega Drakon`") |
 
 | 20 | 20/12 | **Estação meteorológica — recriar do zero no futuro** com os campos certos (schema `estacao` antigo retirado para backup) | decisão do dono | TODO §9 (item "Estação meteorológica — recriar do zero no futuro") |
+
+| 21 | 20/12 | **Medir velocidade da internet (possibilidade futura)** — o sistema não faz essa medição hoje (só inventário da LAN e latência de serviços locais); schema `computador` antigo retirado para backup | decisão do dono (só com ordem) | TODO §9 (item "Medir velocidade da internet — possibilidade futura") |
 
 ## Como manter
 

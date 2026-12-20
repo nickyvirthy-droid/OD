@@ -593,3 +593,12 @@ então o vigia do servidor.
 - **Provas:** `psql` (estrutura, chaves/índices, nulos, faixas, por mês, intervalos, extremos, sequência) e leitura do `speed.py` legado.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§14, §1), `docs/BANCOS_RASP_ANALISE.md` (§2.3), `docs/CHANGELOG.md` ([1.49.17]), `iniciar/session.json` (`computador_internet_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `exames` (`Hemograma`, `Sangue`, `UrinaT1`).
+
+## 83ª parte — medição de internet no TODO; schema `computador` retirado para backup (2026-12-20, 15h10)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** a tabela `computador.internet` era de dados sobre a internet; *"acho que já faz essas medições e controle. se não existir coloque como possibilidade futura"* e *"mande para backup"*.
+- **Feito:** conferido no código que o sistema não mede velocidade da internet: `tools/monitor/network_watchdog.py` só faz inventário/detecção na LAN (ARP/ping) e `tools/monitor/sonda_suplentes.py` só mede latência de serviços locais (llama-server/kiwix). Backup do schema `computador` via `pg_dump -n computador | gzip` em `data/legado_cartao_drakon_2026-12-19/bancos_retirados/computador_2026-12-20.sql.gz` (fora do Git, chmod 600); dump conferido: `CREATE SCHEMA computador`, `CREATE TABLE computador.internet` e 2.457 linhas no `COPY`. Depois `DROP SCHEMA computador CASCADE`. Banco agora com 7 schemas importados e 88 tabelas. TODO: bloco "Medir velocidade da internet — possibilidade futura" em `docs/ANALISE_SISTEMA_TODO.md` §9 (sugestão: speedtest por timer, tabela própria com id, data/hora com fuso, download/upload em Mbps, ping em ms, perda em %, provedor/servidor, chave e índice; só com ordem do dono). Pendência nº 21 em `docs/PENDENCIAS.md` (abertas 10 → 11).
+- **Provas:** `grep` (sem medição de velocidade no código), `pg_dump`/`zcat`, `psql` (DROP e contagem).
+- **Modificados:** `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`, `docs/BANCOS_RASP_TABELAS.md` (§14, §1), `docs/BANCOS_RASP_ANALISE.md` (panorama, §2.3), `docs/CHANGELOG.md` ([1.49.18]), `iniciar/session.json` (`computador_backup_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `exames` (`Hemograma`, `Sangue`, `UrinaT1`).

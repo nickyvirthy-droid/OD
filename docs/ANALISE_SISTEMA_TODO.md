@@ -3647,6 +3647,26 @@ dono. O que já existe e o que falta está em cada item.
       a posição do sensor (os dados antigos tinham 18–49 °C e 21–39 % de
       umidade). Nada migrado: começa vazia.
 
+### Medir velocidade da internet — possibilidade futura (guardado 20/12, ordem do dono)
+
+> Dono (20/12): a tabela antiga `computador.internet` (2021) era de medição da
+> internet; *"acho que já faz essas medições e controle. se não existir
+> coloque como possibilidade futura"* e *"mande para backup"*. **Conferido no
+> código: o sistema NÃO mede velocidade da internet** —
+> `tools/monitor/network_watchdog.py` só faz inventário/detecção na LAN
+> (ARP/ping) e `tools/monitor/sonda_suplentes.py` mede latência de serviços
+> locais (llama-server/kiwix), não download/upload/perda. O schema
+> `computador` foi retirado para backup
+> (`data/legado_cartao_drakon_2026-12-19/bancos_retirados/computador_2026-12-20.sql.gz`,
+> 2.457 linhas conferidas).
+
+- [ ] **Possibilidade futura: medir velocidade da internet** (download, upload,
+      ping e perda), se o dono quiser. Sugestão: rodar `speedtest` (ou
+      equivalente) por timer (ex.: de hora em hora) e gravar em tabela própria
+      com os campos certos (id, data/hora com fuso, download em Mbps, upload
+      em Mbps, ping em ms, perda em %, provedor/servidor; chave e índice).
+      Não começar sem ordem do dono.
+
 ---
 
 > **Nota:** Este TODO é vivo. Itens podem ser reordenados, divididos ou descartados conforme aprendizado durante a execução. A filosofia é **"entregar valor incremental a cada 2 semanas"** — não reescrita big-bang.

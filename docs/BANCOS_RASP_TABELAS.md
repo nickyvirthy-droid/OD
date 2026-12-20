@@ -49,7 +49,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
    `testamentos`, `autor`, `grupo`, `estudo` e `versiculos` (analisadas; ver
    §11 e o fechamento do schema em §12)
 4. `estacao.dados` — analisada (ver §13) e **retirada para backup em 20/12** (dono: estação desativada; recriar do zero no futuro)
-5. `computador.internet` — analisada (ver §14)
+5. `computador.internet` — analisada (ver §14) e **retirada para backup em 20/12** (medição de internet; recriar no futuro só se o dono quiser)
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1` (próxima)
 7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`
 8. `pessoal`: as 21 tabelas restantes (vazias) — retiradas junto com o schema `pessoal` em 20/12 (backup)
@@ -809,5 +809,20 @@ MySQL antigo; não reproduzida.)
   (março) para ~73 Mbps (maio/junho)**; ping cai de 7,4 para 4,0 ms.
 - O sistema (`public`) não tem tabela de teste de velocidade nem referência a
   `computador`; só `tools/importar_bancos_rasp.py` cita o schema. Serve como
-  histórico. **Nada foi alterado no banco.** Próxima da ordem (§1):
-  `exames` (`Hemograma`, `Sangue`, `UrinaT1`).
+  histórico.
+
+ **Decisão do dono (20/12/2026):** a tabela antiga era de medição da
+ internet; *"acho que já faz essas medições e controle. se não existir
+ coloque como possibilidade futura"* e *"mande para backup"*. **Conferido no
+ código:** o sistema não mede velocidade da internet —
+ `tools/monitor/network_watchdog.py` só faz inventário/detecção na LAN
+ (ARP/ping) e `tools/monitor/sonda_suplentes.py` mede latência de serviços
+ locais (llama-server/kiwix), não download/upload/perda. **Feito:**
+ `pg_dump -n computador` compactado em
+ `data/legado_cartao_drakon_2026-12-19/bancos_retirados/computador_2026-12-20.sql.gz`
+ (fora do Git, 600; conferido: `CREATE SCHEMA computador`, `CREATE TABLE
+ computador.internet` e 2.457 linhas no `COPY`) e `DROP SCHEMA computador
+ CASCADE`. Banco agora com **7 schemas importados e 88 tabelas**. O TODO
+ guarda a medição como possibilidade futura (item "Medir velocidade da
+ internet — possibilidade futura") e `docs/PENDENCIAS.md` nº 21. Próxima da
+ ordem (§1): `exames` (`Hemograma`, `Sangue`, `UrinaT1`).

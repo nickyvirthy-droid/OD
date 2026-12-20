@@ -3,14 +3,16 @@
 > Fonte: backup MariaDB de **10/08/2025** (`Alex/Backup/20250810-030001`),
 > convertido e carregado no PostgreSQL do sistema (base `od`) por
 > `tools/importar_bancos_rasp.py`. Na importação eram 9 schemas, 99 tabelas,
-> 65 com dados, 34 vazias, 421.743 linhas; **hoje são 8 schemas e 89 tabelas**
-> (saíram `nicky`, `pessoal` e `estacao`). O schema `public` do sistema não foi
+> 65 com dados, 34 vazias, 421.743 linhas; **hoje são 7 schemas e 88 tabelas**
+> (saíram `nicky`, `pessoal`, `estacao` e `computador`). O schema `public` do sistema não foi
 > tocado. O schema `nicky` (1 tabela vazia) foi retirado do banco em 19/12
 > por decisão do dono; dump em
 > `data/legado_cartao_drakon_2026-12-19/bancos_retirados/nicky_2026-12-19.sql.gz`
 > (fora do Git). `pessoal` saiu em 20/12 (unido em `public.pessoas`) e
 > `estacao` saiu em 20/12 (backup em
 > `data/legado_cartao_drakon_2026-12-19/bancos_retirados/estacao_2026-12-20.sql.gz`).
+> `computador` saiu em 20/12 (backup em
+> `data/legado_cartao_drakon_2026-12-19/bancos_retirados/computador_2026-12-20.sql.gz`).
 > Dados pessoais e clínicos **não** são reproduzidos aqui (só contagens e
 > formatos). Originais preservados em
 > `data/legado_cartao_drakon_2026-12-19/` (fora do Git).
@@ -21,7 +23,7 @@
 |---|---:|---:|---:|---|
 | `biblia` | 7 | 7 | 404.351 | Bíblia em 13 traduções + cadastro de livros/estudos |
 | `estacao` | 1 | 1 | 14.497 | leituras de temperatura/umidade de um sensor "Uno" — **retirado para backup em 20/12** (dono: recriar do zero no futuro) |
-| `computador` | 1 | 1 | 2.457 | testes de velocidade de internet (2021) |
+| `computador` | 1 | 1 | 2.457 | testes de velocidade de internet (2021) — **retirado para backup em 20/12** (medição como possibilidade futura) |
 | `auxiliar` | 50 | 50 | 253 | dicionários de tipos/domínio (sexo, estado, cidade, cores, etc.) |
 | `exames` | 3 | 3 | 20 | resultados de hemograma, sangue e urina |
 | `pessoal` | 22 | 1 | 19 | cadastro de pessoas do sistema antigo (19 pessoas); 21 tabelas vazias |
@@ -90,7 +92,9 @@
 > UNIQUE/FK/outro índice; 0 nulos e 0 duplicatas de `datahora`. Unidades
 > confirmadas no código legado `SpeedMonitor/speed.py`: ping em ms, download
 > e upload em Mbps, perdido em %. Mediana de ~1 h entre testes; 7 buracos
-> > 2 h (2 > 1 dia). Ver `docs/BANCOS_RASP_TABELAS.md` §14.
+> > 2 h (2 > 1 dia). Ver `docs/BANCOS_RASP_TABELAS.md` §14. **Retirado para
+> backup em 20/12/2026** (dono: *"mande para backup"*); o sistema não mede
+> velocidade hoje; recriar só como possibilidade futura (TODO).
 - 2.457 testes de **14/03/2021 a 12/06/2021** (~3 meses). Campos: `datahora`,
   `download`, `upload`, `ping`, `perdido` (unidades provavelmente Mbps/ms/%,
   não documentadas).

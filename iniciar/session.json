@@ -1,4 +1,12 @@
 {
+  "computador_backup_2026_12_20": {
+    "updated_at": "2026-12-20T15:10:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: a tabela computador.internet era de dados sobre a internet; se o sistema ja faz essas medicoes, senao guardar como possibilidade futura; 'mande para backup'.",
+    "feito": "Conferido no codigo: o sistema NAO mede velocidade da internet - tools/monitor/network_watchdog.py so faz inventario/deteccao na LAN (ARP/ping) e tools/monitor/sonda_suplentes.py so mede latencia de servicos locais (llama-server/kiwix), nao download/upload/perda. Backup: pg_dump -n computador em data/legado_cartao_drakon_2026-12-19/bancos_retirados/computador_2026-12-20.sql.gz (fora do Git, chmod 600); conferido: CREATE SCHEMA computador, CREATE TABLE computador.internet e 2457 linhas no COPY; depois DROP SCHEMA computador CASCADE. Banco agora com 7 schemas importados (auxiliar, biblia, exames, juridico, public, usuario, veiculo) e 88 tabelas. TODO: bloco 'Medir velocidade da internet - possibilidade futura' em docs/ANALISE_SISTEMA_TODO.md §9 (sugestao: speedtest por timer, tabela propria com id, data/hora com fuso, download/upload em Mbps, ping em ms, perda em %%, provedor/servidor, chave e indice; so com ordem do dono); pendencia nº 21 em docs/PENDENCIAS.md (abertas 10->11).",
+    "registro": "docs/ANALISE_SISTEMA_TODO.md §9; docs/PENDENCIAS.md nº 21; docs/BANCOS_RASP_TABELAS.md §14 e §1; docs/BANCOS_RASP_ANALISE.md panorama e §2.3; CHANGELOG [1.49.18] (83a parte); sessao, transcricao, ATRIBUICOES, txt.txt.",
+    "proximo": "exames: Hemograma, Sangue, UrinaT1 (proxima da ordem §1)."
+  },
   "computador_internet_2026_12_20": {
     "updated_at": "2026-12-20T15:00:00-03:00",
     "autor": "Freebuff (Buffy)",

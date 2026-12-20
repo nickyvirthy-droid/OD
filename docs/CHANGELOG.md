@@ -12,6 +12,29 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.18] — Medição de internet no TODO; schema `computador` retirado para backup (2026-12-20, 83ª parte)
+
+**Origem:** dono: *"essa era uma tabela com dados sobre a internet, acho que
+já faz essas medições e controle. se não existir coloque como possibilidade
+futura"* e *"mande para backup"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código.
+
+- **Conferido:** o sistema não mede velocidade da internet —
+  `tools/monitor/network_watchdog.py` só faz inventário/detecção na LAN
+  (ARP/ping); `tools/monitor/sonda_suplentes.py` só mede latência de serviços
+  locais (llama-server/kiwix).
+- **Backup:** `pg_dump -n computador` → `data/legado_cartao_drakon_2026-12-19/
+  bancos_retirados/computador_2026-12-20.sql.gz` (fora do Git, 600; `CREATE
+  SCHEMA`, `CREATE TABLE` e 2.457 linhas no `COPY` conferidos). Depois
+  `DROP SCHEMA computador CASCADE`. Banco: **7 schemas e 88 tabelas**.
+- **TODO:** bloco "Medir velocidade da internet — possibilidade futura" em
+  `docs/ANALISE_SISTEMA_TODO.md` §9 (sugestão: speedtest por timer, tabela
+  com campos certos; só com ordem do dono); pendência nº 21 em
+  `docs/PENDENCIAS.md` (abertas: 10 → 11).
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §14 e §1,
+  `docs/BANCOS_RASP_ANALISE.md` (panorama e §2.3), sessão, transcrição e
+  atribuições. Próxima da ordem: `exames` (`Hemograma`, `Sangue`, `UrinaT1`).
+
 ## [1.49.17] — `computador.internet` analisada (2026-12-20, 82ª parte)
 
 **Origem:** dono: *"prossiga"*. Autor **Freebuff (Buffy)**. Sem mudança de
