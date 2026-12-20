@@ -178,3 +178,14 @@ as melhorias aplicadas no novo nó:
   dono; o nó vive na LAN (`192.168.0.x`).
 - O Pi está na mesma casa: se faltar luz, ele e o servidor caem juntos (o
   nobreak Attiv protege hoje servidor, roteador e AP; ver `docs/COMPRAS.md`).
+
+## Estado em 20/12/2026 (69ª parte)
+
+- **Online:** Pi na rede pelo cabo em `192.168.0.210` e pelo Wi-Fi (`Drakon`)
+  em `192.168.0.211`; usuário `od`; SSH por chave do servidor.
+- **Console:** HDMI mostra o prompt de senha (sem login automático).
+- **Nome:** `od-pi` (cloud-init com `preserve_hostname: true`).
+- **Sistema:** atualizado (`apt full-upgrade`); `git`, `jq` e
+  `unattended-upgrades` instalados; fuso `America/Sao_Paulo`;
+  `vcgencmd get_throttled` = `0x0` (fonte SEMP ok em repouso).
+- **Falta:** instalar o vigia do servidor no Pi.

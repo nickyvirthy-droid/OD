@@ -446,3 +446,13 @@ então o vigia do servidor.
 - **Modificados:** `docs/CHANGELOG.md` (68ª parte), `iniciar/session.json` (`pi_online_ssh_wifi_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§19), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Intenção e prova:** confirmar o primeiro boot com HDMI e rede fixa. Prova: os testes acima; sem código novo; testes do projeto não rodaram.
 - **Estado:** Pi online em `.210` (cabo) e `.211` (Wi-Fi). Próximo: `apt update && apt full-upgrade`, nome estável, vigia; depois `biblia.versoes`.
+
+## 69ª parte — Pi atualizado, nome `od-pi`, prompt de senha mantido (2026-12-20, 11h50)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"deixe o prompt para impedir acesso de estranhos, faça as atualizações e instalações necessárias"*.
+- **Feito:** login automático NÃO ativado — `getty@tty1` segue chamando `agetty` com pedido de senha (conferido; sem drop-in). `apt-get update && apt-get full-upgrade` no Pi (0 pendentes); instalados `git`, `jq` e `unattended-upgrades`, com `/etc/apt/apt.conf.d/20auto-upgrades` ligando lista e upgrade diários (serviço `enabled`/`active`). Hostname trocado para `od-pi` e `preserve_hostname: true` no cloud-init para não voltar a `raspberrypi`; fuso para `America/Sao_Paulo`.
+- **Provas:** `UPGRADE_DONE`/`RC=0`; `apt list --upgradable` vazio; `dpkg-query` mostra os 3 instalados; após `reboot`, `hostname` = `od-pi`, `eth0` 192.168.0.210 e `wlan0` 192.168.0.211 ativos, `nmcli con show --active` com `od-cabo` e `Drakon`, `vcgencmd get_throttled` = `0x0`, `unattended-upgrades` ativo, `authorized_keys` 600 preservado; SSH por chave em `.210` (`KEYS_OK`) e `.211` (`WIFI_SSH_OK`).
+- **Modificados:** `docs/CHANGELOG.md` (69ª parte), `docs/SEGUNDO_NO.md`, `iniciar/session.json` (`pi_atualizado_hostname_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§20), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** deixar o nó atualizado e seguro, mantendo o login por senha na tela. Sem código novo; testes do projeto não rodaram.
+- **Estado:** Pi pronto. Próximo: vigia do servidor no Pi; depois `biblia.versoes`.

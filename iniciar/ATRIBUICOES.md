@@ -8725,3 +8725,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Provas:** ping `.210`/`.211`; SSH com senha e por chave (`KEY_OK`); `nmcli -t dev status` (`wlan0:wifi:connected:Drakon`); `ip -br addr`.
 - **Modificados:** `docs/CHANGELOG.md` (68ª parte), `iniciar/session.json` (`pi_online_ssh_wifi_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§19), `iniciar/ATRIBUICOES.md`, `txt.txt`. Sem código novo; testes não rodaram.
 - **Estado:** Pi online em `.210` (cabo) e `.211` (Wi-Fi), usuário `od`, chave SSH pronta. Próxima tabela: `biblia.versoes`.
+
+## 69ª parte — Pi atualizado, nome `od-pi`, prompt de senha mantido (2026-12-20, 11h50)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"deixe o prompt para impedir acesso de estranhos, faça as atualizações e instalações necessárias"*.
+- **Feito:** sem login automático (tty1 segue com `agetty` pedindo senha). No Pi via SSH por chave: `apt-get update && full-upgrade` (0 pendentes); instalados `git`, `jq`, `unattended-upgrades` (atualizações automáticas ligadas); hostname para `od-pi` com `preserve_hostname: true` no cloud-init; fuso `America/Sao_Paulo`. Reiniciado: voltou como `od-pi`, cabo `.210`, Wi-Fi `.211`, `throttled=0x0`, chave SSH preservada.
+- **Provas:** `UPGRADE_DONE RC=0`; `apt list --upgradable` vazio; `dpkg-query` dos 3 pacotes; pós-reboot `hostname`, `ip -br addr`, `nmcli con show --active`, `vcgencmd get_throttled`, `systemctl is-active unattended-upgrades`, `getty@tty1` sem autologin; SSH por chave em `.210` e `.211`.
+- **Modificados:** `docs/CHANGELOG.md` (69ª parte), `docs/SEGUNDO_NO.md` (estado 20/12), `iniciar/session.json` (`pi_atualizado_hostname_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§20), `iniciar/ATRIBUICOES.md`, `txt.txt`. Sem código novo; testes do projeto não rodaram.
+- **Estado:** Pi pronto (`od-pi`, atualizado, atualizações automáticas, senha no console, SSH por chave). Próximo: vigia; depois `biblia.versoes`.

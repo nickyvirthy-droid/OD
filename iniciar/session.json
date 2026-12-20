@@ -1,4 +1,12 @@
 {
+  "pi_atualizado_hostname_2026_12_20": {
+    "updated_at": "2026-12-20T11:50:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'deixe o prompt para impedir acesso de estranhos, faça as atualizações e instalações necessárias'.",
+    "feito": "Pedido atendido sem login automatico: console tty1 segue com agetty pedindo senha. No Pi (SSH por chave em 192.168.0.210): apt-get update + full-upgrade (0 pacotes pendentes); instalados git, jq e unattended-upgrades (20auto-upgrades com Update-Package-Lists=1 e Unattended-Upgrade=1; servico enabled/active). Hostname trocado para od-pi (/etc/hostname, /etc/hosts) com cloud-init preserve_hostname=true para manter no boot. Fuso America/Sao_Paulo. Reiniciado para prova: voltou como od-pi em 11h49, raiz ok, eth0 192.168.0.210 e wlan0 192.168.0.211 ativos, throttled=0x0, unattended-upgrades active, chave SSH preservada.",
+    "provas": "apt: UPGRADE_DONE RC=0, apt list --upgradable vazio; dpkg-query git/jq/unattended-upgrades instalados; hostname od-pi apos reboot; nmcli con show --active com od-cabo e Drakon; ip -br addr eth0/wlan0; vcgencmd throttled=0x0; getty@tty1 ExecStart agetty sem autologin; ssh por chave em .210 e .211 (KEYS_OK, WIFI_SSH_OK).",
+    "estado": "Pi pronto: od-pi, atualizado, atualizacoes automaticas, prompt de senha mantido, SSH por chave em .210/.211. Falta o vigia."
+  },
   "pi_online_ssh_wifi_2026_12_20": {
     "updated_at": "2026-12-20T14:40:00-03:00",
     "autor": "Freebuff (Buffy)",

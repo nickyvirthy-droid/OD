@@ -12,6 +12,28 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.4] — Pi atualizado, nome `od-pi`, prompt de senha mantido (2026-12-20, 69ª parte)
+
+**Origem:** dono pediu *"deixe o prompt para impedir acesso de estranhos, faça
+as atualizações e instalações necessárias"*. Autor **Freebuff (Buffy)**. Sem
+mudança de código do projeto.
+
+- **Senha mantida:** o console `tty1` continua com `agetty` pedindo senha; sem
+  login automático.
+- **Atualização:** `apt-get update && full-upgrade` no Pi (0 pendentes);
+  instalados `git`, `jq` e `unattended-upgrades` (ativas diárias marcadas em
+  `/etc/apt/apt.conf.d/20auto-upgrades`; serviço `enabled`).
+- **Nome estável:** hostname trocado de `raspberrypi` para **`od-pi`**
+  (`/etc/hostname`, `/etc/hosts`); `preserve_hostname: true` no cloud-init
+  para não voltar ao nome antigo. Fuso para `America/Sao_Paulo`.
+- **Reboot de prova:** voltou como `od-pi`; `eth0` 192.168.0.210 e `wlan0`
+  192.168.0.211 ativos; `throttled=0x0`; `unattended-upgrades` ativo; chave
+  SSH preservada; SSH por chave funciona nos dois IPs.
+- **Registros:** `iniciar/session.json` (`pi_atualizado_hostname_2026_12_20`),
+  `docs/SEGUNDO_NO.md`, `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-19_conversa_omegadrakon.md` (§20), `txt.txt`.
+- **Próximo:** vigia do servidor no Pi; depois `biblia.versoes`.
+
 ## [1.49.3] — Raspberry Pi online: HDMI, SSH, IP fixo e Wi-Fi (2026-12-20, 68ª parte)
 
 **Origem:** dono ligou o Pi com o cartão configurado e avisou: *"rodou, tela
