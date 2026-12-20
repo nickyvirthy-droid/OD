@@ -11,10 +11,15 @@ Conferido em 19/12/2026 (~13h20) via `psql` (`OD_DB_URL`).
   schemas importados que ficaram no banco (99 tabelas; o schema `nicky` saiu
   para backup em 19/12).
 - **Nenhuma chave estrangeira** liga legado e sistema.
-- Tabelas do sistema (`public`): `assinaturas`, `conversation_messages`,
-  `frases_passado`, `frases_proxima`, `intro_curiosidade`, `llm_cache`,
-  `pessoas`, `registry_chat`, `registry_collections`, `registry_items`,
-  `sessions`, `telegram_links`, `user_prefs`, `users`.
+- Tabelas do sistema em 19/12 (`public`, 14 tabelas): `assinaturas`,
+  `conversation_messages`, `frases_passado`, `frases_proxima`,
+  `intro_curiosidade`, `llm_cache`, `pessoas`, `registry_chat`,
+  `registry_collections`, `registry_items`, `sessions`, `telegram_links`,
+  `user_prefs`, `users`.
+- **Em 20/12 o dono mandou unir as três bases de pessoas numa só:**
+  `public.users` + `public.pessoas` + `pessoal.principal` → **`public.pessoas`**
+  (seção 4). `users` e o schema `pessoal` foram para backup e saíram do banco;
+  o `public` ficou com 13 tabelas.
 
 ### Candidatas por conteúdo (não são iguais)
 
@@ -29,19 +34,23 @@ Sem equivalente no sistema: `biblia`, `estacao`, `computador`, `exames`,
 `public.registry_*`, `sessions`, `llm_cache`, `frases_*`, `assinaturas`,
 `intro_curiosidade`, `user_prefs`.
 
+> **Resolvido em 20/12:** as duas linhas de `pessoal.principal` acima (contra
+> `public.users` e contra `public.pessoas`) terminaram com a união das três
+> bases em `public.pessoas` — ver seção 4.
+
 ## 1. Ordem escolhida
 
 Primeiro as duas candidatas à compatibilidade, depois por valor de uso e
 tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
 1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
-2. `pessoal.principal` — analisada; **credenciais (senha/chave/lembrete) movidas para o cofre do sistema e colunas limpas** por decisão do dono (19/12)
+2. `pessoal.principal` — analisada; credenciais limpas em 19/12 e **unida com `public.users` e `public.pessoas` em `public.pessoas`** em 20/12 (originais em backup, fora do banco)
 3. `biblia`: `versoes`, `livros`, `testamentos`, `autor`, `grupo`, `estudo`, `versiculos` (próxima: `biblia.versoes`)
 4. `estacao.dados`
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
 7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`
-8. `pessoal`: as 21 tabelas restantes (vazias)
+8. `pessoal`: as 21 tabelas restantes (vazias) — retiradas junto com o schema `pessoal` em 20/12 (backup)
 9. `auxiliar`: as 50 tabelas de domínio (em ordem alfabética)
 10. `usuario`: `ALEX PROJETI_bíblia`, `ALEX PROJETI_teste`
 11. `veiculo`: 7 tabelas (vazias)
@@ -156,16 +165,62 @@ estrangeira declarada.
 antigas). **Não expor em chat, LLM, site ou API pública.**
 
 **Decisão do dono (19/12/2026):** *"salvar em outro lugar de outro jeito"* —
-as credenciais saíram do banco e foram para o **cofre do sistema**
-(Vaultwarden, conta de serviço), como 19 itens `LEGADO_PESSOAL_PRINCIPAL_01`
-a `LEGADO_PESSOAL_PRINCIPAL_19` (id = número final; usuário = e-mail;
-"senha" = hash antigo; nota = id, nome, `chave` e `lembrete`), via
-`integrations.vault`. Depois, nas 19 linhas: `senha = ''`, `chave = ''`,
-`lembrete = NULL` (conferido: 0 linhas com credencial). Dump anterior à
-limpeza em `data/legado_cartao_drakon_2026-12-19/bancos_retirados/pessoal_2026-12-19.sql.gz`
+as credenciais saíram do banco: nas 19 linhas, `senha = ''`, `chave = ''`,
+`lembrete = NULL` (conferido: 0 linhas com credencial). Na 64ª parte, por
+engano de entendimento, os 19 itens `LEGADO_PESSOAL_PRINCIPAL_01`…`_19`
+foram criados no cofre do sistema (Vaultwarden, via `integrations.vault`).
+**Correção em 20/12:** o dono disse que *"não era pra salvar as informações
+no cofre"*; os 19 itens foram **removidos do cofre** (conferido: 0 restantes).
+O hash antigo ficou só no dump pré-limpeza em
+`data/legado_cartao_drakon_2026-12-19/bancos_retirados/pessoal_2026-12-19.sql.gz`
 (fora do Git, modo 600, as 22 tabelas do schema `pessoal`).
 
-**Recomendação restante:** manter os demais dados só como arquivo morto no
-banco (sem tela e sem consulta pública). Não importar para `users` nem
-`pessoas`.
+**Decisão do dono (20/12/2026):** *"acho user, usuário, pessoal e pessoa é
+sobre a mesma coisa"* e *"mescla tudo em uma única tabela principal, as
+outras vão para backup"* — ver seção 4.
+
+---
+
+## 4. Decisão do dono (20/12/2026) — bases de pessoas unidas em `public.pessoas`
+
+**Pedido:** *"mescla tudo em um uma única tabela principal, as outras vão
+para backup"*; e *"não era pra salvar as informações no cofre"* (correção da
+64ª parte). Feito em 20/12, com o `od-core` parado durante a migração e
+reiniciado depois (`active`).
+
+**Backups (fora do Git, modo 600):**
+- `data/legado_cartao_drakon_2026-12-19/bancos_retirados/public_pessoas_users_2026-12-19.sql.gz`
+  — `public.pessoas` (92 efetivo) e `public.users` (2 contas) de antes da união.
+- `data/legado_cartao_drakon_2026-12-19/bancos_retirados/pessoal_2026-12-19.sql.gz`
+  — schema `pessoal` (22 tabelas, 19 pessoas; dump anterior à limpeza das
+  credenciais).
+
+**Tabela principal: `public.pessoas` — 113 linhas, com a coluna `origem`:**
+
+| `origem` | Linhas | Ids | Campos que vêm preenchidos |
+|---|---:|---|---|
+| `conta` | 2 | 1–2 | `nome` (= username), `username`, `email`, `password_hash`, `api_key`, `created_at`, `role` |
+| `efetivo` | 92 | 3–94 | `nome`, `posto`, `matricula`, `dv`, `viatura`, `unidade`, `fonte`, `atualizado_em` |
+| `pessoal` | 19 | 95–113 | `nome`, `sexo`, `nascimento`, `email`, `cpf`, `situacao`, `privilegio`, `sangue`, `religiao`, `escolaridade`, `bot`, `criadopor`, `criadoem`, `alteradopor`, `alteradoem` |
+
+- Os campos das três bases viraram colunas opcionais da mesma tabela (o que
+  não é daquela origem fica NULL). As colunas antigas `senha`, `chave` e
+  `lembrete` estavam vazias e ficaram só no dump `pessoal_2026-12-19.sql.gz`.
+- Índices únicos parciais: `username` (não nulo), `lower(email)` (não vazio)
+  e `api_key` (não nulo); `id` com identidade a partir de 113.
+- **Referências remapeadas** antes de retirar as tabelas antigas:
+  `sessions.user_id` (25 linhas) e `user_prefs.user_id` (2) pelo username
+  (`alex` 1→1, `teste` 5→2); `exames.*.nome` (20 linhas, 1→95);
+  `juridico.firma.responsavel` (vazio, sem linha a alterar).
+- **Retirados depois do backup:** `public.users`, a `public.pessoas` antiga e
+  `DROP SCHEMA pessoal CASCADE` (22 tabelas). O `public` ficou com 13 tabelas;
+  não existem mais `users` nem `pessoal` no banco.
+- **Código:** `integrations/api/auth.py` e `integrations/api/server.py` passam
+  a usar `pessoas`; `count()` e `list_users()` contam/listam só contas
+  (`username IS NOT NULL`); `register()` grava `origem='conta'` e
+  `nome=username`. `tests/test_auth.py` ajustado (125 testes passaram).
+- **Prova:** consultas SQL após a migração — 2 `conta`, 92 `efetivo`,
+  19 `pessoal`; 0 sessões ou preferências órfãs; `exames.Hemograma.nome` = 95
+  (7 linhas); `UserStore` no PostgreSQL: 2 contas (`alex` id 1, `teste` id 2);
+  `od-core` `active` após reinício.
 

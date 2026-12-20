@@ -62,7 +62,9 @@
 ### 2.4 `exames` — dados clínicos sensíveis
 - 20 registros: `Hemograma` 7, `Sangue` 7, `UrinaT1` 6, de **20/01/2018 a
   18/01/2023**.
-- Todos ligados a **um único titular** (`nome` = id 1 de `pessoal.principal`).
+- Todos ligados a **um único titular** (`nome` = id do titular na tabela
+  única `public.pessoas`: hoje **95**, origem `pessoal`; era o id 1 de
+  `pessoal.principal`, remapeado em 20/12).
 - Contém valores clínicos e morfologia — **não expor em chat/LLM/público**.
 
 ### 2.5 `pessoal` — cadastro de pessoas do sistema antigo (dados pessoais sensíveis)
@@ -72,9 +74,14 @@
   1903 a 2000; todos com e-mail, CPF, senha, `chave` e `bot` preenchidos.
 - **Senhas antigas:** 17 com 32 caracteres (aspecto de hash MD5), 1 com 3 e
   1 com 8 (fracas/curtas). **Não servem para autenticar o OmegaDrakon** — o
-  sistema tem login próprio (`public.users`). Em 19/12, por ordem do dono,
-  foram para o cofre do sistema (19 itens `LEGADO_PESSOAL_PRINCIPAL_01..19`)
-  e as colunas `senha`/`chave`/`lembrete` foram limpas no PostgreSQL.
+  sistema tem login próprio. Em 19/12 as colunas `senha`/`chave`/`lembrete`
+  foram limpas no PostgreSQL (dump prévio em backup). Em 20/12 o dono
+  corrigiu o entendimento: **não era para o cofre** — os 19 itens
+  `LEGADO_PESSOAL_PRINCIPAL_01..19` foram removidos do Vaultwarden. Na mesma
+  data mandou **unir as bases de pessoas**: `public.users` +
+  `public.pessoas` + `pessoal.principal` → **`public.pessoas`** (113 linhas:
+  2 contas, 92 efetivo, 19 pessoal; coluna `origem`). `pessoal.principal` e
+  o schema `pessoal` (22 tabelas) saíram do banco depois do backup.
 - `situacao` = 1 em todos; `privilegio` 0–9 (10 pessoas no nível 9).
 - As outras 21 tabelas (documentos, dependentes, família, profissão, saúde,
   etc.) estão **vazias**. `alteradoem`/`criadoem` não foram analisados por
@@ -103,15 +110,17 @@
 
 ## 3. Relações e riscos
 - **Não há chaves estrangeiras declaradas.** As ligações são por convenção:
-  `exames.*.nome` → `pessoal.principal.id` (confirmado: 1/1 nos três exames);
-  `juridico.firma.responsavel` → `pessoal.principal.id` (vazio no único
-  registro); `auxiliar.*.id` → códigos textuais usados em `pessoal.principal`.
-- **Sensibilidade:** `pessoal`, `exames` e `juridico` têm dados pessoais,
-  clínicos e de empresa. Devem ficar fora de respostas públicas, do chat e
-  do RAG; se virarem consulta, só em área administrativa com controle de
-  acesso.
-- **Senhas antigas:** não reutilizar; idealmente apagar a coluna ou os
-  valores antes de qualquer uso do cadastro.
+  `exames.*.nome` → `public.pessoas.id` (origem `pessoal`; era o id 1 de
+  `pessoal.principal`, hoje 95 — confirmado nos três exames);
+  `juridico.firma.responsavel` → `public.pessoas.id` (origem `pessoal`;
+  vazio no único registro); `auxiliar.*.id` → códigos textuais usados em
+  `pessoal.principal` (hoje linhas `origem='pessoal'` de `public.pessoas`).
+- **Sensibilidade:** `public.pessoas` (campos de origem `pessoal`), `exames`
+  e `juridico` têm dados pessoais, clínicos e de empresa. Devem ficar fora de
+  respostas públicas, do chat e do RAG; se virarem consulta, só em área
+  administrativa com controle de acesso.
+- **Senhas antigas:** não reutilizar; já saíram do banco (colunas vazias,
+  dump em backup) e não ficam no cofre.
 - **Qualidade:** `biblia` tem 794 textos vazios e 2 duplicados; `estacao`
   tem 10 buracos e umidade com cara de calibração; os demais estão
   consistentes. `veiculo` (7 tabelas) e as demais
@@ -127,14 +136,17 @@
 2. **Estação + internet:** página/relatório de histórico no painel; não há
    coleta atual. Decidir se o monitoramento novo (quando o Pi voltar) passa
    a gravar nesses mesmos schemas.
-3. **Pessoal/exames/jurídico:** manter só no banco (arquivo morto) ou criar
-   módulo restrito no admin? Não levar para chat/LLM.
+3. **Pessoas/exames/jurídico:** as bases de pessoas já foram unidas em
+   `public.pessoas` (20/12: 2 contas, 92 efetivo, 19 cadastro antigo).
+   Decidir se os campos pessoais/de saúde aparecem em módulo restrito no
+   admin. Não levar para chat/LLM.
 4. **Nicky:** **decidido pelo dono em 19/12 — não usar** (era do sistema
    antigo). O schema `nicky` foi retirado do PostgreSQL para backup; os 126
    logs em arquivo ficam como arquivo morto.
 5. **Limpeza:** corrigir os 794 versículos vazios/2 duplicados? As senhas
-   antigas de `pessoal.principal` **já saíram** (19/12: 19 itens no cofre
-   `LEGADO_PESSOAL_PRINCIPAL_01..19`; colunas limpas no banco).
+   antigas de `pessoal.principal` **já saíram** (19/12: colunas limpas no
+   banco; 20/12: itens removidos do cofre, que não era o destino certo —
+   ficam só no dump de backup).
 
 ## 5. Dúvidas abertas
 - Para que usar primeiro e com qual forma de acesso (chat, API, página do
@@ -146,14 +158,17 @@
 
 ## 6. Compatibilidade com o sistema e análise tabela por tabela
 
-O schema `public` tem 14 tabelas e **nenhuma tem o mesmo nome** nem chave
-estrangeira ligada aos schemas do cartão. As únicas candidatas por conteúdo
-eram `nicky.conversa` (≈ `conversation_messages`, mas com estrutura diferente e
-vazia — schema **retirado para backup** em 19/12 por decisão do dono) e
-`pessoal.principal` (≈ `users`/`pessoas`, sem chaves em comum).
-A análise uma a uma, com a ordem escolhida, está em
-`docs/BANCOS_RASP_TABELAS.md` (tabela 2, `pessoal.principal`, com credenciais
-já no cofre; próxima: `biblia.versoes`).
+Em 19/12 o schema `public` tinha 14 tabelas e **nenhuma tinha o mesmo nome**
+nem chave estrangeira ligada aos schemas do cartão. As únicas candidatas por
+conteúdo eram `nicky.conversa` (≈ `conversation_messages`, mas com estrutura
+diferente e vazia — schema **retirado para backup** em 19/12 por decisão do
+dono) e `pessoal.principal` (≈ `users`/`pessoas`, sem chaves em comum).
+**Em 20/12 o dono mandou unir as bases de pessoas:** `public.users` +
+`public.pessoas` + `pessoal.principal` → **`public.pessoas`** (113 linhas,
+coluna `origem`); `users` e o schema `pessoal` foram para backup e saíram do
+banco (o `public` ficou com 13 tabelas). A análise uma a uma, com a ordem
+escolhida, está em `docs/BANCOS_RASP_TABELAS.md` (seções 3 e 4; próxima:
+`biblia.versoes`).
 
 ## 7. Como consultar (exemplos, seguro para rodar)
 ```bash

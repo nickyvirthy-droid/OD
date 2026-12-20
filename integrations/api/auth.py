@@ -159,11 +159,13 @@ class UserStore:
     """Gerenciamento de usuários, sessões e API keys.
 
     Tabelas:
-      - users: id, username, email, password_hash, api_key, created_at
+      - pessoas: tabela única de pessoas (conta do sistema, efetivo policial
+        e cadastro antigo); login em id, username, email, password_hash,
+        api_key, created_at, role
       - sessions: token, user_id, created_at, expires_at
     """
 
-    SCHEMA_USERS = {
+    SCHEMA_PESSOAS = {
         "id": "INTEGER PRIMARY KEY",
         "username": "TEXT UNIQUE NOT NULL",
         "email": "TEXT UNIQUE NOT NULL",
@@ -175,6 +177,11 @@ class UserStore:
         # novo nasce com a coluna; banco existente ganha via
         # `_migra_coluna_role()` idempotente.
         "role": "TEXT NOT NULL DEFAULT 'user'",
+        # Tabela única de pessoas (20/12): conta do sistema tem também
+        # `nome` e `origem` ('conta'); os demais campos (efetivo policial e
+        # cadastro antigo) são opcionais e ficam NULL para contas.
+        "nome": "TEXT",
+        "origem": "TEXT",
     }
 
     SCHEMA_SESSIONS = {
@@ -184,7 +191,7 @@ class UserStore:
         "expires_at": "REAL NOT NULL",
     }
 
-    # Preferências do perfil numa tabela PRÓPRIA (e não coluna em `users`):
+    # Preferências do perfil numa tabela PRÓPRIA (e não coluna em `pessoas`):
     # o Database não tem migração e `create_table` só cria o que falta —
     # tabela nova funciona em banco já existente sem ALTER TABLE.
     SCHEMA_PREFS = {
@@ -210,35 +217,35 @@ class UserStore:
         self._db = db
         self._session_ttl = session_ttl_s
         # Cria tabelas se não existirem
-        db.create_table("users", self.SCHEMA_USERS)
+        db.create_table("pessoas", self.SCHEMA_PESSOAS)
         db.create_table("sessions", self.SCHEMA_SESSIONS)
         db.create_table("telegram_links", self.SCHEMA_TELEGRAM_LINKS)
         db.create_table("user_prefs", self.SCHEMA_PREFS)
         self._migra_coluna_role()
 
     def _migra_coluna_role(self) -> None:
-        """Garante a coluna `users.role` (frente C — papel FAMÍLIA, 23/10).
+        """Garante a coluna `pessoas.role` (frente C — papel FAMÍLIA, 23/10).
 
         O `Database` não tem migração automática (`create_table` só cria
-        o que falta). Banco novo já nasce com a coluna (SCHEMA_USERS); em
+        o que falta). Banco novo já nasce com a coluna (SCHEMA_PESSOAS); em
         banco já existente o `ALTER TABLE ... ADD COLUMN` roda UMA vez e
         o teste de coluna existente o torna idempotente nas próximas
         partidas. Padrão 'user' (o papel de sempre) — ninguém ganha
         privilégio por causa desta migração.
         """
         try:
-            colunas = {c["name"] for c in self._db.table_info("users")}
+            colunas = {c["name"] for c in self._db.table_info("pessoas")}
         except Exception:  # tabela inexistente / banco fora — create_table já cuidou
             return
         if "role" not in colunas:
             try:
                 self._db.execute(
-                    "ALTER TABLE users ADD COLUMN role TEXT "
+                    "ALTER TABLE pessoas ADD COLUMN role TEXT "
                     "NOT NULL DEFAULT 'user'"
                 )
-                log.info("Migração: coluna users.role adicionada (default user)")
+                log.info("Migração: coluna pessoas.role adicionada (default user)")
             except Exception as exc:  # corrida entre partidas — não fatal
-                log.warn("Migração users.role falhou (pode já existir)", erro=str(exc))
+                log.warn("Migração pessoas.role falhou (pode já existir)", erro=str(exc))
 
     # -- Registro -------------------------------------------------------------
 
@@ -256,7 +263,7 @@ class UserStore:
 
         # Verifica duplicatas
         existing = self._db.query(
-            "SELECT id FROM users WHERE username = ? OR email = ?",
+            "SELECT id FROM pessoas WHERE username = ? OR email = ?",
             (username, email),
             limit=1,
         )
@@ -267,7 +274,9 @@ class UserStore:
         password_hash = _hash_password(password)
         api_key = _generate_api_key()
 
-        user_id = self._db.repository("users").insert({
+        user_id = self._db.repository("pessoas").insert({
+            "origem": "conta",
+            "nome": username,
             "username": username,
             "email": email,
             "password_hash": password_hash,
@@ -293,7 +302,7 @@ class UserStore:
 
         rows = self._db.query(
             "SELECT id, username, email, password_hash, api_key, created_at, role "
-            "FROM users WHERE username = ?",
+            "FROM pessoas WHERE username = ?",
             (username,),
             limit=1,
         )
@@ -312,7 +321,7 @@ class UserStore:
         """Autentica por API key (para o app mobile e curl)."""
         rows = self._db.query(
             "SELECT id, username, email, api_key, created_at, role "
-            "FROM users WHERE api_key = ?",
+            "FROM pessoas WHERE api_key = ?",
             (api_key,),
             limit=1,
         )
@@ -348,7 +357,7 @@ class UserStore:
         rows = self._db.query(
             "SELECT s.token, s.user_id, s.expires_at, "
             "u.id, u.username, u.email, u.api_key, u.created_at, u.role "
-            "FROM sessions s JOIN users u ON s.user_id = u.id "
+            "FROM sessions s JOIN pessoas u ON s.user_id = u.id "
             "WHERE s.token = ?",
             (token,),
             limit=1,
@@ -465,7 +474,7 @@ class UserStore:
         """Busca usuário por ID."""
         rows = self._db.query(
             "SELECT id, username, email, api_key, created_at, role "
-            "FROM users WHERE id = ?",
+            "FROM pessoas WHERE id = ?",
             (user_id,),
             limit=1,
         )
@@ -485,7 +494,7 @@ class UserStore:
         """Busca usuário por username."""
         rows = self._db.query(
             "SELECT id, username, email, api_key, created_at, role "
-            "FROM users WHERE username = ?",
+            "FROM pessoas WHERE username = ?",
             (username.strip().lower(),),
             limit=1,
         )
@@ -508,7 +517,7 @@ class UserStore:
         sem criar uma sessão web que ninguém vai usar.
         """
         rows = self._db.query(
-            "SELECT password_hash FROM users WHERE username = ?",
+            "SELECT password_hash FROM pessoas WHERE username = ?",
             (username.strip().lower(),),
             limit=1,
         )
@@ -557,7 +566,7 @@ class UserStore:
         """Gera uma nova API key para o usuário. Retorna a nova chave."""
         new_key = _generate_api_key()
         self._db.execute(
-            "UPDATE users SET api_key = ? WHERE id = ?",
+            "UPDATE pessoas SET api_key = ? WHERE id = ?",
             (new_key, user_id),
         )
         log.info("API key rotacionada", user_id=user_id)
@@ -574,7 +583,7 @@ class UserStore:
         if role not in PAPEIS_CONTA_VALIDOS:
             raise ValueError(f"papel_invalido: {role!r}")
         self._db.execute(
-            "UPDATE users SET role = ? WHERE id = ?",
+            "UPDATE pessoas SET role = ? WHERE id = ?",
             (role, user_id),
         )
         log.info("Papel da conta alterado", user_id=user_id, role=role)
@@ -591,7 +600,7 @@ class UserStore:
             AuthError: 400 senha nova curta; 401 senha atual errada.
         """
         rows = self._db.query(
-            "SELECT password_hash FROM users WHERE id = ?",
+            "SELECT password_hash FROM pessoas WHERE id = ?",
             (user_id,),
             limit=1,
         )
@@ -601,7 +610,7 @@ class UserStore:
             raise AuthError("Senha deve ter pelo menos 6 caracteres", 400)
         new_hash = _hash_password(new)
         self._db.execute(
-            "UPDATE users SET password_hash = ? WHERE id = ?",
+            "UPDATE pessoas SET password_hash = ? WHERE id = ?",
             (new_hash, user_id),
         )
         log.info("Senha alterada pelo próprio usuário", user_id=user_id)
@@ -614,7 +623,7 @@ class UserStore:
         quando quiser removê-lo também.
         """
         rows = self._db.query(
-            "SELECT id FROM users WHERE id = ?", (user_id,), limit=1
+            "SELECT id FROM pessoas WHERE id = ?", (user_id,), limit=1
         )
         if not rows:
             return False
@@ -623,10 +632,10 @@ class UserStore:
         self._db.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
         self._db.execute(
             "DELETE FROM telegram_links WHERE username = ("
-            "SELECT username FROM users WHERE id = ?)",
+            "SELECT username FROM pessoas WHERE id = ?)",
             (user_id,),
         )
-        self._db.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        self._db.execute("DELETE FROM pessoas WHERE id = ?", (user_id,))
         log.info("Conta removida pelo admin", user_id=user_id)
         return True
 
@@ -643,13 +652,15 @@ class UserStore:
 
     def count(self) -> int:
         """Quantidade de usuários registrados."""
-        return int(self._db.scalar("SELECT COUNT(*) FROM users") or 0)
+        return int(self._db.scalar(
+            "SELECT COUNT(*) FROM pessoas WHERE username IS NOT NULL"
+        ) or 0)
 
     def list_users(self) -> list[dict[str, Any]]:
         """Lista todos os usuários (sem password_hash)."""
         return self._db.query(
-            "SELECT id, username, email, api_key, created_at, role FROM users "
-            "ORDER BY created_at"
+            "SELECT id, username, email, api_key, created_at, role FROM pessoas "
+            "WHERE username IS NOT NULL ORDER BY created_at"
         )
 
 

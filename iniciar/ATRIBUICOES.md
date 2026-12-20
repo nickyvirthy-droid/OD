@@ -8687,3 +8687,13 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§1 e §3: para que servia, cadastro de usuários atual, decisão do dono), `docs/BANCOS_RASP_ANALISE.md` (§1, §2.5, §2.8, §4 item 5, §6), `docs/CHANGELOG.md` (64ª parte), `iniciar/session.json` (`credenciais_pessoal_principal_no_cofre_2026_12_19`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§15), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Intenção e prova:** preservar as credenciais fora do banco (cofre) e responder onde ficam as contas do sistema atual. Prova: `gzip -t` ok, 22 `CREATE TABLE` no dump, listagem do cofre com 19 itens `LEGADO_PESSOAL_PRINCIPAL_*`, item 01 com `password`/`username` presentes sem valores impressos, `UPDATE 19` e `SELECT` filtrado = 0. Nenhum dado pessoal ou segredo impresso; sem código novo.
 - **Estado:** entregue; próxima tabela: `biblia.versoes`.
+
+## Bases de pessoas unidas em `public.pessoas`; itens do cofre removidos (20/12/2026 10h05)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"acho user, usuário, pessoal e pessoa é sobre a mesma coisa"*; escolheu *"mescla tudo em um uma única tabela principal, as outras vão para backup"*; corrigiu: *"não era pra salvar as informações no cofre"*.
+- **Feito:** 19 itens `LEGADO_PESSOAL_PRINCIPAL_*` removidos do Vaultwarden (0 restantes). Backups (fora do Git, 600): `data/legado_cartao_drakon_2026-12-19/bancos_retirados/public_pessoas_users_2026-12-19.sql.gz` e `pessoal_2026-12-19.sql.gz`. `public.pessoas` reconstruída com 113 linhas (`origem`: 2 `conta` ids 1–2, 92 `efetivo` ids 3–94, 19 `pessoal` ids 95–113); referências remapeadas (`sessions`, `user_prefs`, `exames.*.nome` 1→95, `juridico.firma.responsavel`); `public.users`, `public.pessoas` antiga e schema `pessoal` retirados após o backup.
+- **Código:** `integrations/api/auth.py`, `integrations/api/server.py`, `tests/test_auth.py`.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§0, §1, §3, §4), `docs/BANCOS_RASP_ANALISE.md` (§2.4, §2.5, §3, §4, §6), `docs/CHANGELOG.md` (65ª parte), `iniciar/session.json` (`pessoas_unificadas_2026_12_20`), `iniciar/2026-12-19_conversa_omegadrakon.md` (§16), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Intenção e prova:** atender à decisão do dono de ter uma única tabela de pessoas e corrigir o destino errado das credenciais. Prova: SQL pós-migração (2/92/19; 0 órfãs; `Hemograma.nome` = 95; sem `users`/`pessoal`; `public` com 13 tabelas); `UserStore` no PostgreSQL devolve 2 contas; 125 testes de `tests/test_auth.py` passaram; `od-core` `active` após reinício. Nenhum dado pessoal ou segredo impresso.
+- **Estado:** entregue; próxima tabela: `biblia.versoes`.

@@ -401,3 +401,16 @@ então o vigia do servidor.
 - **Provas:** SQL via `psql`; `listar()`/`obter()` do `integrations.vault`; `grep -c 'CREATE TABLE'` no dump = 22; nenhum nome, e-mail, hash ou senha impresso. Sem código novo.
 - **Registros:** `docs/BANCOS_RASP_TABELAS.md` §3, `docs/BANCOS_RASP_ANALISE.md`, `docs/CHANGELOG.md` 64ª parte, `iniciar/session.json` (`credenciais_pessoal_principal_no_cofre_2026_12_19`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Próximo:** `biblia.versoes` (quando o dono mandar seguir).
+
+## §16 — Bases de pessoas unidas em `public.pessoas`; itens do cofre removidos (65ª parte, 20/12)
+
+- **Dono:** *"acho user, usuário, pessoal e pessoa é sobre a mesma coisa"*; na pergunta de opções respondeu *"mescla tudo em um uma única tabela principal, as outras vão para backup"*; e enquanto isso: *"acho que houve um erro de entendimento, não era pra salvar as informações no cofre"*.
+- **Correção:** os 19 itens `LEGADO_PESSOAL_PRINCIPAL_01`…`_19` foram removidos do cofre (Vaultwarden, via `integrations.vault`); conferido: 0 restantes. O hash antigo fica só no dump `pessoal_2026-12-19.sql.gz` (fora do Git).
+- **Backups (fora do Git, 600):** `public_pessoas_users_2026-12-19.sql.gz` (`public.pessoas` + `public.users` de antes) e `pessoal_2026-12-19.sql.gz` (schema `pessoal`, 22 tabelas).
+- **União:** `public.pessoas` reconstruída com **113 linhas** e coluna `origem` — 2 `conta` (ids 1–2; `nome` = username), 92 `efetivo` (ids 3–94), 19 `pessoal` (ids 95–113). Campos das três bases em colunas opcionais da mesma tabela; `senha`/`chave`/`lembrete` (vazias) ficaram só no dump. Índices únicos parciais: `username`, `lower(email)`, `api_key`.
+- **Referências:** `sessions.user_id` (25) e `user_prefs.user_id` (2) pelo username (`alex` 1→1, `teste` 5→2); `exames.*.nome` (20, 1→95); `juridico.firma.responsavel` (vazio).
+- **Retirados após backup:** `public.users`, `public.pessoas` antiga e `DROP SCHEMA pessoal CASCADE` (22 tabelas); `public` ficou com 13 tabelas.
+- **Código:** `integrations/api/auth.py` e `integrations/api/server.py` passam a usar `pessoas`; `count()`/`list_users()` filtram `username IS NOT NULL`; `register()` grava `origem='conta'` e `nome=username`; `tests/test_auth.py` ajustado (125 passaram). `od-core` parado na migração e reiniciado (`active`).
+- **Provas:** SQL pós-migração (2/92/19; 0 órfãs; Hemograma.nome = 95; sem `users`/`pessoal`); `UserStore` no PostgreSQL com 2 contas; nenhum dado pessoal impresso.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §0/§1/§3/§4, `docs/BANCOS_RASP_ANALISE.md` §2.4/§2.5/§3/§4/§6, `docs/CHANGELOG.md` 65ª parte, `iniciar/session.json` (`pessoas_unificadas_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Próximo:** `biblia.versoes` (quando o dono mandar seguir).

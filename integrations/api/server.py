@@ -6517,7 +6517,7 @@ class APIHandler(BaseHTTPRequestHandler):
             return "admin"
         if self._is_owner_username(user.username):
             return "admin"
-        # Papel da conta (coluna `users.role`); 'user' é o default de quem
+        # Papel da conta (coluna `pessoas.role`); 'user' é o default de quem
         # nunca foi promovido. O banco pode devolver papel fora da allowlist
         # (banco editado à mão) — nesse caso cai no 'user' (fail-safe).
         papel = (getattr(user, "role", "user") or "user").strip().lower()
@@ -9496,7 +9496,7 @@ class APIHandler(BaseHTTPRequestHandler):
         if len(new) < 6:
             raise APIError(400, "senha_deve_ter_pelo_menos_6_caracteres")
         store._db.execute(
-            "UPDATE users SET password_hash = ? WHERE id = ?",
+            "UPDATE pessoas SET password_hash = ? WHERE id = ?",
             (_hash_password(new), target.id),
         )
         sessions_killed = store.logout_all(target.id)

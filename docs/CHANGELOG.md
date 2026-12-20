@@ -12,6 +12,45 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.0] — Bases de pessoas unidas em `public.pessoas`; itens do cofre removidos 🜄 (2026-12-20, 65ª parte)
+
+**Origem:** mensagens do dono (20/12): *"acho user, usuário, pessoal e pessoa
+é sobre a mesma coisa"*; na pergunta de opções escolheu *"mescla tudo em um
+uma única tabela principal, as outras vão para backup"*; e corrigiu *"acho que
+houve um erro de entendimento, não era pra salvar as informações no cofre"*.
+Autor **Freebuff (Buffy)**.
+
+- **Correção do cofre:** os 19 itens `LEGADO_PESSOAL_PRINCIPAL_01`…`_19`
+  foram removidos do Vaultwarden via `integrations.vault` (conferido: 0
+  restantes). O hash antigo ficou só no dump de backup (fora do Git).
+- **Backups antes da união (fora do Git, modo 600):**
+  `data/legado_cartao_drakon_2026-12-19/bancos_retirados/public_pessoas_users_2026-12-19.sql.gz`
+  (`public.pessoas` + `public.users`) e o já existente `pessoal_2026-12-19.sql.gz`
+  (schema `pessoal`, 22 tabelas).
+- **Tabela única `public.pessoas` (113 linhas, coluna `origem`):** 2 `conta`
+  (ids 1–2, as contas do sistema; `nome` = username), 92 `efetivo` (ids 3–94,
+  antigo `public.pessoas`), 19 `pessoal` (ids 95–113, antigo
+  `pessoal.principal`). Campos das três bases viraram colunas opcionais da
+  mesma tabela; `senha`/`chave`/`lembrete` (antigas, vazias) ficaram só no
+  dump. Índices únicos parciais em `username`, `lower(email)` e `api_key`.
+- **Referências remapeadas:** `sessions.user_id` (25) e `user_prefs.user_id`
+  (2) pelo username (`alex` 1→1, `teste` 5→2); `exames.*.nome` (20, 1→95);
+  `juridico.firma.responsavel` (vazio).
+- **Retirados depois do backup:** `public.users`, a `public.pessoas` antiga e
+  `DROP SCHEMA pessoal CASCADE` (22 tabelas). `public` ficou com 13 tabelas.
+- **Código:** `integrations/api/auth.py` e `integrations/api/server.py` usam
+  `pessoas`; `count()`/`list_users()` filtram contas (`username IS NOT NULL`);
+  `register()` grava `origem='conta'` e `nome=username`; `tests/test_auth.py`
+  ajustado. `od-core` parado na migração e reiniciado (`active`).
+- **Provas:** SQL pós-migração (2/92/19; 0 órfãs; Hemograma.nome = 95; sem
+  `users` nem `pessoal`); `UserStore` no PostgreSQL com 2 contas; 125 testes
+  de `tests/test_auth.py` passaram. Nenhum dado pessoal impresso.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` (§0, §1, §3, §4),
+  `docs/BANCOS_RASP_ANALISE.md` (§2.4, §2.5, §3, §4, §6),
+  `iniciar/session.json` (`pessoas_unificadas_2026_12_20`),
+  `iniciar/2026-12-19_conversa_omegadrakon.md` §16, `iniciar/ATRIBUICOES.md`,
+  `txt.txt`. Próxima: `biblia.versoes`.
+
 ## [1.48.1] — Credenciais de `pessoal.principal` movidas para o cofre (sem bump) 🜄 (2026-12-19, 64ª parte)
 
 **Origem:** mensagem do dono (19/12, ~13h50): *"salvar em outro lugar de

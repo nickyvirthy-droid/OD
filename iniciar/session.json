@@ -1,4 +1,12 @@
 {
+  "pessoas_unificadas_2026_12_20": {
+    "updated_at": "2026-12-20T10:05:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'acho user, usuario, pessoal e pessoa e sobre a mesma coisa'; escolheu 'mescla tudo em um uma unica tabela principal, as outras vao para backup'; e corrigiu: 'acho que houve um erro de entendimento, nao era pra salvar as informacoes no cofre'.",
+    "feito": "Removidos 19 itens LEGADO_PESSOAL_PRINCIPAL_* do Vaultwarden (0 restantes). Backups fora do Git (600): public_pessoas_users_2026-12-19.sql.gz e pessoal_2026-12-19.sql.gz. Tabela unica public.pessoas reconstruida com 113 linhas (ids 1-2 contas, 3-94 efetivo, 95-113 pessoal) e coluna origem; indices unicos parciais em username, lower(email) e api_key. Remapeados sessions.user_id (25), user_prefs.user_id (2), exames.*.nome (20; 1->95) e juridico.firma.responsavel (vazio). Retirados public.users, public.pessoas antiga e schema pessoal (DROP SCHEMA pessoal CASCADE). Codigo: integrations/api/auth.py e server.py usam pessoas; count() e list_users() filtram username IS NOT NULL; register() grava origem conta e nome=username; tests/test_auth.py ajustado.",
+    "provas": "SQL: 2 conta, 92 efetivo, 19 pessoal; 0 orfas em sessions/user_prefs; Hemograma.nome=95; public com 13 tabelas, sem users nem pessoal; UserStore no Postgres: 2 contas (alex id 1, teste id 2); 125 testes de test_auth.py passaram; od-core active apos reinicio.",
+    "estado": "entregue; proxima tabela: biblia.versoes"
+  },
   "credenciais_pessoal_principal_no_cofre_2026_12_19": {
     "updated_at": "2026-12-19T14:07:00-03:00",
     "autor": "Freebuff (Buffy)",
@@ -8845,33 +8853,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 653912,
-      "commit": "dc05a56",
-      "branch": "master",
-      "iniciado_em": "2026-12-06T14:10:24-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 657414,
-      "commit": "dc05a56",
-      "branch": "master",
-      "iniciado_em": "2026-12-06T14:13:48-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 793115,
-      "commit": "dc05a56",
-      "branch": "master",
-      "iniciado_em": "2026-12-06T16:20:56-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 867927,
       "commit": "2c06e1e",
       "branch": "master",
@@ -9120,6 +9101,33 @@
       "commit": "43abb6c",
       "branch": "master",
       "iniciado_em": "2026-12-19T03:46:32-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 945171,
+      "commit": "e61afeb",
+      "branch": "master",
+      "iniciado_em": "2026-12-20T09:59:30-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 948375,
+      "commit": "e61afeb",
+      "branch": "master",
+      "iniciado_em": "2026-12-20T10:02:03-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 951114,
+      "commit": "e61afeb",
+      "branch": "master",
+      "iniciado_em": "2026-12-20T10:04:39-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

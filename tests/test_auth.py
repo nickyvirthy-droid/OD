@@ -147,7 +147,7 @@ class TestPasswordHashing:
         db = Database(tmp_path / "auth.db")
         user_store = UserStore(db)
         user_store.register("alex", "alex@example.com", "senha123")
-        rows = db.query("SELECT password_hash FROM users")
+        rows = db.query("SELECT password_hash FROM pessoas")
         assert len(rows) == 1
         stored = rows[0]["password_hash"]
         assert stored != "senha123" and ":" in stored
@@ -1867,11 +1867,11 @@ class TestPapelFamilia:
         from storage.database import Database as _Db
         db = _Db(tmp_path / "antigo.db")
         db.execute(
-            "CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, "
+            "CREATE TABLE pessoas (id INTEGER PRIMARY KEY, username TEXT, "
             "email TEXT, password_hash TEXT, api_key TEXT, created_at REAL)"
         )
         db.execute(
-            "INSERT INTO users (username, email, password_hash, api_key, "
+            "INSERT INTO pessoas (username, email, password_hash, api_key, "
             "created_at) VALUES ('velho', 'v@x.com', 'h', 'od_k', 1.0)"
         )
         store = UserStore(db)  # __init__ roda a migração idempotente
