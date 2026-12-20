@@ -12,6 +12,22 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.11] — `biblia.autor` analisada (2026-12-20, 76ª parte)
+
+**Origem:** dono: *"sim"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código e sem alterar o banco.
+
+- `biblia.autor`: 1 linha — `aut_id=1`, `aut_nome="Desconhecido"`. Colunas
+  `aut_id` smallint identidade PK e `aut_nome` varchar(50) NOT NULL UNIQUE.
+- Sem chave estrangeira no schema `biblia`; a ligação com `biblia.livros`
+  existe só pelo valor de `liv_aut_id`, e os 76 livros apontam para o id 1
+  (autor genérico "Desconhecido").
+- Para a versão 14: `autor` é referência de pesquisa — a tabela precisa
+  receber os autores reais (um por linha) e os livros precisam apontar para
+  eles; hoje todos são "Desconhecido".
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §8 (Tabela 6) e §1, sessão,
+  transcrição e atribuições.
+
 ## [1.49.10] — `biblia.testamentos` analisada (2026-12-20, 75ª parte)
 
 **Origem:** dono: *"sim, siga"*. Autor **Freebuff (Buffy)**. Sem mudança de

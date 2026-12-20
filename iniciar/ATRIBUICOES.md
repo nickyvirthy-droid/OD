@@ -8805,3 +8805,11 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Feito:** `biblia.testamentos` tem 2 linhas (1 Antigo Testamento, 2 Novo Testamento), `tes_id` smallint identidade PK e `tes_nome` varchar(30) NOT NULL; sem FK em todo o schema `biblia`; `livros.liv_tes_id` 49 (1) e 27 (2) batem. Nada alterado no banco.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§7 e §1), `docs/CHANGELOG.md` ([1.49.10]), `iniciar/session.json`, transcrição (75ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `biblia.autor`.
+
+## 76ª parte — `biblia.autor` analisada (2026-12-20, 14h15)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** "sim".
+- **Feito:** `biblia.autor` tem 1 linha (1 = "Desconhecido"), `aut_id` smallint identidade PK e `aut_nome` varchar(50) NOT NULL UNIQUE; sem FK no schema `biblia`; os 76 livros têm `liv_aut_id=1` (autor genérico). Nenhum autor real cadastrado. Nada alterado no banco.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§8 e §1), `docs/CHANGELOG.md` ([1.49.11]), `iniciar/session.json`, transcrição (76ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `biblia.grupo`.

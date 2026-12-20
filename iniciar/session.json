@@ -1,4 +1,12 @@
 {
+  "biblia_autor_2026_12_20": {
+    "updated_at": "2026-12-20T14:15:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'sim' (proxima tabela da ordem: biblia.autor).",
+    "feito": "SQL: biblia.autor tem 1 linha (aut_id=1, aut_nome='Desconhecido'), colunas aut_id smallint identidade PK e aut_nome varchar(50) NOT NULL UNIQUE (autor_aut_nome_key). Sem FK em todo o schema biblia; em biblia.livros os 76 livros tem liv_aut_id=1 (todos apontam para Desconhecido). Nenhum autor real cadastrado. Nada alterado no banco.",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §8 (Tabela 6) e §1, CHANGELOG [1.49.11] (76a parte), sessao, transcricao, ATRIBUICOES, txt.txt.",
+    "proximo": "biblia.grupo (proxima da ordem)."
+  },
   "biblia_testamentos_2026_12_20": {
     "updated_at": "2026-12-20T14:00:00-03:00",
     "autor": "Freebuff (Buffy)",

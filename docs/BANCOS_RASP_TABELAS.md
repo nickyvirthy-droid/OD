@@ -45,7 +45,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
 1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
 2. `pessoal.principal` — analisada; credenciais limpas em 19/12 e **unida com `public.users` e `public.pessoas` em `public.pessoas`** em 20/12 (originais em backup, fora do banco)
-3. `biblia`: `versoes` (analisada), `livros` (analisada), `testamentos` (analisada), `autor`, `grupo`, `estudo`, `versiculos` (próxima: `biblia.autor`)
+3. `biblia`: `versoes` (analisada), `livros` (analisada), `testamentos` (analisada), `autor` (analisada), `grupo`, `estudo`, `versiculos` (próxima: `biblia.grupo`)
 4. `estacao.dados`
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
@@ -470,3 +470,28 @@ PK) e `tes_nome` varchar(30). Só a PK; `tes_nome` não é único.
 - Para a **versão 14** e o `Omega Drakon`: é um dicionário fixo de 2 linhas;
   não precisa de campo novo. Nada foi alterado. Próxima tabela:
   `biblia.autor`.
+
+---
+
+## 8. Tabela 6 — `biblia.autor` (20/12/2026)
+
+**Estrutura:** 2 colunas, ambas NOT NULL: `aut_id` smallint (identidade,
+PK `autor_pkey`) e `aut_nome` varchar(50) (UNIQUE `autor_aut_nome_key`).
+
+| id | Nome de autor |
+|---:|---|
+| 1 | Desconhecido |
+
+- **1 linha**, sem vazio e sem duplicata.
+- **Sem chave estrangeira** ligando `biblia.livros.liv_aut_id` a
+  `biblia.autor.aut_id` (confirmado em `pg_constraint`: o schema `biblia`
+  tem só 7 PK e 4 UNIQUE, nenhuma FK). A ligação existe só pelo valor: os
+  **76 livros** têm `liv_aut_id=1` — todos apontam para "Desconhecido".
+- **Só um autor genérico:** a tabela não guarda nenhum autor real (Moisés,
+  Paulo, João etc.). O campo `liv_aut_id` em `biblia.livros` é um único
+  valor para todos os livros.
+- **Para a versão 14:** `autor` é uma referência de pesquisa — cada livro
+  deve ter seu autor preenchido, e a tabela precisa receber os autores
+  reais (um por linha) ou o campo vira "Desconhecido" em todos. Também é
+  possível que alguns livros tenham mais de um autor (ex.: Salmos).
+  Nada foi alterado no banco. Próxima tabela: `biblia.grupo`.

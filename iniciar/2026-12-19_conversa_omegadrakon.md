@@ -530,3 +530,12 @@ então o vigia do servidor.
 - **Provas:** `psql` (`\d`, linhas, `pg_constraint`, contagem de livros por testamento).
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§7 Tabela 5, §1), `docs/CHANGELOG.md` ([1.49.10]), `iniciar/session.json` (`biblia_testamentos_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `biblia.autor`.
+
+## 76ª parte — `biblia.autor` analisada (2026-12-20, 14h15)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"sim"*.
+- **Feito:** SQL: `biblia.autor` tem 1 linha (`aut_id` 1 = "Desconhecido"), colunas `aut_id` smallint identidade PK e `aut_nome` varchar(50) NOT NULL UNIQUE (`autor_aut_nome_key`). Confirmado em `pg_constraint`: o schema `biblia` não tem nenhuma chave estrangeira (só 7 PK e 4 UNIQUE). Em `biblia.livros`, os 76 livros têm `liv_aut_id=1` — todos apontam para "Desconhecido". Nenhum autor real cadastrado. Nada alterado no banco.
+- **Provas:** `psql` (`\d`, linhas, `pg_constraint`, contagem de `livros.liv_aut_id`).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§8 Tabela 6, §1), `docs/CHANGELOG.md` ([1.49.11]), `iniciar/session.json` (`biblia_autor_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `biblia.grupo`.
