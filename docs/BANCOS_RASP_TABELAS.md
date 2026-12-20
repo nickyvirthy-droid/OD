@@ -45,7 +45,7 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
 1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
 2. `pessoal.principal` — analisada; credenciais limpas em 19/12 e **unida com `public.users` e `public.pessoas` em `public.pessoas`** em 20/12 (originais em backup, fora do banco)
-3. `biblia`: `versoes` (analisada), `livros`, `testamentos`, `autor`, `grupo`, `estudo`, `versiculos` (próxima: `biblia.livros`)
+3. `biblia`: `versoes` (analisada), `livros` (analisada), `testamentos`, `autor`, `grupo`, `estudo`, `versiculos` (próxima: `biblia.testamentos`)
 4. `estacao.dados`
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
@@ -363,3 +363,86 @@ de cadastro) e III e IV Macabeus (grupo 9). Todos com `liv_tes_id=1`
 (Antigo Testamento) e `liv_posicao` espalhada (40 a 232). Nenhuma das 13
 traduções tem versículo desses 10 (todas são do cânon protestante, 66
 livros).
+
+---
+
+## 6. Tabela 4 — `biblia.livros` (20/12/2026)
+
+**Estrutura:** 12 colunas, todas obrigatórias (NOT NULL):
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `liv_id` | smallint | identidade, PK |
+| `liv_tes_id` | smallint | testamento: 1 = Antigo (49 livros), 2 = Novo (27) |
+| `liv_posicao` | smallint | posição dentro do testamento; único por (testamento, posição) |
+| `liv_grp_id` | smallint | grupo (1 a 11; ver `biblia.grupo`) |
+| `liv_aut_id` | smallint | autor; **todos os 76 = 1** ("Desconhecido"), campo sem uso |
+| `liv_nome` | varchar(100) | único no banco |
+| `liv_abreviado` | varchar(4) | 2 a 3 letras minúsculas, todos únicos |
+| `liv_capitulos` | varchar(5) | **texto**, não número; vazio em 2 livros |
+| `liv_data` | varchar(20) | texto livre (ex.: "1688 a.C.", "séculos II ou I a.C.") |
+| `liv_assunto` | varchar(255) | texto |
+| `liv_tema` | text | texto |
+| `liv_proposito` | text | texto |
+
+Só há PK e dois UNIQUE (`liv_nome`; `liv_tes_id` + `liv_posicao`). **Não há
+chave estrangeira declarada** (nem para `testamentos`, `grupo` ou `autor`).
+
+**Grupos (11):**
+
+| Grupo | Nome | Testamento | Livros | Posições |
+|---:|---|---:|---:|---|
+| 1 | Pentateuco ou Lei | AT | 6 | 1–5, **40** |
+| 2 | Livros Históricos | AT | 12 | 6–17 |
+| 3 | Livros Sapienciais ou Poéticos | AT | 5 | 18–22 |
+| 4 | Profetas Maiores | AT | 5 | 23–27 |
+| 5 | Profetas Menores | AT | 12 | 28–39 |
+| 6 | Evangelhos (Históricos) | NT | 4 | 1–4 |
+| 7 | Cartas dos Apóstolos | NT | 21 | 6–26 |
+| 8 | Revelações (Proféticos) | NT | 1 | 27 |
+| 9 | Históricos Apócrifos | AT | 6 | 171, 172, 181–184 |
+| 10 | Sapienciais Apócrifos | AT | 2 | 231–232 |
+| 11 | Proféticos Apócrifos | AT | 1 | 126 |
+
+- **Atos (`liv_id=44`) está no grupo 2** (Históricos) com posição NT 5 —
+  a faixa 6–26 das Cartas começa depois de Atos. É coerente.
+- **Posições:** no NT vão de 1 a 27 sem buraco. No AT, o cânon ocupa 1 a 39;
+  os 10 deuterocanônicos estão fora da faixa (40, 126, 171–172, 181–184,
+  231–232), com buracos grandes (41–125, 127–170, 173–180, 185–230). As
+  posições parecem seguir uma ordem católica planejada (os apócrifos
+  intercalados), mas a ordem não foi preenchida por completo.
+- **A Oração de Manassés (`liv_id=74`) está no grupo 1 (Pentateuco)** e na
+  posição 40 — os outros 9 deuterocanônicos estão nos grupos 9, 10 e 11.
+  Provável erro de cadastro.
+- **`liv_capitulos` bate com os versículos** nos 66 livros com texto (mesmo
+  nº de capítulos; 0 divergências). Os 8 deuterocanônicos com capítulo
+  informado (Tobias 14, Judite 16, I Macabeus 16, II Macabeus 15, Sabedoria
+  19, Eclesiástico 51, Baruc 6, Oração de Manassés 1) não têm versículo.
+  **III e IV Macabeus (`liv_id` 75 e 76) têm `liv_capitulos` vazio.**
+- **Nomes:** 7 têm nomes alternativos separados por `;` (Atos; Cântico dos
+  Cânticos; Lamentações; Oração de Manassés; Baruc; Sabedoria; Eclesiástico).
+  Nenhum nome vazio, repetido ou com espaço sobrando.
+- **Ordem dos ids:** 1–66 são o cânon (AT 1–39, NT 40–66); 67–76 são os
+  deuterocanônicos inseridos depois, fora da ordem das posições.
+
+**Os campos de pesquisa (`liv_data`, `liv_assunto`, `liv_tema`,
+`liv_proposito`):**
+
+- As quatro colunas existem e são NOT NULL nos **76** livros, mas estão
+  **vazias em 65** (texto vazio `''`, não NULL).
+- **Preenchidos em 11 livros:** Gênesis (id 1; data e assunto) e os 10
+  deuterocanônicos (ids 67–76; os 4 campos), inclusive os que não têm
+  versículo.
+- **Novo Testamento:** 0 preenchidos (27 vazios). No Antigo Testamento:
+  11 de 49 preenchidos.
+- Exemplo de `liv_data`: "1688 a.C." (Gênesis), "200 a.C." (Tobias),
+  "séculos II ou I a.C." (Oração de Manassés) — é texto livre, não data.
+- `liv_assunto` do Gênesis funciona como palavras-chave: "Livro do Começo,
+  Criação, Queda, Dois Dilúvios, Quatro Dispensações, Oito Promessas,
+  Patriarcas, 2371 Anos".
+
+**O que isso diz:** o cadastro já tem o desenho que o dono descreveu — uma
+tabela só para todos os livros, com 4 campos de referência de pesquisa que
+só alguns livros usam. Para a **versão 14**, todos os 76 livros devem ter os
+4 campos preenchidos (sem vazio). Nada foi alterado. Próxima tabela:
+`biblia.testamentos`.

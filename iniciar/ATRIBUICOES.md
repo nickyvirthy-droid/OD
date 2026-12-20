@@ -8789,3 +8789,11 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Pedido do dono:** fotos enviadas para `analise/`; mover `analise` para a raiz, fora do sistema ("não faz parte de OD, é a pasta de absorção"); não mexer nas 13 versões, só completar a 14.
 - **Feito:** `analise/` movida para `/home/alex/analise` com as 3 fotos (10,8 MB); `iniciar/RULES.md` regras 17 e 22 atualizadas; fotos analisadas (índice temático ~35 assuntos; índice doutrinário numerado seções 5–13; página de bíblia de estudo com notas e comentário por versículo) — estrutura registrada em `docs/BANCOS_RASP_TABELAS.md` §5 sem copiar conteúdo.
 - **Estado:** fotos intactas em `/home/alex/analise`; aguardando decisão do dono sobre arquivar as fotos e o desenho dos campos da versão 14.
+
+## 74ª parte — Fotos apagadas e `biblia.livros` analisada (2026-12-20, 13h45)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** apagar as fotos ("eram só pra orientação dos serviços") e prosseguir.
+- **Feito:** fotos apagadas de `/home/alex/analise` (pasta vazia). Análise de `biblia.livros` por SQL: 76 livros (49 AT, 27 NT), 11 grupos, posições com buracos no AT (deuterocanônicos em 40, 126, 171–172, 181–184, 231–232), `liv_capitulos` bate com os versículos (vazio em III/IV Macabeus), autor único "Desconhecido", 7 nomes com alternativos, sem FK; os 4 campos de pesquisa estão vazios em 65 de 76 (só Gênesis e os 10 deuterocanônicos têm); Oração de Manassés no grupo 1 (provável engano). Nada alterado no banco.
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§6 e §1), `docs/BANCOS_RASP_ANALISE.md` (§2.1), `docs/CHANGELOG.md` ([1.49.9]), `iniciar/session.json`, transcrição (74ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Próxima: `biblia.testamentos`.

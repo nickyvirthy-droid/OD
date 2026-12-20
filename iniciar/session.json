@@ -1,4 +1,12 @@
 {
+  "biblia_livros_2026_12_20": {
+    "updated_at": "2026-12-20T13:45:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'as fotos eram so pra orientacao dos servicos, pode apagar. pode prosseguir' (apagar fotos e seguir para biblia.livros).",
+    "feito": "3 fotos apagadas de /home/alex/analise (pasta vazia) e copias reduzidas de /tmp removidas. Analise biblia.livros por SQL: 76 linhas, 12 colunas NOT NULL; 49 AT e 27 NT; 11 grupos; liv_posicao 1-39 continuo no AT + deuterocanonicos em 40, 126, 171-172, 181-184, 231-232 (buracos); NT 1-27 continuo; liv_capitulos texto (varchar 5), bate com versiculos nos 66 usados, vazio em III e IV Macabeus (75/76); 7 nomes com alternativos por ';'; liv_aut_id todos 1 (Desconhecido); sem FK declarada; 4 campos de pesquisa (liv_data, liv_assunto, liv_tema, liv_proposito) NOT NULL mas vazios em 65 de 76 — preenchidos so em Genesis (data+assunto) e nos 10 deuterocanonicos (4 campos); Oracao de Manasses no grupo 1 (Pentateuco) posicao 40 (provavel engano). Nada alterado no banco.",
+    "registro": "docs/BANCOS_RASP_TABELAS.md §6 (Tabela 4) e §1, docs/BANCOS_RASP_ANALISE.md §2.1, CHANGELOG [1.49.9] (74a parte), sessao, transcricao (74a parte), ATRIBUICOES, txt.txt.",
+    "proximo": "biblia.testamentos (proxima da ordem)."
+  },
   "analise_pasta_raiz_fotos_biblias_2026_12_20": {
     "updated_at": "2026-12-20T13:30:00-03:00",
     "autor": "Freebuff (Buffy)",

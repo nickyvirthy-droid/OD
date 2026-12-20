@@ -12,6 +12,28 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.9] — `biblia.livros` analisada; fotos apagadas (2026-12-20, 74ª parte)
+
+**Origem:** dono: *"as fotos eram só pra orientação dos serviços, pode apagar.
+Pode prosseguir"*. Autor **Freebuff (Buffy)**. Sem mudança de código e sem
+alterar o banco.
+
+- **Fotos:** as 3 fotos de `/home/alex/analise` foram apagadas; a pasta ficou
+  vazia.
+- **`biblia.livros`:** 76 linhas, 12 colunas NOT NULL; 49 AT e 27 NT; 11
+  grupos; posições 1–39 contínuas no AT e 1–27 no NT, com os 10
+  deuterocanônicos fora da faixa (40, 126, 171–172, 181–184, 231–232);
+  `liv_capitulos` é texto e bate com os versículos nos 66 livros usados
+  (vazio em III e IV Macabeus); 7 nomes com alternativos por `;`; autor único
+  (id 1, "Desconhecido"); sem chave estrangeira; Oração de Manassés no grupo
+  1 (Pentateuco), provável engano.
+- **Campos de pesquisa:** `liv_data`, `liv_assunto`, `liv_tema` e
+  `liv_proposito` existem em todos, mas estão vazios em **65 de 76** — só
+  Gênesis (data e assunto) e os 10 deuterocanônicos (4 campos) têm texto.
+  É o desenho que o dono descreveu: campos que só alguns livros usam.
+- **Docs:** `docs/BANCOS_RASP_TABELAS.md` §6 (Tabela 4) e §1,
+  `docs/BANCOS_RASP_ANALISE.md` §2.1, sessão, transcrição e atribuições.
+
 ## [1.49.8] — Mapa da versão 14 `Omega Drakon` (2026-12-20, 73ª parte)
 
 **Origem:** dono: *"pode mapear"* (a versão 14 da Bíblia, dele). Autor

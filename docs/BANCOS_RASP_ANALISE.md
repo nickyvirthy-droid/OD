@@ -34,8 +34,12 @@
 > linhas — 13 traduções completas (66 livros, ~31.102–31.105 versículos) e a
 > versão **Omega Drakon vazia**; os 794 textos vazios estão em 2 versões
 > (793 na NTLH id 5, 1 na NVT id 7) e os 2 duplicados na Basic English
-> id 11; 10 livros cadastrados (deuterocanônicos) não têm versículo. Ver
-> `docs/BANCOS_RASP_TABELAS.md` §5.
+> id 11; 10 livros cadastrados (deuterocanônicos) não têm versículo.
+> `biblia.livros` tem 76 livros (49 AT, 27 NT), 11 grupos, posições com
+> buracos no AT (deuterocanônicos fora da faixa 1–39) e 4 campos de pesquisa
+> (`liv_data`, `liv_assunto`, `liv_tema`, `liv_proposito`) vazios em 65 de
+> 76 (só Gênesis e os 10 deuterocanônicos). Ver
+> `docs/BANCOS_RASP_TABELAS.md` §5 e §6.
 - **404.351 versículos**, **13 traduções com texto** (Almeida nas 6 versões,
   NVI, NVT, KJA, Basic English, NIV, ASV, Almeida Recebida, Almeida Antiga),
   todas com 66 livros e até 150 capítulos.
