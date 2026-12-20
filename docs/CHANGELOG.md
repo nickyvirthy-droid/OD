@@ -12,6 +12,30 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.14] — `biblia.versiculos` analisada e schema `biblia` fechado (2026-12-20, 79ª parte)
+
+**Origem:** dono: *"siga até o terminho de bíblia"*. Autor **Freebuff
+(Buffy)**. Sem mudança de código e sem alterar o banco.
+
+- `biblia.versiculos`: **404.351 linhas** (corrige a estimativa 404.494) em
+  13 versões (1.189 capítulos e 66 livros cada), 31.108 referências
+  distintas; 6 colunas NOT NULL, `ver_id` identidade PK; só PK, sem FK nem
+  UNIQUE; 77 MB. Versão 14 (`Omega Drakon`) com 0 linhas.
+- Integridade: 0 órfãos; `livros.liv_capitulos` bate em 66/66; 0 buracos de
+  capítulo; só 1 capítulo fora do contínuo (NVT, Salmos 95: 12 versículos,
+  máximo 95); 2 duplicatas (Basic English: Salmos 76:1 e João 1:38); 794
+  vazios (NTLH 793, NVT 1); 24.504 linhas com tags HTML, 10.433 com quebra
+  de linha, 24.586 com espaço nas bordas; 8 referências ausentes em algumas
+  versões; 8 livros variam de total entre versões.
+- **Schema `biblia` fechado (7/7 tabelas):** `autor`, `grupo`,
+  `testamentos`, `estudo`, `livros`, `versiculos`, `versoes`. Nenhuma FK;
+  todas as ligações por valor conferidas e 100% íntegras. Faltam para a
+  versão 14: autores reais, 4 campos de pesquisa em 65 livros, texto de
+  estudo, versículo da versão 14 e estrutura para índices/notas.
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §11 (Tabela 9), §12 (fechamento), §1;
+  `docs/BANCOS_RASP_ANALISE.md` §2.1 e panorama; sessão, transcrição e
+  atribuições. Próxima da ordem: `estacao.dados`.
+
 ## [1.49.13] — `biblia.estudo` analisada (2026-12-20, 78ª parte)
 
 **Origem:** dono: *"segue"*. Autor **Freebuff (Buffy)**. Sem mudança de

@@ -8829,3 +8829,12 @@ HD e `/mnt/backups` está vazio. Chave `hd_backups_desmontada_2026_12_14` em
 - **Feito:** `biblia.estudo` tem 39 linhas, todas de Gênesis (livro 1), capítulos 1–18, sem duplicatas; os 39 versículos existem em `biblia.versiculos`; `est_id` identidade PK e demais colunas NOT NULL (`est_titulo` varchar(255), `est_estudo` text); sem FK; `est_estudo` está vazio nas 39 linhas (só há títulos); sem coluna de versão. Nada alterado no banco.
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§10 e §1), `docs/CHANGELOG.md` ([1.49.13]), `iniciar/session.json`, transcrição (78ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `biblia.versiculos`.
+
+## 79ª parte — `biblia.versiculos` analisada e schema `biblia` fechado (2026-12-20, 14h15)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"siga até o terminho de bíblia"*; observou que os bancos não têm chaves, mas as tabelas estão relacionadas por valor (trabalho que ele estava fazendo sozinho).
+- **Feito:** `biblia.versiculos` tem **404.351 linhas** (corrige a estimativa 404.494), 13 versões (ids 1–13; a 14 `Omega Drakon` com 0 linhas), 66 livros, 1.189 capítulos por versão, 31.108 referências distintas; 6 colunas NOT NULL (`ver_id` integer identidade PK, `ver_vrs_id`/`ver_liv_id`/`ver_capitulo`/`ver_versiculo` smallint, `ver_texto` text); só PK, sem FK nem UNIQUE; 77 MB. 0 órfãos; `livros.liv_capitulos` bate em 66/66; 0 buracos de capítulo; só 1 capítulo fora do contínuo (NVT, Salmos 95: 12 versículos, máximo 95); 2 duplicatas (Basic English: Salmos 76:1 e João 1:38); 794 vazios (NTLH 793, NVT 1); 24.504 linhas com tags HTML, 10.433 com quebra de linha, 24.586 com espaço nas bordas; 8 referências ausentes em algumas versões; 8 livros variam de total entre versões. **Schema `biblia` fechado:** 7/7 tabelas analisadas, nenhuma FK, todas as ligações por valor conferidas e 100% íntegras (§12). Nada alterado no banco; conteúdo dos textos não copiado.
+- **Provas:** `psql` (`\d`, contagens por versão/livro/capítulo, tamanhos, duplicatas, numeração, tags/entidades por contagem, `pg_constraint`).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§11 Tabela 9, §12 fechamento, §1), `docs/BANCOS_RASP_ANALISE.md` (panorama e §2.1), `docs/CHANGELOG.md` ([1.49.14]), `iniciar/session.json` (`biblia_versiculos_2026_12_20`), transcrição (79ª parte), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Schema `biblia` fechado. Próxima da ordem: `estacao.dados`.

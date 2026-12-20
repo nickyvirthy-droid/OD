@@ -16,7 +16,7 @@
 
 | Schema | Tabelas | Com dados | Linhas | O que é |
 |---|---:|---:|---:|---|
-| `biblia` | 7 | 7 | 404.494 | Bíblia em 13 traduções + cadastro de livros/estudos |
+| `biblia` | 7 | 7 | 404.351 | Bíblia em 13 traduções + cadastro de livros/estudos |
 | `estacao` | 1 | 1 | 14.497 | leituras de temperatura/umidade de um sensor "Uno" |
 | `computador` | 1 | 1 | 2.457 | testes de velocidade de internet (2021) |
 | `auxiliar` | 50 | 50 | 253 | dicionários de tipos/domínio (sexo, estado, cidade, cores, etc.) |
@@ -39,7 +39,13 @@
 > buracos no AT (deuterocanônicos fora da faixa 1–39) e 4 campos de pesquisa
 > (`liv_data`, `liv_assunto`, `liv_tema`, `liv_proposito`) vazios em 65 de
 > 76 (só Gênesis e os 10 deuterocanônicos). Ver
-> `docs/BANCOS_RASP_TABELAS.md` §5 e §6.
+> `docs/BANCOS_RASP_TABELAS.md` §5 e §6. **Schema fechado em 20/12 (7/7
+> tabelas, 79ª parte):** `biblia.versiculos` tem 404.351 linhas (o número
+> 404.494 era estimativa) em 13 versões (66 livros, 1.189 capítulos cada),
+> 24.504 linhas com tags HTML, 10.433 com quebra de linha, 24.586 com espaço
+> nas bordas, 2 duplicatas na Basic English; ligações só por valor, 0 FK,
+> 0 órfãos. Fechamento e pendências da versão 14 em
+> `docs/BANCOS_RASP_TABELAS.md` §11 e §12.
 - **404.351 versículos**, **13 traduções com texto** (Almeida nas 6 versões,
   NVI, NVT, KJA, Basic English, NIV, ASV, Almeida Recebida, Almeida Antiga),
   todas com 66 livros e até 150 capítulos.

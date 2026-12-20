@@ -557,3 +557,12 @@ então o vigia do servidor.
 - **Provas:** `psql` (`\d`, contagens por capítulo, tamanhos, duplicatas, existência dos versículos, `pg_constraint`).
 - **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§10 Tabela 8, §1), `docs/CHANGELOG.md` ([1.49.13]), `iniciar/session.json` (`biblia_estudo_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
 - **Estado:** entregue. Próxima: `biblia.versiculos`.
+
+## 79ª parte — `biblia.versiculos` analisada e schema `biblia` fechado (2026-12-20, 14h15)
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"siga até o terminho de bíblia"*; observou que os bancos não têm chaves, mas as tabelas estão relacionadas por valor — trabalho que ele estava fazendo sozinho.
+- **Feito:** SQL: `biblia.versiculos` tem **404.351 linhas** (o número 404.494 era estimativa), 13 versões (ids 1–13; versão 14 com 0 linhas), 66 livros, 1.189 capítulos por versão (15.457 pares versão+livro+capítulo), 31.108 referências distintas. 6 colunas NOT NULL: `ver_id` integer identidade PK, `ver_vrs_id`/`ver_liv_id`/`ver_capitulo`/`ver_versiculo` smallint, `ver_texto` text; só PK, sem FK nem UNIQUE; sequência em 404.351; 77 MB (68 MB tabela + 8,9 MB índice). 0 órfãos; `livros.liv_capitulos` bate em 66/66; 0 buracos de capítulo; só 1 capítulo não contínuo (NVT, Salmos 95: 12 versículos, mínimo 1, máximo 95); 2 duplicatas (Basic English: Salmos 76:1 e João 1:38). Textos: mín 0, máx 1.562 (NTLH), mediana 118; 794 vazios (NTLH 793, NVT 1); 24.504 linhas em 7 versões com tags HTML (`<J>`, `<em>`, `<i>`, `<n>`, `<br>`, casos isolados); 140+ entidades e 6 numéricas; 10.433 linhas com quebra de linha; 24.586 com espaço nas bordas. 8 referências aparecem em menos de 13 versões; 8 livros variam de total entre versões. **Fechamento do schema `biblia`:** 7/7 tabelas analisadas; nenhuma FK; ligações por valor 100% íntegras (`livros`→`autor`/`grupo`/`testamentos`, `versiculos`→`versoes`/`livros`, `estudo`→`versiculos`, `liv_capitulos`→capítulos reais). Faltam para a versão 14: autores reais, 4 campos de pesquisa em 65 livros, texto de estudo, versículos da 14 e estrutura para índices/notas. Nada alterado no banco.
+- **Provas:** `psql` (estrutura, contagens, integridade, duplicatas, numeração, marcação por contagem, `pg_constraint`).
+- **Modificados:** `docs/BANCOS_RASP_TABELAS.md` (§11, §12, §1), `docs/BANCOS_RASP_ANALISE.md`, `docs/CHANGELOG.md` ([1.49.14]), `iniciar/session.json` (`biblia_versiculos_2026_12_20`), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue. Schema `biblia` fechado. Próxima: `estacao.dados`.

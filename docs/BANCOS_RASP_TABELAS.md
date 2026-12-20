@@ -45,8 +45,10 @@ tamanho. Tabelas vazias são confirmadas quando o schema delas é alcançado.
 
 1. `nicky.conversa` — analisada; **retirada para backup** por decisão do dono
 2. `pessoal.principal` — analisada; credenciais limpas em 19/12 e **unida com `public.users` e `public.pessoas` em `public.pessoas`** em 20/12 (originais em backup, fora do banco)
-3. `biblia`: `versoes` (analisada), `livros` (analisada), `testamentos` (analisada), `autor` (analisada), `grupo` (analisada), `estudo` (analisada), `versiculos` (próxima: `biblia.versiculos`)
-4. `estacao.dados`
+3. `biblia` — **fechado em 20/12** (7 de 7 tabelas): `versoes`, `livros`,
+   `testamentos`, `autor`, `grupo`, `estudo` e `versiculos` (analisadas; ver
+   §11 e o fechamento do schema em §12)
+4. `estacao.dados` (próxima)
 5. `computador.internet`
 6. `exames`: `Hemograma`, `Sangue`, `UrinaT1`
 7. `juridico`: `firma`, `anexo`, `contatoout`, `contatos`, `fone`, `observacoes`
@@ -334,7 +336,7 @@ Nada foi alterado.
 - **Schema `biblia` completo (7 tabelas):** `autor` (1: Desconhecido),
   `grupo` (11, com 3 de apócrifos), `testamentos` (2), `estudo` (39 linhas,
   todas de Gênesis, sem coluna de versão), `livros` (76), `versiculos`
-  (404.494) e `versoes` (14).
+  (404.351; o número 404.494 era estimativa e foi corrigido na §11) e `versoes` (14).
 - **Onde podem estar os "campos a mais":** o site PHP antigo gravava por
   versículo em tabelas por livro com as colunas `capitulo`, `versiculo`,
   `texto`, `titulo`, `assunto`, `estudo` e `capver`
@@ -565,3 +567,136 @@ Só a PK; sem UNIQUE; nenhuma FK (o schema `biblia` tem só 7 PK e 4 UNIQUE).
   menos do que existir). A ligação com o versículo é por valor (o schema
   não tem FK). Nada foi alterado no banco. Próxima tabela:
   `biblia.versiculos`.
+
+---
+
+## 11. Tabela 9 — `biblia.versiculos` (20/12/2026)
+
+**Estrutura:** 6 colunas, todas NOT NULL: `ver_id` integer (identidade, PK
+`versiculos_pkey`), `ver_vrs_id` smallint, `ver_liv_id` smallint,
+`ver_capitulo` smallint, `ver_versiculo` smallint e `ver_texto` text. Só a
+PK; sem UNIQUE; nenhuma FK (o schema `biblia` tem 7 PK e 4 UNIQUE, nenhuma
+FK). Sequência `biblia.versiculos_ver_id_seq` em 404.351 (igual ao maior
+`ver_id`). Tamanho: 77 MB no total (68 MB da tabela + 8,9 MB do índice).
+
+**Números gerais:** **404.351 linhas** (o número 404.494 usado antes era
+estimativa; o exato é 404.351), em **13 versões** (ids 1–13), **66 livros**,
+**1.189 capítulos por versão** (15.457 pares versão+livro+capítulo) e
+**31.108 referências distintas** (livro+capítulo+versículo).
+
+| id | Nome | Versículos | Livros | Caps | Vazios | Len. mín–máx | Média |
+|---:|---|---:|---:|---:|---:|---|---:|
+| 1 | 1993 - Almeida Revisada e Atualizada | 31.104 | 66 | 1.189 | 0 | 9–503 | 121,5 |
+| 2 | 1969 - Almeida Revisada e Corrigida | 31.105 | 66 | 1.189 | 0 | 12–498 | 121,8 |
+| 3 | 2009 - Almeida Revisada e Corrigida | 31.105 | 66 | 1.189 | 0 | 11–494 | 122,8 |
+| 4 | 2017 - Nova Almeida Aualizada | 31.105 | 66 | 1.189 | 0 | 9–508 | 126,8 |
+| 5 | 2000 - Nova Tradução na Linguagem de Hoje | 31.103 | 66 | 1.189 | **793** | 0–1.562 | 132,4 |
+| 6 | Nova Versão Internacional | 31.105 | 66 | 1.189 | 0 | 7–485 | 121,5 |
+| 7 | Nova Versão Transformadora | 31.105 | 66 | 1.189 | **1** | 0–483 | 124,3 |
+| 8 | 1848 - Almeida Antiga | 31.102 | 66 | 1.189 | 0 | 12–502 | 125,1 |
+| 9 | Almeida Recebida | 31.102 | 66 | 1.189 | 0 | 12–504 | 122,2 |
+| 10 | King James Atualizada | 31.105 | 66 | 1.189 | 0 | 12–532 | 142,7 |
+| 11 | Basic English Bible | 31.105 | 66 | 1.189 | 0 | 1–504 | 133,3 |
+| 12 | New International Version | 31.102 | 66 | 1.189 | 0 | 5–687 | 128,2 |
+| 13 | American Standard Version | 31.103 | 66 | 1.189 | 0 | 11–508 | 132,7 |
+| 14 | **Omega Drakon** | **0** | 0 | 0 | 0 | — | — |
+
+**Integridade:**
+
+- **0 órfãos:** todos os `ver_liv_id` (1–66) existem em `biblia.livros` e
+  todos os `ver_vrs_id` (1–13) existem em `biblia.versoes`. A versão 14 não
+  tem nenhuma linha.
+- **Capítulos batem com o cadastro:** em 66/66 livros usados,
+  `livros.liv_capitulos` (texto) é igual ao maior capítulo real; todo livro
+  começa no capítulo 1; **0 buracos** de capítulo. Os 10 livros cadastrados
+  sem versículo (deuterocanônicos, ids 67–76) continuam sem linha.
+- **Numeração de versículos:** 15.457 capítulos (versão+livro+capítulo), 0
+  não começam no versículo 1 e **só 1** não é contínuo: a **NVT (id 7),
+  Salmos 95**, tem 12 versículos com mínimo 1 e máximo **95** (é o mesmo
+  ponto do texto vazio e da referência que só existe nessa versão).
+- **Gravação em ordem:** ordenando por `ver_id`, 0 linhas fora da ordem
+  (versão → livro → capítulo → versículo); a carga foi sequencial.
+- **Duplicatas de chave** (versão+livro+capítulo+versículo): 2, ambas na
+  **Basic English Bible (id 11)** — Salmos 76:1 (dois textos, 62 e 78
+  caracteres) e João 1:38 (um de 168 e um de 1 caractere). Já apontadas
+  na §5; não há índice único para impedir.
+
+**Textos:**
+
+- **Comprimento:** mín 0, máx 1.562 (NTLH), mediana 118. **794 vazios**
+  (texto de 0 caracteres; a coluna é NOT NULL): 793 na NTLH (id 5) e 1 na
+  NVT (id 7, Salmos 95:95). **0 só com espaços**, **0 nulos**. 841 linhas
+  com menos de 10 caracteres (794 vazios + 47 curtas) e 5 com mais de
+  1.000. 24.586 linhas têm espaço nas bordas (espaço sobrando no começo ou
+  no fim).
+- **Marcação dentro do texto:** 24.504 linhas (em 7 versões: 1, 3, 4, 5,
+  8, 10 e 12) têm tags HTML — `<J>`/`</J>` (12.867 pares, versões 1, 3, 4,
+  5 e 12), `<em>`/`</em>` (9.365, versão 8), `<i>`/`</i>` (5.356, versões 10
+  e 12), `<n>`/`</n>` (2.679, versão 12), `<br>` (263, versão 12), e casos
+  isolados `<h4>` (1, versão 12) e `<A>`/`<Escrita>` (6 cada, versão 8).
+  Entidades HTML: `&gt;` 138, `&lt;` 138, `&#8211;` 6, `&#8194;` 3,
+  `&nbsp;` 2. Quebras de linha: 10.433 linhas (NTLH 10.405, KJA 27, NVI 1).
+- **Entre versões:** **31.100 referências** aparecem nas 13 versões; **8
+  referências** aparecem em menos versões (tabela abaixo). Por livro, **8
+  livros** variam de total (correção da §5, que citava 5): Juízes 618–619,
+  I Samuel 810–811, I Reis 816–817, Salmos 2.461–2.462, João 878–880,
+  II Coríntios 256–257, III João 14–15, Apocalipse 404–405.
+
+| Livro | Cap:Vers | Em versões | Quais (ids) |
+|---|---:|---:|---|
+| Juízes | 5:32 | 3 | 2, 3, 10 |
+| I Samuel | 20:43 | 6 | 1, 2, 3, 4, 6, 10 |
+| I Reis | 22:54 | 5 | 1, 2, 3, 4, 5 |
+| Salmos | 95:95 | 1 | 7 (NVT) |
+| João | 7:53 | 12 | todas menos 5 |
+| II Coríntios | 13:14 | 8 | 6, 7, 8, 9, 10, 11, 12, 13 |
+| III João | 1:15 | 10 | 1, 2, 3, 4, 5, 6, 7, 10, 11, 13 |
+| Apocalipse | 12:18 | 4 | 4, 5, 6, 7 |
+
+**Para a versão 14:** `biblia.versiculos` é a única tabela de texto; hoje
+nenhuma linha tem `ver_vrs_id=14`. A versão 14 entra na mesma tabela, com
+as mesmas 6 colunas. O banco não tem FK nem UNIQUE: a ligação com versão e
+livro é só por valor, e a chave (versão+livro+capítulo+versículo) não é
+protegida — já existem 2 duplicadas na id 11. Ao absorver a versão 14,
+decidir (a) se cria índice único na chave (excluindo as 2 duplicadas da id
+11, que não serão tocadas), (b) se limpa as tags/entidades HTML e as
+quebras de linha (24.504 linhas com marcação nas outras versões), (c) se
+corrige os 794 vazios (a id 13 não é mexida; na 14 não deve haver vazio) e
+(d) a numeração do Salmos 95 da NVT. **Nada foi alterado no banco.** As
+13 versões não são tocadas (decisão do dono em 20/12).
+
+---
+
+## 12. Fechamento do schema `biblia` (20/12/2026, 79ª parte)
+
+As 7 tabelas do schema foram analisadas. **O banco não tem nenhuma chave
+estrangeira no schema `biblia`** (só 7 PK e 4 UNIQUE em `pg_constraint`):
+as ligações existem **só pelo valor** e batem 100%:
+
+| Origem | Campo | Aponta para | Situação |
+|---|---|---|---|
+| `livros` (76) | `liv_aut_id` | `autor.aut_id` (1) | 76/76 → id 1 "Desconhecido" (0 autores reais) |
+| `livros` (76) | `liv_grp_id` | `grupo.grp_id` (11) | 76/76 usam os 11 grupos, 0 órfãos |
+| `livros` (76) | `liv_tes_id` | `testamentos.tes_id` (2) | 49 AT (1) e 27 NT (2), 0 órfãos |
+| `versiculos` | `ver_vrs_id` | `versoes.vrs_id` (14) | 13/13 usadas com texto; id 14 vazia |
+| `versiculos` | `ver_liv_id` | `livros.liv_id` (76) | 66/76 usados; 10 deuterocanônicos sem versículo |
+| `estudo` (39) | `est_liv_id`+`est_capitulo`+`est_versiculo` | `versiculos` | 39/39 existem em `versiculos` |
+| `livros` | `liv_capitulos` (texto) | capítulos de `versiculos` | 66/66 batem |
+
+**O que falta no schema para a versão 14 ("sem campos vazios"):**
+
+- `autor`: só 1 linha genérica ("Desconhecido"); os 76 livros apontam para
+  ela. Faltam os autores reais.
+- `livros`: os 4 campos de pesquisa (`liv_data`, `liv_assunto`, `liv_tema`,
+  `liv_proposito`) estão vazios em 65 de 76 livros (só Gênesis e os 10
+  deuterocanônicos têm algo).
+- `estudo`: 39 linhas, só Gênesis 1–18, com `est_estudo` vazio em todas; sem
+  coluna de versão.
+- `versiculos`: versão 14 com 0 linhas; 794 vazios e 2 duplicatas nas 13
+  versões existentes (não serão tocadas).
+- **Não existem no banco** as tabelas/colunas que o site PHP antigo previa
+  por versículo (`titulo`, `assunto`, `estudo`, `capver`) nem tabelas para
+  índice temático, índice doutrinário e notas de rodapé (requisito de §5).
+  Se a versão 14 for absorver isso, será preciso criar estrutura nova.
+
+Nada foi alterado no banco. Próxima da ordem (§1): `estacao.dados`.
