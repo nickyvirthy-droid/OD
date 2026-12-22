@@ -1032,8 +1032,13 @@ revivido.
    > usuário comum, **8** usuário com senha, … **0** master"*. Logo:
    > `pessoas.privilegio` `0`–`9` está **correto** (é a escala, sem
    > domínio) e a tabela **`auxiliar.privilegio` (`0`/`P`/`U`) é que está
-   > errada** — decisão pendente: apagar ou manter guardada. A escala
-   > completa vale para o futuro: 0 master … 9 usuário comum.
+   > errada** — ~~decisão pendente: apagar ou manter guardada~~
+   > **Resolvido pelo dono em 22/12 (1.49.30):** *"apagar
+   > `pessoas.privilegio` e usar `auxiliar.privilegio` no lugar"* — o
+   > domínio foi **recriado com a escala 0–9** (0 Master … 8 Usuário com
+   > senha, 9 Usuário comum; 1–7 `Nível N`) e a coluna legada saiu de
+   > `pessoas` (10 valores preservados no dump); FK
+   > `juridico.firma.responsavel → pessoas(id)` criada na mesma entrega.
 4. **Baixíssimo preenchimento em `pessoas`** (113 linhas): `sexo` 7,
    `situacao` 19, `privilegio` 19, `sangue` 1, `religiao` 1,
    `escolaridade` 1 — os domínios quase não foram usados no cadastro

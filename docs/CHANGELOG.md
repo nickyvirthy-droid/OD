@@ -6,6 +6,56 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.30] — `privilegio` virou domínio 0–9, coluna legada removida e FK `responsavel` criada (2026-12-22, 100ª parte)
+
+**Origem:** dono: *"crie uma nova tabela. analisando os dois o que voce
+consegue fazer"* → opções escolhidas: *"Domínio de privilégios 0–9"* +
+*"apagar pessoas.privilegio e usar auxiliar.privilegio no lugar + criar
+o FK"*. Autor **OpenCode (MiMo)**. **Mudanças no banco (com ordem do
+dono) + bump `1.49.30`.**
+
+- **Medido antes:** `auxiliar.privilegio` era a **tabela legada errada**
+  (`0`/`P`/`U`, decisão registrada na 94ª: a escala correta é a numérica
+  `0`–`9`) e tinha **zero referências** — nem código, nem UI, nem FK
+  apontava para ela. `pessoas.privilegio` (`text`, 10 valores preenchidos
+  de 111, 92 NULL antes da fusão) também **nunca foi lido por código**
+  (grep em `.py`/`.dart`: 0 ocorrências). `juridico.firma`: 1 linha com
+  `responsavel` NULL; tipos `integer` batem com `pessoas.id`.
+- **Nova tabela (ordem: "crie uma nova tabela"):** `auxiliar.privilegio`
+  **recriada como domínio canônico 0–9** — mesmo shape dos irmãos do
+  `auxiliar` (`id varchar PK`, `privilegio varchar NOT NULL UNIQUE`) com
+  as 10 linhas da escala confirmada pelo dono na 94ª: **0 Master, 9
+  Usuário comum, 8 Usuário com senha**, 1–7 `Nível N` (rótulos
+  intermediários não definidos por ele — marcados como nível, sem
+  inventar significado). As 3 linhas `0`/`P`/`U` saíram (dump antes).
+- **`pessoas.privilegio` apagada (ordem: "apagar pessoas.privilegio e
+  usar auxiliar.privilegio no lugar"):** `ALTER TABLE … DROP COLUMN` —
+  o vocabulário passa a viver **só no domínio** (fonte única); a coluna
+  `role` continua sendo o que o auth usa. **10 valores preenchidos
+  preservados** no dump `backups/antes_norm_privilegio_firma_20261222.sql`
+  (115 INSERTs, fora do git) — se o dono quiser valor por pessoa no
+  futuro, basta recriar a coluna como FK para o domínio.
+- **FK `responsavel` criada (ordem: "criar o FK"):**
+  `juridico.firma.responsavel → public.pessoas(id)` — mesmo modelo da
+  `acidente_condutor_fkey` (sem ação); 1 linha, `NULL` → validou sem
+  violação.
+- **Prova viva (banco real):** domínio com as 10 linhas ✓; coluna
+  `pessoas.privilegio` = 0 ✓; `convalidated = true` ✓; **FK bloqueou id
+  inexistente** (`23503`) ✓; `pessoas` 111 linhas / 28 colunas intactas;
+  banco **90 tabelas** (inalterado); dump de segurança antes.
+- **Bump `1.49.30`:** `OD_VERSION` (.env + fallback), pubspec
+  `1.49.30+2097`, `_APP_VERSION_CODE=2097`, badge e card do
+  `site/index.html`, `releases.html` Era 10 → **31 entradas**,
+  contagens **115 → 116**, APK recompilado e republicado.
+- **Testes:** `test_version_policy` + suíte completa ao final da entrega
+  (0 referências a `privilegio`/`firma` em testes — grep medido).
+- **Registros:** `docs/CHANGELOG.md` ([1.49.30]), `docs/README_VERSAO.md`
+  (nota espelho), `docs/BANCOS_RASP_TABELAS.md` (decisão de 20/12
+  marcada como resolvida), `iniciar/session.json`, transcrição 100ª,
+  `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** vocabulário de privilégio normalizado (domínio 0–9 único),
+  coluna legada fora de `pessoas`, FK `responsavel` no ar.
+
 ## [1.49.29] — Duplicatas do chat: causa raiz fechada com idempotência, 59 linhas removidas e `pessoas` fundida (2026-12-22, 99ª parte)
 
 **Origem:** dono: *"1. investigue sim … c> mesmo do 1. 2. pode executar.

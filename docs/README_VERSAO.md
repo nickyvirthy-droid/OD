@@ -7,6 +7,34 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.30] — `privilegio` virou domínio 0–9, coluna legada removida, FK `responsavel` criada (2026-12-22, 100ª parte)
+
+**Origem:** dono: *"crie uma nova tabela. analisando os dois o que voce
+consegue fazer"* → escolheu *"Domínio de privilégios 0–9"* e *"apagar
+pessoas.privilegio e usar auxiliar.privilegio no lugar + criar o FK"*.
+Autor **OpenCode (MiMo)**. **Banco (com ordem do dono) + bump `1.49.30`.**
+
+- **Medido:** `auxiliar.privilegio` legada (`0`/`P`/`U`) e
+  `pessoas.privilegio` (`text`) com **0 referências em código/UI/FK**;
+  escala real confirmada pelo dono na 94ª: **0 master … 8 usuário com
+  senha, 9 usuário comum**.
+- **Nova tabela:** `auxiliar.privilegio` recriada como **domínio 0–9**
+  (shape dos irmãos: `id varchar PK`, `privilegio varchar NOT NULL
+  UNIQUE`) — 10 linhas; 1–7 como `Nível N` (rótulos não definidos por
+  ele, sem inventar).
+- **`pessoas.privilegio` apagada:** vocabulário passa a viver só no
+  domínio (fonte única); **10 valores preservados** no dump
+  `backups/antes_norm_privilegio_firma_20261222.sql` (115 INSERTs) —
+  se ele quiser valor por pessoa no futuro, recria-se como FK.
+- **FK `responsavel`:** `juridico.firma.responsavel → pessoas(id)`
+  (mesmo modelo da `acidente_condutor_fkey`), 1 linha `NULL` → validou.
+- **Prova:** domínio 10 linhas ✓, coluna fora ✓, `convalidated=true` ✓,
+  FK **bloqueou id inexistente (23503)** ✓, `pessoas` 111/28 intacta,
+  banco **90 tabelas**.
+- **Bump `1.49.30`:** pubspec `1.49.30+2097`, `_APP_VERSION_CODE=2097`,
+  badge/card, Era 10 → **31 entradas**, contagens **115 → 116**, APK.
+- **Estado:** domínio 0–9 único; coluna legada fora; FK no ar.
+
 ## [1.49.29] — Duplicatas do chat: causa raiz fechada, 59 linhas removidas, `pessoas` fundida (2026-12-22, 99ª parte)
 
 **Origem:** dono: *"1. investigue sim … c> mesmo do 1. 2. pode executar.

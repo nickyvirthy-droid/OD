@@ -796,3 +796,18 @@ então o vigia do servidor.
 - **Testes:** 3 novos + `test_version_policy` + `test_api::TestAPISite` 14 passed; **suíte completa: 6631 passed, 17 skipped, 0 falhas**.
 - **Registros:** `docs/CHANGELOG.md` ([1.49.29]), `docs/README_VERSAO.md`, `docs/PENDENCIAS.md` (nº 22 **fechada**; abertas 12 → 11), `iniciar/session.json` (`pendencia_22_duplicatas_causa_limpeza_fusao_2026_12_22`), `ATRIBUICOES.md`, `txt.txt`. **Banco alterado (com ordem do dono)** — dumps de backup antes de cada operação.
 - **Estado:** causa fechada com guarda idempotente (od-core reiniciado, pid 3936761); histórico 382 → 323 (0 excedentes); 2 pares de `pessoas` fundidos (113 → 111).
+
+## 100ª parte — `privilegio` virou domínio 0–9, coluna legada removida e FK `responsavel` criada (2026-12-22, 16h05)
+
+- **Autor:** OpenCode (MiMo).
+- **Pedido do dono:** *"crie uma nova tabela. analisando os dois o que voce consegue fazer"* — opções escolhidas: **"Domínio de privilégios 0–9"** + *"apagar `pessoas.privilegio` e usar `auxiliar.privilegio` no lugar + criar o FK"*.
+- **Medido antes (só leitura):** `auxiliar.privilegio` legada (`0`/`P`/`U`, 3 linhas) com **zero referências** (0 em `.py`/`.dart`, 0 UI, 0 FK); `pessoas.privilegio` (`text`, 10 valores de 111) também **nunca lida por código**; escala real = a do dono (94ª): **0 master … 8 usuário com senha, 9 usuário comum**; `juridico.firma` 1 linha `responsavel` NULL, tipos `integer` batem com `pessoas.id`, modelo de FK = `acidente_condutor_fkey`.
+- **Executado (dump antes: `backups/antes_norm_privilegio_firma_20261222.sql`, 115 INSERTs, fora do git):**
+  1. **Nova tabela:** `auxiliar.privilegio` **recriada como domínio canônico 0–9** (shape dos irmãos: `id varchar PK`, `privilegio varchar NOT NULL UNIQUE`) com 10 linhas — **0 Master, 9 Usuário comum, 8 Usuário com senha**, 1–7 `Nível N` (rótulos não definidos por ele, sem inventar significado);
+  2. **`ALTER TABLE public.pessoas DROP COLUMN privilegio`** — vocabulário só no domínio (fonte única); auth usa `role`; **10 valores preservados no dump** (basta recriar a coluna como FK se ele quiser valor por pessoa no futuro);
+  3. **FK `firma_responsavel_fkey`:** `juridico.firma.responsavel → public.pessoas(id)` (mesmo modelo da `acidente_condutor_fkey`).
+- **Prova viva:** domínio 10 linhas ✓; coluna fora (28 colunas, 111 linhas intactas) ✓; `convalidated=true` ✓; **FK bloqueou id inexistente (`23503`)** ✓; firma 1 linha `NULL` ✓; **90 tabelas** inalterado; `od-core` active após o ALTER, `/health` 401 normal, 0 erros; **0 `SELECT *` em `pessoas`** (grep).
+- **Bump `1.49.30`:** `.env` + fallback, pubspec `1.49.30+2097`, `_APP_VERSION_CODE=2097`, badge/card do `index`, `releases.html` Era 10 → **31 entradas**, contagens **115 → 116**, `historico.html`, APK recompilado (aapt confere) e publicado.
+- **Testes:** `test_version_policy` + `TestAPISite` 23 passed; **suíte completa: 6631 passed, 17 skipped, 0 falhas**.
+- **Registros:** `docs/CHANGELOG.md` ([1.49.30]), `docs/README_VERSAO.md`, `docs/BANCOS_RASP_TABELAS.md` (decisão de 20/12 resolvida), `iniciar/session.json` (`norm_privilegio_dominio_0a9_fk_responsavel_2026_12_22`), `ATRIBUICOES.md`, `txt.txt`. **Banco alterado (com ordem do dono)** — dump antes; decisões **`auxiliar.privilegio`** e **FK `responsavel`** resolvidas.
+- **Estado:** domínio 0–9 único, coluna legada fora de `pessoas`, FK `responsavel` no ar; PENDENCIAS abertas: 11.
