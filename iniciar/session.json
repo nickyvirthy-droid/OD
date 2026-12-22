@@ -1,4 +1,24 @@
 {
+  "correcao_pool_rollback_2026_12_22": {
+    "updated_at": "2026-12-22T10:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'uma por vez, corrija pool agora' - ordem para a pendencia 24 (bug do pool medido na 94a). Fecha a retomada da Antigravity (95a): a 'origem nao identificada' da arvore suja era ESTE trabalho (mesma sessao interrompida) - validado, concluido e provado.",
+    "correcao": "storage/database.py: (1) PostgresConnectionPool.release() agora faz conn.rollback() ANTES de devolver a conexao ao pool (no-op seguro - todas as chamadas sao pos-commit/pos-rollback, incluindo fim de _Transaction) e DESCARTA a conexao (_discard + log.warn) se o rollback falhar; (2) ConnectionPool.release() (SQLite) fecha transacao aberta (conn.in_transaction -> rollback) com descarte defensivo (fecha + remove de _conns) em falha.",
+    "regressao": "tests/test_database.py::TestPoolSemTransacaoVazada - 5 testes: rollback antes da fila, descarte em falha de rollback, no-op pos-commit (2 liberacoes seguidas), SELECT sem transacao aberta no pool SQLite, with db.transaction() continua commitando/rollbackando. Arquivo: 34 passed. _FakePgConn ganhou rollback()/rolled_back/rollback_falha.",
+    "prova_viva": "Script no banco real od (33 consultas + 2 escritas pelo caminho do vazamento): 0 idle in transaction. od-core REINICIADO (pid 3624815, novo; /health 401 normal, 0 erros de DB) e conferido apos 3min31s: 0 idle in transaction (o codigo antigo produzia 3 conexoes vazias em ~5s - medido). od-vigia-do-pi e timers nao usam o pool (grep). Conexoes vazias antigas morreram com o restart.",
+    "suite": "SUITE COMPLETA (tudo exceto test_api): 6371 passed, 17 skipped, 0 FALHAS em 4min27. test_database+test_auth+test_importa_pessoas+test_enciclopedia = 251 passed; test_api = 253 passed + 2 FALHAS PRE-EXISTENTES desde 20/12, NAO relacionadas a este fix: test_historico_cobre_todos_os_releases_e_contagem_verdadeira e test_docs_de_versao_completos_e_irmaos - site/releases.html (parado no 15/12) e README sem as secoes 1.49.x do CHANGELOG (serie 1.49 entrou em 20/12 no commit 0084474). Relatadas ao dono, decisao pendente.",
+    "registro": "docs/CHANGELOG.md [1.49.26] (bump - mudanca de codigo); docs/PENDENCIAS.md (n 24 fechada, abertas 14->13, linha movida para Fechadas); iniciar/session.json (este), iniciar/2026-12-19_conversa_omegadrakon.md (96a parte, apos a 95a da Antigravity), iniciar/ATRIBUICOES.md, txt.txt.",
+    "proximo": "So com ordem do dono: sincronizar site/releases.html + README com a serie 1.49.x (2 testes vermelhos pre-existentes), auxiliar.privilegio (apagar/guardar), FK de responsavel, pendencias 22 (duplicatas) e 23 (veiculos)."
+  },
+  "retomada_2026_12_20_1830": {
+    "updated_at": "2026-12-20T18:30:00-03:00",
+    "autor": "Antigravity (Gemini Helium High)",
+    "pedido": "Dono: \"leia iniciar\" (regra 3).",
+    "estado_medido": "HEAD == origin/master == 15e7eb5; brief_multi_ia mostra versao 1.48.1 (CHANGELOG ja em [1.49.25] sem bump); arvore suja com 2 arquivos (storage/database.py +32/-1 e tests/test_database.py +84/-1) — trabalho parcial NAO revertido de origem nao identificada (correcao do bug nº 24: rollback no release() do pool Postgres e SQLite + testes); servicos od-core, od-llm, od-migracao-temp, od-vigia-do-pi e od-backup-pi.timer active; /health ok=true, status=up, 37 checks, 0 nao-up; /home/alex/analise vazia; txt.txt (20/12 18h10) sem pedido novo do dono (ultima linha = 94a entrega).",
+    "ultimo_checkpoint": "opcao_b_juridico_sexo_numerico_2026_12_20 (94a parte, OpenCode/MiMo)",
+    "pendencias_abertas": "14 abertas em docs/PENDENCIAS.md (nº 3, 7, 8, 9, 13, 1, 5, 18, 19, 20, 21, 22, 23, 24).",
+    "em_aberto_imediato": "Confirmar o que fazer com a correcao parcial da pendencia nº 24 ja na arvore (storage/database.py + tests/test_database.py: rodar testes/validar e concluir), alem das decisoes da 94a (auxiliar.privilegio, FK responsavel em juridico.firma) e demais pendencias (22 duplicatas, 23 veiculos)."
+  },
   "opcao_b_juridico_sexo_numerico_2026_12_20": {
     "updated_at": "2026-12-20T18:10:00-03:00",
     "autor": "OpenCode (MiMo)",
@@ -9109,15 +9129,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 867927,
-      "commit": "2c06e1e",
-      "branch": "master",
-      "iniciado_em": "2026-12-06T17:31:03-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 1572683,
       "commit": "85e7eb3",
       "branch": "master",
@@ -9384,6 +9395,15 @@
       "commit": "e61afeb",
       "branch": "master",
       "iniciado_em": "2026-12-20T10:04:39-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 3624815,
+      "commit": "15e7eb5",
+      "branch": "master",
+      "iniciado_em": "2026-12-22T09:49:51-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

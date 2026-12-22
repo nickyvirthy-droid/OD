@@ -137,7 +137,21 @@ class ConnectionPool:
         return self._queue.get()
 
     def release(self, conn: sqlite3.Connection) -> None:
-        """Devolve a conexão ao pool (fecha se o pool estiver cheio)."""
+        """Devolve a conexão ao pool (fecha se o pool estiver cheio).
+
+        Antes de devolver, garante transação fechada (bug nº 24, 20/12):
+        sem isto uma conexão que ficou com transação aberta volta para a
+        fila e segura lock (DDL bloqueado; dado de transação antiga).
+        """
+        try:
+            if conn.in_transaction:
+                conn.rollback()
+        except Exception:  # noqa: BLE001 — conexão podre não volta ao pool
+            self._close_conn(conn)
+            with self._lock:
+                if conn in self._conns:
+                    self._conns.remove(conn)
+            return
         try:
             self._queue.put_nowait(conn)
         except queue.Full:
@@ -264,6 +278,23 @@ class PostgresConnectionPool:
                 self._conns.remove(conn)
 
     def release(self, conn: Any) -> None:
+        """Devolve a conexão ao pool SEM transação aberta.
+
+        Bug nº 24 (medido em 20/12): o pg8000 abre transação em TODA
+        operação (inclusive SELECT) e `release` devolvia a conexão sem
+        `rollback()` — ela voltava `idle in transaction` para a fila e
+        segurava `AccessShareLock` (2 conexões paradas 7h27/4h59
+        bloquearam um DDL em `pessoas`). Toda chamada de `release` é
+        pós-commit/pós-rollback (owned=True ou fim de `_Transaction`),
+        então o rollback aqui é no-op seguro; em falha, a conexão é
+        descartada em vez de voltar poluída.
+        """
+        try:
+            conn.rollback()
+        except Exception:  # noqa: BLE001 — conexão podre não volta ao pool
+            log.warn("DB conexão com rollback falho descartada pelo pool")
+            self._discard(conn)
+            return
         try:
             self._queue.put_nowait(conn)
         except queue.Full:

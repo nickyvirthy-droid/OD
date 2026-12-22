@@ -288,6 +288,8 @@ class _FakePgConn:
     def __init__(self, viva: bool = True) -> None:
         self.viva = viva
         self.fechada = False
+        self.rolled_back = False
+        self.rollback_falha = False
 
     def execute(self, sql, params=()):
         if not self.viva:
@@ -296,6 +298,11 @@ class _FakePgConn:
 
     def fetchall(self):
         return [(1,)]
+
+    def rollback(self):
+        if self.rollback_falha:
+            raise OSError("network error")
+        self.rolled_back = True
 
     def close(self):
         self.fechada = True
@@ -378,3 +385,79 @@ class TestPoolPostgresConexaoMorta:
             t.join(timeout=1.0)
         assert t.is_alive()          # ainda bloqueando na fila
         assert not criadas           # nenhuma criação fora do lock
+
+# ---------------------------------------------------------------------------
+# Pool sem transação vazada (bug nº 24, medido em 20/12)
+# ---------------------------------------------------------------------------
+
+class TestPoolSemTransacaoVazada:
+    """Regressão do bug nº 24: `release()` devolvia a conexão pg8000 ao
+    pool SEM rollback — o pg8000 abre transação em TODA operação (inclusive
+    SELECT), então toda query deixava a conexão voltando `idle in
+    transaction` para a fila, segurando AccessShareLock (2 conexões paradas
+    7h27/4h59 bloquearam um DDL em `pessoas` em 20/12)."""
+
+    def _pool_com(self, conns):
+        import queue as _queue
+        import threading
+
+        pool = PostgresConnectionPool.__new__(PostgresConnectionPool)
+        pool._dsn = "postgres://falso@127.0.0.1:1/falso"
+        pool._size = 3
+        pool._queue = _queue.Queue(maxsize=3)
+        pool._conns = list(conns)
+        pool._lock = threading.Lock()
+        pool._closed = False
+        return pool
+
+    def test_release_postgres_faz_rollback_antes_de_devolver(self):
+        conn = _FakePgConn()
+        pool = self._pool_com([conn])
+        pool.release(conn)
+        assert conn.rolled_back is True          # rollback ANTES da fila
+        assert pool._queue.get_nowait() is conn  # devolvida limpa
+
+    def test_release_postgres_descarta_conexao_com_rollback_falho(self):
+        conn = _FakePgConn()
+        conn.rollback_falha = True               # conexão podre
+        pool = self._pool_com([conn])
+        pool.release(conn)
+        assert conn.fechada is True              # fechada, não poluída
+        assert conn not in pool._conns           # fora da contagem
+        assert pool._queue.empty()               # não devolvida à fila
+
+    def test_release_postgres_rollback_e_no_op_apos_commit(self):
+        """Após commit (execute owned) o rollback extra é no-op seguro."""
+        conn = _FakePgConn()
+        pool = self._pool_com([conn])
+        pool.release(conn)
+        pool.release(conn)                       # 2ª liberação não quebra
+        assert conn.rolled_back is True
+        assert pool._queue.qsize() == 2
+
+    def test_query_sqlite_nao_deixa_transacao_aberta_no_pool(self):
+        db = Database()
+        try:
+            db.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT)")
+            db.execute("INSERT INTO t (v) VALUES (?)", ("x",))
+            assert db.query("SELECT * FROM t")   # caminho do vazamento
+            conn = db._pool._queue.get_nowait()
+            assert conn.in_transaction is False  # conexão devolvida limpa
+            db._pool.release(conn)
+        finally:
+            db.close()
+
+    def test_transacao_sqlite_continua_funcionando(self):
+        """O rollback no release não pode quebrar `with db.transaction()`."""
+        db = Database()
+        try:
+            db.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT)")
+            with db.transaction():
+                db.execute("INSERT INTO t (v) VALUES (?)", ("ok",))
+            assert db.scalar("SELECT COUNT(*) FROM t") == 1
+            with db.transaction():
+                db.execute("INSERT INTO t (v) VALUES (?)", ("erro",))
+                raise RuntimeError("falha proposital")
+        except RuntimeError:
+            pass
+        assert db.scalar("SELECT COUNT(*) FROM t") == 1  # rollback da tx

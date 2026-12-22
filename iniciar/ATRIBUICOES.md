@@ -9,6 +9,49 @@
 
 ---
 
+## 22/12/2026 (10h05) — Pendência 24 fechada: pool com rollback (96ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"uma por vez, corrija pool
+agora"* — ordem para a pendência **nº 24** (bug medido na 94ª). **Fecha a
+retomada da Antigravity (95ª):** a "origem não identificada" da árvore
+suja era **este trabalho** (mesma sessão, interrompida antes do registro) —
+validado, concluído e provado.
+
+- **Correção (`storage/database.py`):** `release()` do pool **PG** agora
+  faz `rollback()` antes de devolver (no-op seguro — chamadas são
+  pós-commit/pós-rollback) e **descarta** a conexão se o rollback falhar;
+  `release()` do pool **SQLite** fecha transação aberta
+  (`conn.in_transaction → rollback`) com descarte defensivo.
+- **Regressão:** `TestPoolSemTransacaoVazada` — **5 testes**; arquivo
+  `tests/test_database.py` **34 passed** (`_FakePgConn` com `rollback`).
+- **Prova viva:** 33 consultas + 2 escritas no banco real → **0 `idle in
+  transaction`**; `od-core` **reiniciado** (pid novo, `/health` ok, 0
+  erros de DB) e após 3min31s **0 vazias** (código antigo: 3 em ~5 s);
+  `od-vigia-do-pi`/timers não usam o pool (grep).
+- **Suíte completa:** **6371 passed, 17 skipped, 0 falhas** (4min27,
+  exceto `test_api`); `test_api` 253 passed + **2 falhas PRÉ-EXISTENTES
+  desde 20/12** (`site/releases.html`/`README` sem as seções `1.49.x` do
+  CHANGELOG — releases.html parou no 15/12) — não relacionadas, decisão
+  pendente do dono.
+- **Modificados:** `storage/database.py`, `tests/test_database.py`,
+  `docs/CHANGELOG.md` ([1.49.26]), `docs/PENDENCIAS.md` (nº 24 fechada;
+  abertas 14 → 13), `iniciar/session.json`
+  (`correcao_pool_rollback_2026_12_22`), este livro, transcrição (96ª),
+  `txt.txt`. **Banco não alterado** (só leituras); `od-core` reiniciado
+  (restart autorizado — correção exigia novo código em execução).
+
+## 20/12/2026 (18h30) — Retomada por checkpoint + registro de árvore suja (95ª)
+
+**Autor:** Antigravity (Gemini Helium High). Pedido do dono: *"leia iniciar"* (regra 3).
+
+- **Estado medido:** `brief_multi_ia.py` → versão 1.48.1, **HEAD == `origin/master` == `15e7eb5`**; serviços `od-core`, `od-llm`, `od-migracao-temp`, `od-vigia-do-pi` e `od-backup-pi.timer` **`active`**; `/health` → **`ok=true`, `status=up`, 37 checks, 0 fora**; `/home/alex/analise` **vazia**; `txt.txt` sem pedido novo (última linha = 94ª entrega, 18h10).
+- **Árvore suja (origem não identificada — NÃO revertida, regra 24.3):**
+  - `storage/database.py` (+32/-1 linhas): adiciona `rollback()` antes de devolver a conexão ao pool em `ConnectionPool.release()` (se `conn.in_transaction`) e `PostgresConnectionPool.release()` (descartando em erro) — trabalho parcial referente ao **bug nº 24**.
+  - `tests/test_database.py` (+84/-1 linhas): adiciona `TestPoolSemTransacaoVazada` (e campos `rolled_back`/`rollback_falha` em `_FakePgConn`).
+  - **Estado:** encontrado na árvore sem atribuição e sem execução de testes nesta retomada. Não commitado nem revertido.
+- **Modificados nesta retomada:** `iniciar/session.json` (`retomada_2026_12_20_1830`), este livro, `iniciar/2026-12-19_conversa_omegadrakon.md` (95ª parte). Nenhum código alterado.
+- **Próximo passo:** aguardar ordem do dono (validar/concluir a correção do bug nº 24 na árvore, decidir `auxiliar.privilegio` / FK `responsavel`, ou seguir outra pendência de `docs/PENDENCIAS.md`).
+
 ## 20/12/2026 (18h10) — Opção B no `juridico` + `sexo` numérico + bug do pool (94ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"sexo Ma fi onde percebi que

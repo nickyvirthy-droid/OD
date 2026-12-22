@@ -12,6 +12,50 @@
 > `docs/README_VERSAO.md` (§0.1.0 → §0.28.4). A partir daqui, toda entrega
 > passa a registrar entrada neste CHANGELOG **além** do README de Versão.
 
+## [1.49.26] — Pool corrigido: `release()` faz rollback (bug nº 24) (2026-12-22, 96ª parte)
+
+**Origem:** dono: *"uma por vez, corrija pool agora"* — ordem para a
+pendência **nº 24** aberta na 94ª. Autor **OpenCode (MiMo)**. **Mudança de
+código (bump `1.49.26`); nada alterado no banco.**
+
+- **Causa raiz (medida na 94ª):** `PostgresConnectionPool.release()`
+  devolvia a conexão pg8000 ao pool **sem `rollback()`** — o pg8000 abre
+  transação em **toda** operação (inclusive `SELECT`), então toda query
+  deixava a conexão voltando **`idle in transaction`** para a fila,
+  segurando `AccessShareLock` (2 conexões paradas **7h27/4h59**
+  bloquearam o DDL em `pessoas`; nova conexão vazia reaparecia em
+  segundos).
+- **Correção (`storage/database.py`):** `release()` do pool **PG** agora
+  faz `rollback()` antes de devolver (no-op seguro — todas as chamadas são
+  pós-commit/pós-rollback, inclusive o fim de `_Transaction`) e
+  **descarta** a conexão se o rollback falhar (conexão podre não volta
+  poluída); `release()` do pool **SQLite** fecha transação aberta
+  (`conn.in_transaction → rollback`) com o mesmo descarte defensivo.
+- **Regressão:** `tests/test_database.py::TestPoolSemTransacaoVazada` —
+  5 testes (rollback antes da fila; descarte em falha de rollback;
+  no-op pós-commit; `SELECT` sem transação aberta no pool SQLite;
+  `with db.transaction()` continua commitando/rollbackando). Arquivo:
+  **34 passed**.
+- **Prova viva (banco real `od`):** script com **33 consultas + 2
+  escritas** pelo caminho do vazamento → **0 `idle in transaction`**;
+  `od-core` **reiniciado** (novo pid, `/health` ok, 0 erros de DB) e
+  conferido após **3min31s: 0 `idle in transaction`** — o código antigo
+  produzia 3 conexões vazias em ~5 s. `od-vigia-do-pi` e os timers não
+  usam o pool (medido por grep).
+- **Suíte:** **completa: 6371 passed, 17 skipped, 0 falhas** (4min27,
+  tudo exceto `test_api`); `test_database`+`test_auth`+`test_importa_pessoas`+
+  `test_enciclopedia` = **251 passed**; `test_api` = 253 passed + **2
+  falhas PRÉ-EXISTENTES desde 20/12**, não relacionadas a este fix:
+  `site/releases.html` e `README` sem as seções `1.49.x` do CHANGELOG
+  (o releases.html parou no 15/12, quando a série 1.49 entrou em 20/12) —
+  **relatadas ao dono, decisão pendente**.
+- **Registros:** `docs/CHANGELOG.md` ([1.49.26]),
+  `docs/PENDENCIAS.md` (nº 24 fechada; abertas 14 → 13),
+  `iniciar/session.json` (`correcao_pool_rollback_2026_12_22`),
+  transcrição 96ª (após a retomada 95ª da Antigravity, preservada),
+  `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** aplicado, provado ao vivo e com a suíte de DB verde.
+
 ## [1.49.25] — `juridico` refeito (Opção B) + `sexo` numérico (2026-12-20, 94ª parte)
 
 **Origem:** dono: *"sexo Ma fi onde percebi que precisava padronizar. e
