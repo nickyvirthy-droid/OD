@@ -10,7 +10,7 @@
 > **O que não entra aqui:** compra (regra 31 → `docs/COMPRAS.md`) e o que já
 > foi fechado. O detalhe técnico de cada linha continua no TODO, seção indicada.
 
-## Abertas (12)
+## Abertas (11)
 
 > **Ordem de execução (13/12):** por antiguidade, com **duas exceções do
 > dono**: nº 1 (vigia) e nº 5 (WhatsApp/Meta) vão **para o fim da fila** —
@@ -37,6 +37,13 @@
 > **nº 22 (20/12):** **Dados repetidos no banco** — medição feita a pedido do
 > dono (*"deve ter dados repetidos no banco"*); ele adiou a verificação
 > (*"vou precisar verificar isso mais pra frente"*), fica no fim da fila.
+> **→ FECHADA em 22/12** (ordens do dono *"1. investigue sim … c> mesmo do
+> 1. 2. pode executar. 3. fusão"*): causa raiz **provada no journal** (3
+> requisições do mesmo texto em 1,5s — clientes reenviam, servidor sem
+> idempotência) e **fechada com guarda** em `add_interaction` (300s + 64m,
+> check+insert sob lock); **59 excedentes removidos** (382 → 323, dump
+> antes em `backups/`); **`pessoas` fundida** 105→1 e 107→2 (113 → 111,
+> credenciais intactas, 0 órfãos) — CHANGELOG [1.49.29].
 > **nº 23 (20/12):** **Cadastro de veículos — terminar depois** (os carros do
 > dono): `usuario`/`veiculo` foram para backup; recriar com o modelo certo
 > (PK, FK, domínios) **só com ordem dele**.
@@ -71,6 +78,7 @@
 
 | Saiu em | Item | Como terminou |
 |---|---|---|
+| 22/12 | **Dados repetidos no banco (nº 22, 20/12)** | **FECHADO 22/12** (ordens do dono *"1. investigue sim … c> mesmo do 1. 2. pode executar. 3. fusão"*): **causa raiz provada** — o servidor grava 1×/requisição (caminhos lidos, retry de nó = 0 em 60 dias), mas os **clientes reenviam o mesmo texto** (chat web WS→REST com a mensagem já enviada; app URI alternativa + `on OdNetworkError`); journal de 08/12 com **3 trace_ids em 1,5s** para o mesmo turno. **Guarda nova:** `add_interaction` idempotente em **300s + 64m** (float4 em `ts`), check+insert sob lock, descarte logado, 3 testes novos. **Limpeza:** dump antes → **59 removidas** (382 → 323, **0 excedentes**). **Fusão:** 105→1 e 107→2 (sobreviventes `conta` com credenciais; campos legados preenchidos; 113 → 111, FK válida, 0 órfãos) — CHANGELOG 1.49.29 |
 | 22/12 | **Cadastro de veículos — terminar depois (nº 23, 20/12)** | **FECHADO 22/12** (ordem do dono *"prossiga"*): schema `veiculo` recriado com **11 tabelas** (as 7 do cartão + 4 domínios novos `combustivel`/`marca`/`modelo`/`especietipo`), **11 PKs** (`opcionais` com PK no próprio `veiculo`), **14 FKs** (filhas **ON DELETE CASCADE**; `acidente.condutor` → `pessoas`; `cor` → `auxiliar.cores` e `municipio` → `auxiliar.cidade` — **varchar**, o legado tinha `integer`), **31 CHECKs** `IN (0,1)` com **DEFAULT 0** em `opcionais`, `UNIQUE (placa)`, `marca` das filhas em `text`, índices nas FKs. **Prova viva:** insert com domínios ✓, **4 violações corretas** (FK condutor, CHECK flag, UNIQUE placa, FK cor) ✓, JOIN das 6 tabelas ✓, DELETE com CASCADE ✓ — **0 linhas nas 11** (dono cadastra os carros). Banco: 6 schemas, 90 tabelas — CHANGELOG 1.49.28 |
 | 22/12 | **Pool sem rollback — conexões `idle in transaction` (nº 24, 20/12)** | **CORRIGIDO 22/12** (ordem do dono *"corrija pool agora"*): `release()` dos dois pools (`storage/database.py`) agora faz **`rollback()` antes de devolver** (PG: no-op pós-commit; SQLite: `conn.in_transaction → rollback`) e **descarta** a conexão se o rollback falhar. **+5 testes de regressão** (`TestPoolSemTransacaoVazada`, `test_database.py` 34 passed). **Prova viva:** 33 consultas no banco real → 0 `idle in transaction`; `od-core` reiniciado e após 3min31s **0 vazias** (código antigo: 3 em ~5 s), 0 erros de DB. Suíte DB: 251 passed — CHANGELOG 1.49.26 |
 | 15/12 | **Atualizar Site e APP com cores primárias e secundárias do sistema (13/12)** | **SITE + PAINEL ENTREGUES 14/12** (tema fixo escuro sem botão, paleta canônica + secundárias em todas as páginas e nas 3 páginas do painel — CHANGELOG 19ª; `--sucesso` virou o Verde Sistema `#00D47E`, UM verde só); **APP ENTREGUE 15/12** (`app/lib/tema.dart` com as 5 canônicas, `main.dart` com um `ThemeData` só, card "Tema" e `services/theme_service.dart` removidos — CHANGELOG 23ª); **APK RECOMPILADO E PUBLICADO 15/12** a pedido do dono: bump de build `1.48.1+2092` → **`1.48.1+2093`** (pubspec, `_APP_VERSION_CODE`, card do site), `build_apk.sh` → 2 APKs conferidos por aapt (`2093`), par anterior em `backups/apk-v1.48.1-2092/`; `flutter analyze` limpo, `flutter test` 298/2, `test_version_policy + test_api` 241 passed — CHANGELOG 24ª |
@@ -101,8 +109,6 @@
 | 20 | 20/12 | **Estação meteorológica — recriar do zero no futuro** com os campos certos (schema `estacao` antigo retirado para backup) | decisão do dono | TODO §9 (item "Estação meteorológica — recriar do zero no futuro") |
 
 | 21 | 20/12 | **Medir velocidade da internet (possibilidade futura)** — o sistema não faz essa medição hoje (só inventário da LAN e latência de serviços locais); schema `computador` antigo retirado para backup | decisão do dono (só com ordem) | TODO §9 (item "Medir velocidade da internet — possibilidade futura") |
-
-| 22 | 20/12 | **Dados repetidos no banco — verificação do dono adiada**: medido hoje, `public.conversation_messages` tem **59 linhas excedentes** (56 grupos iguais; 23 trocas duplas coladas = mesma troca gravada 2×) e `public.pessoas` tem **2 pares duplicados** (conta × pessoal: `alex` 1/105 e `teste` 2/107). Resto do banco limpo (0 linhas idênticas, 0 e-mail/CPF/matícula repetido, `llm_cache` por projeto = chave por perfil, 2 versículos duplicados já conhecidos na Basic English). Dono: *"vou precisar verificar isso mais pra frente porque eu sou usuário logado, dever aparecer como alex"* | decisão do dono (verificar) | CHANGELOG [1.49.20]; `iniciar/session.json` (`duplicidade_banco_2026_12_20`) |
 
 ## Como manter
 

@@ -6,6 +6,70 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.29] — Duplicatas do chat: causa raiz fechada com idempotência, 59 linhas removidas e `pessoas` fundida (2026-12-22, 99ª parte)
+
+**Origem:** dono: *"1. investigue sim … c> mesmo do 1. 2. pode executar.
+3. fusão"* — ordens sobre a pendência **nº 22** (dados repetidos).
+Autor **OpenCode (MiMo)**. **Correção de código + mudanças no banco
+(com ordem do dono) + bump `1.49.29`.**
+
+- **Causa raiz (investigada com prova, não suposta):** o servidor grava
+  **1× por requisição** — todos os caminhos lidos (`process`,
+  `process_stream` linear e grafo `OD_ORCHESTRATOR_GRAPH=1`), retry de
+  nó = **0 ocorrências em 60 dias**, `_memorizar` nunca lança. O mesmo
+  texto chega em **requisições independentes**: journal de 08/12
+  08:34:49 mostra **3 trace_ids** em ~1,5s para o mesmo turno (`llm`
+  1611ms → `cache` 21ms → `semantic_cache`), cada uma gravando. Os
+  clientes reenviam por construção: o chat web cai de WS para REST com
+  a mensagem **já enviada** (o próprio código comenta *"o REST
+  repetiria a mensagem"* — só evitaram no `human_loop_pending`); o app
+  reenvia na URI WS alternativa e em `on OdNetworkError →
+  pickBestUrl()`. Sem guarda no servidor, cada reenvio virava turno.
+- **Achado de medição:** a coluna `ts` é `real` (float4) → ~128s de
+  granularidade — "mesmo ts" não é "mesmo instante". A contagem
+  aprovada de 59 não muda; muda a leitura (explica por que pedidos
+  legítimos repetidos em <2min também colidiam).
+- **Correção (idempotência — a guarda):** `add_interaction` agora é
+  **idempotente em `DEDUP_JANELA_S`=300s + `DEDUP_MARGEM_S`=64**
+  (janela cobre o timeout de 240s do streaming; margem cobre o
+  arredondamento do float4). Check + insert **serializados pelo lock**
+  (fecha a corrida dos reenvios concorrentes), reenvio descartado com
+  log `Interaction skipped (duplicate)`, e falha na checa vira "não é
+  duplicado" — auditoria nunca bloqueia a gravação. **3 testes novos**
+  (`test_memory_db.py`): reenvio descartado, janela expirada grava de
+  novo, isolamento por usuário/perfil.
+- **Limpeza (ordem do dono: "2. pode executar"):** dump antes em
+  `backups/conversation_messages_antes_dedupe_20261222.sql` (382
+  INSERTs) → removidas **59 excedentes** mantendo a 1ª cópia de cada
+  grupo (5 grupos com `llm_used` divergente entre cópias — explicação
+  do dono: *"pode ser por causa das múltiplas entidades"*). Prova:
+  **382 → 323 linhas, excedentes = 0**.
+- **Fusão de `pessoas` (ordem do dono: "3. fusão"):** dump antes em
+  `backups/pessoas_antes_fusao_20261222.sql` (113 linhas) →
+  **sobreviventes 1 (`alex`) e 2 (`teste`)** — as linhas `conta`, com
+  username/senha/api_key que o auth usa; das linhas `pessoal` (105/107)
+  preenchidos só os vazios: alex `sexo, situacao, privilegio, bot,
+  alteradoem`; teste `sexo, nascimento, cpf, situacao, privilegio, bot,
+  alteradoem` (sexo 0 = não informado em 106/113 linhas; `email`/
+  `nome`/credenciais do doador eram placeholder e ficaram de fora).
+  105/107 **excluídas**; `veiculo.acidente.condutor` repontado (tabela
+  vazia, no-op), `juridico.firma.responsavel` = NULL. Prova: **113 →
+  111 linhas**, 0 órfãos, FK `convalidated=true`, credenciais
+  intactas.
+- **Bump `1.49.29`:** `OD_VERSION` (`.env` + fallback), pubspec
+  `1.49.29+2096`, `_APP_VERSION_CODE=2096`, badge e card do
+  `site/index.html`, `releases.html` **Era 10 → 30 entradas**,
+  contagens **114 → 115** (e o "85" velho do cabeçalho corrigido),
+  APK recompilado e republicado.
+- **Testes:** 3 novos de idempotência + `test_version_policy` + suíte
+  completa ao final da entrega.
+- **Registros:** `docs/CHANGELOG.md` ([1.49.29]),
+  `docs/README_VERSAO.md` (nota espelho), `docs/PENDENCIAS.md` (nº 22
+  fechada; abertas 12 → 11), `iniciar/session.json`, transcrição 99ª,
+  `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** causa fechada com guarda idempotente; 59 linhas removidas
+  (dump de segurança); 2 pares de pessoas fundidos em 1 linha cada.
+
 ## [1.49.28] — Schema `veiculo` recriado com o modelo certo: PK, FK e domínios (2026-12-22, 98ª parte)
 
 **Origem:** dono: *"prossiga"* — ordem para a pendência **nº 23**

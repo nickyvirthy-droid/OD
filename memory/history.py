@@ -48,6 +48,17 @@ _audit_nicky = make_audit_nicky("omega.memory.history")
 
 __signature__ = "OD // CORE"
 
+# -- Idempotência de turno (pendência 22, causa raiz corrigida em 1.49.29) --
+# Clientes reenviam o mesmo texto quando o transporte falha depois de a
+# mensagem já ter chegado (chat web: WS → REST; app: URI WS alternativa e
+# `on OdNetworkError` → nova URL). Sem guarda, cada reenvio virava um turno
+# novo no histórico (59 excedentes medidos na 1.49.20).
+DEDUP_JANELA_S = 300.0
+# A coluna ts é `real` (float4): em ~1,8e9 a granularidade é ~128s, então o
+# valor gravado pode ficar até ~64s "no futuro" do relógio real. A margem
+# evita falso negativo na comparação com time.time().
+DEDUP_MARGEM_S = 64.0
+
 
 
 
@@ -243,6 +254,41 @@ class ConversationHistory:
                 self._write(user_id, profile, conv)
         return msg
 
+    def _duplicado_recente(
+        self,
+        user_id: str,
+        profile: str,
+        content: str,
+        now: float,
+    ) -> bool:
+        """True se o MESMO texto do MESMO usuário/perfil acabou de ser gravado.
+
+        Melhor esforço: qualquer falha na checa vira "não é duplicado" — a
+        gravação do histórico nunca pode ser bloqueada por auditoria.
+        """
+        try:
+            rows = self._database.query(
+                "SELECT ts FROM conversation_messages "
+                "WHERE user_id = ? AND profile = ? "
+                "AND role = 'user' AND content = ? "
+                "ORDER BY id DESC LIMIT 1",
+                (user_id, profile, content),
+            )
+        except Exception as exc:  # noqa: BLE001 — checa é bônus, não requisito
+            _audit_nicky(
+                "WARN",
+                "Duplicate check failed — gravando mesmo assim",
+                error=f"{type(exc).__name__}: {exc}",
+            )
+            return False
+        if not rows:
+            return False
+        row = rows[0]
+        ts = float(row["ts"] if isinstance(row, dict) else row[0])
+        # `now - ts` pode ser negativo (float4 arredondou para cima); tudo
+        # que estiver dentro da janela + margem é reenvio, não novo pedido.
+        return (now - ts) <= (DEDUP_JANELA_S + DEDUP_MARGEM_S)
+
     def add_interaction(
         self,
         user_id: str,
@@ -254,24 +300,44 @@ class ConversationHistory:
     ) -> int:
         """Registra um turno completo (usuário + assistente).
 
+        Idempotente dentro de `DEDUP_JANELA_S`: o MESMO texto reenviado pelo
+        cliente (fallback WS→REST do chat web, retry de URL do app — causa
+        raiz das duplicatas de 1.49.29) não vira turno novo. A janela cobre
+        o timeout de 240s do streaming; a coluna `ts` é float4 (~128s de
+        granularidade), por isso a margem `DEDUP_MARGEM_S`.
+
         Returns:
-            Número de mensagens adicionadas (2).
+            Número de mensagens adicionadas (2), ou 0 quando o turno é
+            duplicado recente e foi descartado.
         """
         if self._database is not None:
             now = time.time()
-            self._database.execute(
-                "INSERT INTO conversation_messages "
-                "(user_id, profile, role, content, ts, llm_used) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
-                (user_id, profile, "user", user_message, now, ""),
-            )
-            self._database.execute(
-                "INSERT INTO conversation_messages "
-                "(user_id, profile, role, content, ts, llm_used) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
-                (user_id, profile, "assistant", assistant_message, now, llm_used),
-            )
+            # Trava o check+insert juntos: dois reenvios concorrentes no
+            # mesmo processo precisam ser serializados, senão os dois passam
+            # na checa e gravam igual (corrida vista no journal de 08/12).
             with self._lock:
+                if self._duplicado_recente(
+                    user_id, profile, user_message, now
+                ):
+                    _audit_nicky(
+                        "INFO",
+                        "Interaction skipped (duplicate)",
+                        user=user_id,
+                        profile=profile,
+                    )
+                    return 0
+                self._database.execute(
+                    "INSERT INTO conversation_messages "
+                    "(user_id, profile, role, content, ts, llm_used) "
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    (user_id, profile, "user", user_message, now, ""),
+                )
+                self._database.execute(
+                    "INSERT INTO conversation_messages "
+                    "(user_id, profile, role, content, ts, llm_used) "
+                    "VALUES (?, ?, ?, ?, ?, ?)",
+                    (user_id, profile, "assistant", assistant_message, now, llm_used),
+                )
                 conv = self._users.setdefault(user_id, {}).setdefault(profile, [])
                 conv.append(Message(role="user", content=user_message))
                 conv.append(Message(role="assistant", content=assistant_message, llm_used=llm_used))

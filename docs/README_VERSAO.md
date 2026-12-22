@@ -7,6 +7,36 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.29] — Duplicatas do chat: causa raiz fechada, 59 linhas removidas, `pessoas` fundida (2026-12-22, 99ª parte)
+
+**Origem:** dono: *"1. investigue sim … c> mesmo do 1. 2. pode executar.
+3. fusão"* — pendência **nº 22**. Autor **OpenCode (MiMo)**.
+**Correção de código + banco (com ordem do dono) + bump `1.49.29`.**
+
+- **Causa (com prova):** o servidor grava 1× por requisição; o mesmo
+  texto chega em **requisições independentes** — journal de 08/12
+  08:34:49 com **3 trace_ids** em ~1,5s (`llm` → `cache` →
+  `semantic_cache`). Clientes reenviam por construção (chat web WS→
+  REST com a mensagem já enviada; app URI WS alternativa +
+  `on OdNetworkError → pickBestUrl`). `ts` é `real` (float4, ~128s de
+  granularidade) — muda a leitura, não a contagem.
+- **Guarda:** `add_interaction` idempotente em **300s + 64m**, check+insert
+  serializados por lock, descarte com log `Interaction skipped
+  (duplicate)`, falha na checa nunca bloqueia a gravação. 3 testes
+  novos.
+- **Limpeza:** dump `backups/conversation_messages_antes_dedupe_20261222.sql`
+  (382) → **59 removidas** (1ª cópia de cada grupo; 5 divergentes em
+  `llm_used` = múltiplas entidades, explicação do dono) → **382 → 323,
+  excedentes = 0**.
+- **Fusão:** dump `backups/pessoas_antes_fusao_20261222.sql` (113) →
+  sobreviventes **1** e **2** (linhas `conta`, credenciais intactas);
+  campos vazios preenchidos do doador `pessoal` (105/107 excluídas);
+  FK repontada (tabela vazia). **113 → 111**, 0 órfãos, FK válida.
+- **Bump `1.49.29`:** pubspec `1.49.29+2096`, `_APP_VERSION_CODE=2096`,
+  badge/card, Era 10 → 30 entradas, contagens **114 → 115**, APK.
+- **Testes:** 3 novos + `test_version_policy` + suíte completa.
+- **Estado:** causa fechada, histórico limpo, pessoas fundidas.
+
 ## [1.49.28] — Schema `veiculo` recriado com o modelo certo: PK, FK e domínios (2026-12-22, 98ª parte)
 
 **Origem:** dono: *"prossiga"* — ordem para a pendência **nº 23**. Autor

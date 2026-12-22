@@ -68,6 +68,47 @@ class TestHistoryDB:
         msgs = h.get_history("bia", "guardian")
         assert len(msgs) == 2
 
+    def test_add_interaction_reenvio_recente_e_descartado(
+        self, db: Database
+    ) -> None:
+        """Causa raiz da pendência 22: o MESMO texto reenviado pelo cliente
+        (fallback WS→REST) não pode virar turno novo no histórico."""
+        h = ConversationHistory(database=db)
+        assert h.add_interaction("alex", "guardian", "quem descobriu o brasil", "Pedro") == 2
+        # Reenvio (segundos depois, mesmo texto): descarta.
+        assert h.add_interaction("alex", "guardian", "quem descobriu o brasil", "Pedro (cache)") == 0
+        rows = db.query(
+            "SELECT role, content FROM conversation_messages ORDER BY id"
+        )
+        assert len(rows) == 2  # só o primeiro turno
+        # Memória também não dupla o contexto.
+        assert len(h.get_history("alex", "guardian")) == 2
+
+    def test_add_interaction_janela_expirada_grava_de_novo(
+        self, db: Database
+    ) -> None:
+        """Passou da janela de idempotência (300s + margem) = novo pedido."""
+        h = ConversationHistory(database=db)
+        h.add_interaction("alex", "guardian", "ligar radio", "radio tocando")
+        db.execute(
+            "UPDATE conversation_messages SET ts = ts - ?",
+            (400.0,),
+        )
+        assert h.add_interaction("alex", "guardian", "ligar radio", "radio tocando") == 2
+        rows = db.query("SELECT id FROM conversation_messages")
+        assert len(rows) == 4
+
+    def test_add_interaction_duplicado_isolado_por_usuario_e_perfil(
+        self, db: Database
+    ) -> None:
+        """Mesmo texto de OUTRO usuário/perfil continua sendo registrado."""
+        h = ConversationHistory(database=db)
+        h.add_interaction("alex", "guardian", "oi", "ola")
+        assert h.add_interaction("bia", "guardian", "oi", "ola bia") == 2
+        assert h.add_interaction("alex", "regulus", "oi", "saudacoes") == 2
+        rows = db.query("SELECT id FROM conversation_messages")
+        assert len(rows) == 6
+
     def test_load_all_from_db(self, db: Database) -> None:
         h = ConversationHistory(database=db)
         h.add_message("alex", "guardian", "user", "msg1")

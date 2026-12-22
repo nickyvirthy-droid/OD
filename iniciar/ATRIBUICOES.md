@@ -9,6 +9,62 @@
 
 ---
 
+## 22/12/2026 (15h10) — Pendência 22 fechada: duplicatas com causa raiz provada, 59 linhas removidas e `pessoas` fundida (99ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"1. investigue sim … c> mesmo
+do 1. 2. pode executar. 3. fusão"* — as três ordens sobre a **nº 22**.
+
+- **Causa raiz (com prova, não suposta):** o servidor grava **1× por
+  requisição** — todos os caminhos lidos (`process`, `process_stream`
+  linear, grafo `OD_ORCHESTRATOR_GRAPH=1`), `_memorizar` nunca lança,
+  retry de nó = **0 em 60 dias**. O mesmo texto chega em **requisições
+  independentes**: journal de 08/12 08:34:49 com **3 trace_ids** em
+  ~1,5s para o mesmo turno (`llm` 1611ms → `cache` 21ms →
+  `semantic_cache`). Clientes reenviam por construção: chat web cai de
+  **WS → REST com a mensagem já enviada** (o próprio código avisa: *"o
+  REST repetiria a mensagem"* — evitado só no `human_loop_pending`); o
+  app reenvia na **URI WS alternativa** e em `on OdNetworkError →
+  pickBestUrl()`. Servidor **sem idempotência**.
+- **Achado de medição:** `ts` é `real` (float4) → **~128s de
+  granularidade** — "mesmo ts" não é "mesmo instante"; a contagem de 59
+  continua válida, muda só a leitura.
+- **Correção (a guarda):** `add_interaction` idempotente em
+  **`DEDUP_JANELA_S`=300s + `DEDUP_MARGEM_S`=64** (janela cobre o
+  timeout de 240s do streaming; margem cobre o arredondamento do
+  float4), check + insert **serializados pelo lock**, reenvio descartado
+  com log `Interaction skipped (duplicate)`, falha na checa vira "não é
+  duplicado". **3 testes novos** em `test_memory_db.py`.
+- **Limpeza (ordem "2. pode executar"):** dump antes
+  (`backups/conversation_messages_antes_dedupe_20261222.sql`, 382
+  INSERTs) → **59 excedentes removidos** mantendo a 1ª cópia de cada
+  grupo (5 grupos com `llm_used` divergente — explicação do dono:
+  *"pode ser por causa das múltiplas entidades"*). **382 → 323,
+  excedentes = 0.**
+- **Fusão (ordem "3. fusão"):** dump antes (`backups/pessoas_antes_
+  fusao_20261222.sql`, 113) → **sobreviventes 1 (`alex`) e 2 (`teste`)**,
+  as linhas `conta` com as credenciais que o auth usa; doadores `pessoal`
+  (105/107) só doaram **campos vazios** (`sexo`, `situacao`,
+  `privilegio`, `bot`, `alteradoem`; teste ainda `nascimento`, `cpf` —
+  0 = não informado em 106/113 linhas; `email`/`nome`/credenciais do
+  doador eram placeholder). **105/107 excluídas**; FK
+  `veiculo.acidente.condutor` repontada (tabela vazia, no-op),
+  `juridico.firma.responsavel` = NULL. **113 → 111**, 0 órfãos,
+  `convalidated=true`, credenciais intactas.
+- **Bump `1.49.29`:** `.env`, fallback, pubspec `1.49.29+2096`,
+  `_APP_VERSION_CODE=2096`, badge/card do `index`, `releases.html` Era
+  10 → **30 entradas** (ordem crescente corrigida após 1 falha da
+  suíte), contagens **114 → 115** (e o "85" velho do cabeçalho),
+  `historico.html`, APK recompilado e publicado.
+- **Modificados:** `memory/history.py`, `tests/test_memory_db.py`,
+  `docs/CHANGELOG.md` ([1.49.29]), `docs/README_VERSAO.md`,
+  `docs/PENDENCIAS.md` (nº 22 **fechada**; abertas 12 → 11), `.env`,
+  `core/capabilities.py`, `app/pubspec.yaml`,
+  `integrations/api/server.py`, `site/releases.html`,
+  `site/index.html`, `site/historico.html`, `iniciar/session.json`
+  (`pendencia_22_duplicatas_causa_limpeza_fusao_2026_12_22`), este
+  livro, transcrição (99ª), `txt.txt`. **Banco alterado (com ordem do
+  dono)** — 2 tabelas de dados; dumps de backup antes de cada operação.
+
 ## 22/12/2026 (11h40) — Pendência 23 fechada: schema `veiculo` com o modelo certo (98ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"prossiga"* — ordem para a
