@@ -131,6 +131,13 @@ def formatar_volta(alvo: str, duracao_s: float) -> str:
     return f"OmegaDrakon: o Pi (od-pi, {alvo}) voltou depois de ~{minutos} min fora."
 
 
+def _log_flush(mensagem: str) -> None:
+    """print com flush — sem isto a mensagem fica presa no buffer do
+    processo (bug medido em 21/12: o "Pi voltou apos…" de 06:58 nunca
+    chegou ao journal — os prints do loop têm flush, este não)."""
+    print(mensagem, flush=True)
+
+
 class VigiaPi:
     """ok -> falhas -> alerta (repetido a cada repetir_s) -> volta."""
 
@@ -142,7 +149,7 @@ class VigiaPi:
         relogio: Callable[[], float] = time.monotonic,
         falhas_limite: int = 3,
         repetir_s: float = 3600.0,
-        log: Callable[[str], None] = print,
+        log: Callable[[str], None] = _log_flush,
     ) -> None:
         self.verificar = verificar_fn
         self.enviar = enviar_fn

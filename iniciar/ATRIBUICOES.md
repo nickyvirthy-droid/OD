@@ -9,6 +9,61 @@
 
 ---
 
+## 22/12/2026 (11h00) — Queda de energia investigada; restore, vigia, docs e versão concluídos (97ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"acabou a energia elétrica
+ontem, o rasp esta direto na rede, deve ter reiniciado, verifique se isso
+foi registrado e como reagio. Quanto aos erros corrija todos, pode pegar os
+serviçoes parciais das outras IAs e concluir, deixe o sistema 100%"*.
+
+- **Queda de energia (medida):** o **servidor não reiniciou** (11 dias de
+  uptime); o **Raspberry Pi reiniciou em 21/12 06:17** (journal do Pi:
+  boot limpo, eth0 subindo normal, **0 erros de filesystem** no boot
+  anterior). Vigia alertou às 06:32 (`estado=alerta falhas=3`) e o aviso
+  saiu **`telegram=falhou ntfy=ok`** — ntfy é local (`192.168.0.205`) e o
+  Telegram depende da internet, que caiu junto: **o sistema reagiu como
+  projetado**. Backups `od-backup-pi` OK em 21/12 e 22/12; Pi voltou
+  sozinho, sem dano registrado.
+- **Vigia do Pi (corrigido):** `self.log` usava `print` **sem
+  `flush=True`** (os prints do tinham) — a mensagem `Pi voltou apos…` de
+  06:58 ficou presa no buffer do processo e nunca chegou ao journal.
+  Corrigido (`_log_flush` em `tools/monitor/vigia_do_pi.py`), serviço
+  reiniciado (`active`).
+- **`od-pg-restore` em `failed` (corrigido):** desde a importação de
+  19/12 o dump tem **5 schemas**, mas `tools/testar_restauracao_pg.py`
+  descartava o schema no `COPY` (`split(".")[-1]`) e consultava
+  `from "sexo"` sem qualificar — as **66 tabelas legadas** falhavam e um
+  restore bom era reprovado (*"não existe no restaurado"* — era o ERROR
+  de 06/12 em toda rodada). Correções: chave `schema.tabela` (inclui
+  `exames."Hemograma"`), consultas qualificadas, `comparar()` em todos
+  os schemas. **Prova:** `RESTORE OK · 79 tabelas · FIDELIDADE OK:
+  405535 linhas` (exit 0) e serviço rodou limpo (`INFO restore do
+  Postgres OK`).
+- **Docs de versão (os 2 vermelhos do `test_api` fechados):** **27
+  seções `1.49.0 → 1.49.26`** copiadas para `docs/README_VERSAO.md`;
+  `site/releases.html` ganhou a **Era 10 · "O Cartão Drakon importado"**
+  (28 entradas: as 27 + a `1.49.27` desta entrega) e contagens
+  **85 → 113**; `index.html` e `historico.html` anunciando 113.
+- **Bump `1.49.27` (trabalho parcial das IAs concluído):** o CHANGELOG
+  estava em `1.49.26` e o `.env` em `1.48.1` (`max(secoes) != OD_VERSION`);
+  o **app mudou sem rebuild** (`f67c109` tocou `conteudo_screen.dart`
+  após o build de 15/12). Aplicado: `OD_VERSION=1.49.27` (`.env` +
+  fallback em `core/capabilities.py`), pubspec `1.49.27+2094`,
+  `_APP_VERSION_CODE=2094`, badge e card do `index.html`, **APK
+  recompilado** (`JAVA_HOME=/home/alex/jdk` — sem Java no PATH) e
+  republicado em `site/`.
+- **Testes:** restauração **37 passed** (2 regressões novas), vigia
+  **7 passed**, version_policy **8 passed**, docs de versão **11
+  passed**. Suíte completa ao final da entrega.
+- **Modificados:** `tools/testar_restauracao_pg.py`,
+  `tests/test_restauracao_pg.py`, `tools/monitor/vigia_do_pi.py`,
+  `site/releases.html`, `site/index.html`, `site/historico.html`,
+  `docs/README_VERSAO.md`, `docs/CHANGELOG.md` ([1.49.27]), `.env`,
+  `core/capabilities.py`, `app/pubspec.yaml`,
+  `integrations/api/server.py`, `app/*.apk` (gitignored),
+  `iniciar/session.json` (`queda_energia_restore_vigia_docs_2026_12_22`),
+  este livro, transcrição (97ª), `txt.txt`. **Banco não alterado.**
+
 ## 22/12/2026 (10h05) — Pendência 24 fechada: pool com rollback (96ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"uma por vez, corrija pool

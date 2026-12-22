@@ -84,7 +84,14 @@ def contar_linhas_do_dump(caminho: Path) -> dict[str, int]:
         for linha in fh:
             if linha.startswith("COPY "):
                 # COPY public.tabela (colunas) FROM stdin;
-                tabela = linha.split()[1].split(".")[-1]
+                # A chave é schema.tabela: desde a importação de 19/12 o
+                # dump tem auxiliar/biblia/exames/juridico além do public —
+                # sem o schema, a consulta no restaurado falha para as 66
+                # tabelas legadas ("não existe no restaurado") e o
+                # verificador reprova um restore bom (bug de 20/12).
+                # Citas vêm com aspas por parte (exames."Hemograma").
+                partes = [p.strip('"') for p in linha.split()[1].split(".")]
+                tabela = ".".join(partes)
                 contagem.setdefault(tabela, 0)
             elif linha.rstrip("\n") == "\\.":
                 tabela = ""
@@ -105,17 +112,27 @@ def _gzip_valido(caminho: Path) -> bool:
 
 
 def comparar(prod: list[str], temp: list[str], env: dict[str, str]) -> tuple[list[str], list[str]]:
-    """Lista de tabelas e divergências de contagem (produção × restaurada)."""
+    """Lista de tabelas e divergências de contagem (produção × restaurada).
+
+    Todos os schemas do banco (public + auxiliar + biblia + exames +
+    juridico desde a importação de 19/12) — antes só `public`, e o drift
+    das 66 tabelas legadas ficava invisível.
+    """
     def q(cmd: list[str], sql: str) -> str:
         return _rodar(cmd + ["-c", sql], env=env).stdout.strip()
 
     tabelas = q(
-        prod, "select tablename from pg_tables where schemaname='public' order by 1"
+        prod,
+        "select schemaname||'.'||tablename from pg_tables "
+        "where schemaname not in ('pg_catalog', 'information_schema') "
+        "order by 1",
     ).split()
     divergencias: list[str] = []
     for tabela in tabelas:
-        origem = q(prod, f'select count(*) from "{tabela}"')
-        copia = q(temp, f'select count(*) from "{tabela}"')
+        schema, _, tab = tabela.partition(".")
+        alvo = f'"{schema}"."{tab}"'
+        origem = q(prod, f"select count(*) from {alvo}")
+        copia = q(temp, f"select count(*) from {alvo}")
         if origem != copia:
             divergencias.append(f"{tabela}: produção={origem} restaurada={copia}")
     return tabelas, divergencias
@@ -217,8 +234,14 @@ def main(argv: list[str] | None = None) -> int:
         esperado = contar_linhas_do_dump(dump)
         divergencias: list[str] = []
         for tabela in sorted(esperado):
+            # schema.tabela (o dump declara o schema em cada COPY)
+            if "." in tabela:
+                schema, tab = tabela.split(".", 1)
+                alvo = f'"{schema}"."{tab}"'
+            else:
+                alvo = f'"{tabela}"'
             resultado = psql("od_restore", "-tAc",
-                             f'select count(*) from "{tabela}"')
+                             f"select count(*) from {alvo}")
             if resultado.returncode != 0:
                 divergencias.append(f"{tabela}: não existe no restaurado")
                 continue

@@ -36,8 +36,8 @@ def test_conta_linhas_de_cada_bloco_copy(tmp_path: Path) -> None:
         "\\.",
     ]))
     assert contar_linhas_do_dump(dump) == {
-        "llm_cache": 2,
-        "conversation_messages": 1,
+        "public.llm_cache": 2,
+        "public.conversation_messages": 1,
     }
 
 
@@ -49,7 +49,30 @@ def test_tabela_vazia_conta_zero_e_nao_some(tmp_path: Path) -> None:
         "1",
         "\\.",
     ]))
-    assert contar_linhas_do_dump(dump) == {"vazia": 0, "cheia": 1}
+    assert contar_linhas_do_dump(dump) == {"public.vazia": 0, "public.cheia": 1}
+
+
+def test_chave_carrega_o_schema_do_copy(tmp_path: Path) -> None:
+    """Regressão do bug de 20/12: o dump tem auxiliar/biblia/exames/
+    juridico desde a importação de 19/12. Sem o schema na chave, a
+    consulta `from "sexo"` falha no restaurado e o verificador reprova
+    um restore bom ("não existe no restaurado" × 66 tabelas)."""
+    dump = _dump(tmp_path, "\n".join([
+        "COPY public.pessoas (id) FROM stdin;",
+        "95",
+        "\\.",
+        "COPY auxiliar.sexo (id) FROM stdin;",
+        "1",
+        "2",
+        "\\.",
+        "COPY juridico.fone (id) FROM stdin;",
+        "\\.",
+    ]))
+    assert contar_linhas_do_dump(dump) == {
+        "public.pessoas": 1,
+        "auxiliar.sexo": 2,
+        "juridico.fone": 0,
+    }
 
 
 def test_linha_fora_de_bloco_copy_nao_conta(tmp_path: Path) -> None:
@@ -61,7 +84,7 @@ def test_linha_fora_de_bloco_copy_nao_conta(tmp_path: Path) -> None:
         "\\.",
         "ALTER TABLE public.real OWNER TO od;",
     ]))
-    assert contar_linhas_do_dump(dump) == {"real": 1}
+    assert contar_linhas_do_dump(dump) == {"public.real": 1}
 
 
 @pytest.mark.parametrize("nome", ["od-2026-11-19_0250.sql.gz"])
@@ -72,7 +95,7 @@ def test_dump_real_conta_todas_as_tabelas(nome: str) -> None:
         pytest.skip("dump real ausente nesta máquina")
     contagem = contar_linhas_do_dump(caminho)
     assert len(contagem) == 14
-    assert contagem["llm_cache"] > 0
+    assert contagem["public.llm_cache"] > 0
 
 
 def test_dump_corrompido_e_recusado_com_mensagem_clara(
@@ -178,8 +201,10 @@ def test_comparar_lista_tabelas_e_divergencias(monkeypatch) -> None:
     def fake_rodar(cmd, **kwargs):
         sql = cmd[-1]
         if "pg_tables" in sql:
-            return subprocess.CompletedProcess(cmd, 0, "t1\nt2\n", "")
-        if 'from "t1"' in sql:
+            return subprocess.CompletedProcess(
+                cmd, 0, "public.t1\npublic.t2\n", ""
+            )
+        if 'from "public"."t1"' in sql:
             valor = "3" if "-d" in cmd and cmd[cmd.index("-d") + 1] == "od" else "2"
             return subprocess.CompletedProcess(cmd, 0, valor + "\n", "")
         return subprocess.CompletedProcess(cmd, 0, "2\n", "")
@@ -188,8 +213,8 @@ def test_comparar_lista_tabelas_e_divergencias(monkeypatch) -> None:
 
     tabelas, divergencias = t.comparar(["psql", "-d", "od"], ["psql", "/tmp"], {})
 
-    assert tabelas == ["t1", "t2"]
-    assert divergencias == ["t1: produção=3 restaurada=2"]
+    assert tabelas == ["public.t1", "public.t2"]
+    assert divergencias == ["public.t1: produção=3 restaurada=2"]
 
 
 class _Resultado:
@@ -215,7 +240,9 @@ def _mundo_do_restore(**cfg):
         if "CREATE DATABASE" in texto:
             return _Resultado(cfg.get("db_rc", 0))
         if "pg_tables" in texto:
-            return _Resultado(0, stdout="\n".join(cfg.get("tabelas", ["t1"])))
+            return _Resultado(
+                0, stdout="\n".join(cfg.get("tabelas", ["public.t1"]))
+            )
         if "-tAc" in comando:
             return _Resultado(
                 cfg.get("fidelidade_rc", 0),
@@ -338,3 +365,20 @@ def test_main_manter_nao_apaga_cluster(monkeypatch, tmp_path, capsys) -> None:
     assert t.main(["--dump", str(dump), "--manter"]) == 0
 
     assert not any(c[0].endswith("pg_ctl") and "stop" in c for c in chamadas)
+
+
+def test_fidelidade_consulta_com_schema_qualificado(
+    monkeypatch, tmp_path, capsys
+) -> None:
+    """Regressão do bug de 20/12 (restore FALHOU código 1): a consulta de
+    fidelidade precisa virar `from "auxiliar"."sexo"` — sem o schema, o
+    psql do restaurado falha para as 66 tabelas legadas e um restore bom
+    é reprovado como "não existe no restaurado"."""
+    t, dump, chamadas = _preparar_main(monkeypatch, tmp_path)
+    _dump(dump.parent, "COPY auxiliar.sexo (id) FROM stdin;\n1\n2\n\\.\n")
+
+    assert t.main(["--dump", str(dump)]) == 0
+
+    fid = [" ".join(c) for c in chamadas if "-tAc" in c]
+    assert any('from "auxiliar"."sexo"' in c for c in fid), fid
+    assert "FIDELIDADE OK" in capsys.readouterr().out

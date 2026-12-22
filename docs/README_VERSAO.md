@@ -7,6 +7,765 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.27] — Queda de energia investigada, restore e vigia consertados, docs de versão sincronizados (2026-12-22, 97ª parte)
+
+**Origem:** dono: *"acabou a energia elétrica ontem, o rasp esta direto na
+rede, deve ter reiniciado, verifique se isso foi registrado e como reagio.
+Quanto aos erros corrija todos, pode pegar os serviçoes parciais das
+outras IAs e concluir, deixe o sistema 100%"*. Autor **OpenCode (MiMo)**.
+**Mudança de código (bump `1.49.27`); nada alterado no banco.**
+
+- **Queda de energia (medida):** o servidor **não reiniciou** (11 dias
+  de uptime); o **Raspberry Pi reiniciou em 21/12 06:17** (boot limpo,
+  eth0 normal, 0 erros de filesystem). O vigia alertou às 06:32 com
+  `telegram=falhou ntfy=ok` — ntfy é local e o Telegram depende da
+  internet, que caiu junto: o sistema reagiu como projetado. Backups
+  diários OK em 21/12 e 22/12; Pi voltou sozinho, sem dano registrado.
+- **Vigia do Pi (corrigido):** a mensagem `Pi voltou apos…` ficou presa
+  no buffer do processo — `self.log` usava `print` sem `flush=True`
+  (os prints do loop tinham). Corrigido (`_log_flush`) e serviço
+  reiniciado.
+- **`od-pg-restore` em `failed` (corrigido):** desde a importação de
+  19/12 o dump tem 5 schemas, mas o verificador descartava o schema no
+  `COPY` e consultava `from "sexo"` sem qualificar — as 66 tabelas
+  legadas falhavam e um restore bom era reprovado (*"não existe no
+  restaurado"* — era o ERROR de 06/12). Agora: chave `schema.tabela`,
+  consultas qualificadas e drift em todos os schemas. **Prova:**
+  `RESTORE OK · 79 tabelas · FIDELIDADE OK: 405535 linhas` (exit 0) e
+  serviço limpo.
+- **Docs sincronizados (2 vermelhos do `test_api` fechados):** as **27
+  seções 1.49.0 → 1.49.26** copiadas para o README de Versão (irmãos
+  iguais); `releases.html` ganhou a **Era 10 · "O Cartão Drakon
+  importado"** com as 27 entradas e contagens **85 → 112**; index e
+  histórico anunciando 112 Lançamentos.
+- **Bump `1.49.27` (trabalho parcial concluído):** o CHANGELOG estava
+  em 1.49.26 e o `.env` em 1.48.1; o app mudou sem rebuild
+  (`f67c109`). Aplicado: `OD_VERSION=1.49.27` (.env + fallback),
+  pubspec `1.49.27+2094`, `_APP_VERSION_CODE=2094`, badge e card do site
+  em `v1.49.27`, **APK recompilado** (`JAVA_HOME=/home/alex/jdk`) e
+  republicado.
+- **Testes:** restauração **37 passed**, vigia **7 passed**,
+  version_policy **8 passed**, docs de versão verdes; suíte completa ao
+  final da entrega.
+- **Estado:** serviços verdes, site e docs coerentes, APK publicado.
+
+## [1.49.26] — Pool corrigido: `release()` faz rollback (bug nº 24) (2026-12-22, 96ª parte)
+
+**Origem:** dono: *"uma por vez, corrija pool agora"* — ordem para a
+pendência **nº 24** aberta na 94ª. Autor **OpenCode (MiMo)**. **Mudança de
+código (bump `1.49.26`); nada alterado no banco.**
+
+- **Causa raiz (medida na 94ª):** `PostgresConnectionPool.release()`
+  devolvia a conexão pg8000 ao pool **sem `rollback()`** — o pg8000 abre
+  transação em **toda** operação (inclusive `SELECT`), então toda query
+  deixava a conexão voltando **`idle in transaction`** para a fila,
+  segurando `AccessShareLock` (2 conexões paradas **7h27/4h59**
+  bloquearam o DDL em `pessoas`; nova conexão vazia reaparecia em
+  segundos).
+- **Correção (`storage/database.py`):** `release()` do pool **PG** agora
+  faz `rollback()` antes de devolver (no-op seguro — todas as chamadas são
+  pós-commit/pós-rollback, inclusive o fim de `_Transaction`) e
+  **descarta** a conexão se o rollback falhar (conexão podre não volta
+  poluída); `release()` do pool **SQLite** fecha transação aberta
+  (`conn.in_transaction → rollback`) com o mesmo descarte defensivo.
+- **Regressão:** `tests/test_database.py::TestPoolSemTransacaoVazada` —
+  5 testes (rollback antes da fila; descarte em falha de rollback;
+  no-op pós-commit; `SELECT` sem transação aberta no pool SQLite;
+  `with db.transaction()` continua commitando/rollbackando). Arquivo:
+  **34 passed**.
+- **Prova viva (banco real `od`):** script com **33 consultas + 2
+  escritas** pelo caminho do vazamento → **0 `idle in transaction`**;
+  `od-core` **reiniciado** (novo pid, `/health` ok, 0 erros de DB) e
+  conferido após **3min31s: 0 `idle in transaction`** — o código antigo
+  produzia 3 conexões vazias em ~5 s. `od-vigia-do-pi` e os timers não
+  usam o pool (medido por grep).
+- **Suíte:** **completa: 6371 passed, 17 skipped, 0 falhas** (4min27,
+  tudo exceto `test_api`); `test_database`+`test_auth`+`test_importa_pessoas`+
+  `test_enciclopedia` = **251 passed**; `test_api` = 253 passed + **2
+  falhas PRÉ-EXISTENTES desde 20/12**, não relacionadas a este fix:
+  `site/releases.html` e `README` sem as seções `1.49.x` do CHANGELOG
+  (o releases.html parou no 15/12, quando a série 1.49 entrou em 20/12) —
+  **relatadas ao dono, decisão pendente**.
+- **Registros:** `docs/CHANGELOG.md` ([1.49.26]),
+  `docs/PENDENCIAS.md` (nº 24 fechada; abertas 14 → 13),
+  `iniciar/session.json` (`correcao_pool_rollback_2026_12_22`),
+  transcrição 96ª (após a retomada 95ª da Antigravity, preservada),
+  `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** aplicado, provado ao vivo e com a suíte de DB verde.
+
+## [1.49.25] — `juridico` refeito (Opção B) + `sexo` numérico (2026-12-20, 94ª parte)
+
+**Origem:** dono: *"sexo Ma fi onde percebi que precisava padronizar. e
+deveria ser numero, onde não definido, masculino e feminino vem do auxiliar
+como 0,1,2. privilégio é uma escala numérica, não tem no auxiliar pr ser
+apenas isso, nivel 9 usuário comum, 8 usuário com senha,… 0 master..
+Opção B"*. Autor **OpenCode (MiMo)**. **Mudanças no banco com ordem do
+dono; sem mudança de código (sem bump).**
+
+- **`juridico` — Opção B aplicada** (dump de segurança antes:
+  `bancos_retirados/juridico_2026-12-20.sql.gz`, 600, conferido com a linha
+  da `firma`): (1) **`firma_id integer NOT NULL` + FK + índice** nas 5
+  filhas (`fone`, `contatoout`, `contatos`, `anexo`, `observacoes`) — as 5
+  agora pertencem a uma `firma`; (2) `UNIQUE (cnpj, ie)` → **`UNIQUE
+  (cnpj)`** (`ie` NULL fazia a antiga valer zero — provado na 93ª;
+  `cnpj` NOT NULL → único de verdade); (3) `observacoes.obs` **`bytea` →
+  `text`**. Verificado: 12 constraints (6 PK, 5 FK, 1 UNIQUE), `firma`
+  intacta (1 linha). `responsavel` continua sem FK para `pessoas`
+  (pendente de ordem).
+- **`sexo` padronizado pelo dono:** `auxiliar.sexo` virou **`0` Não
+  definido, `1` Masculino, `2` Feminino** (linhas `F`/`M` → `2`/`1`) e
+  `pessoas.sexo` passou de `text` para **`smallint NOT NULL DEFAULT 0`**
+  (`M`/`MA` → 1, `F` → 2, resto → 0). Distribuição: **0 × 106, 1 × 5,
+  2 × 2**; o `Ma` (id 105) → 1, batendo com o id 95 (mesmo titular).
+  Confirmado antes: **0 referências a `sexo` em código/testes**.
+- **`privilegio` — escala confirmada pelo dono:** 9 usuário comum, 8
+  usuário com senha, … **0 master**. `pessoas.privilegio` `0`–`9` está
+  **correto**; a tabela `auxiliar.privilegio` (`0`/`P`/`U`) é que está
+  errada — **decisão pendente** (apagar ou manter guardada).
+- **Bloqueio medido e causa raiz encontrada (vira pendência nº 24):** o
+  `ALTER` em `pessoas` ficou **2 min esperando lock** — 2 conexões estavam
+  **`idle in transaction` desde 10h04 (7h27) e 12h33 (4h59)** segurando
+  `AccessShareLock` (dono: `runtime.launcher all`, pid 951114). Causa:
+  `storage/database.py` — **`release()` devolve a conexão pg8000 ao pool
+  sem `rollback()`** (o `_begin()` limpa, mas o caminho comum de `query()`
+  não). Liberado com `pg_terminate_backend` nos 2; serviço verificado
+  (`od-core` active, `/health` respondendo, 0 erros de DB) e **uma nova
+  conexão vazia apareceu em seguida** — o vazamento continua. Correção
+  proposta: `rollback()` no `release()` + suíte.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §16 (nota 94ª) e §17
+  (achados 2–3 resolvidos), `docs/BANCOS_RASP_ANALISE.md`, `docs/CHANGELOG.md`
+  ([1.49.25]), `docs/PENDENCIAS.md` nº 24 (abertas 13 → 14),
+  `iniciar/session.json` (`opcao_b_juridico_sexo_numerico_2026_12_20`),
+  transcrição 94ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** aplicado e verificado. **Só com ordem do dono:** pendência
+  **24** (corrigir o pool), decisão sobre `auxiliar.privilegio`, FK de
+  `responsavel`, e as pendências 22/23.
+
+## [1.49.24] — `usuario` + `veiculo` para backup; `veiculo` vira pendência (2026-12-20, 91ª parte)
+
+**Origem:** dono: *"essas duas tabelas pode colocar em backup, veiculos
+estava montando para os meus carros, vamos terminar ela depois"*.
+Autor **OpenCode (MiMo)**. **Mudança no banco (com ordem do dono).**
+
+- **Backup:** `pg_dump -n usuario -n veiculo` →
+  `data/legado_cartao_drakon_2026-12-19/bancos_retirados/usuario_veiculo_2026-12-20.sql.gz`
+  (600, fora do Git; conferido: 2 `CREATE SCHEMA`, 9 `CREATE TABLE`, 9
+  `COPY` = **2 linhas** — as de teste em `ALEX PROJETI_teste`, as outras 8
+  vazias).
+- **`DROP SCHEMA usuario CASCADE` + `DROP SCHEMA veiculo CASCADE`.**
+  **Banco restante: 5 schemas, 79 tabelas** (`public` 13, `auxiliar` 50,
+  `biblia` 7, `juridico` 6, `exames` 3) — era 7/88.
+- **`veiculo` era do dono:** ele *estava montando o cadastro para os seus
+  carros* (não chegou a gravar nada) → **pendência nº 23** em
+  `docs/PENDENCIAS.md` (abertas 12 → 13) + bloco no TODO §9
+  ("Cadastro de veículos — terminar depois") com o que acertar antes de
+  recriar: PK/índices (não tinha nem `primary`), `veiculo_id` + FK nas 6
+  filhas, domínios que faltam em `auxiliar` (combustível/marca/modelo) e
+  repensar `opcionais` (32 colunas `smallint`).
+- **`usuario` sem tarefa** (era teste; se o modelo de lista por usuário
+  voltar, o certo é coluna `user_id`).
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §18 e §1 (itens 10–11 +
+  nota), `docs/BANCOS_RASP_ANALISE.md` §2.7/§2.8/panorama,
+  `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/PENDENCIAS.md` nº 23,
+  `iniciar/session.json` (`backup_usuario_veiculo_2026_12_20`),
+  transcrição 91ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** ordem §1 completa e schemas de teste/uso pessoal fora do
+  banco. **Próximos só com ordem do dono:** pendência 22 (duplicatas) e
+  23 (veículos).
+
+## [1.49.23] — `usuario` + `veiculo` analisados: ordem §1 FECHADA (2026-12-20, 90ª parte)
+
+**Origem:** dono: *"sim"* (seguir com `usuario` item 10 e `veiculo` item 11).
+Autor **OpenCode (MiMo)**. Sem mudança de código e **nada alterado no banco**.
+
+- **`usuario` — 2 tabelas de teste, 2 linhas:** estrutura idêntica nas
+  duas (`id` identity PK, `lista` varchar(250) NOT NULL, `completo`,
+  `prioridade` — só PK, sem UNIQUE/FK/índice): `ALEX PROJETI_bíblia` **0
+  linhas**, `ALEX PROJETI_teste` **2** (conteúdo de teste, não copiado).
+  **Nome por usuário** (`ALEX PROJETI_<algo>`) — o app antigo criava tabela
+  por pessoa e por lista; mesmo formato dos logs de chat. Sequência parada
+  em 2. Sem uso no sistema atual.
+- **`veiculo` — 7 tabelas vazias e sempre vazias:** `veiculo`, `revisao`,
+  `pneus`, `bateria`, `motor`, `acidente`, `opcionais` (32 campos smallint:
+  airbag, alarme, 4x4, GPS, teto solar…; a única sem `id`). **0 linhas
+  hoje e 0 `INSERT INTO` no dump MariaDB original** — nunca teve dado
+  (diferente de `estacao`/`computador`). **0 constraints em todo o schema —
+  nem PK** (a palavra `primary` não existe no dump); `veiculo` nas filhas é
+  por convenção, sem FK. Sem uso no sistema atual. Se reviver: `cor` cobre
+  `auxiliar.cores`, mas combustível/marca/modelo **não têm domínio**.
+- **Achados:** (1) **ordem §1 FECHADA — 11 de 11**; (2) `veiculo` separa-se
+  de `estacao`/`computador` por ter sido sempre vazio **e** sempre sem PK;
+  (3) `usuario` é o único schema por-usuário — modelo certo hoje seria
+  coluna `user_id`, não tabela com nome de gente; (4) 0 dado real nos dois
+  (2 linhas são teste) — nada a preservar, nada a limpar, 0 duplicidade
+  possível.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §18 (Tabela 15) e §1
+  (itens 10–11 + nota de fechamento), `docs/BANCOS_RASP_ANALISE.md` §2.7,
+  §2.8 e panorama, `iniciar/session.json` (`usuario_veiculo_2026_12_20`),
+  transcrição 90ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** ordem §1 completa. **Próximo passo só com ordem do dono** —
+  `usuario`/`veiculo` são candidatos a backup (como `estacao`/`computador`)
+  ou manutenção; é decisão dele.
+
+## [1.49.22] — `auxiliar` analisado (2026-12-20, 89ª parte)
+
+**Origem:** dono explicou o propósito: *"uso as tabelas auxiliares para não
+ter que ficar digitando coisas repetidas e para manter o padrão, por
+exemplo: Rua General Osório, outros podem digitar R no lugar de rua ou gal
+no lugar de general e isso poderia parecer endereços diferentes"*.
+Autor **OpenCode (MiMo)**. Sem mudança de código e **nada alterado no banco**.
+
+- **50 tabelas, 253 linhas, 0 vazias** — desenho idêntico em todas: 2
+  colunas (`id` + valor), **PK + UNIQUE na coluna de valor** (é a trava
+  contra a digitação livre que o dono descreveu), sem FK, sem índice;
+  `id` `varchar` em 48 e `integer` em 2.
+- **Consumidores:** `public.pessoas` (sexo, sangue, religião, escolaridade,
+  situação, privilégio) e `juridico` (13 campos de endereço/contato, por
+  nome de coluna sem FK, tabelas vazias). **0 código do sistema** lê
+  `auxiliar` (grep: só o importador cita o nome).
+- **Achado 1:** `pessoas.sexo` tem **1 valor fora do domínio: `Ma`**
+  (domínio aceita `0`/`F`/`M`) — 7 preenchidos, 6 conformes.
+- **Achado 2:** `pessoas.privilegio` **não bate com `auxiliar.privilegio`**
+  — domínio é `0`/`P`/`U`, dados são `0`–`9` (**18 de 19 fora**; `9` 10×):
+  o cadastro antigo usava escala própria e ignorava o domínio; hoje quem
+  manda é `role` (113× `user`).
+- **Achado 3:** preenchimento baixíssimo em `pessoas` (113 linhas): sexo 7,
+  situação 19, privilégio 19, sangue/religião/escolaridade 1 cada.
+- **Achado 4:** ~30 domínios **órfãos** do cadastro antigo (`delito`,
+  `armatipo`, `dms`, `cnhcat`…) — nenhum campo os referencia.
+- **Achado 5:** **0 valores repetidos** dentro das 50 tabelas (a UNIQUE já
+  impedia; bate com a varredura da 87ª).
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §17 (Tabela 14) e §1,
+  `docs/BANCOS_RASP_ANALISE.md` §2.8 e panorama, `iniciar/session.json`
+  (`auxiliar_2026_12_20`), transcrição 89ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Próxima da ordem (§1):** **10. `usuario`** (2 tabelas de teste) e
+  **11. `veiculo`** (7 vazias) — com isso a ordem §1 fecha.
+
+## [1.49.21] — `juridico` analisado (2026-12-20, 88ª parte)
+
+**Origem:** dono: *"prossiga com juridico. Juridico são as firmas,
+instituições financeiras que não são pessoas mas tem email, telefone, etc"*.
+Autor **OpenCode (MiMo)**. Sem mudança de código e **nada alterado no banco**.
+
+- **6 tabelas, 1 linha no schema inteiro:** só `firma` (id 1) tem registro —
+  nome e CNPJ preenchidos (valores não copiados), fantasia/ie/fundação/
+  **responsavel NULL**/situação/fechamento/classificação vazios, criada em
+  27/02/2021. CNPJ no formato antigo (14 dígitos, máscara velha). `anexo`,
+  `contatoout`, `contatos`, `fone`, `observacoes` **vazias**.
+- **Achado 1 — sem chave de ligação:** **nenhuma coluna** das 5 tabelas aponta
+  para `firma` (não existe `firma_id`); o modelo era de **firma única**
+  (dump com `AUTO_INCREMENT=2`). Para virar cadastro de várias
+  firmas/instituições, **falta a chave**.
+- **Achado 2 — não existe e-mail em `firma`:** o e-mail entraria por
+  `contatoout` (`tipo` char(2) + `contato`), domínio `auxiliar.contato`
+  (0 Telefone, 1 Celular, **2 E-mail**, 3 Site, 4 MSN, 5 ICQ, 6 WhatsAPP,
+  7 Skype); telefone é `fone.fonet` ↔ `auxiliar.fonet` (1 Celular, 2 Fax,
+  3 Telefone). **As duas tabelas estão vazias.**
+- **Achado 3 — endereço 100% por código:** `contatos.logra` char(5) ↔
+  `auxiliar.logra` (7 ruas), `cidade` char(11) ↔ `auxiliar.cidade`, `estado`
+  (3) etc., sem FK e sem rua por extenso.
+- **Achado 4:** `observacoes.obs` é **bytea** (BLOB do MyISAM) — 0 linhas
+  hoje; se for usar, migrar para `text`.
+- **Chaves:** 6 PK + 1 UNIQUE (`firma (cnpj, ie)`); **nenhuma FK** no schema;
+  `firma_id_seq` = 1 e as outras 5 sequências nunca usadas. Nenhum código do
+  sistema usa o schema (só o importador cita o nome). Privacidade: dado de
+  empresa/terceiro, só admin.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` §16 (Tabela 13) e §1,
+  `docs/BANCOS_RASP_ANALISE.md` §2.6 e panorama, `iniciar/session.json`
+  (`juridico_2026_12_20`), transcrição 88ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Próxima da ordem (§1):** item 8 já resolvido (schema `pessoal` retirado);
+  segue **9. `auxiliar`** (50 tabelas de domínio).
+
+## [1.49.20] — Duplicidade no banco medida (2026-12-20, 87ª parte)
+
+**Origem:** dono: *"calma que agora fiquei intrigado, deve ter dados repetidos
+no banco"*, após ver que os 20 exames são do `pessoas.id = 95` (86ª parte).
+Autor **OpenCode (MiMo)**. **Sem mudança de código, sem bump de versão, nada
+alterado no banco** — só medição (regra 5).
+
+- **Varredura de linha inteira** (`md5(row_to_json)`) em **todas as 88
+  tabelas**: **nenhuma** com linha idêntica.
+- **`public.conversation_messages` — duplicata real:** 382 linhas, **115 em
+  56 grupos idênticos** (`user_id`+`profile`+`role`+`content`+`ts`), **59
+  excedentes** (15,4%). **23 trocas duplas coladas** (user, resposta, user,
+  resposta idênticos em sequência) = mesma troca gravada 2×; 1 grupo com 3
+  e 1 com 4 cópias; 7 grupos não-colados; 3 com `llm_used` diferente entre
+  cópias. Por usuário: **alex 55 grupos / 58 excedentes**, teste 1 / 1 —
+  batendo com o dono logado. Causa provável: `add_interaction()` chamado 2×
+  no mesmo turno (os dois pontos do orquestrador, `_record_terminal` e
+  `_post_process`, estão em caminhos distintos — **causa ainda não fechada**).
+- **`public.pessoas` — 2 pares duplicados:** `alex` (id 1 `conta` × 105
+  `pessoal`) e `teste` (id 2 `conta` × 107 `pessoal`) — mesmo titular em duas
+  origens. **Falsos positivos:** `EDUARDO` 57/81 e `ROBERTO` 21/30 são
+  pessoas **diferentes** (matrícula e posto distintos — o `nome` do efetivo é
+  só o primeiro nome). 0 e-mails, 0 CPFs e 0 matrículas repetidos.
+- **`llm_cache` NÃO é duplicata:** `make_key()` = `sha256(normalizado +
+  perfil)` (`memory/cache.py:167`) — "bom dia" com 7 chaves são 7 perfis.
+- **`registry_chat` NÃO é duplicata:** `NV-SJ-2026-0003` 2× são as duas
+  mensagens (pergunta/resposta) de uma conversa sobre a mesma peça.
+- **Limpos:** `biblia` (só os 2 versículos conhecidos da Basic English —
+  Salmos 76:1 e João 1:38; livros/versões/estudos sem repetição),
+  `exames` (datas repetidas entre as 3 tabelas = exames diferentes no mesmo
+  dia), `auxiliar`/`juridico`/`usuario`/`veiculo` (0 valores de chave
+  repetidos), `sessions` (25 tokens distintos).
+- **Destino:** pendência **nº 22** em `docs/PENDENCIAS.md` — o dono vai
+  verificar mais pra frente.
+
+## [1.49.19] — `exames` analisadas (2026-12-20, 84ª parte)
+
+**Origem:** dono: *"pode analisar exames. esse é um banco com meus exames
+médicos, é particular e serve apenas para mim. então permanece com acesso
+adm"* e *"todos os anos tenho pelo menos um exame, vou continuar atualizando
+essa tabela, voce vai me ajudar, ja sabe..."*. Autor **Freebuff (Buffy)**.
+Sem mudança de código e sem alterar o banco. **Nenhum valor clínico copiado.**
+
+- `exames`: 3 tabelas — `Hemograma` (7 linhas, 27 colunas), `Sangue` (7, 14),
+  `UrinaT1` (6, 26) — 20 exames, de 20/01/2018 a 18/01/2023. Cada uma com
+  `id` identidade PK e `data` UNIQUE; sem FK; ids 1–7/1–7/1–6.
+- `nome` = 95 nos 20 registros (1 titular; `public.pessoas` id 95, origem
+  `pessoal`); ligação por valor. Hemograma e Sangue com as mesmas 7 datas;
+  UrinaT1 com as 6 primeiras.
+- Privacidade: acesso só admin; não expor em site/API pública/chat/LLM.
+  Nenhum código do sistema usa o schema. Tabela viva: o dono continua
+  atualizando (pelo menos 1 exame por ano).
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §15 (Tabela 12) e §1;
+  `docs/BANCOS_RASP_ANALISE.md` §2.4; sessão, transcrição e atribuições.
+  Próxima da ordem: `juridico` (`firma`, `anexo`, `contatoout`, `contatos`,
+  `fone`, `observacoes`).
+
+## [1.49.18] — Medição de internet no TODO; schema `computador` retirado para backup (2026-12-20, 83ª parte)
+
+**Origem:** dono: *"essa era uma tabela com dados sobre a internet, acho que
+já faz essas medições e controle. se não existir coloque como possibilidade
+futura"* e *"mande para backup"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código.
+
+- **Conferido:** o sistema não mede velocidade da internet —
+  `tools/monitor/network_watchdog.py` só faz inventário/detecção na LAN
+  (ARP/ping); `tools/monitor/sonda_suplentes.py` só mede latência de serviços
+  locais (llama-server/kiwix).
+- **Backup:** `pg_dump -n computador` → `data/legado_cartao_drakon_2026-12-19/
+  bancos_retirados/computador_2026-12-20.sql.gz` (fora do Git, 600; `CREATE
+  SCHEMA`, `CREATE TABLE` e 2.457 linhas no `COPY` conferidos). Depois
+  `DROP SCHEMA computador CASCADE`. Banco: **7 schemas e 88 tabelas**.
+- **TODO:** bloco "Medir velocidade da internet — possibilidade futura" em
+  `docs/ANALISE_SISTEMA_TODO.md` §9 (sugestão: speedtest por timer, tabela
+  com campos certos; só com ordem do dono); pendência nº 21 em
+  `docs/PENDENCIAS.md` (abertas: 10 → 11).
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §14 e §1,
+  `docs/BANCOS_RASP_ANALISE.md` (panorama e §2.3), sessão, transcrição e
+  atribuições. Próxima da ordem: `exames` (`Hemograma`, `Sangue`, `UrinaT1`).
+
+## [1.49.17] — `computador.internet` analisada (2026-12-20, 82ª parte)
+
+**Origem:** dono: *"prossiga"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código e sem alterar o banco.
+
+- `computador.internet`: **2.457 testes**, de 14/03/2021 a 12/06/2021;
+  6 colunas todas NOT NULL, `id` identidade PK; só PK, sem unique/FK/índice;
+  0 nulos e 0 duplicatas de `datahora`; sequência em 2.457.
+- Unidades confirmadas no código legado `SpeedMonitor/speed.py`: ping em ms,
+  download/upload em Mbps, perdido em %. Faixas: download 0,91–94,80 (média
+  88,50), upload 1,10–76,63 (57,45), ping 0,71–46,79 (6,54), perdido
+  0–25,70 % (0,30). Mediana de ~1 h entre testes; 7 buracos > 2 h (2 > 1 dia).
+- Upload sobe de ~29 (março) para ~73 Mbps (maio/junho); download estável.
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §14 (Tabela 11) e §1;
+  `docs/BANCOS_RASP_ANALISE.md` §2.3; sessão, transcrição e atribuições.
+  Próxima da ordem: `exames` (`Hemograma`, `Sangue`, `UrinaT1`).
+
+## [1.49.16] — Schema `estacao` retirado para backup; recriar do zero no TODO (2026-12-20, 81ª parte)
+
+**Origem:** dono: *"estação está desativado no momento, coloque no TODO
+para recriar no futuro e jogue esse banco no backup, quando criarmos outro
+vamos iniciar do zero com os campos certos"*. Autor **Freebuff (Buffy)**.
+Sem mudança de código.
+
+- **Backup:** `pg_dump -n estacao` → `data/legado_cartao_drakon_2026-12-19/
+  bancos_retirados/estacao_2026-12-20.sql.gz` (fora do Git, 600; `CREATE
+  SCHEMA`, `CREATE TABLE estacao.dados` e 14.497 linhas no `COPY`
+  conferidos). Depois `DROP SCHEMA estacao CASCADE`. Banco: **8 schemas e
+  89 tabelas**.
+- **TODO:** novo bloco em `docs/ANALISE_SISTEMA_TODO.md` §9 "Estação
+  meteorológica — recriar do zero no futuro" (campos certos desde o início;
+  sugestão de estrutura; calibrar sensor); pendência nº 20 em
+  `docs/PENDENCIAS.md` (abertas: 9 → 10).
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §13 e §1,
+  `docs/BANCOS_RASP_ANALISE.md` (panorama e §2.2), sessão, transcrição e
+  atribuições. Próxima da ordem: `computador.internet`.
+
+## [1.49.15] — Versão 14 guardada no TODO + `estacao.dados` analisada (2026-12-20, 80ª parte)
+
+**Origem:** dono: *"guarde no TODO e vamos para o próximo"* (sobre a versão
+14 `Omega Drakon`: vai popular com as 13 versões + informações das bíblias
+físicas). Autor **Freebuff (Buffy)**. Sem mudança de código e sem alterar o
+banco.
+
+- **TODO:** novo bloco "Versão 14 `Omega Drakon` — popular com as 13 versões
+  + bíblias físicas" em `docs/ANALISE_SISTEMA_TODO.md` §9 (5 subitens:
+  texto, campos de livro, estudo, estrutura nova, entrada dos dados das
+  bíblias físicas); pendência nº 19 em `docs/PENDENCIAS.md` (abertas: 8 → 9).
+- `estacao.dados`: 14.497 linhas, 1 sensor (`Uno`), 22/11/2023 a 18/03/2024;
+  7 colunas (só `data` e `sensor` NOT NULL), 0 PK/UNIQUE/FK/índice, 0 nulos,
+  0 duplicatas; `data`+`sensor` ligam por valor (não há FK).
+- Faixas: umidade 21–39 %, temperatura 18–49 °C; `temperaturaf` e `indicef`
+  são a conversão exata para Fahrenheit. Intervalo mediano 600 s; 10 buracos
+  > 1 h (3 > 1 dia). Leitura: calor alto e umidade baixa (conferir sensor).
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §13 (Tabela 10) e §1;
+  `docs/BANCOS_RASP_ANALISE.md` §2.2; sessão, transcrição e atribuições.
+  Próxima da ordem: `computador.internet`.
+
+## [1.49.14] — `biblia.versiculos` analisada e schema `biblia` fechado (2026-12-20, 79ª parte)
+
+**Origem:** dono: *"siga até o terminho de bíblia"*. Autor **Freebuff
+(Buffy)**. Sem mudança de código e sem alterar o banco.
+
+- `biblia.versiculos`: **404.351 linhas** (corrige a estimativa 404.494) em
+  13 versões (1.189 capítulos e 66 livros cada), 31.108 referências
+  distintas; 6 colunas NOT NULL, `ver_id` identidade PK; só PK, sem FK nem
+  UNIQUE; 77 MB. Versão 14 (`Omega Drakon`) com 0 linhas.
+- Integridade: 0 órfãos; `livros.liv_capitulos` bate em 66/66; 0 buracos de
+  capítulo; só 1 capítulo fora do contínuo (NVT, Salmos 95: 12 versículos,
+  máximo 95); 2 duplicatas (Basic English: Salmos 76:1 e João 1:38); 794
+  vazios (NTLH 793, NVT 1); 24.504 linhas com tags HTML, 10.433 com quebra
+  de linha, 24.586 com espaço nas bordas; 8 referências ausentes em algumas
+  versões; 8 livros variam de total entre versões.
+- **Schema `biblia` fechado (7/7 tabelas):** `autor`, `grupo`,
+  `testamentos`, `estudo`, `livros`, `versiculos`, `versoes`. Nenhuma FK;
+  todas as ligações por valor conferidas e 100% íntegras. Faltam para a
+  versão 14: autores reais, 4 campos de pesquisa em 65 livros, texto de
+  estudo, versículo da versão 14 e estrutura para índices/notas.
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §11 (Tabela 9), §12 (fechamento), §1;
+  `docs/BANCOS_RASP_ANALISE.md` §2.1 e panorama; sessão, transcrição e
+  atribuições. Próxima da ordem: `estacao.dados`.
+
+## [1.49.13] — `biblia.estudo` analisada (2026-12-20, 78ª parte)
+
+**Origem:** dono: *"segue"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código e sem alterar o banco.
+
+- `biblia.estudo`: 39 linhas, todas de Gênesis (livro 1), capítulos 1–18;
+  1–4 títulos por capítulo; sem duplicatas; os 39 versículos existem em
+  `biblia.versiculos`. Colunas todas NOT NULL: `est_id` identidade PK,
+  `est_liv_id`, `est_capitulo`, `est_versiculo` smallint, `est_titulo`
+  varchar(255), `est_estudo` text. Só PK, sem FK.
+- `est_estudo` está vazio (texto de 0 caracteres) nas 39 linhas: só existem
+  títulos. Sem coluna de versão.
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §10 (Tabela 8) e §1, sessão,
+  transcrição e atribuições.
+
+## [1.49.12] — `biblia.grupo` analisada (2026-12-20, 77ª parte)
+
+**Origem:** dono: *"siga"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código e sem alterar o banco.
+
+- `biblia.grupo`: 11 linhas — Pentateuco ou Lei, Históricos, Sapienciais ou
+  Poéticos, Profetas Maiores/Menores, Evangelhos, Cartas dos Apóstolos,
+  Revelações, e 3 grupos de Apócrifos. Colunas `grp_id` smallint identidade
+  PK e `grp_nome` varchar(50) NOT NULL UNIQUE.
+- Sem chave estrangeira no schema `biblia`; os 76 livros usam os 11 grupos
+  (0 órfãos). Atos (NT) está no grupo 2 (Históricos); Oração de Manassés
+  está no grupo 1 (Pentateuco), provável erro.
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §9 (Tabela 7) e §1, sessão,
+  transcrição e atribuições.
+
+## [1.49.11] — `biblia.autor` analisada (2026-12-20, 76ª parte)
+
+**Origem:** dono: *"sim"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código e sem alterar o banco.
+
+- `biblia.autor`: 1 linha — `aut_id=1`, `aut_nome="Desconhecido"`. Colunas
+  `aut_id` smallint identidade PK e `aut_nome` varchar(50) NOT NULL UNIQUE.
+- Sem chave estrangeira no schema `biblia`; a ligação com `biblia.livros`
+  existe só pelo valor de `liv_aut_id`, e os 76 livros apontam para o id 1
+  (autor genérico "Desconhecido").
+- Para a versão 14: `autor` é referência de pesquisa — a tabela precisa
+  receber os autores reais (um por linha) e os livros precisam apontar para
+  eles; hoje todos são "Desconhecido".
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §8 (Tabela 6) e §1, sessão,
+  transcrição e atribuições.
+
+## [1.49.10] — `biblia.testamentos` analisada (2026-12-20, 75ª parte)
+
+**Origem:** dono: *"sim, siga"*. Autor **Freebuff (Buffy)**. Sem mudança de
+código e sem alterar o banco.
+
+- `biblia.testamentos`: 2 linhas — 1 Antigo Testamento (49 livros), 2 Novo
+  Testamento (27 livros). Colunas `tes_id` smallint identidade PK e
+  `tes_nome` varchar(30) NOT NULL; sem UNIQUE em nome.
+- Nenhuma chave estrangeira no schema `biblia` (só 7 PK e 4 UNIQUE em
+  `pg_constraint`); a ligação com `biblia.livros` existe só pelo valor de
+  `liv_tes_id`, e todos os 76 livros batem.
+- Docs: `docs/BANCOS_RASP_TABELAS.md` §7 (Tabela 5) e §1, sessão,
+  transcrição e atribuições.
+
+## [1.49.9] — `biblia.livros` analisada; fotos apagadas (2026-12-20, 74ª parte)
+
+**Origem:** dono: *"as fotos eram só pra orientação dos serviços, pode apagar.
+Pode prosseguir"*. Autor **Freebuff (Buffy)**. Sem mudança de código e sem
+alterar o banco.
+
+- **Fotos:** as 3 fotos de `/home/alex/analise` foram apagadas; a pasta ficou
+  vazia.
+- **`biblia.livros`:** 76 linhas, 12 colunas NOT NULL; 49 AT e 27 NT; 11
+  grupos; posições 1–39 contínuas no AT e 1–27 no NT, com os 10
+  deuterocanônicos fora da faixa (40, 126, 171–172, 181–184, 231–232);
+  `liv_capitulos` é texto e bate com os versículos nos 66 livros usados
+  (vazio em III e IV Macabeus); 7 nomes com alternativos por `;`; autor único
+  (id 1, "Desconhecido"); sem chave estrangeira; Oração de Manassés no grupo
+  1 (Pentateuco), provável engano.
+- **Campos de pesquisa:** `liv_data`, `liv_assunto`, `liv_tema` e
+  `liv_proposito` existem em todos, mas estão vazios em **65 de 76** — só
+  Gênesis (data e assunto) e os 10 deuterocanônicos (4 campos) têm texto.
+  É o desenho que o dono descreveu: campos que só alguns livros usam.
+- **Docs:** `docs/BANCOS_RASP_TABELAS.md` §6 (Tabela 4) e §1,
+  `docs/BANCOS_RASP_ANALISE.md` §2.1, sessão, transcrição e atribuições.
+
+## [1.49.8] — Mapa da versão 14 `Omega Drakon` (2026-12-20, 73ª parte)
+
+**Origem:** dono: *"pode mapear"* (a versão 14 da Bíblia, dele). Autor
+**Freebuff (Buffy)**. Sem mudança de código e sem alterar o banco.
+
+**Nota (requisito da versão 14):** o dono definiu que a versão 14 vai
+absorver todos os campos de referência de pesquisa de todos os livros, sem
+campos vazios; vai enviar fotos das bíblias físicas. Conferido no banco:
+`biblia.livros` tem `liv_data`, `liv_assunto`, `liv_tema` e `liv_proposito`
+na tabela inteira, mas só 11 livros têm texto (Gênesis e os 10
+deuterocanônicos); 65 estão em branco.
+
+**Nota 2 (pasta `analise` e fotos):** a pasta `analise/` saiu do projeto e
+foi para `/home/alex/analise` (pasta de absorção; regras 17 e 22 de
+`iniciar/RULES.md` atualizadas). 3 fotos das bíblias físicas analisadas:
+índice temático (~35 assuntos com referências e página), índice doutrinário
+numerado (seções 5–13 com subitens e referências) e página de bíblia de
+estudo (Gênesis 2) com notas de rodapé e comentário por versículo. Só a
+versão 14 será completada; as 13 não serão tocadas.
+
+- **Hoje:** a versão 14 tem 1 linha em `biblia.versoes` e **0 versículos**;
+  nenhuma tabela/coluna a referencia além de `ver_vrs_id`. Sem campos extras
+  no banco atual.
+- **Schema `biblia`:** 7 tabelas — `autor` 1, `grupo` 11 (3 de apócrifos),
+  `testamentos` 2, `estudo` 39 (todos de Gênesis), `livros` 76,
+  `versiculos` 404.494, `versoes` 14.
+- **Pista dos "campos a mais":** o site PHP antigo previa por versículo
+  `titulo`, `assunto`, `estudo` e `capver` em tabelas por livro
+  (`biblia.php`/`bibliaatu.php`); essas tabelas não vieram no banco.
+- **Vazios:** os 793 da NTLH têm texto na mesma referência em outra versão
+  (793/793); 37 livros, concentrados em Números (215), I Crônicas (143),
+  Neemias (94), Esdras (76). O vazio da NVT é Salmos 95:95.
+- **10 livros sem versículo:** deuterocanônicos (grupos 9/10/11; Oração de
+  Manassés no grupo 1, provável engano de cadastro); `tes_id=1`.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` (§5), `iniciar/session.json`
+  (`biblia_versoes_2026_12_20`), `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-19_conversa_omegadrakon.md` (§24), `txt.txt`.
+
+## [1.49.7] — `biblia.versoes` analisada (2026-12-20, 72ª parte)
+
+**Origem:** dono: *"sim"* (seguir com `biblia.versoes`). Autor **Freebuff
+(Buffy)**. Sem mudança de código.
+
+- **14 linhas:** 13 traduções completas (66 livros, 31.102 a 31.105 versículos
+  cada; só 5 livros variam 1 versículo pela divisão do texto) e a versão 14
+  **Omega Drakon vazia** (0 versículos).
+- **794 textos vazios:** 793 na NTLH (id 5, 37 livros) e 1 na NVT (id 7,
+  Salmos 95:95; numeração). As outras 11 não têm vazios.
+- **2 duplicados de chave** na Basic English (id 11): Salmos 76:1 e João
+  1:38 (um texto de 1 caractere). Não há índice único para impedir.
+- **10 livros sem versículo:** os deuterocanônicos (`liv_id` 67–76); o
+  cadastro tem 76 livros, 66 usados.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` (§1 e §5),
+  `docs/BANCOS_RASP_ANALISE.md` (§2.1), `iniciar/session.json`
+  (`biblia_versoes_2026_12_20`), `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-19_conversa_omegadrakon.md` (§23), `txt.txt`.
+- **Próximo:** decisões abertas do dono (versão 14, vazios, duplicados);
+  próxima tabela: `biblia.livros`.
+
+## [1.49.6] — Backup das senhas no Pi, vigia do Pi no servidor e backup diário só se mudou (2026-12-20, 71ª parte)
+
+**Origem:** dono pediu backup no Pi das coisas muito importantes (como as
+senhas do `.env`), um vigia do Pi rodando no servidor com latência maior, o
+Pi trabalhando junto — e revisou o backup diário: *"diário só se diferente,
+se igual vira mensal"*. Autor **Freebuff (Buffy)**.
+
+- **Backup no Pi:** `tools/backup_para_pi.py` + `od-backup-pi.service` e
+  `od-backup-pi.timer` (diário 03:20): envia `.env`, chaves SSH e o pg_dump
+  mais recente para `~/backups/od/{env,chaves,pg_dumps}` (600/700), por
+  stdin, com sha256 conferido; rotação 14/2/3. Igual no mesmo mês é pulado
+  (vira mensal). 1ª rodada: `.env` 9.680 B, chave 411/103 B, dump
+  19.376.130 B; 2ª rodada pulou os 4.
+- **Vigia do Pi (no servidor):** `tools/monitor/vigia_do_pi.py` +
+  `od-vigia-do-pi.service` (unit de usuário): TCP 22 em `.210` e `.211` a
+  cada **5 min** (latência maior para não sobrecarregar); alerta por
+  Telegram + ntfy após 3 falhas (15 min), repete a cada 60 min e avisa na
+  volta. `--teste` → `pi ok`, `telegram=ok ntfy=ok`.
+- **Backup diário só se mudou:**
+  - `core/backup.py`: perfil `estado` ganhou retenção/representante mensal
+    (`OD_BACKUP_MENSAIS`, padrão 12) e deduplicação: tar com sha256 igual
+    ao de um arquivo do mesmo mês não é criado (usa o existente); em mês
+    novo é guardado como representante mensal. `data/pi` e
+    `data/legado_cartao_drakon_2026-12-19` saíram do diário (eram 532 MB
+    + 1,3 GB; o tar tinha passado de ~3 MB para 1,8 GB em 20/12); 72
+    testes antigos continuam passando + 6 novos.
+  - `runtime/pg_dump_diario.py`: dump com mesmo sha256 no mesmo mês é
+    descartado; `podar()` guarda `--manter` (14) + 1 por mês (`--mensais`
+    12); 17 testes antigos + 5 novos.
+  - `tools/backup_para_pi.py`: igual no mesmo mês não reenvia.
+- **Testes:** `pytest tests/test_backup.py tests/test_pg_dump_diario.py
+  tests/test_vigia_do_pi.py tests/test_vigia_pi.py` — 109 passed.
+- **Registros:** `docs/PENDENCIAS.md` (nº 1), `docs/SEGUNDO_NO.md`,
+  `iniciar/session.json` (`backup_pi_vigia_servidor_dedupe_2026_12_20`),
+  `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-19_conversa_omegadrakon.md` (§22),
+  `txt.txt`.
+
+## [1.49.5] — Vigia do servidor instalado no Pi (`od-vigia.service`) (2026-12-20, 70ª parte)
+
+**Origem:** dono: *"instale"* (o vigia do servidor no Pi, combinado na 69ª
+parte). Autor **Freebuff (Buffy)**.
+
+- **Código:** `tools/monitor/vigia_pi.py` (só biblioteca padrão): testa
+  `http://192.168.0.205:8000/` a cada 60 s; após 3 falhas seguidas avisa por
+  Telegram (externo) e ntfy (LAN, best-effort); repete o aviso a cada 30 min
+  enquanto o servidor estiver fora; avisa quando volta com a duração. Modo
+  `--teste` confere o health e manda um aviso de teste.
+- **Serviço:** `tools/monitor/od-vigia.service` → instalado no Pi como
+  `/etc/systemd/system/od-vigia.service` (User=od, Restart=always,
+  EnvironmentFile `/etc/od-vigia/vigia.env` 600 root com Telegram/ntfy).
+  Script em `/opt/od-vigia/vigia.py`.
+- **Provas:** `tests/test_vigia_pi.py` 6/6 passaram; no Pi o serviço está
+  `active`/`enabled`; `journalctl -u od-vigia` mostra `vigia iniciado:
+  url=http://192.168.0.205:8000/ intervalo=60s falhas=3`; `--teste` →
+  `health ... ok`, `telegram=ok ntfy=ok`.
+- **Registros:** `docs/PENDENCIAS.md` (nº 1), `docs/ANALISE_SISTEMA_TODO.md`
+  (backlog), `docs/SEGUNDO_NO.md`, `iniciar/session.json`
+  (`vigia_pi_2026_12_20`), `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-19_conversa_omegadrakon.md` (§21), `txt.txt`.
+- **Próximo:** decisão aberta do dono sobre desligar senha no SSH (a chave já
+  está instalada); depois `biblia.versoes`.
+
+## [1.49.4] — Pi atualizado, nome `od-pi`, prompt de senha mantido (2026-12-20, 69ª parte)
+
+**Origem:** dono pediu *"deixe o prompt para impedir acesso de estranhos, faça
+as atualizações e instalações necessárias"*. Autor **Freebuff (Buffy)**. Sem
+mudança de código do projeto.
+
+- **Senha mantida:** o console `tty1` continua com `agetty` pedindo senha; sem
+  login automático.
+- **Atualização:** `apt-get update && full-upgrade` no Pi (0 pendentes);
+  instalados `git`, `jq` e `unattended-upgrades` (ativas diárias marcadas em
+  `/etc/apt/apt.conf.d/20auto-upgrades`; serviço `enabled`).
+- **Nome estável:** hostname trocado de `raspberrypi` para **`od-pi`**
+  (`/etc/hostname`, `/etc/hosts`); `preserve_hostname: true` no cloud-init
+  para não voltar ao nome antigo. Fuso para `America/Sao_Paulo`.
+- **Reboot de prova:** voltou como `od-pi`; `eth0` 192.168.0.210 e `wlan0`
+  192.168.0.211 ativos; `throttled=0x0`; `unattended-upgrades` ativo; chave
+  SSH preservada; SSH por chave funciona nos dois IPs.
+- **Registros:** `iniciar/session.json` (`pi_atualizado_hostname_2026_12_20`),
+  `docs/SEGUNDO_NO.md`, `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-19_conversa_omegadrakon.md` (§20), `txt.txt`.
+- **Próximo:** vigia do servidor no Pi; depois `biblia.versoes`.
+
+## [1.49.3] — Raspberry Pi online: HDMI, SSH, IP fixo e Wi-Fi (2026-12-20, 68ª parte)
+
+**Origem:** dono ligou o Pi com o cartão configurado e avisou: *"rodou, tela
+esta pedindo a senha"*. Autor **Freebuff (Buffy)**. Sem mudança de código do
+projeto.
+
+- **HDMI/console:** o Pi bootou e mostra o login de texto na TV. Usuário `od`;
+  a senha é a padrão do projeto (`OD_SENHA_PADRAO` no `.env`, nunca impressa).
+- **Rede:** achado pelo cabo em **192.168.0.210** (MAC `b8:27:eb:ba:fa:ac`).
+  `ssh od@192.168.0.210` autenticou: hostname `raspberrypi`, `aarch64`,
+  Debian 13 trixie, raiz 28G com 11% usada, `vcgencmd get_throttled` = `0x0`.
+- **Wi-Fi:** `wlan0` estava `unavailable` porque o rfkill estava em soft-block
+  (`soft=1`). Destravado com `nmcli radio wifi on`; perfil `Drakon` conectou e
+  `wlan0` ficou com o IP fixo **192.168.0.211/24** (ping OK do servidor). O
+  destravamento ficou salvo (`/var/lib/systemd/rfkill/...wlan` = 0;
+  `WirelessEnabled=true`).
+- **Acesso por chave:** chave pública do servidor (`~/.ssh/id_ed25519.pub`)
+  instalada em `/home/od/.ssh/authorized_keys`; SSH por chave funciona.
+- **Provas:** ping `.210` e `.211`; SSH com senha e depois por chave (`KEY_OK`);
+  `nmcli -t dev status` com `wlan0:wifi:connected:Drakon`; `ip -br addr`.
+- **Registros:** `iniciar/session.json` (`pi_online_ssh_wifi_2026_12_20`),
+  `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-19_conversa_omegadrakon.md` (§19),
+  `txt.txt`.
+- **Próximo:** `apt update && apt full-upgrade`, nome estável, vigia; depois
+  `biblia.versoes` quando o dono mandar.
+
+## [1.49.2] — Cartão do Pi conferido; HDMI ativo, IP fixo e Wi-Fi (2026-12-20, 67ª parte)
+
+**Origem:** dono colocou o cartão no servidor e pediu: *"ative a HDMI e fixe
+um IP, assim evitamos muito trabalho, ative o WIFI também"*. Autor **Freebuff
+(Buffy)**. Sem mudança de código do projeto.
+
+- **Cartão lido (`/dev/sde`, leitor GEMBIRD 28,9 GB):** após trocar a porta USB.
+  `fsck.vfat` e `e2fsck -fn` sem erros; bootfs com `ssh` e `userconf.txt`
+  (usuário `od`). Rootfs Debian 13 (trixie) sem usuário `od` e sem chaves
+  SSH: o primeiro boot não chegou ao systemd. A partição 2 foi ampliada de
+  2,4 GB para 28,4 GB pelo script do initramfs (`resize_early`), então o
+  kernel/initramfs já rodou ao menos uma vez.
+- **HDMI:** `hdmi_force_hotplug=1` no `config.txt` (força a saída mesmo sem
+  detecção do monitor).
+- **Rede fixa:** `net.ifnames=0` no `cmdline.txt` (garante `eth0`/`wlan0`) e
+  perfis NetworkManager no rootfs (600 root): `od-cabo` (eth0,
+  **192.168.0.210/24**, gw/DNS 192.168.0.1) e `od-wifi` (SSID Drakon,
+  wlan0, **192.168.0.211/24**, gw/DNS 192.168.0.1, métrica 600). A senha do
+  Wi-Fi foi lida do netplan do servidor e não foi impressa.
+- **Estado:** cartão sincronizado e desmontado; IPs .210/.211 livres. Próximo:
+  dono põe o cartão no Pi com cabo HDMI; busca na LAN em `.210`/`.211` e
+  `ssh od@<ip>`.
+
+## [1.49.1] — Nova tentativa de achar o Raspberry Pi na rede (2026-12-20, 66ª parte)
+
+**Origem:** pedido do dono: *"antes de continuar vamos tentar acessar o rasp
+novamente"*. Autor **Freebuff (Buffy)**. Sem mudança de código.
+
+- **Varredura:** `arp-scan` em `enp2s0` e `wlx000f0037acf0`; `nmap -sn` e
+  varredura da porta 22 em `192.168.0.0/24`; roteador Archer C6 lido com
+  `tools/monitor/vigia_rich.py` (senha do `.env`, nunca impressa).
+- **Resultado:** **Pi não encontrado.** Nenhum MAC Raspberry (`b8:27:eb`).
+  Porta 22 aberta só no roteador (`.1`), no `.205` e no `.250` (o próprio
+  servidor). Roteador com **18 clientes** (antes 29), nenhum é o Pi; 60 linhas
+  do registro sem DHCP/evento do Pi (só o DHCP da TV `.192`).
+- **Estado:** continua dependendo de o dono conferir cartão/LEDs/cabo/porta
+  Ethernet do Pi. Próxima tabela segue: `biblia.versoes`.
+
+## [1.49.0] — Bases de pessoas unidas em `public.pessoas`; itens do cofre removidos 🜄 (2026-12-20, 65ª parte)
+
+**Origem:** mensagens do dono (20/12): *"acho user, usuário, pessoal e pessoa
+é sobre a mesma coisa"*; na pergunta de opções escolheu *"mescla tudo em um
+uma única tabela principal, as outras vão para backup"*; e corrigiu *"acho que
+houve um erro de entendimento, não era pra salvar as informações no cofre"*.
+Autor **Freebuff (Buffy)**.
+
+- **Correção do cofre:** os 19 itens `LEGADO_PESSOAL_PRINCIPAL_01`…`_19`
+  foram removidos do Vaultwarden via `integrations.vault` (conferido: 0
+  restantes). O hash antigo ficou só no dump de backup (fora do Git).
+- **Backups antes da união (fora do Git, modo 600):**
+  `data/legado_cartao_drakon_2026-12-19/bancos_retirados/public_pessoas_users_2026-12-19.sql.gz`
+  (`public.pessoas` + `public.users`) e o já existente `pessoal_2026-12-19.sql.gz`
+  (schema `pessoal`, 22 tabelas).
+- **Tabela única `public.pessoas` (113 linhas, coluna `origem`):** 2 `conta`
+  (ids 1–2, as contas do sistema; `nome` = username), 92 `efetivo` (ids 3–94,
+  antigo `public.pessoas`), 19 `pessoal` (ids 95–113, antigo
+  `pessoal.principal`). Campos das três bases viraram colunas opcionais da
+  mesma tabela; `senha`/`chave`/`lembrete` (antigas, vazias) ficaram só no
+  dump. Índices únicos parciais em `username`, `lower(email)` e `api_key`.
+- **Referências remapeadas:** `sessions.user_id` (25) e `user_prefs.user_id`
+  (2) pelo username (`alex` 1→1, `teste` 5→2); `exames.*.nome` (20, 1→95);
+  `juridico.firma.responsavel` (vazio).
+- **Retirados depois do backup:** `public.users`, a `public.pessoas` antiga e
+  `DROP SCHEMA pessoal CASCADE` (22 tabelas). `public` ficou com 13 tabelas.
+- **Código:** `integrations/api/auth.py` e `integrations/api/server.py` usam
+  `pessoas`; `count()`/`list_users()` filtram contas (`username IS NOT NULL`);
+  `register()` grava `origem='conta'` e `nome=username`; `tests/test_auth.py`
+  ajustado. `od-core` parado na migração e reiniciado (`active`).
+- **Provas:** SQL pós-migração (2/92/19; 0 órfãs; Hemograma.nome = 95; sem
+  `users` nem `pessoal`); `UserStore` no PostgreSQL com 2 contas; 125 testes
+  de `tests/test_auth.py` passaram. Nenhum dado pessoal impresso.
+- **Registros:** `docs/BANCOS_RASP_TABELAS.md` (§0, §1, §3, §4),
+  `docs/BANCOS_RASP_ANALISE.md` (§2.4, §2.5, §3, §4, §6),
+  `iniciar/session.json` (`pessoas_unificadas_2026_12_20`),
+  `iniciar/2026-12-19_conversa_omegadrakon.md` §16, `iniciar/ATRIBUICOES.md`,
+  `txt.txt`. Próxima: `biblia.versoes`.
+
 ## [1.48.1+2093] — APK DO TEMA FIXO ESCURO PUBLICADO (2026-12-15)
 
 **Pedido:** dono: *"recompilar apk"*. O código do tema fixo escuro do app

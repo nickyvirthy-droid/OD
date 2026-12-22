@@ -6,6 +6,75 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.27] — Queda de energia investigada, restore e vigia consertados, docs de versão sincronizados (2026-12-22, 97ª parte)
+
+**Origem:** dono: *"acabou a energia elétrica ontem, o rasp esta direto na
+rede, deve ter reiniciado, verifique se isso foi registrado e como reagio.
+Quanto aos erros corrija todos, pode pegar os serviçoes parciais das
+outras IAs e concluir, deixe o sistema 100%"*. Autor **OpenCode (MiMo)**.
+**Mudança de código (bump `1.49.27`); nada alterado no banco.**
+
+- **Queda de energia (medida, não presumida):** o **servidor não
+  reiniciou** (uptime 11 dias desde 10/12) — o que reiniciou foi o
+  **Raspberry Pi em 21/12 06:17** (journal do Pi: boot limpo, eth0
+  subindo normal, **0 erros de filesystem** no boot anterior). O vigia
+  registrou `estado=alerta falhas=3` às 06:32 e o aviso chegou
+  **`telegram=falhou ntfy=ok`** — o ntfy é local (`192.168.0.205`) e o
+  Telegram depende da internet, que caiu junto com a energia: o sistema
+  reagiu exatamente como projetado. Backups diários (`od-backup-pi`)
+  rodaram em 21/12 e 22/12 sem perda; o Pi voltou sozinho (watchdog do
+  roteador/energia), sem dano registrado.
+- **Vigia do Pi — log preso no buffer (corrigido):** a mensagem
+  `Pi voltou apos…` de 06:58 nunca chegou ao journal: `self.log` usava
+  `print` **sem `flush=True`** enquanto os prints do loop tinham flush —
+  o processo do vigia mantém o buffer e a recuperação ficou invisível.
+  Corrigido em `tools/monitor/vigia_do_pi.py` (`_log_flush` como
+  `log` padrão); `od-vigia-do-pi` reiniciado.
+- **`od-pg-restore` em `failed` — verificador reprovava restore bom
+  (corrigido):** desde a importação dos bancos do cartão (19/12) o dump
+  tem **5 schemas** (public + auxiliar + biblia + exames + juridico), mas
+  `tools/testar_restauracao_pg.py` descartava o schema no `COPY`
+  (`split(".")[-1]`) e consultava `from "sexo"` sem qualificar — para as
+  66 tabelas legadas o psql falhava e o verificador acusava
+  *"não existe no restaurado"* (era a causa do ERROR de 06/12 a cada
+  rodada semanal). Correções: chave `schema.tabela` no parsing (inclui
+  tabelas citadas como `exames."Hemograma"`), consultas
+  `from "schema"."tabela"` na fidelidade e no drift, e `comparar()`
+  cobrindo **todos** os schemas (antes só `public`, o drift das legadas
+  ficava invisível). **Prova:** `RESTORE OK · 79 tabelas · FIDELIDADE
+  OK: 405535 linhas em 79 tabelas batem com o dump` (exit 0) e o serviço
+  rodou limpo (`INFO restore do Postgres OK`, sem ERROR).
+- **Docs de versão sincronizados — os 2 vermelhos do `test_api` fechados:**
+  a série **1.49.0 → 1.49.26** entrou no CHANGELOG em 20/12 sem passar
+  pelos "irmãos". Agora: **27 seções `1.49.x` copiadas para
+  `docs/README_VERSAO.md`** (conjuntos de versões iguais);
+  **`site/releases.html`** ganhou a **Era 10 · "O Cartão Drakon
+  importado"** com as 27 entradas (datas e títulos extraídos do
+  CHANGELOG) e as contagens corrigidas **85 → 112 releases** (kicker,
+  meta, spans das eras); `site/index.html` e `site/historico.html`
+  anunciando **112 Lançamentos**.
+- **Bump `1.49.27` — o trabalho parcial das outras IAs concluído:** o
+  CHANGELOG estava em `1.49.26` mas o `.env` seguia em `1.48.1`
+  (`test_docs_de_versao` falhava em `max(secoes) == OD_VERSION`) e o
+  **app mudou sem rebuild** (commit `f67c109` tocou
+  `app/lib/screens/conteudo_screen.dart` após o build de 15/12).
+  Aplicado: `OD_VERSION=1.49.27` (`.env` + fallback congelado em
+  `core/capabilities.py`), `app/pubspec.yaml` `1.49.27+2094`,
+  `_APP_VERSION_CODE = 2094`, badge do hero e card do APK do
+  `site/index.html` em `v1.49.27`, **APK recompilado** (`build_apk.sh`
+  com `JAVA_HOME=/home/alex/jdk` — o ambiente não tinha Java no PATH) e
+  republicado em `site/`.
+- **Testes:** `test_restauracao_pg`+`test_verificar_restauracao_pg`
+  **37 passed** (inclui regressão do schema qualificado e do consulta
+  qualificada), `test_vigia_do_pi` **7 passed**, `test_version_policy`
+  **8 passed**, `test_api` dos docs de versão **verde**; suíte completa
+  ao final da entrega.
+- **Registros:** `docs/CHANGELOG.md` ([1.49.27]),
+  `docs/README_VERSAO.md` (nota espelho), `docs/PENDENCIAS.md`,
+  `iniciar/session.json`, transcrição 97ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** serviços verdes (`od-pg-restore` sem ERROR, vigia com
+  flush, `od-core` estável), site e docs coerentes, APK publicado.
+
 > **Nota histórica (2026-09-12):** este arquivo foi criado em 2026-09-12 na
 > auditoria de alinhamento de versão — até então o projeto não tinha
 > `docs/CHANGELOG.md` e o histórico da série 0.x está em
