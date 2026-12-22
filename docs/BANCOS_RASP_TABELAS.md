@@ -1123,3 +1123,19 @@ os meus carros, vamos terminar ela depois"* → dumps em
 veiculo CASCADE`. **Banco: 5 schemas, 79 tabelas.** O `veiculo` virou
 **pendência nº 23** (TODO §9) para terminar com o modelo certo (PK, FK,
 domínios). `usuario` sem tarefa (era teste).
+
+> **→ FECHADA em 22/12/2026 (98ª parte, ordem do dono *"prossiga"*):**
+> schema `veiculo` **recriado com o modelo certo** — 11 tabelas (as 7
+> originais + 4 domínios novos: `combustivel`, `marca`, `modelo` com FK
+> `marca`, `especietipo`), 11 PKs (`opcionais` com PK no próprio
+> `veiculo`), 14 FKs (filhas `ON DELETE CASCADE`; `acidente.condutor` →
+> `public.pessoas`; `cor` → `auxiliar.cores` e `municipio` →
+> `auxiliar.cidade` — **varchar** no domínio, o legado tinha `integer`;
+> `marca`/`modelo`/`combustivel`/`especietipo` → domínios novos), 31
+> CHECKs `IN (0,1)` em `opcionais` com **DEFAULT 0** (sem default o
+> insert exigia as 31 flags — achado na prova viva), `UNIQUE (placa)`,
+> `bateria.marca`/`pneus.marca` `integer` → `text`, índices nas FKs.
+> **Prova viva:** insert com domínios ✓; 4 violações corretas (FK
+> condutor, CHECK flag, UNIQUE placa, FK cor) ✓; JOIN das 6 tabelas ✓;
+> DELETE com CASCADE zerando tudo ✓. **0 linhas nas 11 tabelas** —
+> banco: **6 schemas, 90 tabelas**. Dump de backup intacto.

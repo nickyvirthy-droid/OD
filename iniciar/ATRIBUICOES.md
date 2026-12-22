@@ -9,6 +9,51 @@
 
 ---
 
+## 22/12/2026 (11h40) — Pendência 23 fechada: schema `veiculo` com o modelo certo (98ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"prossiga"* — ordem para a
+fila listada na 97ª; executada a **nº 23** (a que ele mesmo adiou:
+*"vamos terminar ela depois"*).
+
+- **Medido antes (§18):** o schema `veiculo` do cartão tinha **7
+  tabelas sempre vazias** (0 `INSERT` no dump) e **0 constraints** —
+  nem PK (no dump não existe a palavra `primary`); `veiculo integer`
+  nas filhas era convenção, sem FK.
+- **Recriado (19 statements) com o modelo pedido:**
+  - **11 tabelas** — as 7 originais + **4 domínios novos**
+    (`combustivel`, `marca`, `modelo` com FK `marca`, `especietipo`) —
+    o `auxiliar` só tem `cores`/`cidade`;
+  - **11 PKs** (`id` identity; `opcionais` com PK no próprio `veiculo`);
+  - **14 FKs**: filhas/cadastro → `veiculo.veiculo(id)` **ON DELETE
+    CASCADE**; `acidente.condutor` → `public.pessoas(id)`; `cor` →
+    `auxiliar.cores(id)` e `municipio` → `auxiliar.cidade(id)` —
+    **varchar** no domínio (o legado tinha `integer`); `marca`/`modelo`/
+    `combustivel`/`especietipo` → domínios novos;
+  - **31 CHECKs** `IN (0,1)` em `opcionais` com **DEFAULT 0** (defeito
+    achado na prova viva: sem default, todo insert exigia as 31 flags);
+  - `UNIQUE (placa)`; `bateria.marca`/`pneus.marca` `integer` →
+    **`text`** (marca do item); índices nas FKs.
+- **Prova viva (banco real):** insert com domínios ✓; **4 violações
+  corretas** (FK condutor, CHECK flag, UNIQUE placa, FK cor) ✓; JOIN das
+  6 tabelas ✓; `DELETE` com **CASCADE** zerando tudo ✓. **0 linhas nas
+  11 tabelas** — pronto para o dono cadastrar os carros. Banco:
+  **6 schemas, 90 tabelas** (era 5/79).
+- **Bump `1.49.28`:** `OD_VERSION` (.env + fallback), pubspec
+  `1.49.28+2095`, `_APP_VERSION_CODE=2095`, badge e card do
+  `site/index.html`, `releases.html` Era 10 → **29 entradas**,
+  contagens **113 → 114**, APK recompilado.
+- **Testes:** `test_version_policy` + 2 docs do `test_api` = **11
+  passed**; suíte completa ao final da entrega.
+- **Modificados:** `docs/CHANGELOG.md` ([1.49.28]),
+  `docs/README_VERSAO.md`, `docs/PENDENCIAS.md` (nº 23 **fechada**;
+  abertas 13 → 12), `docs/BANCOS_RASP_TABELAS.md` §18, `.env`,
+  `core/capabilities.py`, `app/pubspec.yaml`,
+  `integrations/api/server.py`, `site/releases.html`,
+  `site/index.html`, `site/historico.html`, `iniciar/session.json`
+  (`schema_veiculo_modelo_certo_2026_12_22`), este livro, transcrição
+  (98ª), `txt.txt`. **Banco alterado (com ordem do dono)** — schema novo,
+  nada preexistente tocado; dump de backup intacto.
+
 ## 22/12/2026 (11h00) — Queda de energia investigada; restore, vigia, docs e versão concluídos (97ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"acabou a energia elétrica

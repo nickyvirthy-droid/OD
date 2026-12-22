@@ -7,6 +7,34 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.28] — Schema `veiculo` recriado com o modelo certo: PK, FK e domínios (2026-12-22, 98ª parte)
+
+**Origem:** dono: *"prossiga"* — ordem para a pendência **nº 23**. Autor
+**OpenCode (MiMo)**. **Mudança no banco (com ordem do dono) + bump
+`1.49.28`.**
+
+- **Medido (§18):** o schema `veiculo` do cartão tinha **7 tabelas
+  sempre vazias** e **0 constraints** (nem PK — no dump não existe
+  `primary`); `veiculo integer` nas filhas era convenção, sem FK.
+- **Recriado com o modelo pedido:** **11 tabelas** (as 7 + 4 domínios
+  novos: `combustivel`, `marca`, `modelo`, `especietipo`), **11 PKs**
+  (`opcionais` com PK no próprio `veiculo`), **14 FKs** (filhas
+  `ON DELETE CASCADE`; `condutor` → `pessoas`; `cor` → `auxiliar.cores`
+  e `municipio` → `auxiliar.cidade` — **varchar** no domínio, o legado
+  tinha `integer`), **31 CHECKs** `IN (0,1)` em `opcionais` com
+  **DEFAULT 0** (sem default, todo insert exigia as 31 flags — defeito
+  achado na prova viva), `UNIQUE (placa)`, `marca` das filhas em
+  `text`, índices nas FKs.
+- **Prova viva:** insert com domínios ✓; **4 violações corretas** (FK
+  condutor, CHECK flag, UNIQUE placa, FK cor) ✓; JOIN das 6 tabelas ✓;
+  `DELETE` com CASCADE zerando tudo ✓. **0 linhas nas 11 tabelas** —
+  pronto para o dono cadastrar os carros. Banco: **6 schemas, 90
+  tabelas**.
+- **Bump `1.49.28`:** `OD_VERSION`, pubspec `1.49.28+2095`,
+  `_APP_VERSION_CODE=2095`, badge e card do site, `releases.html` Era
+  10 → 29 entradas, contagens **113 → 114**, APK recompilado.
+- **Estado:** schema criado, provado e limpo; pendência 23 fechada.
+
 ## [1.49.27] — Queda de energia investigada, restore e vigia consertados, docs de versão sincronizados (2026-12-22, 97ª parte)
 
 **Origem:** dono: *"acabou a energia elétrica ontem, o rasp esta direto na

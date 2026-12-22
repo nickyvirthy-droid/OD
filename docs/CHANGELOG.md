@@ -6,6 +6,55 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.28] — Schema `veiculo` recriado com o modelo certo: PK, FK e domínios (2026-12-22, 98ª parte)
+
+**Origem:** dono: *"prossiga"* — ordem para a pendência **nº 23**
+(`veiculo` "terminar depois", 20/12). Autor **OpenCode (MiMo)**.
+**Mudança no banco (com ordem do dono) + bump `1.49.28`.**
+
+- **O que existia (medido na 90ª/§18):** o schema `veiculo` do cartão
+  antigo tinha **7 tabelas sempre vazias** (0 `INSERT` no dump original)
+  e **0 constraints** — nem PK (no dump não existe a palavra `primary`);
+  colunas `veiculo integer` nas filhas apontavam para `veiculo.id` **por
+  convenção, sem FK**. Retirado para backup em 20/12
+  (`bancos_retirados/usuario_veiculo_2026-12-20.sql.gz`).
+- **Recriado (`CREATE SCHEMA veiculo`, 19 statements) com o modelo
+  pedido:**
+  - **11 tabelas** — as 7 originais + **4 de domínio novas** (o
+    `auxiliar` só tem `cores`/`cidade` para veículos):
+    `combustivel`, `marca`, `modelo` (com FK `marca`) e `especietipo`;
+  - **11 PKs** (`id` identity; `opcionais` com PK no próprio `veiculo`,
+    como manda o modelo);
+  - **14 FKs**: 6 filhas/cadastro → `veiculo.veiculo(id)` **ON DELETE
+    CASCADE**; `acidente.condutor` → `public.pessoas(id)`; `cor` →
+    `auxiliar.cores(id)` e `municipio` → `auxiliar.cidade(id)` (os dois
+    **varchar** no domínio — o legado tinha `integer`, corrigido);
+    `marca`/`modelo`/`combustivel`/`especietipo` → domínios novos;
+  - **31 CHECKs** nas flags de `opcionais` (`IN (0,1)`) com **DEFAULT
+    0** (sem default, todo insert exigiria as 31 flags — defeito
+    achado pela prova viva e corrigido na hora);
+  - `UNIQUE (placa)`; `bateria.marca`/`pneus.marca` `integer` →
+    **`text`** (marca do item — Pirelli/Bosch —, não existe domínio);
+    índices nas FKs de maior uso.
+- **Prova viva (banco real, insert → violação → limpeza):** insert de
+  teste com cor/cidade válidas ✓; `opcionais` parcial com defaults ✓;
+  **4 violações corretas**: FK `condutor` inexistente, CHECK `airbag=7`,
+  `UNIQUE` de placa duplicada, FK `cor` inexistente ✓; JOIN das 6
+  tabelas com domínios ✓; `DELETE` **ON DELETE CASCADE** zerando tudo ✓.
+  **Estado final: 0 linhas nas 11 tabelas** — pronto para o dono
+  cadastrar os carros dele. Banco: **6 schemas, 90 tabelas**.
+- **Bump `1.49.28`:** `OD_VERSION` (`.env` + fallback), pubspec
+  `1.49.28+2095`, `_APP_VERSION_CODE=2095`, badge e card do
+  `site/index.html`, `releases.html` **Era 10 → 29 entradas**, contagens
+  **113 → 114**, APK recompilado e republicado.
+- **Testes:** `test_version_policy` + docs de versão + suíte completa ao
+  final da entrega.
+- **Registros:** `docs/CHANGELOG.md` ([1.49.28]),
+  `docs/README_VERSAO.md` (nota espelho), `docs/PENDENCIAS.md` (nº 23
+  fechada; abertas 13 → 12), `docs/BANCOS_RASP_TABELAS.md` §18,
+  `iniciar/session.json`, transcrição 98ª, `ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** schema criado, provado e limpo; pendência 23 fechada.
+
 ## [1.49.27] — Queda de energia investigada, restore e vigia consertados, docs de versão sincronizados (2026-12-22, 97ª parte)
 
 **Origem:** dono: *"acabou a energia elétrica ontem, o rasp esta direto na

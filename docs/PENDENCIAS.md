@@ -10,7 +10,7 @@
 > **O que não entra aqui:** compra (regra 31 → `docs/COMPRAS.md`) e o que já
 > foi fechado. O detalhe técnico de cada linha continua no TODO, seção indicada.
 
-## Abertas (13)
+## Abertas (12)
 
 > **Ordem de execução (13/12):** por antiguidade, com **duas exceções do
 > dono**: nº 1 (vigia) e nº 5 (WhatsApp/Meta) vão **para o fim da fila** —
@@ -40,6 +40,13 @@
 > **nº 23 (20/12):** **Cadastro de veículos — terminar depois** (os carros do
 > dono): `usuario`/`veiculo` foram para backup; recriar com o modelo certo
 > (PK, FK, domínios) **só com ordem dele**.
+> **→ FECHADA em 22/12** (ordem do dono *"prossiga"*): schema `veiculo`
+> recriado com **11 tabelas** (7 originais + 4 domínios novos), **11 PKs**,
+> **14 FKs** (filhas `ON DELETE CASCADE`; `condutor` → `pessoas`; `cor`/`municipio`
+> → `auxiliar` — **varchar**, o legado tinha `integer`), **31 CHECKs** em
+> `opcionais` com DEFAULT 0, `UNIQUE (placa)`; prova viva (4 violações
+> corretas + CASCADE) e **0 linhas** — dono cadastra os carros — CHANGELOG
+> [1.49.28].
 > **nº 24 (20/12):** **Pool sem rollback — conexões `idle in transaction`** —
 > bug medido durante a Opção B (bloqueou DDL em `pessoas` por 7h27); causa
 > raiz em `storage/database.py` (`release()` sem `rollback`); correção
@@ -64,6 +71,7 @@
 
 | Saiu em | Item | Como terminou |
 |---|---|---|
+| 22/12 | **Cadastro de veículos — terminar depois (nº 23, 20/12)** | **FECHADO 22/12** (ordem do dono *"prossiga"*): schema `veiculo` recriado com **11 tabelas** (as 7 do cartão + 4 domínios novos `combustivel`/`marca`/`modelo`/`especietipo`), **11 PKs** (`opcionais` com PK no próprio `veiculo`), **14 FKs** (filhas **ON DELETE CASCADE**; `acidente.condutor` → `pessoas`; `cor` → `auxiliar.cores` e `municipio` → `auxiliar.cidade` — **varchar**, o legado tinha `integer`), **31 CHECKs** `IN (0,1)` com **DEFAULT 0** em `opcionais`, `UNIQUE (placa)`, `marca` das filhas em `text`, índices nas FKs. **Prova viva:** insert com domínios ✓, **4 violações corretas** (FK condutor, CHECK flag, UNIQUE placa, FK cor) ✓, JOIN das 6 tabelas ✓, DELETE com CASCADE ✓ — **0 linhas nas 11** (dono cadastra os carros). Banco: 6 schemas, 90 tabelas — CHANGELOG 1.49.28 |
 | 22/12 | **Pool sem rollback — conexões `idle in transaction` (nº 24, 20/12)** | **CORRIGIDO 22/12** (ordem do dono *"corrija pool agora"*): `release()` dos dois pools (`storage/database.py`) agora faz **`rollback()` antes de devolver** (PG: no-op pós-commit; SQLite: `conn.in_transaction → rollback`) e **descarta** a conexão se o rollback falhar. **+5 testes de regressão** (`TestPoolSemTransacaoVazada`, `test_database.py` 34 passed). **Prova viva:** 33 consultas no banco real → 0 `idle in transaction`; `od-core` reiniciado e após 3min31s **0 vazias** (código antigo: 3 em ~5 s), 0 erros de DB. Suíte DB: 251 passed — CHANGELOG 1.49.26 |
 | 15/12 | **Atualizar Site e APP com cores primárias e secundárias do sistema (13/12)** | **SITE + PAINEL ENTREGUES 14/12** (tema fixo escuro sem botão, paleta canônica + secundárias em todas as páginas e nas 3 páginas do painel — CHANGELOG 19ª; `--sucesso` virou o Verde Sistema `#00D47E`, UM verde só); **APP ENTREGUE 15/12** (`app/lib/tema.dart` com as 5 canônicas, `main.dart` com um `ThemeData` só, card "Tema" e `services/theme_service.dart` removidos — CHANGELOG 23ª); **APK RECOMPILADO E PUBLICADO 15/12** a pedido do dono: bump de build `1.48.1+2092` → **`1.48.1+2093`** (pubspec, `_APP_VERSION_CODE`, card do site), `build_apk.sh` → 2 APKs conferidos por aapt (`2093`), par anterior em `backups/apk-v1.48.1-2092/`; `flutter analyze` limpo, `flutter test` 298/2, `test_version_policy + test_api` 241 passed — CHANGELOG 24ª |
 | 15/12 | **Auto-atualização + CI do GitHub (13/12)** | `core/auto_update.py` **OK** (alvo `indice-rag`, 0 falhas, janela noturna) · `core/os_updater.py` **OK em dry-run** (`server.py:10575`, 6 sucessos; não há `docker compose pull` no repo). **CI vermelho ≥10/12 (30+ runs): 10 testes / 7 causas** corrigidas — `n_jobs` do sklearn novo, skip sem `ffmpeg`, `BASE_MUSICAS` no CI (×2), dump antes do `achar_bin`, root antes do `ensure_runtime`, `agora` injetável no `decidir_ate`, `.apk` gitignored; +3 testes de `coletar()` p/ cobertura. **PROVA FINAL: run #1006 SUCCESS** no commit `8896d54` (job "pytest + compileall + cobertura") — **CI VERDE DEPOIS DE 30+ RUNS** — TODO §Continuidade |
@@ -95,7 +103,6 @@
 | 21 | 20/12 | **Medir velocidade da internet (possibilidade futura)** — o sistema não faz essa medição hoje (só inventário da LAN e latência de serviços locais); schema `computador` antigo retirado para backup | decisão do dono (só com ordem) | TODO §9 (item "Medir velocidade da internet — possibilidade futura") |
 
 | 22 | 20/12 | **Dados repetidos no banco — verificação do dono adiada**: medido hoje, `public.conversation_messages` tem **59 linhas excedentes** (56 grupos iguais; 23 trocas duplas coladas = mesma troca gravada 2×) e `public.pessoas` tem **2 pares duplicados** (conta × pessoal: `alex` 1/105 e `teste` 2/107). Resto do banco limpo (0 linhas idênticas, 0 e-mail/CPF/matícula repetido, `llm_cache` por projeto = chave por perfil, 2 versículos duplicados já conhecidos na Basic English). Dono: *"vou precisar verificar isso mais pra frente porque eu sou usuário logado, dever aparecer como alex"* | decisão do dono (verificar) | CHANGELOG [1.49.20]; `iniciar/session.json` (`duplicidade_banco_2026_12_20`) |
-| 23 | 20/12 | **Terminar o cadastro de veículos dos carros do dono** — ele estava montando e *"vamos terminar ela depois"*; schemas `usuario`/`veiculo` (7 tabelas sempre vazias) retirados para backup. Antes de recriar: PK/índices (não tinha nem `primary`), `veiculo_id` + FK nas 6 filhas, domínios que faltam em `auxiliar` (combustível/marca/modelo) e repensar `opcionais` (32 colunas) | decisão do dono (só com ordem) | TODO §9 (item "Cadastro de veículos — terminar depois") |
 
 ## Como manter
 
