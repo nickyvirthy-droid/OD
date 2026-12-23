@@ -2704,6 +2704,24 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       medir `vcgencmd get_throttled` no primeiro acesso; (b) **PWA offline** — bloqueado na prática: service
       worker só registra em contexto seguro e `http://192.168.0.205` não é
       (exigiria Tailscale HTTPS ou `mkcert`).
+
+      **SEGUNDO NÓ + PWA ENTREGUES E PROVADOS EM CAMPO
+      22/12 (101ª, CHANGELOG 1.49.31):** (a) `od-vigia.service` no Pi
+      avisando queda do **servidor** — teste real: `od-core` parado
+      16:12:29 → `falhas=1/2` → **alerta 16:14:58** (`telegram=ok`) →
+      religado 16:15:59 → aviso de volta; **queda 3min30s**, jornada
+      ok→falhas→alerta→volta provada (o item "Vigia no segundo nó"
+      abaixo ficou com isso); (b) **PWA offline** — HTTPS já existia
+      (Tailscale Funnel `…ts.net` → 8000, cert público; mkcert não
+      usado de propósito: exigiria CA em cada aparelho) e as peças
+      **não existiam** (0 manifest, 0 service worker): criados
+      `site/manifest.json`, `icon-192/512`, `site/sw.js` (cache
+      `od-pwa-v1`, escopo `/site/`) e registro no `od-nav.js` só em
+      contexto seguro; prova viva em Chromium headless: SW
+      **activated** + **página recarregada do cache com a rede morta**.
+      Resta do item original: rádio LoRa → `docs/COMPRAS.md` #4
+      (compra condicionada); chave SSH do Pi é item próprio abaixo.
+      **Estado: FECHADO 22/12.**
 - [x] **Acervo:** baixar ~25 GB de ZIMs (Wikipédia PT completa, WikiMed,
       WikiHow, iFixit/Appropedia) — **FEITO 12/11: 14 ZIMs, 40,3 GB (25,3 GiB
       quentes no SSD + 15,0 GiB frios no HD USB); Kiwix recriado com os 14 caminhos e

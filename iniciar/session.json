@@ -1,4 +1,17 @@
 {
+  "pwa_offline_e_teste_de_queda_2026_12_22": {
+    "updated_at": "2026-12-22T17:00:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'a numero 1, segundo nao seria o rasp que instalamos, o que falta para fechar?' e depois 'faça. ok pwa, habilitar via tailscale mkcert, faça o teste de queda, pode rodar o teste'.",
+    "teste_de_queda": "PRIMEIRA PROVA EM CAMPO da jornada completa. od-core PARADO 16:12:29 (systemctl --user stop) -> vigia do Pi: estado=falha falhas=1 (16:12:52), falhas=2 (16:13:52), 'alerta enviado: 3 falhas seguidas' 16:14:58 com telegram=ok ntfy=ok (mensagem no Telegram do dono) -> od-core RELIGADO 16:15:59 -> aviso de volta na hora (telegram=ok ntfy=ok). Queda total 3min30s. Logs: journalctl -u od-vigia no Pi (ssh od@192.168.0.210), od-vigia.service ativo desde 21/12 06:17 (sobreviveu ao blecaute, enabled).",
+    "https_decisao": "Medido: o Tailscale Funnel JA estava ligado - https://nicky-server.tail1b1f51.ts.net/ -> 127.0.0.1:8000 com certificado valido publico (200 no / e no /site). mkcert NAO usado de proposito: exigiria instalar CA em cada aparelho; o Funnel da HTTPS em qualquer lugar sem instalar nada. (O dono citou os dois; escolhi o ja funcionando e registrei a razao.)",
+    "pwa_criado": "Medido antes: 0 manifest, 0 service worker, 0 registro (nao existia PWA). Criados: site/manifest.json (name/short_name Omega Drakon, start_url e scope /site/, display standalone, cores canonicas #0088FF/#0A0A0A, 3 icones any+maskable); site/icon-192.png e site/icon-512.png gerados do logo.png com Pillow (fundo azul canonico, logo em 72% = safe zone do maskable); site/sw.js (cache od-pwa-v1 com o shell; navegacao = network-first com refugio no cache; asset = cache-first com atualizacao em 2o plano; so GET mesma origem - API/auth nunca cacheia; escopo /site/); registro em site/od-nav.js so com window.isSecureContext (com typeof navigator/window - defeito achado pela suite: o teste roda o arquivo num VM do Node sem navigator, corrigido na hora); site/index.html ganhou link rel=manifest, theme-color e apple-touch-icon.",
+    "prova_viva": "Chromium headless (binario do Playwright) via CDP na pagina REAL pelo Funnel: isSecureContext=true; service worker registrado no escopo .../site/ com estado ACTIVATED; cache od-pwa-v1 criado com od.css no shell; manifest 200 application/json com 3 icones. PROVA DE OFFLINE: Network.emulateNetworkConditions offline=true + Page.reload -> pagina recarregada inteira do cache (titulo, nav, CSS 200 do cache, fundo rgb(10,10,10)).",
+    "correcoes_apos_suite": "Suite achou 2 defeitos meus, ambos corrigidos na hora: (1) test_menu_do_site... - o registro no od-nav.js quebrou o VM do Node sem navigator (ReferenceError) -> typeof guard; (2) test_homebox_no_menu_so_para_o_dono - guarda 'IP da LAN fora de JS publico' pegou o 192.168.0.205 do MEU comentario em od-nav.js e sw.js -> comentarios reescritos sem o IP (0 ocorrencias agora).",
+    "suite": "SUITE COMPLETA: 6638 passed, 17 skipped, 0 FALHAS (a 1a rodada teve 1 falha - IP no comentario - corrigida; reexecutada). APK: BUILD_OK, aapt confere 1.49.31+2098 nos dois, publicados em site/.",
+    "registro": "docs/CHANGELOG.md [1.49.31], docs/README_VERSAO.md (nota espelho), docs/PENDENCIAS.md (n 1 FECHADA - linha movida para Fechadas, abertas 11 -> 10, cabecalho da excecao atualizado), docs/ANALISE_SISTEMA_TODO.md Secao Continuidade (item Comunicacao marcado FECHADO 22/12 - reparo: um edicao apagou por engano o titulo historico do ntfy, restaurado; diff final so aditivo +18), bump 1.49.31 (.env, core/capabilities.py, app/pubspec.yaml 1.49.31+2098, _APP_VERSION_CODE=2098, site/index.html badge/card/117, site/releases.html Era 10 = 32 entradas + 1.49.31, site/historico.html 117), site/manifest.json, site/sw.js, site/od-nav.js, site/index.html, site/icon-192.png, site/icon-512.png, tests/test_pwa.py (7 testes), iniciar/session.json (este), transcricao 101a, ATRIBUICOES.md, txt.txt.",
+    "proximo": "Pendencias abertas: 10. Fila: n 3 Homebox (espera compra do dono), n 7 app (espera dele), n 8 Jellyfin (espera dele), n 9 e n 13 paginas (espera ordem dele); fim da fila: n 5 WhatsApp (senha do Facebook), n 18 Kaggle, n 19 versao 14, n 20 estacao, n 21 velocidade. Fora da fila: chave SSH no Pi (espera chave publica do dono) e LoRa (COMPRAS #4)."
+  },
   "norm_privilegio_dominio_0a9_fk_responsavel_2026_12_22": {
     "updated_at": "2026-12-22T16:05:00-03:00",
     "autor": "OpenCode (MiMo)",
@@ -9176,15 +9189,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 1206,
-      "commit": "ba110a8",
-      "branch": "master",
-      "iniciado_em": "2026-12-07T17:03:21-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2342,
       "commit": "ba110a8",
       "branch": "master",
@@ -9450,6 +9454,15 @@
       "commit": "1da65cc",
       "branch": "master",
       "iniciado_em": "2026-12-22T14:53:22-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 4020287,
+      "commit": "53394a1",
+      "branch": "master",
+      "iniciado_em": "2026-12-22T16:15:51-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

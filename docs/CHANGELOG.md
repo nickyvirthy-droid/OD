@@ -6,6 +6,71 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.31] — PWA offline no ar (HTTPS do Tailscale Funnel) e queda do servidor testada em campo (2026-12-22, 101ª parte)
+
+**Origem:** dono: *"a numero 1, segundo nó não seria o rasp que instalamos,
+o que falta para fechar?"* → depois: *"faça. ok pwa, habilitar via
+tailscale mkcert, faça o teste de queda, pode rodar o teste"*. Autor
+**OpenCode (MiMo)**. **PWA novo + teste em campo + bump `1.49.31`.**
+
+- **Teste de queda do servidor (ordem do dono — prova em campo, a
+  primeira desde que o vigia existe):** `od-core` **parado às 16:12:29**
+  → o vigia do Pi registrou `falhas=1` (16:12:52), `falhas=2`
+  (16:13:52) e **`alerta enviado: 3 falhas seguidas` às 16:14:58**
+  (`telegram=ok ntfy=ok` — a mensagem chegou no Telegram do dono);
+  servidor **religado às 16:15:59** → **aviso de volta na hora**
+  (`telegram=ok ntfy=ok`, *"o servidor voltou … depois de ~1 min fora"*).
+  **Queda total: 3min30s**, jornada completa **ok → falhas → alerta →
+  volta** provada em produção (logs do Pi: `journalctl -u od-vigia`).
+- **HTTPS (decisão do dono: Tailscale):** medido que o **Funnel já
+  estava ligado** — `https://nicky-server.tail1b1f51.ts.net/` →
+  `127.0.0.1:8000` com **certificado válido público** (200 nas duas
+  rotas). **`mkcert` não foi usado de propósito:** exigiria instalar CA
+  em cada aparelho; o Funnel já dá HTTPS em qualquer lugar, sem nada
+  para instalar.
+- **PWA criado (não existia nada — medido: 0 manifest, 0 service
+  worker):**
+  - `site/manifest.json` — `name`/`short_name` Omega Drakon,
+    `start_url`/`scope` `/site/`, `display: standalone`, cores
+    canônicas (`--azul #0088FF`, `--preto #0A0A0A`), 3 ícones
+    (`any` ×192/512 + `maskable`);
+  - `site/icon-192.png` e `site/icon-512.png` gerados do `logo.png`
+    (Pillow, fundo azul canônico, logo em 72% — safe zone do maskable);
+  - `site/sw.js` — cache `od-pwa-v1` com o shell; **navegação =
+    network-first com refúgio no cache**, **asset = cache-first com
+    atualização em segundo plano**; só `GET` mesma origem (API/auth
+    nunca passa pelo cache); escopo limitado a `/site/`;
+  - `site/od-nav.js` — registra o SW **só em contexto seguro**
+    (`window.isSecureContext`), com `typeof` para não derrubar o teste
+    que roda o arquivo num VM do Node **sem `navigator`** (defeito
+    achado pela própria suíte e corrigido na hora);
+  - `site/index.html` — `<link rel="manifest">`, `theme-color` e
+    `apple-touch-icon`.
+- **Prova viva (Chromium headless via CDP, página real pelo Funnel):**
+  `isSecureContext: true` → registro **`activated`** no escopo
+  `…/site/`, cache **`od-pwa-v1`** criado com o shell (`od.css` no
+  cache), manifest **200 `application/json`** com 3 ícones. **Prova de
+  offline:** rede **emulada como morta** no navegador → recarga servida
+  pelo cache (título, menu e CSS `200` do cache, fundo `#0A0A0A`).
+- **Testes:** `tests/test_pwa.py` (7 testes em 3 classes: manifest
+  obrigatório + ícones 192/512 como PNG real, SW com cache/política
+  `GET`+mesma origem, registro no `od-nav.js` com trava de contexto
+  seguro, `index.html` vinculando manifest + theme-color) + 52 testes
+  de site/menu re-verdes + suíte completa.
+- **Bump `1.49.31`:** `OD_VERSION` (.env + fallback), pubspec
+  `1.49.31+2098`, `_APP_VERSION_CODE=2098`, badge e card do
+  `site/index.html`, `releases.html` Era 10 → **32 entradas**,
+  contagens **116 → 117**, APK recompilado e republicado.
+- **Registros:** `docs/CHANGELOG.md` ([1.49.31]),
+  `docs/README_VERSAO.md`, `docs/PENDENCIAS.md` (**nº 1 fechada**;
+  abertas 11 → 10), `docs/ANALISE_SISTEMA_TODO.md` §Continuidade,
+  `iniciar/session.json`, transcrição 101ª, `ATRIBUICOES.md`,
+  `txt.txt`.
+- **Estado:** nº 1 fechada — segundo nó avisando queda do servidor
+  **provado em campo** e PWA instalável/offline no HTTPS do Funnel.
+  Continuam abertos (fora do escopo desta): chave SSH no Pi (espera
+  chave do dono) e rádio LoRa (`COMPRAS.md` #4, condicionado).
+
 ## [1.49.30] — `privilegio` virou domínio 0–9, coluna legada removida e FK `responsavel` criada (2026-12-22, 100ª parte)
 
 **Origem:** dono: *"crie uma nova tabela. analisando os dois o que voce

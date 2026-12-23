@@ -7,6 +7,37 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.31] — PWA offline no ar (HTTPS do Tailscale Funnel) e queda do servidor testada em campo (2026-12-22, 101ª parte)
+
+**Origem:** dono: *"o que falta para fechar?"* → *"ok pwa, habilitar via
+tailscale mkcert, faça o teste de queda, pode rodar o teste"*. Autor
+**OpenCode (MiMo)**. **PWA novo + teste em campo + bump `1.49.31`.**
+
+- **Teste de queda (1ª prova em campo):** `od-core` parado 16:12:29 →
+  Pi: `falhas=1/2` → **`alerta enviado: 3 falhas seguidas` 16:14:58**
+  (`telegram=ok`) → religado 16:15:59 → **aviso de volta na hora**.
+  **Queda 3min30s**, jornada ok → falhas → alerta → volta provada.
+- **HTTPS:** Funnel **já estava ligado** (`…ts.net` → `127.0.0.1:8000`,
+  cert público, 200). **mkcert não usado de propósito** (exigiria CA
+  instalada em cada aparelho).
+- **PWA criado (medido: 0 manifest, 0 SW):** `site/manifest.json`
+  (standalone, cores canônicas, 3 ícones), `icon-192/512` gerados do
+  `logo.png`, `site/sw.js` (cache `od-pwa-v1`; navegação network-first
+  com refúgio, asset cache-first; só GET mesma origem; escopo
+  `/site/`), registro no `od-nav.js` **só em contexto seguro** (com
+  `typeof` — defeito achado pela suíte: o teste roda o arquivo num VM
+  sem `navigator`), `manifest`+`theme-color` no `index.html`.
+- **Prova viva (Chromium headless via CDP):** SW **`activated`** no
+  escopo `…/site/`, cache criado com o shell, manifest 200. **Offline:**
+  rede morta no navegador → recarga servida pelo cache (título, menu,
+  CSS).
+- **Testes:** `tests/test_pwa.py` (7 testes) + 52 de site verdes.
+- **Bump `1.49.31`:** pubspec `1.49.31+2098`, `_APP_VERSION_CODE=2098`,
+  badge/card, Era 10 → **32 entradas**, contagens **116 → 117**, APK.
+- **Estado:** **nº 1 FECHADA** (segundo nó provado em campo + PWA
+  offline instalável). Abrem fora do escopo: chave SSH do Pi (espera
+  chave do dono) e LoRa (`COMPRAS.md` #4).
+
 ## [1.49.30] — `privilegio` virou domínio 0–9, coluna legada removida, FK `responsavel` criada (2026-12-22, 100ª parte)
 
 **Origem:** dono: *"crie uma nova tabela. analisando os dois o que voce

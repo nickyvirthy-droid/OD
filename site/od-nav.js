@@ -533,3 +533,22 @@
   radioMontar();      // depois da barra: o player é filho dela
   sessaoIniciar();    // busca /auth/me para Admin/Rádio (sem tema)
 })();
+
+/* PWA (pendência nº 1 — PWA offline, 101ª): registra o service worker.
+   Só em contexto seguro: em HTTP da LAN o navegador nem deixa registrar
+   (regra: o IP da LAN não aparece em JS público); o endereço HTTPS é o
+   do Tailscale Funnel (https://nicky-server.tail1b1f51.ts.net/site).
+   Falha silenciosa — o site continua igual sem PWA. typeof guarda o
+   teste que roda este arquivo num VM do Node sem `navigator`. */
+if (
+  typeof navigator !== "undefined" &&
+  "serviceWorker" in navigator &&
+  typeof window !== "undefined" &&
+  window.isSecureContext
+) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker
+      .register("/site/sw.js", { scope: "/site/" })
+      .catch(function () {});
+  });
+}

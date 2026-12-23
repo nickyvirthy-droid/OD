@@ -9,6 +9,64 @@
 
 ---
 
+## 22/12/2026 (17h00) — PWA offline no ar e queda do servidor testada em campo; nº 1 fechada (101ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"a numero 1, segundo nó não
+seria o rasp que instalamos, o que falta para fechar?"* → *"faça. ok pwa,
+habilitar via tailscale mkcert, faça o teste de queda, pode rodar o
+teste"*.
+
+- **(A) Teste de queda — 1ª prova em campo:** `od-core` **parado
+  16:12:29** → vigia do Pi: `falhas=1` (16:12:52), `falhas=2`
+  (16:13:52), **`alerta enviado: 3 falhas seguidas` 16:14:58**
+  (`telegram=ok ntfy=ok` — no Telegram do dono) → **religado 16:15:59**
+  → **aviso de volta na hora**. **Queda total 3min30s**; jornada
+  `ok → falhas → alerta → volta` provada (`journalctl -u od-vigia` via
+  `ssh` no Pi; `od-vigia.service` ativo desde 21/12, sobreviveu ao
+  blecaute).
+- **(B) HTTPS:** medido que o **Funnel já estava ligado**
+  (`…ts.net` → `127.0.0.1:8000`, cert público, 200). **`mkcert` não
+  usado de propósito** — exigiria instalar CA em cada aparelho; o
+  Funnel dá HTTPS em qualquer lugar sem instalar nada (razão
+  registrada).
+- **(C) PWA criado (medido: 0 manifest, 0 SW):** `site/manifest.json`
+  (standalone, cores canônicas, 3 ícones), `icon-192/512` gerados do
+  `logo.png` (Pillow, safe zone do maskable), `site/sw.js` (cache
+  `od-pwa-v1`; navegação network-first com refúgio; asset cache-first;
+  só `GET` mesma origem; escopo `/site/`), registro no `od-nav.js`
+  **só em contexto seguro**, `manifest`+`theme-color` no `index.html`.
+- **(D) Prova viva (Chromium headless via CDP na página real):**
+  `isSecureContext=true`, SW **`activated`** no escopo `…/site/`, cache
+  `od-pwa-v1` com o shell, manifest 200. **Offline:** rede **morta**
+  no navegador → página recarregada **do cache** (título, menu, CSS).
+- **(E) 2 defeitos achados pela própria suíte e corrigidos na hora:**
+  o registro no `od-nav.js` derrubou o VM do Node **sem `navigator`**
+  (`typeof` passou a guardar) e a guarda *"IP da LAN fora de JS
+  público"* pegou o `192.168.0.205` do **meu comentário** em
+  `od-nav.js`/`sw.js` (comentários reescritos, 0 ocorrências).
+- **(F) Reparo de edição:** ao marcar o item no TODO §Continuidade, uma
+  edição apagou por engano o título histórico do ntfy — **restaurado**;
+  o diff final do arquivo é **só aditivo (+18)**.
+- **Bump `1.49.31`:** `.env` + fallback, pubspec `1.49.31+2098`,
+  `_APP_VERSION_CODE=2098`, badge/card, `releases.html` Era 10 → **32
+  entradas**, contagens **116 → 117**, APK recompilado (aapt confere).
+- **Testes:** `tests/test_pwa.py` **7 novos** + 52 de site re-verdes +
+  suíte completa.
+- **Modificados:** `docs/CHANGELOG.md` ([1.49.31]),
+  `docs/README_VERSAO.md`, `docs/PENDENCIAS.md` (**nº 1 FECHADA**;
+  abertas 11 → 10), `docs/ANALISE_SISTEMA_TODO.md`, `.env`,
+  `core/capabilities.py`, `app/pubspec.yaml`,
+  `integrations/api/server.py`, `site/manifest.json`, `site/sw.js`,
+  `site/od-nav.js`, `site/index.html`, `site/icon-192.png`,
+  `site/icon-512.png`, `site/releases.html`, `site/historico.html`,
+  `tests/test_pwa.py`, `iniciar/session.json`
+  (`pwa_offline_e_teste_de_queda_2026_12_22`), este livro, transcrição
+  (101ª), `txt.txt`. **Teste destrutivo controlado (ordem do dono):**
+  `od-core` parado 3min30s e religado — serviço verificado ativo.
+- **Estado:** nº 1 **fechada** — segundo nó provado em campo + PWA
+  instalável/offline no HTTPS. Abertos fora do escopo: chave SSH do Pi
+  (espera chave do dono) e LoRa (`COMPRAS.md` #4).
+
 ## 22/12/2026 (16h05) — `privilegio` virou domínio 0–9, coluna legada removida e FK `responsavel` criada (100ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"crie uma nova tabela.
