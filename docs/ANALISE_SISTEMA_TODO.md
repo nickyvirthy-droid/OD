@@ -2565,6 +2565,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       unidade transiente `od-migracao-temp` rodando desde 05:05:39 (PID
       2215640, fase mover), estado em `data/migracao_temp/`. Fontes viram
       `.migrado`; `--apagar-fontes` só com ordem do dono.
+      **[~] Serviço instalado (24/12, ordem do dono *"apenas instale o
+      jelly"*):** `od-jellyfin` no ar pelo `docker/tools-compose.yaml`
+      (imagem pinada `jellyfin/jellyfin:12.4` — versão 12.4.0 medida no
+      log; boot limpo em 8,7 s, health **`healthy`**, HTTP **302 → `web/`**
+      nos binds `127.0.0.1` e `192.168.0.205:8096`, `/dev/dri` com
+      `card1`+`renderD128` **dentro** do container (VAAPI ok), ffmpeg 8.1.3
+      com `h264_vaapi`/`hevc_vaapi`, mem 2 g, volumes **`:ro`** de
+      `/media/midia` (Midia) e `/media/temp` (resto de Temp) — nada escreve
+      no disco do dono, config em `omegadrakon-tools/jellyfin`; 177 testes
+      do compose verdes). **Ainda falta (nº 8 segue aberto):** o dono
+      definir as bibliotecas e rodar o wizard inicial em `:8096`.
 
 - [ ] **Canal "sem internet" DENTRO do APK (ideia do dono, 08/12 —
       *"quem sabe no futuro adicionamos essa função sem internet no apk pra não

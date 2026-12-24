@@ -493,3 +493,38 @@ services:
       - /home/alex/omegadrakon-tools/ntfy:/var/cache/ntfy
     mem_limit: 128m
     memswap_limit: 128m
+
+# =============================================================================
+# 17. Jellyfin — servidor de vídeos da casa (pendência nº 8)
+#     Ordem do dono 07/12: "vamos montar o Jellyfin, mas não agora, coloque
+#     no TODO" → 24/12: "apenas instale o jelly". Plano e medições: TODO §9.
+#     Leitura SÓ (:ro): nada escreve no disco do dono (Midia, destino da
+#     conversão, + o resto de Temp enquanto a conversão termina ~30/12).
+#     Config/capas em /home/alex/omegadrakon-tools/jellyfin — fora do HD
+#     Arquivos (92% em 07/12). Imagem roda como root (medido 24/12).
+#     /dev/dri → VAAPI/QuickSync na Intel HD 530 (card1 + renderD128
+#     medidos em 07/12): h264_vaapi/hevc_vaapi prontos no ffmpeg do
+#     container (ffmpeg 8.1.3, saudável no boot).
+#     RAM: 8 GB (4,1 livres) — 1 transcode de cada vez (plano 07/12);
+#     limite 2g. Porta 8096 medida livre em 07/12 e confirmada em 24/12.
+#     BIBLIOTECAS: ainda a definir com o dono (bloqueio registrado nº 8).
+# ---------------------------------------------------------------------------
+  jellyfin:
+    image: jellyfin/jellyfin:12.4
+    container_name: od-jellyfin
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8096:8096"
+      # LAN (regra 21/10): casa sem Tailscale.
+      - "192.168.0.205:8096:8096"
+    volumes:
+      - /home/alex/omegadrakon-tools/jellyfin/config:/config
+      - /home/alex/omegadrakon-tools/jellyfin/cache:/cache
+      # Vídeos em LEITURA SÓ (nada escreve no disco do dono).
+      - /home/alex/Midia:/media/midia:ro
+      - /home/alex/Arquivos/Temp:/media/temp:ro
+    devices:
+      # VAAPI/QuickSync Intel HD 530 — transcoding por hardware.
+      - /dev/dri:/dev/dri
+    mem_limit: 2g
+    memswap_limit: 2g

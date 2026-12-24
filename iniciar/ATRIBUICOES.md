@@ -9,6 +9,40 @@
 
 ---
 
+## 24/12/2026 (16h10) — nº 8: Jellyfin instalado (`od-jellyfin` :8096)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"apenas instale o jelly"* —
+depois de escolher **B (Jellyfin primeiro)** no estudo dos pedaços e mandar
+*"não mexa com os arquivos ainda"*.
+
+- **Criado:** serviço **`jellyfin`** (17) no `docker/tools-compose.yaml` —
+  imagem pinada **`jellyfin/jellyfin:12.4`** (12.4.0 no log), binds
+  `127.0.0.1` + `192.168.0.205:8096`, volumes **`:ro`** `/media/midia` +
+  `/media/temp` (**nada escreve no disco do dono**), config/cache em
+  `/home/alex/omegadrakon-tools/jellyfin` (fora do HD Arquivos, 92%),
+  `/dev/dri` mapeado (**VAAPI** QuickSync Intel HD 530), `mem_limit 2g` (1
+  transcode por vez — plano 07/12), `restart: unless-stopped`.
+- **Prova:** `compose config` válido; boot limpo **8,7 s** → health
+  **`healthy`**; HTTP **302 → `web/`** nos dois binds; `/dev/dri` com
+  `card1`+`renderD128` no container; ffmpeg 8.1.3 com `h264_vaapi`/
+  `hevc_vaapi`; **177 testes** do compose **passed**.
+- **Achado:** `docker run … id` na imagem **sobe o servidor** (entrypoint é
+  o próprio jellyfin) — container órfão de 2h40 removido antes do `up`
+  real; versão/tags conferidas com `--entrypoint`.
+- **Não feito (de propósito):** arquivos **intactos** (ordem dele);
+  bibliotecas **não criadas** (bloqueio do nº 8 = definição dele) e wizard
+  inicial não rodado (é dele, no navegador).
+- **Estado:** nº 8 **segue aberto** — serviço no ar; falta wizard +
+  bibliotecas. Só infra, sem bump.
+
+**Arquivos:** `docker/tools-compose.yaml`, `docs/ANALISE_SISTEMA_TODO.md`,
+`docs/PENDENCIAS.md` (linha nº 8), `docs/CHANGELOG.md` (104ª, sem bump),
+`iniciar/session.json` (`n8_jellyfin_instalado_2026_12_24`),
+`iniciar/ATRIBUICOES.md` (este), `iniciar/2026-12-24_conversa_omegadrakon.md`,
+`txt.txt`.
+
+---
+
 ## 24/12/2026 (10h30) — Estudo: juntar pedaços de vídeos (61 grupos) + decisão do dono sobre o mapa
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"os documentarios possuem filmes

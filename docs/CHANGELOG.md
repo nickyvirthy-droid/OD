@@ -6,6 +6,34 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Jellyfin instalado: `od-jellyfin` no ar na porta 8096 (sem bump) 🜄 (2026-12-24, 104ª parte)
+
+**Origem:** dono: *"apenas instale o jelly"* (depois de escolher **B — Jellyfin
+primeiro** no estudo dos pedaços; nº 8 da fila). Autor **OpenCode (MiMo)**.
+**Só infra (compose), sem bump, sem tocar em arquivo de vídeo.**
+
+- **Medido antes:** porta **8096 livre**, `/dev/dri` com `card1` +
+  `renderD128` (QuickSync Intel HD 530, medido em 07/12), plano do TODO §9
+  (volumes `:ro`, config fora do HD Arquivos).
+- **Entregue:** serviço **`jellyfin`** no `docker/tools-compose.yaml`
+  (imagem pinada **`jellyfin/jellyfin:12.4`** — 12.4.0 no log): binds
+  `127.0.0.1` + `192.168.0.205:8096`, volumes **`:ro`** `/media/midia` +
+  `/media/temp` (**nada escreve no disco do dono**), config/cache em
+  `/home/alex/omegadrakon-tools/jellyfin` (fora do HD Arquivos, 92%),
+  `/dev/dri` mapeado (VAAPI), `mem_limit 2g` (1 transcode por vez, plano
+  07/12), `restart: unless-stopped`.
+- **Prova:** boot limpo **8,7 s** → health **`healthy`**; HTTP **302 →
+  `web/`** nos dois binds (wizard na primeira visita); `/dev/dri` presente
+  no container; ffmpeg 8.1.3 com `h264_vaapi`/`hevc_vaapi`; **177 testes**
+  do compose (`test_observabilidade` + `test_nomad_tools*` +
+  `test_filebrowser`) **passed**.
+- **Achado do caminho:** `docker run … id` na imagem **sobe o servidor**
+  (entrypoint é o próprio jellyfin) — container órfão de 2h40 removido
+  antes do `up` real; versão e tags conferidas com `--entrypoint`.
+- **nº 8 continua aberto:** faltam as **bibliotecas** (decisão dele) e o
+  **wizard inicial** em `:8096`; arquivos **intocados** (ordem: *"não mexa
+  com os arquivos ainda"* — pedaços ficam para depois, opção B).
+
 ## [1.49.32] — Loja e início do site levados ao app (gap medido do nº 7) (2026-12-24, 103ª parte)
 
 **Origem:** dono: *"prossiga"* → estudo do nº 7 (**App com todas as

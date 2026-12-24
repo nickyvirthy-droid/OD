@@ -1,4 +1,15 @@
 {
+  "n8_jellyfin_instalado_2026_12_24": {
+    "updated_at": "2026-12-24T16:10:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'apenas instale o jelly' (apos escolher B - Jellyfin primeiro - no estudo dos pedacos; antes: 'nao mexa com os arquivos ainda').",
+    "feito": "Servico jellyfin NOVO no docker/tools-compose.yaml (servico 17): imagem pinada jellyfin/jellyfin:12.4 (12.4.0 no log), binds 127.0.0.1 + 192.168.0.205:8096, volumes :ro /media/midia + /media/temp (NADA escreve no disco do dono), config/cache em /home/alex/omegadrakon-tools/jellyfin (fora do HD Arquivos 92%), /dev/dri mapeado (VAAPI QuickSync Intel HD 530 - card1 + renderD128 medidos em 07/12), mem_limit 2g (1 transcode por vez, plano 07/12), restart unless-stopped. Container od-jellyfin.",
+    "prova": "compose config valido; boot limpo 8,7 s -> health 'healthy'; HTTP 302 -> 'web/' nos DOIS binds (wizard na primeira visita); /dev/dri presente no container; ffmpeg 8.1.3 com h264_vaapi/hevc_vaapi nos logs; 177 testes do compose passed (test_observabilidade + test_nomad_tools + test_nomad_tools_actions + test_filebrowser).",
+    "achado": "docker run ... id na imagem SOBE O SERVIDOR (entrypoint e o proprio jellyfin) - container orfao de 2h40 criado por engano foi removido antes do up real; versao/tags conferidas com --entrypoint (tag 12.4 existe, 12.4.0 nao existe).",
+    "nao_feito": "Arquivos INTACTOS (ordem 'nao mexa com os arquivos ainda'): nenhum pedaco juntado, nada apagado; bibliotecas NAO criadas (bloqueio do n 8 - definicao dele) e wizard inicial nao rodado (e dele, no navegador).",
+    "registro": "docker/tools-compose.yaml (servico 17), docs/ANALISE_SISTEMA_TODO.md (nota [~] no item Jellyfin), docs/PENDENCIAS.md (linha n 8 - segue aberta), docs/CHANGELOG.md [1.49.32] 104a (sem bump), iniciar/session.json (este), iniciar/ATRIBUICOES.md, transcricao 104a, txt.txt, Telegram.",
+    "proximo": "Dono abre http://<ip>:8096 e roda o wizard (cria o admin) e define as bibliotecas. Depois (fila): n 9/13 paginas; pedacos ficam para depois (opcao B escolhida)."
+  },
   "estudo_juntar_pedacos_e_mapa_2026_12_24": {
     "updated_at": "2026-12-24T10:30:00-03:00",
     "autor": "OpenCode (MiMo)",

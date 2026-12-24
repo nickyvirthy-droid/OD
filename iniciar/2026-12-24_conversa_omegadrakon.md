@@ -248,3 +248,36 @@ da fila** (regra 27); nada muda agora.
 **Registros:** `iniciar/session.json`
 (`estudo_juntar_pedacos_e_mapa_2026_12_24`), `iniciar/ATRIBUICOES.md`,
 esta transcrição.
+
+---
+
+## §8 — nº 8: Jellyfin instalado (`od-jellyfin` :8096) (104ª parte, 16h10)
+
+**Pedido do dono:** *"apenas instale o jelly"* — após **B (Jellyfin
+primeiro)** no estudo da §7 e a ordem *"não mexa com os arquivos ainda"*.
+Autor: **OpenCode (MiMo)**.
+
+**Feito:** serviço **`jellyfin`** (17) no `docker/tools-compose.yaml` —
+imagem pinada **`jellyfin/jellyfin:12.4`** (12.4.0), binds `127.0.0.1` +
+`192.168.0.205:8096`, volumes **`:ro`** `/media/midia` + `/media/temp`
+(**nada escreve no disco dele**), config em `omegadrakon-tools/jellyfin`
+(fora do HD Arquivos), `/dev/dri` (**VAAPI** Intel HD 530), `mem 2g`,
+`restart: unless-stopped`.
+
+**Prova:** boot **8,7 s** → `healthy`; **302 → `web/`** nos dois binds;
+`card1`+`renderD128` no container; ffmpeg 8.1.3 com `h264_vaapi`; **177
+testes** do compose **passed**.
+
+**Achado:** `docker run … id` na imagem **sobe o próprio servidor** —
+container órfão de 2h40 removido antes do `up` real.
+
+**Não feito:** arquivos **intactos**; bibliotecas **não criadas** (bloqueio
+do nº 8 = dele) e wizard inicial não rodado (dele, no navegador).
+
+**Registros:** CHANGELOG [1.49.32] **104ª** (sem bump), TODO §9 (nota `[~]`),
+`PENDENCIAS.md` (nº 8 segue aberto), `iniciar/session.json`
+(`n8_jellyfin_instalado_2026_12_24`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.
+
+**Estado:** serviço no ar; **nº 8 segue aberto** (wizard + bibliotecas).
+Próximo da fila: nº 9/13 (páginas — espera ordem dele) (regra 27).
