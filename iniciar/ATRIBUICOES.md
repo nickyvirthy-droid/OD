@@ -9,6 +9,97 @@
 
 ---
 
+## 24/12/2026 (11h20) — nº 7: Loja e início do site levados ao app (103ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: escolheu **"A: implementar
+agora"** no estudo do nº 7 (**App com todas as opções do site**).
+
+- **Gap medido (site × app):** MENU público × 10 abas do app — cobertos
+  Chat, Rádio, Verificar, Avatares/Histórico/ProtoMaps/ecossistema
+  (webview), APK, Marketplace e Curadoria; **faltavam a Loja** (página
+  criada no site em **16/12**, depois da sua decisão de 07/12) **e o
+  início da landing**; mapa nativo MapLibre segue *"para o fim, se o
+  dono quiser"*.
+- **Criado:** seção **"Loja e início do site"** em
+  `app/lib/screens/conteudo_screen.dart` — **Loja — Peças Omega Drakon**
+  (`loja.html`) e **Início do site** (`index.html`), pelo **padrão
+  webview já usado** (página **viva** do site: mudar o site não reabre
+  trabalho; sem duplicar lógica no servidor).
+- **Modificados:** `app/test/conteudo_screen_test.dart` (+1 teste: URL da
+  Loja), bump **1.49.32+2099** (`.env`, `core/capabilities.py`,
+  `app/pubspec.yaml`, `integrations/api/server.py`,
+  `site/index.html`, `site/releases.html` — Era 10 = 33 —,
+  `site/historico.html`), `docs/CHANGELOG.md` [1.49.32] 103ª,
+  `docs/README_VERSAO.md`, `docs/ANALISE_SISTEMA_TODO.md` (nota no nº 7),
+  `docs/PENDENCIAS.md` (linha do nº 7 atualizada; abertas segue **9**).
+- **APK:** `app/build_apk.sh` (JAVA_HOME=/home/alex/jdk) → 2 APKs
+  **1.49.32+2099** conferidos por `aapt` e publicados em `site/`.
+- **Defeito corrigido na hora (regra 25):** a 1ª rodada da suíte falhou em
+  `test_changelog_secoes_em_ordem_cronologica` — a entrada 102ª
+  `[1.49.31]` tinha ficado **acima** da nova `[1.49.32]`; seções
+  reposicionadas e suíte reexecutada limpa.
+- **Validação:** `flutter analyze` limpo; `flutter test` **299 passed / 2
+  skipped / 0 failed**; **suíte Python completa: 6638 passed / 17 skipped /
+  0 falhas**.
+- **Estado:** nº 7 **segue aberto** (ordem de 07/12); APK publicado,
+  commit e push.
+
+**Arquivos:** `app/lib/screens/conteudo_screen.dart`,
+`app/test/conteudo_screen_test.dart`, `app/pubspec.yaml`,
+`core/capabilities.py`, `integrations/api/server.py`, `site/index.html`,
+`site/releases.html`, `site/historico.html`, `site/OmegaDrakon*.apk`,
+`.env`, `docs/CHANGELOG.md`, `docs/README_VERSAO.md`,
+`docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`,
+`iniciar/session.json` (`n7_loja_e_inicio_no_app_2026_12_24`),
+`iniciar/ATRIBUICOES.md` (este), `iniciar/2026-12-24_conversa_omegadrakon.md`,
+`txt.txt`.
+
+---
+
+## 24/12/2026 (10h35) — Estudo do nº 7 (App com todas as opções do site): A/B/C
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"prossiga"* — próximo da fila.
+Mesmo formato do estudo do nº 3.
+
+**Medido (site × app):**
+
+| Opção do site público | No app |
+|---|---|
+| Chat · Rádio Nicky · Verificar peça | ✅ abas próprias |
+| Avatares · Histórico · ProtoMaps · 5 `ecossistema-*` | ✅ Conteúdo (webview) |
+| Baixar APK | ✅ atualizador na Config |
+| Marketplace · Curadoria | ✅ telas próprias |
+| **Loja** (`/site/loja.html`, pública, criada **16/12**) | ❌ **falta** (0 ocorrências de "loja" em `app/lib`) |
+| Âncoras da landing (Marca, Produtos, Autenticidade, Sobre) | ❌ não abre no app |
+| Mapa nativo MapLibre | ❌ *"fica para o fim, se o dono quiser"* (nota do item) |
+
+**Contexto decisivo:** sua decisão de **07/12** — *"deixe marcado (ficará
+aberto de propósito); vou atualizar o site quando essas opções forem todas
+resolvidas"*. Desde então o site **mudou** (Loja 16/12, menu A-Z 13/12,
+ProtoMaps/radio-pro 16/12).
+
+**Opções:**
+- **A) Implementar agora:** levar **Loja + início da landing** pelo padrão
+  **já usado** (`pagina_site_screen`/webview — abre a página **viva** do
+  site, logo **sem rework** quando você mudar o site; sem duplicar lógica no
+  servidor = o próprio requisito do pedido). Custo: 1 edição em Dart +
+  `flutter analyze`/`test` + rebuild do APK + bump `+2099` + publicação.
+  ❌ não fecha o item (segue mapa nativo opcional e futuras páginas).
+- **B) Adiar:** respeitar 07/12 e esperar sua próxima atualização do site.
+  ✅ zero trabalho. ❌ a Loja (nova depois de 07/12) fica fora do app até
+  você agir — e a webview já acompanharia sem rework.
+- **C) Cancelar:** ❌ contradiz direto sua ordem de 07/12 (*"ficará aberto
+  de propósito"*) — só valeria se você disser agora que o site não vai mais
+  mudar.
+
+**Recomendação:** **A** (Loja + landing via webview), **mantendo o item
+aberto** para o resto (mapa nativo se você quiser + próximas páginas).
+
+**Registros:** `iniciar/session.json` (`estudo_n7_app_opcoes_site_2026_12_24`),
+`iniciar/ATRIBUICOES.md`, esta transcrição.
+
+---
+
 ## 24/12/2026 (10h05) — nº 3 fechado: plano da Fase Nicky virou compra em `COMPRAS.md` (102ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: escolheu **"A: implementar

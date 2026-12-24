@@ -3481,6 +3481,14 @@ dono. O que já existe e o que falta está em cada item.
       Ou seja: o item NÃO é para fechar agora; quando ele atualizar o site,
       a lista de opções muda e aí sim se leva o que faltar para o app.
       Os 3 sub-itens abaixo já estão entregues e não se reabrem.
+      **24/12 (103ª): gap medido (site × app) e opção A do estudo
+      executada** — a **Loja** (criada no site em 16/12, depois da decisão
+      de 07/12) e o **início da landing** entraram no app pela seção "Loja
+      e início do site" do `conteudo_screen.dart` (padrão webview, página
+      viva), bump **1.49.32+2099** publicado. **Item segue ABERTO** (ordem
+      dele de 07/12): faltam o mapa nativo MapLibre (*"se o dono quiser"*)
+      e as próximas páginas que ele criar no site — a webview acompanha sem
+      rework.
   - [x] **Rádio (Ao vivo + Quarentena) — FEITO 02/12:** aba nova no app
         (`app/lib/screens/radio_screen.dart`, entre Painel e Verificar; nav
         8 → 9 abas). Ao vivo: player do stream (`:8600/radio.mp3` em HTTP,

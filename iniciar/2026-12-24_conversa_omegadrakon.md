@@ -114,3 +114,81 @@ esta transcrição, `txt.txt`, Telegram.
 
 **Estado:** nº 3 **fechado**; fila segue no nº 7 (app — espera o dono
 dizer o que falta) (regra 27).
+
+---
+
+## §4 — Estudo do nº 7 (App com todas as opções do site): A/B/C (10h35)
+
+**Pedido do dono:** *"prossiga"* — próximo da fila. Autor: **OpenCode
+(MiMo)**. Só estudo; nada alterado.
+
+**Medido (site × app):** opções públicas do site (MENU do `od-nav.js`)
+contra as 10 abas/telas do app. **Coberto:** Chat, Rádio, Verificar peça
+(abas); Avatares, Histórico, ProtoMaps e os 5 `ecossistema-*` (Conteúdo via
+webview); Baixar APK (atualizador); Marketplace e Curadoria (telas).
+**Gap medido:** **(1) Loja** (`/site/loja.html`, pública, criada **16/12** —
+depois da sua decisão de 07/12) — **0 ocorrências** de "loja" em `app/lib`;
+**(2) âncoras da landing** (Marca, Produtos, Autenticidade, Sobre) não
+abrem no app; **(3) mapa nativo MapLibre** — *"fica para o fim, se o dono
+quiser"* (nota do próprio item).
+
+**Contexto decisivo:** sua decisão **07/12** — *"deixe marcado (ficará
+aberto de propósito); vou atualizar o site quando essas opções forem todas
+resolvidas"*. Desde então o site mudou (Loja 16/12, menu A-Z 13/12,
+ProtoMaps/radio-pro 16/12).
+
+**A) Implementar agora** — Loja + landing pelo padrão **já usado**
+(webview = página viva, **sem rework** quando o site mudar; sem duplicar
+lógica no servidor). Custo: Dart + `flutter analyze/test` + APK `+2099` +
+publicação. **B) Adiar** — esperar sua próxima atualização do site (zero
+trabalho; Loja fica fora até você agir). **C) Cancelar** — contradiz sua
+ordem de 07/12.
+
+**Recomendação:** **A**, mantendo o item aberto para o resto.
+
+**Registros:** `iniciar/session.json` (`estudo_n7_app_opcoes_site_2026_12_24`),
+`iniciar/ATRIBUICOES.md`, esta transcrição.
+
+---
+
+## §5 — nº 7: Loja e início do site levados ao app (103ª parte, 11h20)
+
+**Pedido do dono:** escolheu **"A: implementar agora"** no estudo da §4.
+Autor: **OpenCode (MiMo)**.
+
+**Feito:**
+1. **`app/lib/screens/conteudo_screen.dart`** — nova seção **"Loja e
+   início do site"**: **Loja — Peças Omega Drakon** (`loja.html`) e
+   **Início do site** (`index.html`), pelo **padrão webview já usado** —
+   página **viva** do site (mudar o site não reabre trabalho; sem duplicar
+   lógica no servidor).
+2. **Teste novo** em `conteudo_screen_test.dart`: tocar na Loja monta
+   `{base}/site/loja.html`.
+3. **Bump `1.49.31+2098` → `1.49.32+2099`:** `.env`,
+   `core/capabilities.py`, `app/pubspec.yaml`, `server.py`
+   (`_APP_VERSION_CODE`), `site/index.html` (badge + 118 lançamentos +
+   versionCode), `site/releases.html` (118 contagens, **Era 10 = 33
+   releases**, entrada 1.49.32), `site/historico.html` (118),
+   `CHANGELOG` [1.49.32] 103ª e `README_VERSAO` (espelho).
+4. **APK:** `build_apk.sh` → 2 APKs **1.49.32+2099** conferidos por
+   `aapt` e publicados em `site/`.
+5. **nº 7 segue ABERTO** (ordem de 07/12): TODO e `PENDENCIAS.md`
+   atualizados com o que falta (mapa nativo MapLibre se você quiser +
+   próximas páginas do site).
+
+**Defeito corrigido na hora (regra 25):** a 1ª rodada da suíte falhou em
+`test_changelog_secoes_em_ordem_cronologica` — a entrada 102ª `[1.49.31]`
+havia ficado **acima** da nova `[1.49.32]`; seções reposicionadas (103ª no
+topo).
+
+**Provas:** `flutter analyze` limpo · `flutter test` **299 passed / 2
+skipped / 0 failed** · **suíte Python completa: 6638 passed / 17 skipped /
+0 falhas** · `aapt` dos 2 APKs conferindo.
+
+**Registros:** CHANGELOG/README_VERSAO [1.49.32], TODO §9 (nota no nº 7),
+`PENDENCIAS.md` (linha do nº 7; abertas segue 9), `iniciar/session.json`
+(`n7_loja_e_inicio_no_app_2026_12_24`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.
+
+**Estado:** entregue; próximo da fila: **nº 8 (Jellyfin — espera você
+definir as bibliotecas)** (regra 27).

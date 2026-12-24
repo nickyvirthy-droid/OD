@@ -37,6 +37,33 @@ void main() {
     expect(find.text('Pessoas, história e mapa'), findsOneWidget);
     expect(find.text('Avatares da Plêiade'), findsOneWidget);
     expect(find.text('ProtoMaps — mapa offline'), findsOneWidget);
+
+    // 24/12/2026 (nº 7): a Loja (criada no site em 16/12) e o início da
+    // landing entraram pelo padrão webview — gap público medido no estudo.
+    expect(find.text('Loja e início do site'), findsOneWidget);
+    expect(find.text('Loja — Peças Omega Drakon'), findsOneWidget);
+    expect(find.text('Início do site'), findsOneWidget);
+  });
+
+  testWidgets('tocar na Loja monta a URL viva da página no site',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    final abertas = <Uri>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ConteudoScreen(
+          api: _api(),
+          abrirPagina: (_, uri, __) => abertas.add(uri),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Loja — Peças Omega Drakon'));
+    await tester.pumpAndSettle();
+
+    expect(abertas.single.toString(), 'http://od.test:8000/site/loja.html');
   });
 
   testWidgets('tocar numa página monta a URL do site para o leitor in-app',

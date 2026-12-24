@@ -6,6 +6,29 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Loja e início do site levados ao app (gap medido do nº 7) (2026-12-24, 103ª parte)
+
+**Origem:** dono: *"prossiga"* → estudo do nº 7 (**App com todas as
+opções do site**) com pros/contras e A/B/C → escolheu **"A: implementar
+agora"**. Autor **OpenCode (MiMo)**. **App + bump `1.49.32`.**
+
+- **Gap medido antes (site × app):** MENU público do site × 10 abas do
+  app — cobertos Chat, Rádio, Verificar, Avatares/Histórico/ProtoMaps/
+  ecossistema (webview), APK, Marketplace e Curadoria; **faltavam a Loja**
+  (`/site/loja.html`, criada no site em **16/12** — depois da decisão do
+  dono de 07/12 de manter o item aberto) **e o início da landing**; mapa
+  nativo MapLibre segue *"para o fim, se o dono quiser"*.
+- **Entregue:** nova seção **"Loja e início do site"** no
+  `conteudo_screen.dart` com **Loja — Peças Omega Drakon** (`loja.html`) e
+  **Início do site** (`index.html`), pelo **padrão webview já usado** — a
+  página é a **viva** do site (mudar o site não reabre trabalho; sem
+  duplicar lógica no servidor, que é o requisito do pedido de 02/12).
+  Item nº 7 **continua aberto** (decisão do dono: ficará aberto de
+  propósito; o mapa nativo e as próximas páginas ficam para depois).
+- **Prova:** `flutter analyze` limpo; `flutter test` **299 passed /
+  2 skipped / 0 failed** (1 teste novo: URL da Loja =
+  `{base}/site/loja.html`).
+
 ## [1.49.31] — Plano da Fase Nicky virou compra (COMPRAS.md #6–9) e nº 3 fechado (sem bump) 🜄 (2026-12-24, 102ª parte)
 
 **Origem:** dono: *"vamos ao proximo item, como sempre vamos estudar os pros

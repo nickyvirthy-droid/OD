@@ -7,6 +7,22 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Loja e início do site levados ao app (gap medido do nº 7) (2026-12-24, 103ª parte)
+
+**Origem:** dono: *"prossiga"* → estudo do nº 7 com A/B/C → **"A:
+implementar agora"**. Autor **OpenCode (MiMo)**. **App + bump `1.49.32`.**
+
+- **Gap medido (site × app):** faltavam **a Loja** (página criada no site
+  em 16/12, depois da decisão de 07/12 de manter o item aberto) **e o
+  início da landing**; o resto do MENU público já estava no app.
+- **Entregue:** seção **"Loja e início do site"** no Conteúdo
+  (`loja.html` + `index.html`) pelo padrão **webview** — página viva do
+  site, sem rework quando o site mudar, sem duplicar lógica no servidor.
+  **nº 7 continua aberto** (decisão do dono; mapa nativo MapLibre e
+  próximas páginas ficam para depois).
+- **Prova:** `flutter analyze` limpo; `flutter test` **299 passed / 2
+  skipped / 0 failed** (teste novo da URL da Loja).
+
 ## [1.49.31] — PWA offline no ar (HTTPS do Tailscale Funnel) e queda do servidor testada em campo (2026-12-22, 101ª parte)
 
 **Origem:** dono: *"o que falta para fechar?"* → *"ok pwa, habilitar via

@@ -83,6 +83,27 @@ class ConteudoScreen extends StatelessWidget {
         ),
       ],
     ),
+    (
+      // 24/12/2026 (nº 7 do TODO, ordem do dono "prossiga" + opção A):
+      // a Loja nasceu no site em 16/12 — depois da decisão de 07/12 de
+      // manter o item aberto — e não tinha ido para o app. Pelo padrão
+      // webview a página é a VIVA do site: mudar o site não reabre trabalho.
+      titulo: 'Loja e início do site',
+      paginas: [
+        _Pagina(
+          titulo: 'Loja — Peças Omega Drakon',
+          resumo: 'Catálogo de peças do sistema, com verificação pelo app.',
+          arquivo: 'loja.html',
+          icone: Icons.storefront_outlined,
+        ),
+        _Pagina(
+          titulo: 'Início do site',
+          resumo: 'A landing page: marca, ecossistema, produtos e sobre.',
+          arquivo: 'index.html',
+          icone: Icons.home_outlined,
+        ),
+      ],
+    ),
   ];
 
   void _abrir(BuildContext context, _Pagina pagina) {
