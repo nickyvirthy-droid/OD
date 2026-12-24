@@ -1,4 +1,13 @@
 {
+  "estudo_n9_13_proxima_pagina_2026_12_24": {
+    "updated_at": "2026-12-24T16:40:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'ok.prossiga' - proximo da fila (regra 27): n 9/13 (Site ainda confuso - modo 'uma pagina por vez'). Mesmo formato: medicao + A/B/C.",
+    "medido": "PLANO ORIGINAL ENTREGUE POR INTEIRO: home (12/12, preview aprovado), menu lateral + A-Z (14/12 e 36a), historico (15/12), avatares (ajustes confirmados por ele 18/12), loja (41a), marketplace (42a-44a), ProtoMaps (45a), Radio publica (46a), Verificar peca (47a, menu A-Z completo), Chat (37a-38a), Legado (39a), 5 ecossistema (48a-51a) e radio-pro (52a) - FASE 5 COMPLETA em 18/12; 0 paginas orfas (trava test_nenhuma_pagina_orfa_todas_tem_entrada); suíte completa verde HOJE (6638 passed). MEDICAO ATUAL: 15 paginas, 9451 palavras - maiores: releases 2054 (arquivo, natural), avatares 1524 (ele mandou manter), index 1426 (preview aprovado 12/12), historico 1194 (entregue), analise_aiml 664 (referencia); todas as outras < 400 pal. Restava no item 'apontar a proxima' - nao ha mais candidata pesada obrigatoria.",
+    "estudo_opcoes": "A) FECHAR os itens n 9 e n 13: o plano 'uma pagina por vez' foi do comeco ao fim (lista acima), 0 orfas, menu A-Z, guardas no ar, suíte verde. Registra em Fechadas com a lista de entregas. PROS: fila limpa, condicao real (nao ha pendencia medida). CONTRA: se ele ainda achar o site confuso, reabrimos com medição nova (custo baixo - item ja reabriu antes). B) MANTER ABERTOS esperando ele apontar a proxima pagina (fluxo original: ele aponta -> medição -> proposta -> ordem). PROS: respeita o fluxo dele. CONTRA: ficam abertos sem trabalho pendente medido - fila sempre parecendo maior do que e. C) ATAQUE AGORA as paginas pesadas que sobraram (index 1426 / avatares 1524 / releases 2054). CONTRA DIRETO: index tem preview APROVADO por ele (12/12) e avatares ele mandou MANTER (15/12 'nao gostei de nenhum dos tres, mantem o atual') - mexer sem ordem dele quebra os dois fluxos; releases e arquivo de lista (2054 pal nao e 'confusao', e o proposito). RECOMENDACAO: A (fechar os dois com a lista de entregas), com o registro de que reabre com medição nova se ele ainda achar confuso.",
+    "registro": "iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-24_conversa_omegadrakon.md (§9).",
+    "proximo": "Dono escolhe A (fechar), B (esperar apontamento) ou C (atacar paginas pesadas - contra ordens dele). Apos: fila vai para o fim (n 5 WhatsApp, 18 Kaggle, 19 versao 14, 20 estacao, 21 velocidade)."
+  },
   "n8_jellyfin_instalado_2026_12_24": {
     "updated_at": "2026-12-24T16:10:00-03:00",
     "autor": "OpenCode (MiMo)",

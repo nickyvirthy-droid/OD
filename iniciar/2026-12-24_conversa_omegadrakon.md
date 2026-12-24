@@ -281,3 +281,30 @@ transcrição, `txt.txt`, Telegram.
 
 **Estado:** serviço no ar; **nº 8 segue aberto** (wizard + bibliotecas).
 Próximo da fila: nº 9/13 (páginas — espera ordem dele) (regra 27).
+
+---
+
+## §9 — Estudo do nº 9/13 ("uma página por vez"): A/B/C (16h40)
+
+**Pedido do dono:** *"ok.prossiga"* — próximo da fila. Autor: **OpenCode
+(MiMo)**. Só estudo/medição.
+
+**Medido:** o **plano original foi entregue por inteiro** (home, menu +
+A-Z, historico, avatares com ajustes confirmados, loja, marketplace,
+ProtoMaps, Rádio pública, Verificar peça, Chat, Legado, as 5
+`ecossistema-*` e radio-pro — **fase 5 completa em 18/12**); **0 órfãs**;
+suíte **verde hoje (6638 passed)**. Peso atual: 15 páginas / 9451
+palavras — só `releases` (2054, arquivo), `avatares` (1524, *"mantem o
+atual"*), `index` (1426, prévia aprovada) e `historico` (1194, entregue)
+passam de 1000; **o resto < 400**. Não sobrou candidata pesada.
+
+**A) Fechar nº 9 e nº 13** (condição real; reabre com medição nova se ele
+ainda achar confuso) · **B) Mantê-los abertos** esperando ele apontar a
+próxima · **C) Atacar as pesadas** — ❌ contra ordens dele (index aprovado,
+avatares *"mantem"*, releases = arquivo).
+
+**Recomendação: A.**
+
+**Registros:** `iniciar/session.json`
+(`estudo_n9_13_proxima_pagina_2026_12_24`), `iniciar/ATRIBUICOES.md`,
+esta transcrição.

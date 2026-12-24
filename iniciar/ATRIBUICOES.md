@@ -9,6 +9,45 @@
 
 ---
 
+## 24/12/2026 (16h40) — Estudo do nº 9/13 ("uma página por vez"): A/B/C
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"ok.prossiga"* — próximo da
+fila (regra 27). Mesmo formato: medição + pros/contras + A/B/C.
+
+**Medido:**
+- **O plano original foi entregue por inteiro:** home (12/12, prévia
+  aprovada), menu lateral + A-Z (14/12 e 36ª), `historico` (15/12),
+  `avatares` (ajustes confirmados por ele 18/12), `loja` (41ª),
+  `marketplace` (42ª–44ª), ProtoMaps (45ª), Rádio pública (46ª),
+  Verificar peça (47ª — menu A-Z completo), Chat (37ª–38ª), Legado (39ª),
+  as **5 `ecossistema-*`** (48ª–51ª) e `radio-pro` (52ª) — **fase 5
+  completa em 18/12**. **0 páginas órfãs** (trava
+  `test_nenhuma_pagina_orfa_todas_tem_entrada`); suíte completa **verde
+  hoje (6638 passed)**.
+- **Peso atual:** 15 páginas / 9451 palavras — `releases` 2054 (arquivo,
+  natural), `avatares` 1524 (ele mandou manter), `index` 1426 (prévia
+  aprovada 12/12), `historico` 1194 (entregue), `analise_aiml` 664
+  (referência); **todas as outras < 400 palavras**. Não sobrou candidata
+  pesada obrigatória — só resta "apontar a próxima", que depende dele.
+
+**Opções:**
+- **A) Fechar nº 9 e nº 13** com a lista de entregas (condição real:
+  nada pendente medido; reabre com medição nova se ele ainda achar
+  confuso — custo baixo, o item já reabriu antes).
+- **B) Mantê-los abertos** esperando ele apontar a próxima página (fluxo
+  original: ele aponta → medição → proposta → ordem).
+- **C) Atacar agora as pesadas que sobraram** (`index`/`avatares`/
+  `releases`) — ❌ **contra ordens dele**: index com prévia aprovada,
+  avatares com *"mantem o atual"* e releases é arquivo de lista.
+
+**Recomendação: A.**
+
+**Registros:** `iniciar/session.json`
+(`estudo_n9_13_proxima_pagina_2026_12_24`), `iniciar/ATRIBUICOES.md`,
+esta transcrição.
+
+---
+
 ## 24/12/2026 (16h10) — nº 8: Jellyfin instalado (`od-jellyfin` :8096)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"apenas instale o jelly"* —
