@@ -1,4 +1,13 @@
 {
+  "medicao_conversao_videos_e_mapa_2026_12_24": {
+    "updated_at": "2026-12-24T10:00:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'para instalar o jellyfin preciso saber se a transformacao dos videos foi concluida. quanto ao mapa me explique melhor'.",
+    "medido": "(1) CONVERSAO: Filmes = 100% (481, fechado 11/12 e conferido 14/12, linha Fechadas do PENDENCIAS). Resto de Temp (Series, Documentarios, Shows, Clips, Nicoly, Alex) = NAO concluido: --dry-run agora: 1126 feitos, 269 pendentes (268 reencode = 56 GB + 1 remux) de 1395 total = 81%. Processo migrar_temp.py --fase reencode (pid 2215640, 9 dias) SAUDAVEL: dormindo no descanso de 30 min (wchan hrtimer_nanosleep), ultimo OK [reencode] as 09:41 (The Wonder Years 3x11, 189s). Ritmo do dono: ~3 min encode + 30 min descanso = ~33 min/arquivo -> 269 x 33 min ~= 6 dias -> previsao ~30/12. (2) MAPA: hoje o app abre a pagina protomaps.html (MapLibre GL JS + recorte Brasil 2,9 GB .pmtiles, offline) pelo leitor embutido (webview), com saida 'Abrir no navegador'. 'Mapa nativo' = trazer o motor MapLibre para dentro do app como tela Flutter propria.",
+    "explicacao_mapa": "PROS nativa: gestos fluidos sem passar pelo navegador, sem barra do leitor, marcador de localizacao nativo, integracao com o resto do app. CONTRAS: dependencia nova + codigo + testes + APK, gerenciar os 2,9 GB de tiles no aparelho, bateria, e duplica o que a pagina ja faz. Por isso ficou 'para o fim, se o dono quiser' (nota do proprio item n7).",
+    "registro": "iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-24_conversa_omegadrakon.md (§6).",
+    "proximo": "Dono decide: (a) Jellyfin agora com biblioteca Filmes (100%) e as demais entram ao longo da conversao, ou esperar ~30/12; (b) mapa: manter webview ou mandar fazer o nativo no fim da fila."
+  },
   "n7_loja_e_inicio_no_app_2026_12_24": {
     "updated_at": "2026-12-24T11:20:00-03:00",
     "autor": "OpenCode (MiMo)",

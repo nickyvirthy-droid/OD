@@ -192,3 +192,29 @@ transcrição, `txt.txt`, Telegram.
 
 **Estado:** entregue; próximo da fila: **nº 8 (Jellyfin — espera você
 definir as bibliotecas)** (regra 27).
+
+---
+
+## §6 — Medição: conversão de vídeos (Jellyfin) + explicação do mapa (10h00)
+
+**Pedido do dono:** *"para instalar o jellyfin preciso saber se a transformação
+dos videos foi concluida. quanto ao mapa me explique melhor"*. Autor:
+**OpenCode (MiMo)**. Só medição; nada alterado.
+
+**Conversão (`tools/migrar_temp.py --dry-run` + log + processo):**
+- **Filmes: 100%** (481 prontos; fechado 11/12, conferido 14/12).
+- **Temp resto** (Séries, Documentários, Shows, Clipes, Nicoly, Alex):
+  **1126 feitos / 269 pendentes** (268 reencode = 56 GB + 1 remux) → **81%**.
+- Processo (pid 2215640, 9 dias) **ok**: dormindo no descanso de 30 min
+  (`hrtimer_nanosleep`), último `OK [reencode]` **09:41**. Ritmo: ~33 min/
+  arquivo → **previsão de término ~30/12**.
+
+**Mapa:** hoje = página `protomaps.html` (MapLibre GL JS, recorte Brasil
+2,9 GB `.pmtiles`, offline) aberta na **webview** do app. **Nativa** = tela
+Flutter com o motor MapLibre dentro do app: mais fluida e integrada, mas
+exige dependência nova, código/testes/APK e gerenciar os tiles — duplica o
+que a página já faz, por isso ficou *"para o fim, se o dono quiser"*.
+
+**Registros:** `iniciar/session.json`
+(`medicao_conversao_videos_e_mapa_2026_12_24`), `iniciar/ATRIBUICOES.md`,
+esta transcrição.

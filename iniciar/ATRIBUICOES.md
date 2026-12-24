@@ -9,6 +9,41 @@
 
 ---
 
+## 24/12/2026 (10h00) — Medição: conversão de vídeos (para o Jellyfin) + explicação do mapa
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"para instalar o jellyfin preciso
+saber se a transformação dos videos foi concluida. quanto ao mapa me explique
+melhor"*.
+
+- **Conversão de vídeos (medido agora com `--dry-run`):**
+  - **Filmes: 100%** — 481 prontos, fechado em 11/12 e conferido em 14/12
+    (linha Fechadas do `PENDENCIAS.md`).
+  - **Resto de Temp** (Séries, Documentários, Shows, Clipes, Nicoly, Alex):
+    **não concluído** — **1126 feitos / 269 pendentes** (268 reencode = 56 GB
+    + 1 remux) de 1395 → **81%**.
+  - Processo `migrar_temp.py --fase reencode` (pid 2215640, 9 dias) **está
+    saudável**: dormindo no descanso de 30 min (`hrtimer_nanosleep`), último
+    `OK [reencode]` às **09:41** (189 s de encode). Ritmo do dono: ~3 min
+    encode + 30 min descanso ≈ **33 min/arquivo** → 269 × 33 min ≈ **6 dias,
+    previsão ~30/12**.
+- **Mapa (explicação pedida):** hoje o app abre a página `protomaps.html`
+  (MapLibre GL JS + recorte Brasil **2,9 GB** em `.pmtiles`, 100% offline)
+  pelo **leitor embutido (webview)**, com saída "Abrir no navegador".
+  **"Mapa nativo"** seria trazer o motor MapLibre para dentro do app como
+  **tela Flutter própria**.
+  - ✅ Prós: gestos fluidos sem passar pelo navegador, sem barra do leitor,
+    marcador de localização nativo, integração com o resto do app.
+  - ❌ Contras: dependência nova + código + testes + APK, gerenciar 2,9 GB de
+    tiles no aparelho, bateria — e **duplica o que a página já faz**; por isso
+    ficou *"para o fim, se o dono quiser"* (nota do próprio nº 7).
+- **Estado:** só medição/explicação; nada alterado.
+
+**Registros:** `iniciar/session.json`
+(`medicao_conversao_videos_e_mapa_2026_12_24`), `iniciar/ATRIBUICOES.md`,
+esta transcrição.
+
+---
+
 ## 24/12/2026 (11h20) — nº 7: Loja e início do site levados ao app (103ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: escolheu **"A: implementar
