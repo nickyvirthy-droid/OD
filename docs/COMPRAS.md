@@ -18,6 +18,16 @@
 | 3 | ~~Mídia off-site — SSD externo e/ou pendrive criptografado~~ | ⚪ fechado | **Fechado 19/12/2026 por decisão do dono** (*"pode fechar a compra, o backup fora da casa fazemos dentro do telegram"*): o **HD Backups** (931,5 GB NTFS, rótulo `Backups`) que já é usado serve como mídia de backup fora da máquina, e a cópia **fora da casa** fica no canal do Telegram. Riscos aceitos e registrados: o HD fica na mesma casa (não protege contra incêndio/roubo) e é NTFS sem criptografia. | `docs/CONTINUIDADE.md` §4 (Fase 1), `core/hd_backup.py`, histórico abaixo. **Acréscimo 10/12:** HD Backups serve de mídia, mas ficou aberta para volume criptografado. **19/12:** fechada. |
 | 4 | **2 rádios LoRa Meshtastic** (com antena) | 🟡 condicionado | Comunicação sem operadora. **Só entra se o dono escolher rádio** para o segundo canal; a alternativa de custo zero (segundo nó na LAN com `ntfy`/Matrix + PWA) segue em aberto no TODO. | `docs/CONTINUIDADE.md` §4 (Fase 2) |
 | 5 | ~~Nobreak 1200–1500 VA com USB~~ | ⚪ fechado | O **Intelbras Attiv 1500 VA** em uso fica; decisão do dono em 08/12: não se compra outro nobreak. | `docs/ANALISE_SISTEMA_TODO.md`, §Continuidade (item fechado) |
+| 6 | **Cabos 16 mm, fusível e terminais** (Fase Nicky — energia) | 🟡 planejado | Plano da Fase Nicky (21/11): entrada prevista **dez/26**. Entra no Homebox quando chegar. | TODO §Inventário (nº 3, fechado 24/12) |
+| 7 | **Inversor 12 V → 127 V 600 W** (Fase Nicky — energia) | 🟡 planejado | Plano da Fase Nicky (21/11): previsto **jan/27**. | TODO §Inventário (nº 3, fechado 24/12) |
+| 8 | **Painel solar 100 W DIY** (Fase Nicky — energia) | 🟡 planejado | Plano da Fase Nicky (21/11): previsto **fev/27**. | TODO §Inventário (nº 3, fechado 24/12) |
+| 9 | **Materiais da casa 24 V** | 🟡 planejado | Sem data definida; entram no inventário quando o dono comprar (parte do nº 3 original). | TODO §Inventário (nº 3, fechado 24/12) |
+
+> **Nota 24/12 (regra 31):** as linhas 6–9 vieram do pendente nº 3
+> (plano da Fase Nicky, registrado em 21/11). As **datas são planejadas em
+> 21/11 — confirmar com o dono** quando ele for comprar. O cadastro no
+> Homebox acontece **só quando a peça chegar** (princípio do inventário:
+> só o que o dono já tem).
 
 ## Como este arquivo é mantido
 

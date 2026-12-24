@@ -9,6 +9,76 @@
 
 ---
 
+## 24/12/2026 (10h05) — nº 3 fechado: plano da Fase Nicky virou compra em `COMPRAS.md` (102ª)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: escolheu **"A: implementar
+agora"** no estudo do nº 3.
+
+- **Criado:** `docs/COMPRAS.md` **#6–9** — cabos 16 mm/fusível/terminais
+  (**dez/26**), inversor 12 V→127 V 600 W (**jan/27**), painel 100 W DIY
+  (**fev/27**), materiais da casa 24 V (sem data); todas 🟡 *planejado* com
+  nota "datas planejadas em 21/11 — confirmar com o dono".
+- **Modificados:** `docs/PENDENCIAS.md` (nº 3 saiu — abertas **10 → 9** —,
+  linha em "Fechadas recentemente" com o gatilho e nota no bloco de ordem),
+  `docs/ANALISE_SISTEMA_TODO.md` (checkbox do Inventário **fechado** com o
+  procedimento exato: `homebox_criar` no local *Energia* → atualizar
+  COMPRAS → fechar; sem pré-cadastrar peça inexistente),
+  `docs/CHANGELOG.md` ([1.49.31] 102ª, sem bump).
+- **Defeito corrigido (regra 25):** as linhas **19/20/21** do
+  `PENDENCIAS.md` estavam **órfãs** depois da tabela "Fechadas" (sem
+  cabeçalho nem seção — entraram assim em 20/12); movidas para dentro da
+  tabela "Abertas". Conferido: **9 linhas em Abertas, 0 órfãs**.
+- **Não feito (de propósito):** Homebox intocado (29 itens / R$ 8.148) —
+  nenhum item da Fase Nicky existe; inventário = só o que o dono tem.
+- **Validação:** `test_version_policy` + `test_historico_cobre_todos_os_releases`
+  + `test_docs_de_versao_completos_e_irmaos` → **11 passed**.
+- **Intenção e estado:** pronta e validada; só docs, sem bump.
+- **Arquivos:** `docs/COMPRAS.md`, `docs/PENDENCIAS.md`,
+  `docs/ANALISE_SISTEMA_TODO.md`, `docs/CHANGELOG.md`,
+  `iniciar/session.json` (`n3_fase_nicky_virou_compra_2026_12_24`),
+  `iniciar/ATRIBUICOES.md` (este), `iniciar/2026-12-24_conversa_omegadrakon.md`,
+  `txt.txt`.
+
+---
+
+## 24/12/2026 (09h40) — Estudo do nº 3 (Inventário/Fase Nicky): pros, contras e A/B/C
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"vamos ao proximo item, como
+sempre vamos estudar os pros e contras e a possibilidade de implementação
+imediata, adiar ou cancelar"*.
+
+**Medido:**
+- **Homebox** v0.26.2 **saudável**: **29 itens, 10 locais, 19 tags,
+  R$ 8.148** — **nenhum** item da Fase Nicky cadastrado (nada comprado/
+  registrado ainda).
+- **`docs/COMPRAS.md`** tem 5 linhas e **nenhum** desses itens — a regra 31
+  nunca foi aplicada ao plano da Fase Nicky.
+- O plano datado (cabos **dez/26**, inversor **jan/27**, painel **fev/27**)
+  vive **só** na linha do TODO §Inventário (entrou 21/11).
+- Histórico: repactuada 10/12 (dono cadastra quando a compra chegar);
+  15/12 dono disse *"nada a fazer (cadastra no Homebox quando as peças
+  chegarem)"*. Fluxo padrão já exercitado (04/12: 11 itens numa sessão).
+
+**Opções estudadas:**
+- **A) Implementação imediata (só docs, risco zero):** mover o plano para
+  `docs/COMPRAS.md` (4 itens, estado 🟡, "planejado 21/11") + transformar o
+  nº 3 em gatilho com procedimento exato. **Não** pré-cadastrar no Homebox
+  (viola "só guarda o que o dono já tem" e polui as contagens).
+- **B) Adiar:** manter o gatilho natural. Contra: COMPRAS.md segue sem esses
+  itens (brecha na regra 31) e o plano datado (cabo = **dezeste mês**)
+  segue só no TODO.
+- **C) Cancelar:** fechar como rotina padrão. Contra: perde o lembrete das
+  datas — só fecha junto com a A.
+
+**Recomendação:** **A** (com fechamento do nº 3 como "virou compra — regra
+31"). Aguardando escolha do dono.
+
+**Registros:** `iniciar/session.json`
+(`estudo_n3_inventario_fase_nicky_2026_12_24`), `iniciar/ATRIBUICOES.md`,
+esta transcrição.
+
+---
+
 ## 24/12/2026 (09h05) — Retomada "leia iniciar": estado verde medido
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"leia iniciar"* (regra 3).

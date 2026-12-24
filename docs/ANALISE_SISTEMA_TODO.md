@@ -2491,10 +2491,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       em estado D (montagem dupla) seguram o lock do volume — só saem com
       reboot; inventário feito com `ntfsls`/`ntfscat`. Sugestão: copiar os
       85,7 GB para a MIDIA; não usar como cópia única.
-- [ ] **Inventário, próximo passo:** acrescentar o que entra da Fase Nicky
+- [x] **Inventário, próximo passo:** acrescentar o que entra da Fase Nicky
       (cabos 16 mm/fusível/terminais em dez/26, inversor 12 V→127 V 600 W em
       jan/27, painel 100 W DIY em fev/27) e a casa 24 V quando forem
       comprados — hoje o Homebox só guarda o que o dono já tem.
+      **VIRou COMPRA 24/12** (regra 31; opção A escolhida pelo dono):
+      plano datado movido para `docs/COMPRAS.md` #6–9 (datas planejadas em
+      21/11, confirmar com ele) e **gatilho exato** — quando a peça chegar:
+      (1) `homebox_criar` no local **Energia** (tags `energia`/`solar`,
+      tipo/ficha com modelo e série); (2) atualizar a linha em
+      `docs/COMPRAS.md` com data/modelo/valor (⚪); (3) nada de pré-cadastrar
+      peça que ainda não existe (inventário = só o que o dono tem).
 - [x] **Compras de `analise/` catalogadas no Homebox** — **FEITO 04/12**
       (autor: Freebuff/Buffy; pedido: *"leia tudo que esta para analise...
       guarde essas informações no homebox"*). Análise medida: **230 arquivos /

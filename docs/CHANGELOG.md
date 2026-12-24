@@ -6,6 +6,27 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.31] — Plano da Fase Nicky virou compra (COMPRAS.md #6–9) e nº 3 fechado (sem bump) 🜄 (2026-12-24, 102ª parte)
+
+**Origem:** dono: *"vamos ao proximo item, como sempre vamos estudar os pros
+e contras e a possibilidade de implementação imediata, adiar ou cancelar"* →
+escolheu **"A: implementar agora"** no estudo do nº 3. Autor **OpenCode
+(MiMo)**. **Só docs, sem bump, nada alterado no Homebox.**
+
+- **Medido antes:** Homebox v0.26.2 saudável (29 itens, 10 locais, 19 tags,
+  R$ 8.148) com **0 itens da Fase Nicky**; `docs/COMPRAS.md` sem nenhum
+  desses itens (regra 31 nunca aplicada a este plano); o plano datado vivia
+  **só** na linha do TODO §Inventário desde 21/11.
+- **Entregue:** plano movido para `docs/COMPRAS.md` **#6–9** — cabos 16
+  mm/fusível/terminais (**dez/26**), inversor 12 V→127 V 600 W (**jan/27**),
+  painel 100 W DIY (**fev/27**) e materiais da casa 24 V (sem data), todos
+  🟡 *planejado* com nota de que as datas foram planejadas em 21/11 e
+  **confirmar com o dono**; nº 3 **fechado** em `docs/PENDENCIAS.md`
+  (abertas 10 → 9) com o **gatilho exato** no TODO: compra chegou →
+  `homebox_criar` no local *Energia* → atualizar COMPRAS → fechar a linha.
+- **Regra mantida:** nada pré-cadastrado no Homebox — o inventário segue
+  só com o que o dono já tem.
+
 ## [1.49.31] — PWA offline no ar (HTTPS do Tailscale Funnel) e queda do servidor testada em campo (2026-12-22, 101ª parte)
 
 **Origem:** dono: *"a numero 1, segundo nó não seria o rasp que instalamos,

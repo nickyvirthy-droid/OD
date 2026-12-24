@@ -1,4 +1,23 @@
 {
+  "n3_fase_nicky_virou_compra_2026_12_24": {
+    "updated_at": "2026-12-24T10:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono escolheu a opcao A do estudo: 'A: implementar agora (Recomendado)' - mover o plano da Fase Nicky para docs/COMPRAS.md e fechar o n3 como 'virou compra' (regra 31).",
+    "feito": "(1) docs/COMPRAS.md: +4 linhas #6-9 (cabos 16mm/fusivel/terminais dez/26; inversor 12V->127V 600W jan/27; painel 100W DIY fev/27; materiais da casa 24V sem data), todas amarelas 'planejado' com nota de que as datas foram planejadas em 21/11 e CONFIRMAR com o dono; nota de cabecalho: cadastro no Homebox so quando a chegar. (2) docs/PENDENCIAS.md: n3 removida das abertas (10 -> 9), linha nova em 'Fechadas recentemente' com o gatilho, nota '-> VIRou COMPRA em 24/12' no bloco de ordem. (3) docs/ANALISE_SISTEMA_TODO.md: checkbox do Inventario FECHADO com procedimento exato - compra chegou -> homebox_criar no local Energia (tags energia/solar) -> atualizar COMPRAS com data/modelo/valor -> fechar a linha; proibido pre-cadastrar peca inexistente. (4) DEFEITO CORRIGIDO (regra 25): as linhas 19/20/21 do PENDENCIAS estavam ORFAS depois da tabela 'Fechadas' (sem cabecalho, sem secao - entraram assim em 20/12); movidas para dentro da tabela Abertas. Contagem conferida: 9 linhas em Abertas, 0 orfas.",
+    "nao_feito": "Homebox NAO foi tocado (29 itens, R$ 8.148 intacto): nenhum item da Fase Nicky existe de verdade - principio do dono 'so guarda o que o dono ja tem'.",
+    "validacao": "pytest test_version_policy + test_historico_cobre_todos_os_releases + test_docs_de_versao_completos_e_irmaos: 11 passed (secoes repetidas da MESMA versao sao permitidas pela guarda; set de versoes inalterado). Nada de codigo alterado - so docs.",
+    "registro": "docs/CHANGELOG.md [1.49.31] 102a parte (sem bump), docs/COMPRAS.md #6-9, docs/PENDENCIAS.md (abertas 9 + Fechadas), docs/ANALISE_SISTEMA_TODO.md (checkbox fechado), iniciar/session.json (este), iniciar/ATRIBUICOES.md, transcricao 102a, txt.txt, Telegram.",
+    "proximo": "Fila (regra 27): n 7 app (espera o dizer o que falta), n 8 Jellyfin (espera definicao dele), n 9/13 paginas (espera ordem dele); fim da fila: n 5 WhatsApp, 18 Kaggle, 19 versao 14, 20 estacao, 21 velocidade."
+  },
+  "estudo_n3_inventario_fase_nicky_2026_12_24": {
+    "updated_at": "2026-12-24T09:40:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'vamos ao proximo item, como sempre vamos estudar os pros e contras e a possibilidade de implementacao imediata, adiar ou cancelar' - item nº 3 da fila (Inventario/Homebox - Fase Nicky).",
+    "medido": "Homebox v0.26.2 SAUDAVEL (127.0.0.1:8470): 29 itens, 10 locais, 19 tags, total R$ 8.148; NENHUM item da Fase Nicky cadastrado (cabo 16mm/fusivel/terminais, inversor 12V->127V 600W, painel 100W DIY, casa 24V) = nada comprado/registrado ainda. docs/COMPRAS.md tem 5 linhas e NENHUM desses itens (regra 31 nao aplicada ao plano da Fase Nicky). Plano datado (cabos dez/26, inversor jan/27, painel fev/27) vive SO na linha do TODO §Inventário (entrou 21/11). Historico: repactuada 10/12 (dono cadastra quando a compra chegar, assistente verifica); 15/12 dono disse 'nada a fazer (cadastra no Homebox quando as pecas chegarem)'. Fluxo padrao ja exercitado: 04/12, 11 itens cadastrados numa sessao. CONTINUIDADE §Fase 3 tem plano de energia MAIOR diferente (painel 400-600W + MPPT) - nao confundir.",
+    "estudo_opcoes": "A) IMEDIATA (so docs, risco zero): mover o plano datado para docs/COMPRAS.md (4 itens, estado amarelo, data planejada 21/11) + transformar o n3 em gatilho com procedimento exato (compra chegou -> homebox_criar local Energia + tags + atualizar COMPRAS + fechar). CONTRA: dono disse 15/12 'nada a fazer' (mas era sobre cadastrar agora, nao sobre bookkeeping); plano pode estar desatualizado -> marcar 'planejado 21/11, confirmar'. NAO pre-cadastrar no Homebox: viola o principio dele 'so guarda o que o dono ja tem' e polui contagens. B) ADIAR: manter gatilho natural; CONTRA: COMPRAS.md segue sem esses itens (brecha na regra 31) e o plano datado (cabo = DEZESTE MES) segue so no TODO. C) CANCELAR: fechar n3 como 'rotina padrao ja exercitada 04/12'; CONTRA: perde o lembrete das datas e o plano sai do lugar canonico - so fecha junto com A. RECOMENDACAO: A (ou A+fechar o n3 como 'virou compra, regra 31').",
+    "registro": "iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-24_conversa_omegadrakon.md (§2).",
+    "proximo": "Dono escolhe entre implementar agora (A), adiar (B) ou cancelar (C)."
+  },
   "retomada_2026_12_24": {
     "updated_at": "2026-12-24T09:05:00-03:00",
     "autor": "OpenCode (MiMo)",
