@@ -1,4 +1,15 @@
 {
+  "entrega_parte_administrativa_2026_12_24": {
+    "updated_at": "2026-12-24T17:50:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'a parte comum ja foi feita, falta a parte adminstrativa' - a apontacao que o n 9/13 esperava (antes, na mesma rodada, ele escolheu B: mantem abertos). Opcao A escolhida na pergunta ('A: implementar agora').",
+    "feito": "site_admin/marketplace.html (57 style=) e site_admin/radio-curadoria.html (35 style= + ~47 .style. escritos pelo JS: cssText/display/margin) viraram classes no od.css (blocos .mp-* e .cr-*, reaproveitando .od-bloco/.od-nota/.od-status-menor/.od-busca-linha/.od-campo da 52a); JS das duas com 0 .style. (display alterna por hidden, toast por classe); google_apis/google_auth ganharam .logo no estilo local. NOVO no od.css: [hidden] { display:none !important } (o .btn{display:inline-block} autor vencia a UA e o #qtBulk oculto continuaria visivel) e .marketplace button.mp-btn-mini (padding 6/12 nao perde para button.btn-* 8/14).",
+    "prova": "Guarda nova test_paginas_admin_sem_style_inline (0 style= e 0 .style. nas 5 paginas da admin + seletores no od.css); SUITE COMPLETA 6639 passed / 17 skipped / 0 failed (300,69 s, +1 = a guarda); Chrome headless com login (receita CDP - sessao emitida no banco e APAGADA) nas duas paginas: 0 atributo style= no DOM, card da curadoria display:block, #qtBulk/#qtPlayer hidden, listas/chips/pills renderizando; marketplace '0 plugin(s) no catalogo' (vazio real, nao regressao) com estado vazio visivel via hidden. node --check nos 2 blocos de JS: OK.",
+    "achados": "(1) receita CDP de 16/12 usava a tabela 'users' - cadastro virou 'pessoas' (script /tmp/opencode/shot_admin.py atualizado); (2) marketplace so carrega o catalogo com Bearer do localStorage.od_session_token (cookie sozinho = 401, comportamento documentado na propria pagina); (3) .row nao existe em lugar nenhum do od.css - as linhas de filtro sempre empilharam (pre-existente, comportamento preservado).",
+    "nao_feito": "Sem bump (so site/docs), sem restart (estaticos), nada de arquivo de video (ordem 'nao mexa com os arquivos ainda'). Cards do grid do marketplace nao viram no corte porque o catalogo esta vazio (0 plugins) - classes do template verificadas sintaticamente.",
+    "registro": "site/od.css (blocos .mp-*, .cr-*, [hidden]), site_admin/marketplace.html, site_admin/radio-curadoria.html, site_admin/google_apis.html, site_admin/google_auth.html, tests/test_api.py (guarda), docs/CHANGELOG.md [1.49.32] 105a (sem bump), docs/PENDENCIAS.md (linhas 9 e 13), docs/ANALISE_SISTEMA_TODO.md (nota 105a no item Site ainda confuso), iniciar/session.json (este), iniciar/ATRIBUICOES.md, transcricao §11, txt.txt, Telegram.",
+    "proximo": "n 9 e 13 SEGUEM ABERTOS (decisao B dele): ele aponta a proxima pagina. Depois na fila: n 8 (wizard + bibliotecas do Jellyfin - esta no ar), n 5 WhatsApp, 18 Kaggle, 19 versao 14, 20 estacao, 21 velocidade; mapa MapLibre nativo no fim; pedacos ficam para depois (opcao B)."
+  },
   "estudo_parte_administrativa_2026_12_24": {
     "updated_at": "2026-12-24T17:15:00-03:00",
     "autor": "OpenCode (MiMo)",

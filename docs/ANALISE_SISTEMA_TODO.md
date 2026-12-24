@@ -1212,6 +1212,29 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       (03:46), NRestarts 0, `/health` ok, journal 0 erros — carregou
       junto o `actions.py` de outra sessão (**autorizado e disclosed**;
       não commitado).
+      **24/12 (105ª) — Parte ADMINISTRATIVA do site (ordem dele: *"a parte
+      comum ja foi feita, falta a parte adminstrativa"*; antes ele havia
+      escolhido **B** — itens 9 e 13 mantidos abertos):**
+      `site_admin/marketplace.html` (**57 `style=`**) e
+      `site_admin/radio-curadoria.html` (**35 `style=` + ~47 escritos pelo
+      JS**) viraram classes no `od.css` (blocos `.mp-*` e `.cr-*`,
+      reaproveitando `.od-bloco`/`.od-nota`/`.od-status-menor`/
+      `.od-busca-linha`/`.od-campo`); o JS passou a alternar
+      `hidden`/`classList` (**0 `.style.`** — mesmo estado da 47ª/52ª);
+      `google_apis`/`google_auth` ganharam `.logo` no estilo local.
+      Achados do caminho: `.btn { display:inline-block }` (autor) vencia o
+      `[hidden]` da UA e o `#qtBulk` oculto continuaria visível → regra
+      global `[hidden] { display:none !important }` no fim do `od.css`;
+      `.marketplace button.btn-*` (0,2,1) imporia padding 8/14 nos botões
+      do card → `.marketplace button.mp-btn-mini` (mesmo peso, depois);
+      receita CDP de 16/12 usava a tabela `users` — virou `pessoas`.
+      Guarda nova **`test_paginas_admin_sem_style_inline`** (0 `style=` e 0
+      `.style.` nas 5 páginas da admin); **suíte 6639 passed / 17 skipped /
+      0 failed** (300,69 s); Chrome com login (sessão emitida e apagada) nas
+      duas páginas: **0 atributo `style=`** no DOM, card da curadoria
+      `display:block`, `#qtBulk`/`#qtPlayer` `hidden`, listas/chips/pills
+      corretos; marketplace *"0 plugin(s) no catálogo"* (vazio real) com o
+      estado vazio por `hidden`. **Restart nenhum** (estáticos).
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

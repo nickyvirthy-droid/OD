@@ -1091,6 +1091,31 @@ class TestTemaFixoEscuro:
         # as regras que as guardas do test_api exigem NO HTML continuam
         assert "main.wrap { padding: 130px 24px 70px; }" in html
 
+    def test_paginas_admin_sem_style_inline(self) -> None:
+        """24/12 (105ª parte): a PARTE ADMINISTRATIVA do site entrou no
+        mesmo regime da pública (ordem do dono: *"a parte comum ja foi
+        feita, falta a parte adminstrativa"*). `marketplace.html` (57)
+        e `radio-curadoria.html` (35) viraram classes no od.css (`.mp-*`
+        e `.cr-*`, reutilizando `.od-*`); o JS não escreve mais `.style.`
+        (alterna `hidden`/`classList` — receita da 47ª e da 52ª); as
+        duas `google_*` (10/10) ganharam `.logo` no estilo local.
+        Trava para não re-entrar."""
+        raiz = self._raiz()
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        paginas = sorted((raiz / "site_admin").glob("*.html"))
+        assert len(paginas) >= 5, [p.name for p in paginas]
+        for pagina in paginas:
+            html = pagina.read_text(encoding="utf-8")
+            assert 'style="' not in html, (
+                pagina.name, "style= inline voltou para a página admin")
+            assert ".style." not in html, (
+                pagina.name, "JS voltou a escrever .style. — use o "
+                "atributo hidden/classList ou classe no od.css")
+        # o corpo de estilo das duas de conteúdo vive no od.css
+        for seletor in (".mp-modal", ".mp-card-rodape", ".mp-toast",
+                        ".cr-linha5", ".cr-quarentena", ".cr-input"):
+            assert seletor in css, seletor
+
     def test_ecossistema_gerador_sincronizado_com_o_disco(self) -> None:
         """18/12 (fase 5): as 5 ecossistema-* são GERADAS por
         tools/gerar_ecossistema.py — disco == gerador, byte a byte. A 40ª

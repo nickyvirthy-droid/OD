@@ -655,6 +655,76 @@ blockquote footer { margin-top: 12px; color: var(--muted); font-size: .8rem;
   flex-wrap: wrap; }
 .od-meus-pedidos { margin-top: 16px; font-size: .9rem; color: var(--muted); }
 
+/* Curadoria do acervo (/radio-curadoria, admin) — 24/12 (105ª): os 35
+   style= da página e os ~47 que o JS escrevia (cssText/display/margin)
+   viraram classes aqui — mesma receita da 47ª e da 52ª. display agora
+   alterna pelo atributo hidden; o JS não escreve mais .style. Trava:
+   test_paginas_admin_sem_style_inline. Reutiliza .od-bloco, .od-nota,
+   .od-status-menor, .od-busca-linha e .od-campo(-busca). */
+.cr-card { margin-top: 24px; }
+.cr-seg { margin-top: 18px; }
+.cr-h3 { font-size: .95rem; }
+.cr-nota85 { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+.cr-lista { margin-top: 8px; font-size: .88rem; }
+.cr-scroll { margin-top: 10px; max-height: 300px; overflow: auto;
+  font-size: .9rem; }
+.cr-faixas { margin-top: 10px; max-height: 320px; overflow: auto;
+  font-size: .9rem; }
+.cr-duas-col { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 18px; }
+.cr-col { flex: 1; min-width: 250px; }
+.cr-linha8 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.cr-input { width: 120px; padding: 8px; border-radius: 8px;
+  border: 1px solid var(--border-lit); background: transparent; color: inherit; }
+.cr-quarentena { margin-top: 22px; border-top: 1px solid var(--border-lit);
+  padding-top: 18px; }
+.cr-filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.cr-ordens { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.cr-lote { margin-top: 10px; padding: 10px; border: 1px solid var(--border-lit);
+  border-radius: 10px; font-size: .85rem; }
+.cr-linha10 { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.cr-player { width: 100%; margin-top: 10px; }
+/* linhas/blocos que o JS montava com cssText */
+.cr-linha5 { display: flex; gap: 10px; align-items: center;
+  justify-content: space-between; padding: 5px 0;
+  border-bottom: 1px solid var(--border); }
+.cr-linha6 { display: flex; gap: 8px; align-items: center; padding: 6px 0;
+  border-bottom: 1px solid var(--border); }
+.cr-linha4 { display: flex; gap: 8px; align-items: center;
+  justify-content: space-between; padding: 4px 0;
+  border-bottom: 1px solid var(--border); }
+.cr-linhaq { display: flex; gap: 10px; align-items: center;
+  justify-content: space-between; padding: 6px 0;
+  border-bottom: 1px solid var(--border); }
+.cr-box { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.cr-acoes-end { display: flex; gap: 6px; flex-wrap: wrap;
+  justify-content: flex-end; }
+.cr-acoes6 { display: flex; gap: 6px; flex: 0 0 auto; align-items: center; }
+.cr-info { flex: 1; min-width: 0; }
+.cr-flex1 { flex: 1; }
+.cr-det { color: var(--muted); font-size: .78rem; }
+.cr-aviso-txt { color: var(--muted); font-size: .8rem; }
+.cr-vazio { color: var(--muted); }
+.cr-erro { color: var(--erro); }
+.cr-aviso { color: var(--aviso); }
+.cr-pill { margin: 0 6px 6px 0; }
+.cr-sel { margin-top: 8px; padding: 8px; border-radius: 8px;
+  border: 1px solid var(--border-lit); background: transparent; color: inherit; }
+.cr-sel-mini { padding: 4px 8px; font-size: .78rem; border-radius: 8px;
+  border: 1px solid var(--border-lit); background: transparent; color: inherit; }
+.cr-campo46 { width: 46%; min-width: 140px; padding: 8px; border-radius: 8px;
+  border: 1px solid var(--border-lit); background: transparent; color: inherit; }
+.cr-margem-esq { margin-left: 6px; }
+.cr-margem8 { margin: 8px 0 0 8px; }
+.cr-mt8 { margin-top: 8px; }
+.cr-titulo6 { font-weight: 600; margin-bottom: 6px; }
+.cr-par { color: var(--sucesso); font-size: .78rem; margin-top: 2px; }
+.cr-sempar { color: var(--muted); font-size: .78rem; margin-top: 2px; }
+.cr-btn-mini { padding: 2px 8px; font-size: .78rem; flex: 0 0 auto; }
+.cr-btn-mini2 { padding: 2px 8px; font-size: .74rem; margin-left: 6px; }
+.cr-btn4 { padding: 4px 10px; font-size: .78rem; }
+.cr-barra { display: inline-flex; gap: 6px; align-items: center;
+  margin-left: 8px; }
+
 /* Fotos adicionais (prefixo "zzz" = adicionais, dono 12/10) — miniaturas
    que abrem a foto em tamanho cheio numa aba nova. */
 .adicionais { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -876,6 +946,86 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
   color: var(--magenta); background: var(--magenta-soft); }
 .marketplace #mpModal { border: 1px solid rgba(0,136,255,.40) !important; }
 .marketplace dialog::backdrop { background: rgba(10,10,10,.72); }
+
+/* --- Marketplace: estrutura (24/12, 105ª — style= inline → classes) -----
+    Antes 57 `style=` na página (o pior da admin). Mesma receita da 47ª
+    (Verificar peça) e da 52ª (radio-pro): o corpo de estilo vive aqui.
+    O JS alterna o atributo `hidden` (não escreve style.display) e o
+    estado do toast é classe (.mp-toast-ok/.mp-toast-erro), não cor
+    inline. Trava: test_paginas_admin_sem_style_inline. */
+.mp-busca { margin-bottom: 24px; }
+.mp-filtros-linha { gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.mp-campo-busca { flex: 1; min-width: 200px; }
+.mp-campo { min-width: 160px; }
+.mp-campo-acao { min-width: 100px; align-self: end; }
+.mp-largo { width: 100%; }
+.mp-contador { font-size: .85rem; }
+.mp-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px; }
+.mp-vazio { text-align: center; padding: 40px; }
+/* Card do grid (injetado pelo JS) */
+.mp-card { display: flex; flex-direction: column; }
+.mp-card-topo { display: flex; justify-content: space-between;
+  align-items: flex-start; margin-bottom: 8px; }
+.mp-card-cat { font-size: .65rem; }
+.mp-card-versao { font-size: .75rem; }
+.mp-card-flag { font-size: .6rem; }
+.mp-card-nome { margin: 4px 0 8px; font-size: 1.05rem; }
+.mp-card-desc { font-size: .85rem; flex: 1; margin-bottom: 12px; }
+.mp-card-tags { display: flex; flex-wrap: wrap; gap: 6px;
+  margin-bottom: 12px; }
+.mp-card-tag { font-size: .6rem; }
+.mp-card-rodape { display: flex; justify-content: space-between;
+  align-items: center; margin-top: auto; padding-top: 12px;
+  border-top: 1px solid var(--border); }
+.mp-card-contagem { font-size: .8rem; margin-left: 6px; }
+.mp-card-acoes { display: flex; gap: 8px; }
+/* escopo: `.marketplace button.btn-*` (0,2,1) imporia padding 8/14 — o
+   card usava 6/12 inline; regra com o mesmo peso, declarada depois */
+.mp-btn-mini, .marketplace button.mp-btn-mini { font-size: .8rem;
+  padding: 6px 12px; }
+/* Modal de detalhes */
+.mp-modal { border: none; border-radius: 16px; padding: 0;
+  max-width: 560px; width: 90vw; background: var(--bg2);
+  box-shadow: 0 24px 48px rgba(0,0,0,.4); }
+.mp-modal-form { display: flex; flex-direction: column; }
+.mp-modal-topo { padding: 20px; border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: flex-start; }
+.mp-modal-cat, .marketplace .mp-modal-cat { font-size: .7rem; }
+.mp-modal-nome { margin: 4px 0 0; font-size: 1.2rem; }
+.mp-modal-versao { font-size: .8rem; }
+.mp-modal-x { background: none; border: none; font-size: 1.5rem;
+  cursor: pointer; color: var(--muted); }
+.mp-modal-corpo { padding: 20px; max-height: 50vh; overflow-y: auto; }
+.mp-modal-desc { margin-bottom: 16px; }
+.mp-modal-tags { display: flex; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 12px; }
+.mp-modal-card { margin-bottom: 16px; }
+.mp-modal-bloco { margin-bottom: 16px; }
+.mp-modal-autor { font-size: .9rem; }
+.mp-modal-estrelas { font-size: 1.5rem; letter-spacing: 4px; }
+.mp-modal-reviews { max-height: 200px; overflow-y: auto; }
+.mp-form-linha { gap: 8px; margin-bottom: 8px; }
+.mp-flex1 { flex: 1; }
+.mp-textarea { width: 100%; resize: vertical; }
+.mp-modal-acoes { padding: 16px 20px; border-top: 1px solid var(--border);
+  display: flex; gap: 8px; justify-content: flex-end; }
+.mp-btn-flex { flex: 1; }
+.mp-btn-flex:not([hidden]) { display: inline-flex; }
+/* Review (injetada pelo JS) */
+.mp-review { margin-bottom: 8px; padding: 12px; }
+.mp-review-topo { display: flex; justify-content: space-between;
+  margin-bottom: 4px; }
+.mp-review-txt { font-size: .85rem; }
+.mp-review-data { font-size: .7rem; margin-top: 4px; }
+/* Toast (estado por classe, cor nunca inline) */
+.mp-toast { position: fixed; bottom: 24px; right: 24px; z-index: 1000;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3); max-width: 360px; }
+.mp-toast-msg { color: var(--texto); }
+.mp-toast-ok { border-color: var(--sucesso); }
+.mp-toast-erro { border-color: var(--erro); }
 
 /* --- ProtoMaps (mapa offline, 16/12) ------------------------------------ */
 .protomaps header .kicker {
@@ -1190,3 +1340,9 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
   background: var(--azul); border-color: var(--azul);
   color: var(--bg); font-weight: 600;
 }
+
+/* hidden manda em tudo (24/12, 105ª): regras de autor como
+   .btn { display: inline-block } venciam o [hidden] da UA e o botão
+   oculto (#qtBulk) continuava na tela. O !important é o preço — o
+   atributo hidden virou contrato da página (JS alterna hidden). */
+[hidden] { display: none !important; }

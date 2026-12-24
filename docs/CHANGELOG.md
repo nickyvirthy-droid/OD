@@ -6,6 +6,42 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Parte administrativa do site virou classes no `od.css`: 92 `style=` + JS limpo, guarda nova (sem bump) 🜄 (2026-12-24, 105ª parte)
+
+**Origem:** dono: *"a parte comum ja foi feita, falta a parte
+adminstrativa"* — a apontação que o nº 9/13 esperava (antes, na mesma
+rodada, ele escolheu **B** nos dois: mantém abertos no fluxo original).
+Autor **OpenCode (MiMo)**. **Só site/docs, sem bump, sem restart.**
+
+- **Medido antes:** `site_admin/` com **92 `style=`** em 2 páginas de
+  conteúdo (`marketplace` **57**, `radio-curadoria` **35** — esta com
+  ainda **~47 `.style.` escritos pelo JS**: cssText/display/margin) +
+  `google_apis` e `google_auth` (10/10) fora do sistema visual;
+  `legado` já pronto (39ª).
+- **Entregue:** blocos **`.mp-*`** (marketplace) e **`.cr-*`**
+  (curadoria) no `od.css`, reaproveitando o que a 52ª já tinha
+  (`.od-bloco`, `.od-nota`, `.od-status-menor`, `.od-busca-linha`,
+  `.od-campo`); JS das duas páginas com **0 `.style.`** — display
+  alterna pelo atributo `hidden`, estado do toast por classe; as duas
+  `google_*` ganharam `.logo` no estilo local.
+- **Achados do caminho:** (1) `.btn { display: inline-block }` (autor)
+  vencia o `[hidden]` da UA e o `#qtBulk` oculto continuaria **visível**
+  → regra global `[hidden] { display: none !important }` no fim do
+  `od.css`; (2) `.marketplace button.btn-*` (peso 0,2,1) imporia padding
+  8/14 nos botões do card → `.marketplace button.mp-btn-mini` (mesmo
+  peso, declarado depois); (3) a receita CDP de 16/12 consultava a tabela
+  `users` — o cadastro virou `pessoas` (receita atualizada).
+- **Prova:** guarda nova **`test_paginas_admin_sem_style_inline`** (0
+  `style=` e 0 `.style.` nas 5 páginas da admin + seletores exigidos no
+  `od.css`); **suíte completa 6639 passed / 17 skipped / 0 failed**
+  (300,69 s); Chrome com login (receita CDP — sessão emitida e **apagada**)
+  nas duas páginas: **0 atributo `style=`** no DOM, card da curadoria
+  `display:block`, `#qtBulk`/`#qtPlayer` `hidden`, listas/chips/pills
+  renderizando; marketplace devolveu *"0 plugin(s) no catálogo"* (catálogo
+  vazio real, não regressão) com o estado vazio visível por `hidden`.
+- **nº 9/13 seguem abertos** (decisão **B** dele): falta ele apontar a
+  próxima página.
+
 ## [1.49.32] — Jellyfin instalado: `od-jellyfin` no ar na porta 8096 (sem bump) 🜄 (2026-12-24, 104ª parte)
 
 **Origem:** dono: *"apenas instale o jelly"* (depois de escolher **B — Jellyfin

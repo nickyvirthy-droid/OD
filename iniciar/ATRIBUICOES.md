@@ -9,6 +9,54 @@
 
 ---
 
+## 24/12/2026 (17h45) — nº 9/13: parte ADMINISTRATIVA entregue (105ª parte)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"a parte comum ja foi feita,
+falta a parte adminstrativa"* (a apontação que o nº 9/13 esperava; antes,
+na mesma rodada, ele escolheu **B** — mantém abertos). Pergunta respondida:
+**A — implementar agora**.
+
+**Feito:**
+- `site_admin/marketplace.html` (**57 `style=`**) e
+  `site_admin/radio-curadoria.html` (**35 `style=` + ~47 `.style.`
+  escritos pelo JS**: cssText/display/margin) → classes no `od.css`
+  (blocos **`.mp-*`** e **`.cr-*`**, reaproveitando `.od-bloco`,
+  `.od-nota`, `.od-status-menor`, `.od-busca-linha`, `.od-campo` da 52ª);
+  JS das duas com **0 `.style.`** — display alterna por `hidden`, toast
+  por classe; `google_apis`/`google_auth` ganharam `.logo` no estilo
+  local. `legado` já estava pronto (39ª).
+- **`od.css` novo:** `[hidden] { display: none !important }` (o `.btn {
+  display: inline-block }` autor vencia a UA e o `#qtBulk` oculto
+  continuaria visível) e `.marketplace button.mp-btn-mini` (padding 6/12
+  não perde para `button.btn-*` 8/14).
+
+**Prova:** guarda nova **`test_paginas_admin_sem_style_inline`** (0
+`style=` e 0 `.style.` nas 5 páginas da admin + seletores no `od.css`);
+**suíte completa 6639 passed / 17 skipped / 0 failed** (300,69 s, +1 =
+a guarda); `node --check` nos 2 blocos de JS OK; Chrome com login
+(receita CDP — sessão emitida e **apagada**) nas duas páginas: **0
+atributo `style=`** no DOM, card da curadoria `display:block`,
+`#qtBulk`/`#qtPlayer` `hidden`, listas/chips/pills corretos; marketplace
+*"0 plugin(s) no catálogo"* (vazio real) com estado vazio via `hidden`.
+
+**Achados:** receita CDP de 16/12 usava tabela `users` → virou
+`pessoas`; marketplace exige Bearer do `localStorage.od_session_token`
+(cookie sozinho = 401); `.row` não existe em lugar nenhum do `od.css`
+(as linhas de filtro sempre empilharam — pré-existente, preservado).
+
+**Não feito:** sem bump, sem restart (estáticos); nada de vídeo (ordem
+dele). **nº 9/13 seguem abertos** (decisão B): ele aponta a próxima.
+
+**Arquivos:** `site/od.css`, `site_admin/marketplace.html`,
+`site_admin/radio-curadoria.html`, `site_admin/google_apis.html`,
+`site_admin/google_auth.html`, `tests/test_api.py`,
+`docs/CHANGELOG.md` (105ª, sem bump), `docs/PENDENCIAS.md` (linhas 9 e
+13), `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json`
+(`entrega_parte_administrativa_2026_12_24`), `iniciar/ATRIBUICOES.md`
+(este), `iniciar/2026-12-24_conversa_omegadrakon.md`, `txt.txt`.
+
+---
+
 ## 24/12/2026 (17h15) — Ordem do dono: falta a parte administrativa + estudo A/B/C
 
 **Pedido do dono (a apontação que o nº 9/13 esperava):** *"a parte comum ja

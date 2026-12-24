@@ -339,3 +339,40 @@ bump) · **B) Adiar** · **C) Cancelar** (❌ contra a frase dele).
 (`estudo_parte_administrativa_2026_12_24` +
 `decisao_n9_13_mantem_abertos_2026_12_24`), `iniciar/ATRIBUICOES.md`,
 esta transcrição.
+
+---
+
+## §11 — nº 9/13: parte ADMINISTRATIVA entregue (105ª parte, 17h45)
+
+**Pedido do dono:** *"a parte comum ja foi feita, falta a parte
+adminstrativa"* → pergunta respondida com **A (implementar agora)**.
+Autor: **OpenCode (MiMo)**.
+
+**Feito:** `marketplace.html` (**57 `style=`**) e `radio-curadoria.html`
+(**35 `style=` + ~47 `.style.` do JS**) → classes no `od.css` (blocos
+**`.mp-*`** e **`.cr-*`**, reaproveitando `.od-bloco`/`.od-nota`/
+`.od-status-menor`/`.od-busca-linha`/`.od-campo`); JS com **0 `.style.`**
+(display por `hidden`, toast por classe); `google_*` com `.logo` no
+estilo local. `od.css` ganhou **`[hidden] { display: none !important }`**
+(o `.btn{display:inline-block}` autor vencia a UA — `#qtBulk` oculto
+ficaria visível) e `.marketplace button.mp-btn-mini` (peso 0,2,1 para o
+padding 6/12 não perder).
+
+**Prova:** guarda nova **`test_paginas_admin_sem_style_inline`**; **suíte
+6639 passed / 17 skipped / 0 failed** (300,69 s); Chrome com login (CDP,
+sessão emitida e apagada): **0 `style=`** no DOM, card da curadoria
+`display:block`, `#qtBulk`/`#qtPlayer` `hidden`, listas/chips/pills
+corretos; marketplace *"0 plugin(s) no catálogo"* (vazio real) com o
+estado vazio via `hidden`.
+
+**Achados:** receita CDP antiga usava `users` → cadastro virou
+`pessoas`; marketplace exige Bearer do `localStorage.od_session_token`;
+`.row` não existe no `od.css` (filtro sempre empilhou — preservado).
+
+**Registros:** CHANGELOG [1.49.32] **105ª** (sem bump), TODO (nota 105ª),
+`PENDENCIAS.md` (linhas 9 e 13), `iniciar/session.json`
+(`entrega_parte_administrativa_2026_12_24`), `iniciar/ATRIBUICOES.md`,
+esta transcrição, `txt.txt`, Telegram.
+
+**Estado:** entrega fechada; **nº 9/13 seguem abertos** (decisão **B** —
+ele aponta a próxima). Restart nenhum (estáticos).

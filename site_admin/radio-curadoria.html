@@ -37,81 +37,80 @@
          ficar em uma pagina separada acessível pelo menu adm". O gate é a
          rota /radio-curadoria (sessão + papel admin no servidor); quem
          não é admin nem recebe este HTML. -->
-    <div class="card" id="curadoriaCard" style="margin-top:24px;padding:24px 20px;display:none;">
+    <div class="card od-bloco cr-card" id="curadoriaCard" hidden>
       <div class="kicker">Só para o dono</div>
-      <h2 style="margin-top:8px;">Curadoria do acervo</h2>
-      <p style="color:var(--muted);font-size:.9rem;margin-top:6px;">
+      <h2>Curadoria do acervo</h2>
+      <p class="od-nota">
         Excluir uma música do servidor inteiro (disco, banco e playlists —
         apagar NÃO bloqueia: ela pode voltar num pedido futuro, útil quando
         você só quer baixar uma versão melhor) e liberar uma música
         específica de um cantor da lista de indesejados.
       </p>
 
-      <div id="crDecisoesBloco" style="margin-top:18px;">
-        <h3 style="font-size:.95rem;">Decisões pendentes (24 h)</h3>
-        <p style="color:var(--muted);font-size:.85rem;margin-top:4px;">
+      <div id="crDecisoesBloco" class="cr-seg">
+        <h3 class="cr-h3">Decisões pendentes (24 h)</h3>
+        <p class="cr-nota85">
           Faixa de cantor ou música bloqueada que tocou para o ouvinte:
           <b>permitir</b> mantém no acervo; sem decisão em 24 h ela é
           apagada automaticamente.
         </p>
-        <div id="crDecisoes" style="margin-top:8px;font-size:.88rem;">—</div>
+        <div id="crDecisoes" class="cr-lista">—</div>
       </div>
 
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-        <input id="crBusca" type="search" placeholder="Buscar no acervo por artista ou música"
-               style="flex:1;min-width:220px;padding:10px 12px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
+      <div class="od-busca-linha">
+        <input id="crBusca" type="search" class="od-campo od-campo-busca" placeholder="Buscar no acervo por artista ou música">
         <button id="crBuscarBtn" class="btn" type="button">Buscar</button>
       </div>
-      <div id="crMusicas" style="margin-top:10px;max-height:300px;overflow:auto;font-size:.9rem;">— carregando… —</div>
-      <div id="crStatus" style="color:var(--muted);font-size:.85rem;margin-top:8px;"></div>
+      <div id="crMusicas" class="cr-scroll">— carregando… —</div>
+      <div id="crStatus" class="od-status-menor"></div>
 
-      <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:18px;">
-        <div style="flex:1;min-width:250px;">
-          <h3 style="font-size:.95rem;">Músicas bloqueadas</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-            <input id="crBlqArtista" placeholder="Artista" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
-            <input id="crBlqTitulo" placeholder="Título" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
+      <div class="cr-duas-col">
+        <div class="cr-col">
+          <h3 class="cr-h3">Músicas bloqueadas</h3>
+          <div class="cr-linha8">
+            <input id="crBlqArtista" class="cr-input" placeholder="Artista">
+            <input id="crBlqTitulo" class="cr-input" placeholder="Título">
             <button id="crBlqAdd" class="btn" type="button">＋ Bloquear</button>
           </div>
-          <div id="crBloqueadas" style="margin-top:8px;font-size:.88rem;">—</div>
+          <div id="crBloqueadas" class="cr-lista">—</div>
         </div>
-        <div style="flex:1;min-width:250px;">
-          <h3 style="font-size:.95rem;">Exceções (cantor bloqueado)</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-            <input id="crExcArtista" placeholder="Artista" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
-            <input id="crExcTitulo" placeholder="Título" style="width:120px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;">
+        <div class="cr-col">
+          <h3 class="cr-h3">Exceções (cantor bloqueado)</h3>
+          <div class="cr-linha8">
+            <input id="crExcArtista" class="cr-input" placeholder="Artista">
+            <input id="crExcTitulo" class="cr-input" placeholder="Título">
             <button id="crExcAdd" class="btn" type="button">＋ Liberar</button>
           </div>
-          <div id="crExcecoes" style="margin-top:8px;font-size:.88rem;">—</div>
+          <div id="crExcecoes" class="cr-lista">—</div>
         </div>
       </div>
 
       <!-- Pré-escuta da quarentena (ordem do dono, 28/11): decidir ouvindo.
            Tocar aqui NÃO põe nada no acervo nem na rádio — só serve o áudio
            de revisar/ e reprovadas/ para o veredito do dono. -->
-      <div id="qtBloco" style="margin-top:22px;border-top:1px solid var(--border-lit);padding-top:18px;">
-        <h3 style="font-size:.95rem;">Quarentena — ouça antes de decidir</h3>
-        <p style="color:var(--muted);font-size:.85rem;margin-top:4px;">
+      <div id="qtBloco" class="cr-quarentena">
+        <h3 class="cr-h3">Quarentena — ouça antes de decidir</h3>
+        <p class="cr-nota85">
           O pipeline deixou estas faixas fora do acervo por conta própria
           (dedupe, duplicata exata, qualidade). Ouvir aqui não coloca nada no
           acervo nem na programação: mover ou apagar continua sendo ordem sua.
         </p>
-        <div id="qtStatus" style="color:var(--muted);font-size:.85rem;margin-top:8px;">— carregando… —</div>
+        <div id="qtStatus" class="od-status-menor">— carregando… —</div>
         <!-- Filtro por motivo (ordem do dono, 29/11): escolher por onde
              começar. Os números vêm do servidor e somam a quarentena toda. -->
-        <div id="qtFiltros" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+        <div id="qtFiltros" class="cr-filtros"></div>
         <!-- Ordenação (sugestão de 29/11): liberar disco é começar pelas
              maiores. Mesma régua dos chips: a chave vai para o servidor
              junto com ?motivo= e as duas convivem. -->
-        <div id="qtOrdens" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;"></div>
+        <div id="qtOrdens" class="cr-ordens"></div>
         <!-- Recusadas do último lote (ordem do dono, 29/11): o confirm() só
              mostrava a contagem; aqui ficam nome, motivo e o atalho ✎. -->
-        <div id="qtLoteRecusadas" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--border-lit);border-radius:10px;font-size:.85rem;"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-          <button id="qtBulk" class="btn" type="button" style="display:none;">✎ Corrigir o cantor das “Desconhecido”</button>
+        <div id="qtLoteRecusadas" class="cr-lote" hidden></div>
+        <div class="cr-linha10">
+          <button id="qtBulk" class="btn" type="button" hidden>✎ Corrigir o cantor das “Desconhecido”</button>
         </div>
-        <audio id="qtPlayer" controls preload="none" style="width:100%;margin-top:10px;display:none;"></audio>
-        <div id="qtFaixas" style="margin-top:10px;max-height:320px;overflow:auto;font-size:.9rem;"></div>
+        <audio id="qtPlayer" class="cr-player" controls preload="none" hidden></audio>
+        <div id="qtFaixas" class="cr-faixas"></div>
       </div>
     </div>
 
@@ -158,15 +157,14 @@
     alvo.innerHTML = "";
     if (!itens || !itens.length) {
       var vazio = document.createElement("span");
-      vazio.style.color = "var(--muted)";
+      vazio.className = "cr-vazio";
       vazio.textContent = "— nenhuma —";
       alvo.appendChild(vazio);
       return;
     }
     itens.forEach(function (p) {
       var span = document.createElement("span");
-      span.className = "pill";
-      span.style.margin = "0 6px 6px 0";
+      span.className = "pill cr-pill";
       span.textContent = (p.artista || "?") + " — " + (p.titulo || "?") + " ";
       var b = document.createElement("button");
       b.textContent = "✕";
@@ -184,24 +182,24 @@
     var musicas = (d && d.musicas) || [];
     if (!musicas.length) {
       var vazio = document.createElement("div");
-      vazio.style.color = "var(--muted)";
+      vazio.className = "cr-vazio";
       vazio.textContent = "— nenhuma música encontrada —";
       alvo.appendChild(vazio);
     }
     musicas.forEach(function (m) {
       var linha = document.createElement("div");
-      linha.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)";
+      linha.className = "cr-linha5";
       var nome = document.createElement("span");
       nome.textContent = (m.artista ? m.artista + " — " : "") + (m.titulo || "?");
       if (m.bloqueada) {
         nome.textContent += "  ⛔ bloqueada";
-        nome.style.color = "var(--erro)";
+        nome.className = "cr-erro";
       } else if (m.artista_bloqueado) {
         nome.textContent += "  ⏳ cantor bloqueado (toca 1× e espera sua decisão)";
-        nome.style.color = "var(--aviso)";
+        nome.className = "cr-aviso";
       }
       var acoes = document.createElement("div");
-      acoes.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end";
+      acoes.className = "cr-acoes-end";
       // Curiosidade (ordem do dono, 29/11): reescrever ou apagar e pedir outra.
       var cur = document.createElement("button");
       cur.className = "btn";
@@ -240,19 +238,19 @@
     alvo.innerHTML = "";
     if (!itens || !itens.length) {
       var vazio = document.createElement("span");
-      vazio.style.color = "var(--muted)";
+      vazio.className = "cr-vazio";
       vazio.textContent = "— nenhuma pendente —";
       alvo.appendChild(vazio);
       return;
     }
     itens.forEach(function (i) {
       var linha = document.createElement("div");
-      linha.style.cssText = "display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)";
+      linha.className = "cr-linha6";
       var nome = document.createElement("span");
-      nome.style.flex = "1";
+      nome.className = "cr-flex1";
       nome.textContent = (i.artista || "?") + " — " + (i.titulo || "?");
       var detalhe = document.createElement("div");
-      detalhe.style.cssText = "color:var(--muted);font-size:.78rem";
+      detalhe.className = "cr-det";
       detalhe.textContent = (i.motivo === "musica" ? "música bloqueada"
                               : "cantor bloqueado") +
         (i.usuario ? " · pedido de @" + i.usuario : "") +
@@ -316,7 +314,7 @@
   function qtTocarAcervo(p) {
     var player = $("qtPlayer");
     if (!player) return;
-    player.style.display = "block";
+    player.hidden = false;
     player.src = "/api/radio/quarentena/acervo-audio?caminho=" +
       encodeURIComponent(p.caminho);
     player.play().catch(function () {});
@@ -328,13 +326,13 @@
 
   function qtAprovarBox(f, linha) {
     var box = document.createElement("div");
-    box.style.cssText = "padding:8px 0;border-bottom:1px solid var(--border)";
+    box.className = "cr-box";
     var aviso = document.createElement("div");
-    aviso.style.cssText = "color:var(--muted);font-size:.8rem";
+    aviso.className = "cr-aviso-txt";
     aviso.textContent = "Entra no acervo como \"" + f.nome +
       "\" (corrija com ✎ antes se precisar).";
     var sel = document.createElement("select");
-    sel.style.cssText = "margin-top:8px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;";
+    sel.className = "cr-sel";
     var generos = qtGeneros.length ? qtGeneros : ["Outros"];
     generos.forEach(function (g) {
       var op = document.createElement("option");
@@ -343,14 +341,12 @@
     });
     if (generos.indexOf("Outros") >= 0) sel.value = "Outros";
     var ok = document.createElement("button");
-    ok.className = "btn btn-primary"; ok.type = "button";
+    ok.className = "btn btn-primary cr-margem8"; ok.type = "button";
     ok.textContent = "✓ Aprovar para o acervo";
-    ok.style.margin = "8px 0 0 8px";
     ok.addEventListener("click", function () { qtAprovar(f, sel.value); });
     var nao = document.createElement("button");
-    nao.className = "btn"; nao.type = "button";
+    nao.className = "btn cr-margem8"; nao.type = "button";
     nao.textContent = "Cancelar";
-    nao.style.margin = "8px 0 0 8px";
     nao.addEventListener("click", function () { qtCarrega(); });
     box.appendChild(aviso);
     box.appendChild(sel);
@@ -492,22 +488,20 @@
 
   function qtEditor(f, linha) {
     var box = document.createElement("div");
-    box.style.cssText = "padding:8px 0;border-bottom:1px solid var(--border)";
+    box.className = "cr-box";
     var a = document.createElement("input");
     a.value = f.artista || ""; a.placeholder = "Artista";
-    a.style.cssText = "width:46%;min-width:140px;padding:8px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;";
+    a.className = "cr-campo46";
     var t = document.createElement("input");
     t.value = f.titulo || ""; t.placeholder = "Título";
-    t.style.cssText = "width:46%;min-width:140px;padding:8px;margin-left:6px;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;";
+    t.className = "cr-campo46 cr-margem-esq";
     var salvar = document.createElement("button");
-    salvar.className = "btn btn-primary"; salvar.type = "button";
+    salvar.className = "btn btn-primary cr-mt8"; salvar.type = "button";
     salvar.textContent = "Salvar";
-    salvar.style.marginTop = "8px";
     salvar.addEventListener("click", function () { qtSalvar(f, a, t); });
     var cancelar = document.createElement("button");
-    cancelar.className = "btn"; cancelar.type = "button";
+    cancelar.className = "btn cr-margem8"; cancelar.type = "button";
     cancelar.textContent = "Cancelar";
-    cancelar.style.margin = "8px 0 0 8px";
     cancelar.addEventListener("click", function () { qtCarrega(); });
     box.appendChild(a); box.appendChild(t);
     box.appendChild(document.createElement("div")).appendChild(salvar);
@@ -533,36 +527,35 @@
     if (!alvo) return;
     alvo.innerHTML = "";
     recusadas = recusadas || [];
-    if (!recusadas.length) { alvo.style.display = "none"; return; }
+    if (!recusadas.length) { alvo.hidden = true; return; }
     var titulo = document.createElement("div");
-    titulo.style.cssText = "font-weight:600;margin-bottom:6px;";
+    titulo.className = "cr-titulo6";
     titulo.textContent = "Ficaram na quarentena (" + recusadas.length + "):";
     alvo.appendChild(titulo);
     recusadas.forEach(function (r) {
       var linha = document.createElement("div");
-      linha.style.cssText = "display:flex;gap:8px;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)";
+      linha.className = "cr-linha4";
       var info = document.createElement("div");
-      info.style.cssText = "flex:1;min-width:0";
+      info.className = "cr-info";
       var nome = document.createElement("div");
       nome.textContent = r.nome || r.id || "(faixa)";
       var det = document.createElement("div");
-      det.style.cssText = "color:var(--muted);font-size:.78rem";
+      det.className = "cr-det";
       det.textContent = (qtMotivosRecusa[r.motivo] || r.motivo || "recusada") +
         (r.destino ? " · destino: " + r.destino : "");
       info.appendChild(nome);
       info.appendChild(det);
       var ed = document.createElement("button");
-      ed.className = "btn";
+      ed.className = "btn cr-btn-mini";
       ed.type = "button";
       ed.textContent = "✎ Corrigir";
       ed.title = "Abrir o editor de artista/título desta faixa";
-      ed.style.cssText = "padding:2px 8px;font-size:.78rem;flex:0 0 auto";
       ed.addEventListener("click", function () { qtIrParaFaixa(r.id); });
       linha.appendChild(info);
       linha.appendChild(ed);
       alvo.appendChild(linha);
     });
-    alvo.style.display = "block";
+    alvo.hidden = false;
   }
 
   // Atalho do painel: acha a faixa na lista atual e abre o editor. Se o filtro
@@ -600,7 +593,7 @@
   function qtTocar(f, botao) {
     var player = $("qtPlayer");
     if (!player) return;
-    player.style.display = "block";
+    player.hidden = false;
     player.src = "/api/radio/quarentena/audio?id=" + encodeURIComponent(f.id);
     player.play().catch(function () { /* o clique já conta como gesto */ });
     if (qtAtual) qtAtual.textContent = "▶ Ouvir";
@@ -619,12 +612,12 @@
     var bulk = $("qtBulk");
     if (bulk) {
       var semArtista = faixas.filter(qtEhDesconhecido).length;
-      bulk.style.display = semArtista ? "" : "none";
+      bulk.hidden = !semArtista;
       bulk.textContent = "✎ Corrigir o cantor das “Desconhecido” (" + semArtista + ")";
     }
     if (!faixas.length) {
       var vazio = document.createElement("div");
-      vazio.style.color = "var(--muted)";
+      vazio.className = "cr-vazio";
       vazio.textContent = "— nada na quarentena —";
       alvo.appendChild(vazio);
       return;
@@ -632,13 +625,13 @@
     faixas.forEach(function (f) {
       var linha = document.createElement("div");
       linha.dataset.id = f.id;
-      linha.style.cssText = "display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)";
+      linha.className = "cr-linhaq";
       var info = document.createElement("div");
-      info.style.cssText = "flex:1;min-width:0";
+      info.className = "cr-info";
       var nome = document.createElement("div");
       nome.textContent = (f.artista ? f.artista + " — " : "") + f.titulo;
       var det = document.createElement("div");
-      det.style.cssText = "color:var(--muted);font-size:.78rem";
+      det.className = "cr-det";
       det.textContent = (f.pasta_rotulo || f.pasta) +
         (f.subpasta ? " / " + f.subpasta : "") + " · " + f.mb + " MB · " +
         f.modificado + " · " + f.motivo;
@@ -647,7 +640,7 @@
       // A "outra" da comparação: o que o dedupe apontou como original.
       (f.parece || []).forEach(function (p) {
         var par = document.createElement("div");
-        par.style.cssText = "color:var(--sucesso);font-size:.78rem;margin-top:2px";
+        par.className = "cr-par";
         par.title = p.caminho;
         par.textContent = (p.razao >= 1 ? "No acervo (igual): "
             : (p.razao >= 0.95 ? "No acervo (esta versão): "
@@ -655,23 +648,22 @@
           (p.artista ? p.artista + " — " : "") + p.titulo +
           " (" + Math.round(p.razao * 100) + "%) ";
         var ouvir = document.createElement("button");
-        ouvir.className = "btn";
+        ouvir.className = "btn cr-btn-mini2";
         ouvir.type = "button";
         ouvir.textContent = "▶ acervo";
         ouvir.title = "Ouvir a versão do acervo";
-        ouvir.style.cssText = "padding:2px 8px;font-size:.74rem;margin-left:6px";
         ouvir.addEventListener("click", function () { qtTocarAcervo(p); });
         par.appendChild(ouvir);
         info.appendChild(par);
       });
       if (!(f.parece || []).length) {
         var semPar = document.createElement("div");
-        semPar.style.cssText = "color:var(--muted);font-size:.78rem;margin-top:2px";
+        semPar.className = "cr-sempar";
         semPar.textContent = "Sem parecida identificada no acervo";
         info.appendChild(semPar);
       }
       var acoes = document.createElement("div");
-      acoes.style.cssText = "display:flex;gap:6px;flex:0 0 auto;align-items:center";
+      acoes.className = "cr-acoes6";
       var b = document.createElement("button");
       b.className = "btn";
       b.type = "button";
@@ -722,8 +714,7 @@
     (d.ordens || []).forEach(function (o) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "btn" + (qtOrdenar === (o.chave || "") ? " btn-primary" : "");
-      b.style.cssText = "padding:4px 10px;font-size:.78rem;";
+      b.className = "btn cr-btn4" + (qtOrdenar === (o.chave || "") ? " btn-primary" : "");
       b.textContent = "⇅ " + o.rotulo;
       b.title = o.chave === "tamanho"
         ? "Mostrar as maiores faixas primeiro (liberar disco)"
@@ -750,8 +741,7 @@
     itens.forEach(function (m) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "btn" + (qtFiltro === m.chave ? " btn-primary" : "");
-      b.style.cssText = "padding:4px 10px;font-size:.78rem;";
+      b.className = "btn cr-btn4" + (qtFiltro === m.chave ? " btn-primary" : "");
       b.textContent = m.rotulo + " (" + m.total + ")";
       b.title = m.chave
         ? "Mostrar só as faixas com este motivo"
@@ -767,9 +757,9 @@
     var mostrando = (d.total_filtrado !== undefined ? d.total_filtrado : total);
     if (!qtFiltro || !mostrando) return;
     var barra = document.createElement("span");
-    barra.style.cssText = "display:inline-flex;gap:6px;align-items:center;margin-left:8px";
+    barra.className = "cr-barra";
     var sel = document.createElement("select");
-    sel.style.cssText = "padding:4px 8px;font-size:.78rem;border-radius:8px;border:1px solid var(--border-lit);background:transparent;color:inherit;";
+    sel.className = "cr-sel-mini";
     var generos = (qtGeneros || []).slice();
     if (!generos.length) generos = ["Outros"];
     if (generos.indexOf(qtLoteGenero) < 0) {
@@ -783,9 +773,8 @@
     });
     sel.addEventListener("change", function () { qtLoteGenero = sel.value; });
     var aprovarTudo = document.createElement("button");
-    aprovarTudo.className = "btn btn-primary";
+    aprovarTudo.className = "btn btn-primary cr-btn4";
     aprovarTudo.type = "button";
-    aprovarTudo.style.cssText = "padding:4px 10px;font-size:.78rem;";
     aprovarTudo.textContent = "✓ Aprovar as " + mostrando + " filtradas";
     aprovarTudo.title = "Move para acervo/<gênero> as faixas desta lista que têm artista; as demais são recusadas, não apagadas";
     aprovarTudo.addEventListener("click", function () {
@@ -860,7 +849,7 @@
       .then(function (r) {
         if (r.status === 401 || r.status === 403) {
           var card = $("curadoriaCard");
-          if (card) card.style.display = "none";
+          if (card) card.hidden = true;
           return null;
         }
         return r.json().then(function (d) {
@@ -902,13 +891,13 @@
       .then(function (r) {
         if (r.status === 401 || r.status === 403) {
           var card = $("curadoriaCard");
-          if (card) card.style.display = "none";
+          if (card) card.hidden = true;
           return null;
         }
         return r.json().then(function (d) {
           if (!r.ok) throw new Error((d && d.error) || "falhou");
           var card = $("curadoriaCard");
-          if (card) card.style.display = "block";
+          if (card) card.hidden = false;
           crPinta(d);
           return d;
         });

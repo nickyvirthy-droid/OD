@@ -28,71 +28,71 @@
 
 <main class="wrap marketplace">
   <!-- Busca e filtros -->
-  <section class="card" style="margin-bottom: 24px;">
-    <div class="row" style="gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
-      <div style="flex: 1; min-width: 200px;">
+  <section class="card mp-busca">
+    <div class="row mp-filtros-linha">
+      <div class="mp-campo-busca">
         <label>Buscar</label>
-        <input type="search" id="mpBusca" placeholder="Nome, descrição, tags..." style="width: 100%;">
+        <input type="search" id="mpBusca" class="mp-largo" placeholder="Nome, descrição, tags...">
       </div>
-      <div style="min-width: 160px;">
+      <div class="mp-campo">
         <label>Categoria</label>
-        <select id="mpCategoria" style="width: 100%;">
+        <select id="mpCategoria" class="mp-largo">
           <option value="">Todas</option>
         </select>
       </div>
-      <div style="min-width: 160px;">
+      <div class="mp-campo">
         <label>Tag</label>
-        <select id="mpTag" style="width: 100%;">
+        <select id="mpTag" class="mp-largo">
           <option value="">Todas</option>
         </select>
       </div>
-      <div style="min-width: 100px; align-self: end;">
-        <button id="mpLimpar" class="btn-ghost" style="width: 100%;">Limpar</button>
+      <div class="mp-campo-acao">
+        <button id="mpLimpar" class="btn-ghost mp-largo">Limpar</button>
       </div>
     </div>
-    <div class="muted" id="mpContador" style="font-size: 0.85rem;">Carregando catálogo…</div>
+    <div class="muted mp-contador" id="mpContador">Carregando catálogo…</div>
   </section>
 
   <!-- Grid de plugins -->
   <section>
-    <div id="mpGrid" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+    <div id="mpGrid" class="grid mp-grid">
       <!-- Cards injetados aqui -->
     </div>
-    <div class="muted" id="mpVazio" style="display: none; text-align: center; padding: 40px;">
+    <div class="muted mp-vazio" id="mpVazio" hidden>
       Nenhum plugin encontrado.
     </div>
   </section>
 
   <!-- Modal de detalhes -->
-  <dialog id="mpModal" style="border: none; border-radius: 16px; padding: 0; max-width: 560px; width: 90vw; background: var(--bg2); box-shadow: 0 24px 48px rgba(0,0,0,.4);">
-    <form method="dialog" style="display: flex; flex-direction: column;">
-      <div style="padding: 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start;">
+  <dialog id="mpModal" class="mp-modal">
+    <form method="dialog" class="mp-modal-form">
+      <div class="mp-modal-topo">
         <div>
-          <div class="kicker" id="mpModalCat" style="font-size: 0.7rem;"></div>
-          <h3 id="mpModalNome" style="margin: 4px 0 0; font-size: 1.2rem;"></h3>
-          <div class="muted" id="mpModalVersao" style="font-size: 0.8rem;"></div>
+          <div class="kicker mp-modal-cat" id="mpModalCat"></div>
+          <h3 id="mpModalNome" class="mp-modal-nome"></h3>
+          <div class="muted mp-modal-versao" id="mpModalVersao"></div>
         </div>
-        <button value="close" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted);">&times;</button>
+        <button value="close" class="mp-modal-x">&times;</button>
       </div>
-      <div style="padding: 20px; max-height: 50vh; overflow-y: auto;">
-        <p id="mpModalDesc" class="muted" style="margin-bottom: 16px;"></p>
-        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;" id="mpModalTags"></div>
-        <div class="card" style="margin-bottom: 16px;">
+      <div class="mp-modal-corpo">
+        <p id="mpModalDesc" class="muted mp-modal-desc"></p>
+        <div class="mp-modal-tags" id="mpModalTags"></div>
+        <div class="card mp-modal-card">
           <div class="kicker">Autor</div>
-          <div id="mpModalAutor" class="v" style="font-size: 0.9rem;"></div>
+          <div id="mpModalAutor" class="v mp-modal-autor"></div>
         </div>
-        <div class="card" style="margin-bottom: 16px;">
+        <div class="card mp-modal-card">
           <div class="kicker">Avaliações</div>
-          <div id="mpModalStars" style="font-size: 1.5rem; letter-spacing: 4px;"></div>
+          <div id="mpModalStars" class="mp-modal-estrelas"></div>
           <div class="muted" id="mpModalReviewsCount"></div>
         </div>
-        <div style="margin-bottom: 16px;">
+        <div class="mp-modal-bloco">
           <div class="kicker">Reviews</div>
-          <div id="mpModalReviews" style="max-height: 200px; overflow-y: auto;"></div>
+          <div id="mpModalReviews" class="mp-modal-reviews"></div>
         </div>
         <div class="kicker">Adicionar sua avaliação</div>
-        <div class="row" style="gap: 8px; margin-bottom: 8px;">
-          <select id="mpReviewStars" style="flex: 1;">
+        <div class="row mp-form-linha">
+          <select id="mpReviewStars" class="mp-flex1">
             <option value="5">⭐⭐⭐⭐⭐ Excelente</option>
             <option value="4">⭐⭐⭐⭐ Muito bom</option>
             <option value="3" selected>⭐⭐⭐ Bom</option>
@@ -101,19 +101,19 @@
           </select>
         </div>
         <label>Comentário (opcional)</label>
-        <textarea id="mpReviewText" rows="3" placeholder="O que achou do plugin?" style="width: 100%; resize: vertical;"></textarea>
+        <textarea id="mpReviewText" rows="3" class="mp-textarea" placeholder="O que achou do plugin?"></textarea>
       </div>
-      <div style="padding: 16px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end;">
-        <button id="mpModalInstall" class="btn-primary" style="flex: 1;">Instalar</button>
-        <button id="mpModalUninstall" class="btn-ghost danger" style="flex: 1; display: none;">Desinstalar</button>
-        <button value="close" class="btn-ghost" style="flex: 1;">Fechar</button>
+      <div class="mp-modal-acoes">
+        <button id="mpModalInstall" class="btn-primary mp-btn-flex">Instalar</button>
+        <button id="mpModalUninstall" class="btn-ghost danger mp-btn-flex" hidden>Desinstalar</button>
+        <button value="close" class="btn-ghost mp-btn-flex">Fechar</button>
       </div>
     </form>
   </dialog>
 
   <!-- Toast -->
-  <div id="mpToast" style="position: fixed; bottom: 24px; right: 24px; z-index: 1000; display: none; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 20px; box-shadow: 0 8px 24px rgba(0,0,0,.3); max-width: 360px;">
-    <div id="mpToastMsg" style="color: var(--texto);"></div>
+  <div id="mpToast" class="mp-toast" hidden>
+    <div id="mpToastMsg" class="mp-toast-msg"></div>
   </div>
 </main>
 
@@ -185,9 +185,10 @@ async function fetchJson(url, opts = {}) {
 function showToast(msg, erro = false) {
   const t = $('#mpToast');
   $('#mpToastMsg').textContent = msg;
-  t.style.borderColor = erro ? 'var(--erro)' : 'var(--sucesso)';
-  t.style.display = 'block';
-  setTimeout(() => { t.style.display = 'none'; }, 4000);
+  t.classList.toggle('mp-toast-erro', erro);
+  t.classList.toggle('mp-toast-ok', !erro);
+  t.hidden = false;
+  setTimeout(() => { t.hidden = true; }, 4000);
 }
 
 function renderStars(n) {
@@ -260,33 +261,33 @@ function renderGrid() {
 
   if (filtrados.length === 0) {
     grid.innerHTML = '';
-    vazio.style.display = 'block';
+    vazio.hidden = false;
     return;
   }
-  vazio.style.display = 'none';
+  vazio.hidden = true;
   grid.innerHTML = filtrados.map(p => {
     const instalado = instaladosCache.has(p.id);
     const media = (p.reviews_media || 0).toFixed(1);
     const totalReviews = p.reviews_total || 0;
     return `
-      <article class="card" style="display: flex; flex-direction: column;" data-id="${escapeHtml(p.id)}" data-categoria="${escapeHtml((p.categoria || 'geral').toLowerCase())}">
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-          <span class="badge mp-cat" style="font-size: 0.65rem;">${escapeHtml(p.categoria || 'geral')}</span>
-          <span class="muted mp-versao" style="font-size: 0.75rem;">v${escapeHtml(p.versao)}</span>${instalado ? ' <span class="badge mp-instalado" style="font-size: 0.6rem;">Instalado</span>' : ''}
+      <article class="card mp-card" data-id="${escapeHtml(p.id)}" data-categoria="${escapeHtml((p.categoria || 'geral').toLowerCase())}">
+        <div class="mp-card-topo">
+          <span class="badge mp-cat mp-card-cat">${escapeHtml(p.categoria || 'geral')}</span>
+          <span class="muted mp-versao mp-card-versao">v${escapeHtml(p.versao)}</span>${instalado ? ' <span class="badge mp-instalado mp-card-flag">Instalado</span>' : ''}
         </div>
-        <h3 style="margin: 4px 0 8px; font-size: 1.05rem;">${escapeHtml(p.nome)}</h3>
-        <p class="muted" style="font-size: 0.85rem; flex: 1; margin-bottom: 12px;">${escapeHtml(p.descricao)}</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
-          ${(p.tags || []).slice(0, 5).map(t => `<span class="badge mp-tag" style="font-size: 0.6rem;">${escapeHtml(t)}</span>`).join('')}
+        <h3 class="mp-card-nome">${escapeHtml(p.nome)}</h3>
+        <p class="muted mp-card-desc">${escapeHtml(p.descricao)}</p>
+        <div class="mp-card-tags">
+          ${(p.tags || []).slice(0, 5).map(t => `<span class="badge mp-tag mp-card-tag">${escapeHtml(t)}</span>`).join('')}
         </div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border);">
+        <div class="mp-card-rodape">
           <div>
             <span class="mp-estrelas">${renderStars(media)}</span>
-            <span class="muted mp-contagem" style="font-size: 0.8rem; margin-left: 6px;">(${totalReviews})</span>
+            <span class="muted mp-contagem mp-card-contagem">(${totalReviews})</span>
           </div>
-          <div style="display: flex; gap: 8px;">
-            <button class="btn-${instalado ? 'ghost danger' : 'primary'}" data-action="${instalado ? 'desinstalar' : 'instalar'}" data-id="${escapeHtml(p.id)}" style="font-size: 0.8rem; padding: 6px 12px;">${instalado ? 'Desinstalar' : 'Instalar'}</button>
-            <button class="btn-ghost" data-action="detalhes" data-id="${escapeHtml(p.id)}" style="font-size: 0.8rem; padding: 6px 12px;">Detalhes</button>
+          <div class="mp-card-acoes">
+            <button class="btn-${instalado ? 'ghost danger' : 'primary'} mp-btn-mini" data-action="${instalado ? 'desinstalar' : 'instalar'}" data-id="${escapeHtml(p.id)}">${instalado ? 'Desinstalar' : 'Instalar'}</button>
+            <button class="btn-ghost mp-btn-mini" data-action="detalhes" data-id="${escapeHtml(p.id)}">Detalhes</button>
           </div>
         </div>
       </article>
@@ -316,16 +317,16 @@ async function openModal(pluginId) {
     $('#mpModalStars').textContent = renderStars(media.media);
     $('#mpModalReviewsCount').textContent = `${media.total} avaliação(ões)`;
     if (reviews.length === 0) {
-      $('#mpModalReviews').innerHTML = '<p class="muted" style="font-size: 0.85rem;">Nenhuma avaliação ainda.</p>';
+      $('#mpModalReviews').innerHTML = '<p class="muted mp-review-txt">Nenhuma avaliação ainda.</p>';
     } else {
       $('#mpModalReviews').innerHTML = reviews.map(r => `
-        <div class="card" style="margin-bottom: 8px; padding: 12px;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+        <div class="card mp-review">
+          <div class="mp-review-topo">
             <strong>${escapeHtml(r.usuario)}</strong>
             <span class="mp-estrelas">${renderStars(r.estrelas)}</span>
           </div>
-          <div class="muted" style="font-size: 0.85rem;">${escapeHtml(r.texto || '(sem comentário)')}</div>
-          <div class="muted" style="font-size: 0.7rem; margin-top: 4px;">${formatDate(r.ts)}</div>
+          <div class="muted mp-review-txt">${escapeHtml(r.texto || '(sem comentário)')}</div>
+          <div class="muted mp-review-data">${formatDate(r.ts)}</div>
         </div>
       `).join('');
     }
@@ -337,12 +338,12 @@ async function openModal(pluginId) {
   const btnInstall = $('#mpModalInstall');
   const btnUninstall = $('#mpModalUninstall');
   if (instalado) {
-    btnInstall.style.display = 'none';
-    btnUninstall.style.display = 'inline-flex';
+    btnInstall.hidden = true;
+    btnUninstall.hidden = false;
     btnUninstall.onclick = () => doUninstall(pluginId);
   } else {
-    btnInstall.style.display = 'inline-flex';
-    btnUninstall.style.display = 'none';
+    btnInstall.hidden = false;
+    btnUninstall.hidden = true;
     btnInstall.onclick = () => doInstall(pluginId);
   }
 
