@@ -308,3 +308,34 @@ avatares *"mantem"*, releases = arquivo).
 **Registros:** `iniciar/session.json`
 (`estudo_n9_13_proxima_pagina_2026_12_24`), `iniciar/ATRIBUICOES.md`,
 esta transcrição.
+
+---
+
+## §10 — Decisão B nos nº 9/13 + ordem do dono: falta a parte administrativa (17h15)
+
+**Decisão do dono:** **B — esperar ele apontar** (itens 9 e 13 **mantidos
+abertos**, fluxo original; nota gravada nas linhas do `PENDENCIAS.md`).
+
+**Apontação dele (a ordem que o fluxo esperava):** *"a parte comum ja foi
+feita, falta a parte adminstrativa"* → medição do `site_admin/`:
+
+| Página | Palavras | `style=` | Sistema visual |
+|---|---|---|---|
+| `marketplace.html` | 84 | **57** | ✅ od.css |
+| `radio-curadoria.html` | 207 (1062 lin) | **35** | ✅ od.css |
+| `legado.html` | 660 | 0 | ✅ (39ª) |
+| `google_apis.html` / `google_auth.html` (10/10) | 135 / 261 | 1 / 1 | ❌ sem od.css |
+
+**92 `style=` inline** somam as duas páginas de conteúdo; as duas `google_*`
+são funcionais (OAuth, `/admin/google/*`) e nunca ganharam o frame.
+
+**A) Implementar agora** (converter para classes no `od.css` + frame mínimo
+nas `google_*` + guarda `test_paginas_admin_sem_style_inline` + suíte; sem
+bump) · **B) Adiar** · **C) Cancelar** (❌ contra a frase dele).
+
+**Recomendação: A.**
+
+**Registros:** `iniciar/session.json`
+(`estudo_parte_administrativa_2026_12_24` +
+`decisao_n9_13_mantem_abertos_2026_12_24`), `iniciar/ATRIBUICOES.md`,
+esta transcrição.

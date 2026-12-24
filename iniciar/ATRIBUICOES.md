@@ -9,6 +9,45 @@
 
 ---
 
+## 24/12/2026 (17h15) — Ordem do dono: falta a parte administrativa + estudo A/B/C
+
+**Pedido do dono (a apontação que o nº 9/13 esperava):** *"a parte comum ja
+foi feita, falta a parte adminstrativa"*. Antes, na mesma rodada: ele
+escolheu **B** nos nº 9/13 (mantém abertos, fluxo original).
+
+**Medido (`site_admin/`):**
+
+| Página | Palavras | `style=` | od.css/fonte/frame |
+|---|---|---|---|
+| `marketplace.html` | 84 | **57** | ✅ |
+| `radio-curadoria.html` | 207 (1062 lin) | **35** | ✅ |
+| `legado.html` | 660 | 0 | ✅ (entregue 39ª) |
+| `google_apis.html` (10/10) | 135 | 1 | ❌ fora do sistema |
+| `google_auth.html` (10/10) | 261 | 1 | ❌ fora do sistema |
+
+**Total: 92 `style=` inline** nas duas páginas de conteúdo + 2 páginas
+funcionais antigas (OAuth, rotas `/admin/google/*` com gate) fora do
+sistema visual. Padrão público já provado (47ª Verificar peça, 52ª
+radio-pro): `style=` → classes no `od.css`, `style.display` → `hidden`,
+guarda nova travando.
+
+**Opções:**
+- **A) Implementar agora:** converter os 92 em classes no `od.css`, dar
+  frame (`od.css` + fonte) às duas `google_*` (ou deixar — são
+  funcionais), **guarda nova** `test_paginas_admin_sem_style_inline` +
+  suíte completa. Sem bump (só site/docs). ❌ cuidado com o JS próprio da
+  curadoria (1062 lin).
+- **B) Adiar** — pública pronta, admin na sua próxima ordem.
+- **C) Cancelar** — ❌ contra a sua frase de agora.
+
+**Recomendação: A.**
+
+**Registros:** `iniciar/session.json`
+(`estudo_parte_administrativa_2026_12_24`), `iniciar/ATRIBUICOES.md`,
+esta transcrição.
+
+---
+
 ## 24/12/2026 (16h40) — Estudo do nº 9/13 ("uma página por vez"): A/B/C
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"ok.prossiga"* — próximo da

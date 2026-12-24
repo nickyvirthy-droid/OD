@@ -1,4 +1,21 @@
 {
+  "estudo_parte_administrativa_2026_12_24": {
+    "updated_at": "2026-12-24T17:15:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono (ordem que o fluxo do n 9/13 esperava): 'a parte comum ja foi feita, falta a parte adminstrativa' - ele apontou a area administrativa como a proxima.",
+    "medido": "site_admin/ = 5 arquivos: marketplace.html (84 pal, 449 lin, 57 style= inline - o pior), radio-curadoria.html (207 pal, 1062 lin, 35 style= inline), legado.html (660 pal - ENTREGUE 39a com od.css+od-nav+Inter, pronto), google_apis.html (135 pal) e google_auth.html (261 pal) - ambos de 10/10, SEM od.css, sem fonte, sem frame (paginas funcionais do OAuth, rotas /admin/google/* com gate admin). Total: 92 style= inline nas 2 paginas de conteudo + 2 paginas antigas fora do sistema visual. Padrão publico (47a Verificar peca, 52a radio-pro): style= -> classes no od.css, style.display -> hidden/classList, guarda nova travando style=.",
+    "estudo_opcoes": "A) IMPLEMENTAR AGORA: converter os 92 style= (marketplace 57 + radio-curadoria 35) em classes no od.css (mesma receita das 47a/52a), google_apis/google_auth ganham od.css + fonte + frame minimo (ou ficam como estao, sao funcionais e raramente vistas - deciso no meio). Guarda nova test_paginas_admin_sem_style_inline (trava 0 style= nas 2 de conteudo) + suíte completa. PROS: fecha a frase dele (publica feita, admin pendente), mesmo padrao visual do resto, trava para nao re-entrar. CONTRA: trabalho em pagina grande (radio-curadoria 1062 lin) com cuidado para nao quebrar curadoria/quarentena (JS proprio); sem bump (so site/docs). B) ADIAR: publica pronta, admin quando ele mandar. C) CANCELAR: contra a frase dele de agora. RECOMENDACAO: A.",
+    "registro": "iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-24_conversa_omegadrakon.md (§10).",
+    "proximo": "Dono escolhe A (implementar agora), B (adiar) ou C (cancelar)."
+  },
+  "decisao_n9_13_mantem_abertos_2026_12_24": {
+    "updated_at": "2026-12-24T16:55:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono escolheu a opcao B do estudo do n 9/13: 'B: esperar você apontar'.",
+    "decisao": "Itens 9 e 13 MANTIDOS ABERTOS no fluxo original: ele aponta a proxima pagina -> medição + proposta -> ordem dele -> reescrever -> gate + registro. Sem ordem nao se reescreve pagina. Nada alterado nesta rodada (so docs).",
+    "registro": "docs/PENDENCIAS.md (nota '24/12: dono escolheu B' nas linhas 9 e 13), iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-24_conversa_omegadrakon.md (§10).",
+    "proximo": "TODOS os itens restantes da fila esperam o dono: n 9/13 (proxima pagina do site), n 8 (wizard + bibliotecas do Jellyfin), n 5 (senha WhatsApp/Facebook), 18 Kaggle (guardado), 19 versao 14 (dados das biblias), 20 estacao, 21 velocidade; pedacos ficaram para depois (opcao B)."
+  },
   "estudo_n9_13_proxima_pagina_2026_12_24": {
     "updated_at": "2026-12-24T16:40:00-03:00",
     "autor": "OpenCode (MiMo)",
