@@ -9,6 +9,27 @@
 
 ---
 
+## 24/12/2026 (09h05) — Retomada "leia iniciar": estado verde medido
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"leia iniciar"* (regra 3).
+Nenhuma mudança de código — leitura, medição e registro.
+
+- **Estado medido:** `brief_multi_ia.py` → versão **1.49.31**, **HEAD ==
+  `origin/master` == `114cdbf`**, **árvore limpa**; `od-core`, `od-llm`,
+  `od-migracao-temp` e `od-vigia-do-pi` active, **0 units failed**;
+  `od-vigia` no Pi (`ssh od@192.168.0.210`) **active/enabled**;
+  `/health` (X-API-Key) → **200, `status=up`, `ok=true`, 37 checks,
+  0 não-up**; **`/home/alex/analise` vazia** (regra 22); `txt.txt` sem
+  pedido novo (última linha = 101ª de 22/12); `docs/PENDENCIAS.md` →
+  **10 abertas**.
+- **Última entrega:** 101ª (PWA offline via Funnel + teste de queda em
+  campo; nº 1 fechada), OpenCode (MiMo), 22/12.
+- **Arquivos:** `iniciar/session.json` (`retomada_2026_12_24`),
+  `iniciar/ATRIBUICOES.md` (este), `iniciar/2026-12-24_conversa_omegadrakon.md`.
+- **Estado:** pronto; próximo passo só com ordem do dono (regra 26).
+
+---
+
 ## 22/12/2026 (17h00) — PWA offline no ar e queda do servidor testada em campo; nº 1 fechada (101ª)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"a numero 1, segundo nó não

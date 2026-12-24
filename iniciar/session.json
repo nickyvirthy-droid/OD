@@ -1,4 +1,14 @@
 {
+  "retomada_2026_12_24": {
+    "updated_at": "2026-12-24T09:05:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'leia iniciar' (regra 3) - retomada pelo checkpoint, sem pedido de mudança.",
+    "estado_medido": "brief_multi_ia: versao 1.49.31, HEAD == origin/master == 114cdbf (sincronizado), arvore LIMPA. Servicos: od-core, od-llm, od-migracao-temp, od-vigia-do-pi active; 0 units failed; od-vigia no Pi (192.168.0.210) active/enabled via ssh. /health (X-API-Key): 200, status=up, ok=true, 37 checks, 0 nao-up. /home/alex/analise VAZIA (regra 22). txt.txt sem pedido novo do dono (ultima linha = 101a entrega de 22/12). docs/PENDENCIAS.md: 10 abertas.",
+    "ultimo_checkpoint": "pwa_offline_e_teste_de_queda_2026_12_22 (101a parte, OpenCode/MiMo) - PWA offline no ar (HTTPS Tailscale Funnel), queda do servidor testada em campo (alerta no Telegram), pendencia 1 fechada, bump 1.49.31, suite 6638 passed / 0 falhas.",
+    "fila": "10 pendencias abertas. Fila por antiguidade com excecoes do dono: n 3 Homebox (espera compra), n 7 app (espera dele), n 8 Jellyfin (espera dele), n 9 e n 13 paginas (espera ordem dele); fim da fila: n 5 WhatsApp (senha do Facebook), n 18 Kaggle, n 19 versao 14, n 20 estacao, n 21 velocidade. Fora da fila: chave SSH no Pi (espera chave publica do dono) e LoRa (COMPRAS #4).",
+    "registro": "iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-24_conversa_omegadrakon.md.",
+    "proximo": "Aguardando ordem do dono (regra 26): proximo item da sequencia da fila de pendencias ou novo pedido dele."
+  },
   "pwa_offline_e_teste_de_queda_2026_12_22": {
     "updated_at": "2026-12-22T17:00:00-03:00",
     "autor": "OpenCode (MiMo)",
