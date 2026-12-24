@@ -218,3 +218,33 @@ que a página já faz, por isso ficou *"para o fim, se o dono quiser"*.
 **Registros:** `iniciar/session.json`
 (`medicao_conversao_videos_e_mapa_2026_12_24`), `iniciar/ATRIBUICOES.md`,
 esta transcrição.
+
+---
+
+## §7 — Estudo: juntar pedaços de vídeos + decisão do mapa (10h30)
+
+**Pedido do dono:** *"os documentarios possuem filmes que vieram partidos em
+pedaços, quero juntar esses pedaços em um unico arquivo, isso vai mudar algo
+se instalar o jelly agora? Nao uso muito os mapas, mas ter um melhor e sempre
+bom"*. Autor: **OpenCode (MiMo)**. Só estudo/medição.
+
+**Medido:** **61 grupos / 251 pedaços / 20,5 GB** no Midia — Documentários
+39 grupos (181 pedaços, 3,2 GB), Filmes 20 grupos, Nicoly 2. Todos mkv +
+h264/aac uniformes → **`ffmpeg concat -c copy`** (sem reencode, perda zero,
+minutos). **Achado:** *Area 51* **sem o pt2** (não existe na fonte). Espaço:
+28,5 GB livres — as juntadas cabem (sobra ~8 GB); apagar pedaços verificados
+libera tudo, **só com ordem dele**.
+
+**Jellyfin:** **não muda nada** instalar agora — pedaços aparecem como itens
+separados e depois da junção um refresh unifica; nada é reinstalado.
+
+**Opções:** **A)** juntar **agora** antes do Jellyfin (biblioteca nasce
+limpa) · **B)** Jellyfin primeiro, juntar em seguida · **C)** adiar.
+**Recomendação: A.**
+
+**Mapa (decisão dele):** confirma o **mapa nativo (MapLibre)**, **para o fim
+da fila** (regra 27); nada muda agora.
+
+**Registros:** `iniciar/session.json`
+(`estudo_juntar_pedacos_e_mapa_2026_12_24`), `iniciar/ATRIBUICOES.md`,
+esta transcrição.

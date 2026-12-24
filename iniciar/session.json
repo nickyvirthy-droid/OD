@@ -1,4 +1,15 @@
 {
+  "estudo_juntar_pedacos_e_mapa_2026_12_24": {
+    "updated_at": "2026-12-24T10:30:00-03:00",
+    "autor": "OpenCode (MiMo)",
+    "pedido": "Dono: 'os documentarios possuem filmes que vieram partidos em pedaços, quero juntar esses pedaços em um unico arquivo, isso vai mudar algo se instalar o jelly agora? Nao uso muito os mapas, mas ter um melhor e sempre bom'.",
+    "medido": "61 grupos / 251 pedacos / 20,5 GB no Midia: Documentarios 39 grupos (181 pedacos, 3,2 GB, padrao '- ptN') + Filmes 20 grupos (19, ex.: O Livro de Eli pt1-4) + Nicoly 2 (O Grande Show, O Quebra-Nozes). Todos mkv+h264/aac uniforme (pipeline do dono) -> juncao = ffmpeg concat -c copy: SEM reencode, perda zero, minutos. Achado honesto: Area 51 esta SEM o pt2 (so pt1/3/4/5 existe na fonte). Livre em /home/alex: 28,5 GB (20,5 GB dos pedacos + copias juntadas cabem, sobra ~8 GB; apagar pedacos apos verificacao libera tudo - so com ordem dele, regra do projeto).",
+    "resposta_jellyfin": "NAO muda nada: o Jellyfin instala agora e mostra cada pedaco como item separado (pt1, pt2...); depois da juncao um refresh da biblioteca unifica no arquivo unico. Nada precisa ser reinstalado. So diferenca cosmica no meio-tempo.",
+    "estudo_opcoes": "A) JUNTAR AGORA antes do Jellyfin: 61 grupos, concat -c copy com verificacao (soma das duracoes dos pedacos = duracao do arquivo final, +/-1,5 s), pedacos viram '.peca' ao lado (nada apagado sem ordem dele); biblioteca nasce limpa. Contra: consome ~20,5 GB temporarios (sobra ~8 GB livres) - ou ele autoriza apagar os pedacos verificados e libera tudo. B) Instalar Jellyfin AGORA e juntar em seguida: mesmo trabalho, biblioteca mostra 'pt1/pt2' por pouco tempo. C) Adiar: pedacos continuam como itens separados no Jellyfin. RECOMENDACAO: A.",
+    "decisao_mapa": "Dono: 'Nao uso muito os mapas, mas ter um melhor e sempre bom' -> CONFIRMOU o mapa nativo (MapLibre como tela Flutter), que fica PARA O FIM DA FILA (regra 27, nota original do n7 'fica para o fim se o dono quiser'). Hoje o app ja tem ProtoMaps offline via webview; nada muda agora.",
+    "registro": "iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-24_conversa_omegadrakon.md (§7), docs/ANALISE_SISTEMA_TODO.md (nota do n7), docs/PENDENCIAS.md (linha do n7).",
+    "proximo": "Dono escolhe A (juntar agora), B (Jellyfin primeiro) ou C (adiar) para os 61 grupos."
+  },
   "medicao_conversao_videos_e_mapa_2026_12_24": {
     "updated_at": "2026-12-24T10:00:00-03:00",
     "autor": "OpenCode (MiMo)",

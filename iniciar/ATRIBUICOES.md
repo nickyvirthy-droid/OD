@@ -9,6 +9,40 @@
 
 ---
 
+## 24/12/2026 (10h30) — Estudo: juntar pedaços de vídeos (61 grupos) + decisão do dono sobre o mapa
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"os documentarios possuem filmes
+que vieram partidos em pedaços, quero juntar esses pedaços em um unico
+arquivo, isso vai mudar algo se instalar o jelly agora? Nao uso muito os
+mapas, mas ter um melhor e sempre bom"*.
+
+- **Medido:** **61 grupos / 251 pedaços / 20,5 GB** no Midia — Documentários
+  **39 grupos** (181 pedaços, 3,2 GB, padrão `- ptN`), Filmes **20 grupos**
+  (ex.: *O Livro de Eli* pt1–4), Nicoly **2** (*O Grande Show*, *O
+  Quebra-Nozes*). Todos **mkv + h264/aac uniformes** (pipeline do dono) →
+  junção = `ffmpeg concat -c copy`: **sem reencode, perda zero, minutos**.
+- **Achado honesto:** *Area 51* está **sem o pt2** (só pt1/3/4/5 existe na
+  fonte) — não dá para juntar completo.
+- **Espaço:** 28,5 GB livres em `/home/alex` — as cópias juntadas (20,5 GB)
+  cabem (sobra ~8 GB); apagar os pedaços verificados libera tudo — **só com
+  ordem dele** (regra do projeto).
+- **Resposta ao Jellyfin:** **não muda nada** — instala agora e cada pedaço
+  aparece como item separado; depois da junção, um refresh da biblioteca
+  unifica. Nada é reinstalado.
+- **Opções:** **A)** juntar **agora** antes do Jellyfin (biblioteca nasce
+  limpa); **B)** Jellyfin primeiro e juntar em seguida; **C)** adiar.
+  **Recomendação: A.**
+- **Mapa (decisão dele):** *"não uso muito, mas ter um melhor é sempre bom"*
+  → **confirma o mapa nativo (MapLibre), para o fim da fila** (regra 27);
+  nada muda agora (o ProtoMaps offline via webview continua no app).
+
+**Registros:** `iniciar/session.json`
+(`estudo_juntar_pedacos_e_mapa_2026_12_24`), `iniciar/ATRIBUICOES.md`,
+esta transcrição, `docs/ANALISE_SISTEMA_TODO.md` (nota no nº 7),
+`docs/PENDENCIAS.md` (linha do nº 7).
+
+---
+
 ## 24/12/2026 (10h00) — Medição: conversão de vídeos (para o Jellyfin) + explicação do mapa
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"para instalar o jellyfin preciso

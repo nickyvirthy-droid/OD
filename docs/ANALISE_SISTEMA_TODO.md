@@ -3489,6 +3489,13 @@ dono. O que já existe e o que falta está em cada item.
       dele de 07/12): faltam o mapa nativo MapLibre (*"se o dono quiser"*)
       e as próximas páginas que ele criar no site — a webview acompanha sem
       rework.
+      **24/12 (estudo §7): o dono confirmou o mapa nativo** — *"não uso
+      muito os mapas, mas ter um melhor é sempre bom"* → **MapLibre como
+      tela Flutter vai para o FIM DA FILA** (regra 27); até lá o ProtoMaps
+      offline via webview continua valendo. Trazido à fila: **juntar os
+      pedaços de vídeo** (61 grupos / 251 pedaços / 20,5 GB medidos no
+      Midia — Documentários, Filmes e Nicoly; concat `-c copy`, sem
+      reencode) — ordem dele: *"quero juntar"*.
   - [x] **Rádio (Ao vivo + Quarentena) — FEITO 02/12:** aba nova no app
         (`app/lib/screens/radio_screen.dart`, entre Painel e Verificar; nav
         8 → 9 abas). Ao vivo: player do stream (`:8600/radio.mp3` em HTTP,
