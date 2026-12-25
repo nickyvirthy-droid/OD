@@ -986,7 +986,7 @@ _FORMATO_ORION_CSS = """<style>
   }
   .od-kpi-ico {
     width: 38px; height: 38px; border-radius: 10px; flex: none;
-    display: grid; place-items: center; font-size: 1.1rem; color: #fff;
+    display: grid; place-items: center; font-size: 1.1rem; color: var(--text);
   }
   .od-ico-azul { background: linear-gradient(135deg, #0088FF, #00A0FF); }
   .od-ico-laranja { background: linear-gradient(135deg, #FF6B00, #FF8533); }
@@ -1025,7 +1025,12 @@ _FORMATO_ORION_CSS = """<style>
       background: var(--bg2); border-right: 1px solid var(--border);
       transition: width .2s;
     }
-    .od-lateral-marca { display: grid; place-items: center; }
+    .od-lateral-marca {
+      display: grid; place-items: center;
+      /* É um <a> (href=/dashboard): sem cor própria caía no azul de link
+         do navegador (#9e9eff, fora da paleta — auditoria 25/12). */
+      color: var(--text);
+    }
     .od-lateral-marca img { width: 30px; height: 30px; }
     .od-lateral-btn {
       width: 34px; height: 34px; border-radius: 8px; flex: none; margin-left: auto;
@@ -1265,6 +1270,11 @@ _DASHBOARD_PAGE_HTML = """<!doctype html>
         <div class="k">Horário</div>
         <div class="v" id="odRelogio">—</div>
         <div class="k">São Paulo · GMT-3</div>
+      </div>
+      <div class="od-vivo">
+        <div class="k">Tempo</div>
+        <div class="v" id="odTempo">—</div>
+        <div class="k" id="odTempoDet">carregando…</div>
       </div>
       <div class="od-vivo">
         <div class="k">Saúde do sistema</div>
@@ -1559,6 +1569,11 @@ _ADMIN_PAGE_HTML = """<!doctype html>
         <div class="k">Horário</div>
         <div class="v" id="odRelogio">—</div>
         <div class="k">São Paulo · GMT-3</div>
+      </div>
+      <div class="od-vivo">
+        <div class="k">Tempo</div>
+        <div class="v" id="odTempo">—</div>
+        <div class="k" id="odTempoDet">carregando…</div>
       </div>
       <div class="od-vivo">
         <div class="k">Saúde</div>
@@ -8257,7 +8272,54 @@ class APIHandler(BaseHTTPRequestHandler):
         offsite = self.api.config.offsite
         if offsite is not None:
             payload["offsite"] = offsite.snapshot()
+        # Card do tempo (25/12/2026, 107ª — pedido do dono): clima REAL
+        # da casa ao lado do relógio nos dois heróis. Fonte = a MESMA
+        # action ha_weather do chat (HA local, weather.forecast_casa) —
+        # sem API externa; cache de 5 min no processo (o HA não precisa
+        # de leitura por F5). Sem HA degrada com ok=False e o card fica
+        # honesto em "tempo indisponível" — nunca derruba o stats.
+        payload["clima"] = self._clima_da_casa()
         self._json(200, payload)
+
+    def _clima_da_casa(self) -> dict[str, Any]:
+        """Leitura do weather.* do HA para o card do herói (cache 5 min)."""
+        condicoes_pt = {
+            "clear-night": "Noite limpa", "cloudy": "Nublado",
+            "fog": "Nevoeiro", "hail": "Granizo",
+            "lightning": "Trovoadas", "lightning-rainy": "Chuva com trovoadas",
+            "partlycloudy": "Parcialmente nublado", "pouring": "Chuva forte",
+            "rainy": "Chuva", "snowy": "Neve", "snowy-rainy": "Neve com chuva",
+            "sunny": "Ensolarado", "windy": "Ventoso",
+            "windy-variant": "Ventoso com nuvens",
+        }
+        agora = time.monotonic()
+        cache = getattr(self.api, "_clima_cache", None)
+        if cache and agora - cache[0] < 300.0:
+            return dict(cache[1])
+        try:
+            from tools.actions.actions import ha_weather
+            bruto = ha_weather()
+        except Exception as exc:  # HA fora do ar / import falha
+            bruto = {"ok": False, "error": str(exc)}
+        if bruto.get("ok"):
+            condicao = bruto.get("condition") or ""
+            clima: dict[str, Any] = {
+                "ok": True,
+                "temp": bruto.get("temperature"),
+                "unidade": bruto.get("temperature_unit") or "°C",
+                "condicao": condicao,
+                "condicao_pt": condicoes_pt.get(condicao, condicao),
+                "umidade": bruto.get("humidity"),
+                "vento": bruto.get("wind_speed"),
+                "entidade": bruto.get("entity"),
+            }
+        else:
+            clima = {
+                "ok": False,
+                "motivo": bruto.get("error") or "tempo indisponível",
+            }
+        self.api._clima_cache = (agora, clima)
+        return dict(clima)
 
     def llms(self) -> None:
         items = []

@@ -9,6 +9,71 @@
 
 ---
 
+## 25/12/2026 (15h10) — auditoria de cores do /dashboard + card do tempo (107ª parte)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: *"vamos para a primeira pagina
+do adm, painel.me parece boa, so verificar as cores e se possível colocar
+o card do tempo ao lado do relógio"* — página = **/dashboard ("Meu
+painel")**, escolhida em A/B/C. Duas decisões no meio: **(1) pílula
+DEGRADADO falsa → o dashboard manda a credencial**; **(2) card do tempo
+nos DOIS heróis**.
+
+**Feito:**
+- **Auditoria de cores** (Chrome CDP em produção, cor **computada** de
+  cada elemento vs os hexes do `od.css`): 14 cores na página, **todas da
+  paleta**; 0 literais de cor no template; 0 `style=` com cor. **3
+  achados, os 3 corrigidos:**
+  1. **Pílula `● DEGRADADO` vermelha FALSA** — `/health` exige
+     `X-API-Key` ou login (desde a Fase 5) e o `atualizar()` do
+     dashboard buscava **sem credencial** (comentário `// pública`
+     errado) → `401 → null → DEGRADADO`; card Saúde e KPIs
+     Checks/Uptime mortos (`—`); no `/admin` funcionava (usava
+     `authHeaders()`). **Fix:** `buscarJson("/health", true)` — Bearer
+     da sessão (medido: `ok:true, 37 checks, status:up`).
+  2. **`#9e9eff`** na marca do menu lateral — a `<a
+     class="od-lateral-marca">` **não tinha regra de cor em lugar
+     nenhum** (od.css nem espelho) e caía no azul de link padrão do
+     navegador (invisível: o item é só `<img>`). **Fix:**
+     `.od-lateral-marca { color: var(--texto) }` no od.css e
+     `var(--text)` no espelho.
+  3. **`#fff`** no `color:` dos ícones KPI — manual manda Branco
+     Técnico `#F2F2F2`. **Fix:** `var(--text)`.
+- **Card do tempo:** `odTempo`/`odTempoDet` **entre Horário e Saúde** nos
+  **dois heróis** (templates do `server.py`); `pintar()` do `admin.js`
+  preenche (`33,8°` + `Chuva · 56% umidade`) a partir de `stats.clima`
+  novo no `/dashboard/stats` = **`_clima_da_casa()`** — a MESMA action
+  `ha_weather` do chat (HA local `weather.forecast_casa`, **sem API
+  externa**), cache 5 min, condição em pt-BR (`rainy → Chuva`), degrada
+  `ok=False` sem derrubar o stats.
+
+**Prova:** guarda nova `test_card_tempo_no_hero_e_health_autenticada` +
+listas do herói estendidas (`odTempo`/`odTempoDet`); `node --check`
+verde; Chrome CDP em **servidor novo porta 0** (orchestrator de teste +
+HA real configurado + sessão emitida e apagada): ordem
+relógio→tempo→saúde, pílula `pill ok / ONLINE / rgb(0,212,126)`,
+**`33,8°` + `Chuva · 56% umidade`**, 0 `style=` — print
+`dashboard-tempo.png`.
+
+**Achados:** HA vivo com **33,8 °C, chuva, 56%** (a fonte do card);
+`/health` sem chave = `401` (comentário mentia); servidor de prova sem
+`HealthMonitor` responde `0 checks · up` — a prova final de Saúde/KPIs é
+**pós-restart** (produção tem o monitor de 22 probes).
+
+**Modificados:** `integrations/api/server.py` (2 heróis + `clima` no
+stats + espelho), `site/admin.js` (health autenticado + `pintar` do
+tempo), `site/od.css` (marca com cor), `tests/test_api.py` (guarda +
+listas), `docs/CHANGELOG.md` ([1.49.32] 107ª), `docs/ANALISE_SISTEMA_TODO.md`
+(§9), `docs/PENDENCIAS.md` (linha 13), `iniciar/session.json`
+(`auditoria_cores_e_card_tempo_2026_12_25`), `iniciar/ATRIBUICOES.md`,
+transcrição (25/12 §2), `txt.txt`.
+
+**Estado:** entrega fechada; **restart do od-core pendente de autorização
+do dono** (`server.py` mudou — sem restart a produção continua com a
+pílula vermelha e sem card). Peças de vídeo seguem pausadas; nº 8
+(wizard/bibliotecas do Jellyfin) e nº 9/13 seguem com ele.
+
+---
+
 ## 25/12/2026 (14h30) — menu do painel reordenado + colorido (106ª parte)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: redesenhar/reordenar o **menu

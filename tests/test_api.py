@@ -900,9 +900,11 @@ class TestAPIPublicEndpoints:
         status, body, _ = _request(srv.bound_port, "GET", "/admin")
         html = body.decode("utf-8", "replace")
         assert status == 200
-        # Herói: marca, versão, pill de estado, saudação, data e relógio.
+        # Herói: marca, versão, pill de estado, saudação, data, relógio
+        # e o card do tempo (107ª — ao lado do relógio, nos dois heróis).
         assert 'class="od-hero"' in html
-        for elemento in ("odVer", "odOn", "odOla", "odData", "odRelogio"):
+        for elemento in ("odVer", "odOn", "odOla", "odData", "odRelogio",
+                         "odTempo", "odTempoDet"):
             assert f'id="{elemento}"' in html, elemento
         # KPIs: quatro cartões (actions, stack, checks, uptime).
         assert 'class="od-kpis"' in html
@@ -942,7 +944,8 @@ class TestAPIPublicEndpoints:
         assert status == 200
         assert 'class="od-hero"' in html and 'class="od-kpis"' in html
         for elemento in ("odVer", "odOn", "odOla", "odData", "odRelogio",
-                         "odSaude", "kpiAcoes", "kpiStack", "kpiChecks", "kpiUptime"):
+                         "odTempo", "odTempoDet", "odSaude", "kpiAcoes",
+                         "kpiStack", "kpiChecks", "kpiUptime"):
             assert f'id="{elemento}"' in html, elemento
         # Fonte única: o formato chega pela injeção (marcas separadas de
         # CSS e JS), não por cópia dentro da página — e o CSS com as
@@ -969,6 +972,66 @@ class TestAPIPublicEndpoints:
         # markup não existe lá (CSS/JS injetados ali são inócuos).
         _s, corpo_chat, _h = _request(srv.bound_port, "GET", "/chat")
         assert 'class="od-hero"' not in corpo_chat.decode("utf-8", "replace")
+
+    def test_card_tempo_no_hero_e_health_autenticada(
+            self, serve, tmp_path: Path, monkeypatch) -> None:
+        """25/12/2026 (107ª, pedido do dono): card "Tempo" AO LADO do
+        relógio nos DOIS heróis, com clima REAL do HA lido pelo
+        /dashboard/stats (a MESMA fonte da action ha_weather do chat —
+        sem API externa; sem HA, degrada com ok=False e o card fica
+        honesto). A auditoria de cores do mesmo dia achou a pílula
+        DEGRADADO falsa do /dashboard: o /health exige credencial e o
+        atualizar() buscava SEM — agora manda a Bearer da sessão (o /admin
+        já fazia). Também fecha os 2 achados da auditoria: a marca do menu
+        ganhou regra de cor (sem ela, o <a> caía no azul de link do
+        navegador #9e9eff, fora da paleta) e o ícone dos KPI saiu de
+        #fff (fora do manual) para a variável do tema."""
+        import re as _re
+        srv = serve(make_orch(tmp_path))
+        # 1) Card presente nos dois heróis, ENTRE o relógio e a saúde.
+        for rota in ("/dashboard", "/admin"):
+            status, body, _h = _request(srv.bound_port, "GET", rota)
+            html = body.decode("utf-8", "replace")
+            assert status == 200 and 'id="odTempo"' in html, rota
+            assert (html.index('id="odRelogio"')
+                    < html.index('id="odTempo"')
+                    < html.index('id="odSaude"')), rota
+        # 2) JS: /health autenticado + pintar() preenche o card.
+        _, js, _h = _request(srv.bound_port, "GET", "/site/admin.js")
+        fonte = js.decode("utf-8", "replace")
+        assert 'buscarJson("/health", true)' in fonte
+        assert 'getElementById("odTempo")' in fonte
+        # 3) Marca do menu com regra de cor nos DOIS lados (od.css do
+        #    site + espelho do painel) e ícone dos KPI sem #fff.
+        _, odcss, _h = _request(srv.bound_port, "GET", "/site/od.css")
+        marca_site = _re.search(r"\.od-lateral-marca \{[^}]*\}",
+                                odcss.decode("utf-8", "replace"))
+        assert marca_site and "color:" in marca_site.group(0)
+        _, pagina, _h = _request(srv.bound_port, "GET", "/dashboard")
+        html = pagina.decode("utf-8", "replace")
+        marca_painel = _re.search(r"\.od-lateral-marca \{[^}]*\}", html)
+        assert marca_painel and "color:" in marca_painel.group(0)
+        assert not _re.search(r"\.od-kpi-ico \{[^}]*#fff\b", html)
+        # 4) stats.clima SEM HA: degrada honesto (ok=False), nunca quebra.
+        import tools.actions.actions as _acoes
+        monkeypatch.setattr(_acoes, "ha_weather", lambda: {
+            "ok": False, "tool": "ha_weather",
+            "error": "Home Assistant não configurado ou inacessível"})
+        status, body, _h = _request(srv.bound_port, "GET", "/dashboard/stats")
+        data = _json_response((status, body, _h))
+        assert data["clima"]["ok"] is False
+        # 5) COM HA (mock da MESMA action): campos prontos pro card,
+        #    condição traduzida para o pt-BR do painel.
+        monkeypatch.setattr(_acoes, "ha_weather", lambda: {
+            "ok": True, "entity": "weather.forecast_casa",
+            "condition": "rainy", "temperature": 33.8,
+            "temperature_unit": "°C", "humidity": 56, "wind_speed": 12.0})
+        srv2 = serve(make_orch(tmp_path))
+        status, body, _h = _request(srv2.bound_port, "GET", "/dashboard/stats")
+        clima = _json_response((status, body, _h))["clima"]
+        assert clima["ok"] is True and clima["temp"] == 33.8
+        assert clima["condicao_pt"] == "Chuva" and clima["umidade"] == 56
+        assert clima["unidade"] == "°C"
 
     def test_metrics_text(self, serve, tmp_path: Path) -> None:
         srv = serve(make_orch(tmp_path))

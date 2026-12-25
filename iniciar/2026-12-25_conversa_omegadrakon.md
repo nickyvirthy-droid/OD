@@ -69,3 +69,64 @@ sessão emitida e apagada): 13 itens na ordem exata, cores computadas
 novas e hover `rgba(0,136,255,.14)` — `VEREDITO PRODUCAO: TUDO OK`.
 Peças de vídeo seguem pausadas (*"não mexa com os arquivos ainda"*);
 nº 8 (wizard + bibliotecas do Jellyfin) e nº 9/13 seguem com ele.
+
+## §2 — Auditoria de cores do /dashboard + card do tempo (107ª parte, 15h10)
+
+**Pedido do dono:** *"vamos para a primeira pagina do adm, painel.me
+parece boa, so verificar as cores e se possível colocar o card do tempo
+ao lado do relógio"*. Página = **/dashboard ("Meu painel")** — ele
+escolheu na pergunta A/B/C. Autor: **OpenCode (MiMo)**. Duas decisões no
+meio: **(1)** como consertar a pílula vermelha → ele escolheu **"dashboard
+manda a credencial"**; **(2)** onde entra o card do tempo → **"nos dois
+heróis"**.
+
+**Auditoria de cores (medição, Chrome CDP em produção, cor computada de
+cada elemento vs os hexes do `od.css`):**
+
+| Resultado | Detalhe |
+|---|---|
+| 14 cores na página | **todas da paleta** (`#f2f2f2` ×263, `#9aa3b2` ×82, `#2c2c2c`, `#0088ff`, `#111111`, `#ff0000`, `#171717`, `#0a0a0a`, `#00d47e`, `#06b6d4`, `#8b5cf6`, `#ff6b00`, `#ffb800`) |
+| Template do /dashboard | **0 literais de cor**; 4 `style=` só de tamanho/margem |
+| `style=` com propriedade de cor | **0** |
+| **Achado 1 (bug)** | **Pílula `● DEGRADADO` VERMELHA falsa** — `/health` exige `X-API-Key` ou login (desde a Fase 5) e o `atualizar()` do dashboard buscava **sem credencial** (comentário `// pública` errado) → `401 → null → DEGRADADO`; Saúde/KPIs Checks+Uptime mortos (`—`). No `/admin` funcionava (usava `authHeaders()`) — por isso nunca repararam |
+| **Achado 2** | **`#9e9eff`** na marca do menu — `<a class="od-lateral-marca">` **sem regra de cor em lugar nenhum** → cor de link padrão do navegador (invisível: é só `<img>`) |
+| **Achado 3** | **`#fff`** no `color:` dos ícones KPI — manual manda Branco Técnico `#F2F2F2` |
+
+**Card do tempo — fonte:** o HA está vivo com **`weather.forecast_casa`
+= 33,8 °C, chuva, umidade 56%** (o "clima real" do catálogo, sem API
+externa).
+
+**Entregue:**
+- `site/admin.js`: `buscarJson("/health", true)` (Bearer da sessão —
+  medido: `ok:true, 37 checks, status:up`) + `pintar()` preenchendo
+  `odTempo`/`odTempoDet`.
+- `server.py`: card **Tempo entre Horário e Saúde nos DOIS heróis**;
+  `/dashboard/stats` ganhou `clima = _clima_da_casa()` (a MESMA action
+  `ha_weather` do chat, cache 5 min, condição em pt-BR, degrada
+  `ok=False` sem derrubar o stats); espelho: `.od-lateral-marca` com
+  cor e `.od-kpi-ico` `#fff → var(--text)`.
+- `od.css`: `.od-lateral-marca { color: var(--texto) }`.
+
+**Prova:** guarda nova `test_card_tempo_no_hero_e_health_autenticada`
+(card nos 2 heróis NA ORDEM relógio→tempo→saúde; JS com credencial;
+marca com `color:` nos 2 lados; `stats.clima` degradando sem HA e com
+`ha_weather` mockado: `33,8 / Chuva / 56`); 2 listas do herói estendidas;
+`node --check` verde; Chrome CDP em **servidor novo porta 0**
+(orchestrator de teste + HA real + sessão emitida e apagada): ordem
+`[0,1,2]`, pílula `pill ok / ONLINE / rgb(0,212,126)`, **`33,8°` +
+`Chuva · 56% umidade`**, 0 `style=` — print `dashboard-tempo.png`.
+
+**Achados do caminho:** `/health` sem chave = `401` (comentário mentia);
+Bearer de sessão aceito no `/health`; servidor de prova sem
+`HealthMonitor` responde `0 checks · up` — a prova final de Saúde/KPIs é
+**pós-restart** (produção tem o monitor de 22 probes).
+
+**Registros:** CHANGELOG [1.49.32] **107ª** (sem bump), TODO (nota 107ª,
+§9), `PENDENCIAS.md` (linha 13), `iniciar/session.json`
+(`auditoria_cores_e_card_tempo_2026_12_25`), `iniciar/ATRIBUICOES.md`,
+esta transcrição, `txt.txt`, Telegram.
+
+**Estado:** entrega fechada; **restart do od-core pendente de autorização
+do dono** (`server.py` mudou — sem restart a produção continua com a
+pílula vermelha e sem card). Peças de vídeo pausadas; nº 8 (wizard +
+bibliotecas do Jellyfin) e nº 9/13 seguem com ele.

@@ -98,6 +98,24 @@
       }
       document.getElementById("odSaudeDet").textContent =
         nomes.length + " checks · " + ((health && health.status) || "?");
+      // Card do tempo (107ª): stats.clima vem do /dashboard/stats (HA
+      // local, cache 5 min). Sem dado honesto, o card mostra "—".
+      var tempo = document.getElementById("odTempo");
+      if (tempo) {
+        var cl = stats && stats.clima;
+        var tempoDet = document.getElementById("odTempoDet");
+        if (cl && cl.ok) {
+          tempo.textContent = cl.temp != null
+            ? String(cl.temp).replace(".", ",") + "°" : "—";
+          if (tempoDet) {
+            tempoDet.textContent = (cl.condicao_pt || "") +
+              (cl.umidade != null ? " · " + cl.umidade + "% umidade" : "");
+          }
+        } else {
+          tempo.textContent = "—";
+          if (tempoDet) tempoDet.textContent = "tempo indisponível";
+        }
+      }
     } catch (e) { /* enfeite vivo: a falha dele não derruba a página */ }
   }
 
@@ -110,7 +128,10 @@
   function atualizar() {
     if (!document.getElementById("odOla")) return Promise.resolve();
     return Promise.all([
-      buscarJson("/health"),                // pública
+      buscarJson("/health", true),          // autenticada (o /health exige
+                                             // credencial — sem ela vinha
+                                             // 401 e a pílula mentia
+                                             // DEGRADADO; auditoria 25/12)
       buscarJson("/dashboard/stats", true), // dono: uptime/stack (403 vira null)
       buscarJson("/actions", true)          // catálogo (contagem)
     ]).then(function (r) { pintar(r[0], r[1], r[2]); });

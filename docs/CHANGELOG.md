@@ -6,6 +6,62 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Auditoria de cores do /dashboard (pílula DEGRADADO consertada) + card do tempo ao lado do relógio (sem bump) 🜄 (2026-12-25, 107ª parte)
+
+**Origem:** dono: *"vamos para a primeira pagina do adm, painel.me parece
+boa, so verificar as cores e se possível colocar o card do tempo ao lado
+do relógio"* — página = **/dashboard ("Meu painel")** (ele escolheu na
+pergunta). Duas decisões em A/B/C no meio: **pílula → o dashboard manda a
+credencial** e **card do tempo nos dois heróis**. Autor **OpenCode
+(MiMo)** — só site + backend do stats, **sem bump**.
+
+- **Auditoria de cores (Chrome CDP em produção, cor COMPUTADA de cada
+  elemento vs os hexes do `od.css`):** 14 cores na página, **todas da
+  paleta**; 0 literais de cor no template; 0 `style=` com propriedade de
+  cor; menu com as 13 cores da 106ª pintando certo. **3 achados:**
+  **(1) pílula `● DEGRADADO` VERMELHA falsa** — o `/health` exige
+  `X-API-Key` ou login (desde a Fase 5) e o `atualizar()` do dashboard
+  buscava **sem credencial** (comentário `// pública` errado) →
+  `401 → null → DEGRADADO`, com card Saúde/KPIs Checks+Uptime mortos
+  (`—`); no `/admin` funcionava (usava `authHeaders()`), por isso
+  ninguém tinha reparado; **(2) `#9e9eff`** na marca do menu lateral — a
+  `<a class="od-lateral-marca">` **não tinha regra de cor em lugar
+  nenhum** e caía no azul de link padrão do navegador (fora da paleta;
+  invisível porque o item é só `<img>`); **(3) `#fff`** no `color:` dos
+  ícones KPI — o manual manda Branco Técnico `#F2F2F2`.
+- **Entregue:** **(1)** `site/admin.js`: `buscarJson("/health", true)` —
+  o dashboard passa a mandar a Bearer da sessão (o `/health` responde
+  `ok:true, 37 checks, status:up` com Bearer, medido) e a pílula volta a
+  **ONLINE verde** com Saúde/KPIs vivos; **(2)** card **"Tempo"** nos
+  **dois heróis** (`odTempo`/`odTempoDet` entre Horário e Saúde), preenchido
+  pelo `pintar()` a partir de `stats.clima`; **(3)** backend:
+  `/dashboard/stats` ganhou `clima = _clima_da_casa()` — a **MESMA action
+  `ha_weather`** do chat (HA local `weather.forecast_casa`, **sem API
+  externa**), cache de 5 min no processo, condição traduzida para
+  pt-BR (`rainy → Chuva`), degrada com `ok=False` sem derrubar o stats;
+  **(4)** `od.css` + espelho: `.od-lateral-marca { color: var(--texto) }`
+  (site) / `var(--text)` (painel) e `.od-kpi-ico` `#fff → var(--text)`.
+- **Achados do caminho:** o HA está vivo com
+  **`weather.forecast_casa` = 33,8 °C, chuva, umidade 56%** (fonte do
+  card); `/health` sem chave devolve `401 unauthorized` e o comentário
+  `// pública` no `admin.js` mentia desde sempre; **Bearer de sessão é
+  aceito no `/health`** (medido: `ok:true, 37 checks`); o servidor de
+  prova sem `HealthMonitor` responde `0 checks · up` (o monitor real só
+  existe na produção — prova final pós-restart).
+- **Prova:** guarda nova **`test_card_tempo_no_hero_e_health_autenticada`**
+  (card nos 2 heróis NA ORDEM relógio→tempo→saúde; JS com credencial +
+  `odTempo`; marca com `color:` nos 2 lados e KPI sem `#fff`;
+  `stats.clima` degradando `ok=False` sem HA e `ok=True` com `ha_weather`
+  mockado — `33,8 / Chuva / 56`); as 2 listas de elementos do herói
+  ganharam `odTempo`/`odTempoDet`; **suíte completa** (abaixo); Chrome
+  CDP em **servidor novo porta 0** (orchestrator de teste + HA real
+  configurado + sessão emitida e apagada): ordem `[0,1,2]`, pílula
+  `pill ok / ONLINE / rgb(0,212,126)`, **`33,8°` + `Chuva · 56%
+  umidade`**, 0 `style=` — print `dashboard-tempo.png`.
+- **Atenção:** o `server.py` mudou de novo (heróis + stats) — **restart
+  do od-core pendente de autorização** (regra 7.3); sem restart a produção
+  continua com a pílula vermelha e sem card.
+
 ## [1.49.32] — Menu do painel reordenado (Site, Admin, Painel no topo) e colorido — opção A do dono (sem bump) 🜄 (2026-12-25, 106ª parte)
 
 **Origem:** dono, na sequência da 105ª: redesenhar/reordenar o **menu

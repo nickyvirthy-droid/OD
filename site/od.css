@@ -256,6 +256,10 @@ nav .nav-spacer { margin-left: auto; }
   html.od-com-lateral .nav-panel { display: none; }
 
   .od-lateral-topo { display: flex; align-items: center; gap: 8px; }
+  /* A marca é um <a> (href=/dashboard): sem cor própria ela caía na cor
+     de link padrão do navegador (#9e9eff — fora da paleta; auditoria de
+     cores do /dashboard em 25/12). */
+  .od-lateral-marca { color: var(--texto); }
   .od-lateral-btn {
     width: 34px; height: 34px; border-radius: 8px; flex: none; margin-left: auto;
     background: transparent; border: 1px solid var(--border-lit);

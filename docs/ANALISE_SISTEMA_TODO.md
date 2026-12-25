@@ -1257,6 +1257,32 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       AUTORIZADO pelo dono (regra 7.3) e feito** — PID 2176439 → 3858834,
       journal limpo; prova de produção na porta 8000: ordem, cores e
       hover novos no `/dashboard` real.
+      **25/12 (107ª) — Auditoria de cores do /dashboard + card do tempo
+      (ordem dele: *"primeira pagina do adm, painel.me parece boa, só
+      verificar as cores e se possível colocar o card do tempo ao lado do
+      relógio"*; página = /dashboard, escolhida em A/B/C):** auditoria
+      CDP (cor computada vs hexes do od.css): 14 cores **todas da
+      paleta**, 0 `style=` com cor — **3 achados**: (1) **pílula
+      DEGRADADO vermelha FALSA** (`/health` exige chave desde a Fase 5 e
+      o `atualizar()` do dashboard buscava sem credencial → 401 → null;
+      `/admin` funcionava porque usava `authHeaders()`), (2) `#9e9eff`
+      na marca do menu (a `<a>` não tinha regra de cor em lugar nenhum →
+      cor de link do navegador), (3) `#fff` nos ícones KPI (manual manda
+      `#F2F2F2`). **Entregue:** `buscarJson("/health", true)` (Bearer da
+      sessão — medido `ok:true, 37 checks`); card **Tempo** nos **dois
+      heróis** (`odTempo`/`odTempoDet` entre Horário e Saúde) alimentado
+      por `stats.clima` novo no `/dashboard/stats` = `_clima_da_casa()`
+      (a **MESMA action `ha_weather`** do chat, HA local
+      `weather.forecast_casa` = **33,8 °C / chuva / 56%**, cache 5 min,
+      condição em pt-BR, degrada `ok=False` sem derrubar o stats);
+      `.od-lateral-marca` com `color:` nos dois lados e `.od-kpi-ico`
+      `#fff → var(--text)`. Guarda nova
+      **`test_card_tempo_no_hero_e_health_autenticada`** + listas do herói
+      estendidas; Chrome CDP em servidor novo (HA real + sessão
+      apagada): ordem relógio→tempo→saúde, pílula `pill ok / ONLINE /
+      rgb(0,212,126)`, `33,8°` + `Chuva · 56% umidade`, 0 `style=`
+      (`dashboard-tempo.png`). **Restart do od-core pendente de
+      autorização** (heróis + stats no `server.py`).
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases
