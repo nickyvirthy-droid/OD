@@ -56,10 +56,13 @@ cor da paleta + hover no `-soft` da mesma cor). Autor **OpenCode (MiMo)**
   Marketplace/Rádio laranja), hover Site `rgba(0,136,255,.14)` e hover
   Rádio `rgba(255,107,0,.12)`, **0 `style=`** nos links — print
   `menu-dashboard.png`.
-- **Atenção:** o `server.py` mudou (espelho) — **o runtime precisa de
-  restart** para as cores pintarem no painel; sem restart o dono já vê a
-  **ordem nova** (estáticos) com o CSS antigo. Restart **não feito**:
-  autorização dele pendente (regra 7.3).
+- **Atenção resolvida no mesmo turno:** o `server.py` mudou (espelho) —
+  **restart do od-core autorizado pelo dono (regra 7.3)** e feito:
+  PID 2176439 → 3858834, `NRestarts=0`, journal sem erro, `/dashboard`
+  200 já servindo as 8 classes; **prova de produção** (Chrome na porta
+  8000, sessão emitida e apagada): 13 itens na ordem exata, cores
+  computadas novas e hover `rgba(0,136,255,.14)` — `VEREDITO PRODUCAO:
+  TUDO OK`.
 - **nº 9/13 seguem abertos** (decisão **B** dele): falta ele apontar a
   próxima página.
 

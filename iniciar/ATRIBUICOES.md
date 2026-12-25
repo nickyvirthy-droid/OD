@@ -57,11 +57,11 @@ novo, não reload); sem `owner_username` no `APIConfig` o `/auth/me` volta
 (`entrega_menu_adm_2026_12_25`), `iniciar/ATRIBUICOES.md`, transcrições
 (24/12 §12 e 25/12 §1), `txt.txt`.
 
-**Estado:** entrega fechada; **restart do runtime pendente de autorização
-do dono** (`server.py` mudou — sem restart a ordem nova já aparece nos
-estáticos, mas as cores do painel ficam com o CSS antigo). Peças de vídeo
-seguem pausadas; nº 8 (wizard/bibliotecas do Jellyfin) e nº 9/13 seguem
-com ele.
+**Estado:** entrega fechada; **restart do od-core AUTORIZADO pelo dono
+(regra 7.3) e feito** — PID 2176439 → 3858834, journal limpo, e a prova
+de produção (Chrome na 8000) confirmou ordem, cores e hover novos no
+`/dashboard` real. Peças de vídeo seguem pausadas; nº 8 (wizard/
+bibliotecas do Jellyfin) e nº 9/13 seguem com ele.
 
 ## 24/12/2026 (17h45) — nº 9/13: parte ADMINISTRATIVA entregue (105ª parte)
 

@@ -62,8 +62,10 @@ vermelho também na árvore limpa — ambiente, não é da entrega.
 (`entrega_menu_adm_2026_12_25`), `iniciar/ATRIBUICOES.md`, esta
 transcrição, `txt.txt`, Telegram.
 
-**Estado:** entrega fechada; **restart do runtime pendente de autorização
-do dono** (`server.py` mudou — sem restart ele já vê a **ordem nova** nos
-estáticos, mas as cores do painel ficam com o CSS antigo). Peças de vídeo
-seguem pausadas (*"não mexa com os arquivos ainda"*); nº 8 (wizard +
-bibliotecas do Jellyfin) e nº 9/13 seguem com ele.
+**Estado:** entrega fechada; **restart do od-core AUTORIZADO pelo dono
+(regra 7.3) e feito no mesmo turno** — PID 2176439 → 3858834,
+`NRestarts=0`, journal limpo; prova de **produção** (Chrome na 8000,
+sessão emitida e apagada): 13 itens na ordem exata, cores computadas
+novas e hover `rgba(0,136,255,.14)` — `VEREDITO PRODUCAO: TUDO OK`.
+Peças de vídeo seguem pausadas (*"não mexa com os arquivos ainda"*);
+nº 8 (wizard + bibliotecas do Jellyfin) e nº 9/13 seguem com ele.

@@ -1253,9 +1253,10 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       idênticas na árvore limpa `0de91ae` — pré-existentes); Chrome CDP
       em `/dashboard` (servidor novo em porta separada, sessão emitida e
       apagada): 13 itens na ordem exata, cor computada de cada rótulo,
-      hovers corretos, 0 `style=` nos links. **Restart do runtime
-      pendente de autorização** (`server.py` mudou — sem restart a ordem
-      nova já aparece, as cores do painel ficam com o CSS antigo).
+      hovers corretos, 0 `style=` nos links. **Restart do od-core
+      AUTORIZADO pelo dono (regra 7.3) e feito** — PID 2176439 → 3858834,
+      journal limpo; prova de produção na porta 8000: ordem, cores e
+      hover novos no `/dashboard` real.
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

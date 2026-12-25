@@ -4,10 +4,10 @@
   "autor": "OpenCode (MiMo)",
   "pedido": "Dono: redesenhar/reordenar o menu adm do painel com as cores do sistema. Primeira ordem dele: 'Radio primeiro, Site segundo'; CORRECAO no mesmo turno (25/12): 'quando falei radio primeiro, era o botao e nao o link. coloque os tres principais no topo: Site, Admin e Painel'. Estilo escolhido em A/B/C: A - rotulo colorido (rotulo na cor da paleta + hover no -soft da mesma cor).",
   "feito": "site/admin.js: ordem canonica MENU_ORDEM (Site, Admin, Painel no topo + resto A-Z: Caderno, Caixa, Chat, Cofre, Curadoria, CyberChef, Homebox, Legado, Marketplace, Radio) e CORES_MENU (13 rotulos -> 8 cores da paleta; magenta de fora = cor destrutiva); insericao posicional lateralInserir (data-ordem + insertBefore) porque o menu nasce em 3 levas (base/admin/ferramentas) - cada item novo entra no lugar certo, nao no fim; base ja nasce ordenada (Site, Painel, Chat); 0 .style. no trecho do menu. site/od.css: 8 classes .od-cor-* (sobem --od-cor/--od-cor-suave), .od-rot com color: var(--od-cor, inherit), hover com background: var(--od-cor-suave, transparent) + transition, --branco-soft novo no :root. integrations/api/server.py: _FORMATO_ORION_CSS (espelho do painel - as 3 paginas nao carregam od.css) com as MESMAS 8 classes em hex canonico + mesmas regras. O BOTAO do player (o 'Radio primeiro' dele) ja nasce acima dos links - nao mudou de lugar.",
-  "prova": "Guarda nova test_menu_adm_ordem_e_cores_sem_style_inline (ordem item a item, mapa de cores sem magenta, 13 hrefs, 0 .style. no trecho do menu, 8 classes no od.css E no espelho, hover/fundo); 2 guardas de string exata do .od-rot (site e painel) viraram regex com a cor incluida. Chrome CDP em /dashboard com servidor NOVO em porta separada (user_store + owner_username ligados; sessao emitida e apagada): 13 itens na ordem exata, cor computada de cada rotulo (Site azul, Admin vermelho, Painel verde, Caderno branco, Caixa ciano, Cofre verde, Curadoria/CyberChef roxo, Homebox ciano, Legado ambar, Marketplace/Radio laranja), hover Site rgba(0,136,255,.14) e hover Radio rgba(255,107,0,.12), 0 style= nos links; print /tmp/opencode/menu-dashboard.png.",
+  "prova": "Guarda nova test_menu_adm_ordem_e_cores_sem_style_inline (ordem item a item, mapa de cores sem magenta, 13 hrefs, 0 .style. no trecho do menu, 8 classes no od.css E no espelho, hover/fundo); 2 guardas de string exata do .od-rot (site e painel) viraram regex com a cor incluida. Chrome CDP em /dashboard com servidor NOVO em porta separada (user_store + owner_username ligados; sessao emitida e apagada): 13 itens na ordem exata, cor computada de cada rotulo (Site azul, Admin vermelho, Painel verde, Caderno branco, Caixa ciano, Cofre verde, Curadoria/CyberChef roxo, Homebox ciano, Legado ambar, Marketplace/Radio laranja), hover Site rgba(0,136,255,.14) e hover Radio rgba(255,107,0,.12), 0 style= nos links; print /tmp/opencode/menu-dashboard.png. RESTART do od-core AUTORIZADO pelo dono (regra 7.3) e feito no mesmo turno: PID 2176439 -> 3858834, NRestarts=0, journal limpo, /dashboard 200 com as 8 classes; prova de PRODUCAO (Chrome na 8000, sessao emitida e apagada): 13 itens na ordem exata, cores computadas novas, hover Site rgba(0,136,255,.14) - VEREDITO PRODUCAO TUDO OK.",
   "achados": "(1) as 3 paginas do painel nao carregam od.css - o CSS e o espelho _FORMATO_ORION_CSS em server.py (tema do painel so tem accent/ok/err/warn, entao o menu traz o hex canonico); (2) /dashboard sem token cai no /chat pelo whoAmI() - a receita CDP teve que setar o token e NAVIGAR DE NOVO (reload recarregaria o chat); (3) sem owner_username no APIConfig, /auth/me volta role: user e o callback do papel nao roda (lateralAdmin/lateralFerramentas); (4) test_notifier.py falha 16x TAMBEM na arvore limpa (0de91ae) - pre-existente, nao e desta entrega; a base de coleta de hoje (6616) e igual nas duas arvores.",
-  "nao_feito": "Restart do runtime NAO feito: o server.py mudou (espelho CSS) e sem restart o dono ja ve a ORDEM nova (staticos) mas com o hover/cores antigas no painel - autorizacao dele pendente (regra 7.3). Pecas de video seguem pausadas ('nao mexa com os arquivos ainda').",
-  "registro": "CHANGELOG [1.49.32] 106a (sem bump), TODO nota 106a (§9), PENDENCIAS linha 13, iniciar/ATRIBUICOES.md, transcrições 24/12 §12 e 25/12 §1, txt.txt, Telegram.",
+  "nao_feito": "Pecas de video seguem pausadas (\"nao mexa com os arquivos ainda\").",
+  "registro": "CHANGELOG [1.49.32] 106a (sem bump), TODO nota 106a (§9), PENDENCIAS linha 13, iniciar/ATRIBUICOES.md, transcrições 24/12 §12 e 25/12 §1, txt.txt, Telegram. + pos-restart: CHANGELOG/TODO/PENDENCIAS atualizados para \"restart feito\" e Telegram de confirmacao.",
   "proximo": "Esperar autorizacao do dono para o restart (cores do painel); depois: fila - n9/13 ele aponta a proxima, n8 wizard/bibliotecas do Jellyfin sao dele, pecas de video pausadas."
  },
  "entrega_parte_administrativa_2026_12_24": {
@@ -9318,16 +9318,6 @@
  },
  "restarts_od_core": [
   {
-   "pid": 86668,
-   "commit": "ba110a8",
-   "branch": "master",
-   "iniciado_em": "2026-12-07T18:11:23-03:00",
-   "host": "nicky-server",
-   "modo": "all",
-   "usuario": "alex",
-   "motivo": "Correcoes do travamento de 07/12 (journal nao-UTF8, latencia no boot, heap do Gradle) e publicacao do APK 1.48.1+2091"
-  },
-  {
    "pid": 197160,
    "commit": "70168c0",
    "branch": "master",
@@ -9592,6 +9582,15 @@
    "commit": "8dbcc94",
    "branch": "master",
    "iniciado_em": "2026-12-24T09:52:21-03:00",
+   "host": "nicky-server",
+   "modo": "all",
+   "usuario": "alex"
+  },
+  {
+   "pid": 3858834,
+   "commit": "74bdd88",
+   "branch": "master",
+   "iniciado_em": "2026-12-25T14:16:00-03:00",
    "host": "nicky-server",
    "modo": "all",
    "usuario": "alex"
