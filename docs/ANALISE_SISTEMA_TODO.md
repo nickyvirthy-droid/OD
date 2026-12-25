@@ -1281,8 +1281,11 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       estendidas; Chrome CDP em servidor novo (HA real + sessão
       apagada): ordem relógio→tempo→saúde, pílula `pill ok / ONLINE /
       rgb(0,212,126)`, `33,8°` + `Chuva · 56% umidade`, 0 `style=`
-      (`dashboard-tempo.png`). **Restart do od-core pendente de
-      autorização** (heróis + stats no `server.py`).
+      (`dashboard-tempo.png`). **Restart do od-core AUTORIZADO pelo dono
+      (regra 7.3) e feito** — PID 3858834 → 3924561, journal limpo;
+      prova de produção na porta 8000: ordem relógio→tempo→saúde, pílula
+      ONLINE verde, `33,8°` + `Chuva · 56% umidade`, Saúde `Tudo verde |
+      37 checks · up` e KPI `37/37` (mortos antes), 0 `style=`.
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

@@ -58,9 +58,15 @@ credencial** e **card do tempo nos dois heróis**. Autor **OpenCode
   configurado + sessão emitida e apagada): ordem `[0,1,2]`, pílula
   `pill ok / ONLINE / rgb(0,212,126)`, **`33,8°` + `Chuva · 56%
   umidade`**, 0 `style=` — print `dashboard-tempo.png`.
-- **Atenção:** o `server.py` mudou de novo (heróis + stats) — **restart
-  do od-core pendente de autorização** (regra 7.3); sem restart a produção
-  continua com a pílula vermelha e sem card.
+- **Atenção resolvida no mesmo turno:** o `server.py` mudou (heróis +
+  stats) — **restart do od-core autorizado pelo dono (regra 7.3) e
+  feito**: PID 3858834 → 3924561, `NRestarts=0`, journal sem erro,
+  `/dashboard` 200 já com `odTempo`; **prova de produção** (Chrome na
+  porta 8000, sessão emitida e apagada): ordem relógio→tempo→saúde,
+  pílula `pill ok / ONLINE / rgb(0,212,126)`, **`33,8°` + `Chuva · 56%
+  umidade`**, Saúde **`Tudo verde | 37 checks · up`** e KPI **`37/37`**
+  (os dois mortos antes), 0 `style=` — `VEREDITO PRODUCAO 107a: TUDO OK`
+  (`dashboard-tempo-prod.png`).
 
 ## [1.49.32] — Menu do painel reordenado (Site, Admin, Painel no topo) e colorido — opção A do dono (sem bump) 🜄 (2026-12-25, 106ª parte)
 

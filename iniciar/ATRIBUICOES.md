@@ -67,9 +67,13 @@ listas), `docs/CHANGELOG.md` ([1.49.32] 107ª), `docs/ANALISE_SISTEMA_TODO.md`
 (`auditoria_cores_e_card_tempo_2026_12_25`), `iniciar/ATRIBUICOES.md`,
 transcrição (25/12 §2), `txt.txt`.
 
-**Estado:** entrega fechada; **restart do od-core pendente de autorização
-do dono** (`server.py` mudou — sem restart a produção continua com a
-pílula vermelha e sem card). Peças de vídeo seguem pausadas; nº 8
+**Estado:** entrega fechada; **restart do od-core AUTORIZADO pelo dono
+(regra 7.3) e feito no mesmo turno** — PID 3858834 → 3924561,
+`NRestarts=0`, journal limpo; prova de **produção** (Chrome na 8000,
+sessão emitida e apagada): ordem relógio→tempo→saúde, pílula **ONLINE
+verde**, **`33,8°` + `Chuva · 56% umidade`**, Saúde **`Tudo verde | 37
+checks · up`** e KPI **`37/37`** (os dois mortos antes), 0 `style=`
+(`dashboard-tempo-prod.png`). Peças de vídeo seguem pausadas; nº 8
 (wizard/bibliotecas do Jellyfin) e nº 9/13 seguem com ele.
 
 ---
