@@ -6,6 +6,63 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Menu do painel reordenado (Site, Admin, Painel no topo) e colorido — opção A do dono (sem bump) 🜄 (2026-12-25, 106ª parte)
+
+**Origem:** dono, na sequência da 105ª: redesenhar/reordenar o **menu
+adm** com as cores do sistema — primeira ordem dele *"Rádio primeiro, Site
+segundo"* e a **correção no mesmo turno**: *"quando falei radio primeiro,
+era o botão e não o link. coloque os tres principais no topo: Site, Admin e
+Painel"*. Estilo escolhido em A/B/C: **A — rótulo colorido** (rótulo na
+cor da paleta + hover no `-soft` da mesma cor). Autor **OpenCode (MiMo)**
+— só estáticos + CSS no espelho do painel, **sem bump**.
+
+- **Medido antes:** o menu nascia em três levas (`site/admin.js`:
+  `lateralMontar` base → `lateralAdmin` → `lateralFerramentas`) e a ordem
+  final era a da **ordem de montagem** (Painel, Chat, Site + admin +
+  ferramentas no fim); estilo único `--texto` com hover azul; **nenhuma
+  trava de ordem** (os testes só cobiam href).
+- **Entregue:** ordem canônica **`MENU_ORDEM`** = Site, Admin, Painel no
+  topo + resto A-Z (Caderno, Caixa, Chat, Cofre, Curadoria, CyberChef,
+  Homebox, Legado, Marketplace, Rádio) — o menu base já nasce ordenado e
+  quem entra depois (admin/ferramentas) é **posicionado**
+  (`lateralInserir`: `data-ordem` + `insertBefore`), não no fim. Estilo A:
+  **`CORES_MENU`** (13 rótulos → 8 cores da paleta; **magenta de fora** —
+  cor destrutiva) + classes **`.od-cor-*`** que sobem
+  `--od-cor`/`--od-cor-suave` no `<a>`; `.od-rot` pinta com
+  `var(--od-cor, inherit)` e o hover pinta o fundo `-soft` da MESMA cor
+  (+ `transition`); `--branco-soft` novo no `:root`. O **botão do player**
+  (o "Rádio primeiro" dele) já nasce acima dos links, entre a marca e o
+  menu — não mudou de lugar.
+- **Achados do caminho:** (1) as 3 páginas do painel **não carregam
+  `od.css`** — o CSS é o espelho `_FORMATO_ORION_CSS` (`server.py`), que
+  ganhou as MESMAS 8 classes com o hex canônico (o tema do painel só tem
+  accent/ok/err/warn); (2) `/dashboard` sem token cai no `/chat` pelo
+  `whoAmI()` — a receita CDP teve que setar o token e **navegar de novo**
+  (reload recarregaria o chat); (3) sem `owner_username` no `APIConfig`,
+  `/auth/me` volta `role: "user"` e o callback do papel não roda; (4)
+  `test_notifier.py` falha **16× também na árvore limpa** `0de91ae`
+  (`git stash`) — pré-existente, não é desta entrega.
+- **Prova:** guarda nova **`test_menu_adm_ordem_e_cores_sem_style_inline`**
+  (ordem item a item, mapa de cores sem magenta, 13 hrefs, 0 `.style.` no
+  trecho do menu, 8 classes no `od.css` E no espelho, hover/fundo); as 2
+  guardas de string exata do `.od-rot` (site e painel) viraram regex com
+  a cor incluída; **suíte completa 6579 passed / 24 skipped / 16 failed**
+  (286,73 s — as 16 só em `test_notifier`, idênticas na árvore limpa;
+  +1 verde = a guarda nova sobre a base de 6578); Chrome CDP em
+  `/dashboard` com **servidor novo em porta separada** (sessão emitida e
+  **apagada**): **13 itens na ordem exata**, cor computada de cada rótulo
+  (Site azul, Admin vermelho, Painel verde, Caderno branco, Caixa ciano,
+  Cofre verde, Curadoria/CyberChef roxo, Homebox ciano, Legado âmbar,
+  Marketplace/Rádio laranja), hover Site `rgba(0,136,255,.14)` e hover
+  Rádio `rgba(255,107,0,.12)`, **0 `style=`** nos links — print
+  `menu-dashboard.png`.
+- **Atenção:** o `server.py` mudou (espelho) — **o runtime precisa de
+  restart** para as cores pintarem no painel; sem restart o dono já vê a
+  **ordem nova** (estáticos) com o CSS antigo. Restart **não feito**:
+  autorização dele pendente (regra 7.3).
+- **nº 9/13 seguem abertos** (decisão **B** dele): falta ele apontar a
+  próxima página.
+
 ## [1.49.32] — Parte administrativa do site virou classes no `od.css`: 92 `style=` + JS limpo, guarda nova (sem bump) 🜄 (2026-12-24, 105ª parte)
 
 **Origem:** dono: *"a parte comum ja foi feita, falta a parte

@@ -1235,6 +1235,27 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `display:block`, `#qtBulk`/`#qtPlayer` `hidden`, listas/chips/pills
       corretos; marketplace *"0 plugin(s) no catálogo"* (vazio real) com o
       estado vazio por `hidden`. **Restart nenhum** (estáticos).
+      **25/12 (106ª) — Menu do painel reordenado + colorido (ordem dele:
+      *"Rádio primeiro"* = o **botão** do player, não o link; correção no
+      mesmo turno: *"coloque os tres principais no topo: Site, Admin e
+      Painel"*; estilo **A — rótulo colorido**):** ordem canônica
+      `MENU_ORDEM` (Site, Admin, Painel no topo + resto A-Z, até Rádio) e
+      `CORES_MENU` (13 rótulos → 8 cores da paleta, **magenta de fora**)
+      no `site/admin.js`, com inserção posicional `lateralInserir`
+      (`data-ordem` + `insertBefore`) porque o menu nasce em 3 levas;
+      `od.css` com as 8 classes `.od-cor-*` + `.od-rot` colorido + hover
+      no `-soft` da mesma cor + `--branco-soft`; o espelho do painel
+      (`_FORMATO_ORION_CSS` — as 3 páginas não carregam `od.css`)
+      recebeu as MESMAS classes em hex canônico. Guarda nova
+      **`test_menu_adm_ordem_e_cores_sem_style_inline`**; 2 guardas de
+      string exata do `.od-rot` viraram regex com a cor; **suíte 6579
+      passed / 24 skipped / 16 failed** (as 16 só em `test_notifier`,
+      idênticas na árvore limpa `0de91ae` — pré-existentes); Chrome CDP
+      em `/dashboard` (servidor novo em porta separada, sessão emitida e
+      apagada): 13 itens na ordem exata, cor computada de cada rótulo,
+      hovers corretos, 0 `style=` nos links. **Restart do runtime
+      pendente de autorização** (`server.py` mudou — sem restart a ordem
+      nova já aparece, as cores do painel ficam com o CSS antigo).
 
 - [x] **Reorganizar o site — "estou achando o site bem embaralhado"
       (dono, 11/12; comparação site × app entregue e ordem dele "Fases

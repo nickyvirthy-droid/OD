@@ -1041,6 +1041,7 @@ _FORMATO_ORION_CSS = """<style>
       font-size: .78rem; letter-spacing: .09em; text-transform: uppercase;
       text-decoration: none; border-bottom: 1px solid var(--border);
       white-space: nowrap; overflow: hidden;
+      transition: background .18s;
     }
     .od-lateral-links a .od-ico {
       flex: none; font-size: 1.05rem; letter-spacing: 0; line-height: 1;
@@ -1050,9 +1051,28 @@ _FORMATO_ORION_CSS = """<style>
       font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji",
         "Twemoji Mozilla", sans-serif;
     }
-    .od-lateral-links a .od-rot { overflow: hidden; text-overflow: ellipsis; }
+    .od-lateral-links a .od-rot {
+      overflow: hidden; text-overflow: ellipsis;
+      /* 25/12, opção A do dono (rótulo colorido): o RÓTULO fica na cor
+         da paleta do item (--od-cor sobe do <a>); sem a classe, herda o
+         que já herdava. Espelho do od.css do site. */
+      color: var(--od-cor, inherit);
+    }
     .od-lateral-links a:last-child { border-bottom: 0; }
-    .od-lateral-links a:hover { color: var(--accent); }
+    .od-lateral-links a:hover { color: var(--accent); background: var(--od-cor-suave, transparent); }
+    /* 25/12, ordem do dono + opção A: MESMAS classes do od.css do site
+       (rótulo na cor da paleta + hover no -soft da mesma cor). O tema do
+       painel só tem accent/ok/err/warn, então a paleta do menu entra
+       aqui com o hex canônico (conhecimento/cores_sistema.md). Magenta
+       ficou de fora: cor destrutiva, nenhum item do menu é. */
+    .od-lateral-links a.od-cor-laranja { --od-cor: #FF6B00; --od-cor-suave: rgba(255, 107, 0, .12); }
+    .od-lateral-links a.od-cor-azul { --od-cor: #0088FF; --od-cor-suave: rgba(0, 136, 255, .14); }
+    .od-lateral-links a.od-cor-vermelho { --od-cor: #FF0000; --od-cor-suave: rgba(255, 0, 0, .12); }
+    .od-lateral-links a.od-cor-branco { --od-cor: #F2F2F2; --od-cor-suave: rgba(242, 242, 242, .12); }
+    .od-lateral-links a.od-cor-ciano { --od-cor: #06B6D4; --od-cor-suave: rgba(6, 182, 212, .12); }
+    .od-lateral-links a.od-cor-verde { --od-cor: #00D47E; --od-cor-suave: rgba(0, 212, 126, .12); }
+    .od-lateral-links a.od-cor-roxo { --od-cor: #8B5CF6; --od-cor-suave: rgba(139, 92, 246, .12); }
+    .od-lateral-links a.od-cor-ambar { --od-cor: #FFB800; --od-cor-suave: rgba(255, 184, 0, .12); }
     /* Recolhida (pedido do dono 20/10 — "quando o menu retrai fica pedaços
        de palavras, seria melhor ícones"): a marca sai e os RÓTULOS saem
        junto — só oÍCONE centrado; o nome fica no title (hover) e no

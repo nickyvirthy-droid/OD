@@ -98,6 +98,7 @@
   --sombra-azul: rgba(0, 136, 255, .35);
   --azul-soft: rgba(0, 136, 255, .14);
   --azul-hover: #00A0FF;
+  --branco-soft: rgba(242, 242, 242, .12);   /* menu adm: item Branco (25/12) */
 
   /* Estados funcionais */
   --sucesso: #00D47E;            /* Verde Sistema (secundária oficial) */
@@ -269,6 +270,7 @@ nav .nav-spacer { margin-left: auto; }
     font-size: .78rem; letter-spacing: .09em; text-transform: uppercase;
     border-bottom: 1px solid var(--border);
     white-space: nowrap; overflow: hidden;
+    transition: background .18s;
   }
   .od-lateral-links a .od-ico {
     flex: none; font-size: 1.05rem; letter-spacing: 0; line-height: 1;
@@ -278,9 +280,28 @@ nav .nav-spacer { margin-left: auto; }
     font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji",
       "Twemoji Mozilla", sans-serif;
   }
-  .od-lateral-links a .od-rot { overflow: hidden; text-overflow: ellipsis; }
+  .od-lateral-links a .od-rot {
+    overflow: hidden; text-overflow: ellipsis;
+    /* 25/12, opção A do dono (rótulo colorido): o RÓTULO fica na cor da
+       paleta do item (--od-cor sobe do <a>); sem a classe, herda o que
+       já herdava (comportamento antigo intacto). */
+    color: var(--od-cor, inherit);
+  }
   .od-lateral-links a:last-child { border-bottom: 0; }
-  .od-lateral-links a:hover { color: var(--azul); }
+  .od-lateral-links a:hover { color: var(--azul); background: var(--od-cor-suave, transparent); }
+  /* 25/12, ordem do dono + opção A: cada item do menu na cor da SUA
+     paleta (conhecimento/cores_sistema.md) e hover com o fundo -soft da
+     MESMA cor. Magenta ficou de fora: é a cor destrutiva e nenhum item
+     do menu é destrutivo. O espelho do painel (_FORMATO_ORION_CSS em
+     integrations/api/server.py) traz as MESMAS classes. */
+  .od-lateral-links a.od-cor-laranja { --od-cor: var(--laranja); --od-cor-suave: var(--laranja-soft); }
+  .od-lateral-links a.od-cor-azul { --od-cor: var(--azul); --od-cor-suave: var(--azul-soft); }
+  .od-lateral-links a.od-cor-vermelho { --od-cor: var(--vermelho); --od-cor-suave: var(--erro-soft); }
+  .od-lateral-links a.od-cor-branco { --od-cor: var(--branco); --od-cor-suave: var(--branco-soft); }
+  .od-lateral-links a.od-cor-ciano { --od-cor: var(--ciano); --od-cor-suave: var(--ciano-soft); }
+  .od-lateral-links a.od-cor-verde { --od-cor: var(--verde); --od-cor-suave: var(--verde-soft); }
+  .od-lateral-links a.od-cor-roxo { --od-cor: var(--roxo); --od-cor-suave: var(--roxo-soft); }
+  .od-lateral-links a.od-cor-ambar { --od-cor: var(--ambar); --od-cor-suave: var(--ambar-soft); }
   .od-lateral-links a.cta {
     margin-top: 10px; background: var(--azul); color: var(--bg);
     border-radius: 5px; justify-content: center; font-weight: 600;

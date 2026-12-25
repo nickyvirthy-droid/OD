@@ -376,3 +376,31 @@ esta transcrição, `txt.txt`, Telegram.
 
 **Estado:** entrega fechada; **nº 9/13 seguem abertos** (decisão **B** —
 ele aponta a próxima). Restart nenhum (estáticos).
+
+## §12 — Ordem do dono: menu adm do painel (ordem + cores) e opção A (18h10)
+
+**Pedido do dono (logo após a 105ª):** redesenhar/reordenar o **menu adm**
+do painel com as cores do sistema — primeira ordem: *"Rádio primeiro, Site
+segundo, o resto em A-Z"*. Autor: **OpenCode (MiMo)**.
+
+**Medição:** o menu nasce em **três levas** no `site/admin.js` —
+`lateralMontar` (base: Painel, Chat, Site; sempre),
+`lateralAdmin` (Homebox, Curadoria, Legado, Marketplace, Admin; só com o
+papel) e `lateralFerramentas` (Caderno, CyberChef, Caixa, Cofre, Rádio;
+só com o papel) — a ordem final era a da **ordem de montagem**, com as
+ferramentas sempre no fim. Estilo único `--texto` + hover azul. **Nenhuma
+trava de ordem** (os testes só cobiam href) → reordenar é seguro com
+guarda nova. As 3 páginas do painel **não carregam `od.css`**: o CSS é o
+espelho `_FORMATO_ORION_CSS` no `server.py`.
+
+**Mapeamento de cores proposto (A/B/C):** Rádio=Laranja, Site=Azul,
+Admin=Vermelho, Caderno=Branco, Caixa=Ciano, Chat=Azul, Cofre=Verde,
+Curadoria=Roxo, CyberChef=Roxo, Homebox=Ciano, Legado=Âmbar,
+Marketplace=Laranja, Painel=Verde; **Magenta excluída** (semântica =
+destrutiva, `conhecimento/cores_sistema.md` — nenhum item qualifica).
+
+**Decisão do dono: opção A — "Rótulo colorido"** (rótulo de cada item na
+cor da sua paleta + hover com fundo `-soft` da mesma cor).
+
+**Estado:** medição fechada, opção A escolhida — implementação no turno
+seguinte (25/12).

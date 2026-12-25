@@ -1362,6 +1362,66 @@ class TestMenuLateralOrion:
             # globais de qualquer folha e viraria faixa por cima da página
             # (defeito real de 20/10, prevenido no JS que a página carrega)
 
+    def test_menu_adm_ordem_e_cores_sem_style_inline(self) -> None:
+        """25/12 (106ª parte): ordem do dono — os TRÊS principais no topo
+        (Site, Admin, Painel) e o resto em A-Z. A correção do mesmo dia:
+        *"quando falei Rádio primeiro era o botão"* — o BOTÃO do player
+        (já nasce acima dos links, entre a marca e o menu), não o link da
+        ferramenta. Opção A escolhida por ele: rótulo na cor da paleta do
+        item + hover no -soft da MESMA cor. O menu nasce em três levas
+        (base sempre; admin e ferramentas só com o papel), então a ordem
+        canônica vive em MENU_ORDEM e cada item novo entra POSICIONADO
+        (data-ordem via lateralInserir), não no fim. Trava: a ordem, o
+        mapa de cores (sem magenta — cor destrutiva), as classes no od.css
+        E no espelho do painel (_FORMATO_ORION_CSS), e o menu SEM style
+        inline."""
+        import re
+        raiz = self._raiz()
+        js = (raiz / "site" / "admin.js").read_text(encoding="utf-8")
+        # a ordem canônica, item a item (Site, Admin, Painel no topo)
+        m = re.search(r"var MENU_ORDEM = \[(.*?)\];", js, re.S)
+        assert m, "MENU_ORDEM sumiu do admin.js"
+        ordem = re.findall(r'"([^"]+)"', m.group(1))
+        assert ordem == [
+            "Site", "Admin", "Painel", "Caderno", "Caixa", "Chat", "Cofre",
+            "Curadoria", "CyberChef", "Homebox", "Legado", "Marketplace",
+            "Rádio"], ordem
+        # o mapa de cores cobre EXATAMENTE a ordem — e sem magenta
+        m2 = re.search(r"var CORES_MENU = \{(.*?)\};", js, re.S)
+        assert m2, "CORES_MENU sumiu do admin.js"
+        cores = dict(re.findall(r'"([^"]+)":\s*"([^"]+)"', m2.group(1)))
+        assert cores == {
+            "Rádio": "laranja", "Site": "azul", "Admin": "vermelho",
+            "Caderno": "branco", "Caixa": "ciano", "Chat": "azul",
+            "Cofre": "verde", "Curadoria": "roxo", "CyberChef": "roxo",
+            "Homebox": "ciano", "Legado": "ambar", "Marketplace": "laranja",
+            "Painel": "verde"}, cores
+        assert "magenta" not in cores.values()
+        # as 13 âncoras continuam no arquivo (reordenar não remove item)
+        for href in ("/dashboard", "/chat", "/site", "/homebox",
+                     "/radio-curadoria", "/legado", "/marketplace", "/admin",
+                     "/f/caderno/", "/f/cyberchef/", "/f/caixa/", "/f/cofre/",
+                     "nicky-server.tail1b1f51.ts.net:8446"):
+            assert href in js, href
+        # o menu entra posicionado (lateralInserir/data-ordem) e SEM
+        # style inline — topoBotao (fora do trecho) pode usar o seu
+        inicio = js.index("function lateralMontar")
+        fim = js.index("function topoBotao")
+        trecho = js[inicio:fim]
+        assert "lateralInserir" in trecho and "data-ordem" in trecho
+        assert ".style." not in trecho, "menu adm ganhou style inline"
+        # rótulo colorido: MESMAS classes no od.css e no espelho do painel
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        from integrations.api.server import _FORMATO_ORION_CSS
+        for cor in ("laranja", "azul", "vermelho", "branco", "ciano",
+                    "verde", "roxo", "ambar"):
+            assert f"a.od-cor-{cor}" in css, cor
+            assert f"a.od-cor-{cor}" in _FORMATO_ORION_CSS, cor
+        assert "--branco-soft" in css   # só o od.css tem :root
+        for fonte in (css, _FORMATO_ORION_CSS):
+            assert "color: var(--od-cor, inherit)" in fonte
+            assert "background: var(--od-cor-suave, transparent)" in fonte
+
     def test_js_do_site_compila_com_a_barra(self) -> None:
         import shutil as _shutil
         import subprocess as _subprocess
@@ -2413,7 +2473,13 @@ class TestIconesDoMenuLateral:
         # família de emoji explícita no ícone (sem ela, máquina sem
         # fonte de emoji vira quadradinho — prova da casa em 20/10)
         assert '"Segoe UI Emoji"' in css and '"Noto Color Emoji"' in css
-        assert ".od-lateral-links a .od-rot { overflow: hidden; text-overflow: ellipsis; }" in css
+        rot_site = re.search(
+            r"\.od-lateral-links a \.od-rot \{([^}]*)\}", css)
+        assert rot_site and "overflow: hidden" in rot_site.group(1)
+        assert "text-overflow: ellipsis" in rot_site.group(1)
+        # 25/12 (opção A): o rótulo fica na cor da paleta do item — sem
+        # a classe od-cor-*, herda o de sempre (menu do site não pinta)
+        assert "color: var(--od-cor, inherit)" in rot_site.group(1)
         bloco = re.search(
             r"html\.od-lateral-recolhido \.od-lateral-links a \{([^}]*)\}",
             css)
@@ -2436,7 +2502,13 @@ class TestIconesDoMenuLateral:
         assert ".od-lateral-links a .od-ico" in _FORMATO_ORION_CSS
         assert '"Segoe UI Emoji"' in _FORMATO_ORION_CSS
         assert '"Noto Color Emoji"' in _FORMATO_ORION_CSS
-        assert ".od-lateral-links a .od-rot { overflow: hidden; text-overflow: ellipsis; }" in _FORMATO_ORION_CSS
+        rot = re.search(
+            r"\.od-lateral-links a \.od-rot \{([^}]*)\}",
+            _FORMATO_ORION_CSS)
+        assert rot and "overflow: hidden" in rot.group(1)
+        assert "text-overflow: ellipsis" in rot.group(1)
+        # 25/12 (opção A): o rótulo fica na cor da paleta do item
+        assert "color: var(--od-cor, inherit)" in rot.group(1)
         fb = re.search(
             r"html\.od-lateral-recolhido \.od-lateral-links a \{([^}]*)\}",
             _FORMATO_ORION_CSS)

@@ -144,12 +144,56 @@
       if (d && d.role === "admin") { lateralAdmin(); lateralFerramentas(); }
     });
   }
+  // 25/12, ordem do dono (correção no mesmo dia: quando ele disse
+  // "Rádio primeiro" era o BOTÃO do player — que já nasce acima dos
+  // links, entre a marca e o menu —, não o link da ferramenta): os TRÊS
+  // principais no topo (Site, Admin, Painel) e o resto em A-Z. Como o
+  // menu nasce em três levas (base sempre; admin e ferramentas só com
+  // o papel), quem entra depois é posicionado por data-ordem
+  // (lateralInserir), sem redesenhar o que já está na tela.
+  var MENU_ORDEM = ["Site", "Admin", "Painel", "Caderno", "Caixa", "Chat",
+    "Cofre", "Curadoria", "CyberChef", "Homebox", "Legado", "Marketplace",
+    "Rádio"];
+  // Opção A do dono (25/12): rótulo na cor da sua paleta + hover no
+  // -soft da MESMA cor (od.css e o espelho do painel). Magenta ficou de
+  // fora: é a cor destrutiva (conhecimento/cores_sistema.md) e nada no
+  // menu é destrutivo.
+  var CORES_MENU = {
+    "Rádio": "laranja", "Site": "azul", "Admin": "vermelho",
+    "Caderno": "branco", "Caixa": "ciano", "Chat": "azul",
+    "Cofre": "verde", "Curadoria": "roxo", "CyberChef": "roxo",
+    "Homebox": "ciano", "Legado": "ambar", "Marketplace": "laranja",
+    "Painel": "verde"
+  };
+  function odCorDe(rot) { return "od-cor-" + (CORES_MENU[rot] || "azul"); }
+  function odOrdemDe(rot) { return MENU_ORDEM.indexOf(rot); }
+  // Insere o link no LUGAR certo da ordem canônica: antes do primeiro
+  // item de rank maior; sem rank maior, vai para o fim. O rank viaja em
+  // data-ordem — o atributo sobrevive ao innerHTML do menu base (a
+  // propriedade JS não sobreviveria).
+  function lateralInserir(links, a, rot) {
+    a.className = odCorDe(rot);
+    a.setAttribute("data-ordem", String(odOrdemDe(rot)));
+    var ordem = odOrdemDe(rot);
+    for (var i = 0; i < links.children.length; i++) {
+      // rank ausente compara falso (NaN) — o item fica onde está.
+      if (parseInt(links.children[i].getAttribute("data-ordem"), 10) > ordem) {
+        links.insertBefore(a, links.children[i]);
+        return;
+      }
+    }
+    links.appendChild(a);
+  }
+
   function lateralMontar() {
     if (document.getElementById("odLateral")) return;  // idempotente
     var itens = [
+      // Já na ordem canônica (Site, Painel, Chat): o menu base nasce
+      // por string, então ele já vem ordenado — para quem não é admin
+      // não há Admin para posicionar no topo depois.
+      { href: "/site", rot: "Site", ico: "🌐" },
       { href: "/dashboard", rot: "Painel", ico: "🖥️" },
-      { href: "/chat", rot: "Chat", ico: "💬" },
-      { href: "/site", rot: "Site", ico: "🌐" }
+      { href: "/chat", rot: "Chat", ico: "💬" }
     ];
     var aside = document.createElement("aside");
     aside.id = "odLateral";
@@ -163,7 +207,9 @@
     var html = marca;
     for (var i = 0; i < itens.length; i++) {
       // title primeiro: recolhido, o rótulo some e o hover mostra o nome.
-      html += '<a href="' + itens[i].href + '" title="' + itens[i].rot + '">' +
+      html += '<a href="' + itens[i].href + '" title="' + itens[i].rot + '"' +
+        ' class="' + odCorDe(itens[i].rot) + '"' +
+        ' data-ordem="' + odOrdemDe(itens[i].rot) + '">' +
         '<span class="od-ico" aria-hidden="true">' + itens[i].ico + "</span>" +
         '<span class="od-rot">' + itens[i].rot + "</span></a>";
     }
@@ -209,7 +255,7 @@
       a.setAttribute("title", it.title);
       a.innerHTML = '<span class="od-ico" aria-hidden="true">' + it.ico + '</span>' +
         '<span class="od-rot">' + it.rot + '</span>';
-      links.appendChild(a);
+      lateralInserir(links, a, it.rot);
     }
   }
 
@@ -253,7 +299,7 @@
       a.setAttribute("title", fs[i].rot);
       a.innerHTML = '<span class="od-ico" aria-hidden="true">' + fs[i].ico +
         '</span><span class="od-rot">' + fs[i].rot + "</span>";
-      links.appendChild(a);
+      lateralInserir(links, a, fs[i].rot);
     }
   }
 

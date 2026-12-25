@@ -9,6 +9,60 @@
 
 ---
 
+## 25/12/2026 (14h30) — menu do painel reordenado + colorido (106ª parte)
+
+**Autor:** OpenCode (MiMo). Pedido do dono: redesenhar/reordenar o **menu
+adm** do painel com as cores do sistema — primeira ordem *"Rádio primeiro,
+Site segundo"* e **correção no mesmo turno**: *"quando falei radio primeiro,
+era o botão e não o link. coloque os tres principais no topo: Site, Admin e
+Painel"*. Estilo escolhido em A/B/C: **A — rótulo colorido**.
+
+**Feito:**
+- `site/admin.js`: ordem canônica **`MENU_ORDEM`** (Site, Admin, Painel no
+  topo + resto A-Z: Caderno, Caixa, Chat, Cofre, Curadoria, CyberChef,
+  Homebox, Legado, Marketplace, Rádio) e **`CORES_MENU`** (13 rótulos → 8
+  cores da paleta; **magenta de fora** — cor destrutiva); inserção
+  posicional **`lateralInserir`** (`data-ordem` + `insertBefore`) — o
+  menu nasce em 3 levas (base/admin/ferramentas) e cada item novo entra
+  no lugar certo, não no fim; a base já nasce ordenada (Site, Painel,
+  Chat); **0 `.style.`** no trecho do menu.
+- `site/od.css`: 8 classes **`.od-cor-*`** (sobem
+  `--od-cor`/`--od-cor-suave`), `.od-rot` com `color: var(--od-cor,
+  inherit)`, hover com `background: var(--od-cor-suave, transparent)` +
+  `transition`; `--branco-soft` novo no `:root`.
+- `integrations/api/server.py`: **`_FORMATO_ORION_CSS`** (espelho do
+  painel — as 3 páginas não carregam `od.css`) com as MESMAS 8 classes
+  em hex canônico + as mesmas regras de rótulo/hover.
+- O **botão do player** (o "Rádio primeiro" do dono) já nasce acima dos
+  links, entre a marca e o menu — não mudou de lugar.
+
+**Prova:** guarda nova `test_menu_adm_ordem_e_cores_sem_style_inline`;
+2 guardas de string exata do `.od-rot` (site e painel) viraram regex com
+a cor; **suíte completa 6579 passed / 24 skipped / 16 failed** (as 16 só
+em `test_notifier`, idênticas na árvore limpa `0de91ae` — pré-existentes);
+Chrome CDP em `/dashboard` com servidor novo em porta separada (sessão
+emitida e apagada): **13 itens na ordem exata**, cor computada de cada
+rótulo, hover Site `rgba(0,136,255,.14)` e hover Rádio
+`rgba(255,107,0,.12)`, **0 `style=`** nos links (`menu-dashboard.png`).
+
+**Achados:** painel não carrega `od.css` (espelho no Python); `/dashboard`
+sem token cai no `/chat` pelo `whoAmI()` (receita teve que navegar de
+novo, não reload); sem `owner_username` no `APIConfig` o `/auth/me` volta
+`role: "user"` e o callback do papel não roda.
+
+**Modificados:** `site/admin.js`, `site/od.css`,
+`integrations/api/server.py`, `tests/test_api.py`, `docs/CHANGELOG.md`
+([1.49.32] 106ª), `docs/ANALISE_SISTEMA_TODO.md` (§9),
+`docs/PENDENCIAS.md` (linha 13), `iniciar/session.json`
+(`entrega_menu_adm_2026_12_25`), `iniciar/ATRIBUICOES.md`, transcrições
+(24/12 §12 e 25/12 §1), `txt.txt`.
+
+**Estado:** entrega fechada; **restart do runtime pendente de autorização
+do dono** (`server.py` mudou — sem restart a ordem nova já aparece nos
+estáticos, mas as cores do painel ficam com o CSS antigo). Peças de vídeo
+seguem pausadas; nº 8 (wizard/bibliotecas do Jellyfin) e nº 9/13 seguem
+com ele.
+
 ## 24/12/2026 (17h45) — nº 9/13: parte ADMINISTRATIVA entregue (105ª parte)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"a parte comum ja foi feita,
