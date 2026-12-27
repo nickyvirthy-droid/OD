@@ -9,6 +9,30 @@
 
 ---
 
+## 27/12/2026 (09h00) — Retomada "leia iniciar": estado verde e backup diário na HD Arquivos
+
+**Autor:** Freebuff (Buffy). Pedido do dono: *"leia iniciar"* (regra 3).
+Sem mudança de código — leitura, medição e registro.
+
+- **Estado medido:** versão **1.49.32**, **HEAD == `origin/master` ==
+  `1159ddd`**, árvore **limpa**; `od-core`, `od-llm`,
+  `od-migracao-temp` e `od-vigia-do-pi` **active**, **0 units failed**;
+  `/health` (X-API-Key) **200, `ok:true`, `status:up`**; principal **60%**
+  (90G livres), **Arquivos 47%** (463G livres); `/home/alex/analise`
+  **vazia**; `docs/PENDENCIAS.md` → **9 abertas**; `txt.txt` sem pedido
+  novo.
+- **Tarefa do checkpoint anterior FECHADA:** o primeiro backup diário
+  após o redirecionamento gravou em
+  `/home/alex/Arquivos/backups/auto/od-2026-12-27_0304.tar.gz`
+  (**157 MB, 03:04 de 27/12**), lista do tar conferida; `auto-capturas/`
+  vazio até o semanal (03/01).
+- **Arquivos:** `iniciar/session.json` (`retomada_2026_12_27`),
+  `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (novo).
+- **Estado:** pronto; próximo passo só com ordem do dono (regra 26).
+
+---
+
 ## 25/12/2026 (15h10) — auditoria de cores do /dashboard + card do tempo (107ª parte)
 
 **Autor:** OpenCode (MiMo). Pedido do dono: *"vamos para a primeira pagina

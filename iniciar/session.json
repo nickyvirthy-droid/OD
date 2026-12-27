@@ -1,4 +1,13 @@
 {
+ "retomada_2026_12_27": {
+  "updated_at": "2026-12-27T09:00-03:00",
+  "autor": "Freebuff (Buffy)",
+  "pedido": "Dono: 'leia iniciar' (regra 3) - retomada pelo checkpoint, sem pedido de mudanca.",
+  "estado_medido": "Versao 1.49.32; HEAD == origin/master == 1159ddd (ultimo = fechamento de 26/12), arvore LIMPA. od-core, od-llm, od-migracao-temp e od-vigia-do-pi active; 0 units failed; /health (X-API-Key) 200, ok=true, status=up. HD principal 60% (90G livres), Arquivos 47% (463G livres); Midia montada em /home/alex/Midia. /home/alex/analise VAZIA (regra 22). docs/PENDENCIAS.md: 9 abertas. txt.txt sem pedido novo (ultima linha = backups de 26/12 22h20).",
+  "proximo_passo_do_checkpoint_CONFIRMADO": "O primeiro backup automatico diario depois do redirecionamento gravou na HD Arquivos: /home/alex/Arquivos/backups/auto/od-2026-12-27_0304.tar.gz (157 MB, 03:04 de 27/12) - tarefa do checkpoint anterior FECHADA. Conteudo do tar conferido (lista abre: .env, data/...). auto-capturas/ segue vazio ate o semanal de domingo 04:00 (proximo 03/01).",
+  "registro": "iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md",
+  "proximo": "Fila por ordem do dono: n 9/13 (ele aponta a proxima pagina do site), n 8 (wizard + bibliotecas do Jellyfin sao dele), n 7 (mapa nativo no fim + pedacos esperando A/B/C), fim da fila: n 5 WhatsApp (senha do Facebook), 18 Kaggle, 19 versao 14, 20 estacao, 21 velocidade. HD externa: copiar /home/alex/Arquivos/para_hd_externa quando o dono plugar."
+ },
  "fechamento_sessao_2026_12_26": {
   "updated_at": "2026-12-26T22:25-03:00",
   "autor": "Freebuff (Buffy)",
