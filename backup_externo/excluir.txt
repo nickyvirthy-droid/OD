@@ -18,3 +18,9 @@ __pycache__
 captures
 *.pyc
 *.pyo
+# 26/12: backups automaticos (diario e capturas) passaram a viver na HD
+# Arquivos (symlinks em backups/auto e backups/auto-capturas). O rsync nao
+# segue/cria esses links no NTFS e o verificador ja ignora symlinks; o envio
+# para HD externa e manual pela pasta Arquivos/para_hd_externa.
+auto
+auto-capturas

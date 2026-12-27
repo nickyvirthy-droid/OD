@@ -1,4 +1,13 @@
 {
+ "backups_automaticos_para_hd_arquivos_2026_12_26": {
+  "updated_at": "2026-12-26T22:20-03:00",
+  "autor": "Freebuff (Buffy)",
+  "pedido": "Dono (followup): redirecionar os proximos backups automaticos (diario e capturas) para a HD Arquivos, como foi feito no snapshot do OpenCode.",
+  "feito": "Pastas /home/alex/OmegaDrakon/backups/auto e backups/auto-capturas (vazias desde a limpeza de hoje) movidas para /home/alex/Arquivos/backups/ (permissao 700) com symlinks nos caminhos originais. O od-core usa caminhos relativos (WorkingDirectory=/home/alex/OmegaDrakon; RAIZ_PADRAO=backups/auto em core/backup.py; offsite le raiz/backups/auto em core/offsite.py) e resolve pelo symlink sem restart. Guardrail de espaco livre passa a medir a HD Arquivos (463G livres). backup_externo/excluir.txt ganhou 'auto' e 'auto-capturas' (os symlinks nao devem ir para o NTFS da HD externa; o verificador ja ignora symlink).",
+  "prova": "symlinks: backups/auto -> /home/alex/Arquivos/backups/auto e backups/auto-capturas -> /home/alex/Arquivos/backups/auto-capturas; escrita pelo caminho relativo do servico (cd /home/alex/OmegaDrakon; echo teste > backups/auto/.teste) apareceu em /home/alex/Arquivos/backups/auto (e apagada); perms 700; od-core active; df Arquivos 463G livres. Testes: tests/test_backup.py + tests/test_offsite.py = 113 passed; tests/test_verificar_backup_externo.py = 20 passed.",
+  "nao_feito": "Nao reiniciado servico (nao precisa: resolucao pelo symlink). Nenhum teste de gravacao real de backup fora do horario (diario 03:00, capturas semanal 04:00) - a proxima rodada gravara na HD Arquivos.",
+  "proximo": "Conferir sexta 27/12 03:00 o primeiro diario em /home/alex/Arquivos/backups/auto. HD externa: copiar Arquivos/para_hd_externa."
+ },
  "execucao_transferencias_hd_principal_2026_12_26": {
   "updated_at": "2026-12-26T22:05-03:00",
   "autor": "Freebuff (Buffy)",

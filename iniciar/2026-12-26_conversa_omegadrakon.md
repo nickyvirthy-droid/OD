@@ -27,3 +27,15 @@
 **Prova:** `df` antes: `/` 198G usados / 23G livres (90%), Arquivos 357G usados (42%). Depois: `/` 131G usados / **90G livres (60%)**, Arquivos 407G usados / 463G livres (47%) = **~67G liberados** na principal. `od-core` e `od-llm` active; `/health` 401 sem chave (normal); `/var/backups/od-midia` removido; `/tmp/site_backup_reorg` ausente; caches 4K; `para_hd_externa` = backups_auto 2,1G + backups_auto-capturas 4,6G + od-midia-2026-12-07 4,4G + LEIA-ME.
 
 **Registro:** `iniciar/session.json` (`execucao_transferencias_hd_principal_2026_12_26`), esta transcrição, `txt.txt`, Telegram.
+
+## §2 — Backups automáticos redirecionados para a HD Arquivos (Freebuff/Buffy, 22h20)
+
+**Pedido (followup):** *"Redirecione os próximos backups automáticos (diário e capturas) para a HD Arquivos, como foi feito no snapshot do OpenCode."*
+
+**Feito:** as pastas `backups/auto` e `backups/auto-capturas` (vazias desde a limpeza de §1) foram movidas para `/home/alex/Arquivos/backups/` (permissão 700) e viraram **symlinks** nos caminhos originais. O od-core usa caminhos relativos (`WorkingDirectory=/home/alex/OmegaDrakon`, `RAIZ_PADRAO = backups/auto` em `core/backup.py`, `raiz/backups/auto` no `core/offsite.py`) e resolve pelo symlink **sem restart**. O guardrail de espaço livre passa a medir a HD Arquivos (463G livres). `backup_externo/excluir.txt` ganhou `auto` e `auto-capturas`: os symlinks não devem ir para o NTFS da HD externa (o verificador já ignora symlinks; o envio para a HD externa é manual por `Arquivos/para_hd_externa`).
+
+**Prova:** `backups/auto -> /home/alex/Arquivos/backups/auto` e `backups/auto-capturas -> /home/alex/Arquivos/backups/auto-capturas`; escrita pelo caminho relativo do serviço (`cd /home/alex/OmegaDrakon; echo teste > backups/auto/.teste`) apareceu em `/home/alex/Arquivos/backups/auto` (arquivo apagado em seguida); permissões 700; `od-core` active; `df` Arquivos 463G livres. Testes: `tests/test_backup.py` + `tests/test_offsite.py` = 113 passed; `tests/test_verificar_backup_externo.py` = 20 passed.
+
+**Não feito:** nenhum backup real foi disparado fora do horário (diário 03:00, capturas semanal 04:00) — a próxima rodada gravará na HD Arquivos. Confirmar o primeiro diário em 27/12 03:00 em `/home/alex/Arquivos/backups/auto`.
+
+**Registro:** `iniciar/session.json` (`backups_automaticos_para_hd_arquivos_2026_12_26`), esta transcrição, `txt.txt`, Telegram.
