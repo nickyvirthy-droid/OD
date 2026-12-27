@@ -164,3 +164,21 @@ abrem em outra aba; os outros 8 seguem na mesma aba. Guarda em
 **Registro:** `docs/CHANGELOG.md` (114ª), `iniciar/session.json`
 (`menu_cofre_nova_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
 transcrição, `txt.txt`, Telegram.
+
+## §9 — CyberChef também em outra aba; avaliação dos 13 links concluída (Freebuff/Buffy, 04h55)
+
+**Decisão do dono (avaliado um por vez):** *"Sim, CyberChef em outra aba"*.
+
+**Feito:** `site/admin.js` — `NOVA_ABA = { "Caderno": true, "Caixa": true,
+"Cofre": true, "CyberChef": true, "Homebox": true, "Rádio": true }`.
+
+**Resultado final (13 links do menu do painel):**
+- **outra aba (6):** Caderno, Caixa, Cofre, CyberChef, Homebox, Rádio.
+- **mesma aba (7):** Site, Admin, Painel, Chat, Curadoria, Legado, Marketplace.
+
+**Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+`node --check site/admin.js` ok. Sem bump, sem restart (estático).
+
+**Registro:** `docs/CHANGELOG.md` (115ª), `iniciar/session.json`
+(`menu_cyberchef_nova_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram. Avaliação encerrada.

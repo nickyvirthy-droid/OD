@@ -1,4 +1,13 @@
 {
+  "menu_cyberchef_nova_aba_2026_12_27": {
+    "updated_at": "2026-12-27T04:55-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono escolheu 'Sim, CyberChef em outra aba' na avaliacao um por vez.",
+    "feito": "site/admin.js: NOVA_ABA = {Caderno: true, Caixa: true, Cofre: true, CyberChef: true, Homebox: true, Radio: true}. Resultado final da avaliacao dos 13 links do menu do painel: outra aba = Caderno, Caixa, Cofre, CyberChef, Homebox, Radio (6); mesma aba = Site, Admin, Painel, Chat, Curadoria, Legado, Marketplace (7). tests/test_api.py: guarda do mapa NOVA_ABA exato.",
+    "prova": "tests/test_api.py -k 'menu or Menu' = 27 passed; node --check site/admin.js ok.",
+    "registro": "docs/CHANGELOG.md [1.49.32] 115a (sem bump), iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md §9, txt.txt, Telegram.",
+    "proximo": "Avaliacao dos links do menu encerrada (dono aprovou um por vez). Retomar a fila por ordem do dono: n 9/13, n 8, n 7, fim: n 5, 18, 19, 20, 21."
+  },
   "menu_cofre_nova_aba_2026_12_27": {
     "updated_at": "2026-12-27T04:50-03:00",
     "autor": "Freebuff (Buffy)",

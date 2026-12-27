@@ -254,9 +254,9 @@
 
   // 27/12 (avaliado UM POR VEZ com o dono): só estes links do menu abrem
   // em OUTRA ABA; todos os demais seguem na mesma aba. Cada item entra
-  // aqui só depois de aprovado pelo dono (Caderno, Caixa, Cofre, Homebox e
-  // Rádio).
-  var NOVA_ABA = { "Caderno": true, "Caixa": true, "Cofre": true, "Homebox": true, "Rádio": true };
+  // aqui só depois de aprovado pelo dono (Caderno, Caixa, Cofre, CyberChef,
+  // Homebox e Rádio).
+  var NOVA_ABA = { "Caderno": true, "Caixa": true, "Cofre": true, "CyberChef": true, "Homebox": true, "Rádio": true };
   function abrirEmOutraAba(a, rot) {
     if (!NOVA_ABA[rot]) return;
     a.setAttribute("target", "_blank");

@@ -6,6 +6,22 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Menu do painel: CyberChef também em outra aba; avaliação dos 13 links concluída (sem bump) (2026-12-27, 115ª parte)
+
+**Origem:** dono escolheu *"Sim, CyberChef em outra aba"* na avaliação um
+por vez. Autor **Freebuff (Buffy)**.
+
+- **Mudança:** `site/admin.js` — `NOVA_ABA = { "Caderno": true, "Caixa":
+  true, "Cofre": true, "CyberChef": true, "Homebox": true, "Rádio": true }`.
+- **Resultado da avaliação um por vez (13 links do menu do painel):**
+  **outra aba** = Caderno, Caixa, Cofre, CyberChef, Homebox, Rádio (6);
+  **mesma aba** = Site, Admin, Painel, Chat, Curadoria, Legado,
+  Marketplace (7).
+- **Guarda:** `tests/test_api.py` — mapa `NOVA_ABA` exato no teste do menu.
+- **Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+  `node --check site/admin.js` ok.
+- **Não feito:** sem bump, sem restart (estático). Avaliação encerrada.
+
 ## [1.49.32] — Menu do painel: Cofre também em outra aba (`NOVA_ABA`) (sem bump) (2026-12-27, 114ª parte)
 
 **Origem:** dono escolheu *"Sim, Cofre em outra aba"* na avaliação um por

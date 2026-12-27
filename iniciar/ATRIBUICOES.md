@@ -9,6 +9,29 @@
 
 ---
 
+## 27/12/2026 (04h55) — Menu do painel: CyberChef também em outra aba; avaliação concluída (115ª parte)
+
+**Autor:** Freebuff (Buffy). Pedido do dono: escolheu *"Sim, CyberChef em
+outra aba"* na avaliação um por vez.
+
+- **Feito:** `site/admin.js` — `NOVA_ABA = { "Caderno": true, "Caixa": true,
+  "Cofre": true, "CyberChef": true, "Homebox": true, "Rádio": true }`.
+- **Resultado da avaliação um por vez (13 links do menu do painel):**
+  **outra aba** = Caderno, Caixa, Cofre, CyberChef, Homebox, Rádio (6);
+  **mesma aba** = Site, Admin, Painel, Chat, Curadoria, Legado,
+  Marketplace (7).
+- **Guarda:** `tests/test_api.py` — mapa `NOVA_ABA` exato no teste do menu.
+- **Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+  `node --check site/admin.js` ok.
+- **Arquivos:** `site/admin.js`, `tests/test_api.py`, `docs/CHANGELOG.md`
+  (115ª, sem bump), `iniciar/session.json` (`menu_cyberchef_nova_aba_2026_12_27`),
+  `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (§9), `txt.txt`.
+- **Estado:** entregue e validada; sem bump, sem restart. Avaliação
+  encerrada; volta a fila por ordem do dono.
+
+---
+
 ## 27/12/2026 (04h50) — Menu do painel: Cofre também em outra aba (114ª parte)
 
 **Autor:** Freebuff (Buffy). Pedido do dono: escolheu *"Sim, Cofre em outra
