@@ -168,6 +168,7 @@
       span.className = "pill cr-pill";
       span.textContent = (p.artista || "?") + " — " + (p.titulo || "?") + " ";
       var b = document.createElement("button");
+      b.className = "cr-pill-x";
       b.textContent = "✕";
       b.title = tituloBotao;
       b.addEventListener("click", function () { crRemover(p, rota); });
@@ -209,7 +210,7 @@
       cur.title = m.curiosidade || "Esta faixa está sem curiosidade";
       cur.addEventListener("click", function () { crCuriosidade(m); });
       var b = document.createElement("button");
-      b.className = "btn";
+      b.className = "btn danger";
       b.type = "button";
       b.textContent = "🚫 Excluir";
       b.addEventListener("click", function () { crExcluir(m); });
@@ -263,7 +264,7 @@
       ok.textContent = "✓ Permitir";
       ok.addEventListener("click", function () { crDecidir(i, true); });
       var nao = document.createElement("button");
-      nao.className = "btn";
+      nao.className = "btn danger";
       nao.type = "button";
       nao.textContent = "✕ Apagar já";
       nao.addEventListener("click", function () { crDecidir(i, false); });
@@ -689,7 +690,7 @@
       vinheta.title = "Enviar como vinheta (playlist de vinhetas, fora do acervo)";
       vinheta.addEventListener("click", function () { qtVinheta(f); });
       var apagar = document.createElement("button");
-      apagar.className = "btn";
+      apagar.className = "btn danger";
       apagar.type = "button";
       apagar.textContent = "🗑";
       apagar.title = "Apagar esta faixa (irreversível)";

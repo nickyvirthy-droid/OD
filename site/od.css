@@ -407,6 +407,11 @@ header h1 {
   padding: 6px 14px; border-radius: 999px; margin-bottom: 20px;
 }
 .badge b { color: var(--azul); font-weight: 600; }
+/* Pílula (bloqueadas/exceções da Curadoria) — 27/12: o od.css não tinha
+   .pill e as pílulas saíam sem forma; espelho do painel
+   (_FORMATO_ORION_CSS). */
+.pill { display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: .72rem; background: var(--bg3); border: 1px solid var(--border); }
 .tagline { margin-top: 10px; color: var(--azul); letter-spacing: .3em;
   text-transform: uppercase; font-size: .82rem; font-weight: 500; }
 .slogan { margin-top: 16px; color: var(--muted); font-style: italic; font-size: 1.02rem; }
@@ -448,6 +453,21 @@ button.btn-ghost.danger { border-color: rgba(236, 72, 153, .55);
   color: var(--magenta); }
 button.btn-ghost.danger:hover { border-color: var(--magenta);
   color: var(--magenta); background: var(--magenta-soft); }
+/* Botão genérico (sem btn-primary/btn-ghost) — 27/12: a Curadoria usa
+   <button class="btn"> e sem esta regra os botões saíam com o visual
+   padrão do navegador (cinza claro) no tema escuro. Mesmo desenho do
+   ghost; .danger usa o Magenta (ação destrutiva no manual). */
+button.btn {
+  background: transparent; border: 1px solid var(--border-lit);
+  color: var(--texto); border-radius: 6px; padding: 8px 14px;
+  font-family: inherit; font-size: .8rem; font-weight: 600;
+  letter-spacing: .08em; cursor: pointer;
+}
+button.btn:hover { border-color: var(--azul); color: var(--azul); }
+button.btn.danger { border-color: rgba(236, 72, 153, .55); color: var(--magenta); }
+button.btn.danger:hover { border-color: var(--magenta); color: var(--magenta);
+  background: var(--magenta-soft); }
+button.btn:disabled { opacity: .55; cursor: not-allowed; }
 .stats { margin-top: 48px; display: flex; justify-content: center; gap: 44px; flex-wrap: wrap; }
 .stat { text-align: center; }
 .stat b { display: block; font-size: 1.7rem; color: var(--texto); font-weight: 700; }
@@ -741,6 +761,9 @@ blockquote footer { margin-top: 12px; color: var(--muted); font-size: .8rem;
 .cr-erro { color: var(--erro); }
 .cr-aviso { color: var(--aviso); }
 .cr-pill { margin: 0 6px 6px 0; }
+.cr-pill-x { background: transparent; border: 0; color: var(--muted);
+  cursor: pointer; padding: 0 2px; font-size: .78rem; }
+.cr-pill-x:hover { color: var(--azul); }
 .cr-sel { margin-top: 8px; padding: 8px; border-radius: 8px;
   border: 1px solid var(--border-lit); background: transparent; color: inherit; }
 .cr-sel-mini { padding: 4px 8px; font-size: .78rem; border-radius: 8px;

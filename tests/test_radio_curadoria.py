@@ -537,6 +537,22 @@ class TestPaginaERotas:
         assert 'src="/site/admin.js"' in html
         assert "od-nav.js" not in html
         assert 'id="navPanel"' not in html
+        # 27/12 (dono: *"verifique as cores da página curadoria"*): a página
+        # não tem cor fixa (só var(--…) das 5 canônicas do od.css) e as
+        # regras de botão/pílula que ela usa precisam existir no od.css —
+        # <button class="btn"> e .pill só existiam no painel; sem elas os
+        # botões/pílulas saíam com o visual padrão do navegador (cinza
+        # claro) no tema escuro.
+        import re as _re
+        assert not _re.search(r"#[0-9a-fA-F]{3,8}\b",
+                              _re.sub(r"&#\d+;", "", html))
+        css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
+        assert "button.btn {" in css and "button.btn.danger {" in css
+        assert "\n.pill {" in css and ".cr-pill-x {" in css
+        assert 'b.className = "btn danger";' in html
+        assert 'nao.className = "btn danger";' in html
+        assert 'apagar.className = "btn danger";' in html
+        assert 'b.className = "cr-pill-x";' in html
         # …e a área do ouvinte ficou SEM a seção (página separada de
         # verdade, não escondida por CSS dentro do /radio-pro).
         ouvinte = (raiz / "site" / "radio-pro.html").read_text(encoding="utf-8")

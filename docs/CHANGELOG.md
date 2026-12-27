@@ -6,6 +6,38 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Cores da Curadoria: botões `.btn` e pílulas `.pill` fora do tema escuro (sem bump) (2026-12-27, 120ª parte)
+
+**Origem:** dono: *"agora verifique as cores da página curadoria"*. Autor
+**Freebuff (Buffy)**.
+
+- **Verificado:** a página não tem cor fixa — só `var(--…)` do `site/od.css`
+  (5 canônicas + derivadas); contraste WCAG medido: texto 16-17,6:1, muted
+  7,0-7,4:1, azul 5,1-5,4:1, erro 4,5-4,7:1, aviso 10,3-10,9:1, sucesso
+  9,2-9,6:1; botão primário preto sobre azul 5,6:1.
+- **Dois problemas reais:** (1) a Curadoria usa `<button class="btn">`
+  (4 no HTML + ~15 no JS) e o `od.css` só tinha `button.btn-primary` e
+  `button.btn-ghost` — os botões saíam com o visual padrão do navegador
+  (cinza claro, texto preto) no tema escuro; (2) `.pill` (pílulas das
+  bloqueadas/exceções) só existia no CSS do painel, não no `od.css` — as
+  pílulas saíam sem forma.
+- **Corrigido no `od.css`:** `button.btn` (mesmo desenho do ghost: fundo
+  transparente, borda `--border-lit`, texto `--texto`, hover azul),
+  `button.btn.danger` (borda/ texto Magenta, `--magenta-soft` no hover),
+  `button.btn:disabled` (opacidade .55) e `.pill` (espelho do painel).
+  No HTML/JS da Curadoria: ações destrutivas com `btn danger` (🚫 Excluir,
+  ✕ Apagar já, 🗑 da quarentena) e o ✕ da pílula ganhou classe `cr-pill-x`.
+- **Guarda:** `tests/test_radio_curadoria.py::test_pagina_tem_a_curadoria`
+  exige zero cor fixa na página, as regras `button.btn`, `button.btn.danger`,
+  `.pill` e `.cr-pill-x` no `od.css`, e os `danger`/`cr-pill-x` na página.
+- **Prova:** `test_radio_curadoria.py` = **51 passed**; `test_api.py -k
+  "marca or espelho or menu or curadoria or offline or legado or marketplace"`
+  = **39 passed**; `test_api.py -k "style_inline"` = **3 passed**;
+  `node --check` do JS inline da Curadoria ok. Estático: sem restart.
+  Não abri navegador; conferir na tela (Ctrl+F5).
+- **Registros:** `iniciar/session.json` (`cores_curadoria`),
+  `iniciar/ATRIBUICOES.md`, transcrição §15, `txt.txt`, Telegram.
+
 ## [1.49.32] — Marca da barra lateral com tamanho fixo nas páginas admin (a imagem ficou enorme) (sem bump) (2026-12-27, 119ª parte)
 
 **Origem:** dono: *"depois verifico isso, não estou em casa e elas não abrem

@@ -9,6 +9,35 @@
 
 ---
 
+## 27/12/2026 (05h50) — Cores da Curadoria: botões `.btn` e pílulas `.pill` fora do tema escuro (120ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"agora verifique as cores da página
+curadoria"*.
+
+- **Verificado:** a página não tem cor fixa (só `var(--…)` do `od.css`);
+  contraste medido ok (texto 16-17,6:1; muted 7,0-7,4:1; azul 5,1-5,4:1;
+  erro 4,5-4,7:1; aviso 10,3-10,9:1; sucesso 9,2-9,6:1).
+- **Dois problemas reais:** (1) `<button class="btn">` (4 no HTML + ~15
+  no JS) sem regra no `od.css` (só `btn-primary`/`btn-ghost`) → botões com
+  o visual padrão do navegador (cinza claro) no tema escuro; (2) `.pill`
+  (bloqueadas/exceções) só no CSS do painel, não no `od.css` → pílulas sem
+  forma.
+- **Corrigido:** `od.css` ganhou `button.btn` (ghost), `button.btn.danger`
+  (Magenta), `button.btn:disabled`, `.pill` (espelho do painel) e
+  `.cr-pill-x`; na Curadoria, destrutivos com `btn danger` (🚫 Excluir,
+  ✕ Apagar já, 🗑) e o ✕ da pílula com `cr-pill-x`.
+- **Guarda:** `tests/test_radio_curadoria.py::test_pagina_tem_a_curadoria`.
+- **Prova:** `test_radio_curadoria.py` = **51 passed**; `test_api.py -k
+  "marca or espelho or menu or curadoria or offline or legado or marketplace"`
+  = **39 passed**; `style_inline` = **3 passed**; `node --check` ok.
+  Estático: sem restart. Não abri navegador; conferir com Ctrl+F5.
+- **Arquivos:** `site/od.css`, `site_admin/radio-curadoria.html`,
+  `tests/test_radio_curadoria.py`, `docs/CHANGELOG.md` (120ª, sem bump),
+  `iniciar/session.json` (`cores_curadoria`), `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (§15), `txt.txt`.
+
+---
+
 ## 27/12/2026 (05h40) — Marca da barra lateral com tamanho fixo nas páginas admin (119ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"o menu ficou certo mas a imagem ficou
