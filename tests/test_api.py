@@ -2974,9 +2974,15 @@ class TestLegadoFase4:
         assert html.count('id="toTop"') == 1
         assert '<button class="to-top" id="toTop"' in html
         assert "display:none" not in html
-        # …e ele vem ANTES do od-nav.js (sem defer), que é quem o liga.
+        # 27/12 (ordem do dono: *"pode trocar no Marketplace e Legado"*):
+        # o menu é o MESMO do painel (admin.js), não o ⋮ padrão do site; o
+        # botão vem antes do script inline que o liga (sem defer).
+        assert 'src="/site/admin.js"' in html
+        assert "od-nav.js" not in html
+        assert 'id="navPanel"' not in html
         assert html.index('id="toTop"') < html.index(
-            '<script src="/site/od-nav.js">')
+            '<script src="/site/admin.js">')
+        assert html.index('id="toTop"') < html.index("<script>")
 
     def test_paleta_sistema_sem_override_de_tema(self) -> None:
         """O legado.html usa as cores canônicas do sistema (od.css) — sem
@@ -3307,6 +3313,11 @@ setTimeout(() => {
         assert "od_session_token" in pagina
         assert "headers['Authorization'] = 'Bearer ' + token" in pagina
         assert "localStorage.getItem('od_api_key')" in pagina
+        # 27/12 (ordem do dono: *"pode trocar no Marketplace e Legado"*): o
+        # menu é o MESMO do painel (admin.js), não o ⋮ padrão do site.
+        assert 'src="/site/admin.js"' in pagina
+        assert "od-nav.js" not in pagina
+        assert 'id="navPanel"' not in pagina
 
     def test_container_da_loja_nao_e_grid(self) -> None:
         """Medido em 16/12: o container externo #prateleira tinha `grid g3`;
@@ -4174,6 +4185,37 @@ class TestAPIRateLimit:
         for _ in range(3):
             assert _request(port, "GET", "/health")[0] == 200
         assert _request(port, "GET", "/health")[0] == 429
+
+    def test_auth_me_nao_cai_no_limiter_e_painel_nao_pede_senha(
+        self, serve, tmp_path: Path
+    ) -> None:
+        """27/12 (dono: *"o admin pedindo senha direto"* com "rate_limited"):
+        o GET /auth/me é a verificação de sessão de TODA página; quando ele
+        caía no 429, o whoAmI do /admin e do /dashboard achava que era falta
+        de login e mandava para /chat (tela de senha). /auth/me fica isento;
+        /health segue contado (contrato acima). O whoAmI só redireciona em
+        401/403 e o chat traduz o código "rate_limited"."""
+        from integrations.api import server as _server
+        from integrations.api.auth import UserStore
+
+        store = UserStore(Database(tmp_path / "roles.db"))
+        store.register("dono", "dono@example.com", "senha-dono-123")
+        cfg = APIConfig(port=0, rate_limit_max=3, rate_window_s=60.0,
+                        user_store=store, owner_username="dono")
+        srv = serve(make_orch(tmp_path), config=cfg)
+        port = srv.bound_port
+        for _ in range(10):
+            assert _request(port, "GET", "/auth/me")[0] == 401  # sem token
+        for _ in range(3):
+            assert _request(port, "GET", "/health")[0] == 200
+        assert _request(port, "GET", "/health")[0] == 429
+        for pagina in (_server._ADMIN_PAGE_HTML, _server._DASHBOARD_PAGE_HTML):
+            assert "if (resp.status === 401 || resp.status === 403)" in pagina
+            assert 'if (!resp.ok) { location.href = "/chat"; return null; }' not in pagina
+        chat = _server._CHAT_PAGE_HTML
+        assert "function textoErro(msg)" in chat
+        assert 'Muitas mensagens em pouco tempo' in chat
+        assert "reject(new Error(frame.message || \"erro\"))" in chat
 
     def test_rate_limit_disabled(self, serve, tmp_path: Path) -> None:
         cfg = APIConfig(port=0, rate_limit_max=0)

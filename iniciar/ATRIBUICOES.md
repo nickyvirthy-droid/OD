@@ -9,6 +9,62 @@
 
 ---
 
+## 27/12/2026 (05h25) — "rate_limited" + painel pedindo senha: /auth/me isento, whoAmI só desloga em 401, limites com folga (118ª parte)
+
+**Autor:** Freebuff (Buffy). Pedido do dono: *"está difícil trabalhar com a
+mensagem de rate_limited e o admin pedindo senha direto"*.
+
+- **Causa medida (sandbox `rate_limit_max=30`):** o `/admin` gasta ~8-10
+  requests contados por abertura; 3 aberturas em 60 s estouravam. O 429
+  caía no `/auth/me` → o `whoAmI()` do /admin e do /dashboard tratava
+  `!resp.ok` como falta de login → `/chat` (tela de senha). O
+  `POST /auth/login` também é contado → 429 `rate_limited` cru no chat.
+- **Corrigido:** `GET /auth/me` isento; `whoAmI()` só redireciona em
+  401/403 (429/5xx avisa e tenta de novo); rate limit HTTP **30 → 120/min**;
+  `DEFAULT_RATE_LIMIT_MAX` do chat **10 → 30/min**; chat traduz
+  `rate_limited` para frase amigável (login e bolha) e não repete pelo
+  REST uma mensagem já barrada.
+- **Prova:** `tests/test_api.py` (RateLimit/chat/admin/legado/marketplace/
+  menu/dashboard) = **78 passed**; `test_radio_curadoria` +
+  `test_orchestrator[rate/limiter]` + `test_websocket[rate]` = **66 passed**;
+  `node --check` nos 3 blocos de JS ok.
+- **Arquivos:** `integrations/api/server.py`, `core/orchestrator.py`,
+  `tests/test_api.py`, `docs/CHANGELOG.md` (118ª, sem bump),
+  `iniciar/session.json` (`marketplace_legado_menu_e_rate_limit_2026_12_27`),
+  `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (§12), `txt.txt`.
+- **Estado:** entregue e validada; sem bump. **Precisa de restart do
+  od-core** (regra 7.3) para valer — feito no mesmo turno após a suíte verde.
+
+---
+
+## 27/12/2026 (05h25) — Marketplace e Legado usam o mesmo menu do painel (117ª parte)
+
+**Autor:** Freebuff (Buffy). Pedido do dono: *"mas sil pode trocar a mo
+Marketplace e legado"*.
+
+- **Feito:** `site_admin/marketplace.html` e `site_admin/legado.html`
+  passaram a carregar o **mesmo `site/admin.js` do painel** (como a
+  Curadoria); `nav-toggle`, `navPanel` e o od-nav.js saíram; a `<nav>` do
+  topo ficou só com a marca; o botão "voltar ao topo" ganhou handler na
+  página; no Marketplace o chip de versão lê `/app/version`.
+- **Guarda:** testes do legado e do marketplace exigem `src="/site/admin.js"`
+  e proíbem `od-nav.js` e `id="navPanel"`.
+- **Prova:** `tests/test_api.py -k "legado or marketplace or Legado or
+  Marketplace or menu or Menu"` = **41 passed**; `node --check` do JS
+  inline do legado ok.
+- **Páginas do Google (resposta ao dono):** `site_admin/google_apis.html`
+  e `site_admin/google_auth.html`, em `/admin/google/apis` e
+  `/admin/google/auth` (links no /admin); são internas, não aparecem no site.
+- **Arquivos:** `site_admin/marketplace.html`, `site_admin/legado.html`,
+  `tests/test_api.py`, `docs/CHANGELOG.md` (117ª, sem bump),
+  `iniciar/session.json`, `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (§11), `txt.txt`.
+- **Estado:** entregue e validada; sem bump, sem restart (estático).
+  As duas Google seguem com o menu padrão do site até ordem do dono.
+
+---
+
 ## 27/12/2026 (04h41) — Página Curadoria usa o mesmo menu do painel (116ª parte)
 
 **Autor:** Freebuff (Buffy). Pedido do dono: *"pagina curadoria. o menu deve

@@ -6,6 +6,65 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — "rate_limited" + painel pedindo senha: /auth/me isento, whoAmI só desloga em 401, limites com folga e frase amigável (sem bump) (2026-12-27, 118ª parte)
+
+**Origem:** dono: *"está difícil trabalhar com a mensagem de rate_limited e
+o admin pedindo senha direto"*. Autor **Freebuff (Buffy)**.
+
+- **Causa medida (sandbox com `rate_limit_max=30`):** o `/admin` gasta ~8-10
+  requests contados por abertura (/auth/me, /health, /supervision,
+  /dashboard/stats, /actions ×2, /api/radio/*, /api/nomad/estado,
+  /registry/collections); 3 aberturas em 60 s estouravam o limite. O 429
+  vinha no `/auth/me` → o `whoAmI()` do /admin e do /dashboard tratava
+  `!resp.ok` como falta de login → `location.href = /chat` (tela de senha).
+  E o `POST /auth/login` também é contado: no bucket cheio respondia 429
+  `rate_limited`, que o chat mostrava cru.
+- **Corrigido:** (1) `GET /auth/me` isento do rate limit HTTP (verificação
+  de sessão de toda página; sem token é 401, não é força bruta);
+  (2) `whoAmI()` do /admin e do /dashboard só redireciona ao /chat em
+  **401/403** — em 429/5xx avisa e tenta de novo (não pede senha à toa);
+  (3) rate limit HTTP default **30 → 120/min** por IP e o do chat
+  (`DEFAULT_RATE_LIMIT_MAX`) **10 → 30/min** por usuário; (4) o chat
+  traduz o código `rate_limited` para *"Muitas mensagens em pouco tempo.
+  Aguarde um instante."* (login e bolha) e não repete pelo REST uma
+  mensagem já barrada pelo limiter.
+- **Prova:** `tests/test_api.py` (RateLimit/chat/admin/legado/marketplace/
+  menu/dashboard) = **78 passed**; `test_radio_curadoria` +
+  `test_orchestrator[rate/limiter]` + `test_websocket[rate]` = **66 passed**;
+  `node --check` nos 3 blocos de JS (chat/admin/dashboard) ok.
+- **Não feito:** sem bump. O conserto do Python só vale após restart do
+  od-core (regra 7.3).
+- **Registros:** `iniciar/session.json`
+  (`marketplace_legado_menu_e_rate_limit_2026_12_27`),
+  `iniciar/ATRIBUICOES.md`, transcrição 27/12 §12, `txt.txt`.
+
+## [1.49.32] — Marketplace e Legado usam o MESMO menu do painel (sem bump) (2026-12-27, 117ª parte)
+
+**Origem:** dono: *"mas sil pode trocar a mo Marketplace e legado"* (mesma
+ordem da Curadoria: o menu é o do painel, não o padrão do site). Autor
+**Freebuff (Buffy)**.
+
+- **Causa:** `site_admin/marketplace.html` e `site_admin/legado.html`
+  carregavam `/site/od-nav.js` e tinham `nav-toggle`/`navPanel` (menu ⋮
+  padrão do site).
+- **Correção:** as duas páginas passaram a carregar o **mesmo
+  `site/admin.js` do painel** (nenhum menu novo); `nav-toggle`, `navPanel`
+  e o od-nav.js saíram; a `<nav>` do topo ficou só com a marca; o botão
+  "voltar ao topo" ganhou handler na página (classe `.visivel`); no
+  Marketplace o chip de versão (`odSiteVer`) passou a ler `/app/version`
+  (antes era o od-nav.js que atualizava).
+- **Guarda:** testes do legado e do marketplace no `tests/test_api.py`
+  exigem `src="/site/admin.js"` e proíbem `od-nav.js` e `id="navPanel"`.
+- **Prova:** `tests/test_api.py -k "legado or marketplace or Legado or
+  Marketplace or menu or Menu"` = **41 passed**; `node --check` do JS
+  inline do legado ok.
+- **As duas páginas do Google** (respondido ao dono): `site_admin/google_apis.html`
+  e `site_admin/google_auth.html`, em `/admin/google/apis` e
+  `/admin/google/auth` — links no /admin ("⚙️ Habilitar as 3 APIs" e
+  "🔑 Autorizar o Google"); são páginas internas, não aparecem no site.
+- **Não feito:** sem bump, sem restart (estático). As duas Google seguem
+  com o menu padrão do site até ordem do dono.
+
 ## [1.49.32] — Página Curadoria usa o MESMO menu do painel, não o menu padrão do site (sem bump) (2026-12-27, 116ª parte)
 
 **Origem:** dono: *"pagina curadoria. o menu deve ser o adm, esta trocando

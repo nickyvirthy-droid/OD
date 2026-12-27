@@ -114,7 +114,10 @@ _PAPEL_GATE_ACTIONS: frozenset[str] = frozenset({
     "network_conhecer", "network_bloquear",
 })
 
-DEFAULT_RATE_LIMIT_MAX = 10
+# 27/12: era 10/min por usuário — o dono trabalhando no chat (cada
+# "ok"/"continue" conta) batia em "rate_limited" o tempo todo. 30/min
+# continua freando rajada e não atrapalha o uso normal.
+DEFAULT_RATE_LIMIT_MAX = 30
 DEFAULT_RATE_LIMIT_WINDOW_S = 60.0
 DEFAULT_LLM_TIMEOUT_S = 60.0
 DEFAULT_MAX_HISTORY_TURNS = 3  # legado: 3 turns = 6 mensagens

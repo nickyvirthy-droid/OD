@@ -1,4 +1,17 @@
 {
+  "marketplace_legado_menu_e_rate_limit_2026_12_27": {
+    "updated_at": "2026-12-27T05:25-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'quais duas paginas do google, onde estao que nao vejo. esta dificil trabalhar com a mensagem de rate_limited e o admim pedindo senha direto, mas sil pode trocar a mo Marketplace e legado'.",
+    "google": "site_admin/google_apis.html e site_admin/google_auth.html, rotas /admin/google/apis e /admin/google/auth; os links ficam no /admin ('Habilitar as 3 APIs' e 'Autorizar o Google'). Sao paginas internas, por isso nao aparecem no site.",
+    "menu_marketplace_legado": "As duas paginas passaram a carregar o MESMO site/admin.js do painel (como a Curadoria); nav-toggle, navPanel e od-nav.js sairam; nav do topo so com a marca; toTop com handler na pagina; no Marketplace o chip de versao le /app/version. Guardas nos testes do legado e do marketplace.",
+    "rate_limited_causa": "Medido em sandbox (rate_limit_max=30): o /admin gasta ~8-10 requests contados por abertura (/auth/me, /health, /supervision, /dashboard/stats, /actions x2, /api/radio/*, /api/nomad/estado, /registry/collections); 3 aberturas em 60s estouravam. O 429 vinha no /auth/me e o whoAmI do /admin e do /dashboard tratava !resp.ok como falta de login -> location.href=/chat (tela de senha). POST /auth/login tambem e contado -> no bucket cheio respondia 429 rate_limited, que o chat mostrava cru.",
+    "rate_limited_correcao": "(1) GET /auth/me isento do rate limit HTTP; (2) whoAmI do /admin e do /dashboard so redireciona ao /chat em 401/403 (429/5xx: avisa e tenta de novo); (3) rate limit HTTP default 30 -> 120/min por IP e DEFAULT_RATE_LIMIT_MAX do chat 10 -> 30/min por usuario; (4) chat traduz 'rate_limited' para frase amigavel e nao repete pelo REST mensagem barrada pelo limiter.",
+    "prova": "test_api.py (RateLimit/chat/admin/legado/marketplace/menu/dashboard) = 78 passed; test_radio_curadoria + test_orchestrator[rate/limiter] + test_websocket[rate] = 66 passed; node --check nos 3 blocos de JS ok.",
+    "nao_feito": "Sem bump. O conserto do Python (server.py e orchestrator.py) so vale apos restart do od-core (regra 7.3). As duas paginas Google seguem com o menu padrao do site ate ordem do dono.",
+    "registro": "docs/CHANGELOG.md [1.49.32] 117a e 118a (sem bump), iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md §11 e §12, txt.txt, Telegram.",
+    "proximo": "Restart do od-core para o conserto do rate limit/whoAmI valer; depois o dono confere. Perguntar se quer o menu do painel tambem nas duas paginas Google."
+  },
   "curadoria_menu_do_painel_2026_12_27": {
     "updated_at": "2026-12-27T04:41-03:00",
     "autor": "Freebuff (Buffy)",

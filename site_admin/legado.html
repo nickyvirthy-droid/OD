@@ -9,9 +9,9 @@
 <link rel="stylesheet" href="/site/od.css">
 <style>
   /* Só o que é específico desta página (seções, cards, tabelas).
-     Nav, rodapé, "voltar ao topo" e o MENU vêm do od.css/od-nav.js —
-     fase 4 da reorganização (12/12): esta era a única página ainda com
-     cabeçalho próprio, rodapé próprio e nenhum menu.
+     Nav, rodapé e MENU vêm do od.css + site/admin.js (o MESMO menu do
+     painel — 27/12, ordem do dono: "pode trocar no Marketplace e
+     Legado"); o botão "voltar ao topo" é ligado no script do fim.
      CORES: usa as 5 canônicas do sistema (od.css) — Preto Profundo,
      Azul Elétrico, Cinza Grafite, Branco Técnico, Vermelho Alerta.
      Não há mais tema próprio nem @media prefers-color-scheme. */
@@ -62,14 +62,14 @@
 </head>
 <body>
 
+<!-- 27/12 (ordem do dono: "pode trocar no Marketplace e Legado"): o menu
+     desta página é o MESMO do painel (site/admin.js monta a barra lateral
+     com os itens admin + ferramentas), não o menu ⋮ padrão do site. -->
 <nav>
   <div class="wrap">
     <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
-    <div class="nav-spacer"></div>
-    <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navPanel"><span class="dots">&#8942;</span></button>
   </div>
 </nav>
-<div class="nav-panel" id="navPanel"></div>
 
 <main class="wrap">
   <h1>Legado Omega Drakon — Consolidação Canônica</h1>
@@ -229,6 +229,22 @@
 
 <button class="to-top" id="toTop" aria-label="Voltar ao topo" title="Voltar ao topo">&#8593;</button>
 
-<script src="/site/od-nav.js"></script>
+<script src="/site/admin.js"></script>
+<script>
+// 27/12: o menu (admin.js) é o do painel; o botão "voltar ao topo" era
+// ligado pelo menu padrão do site e agora vive aqui (classe .visivel do
+// od.css — sem escrita de estilo inline).
+(function () {
+  var topo = document.getElementById("toTop");
+  if (!topo) return;
+  window.addEventListener("scroll", function () {
+    topo.classList.toggle("visivel", window.scrollY > 400);
+  }, { passive: true });
+  topo.addEventListener("click", function () {
+    var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: suave ? "smooth" : "auto" });
+  });
+})();
+</script>
 </body>
 </html>

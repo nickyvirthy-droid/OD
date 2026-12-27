@@ -9,14 +9,14 @@
 <link rel="stylesheet" href="/site/od.css">
 </head>
 <body>
+<!-- 27/12 (ordem do dono: "pode trocar no Marketplace e Legado"): o menu
+     desta página é o MESMO do painel (site/admin.js monta a barra lateral
+     com os itens admin + ferramentas), não o menu ⋮ padrão do site. -->
 <nav>
   <div class="wrap">
     <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
-    <div class="nav-spacer"></div>
-    <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navPanel"><span class="dots">&#8942;</span></button>
   </div>
 </nav>
-<div class="nav-panel" id="navPanel"></div>
 
 <header>
   <div class="wrap">
@@ -139,7 +139,7 @@
 </footer>
 
 <button id="toTop" class="to-top" title="Voltar ao topo">↑</button>
-<script src="/site/od-nav.js"></script>
+<script src="/site/admin.js"></script>
 <script>
 // ============================================================================
 // MARKETPLACE CLIENT
@@ -441,6 +441,32 @@ $('#mpModal').addEventListener('close', closeModal);
 $('#mpModal').addEventListener('click', (e) => {
   if (e.target === e.currentTarget) closeModal();
 });
+
+// 27/12: a versão do chip do topo era atualizada pelo menu padrão do site;
+// agora só a versão pública (/app/version) — o menu é o do painel.
+(async () => {
+  try {
+    const r = await fetch('/app/version');
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d && d.version) {
+      const el = $('#odSiteVer');
+      if (el) el.textContent = 'v' + d.version;
+    }
+  } catch (e) { /* chip é enfeite: falha não derruba a página */ }
+})();
+// Botão "voltar ao topo" (classe .visivel do od.css — sem estilo inline).
+(() => {
+  const topo = $('#toTop');
+  if (!topo) return;
+  window.addEventListener('scroll', () => {
+    topo.classList.toggle('visivel', window.scrollY > 400);
+  }, { passive: true });
+  topo.addEventListener('click', () => {
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
+  });
+})();
 
 // Init
 loadCatalogo();

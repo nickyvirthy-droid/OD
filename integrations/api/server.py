@@ -339,7 +339,11 @@ class APIConfig:
     api_key: str = ""
     auth_all: bool = False
     page_shells_public: bool = True
-    rate_limit_max: int = 30
+    # 27/12: era 30/min por IP — o /admin sozinho gasta ~8 contados por
+    # abertura e 3 recargas já davam 429 (que, no /auth/me, mandava o dono
+    # para a tela de senha). 120/min (2/s) mantém o freio de abuso e deixa
+    # o dono trabalhar; o login segue com o LoginGuard próprio.
+    rate_limit_max: int = 120
     rate_window_s: float = 60.0
     profiles: tuple[str, ...] = DEFAULT_PROFILES
     max_body_bytes: int = 256_000
@@ -1343,7 +1347,25 @@ function authHeaders(extra) {
 
 async function whoAmI() {
   const resp = await fetch("/auth/me", { headers: authHeaders() });
-  if (!resp.ok) { location.href = "/chat"; return null; }
+  if (resp.status === 401 || resp.status === 403) {
+    location.href = "/chat";
+    return null;
+  }
+  if (!resp.ok) {
+    // 27/12: 429/5xx não é falta de login — NÃO mandar para a tela de
+    // senha; avisar e tentar de novo (o 429 do /auth/me caía aqui e
+    // mandava o dono para o /chat a cada recarga do painel).
+    let espera = 2;
+    try {
+      const d = await resp.json();
+      espera = Math.min(30, Math.max(1, Number(d.retry_after_s) || 2));
+    } catch (e) {}
+    const b = document.getElementById("badge");
+    if (b) b.textContent = "⚠ servidor ocupado (HTTP " + resp.status +
+      ") — tentando de novo em " + espera + "s…";
+    setTimeout(whoAmI, espera * 1000);
+    return null;
+  }
   const data = await resp.json();
   const role = data.role || "user";
   document.getElementById("badge").innerHTML =
@@ -2185,7 +2207,25 @@ function authHeaders(extra) {
 
 async function whoAmI() {
   const resp = await fetch("/auth/me", { headers: authHeaders() });
-  if (!resp.ok) { location.href = "/chat"; return null; }
+  if (resp.status === 401 || resp.status === 403) {
+    location.href = "/chat";
+    return null;
+  }
+  if (!resp.ok) {
+    // 27/12: 429/5xx não é falta de login — NÃO mandar para a tela de
+    // senha; avisar e tentar de novo (o 429 do /auth/me caía aqui e
+    // mandava o dono para o /chat a cada recarga do painel).
+    let espera = 2;
+    try {
+      const d = await resp.json();
+      espera = Math.min(30, Math.max(1, Number(d.retry_after_s) || 2));
+    } catch (e) {}
+    const b = document.getElementById("badge");
+    if (b) b.textContent = "⚠ servidor ocupado (HTTP " + resp.status +
+      ") — tentando de novo em " + espera + "s…";
+    setTimeout(whoAmI, espera * 1000);
+    return null;
+  }
   const data = await resp.json();
   const role = data.role || "user";
   document.getElementById("badge").innerHTML =
@@ -5155,6 +5195,13 @@ _CHAT_PAGE_HTML = """<!doctype html>
 
 <script>
 const $ = (id) => document.getElementById(id);
+// 27/12: o orquestrador/API falam em código ("rate_limited"); quem lê é
+// gente — a frase do RATE_LIMITED_MESSAGE, não o código.
+function textoErro(msg) {
+  if (msg && typeof msg === "object" && msg.message) msg = msg.message;
+  if (msg === "rate_limited") return "Muitas mensagens em pouco tempo. Aguarde um instante.";
+  return String(msg || "erro");
+}
 const gate = $("gate"), chat = $("chat");
 let token = localStorage.getItem("od_session_token") || "";
 let key = localStorage.getItem("od_api_key") || "";
@@ -5571,7 +5618,9 @@ function sendWs(text, profile) {
           clearTimeout(timeout);
           ws.onmessage = null;
           removeTyping();
-          reject(frame.message || "erro");
+          // Error para o catch do send() ver e.message (o "rate_limited"
+          // vira texto amigável só na hora de mostrar).
+          reject(new Error(frame.message || "erro"));
         }
       } catch(e) {}
     };
@@ -5857,14 +5906,20 @@ async function send() {
   const profile = $("profile").value;
   if (anonMode) {
     try { const msg = await sendAnon(text, profile); }
-    catch(e) { addBubble("od", "Erro: " + e.message, "anônimo"); }
+    catch(e) { addBubble("od", "Erro: " + textoErro(e), "anônimo"); }
   } else {
     try {
       const msg = await sendWs(text, profile);
       speak(msg);
     } catch(e) {
-      try { const msg = await sendRest(text, profile); speak(msg); } catch(e2) {
-        if (e2.message !== "auth") addBubble("od", "Erro: " + e2.message, "API");
+      // 27/12: limiter cheio é definitivo — não repete pelo REST (era mais
+      // uma tentativa contada) e mostra a frase amigável, não o código.
+      if (e && e.message === "rate_limited") {
+        addBubble("od", textoErro("rate_limited"), "API");
+      } else {
+        try { const msg = await sendRest(text, profile); speak(msg); } catch(e2) {
+          if (e2.message !== "auth") addBubble("od", "Erro: " + textoErro(e2), "API");
+        }
       }
     }
   }
@@ -5888,7 +5943,13 @@ $("enter").onclick = async () => {
       body: JSON.stringify({username: user, password: pass})
     });
     const data = await resp.json().catch(() => ({}));
-    if (!resp.ok || !data.ok) { $("err").textContent = data.error || "Falha no login."; return; }
+    if (!resp.ok || !data.ok) {
+      $("err").textContent = data.error === "rate_limited"
+        ? ("Muitas tentativas em pouco tempo. Aguarde " +
+           (data.retry_after_s || "alguns") + " s e tente de novo.")
+        : (data.error || "Falha no login.");
+      return;
+    }
     token = data.token;
     if (data.user && data.user.username) { user_id = data.user.username; }
     localStorage.setItem("od_session_token", token);
@@ -6370,6 +6431,12 @@ class APIHandler(BaseHTTPRequestHandler):
           * GET /api/radio/agora — sondagem da página da rádio (15 s)
             pela seção "Tocando agora"; o handler cacheia o nowplaying
             por 5 s (mesma natureza de /app/version).
+          * GET /auth/me (27/12): é a verificação de sessão chamada por
+            TODA página (whoAmI do /admin e /dashboard, sessaoIniciar do
+            site). Sem token válido é 401 — não é superfície de força
+            bruta. Quando ele caía no 429, o whoAmI achava que era falta
+            de login e mandava o dono para a tela de senha (o "admin
+            pedindo senha direto" com "rate_limited" no login).
         /auth/register e /auth/login SEGUEM contados (superfície de
         força-bruta) e /health SEGUI contado (roda os checks ao vivo —
         o cache curto do handler é o que o barateia, não a isenção).
@@ -6380,7 +6447,7 @@ class APIHandler(BaseHTTPRequestHandler):
             return True
         if method == "GET" and (
             path in ("/", "/chat", "/dashboard", "/site", "/app/version",
-                     "/api/radio/agora")
+                     "/api/radio/agora", "/auth/me")
             or path.startswith("/site/")
         ):
             return True

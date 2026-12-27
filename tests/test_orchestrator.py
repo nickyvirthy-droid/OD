@@ -756,7 +756,9 @@ class TestOrchestratorMetrics:
         dump = orch.dump()
         assert dump["providers"] == ["qwen"]
         assert len(dump["stages"]) == 9  # + action_intents (v0.27.5)
-        assert dump["config"]["rate_limit_max"] == 10
+        # 27/12: default subiu de 10 para 30/min por usuário (o dono
+        # trabalhando no chat batia em "rate_limited" com 10).
+        assert dump["config"]["rate_limit_max"] == 30
         assert dump["metrics"]["processed"] == 0
 
     def test_add_provider(self) -> None:
