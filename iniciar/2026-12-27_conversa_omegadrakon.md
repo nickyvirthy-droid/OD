@@ -53,3 +53,27 @@ e *"backup diario esta seguindo a regra de só gravar se houver alterações?"*.
 (menu adm em nova aba), `tests/test_api.py` (guarda) e reformat de
 `iniciar/session.json` — não revertido nem commitado; registrado em
 `iniciar/ATRIBUICOES.md`.
+
+## §3 — Correção: links internos do menu voltam à mesma aba; avaliar um por vez (Freebuff/Buffy, 04h05)
+
+**Pedido do dono:** *"você cometeu alguns erros no link. site, admim,
+painel, chat, curadoria, legado e marketplace não são externos. melhor
+avaliar um por vez"*.
+
+**Feito:** revertido ao HEAD `547f485` o trabalho da 108ª (não commitado)
+que punha `target="_blank"` + `rel="noopener"` nos 13 links do menu do
+painel — `site/admin.js` e `tests/test_api.py` voltaram ao estado anterior
+(mesma aba). Os 7 links internos apontados pelo dono (Site, Admin, Painel,
+Chat, Curadoria, Legado, Marketplace) abrem na mesma aba como antes.
+
+**Decisão registrada:** link do menu só abre em outra aba depois de
+**avaliado um por vez** pelo dono. Os outros 6 (Homebox, Caderno, Caixa,
+Cofre, CyberChef, Rádio) ficam como estavam (mesma aba) até a ordem dele.
+
+**Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+`git status` limpo. Sem bump, sem restart (estáticos; a mudança errada
+nunca foi commitada).
+
+**Registro:** `docs/CHANGELOG.md` (109ª), `iniciar/session.json`
+(`reversao_menu_links_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`,
+esta transcrição, `txt.txt`, Telegram.

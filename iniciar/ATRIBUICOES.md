@@ -9,6 +9,32 @@
 
 ---
 
+## 27/12/2026 (04h05) — Menu do painel: links internos voltam para a mesma aba; avaliar um por vez (109ª parte)
+
+**Autor:** Freebuff (Buffy). Pedido do dono: *"você cometeu alguns erros no
+link. site, admim, painel, chat, curadoria, legado e marketplace não são
+externos. melhor avaliar um por vez"*.
+
+- **Correção:** o trabalho da 108ª (não commitado) que punha
+  `target="_blank"` + `rel="noopener"` nos 13 links do menu do painel foi
+  **revertido** — `site/admin.js` e `tests/test_api.py` voltaram ao HEAD
+  `547f485`. Os 7 links internos (Site, Admin, Painel, Chat, Curadoria,
+  Legado, Marketplace) abrem na **mesma aba**, como antes.
+- **Decisão registrada:** link do menu só abre em outra aba depois de
+  **avaliado um por vez** pelo dono. Os outros 6 (Homebox, Caderno, Caixa,
+  Cofre, CyberChef, Rádio) ficam como estavam (mesma aba) até a ordem dele.
+- **Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+  `git status` limpo.
+- **Arquivos:** `site/admin.js`, `tests/test_api.py` (revertidos ao HEAD),
+  `docs/CHANGELOG.md` (109ª, sem bump), `iniciar/session.json`
+  (`reversao_menu_links_aba_2026_12_27`), `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (§3), `txt.txt`.
+- **Estado:** entregue e validada; sem bump, sem restart. Próximo: avaliar
+  um por vez os 6 links restantes, começando pelo Rádio (outro host, 8446
+  na tailnet).
+
+---
+
 ## 27/12/2026 (03h50) — Dedupe do backup diário restaurado: token aleatório `\restrict` do pg_dump (108ª parte)
 
 **Autor:** Freebuff (Buffy). Pedidos do dono: *"leia iniciar"* (regra 3),
@@ -42,12 +68,14 @@ esta seguindo a regra de só gravar se houver alterações?"*.
   dump real de 26/12 limpo.
 - **Não feito:** dumps antigos não reescritos; 28/12 ainda difere 1× dos
   antigos (eles têm o token) e de 29/12 em diante o dedupe dispara. Sem bump.
-- **Trabalho parcial de ORIGEM DESCONHECIDA achado na árvore (03:26–03:27):**
-  `site/admin.js` com `target="_blank"` + `rel=noopener` nos links do menu
-  adm (3 levas), `tests/test_api.py` com a guarda (27 testes de menu
-  **passed**, `node --check` ok), `iniciar/session.json` reformatado
-  (indent 2) e com o restart do boot (PID 1172). **Não revertido nem
-  commitado** — próximo passo: CHANGELOG + registros + commit.
+- **Trabalho parcial achado na árvore (03:26–03:27):** `site/admin.js` com
+  `target="_blank"` + `rel=noopener` nos links do menu adm (3 levas),
+  `tests/test_api.py` com a guarda (27 testes de menu **passed**,
+  `node --check` ok), `iniciar/session.json` reformatado (indent 2) e com o
+  restart do boot (PID 1172). Na hora registrado como origem desconhecida;
+  **o dono confirmou em 27/12 04h que era de Freebuff (Buffy) e que os
+  links internos não são externos** → revertido ao HEAD `547f485` (ver
+  entrada 109ª).
 - **Arquivos:** `runtime/pg_dump_diario.py`, `tests/test_pg_dump_diario.py`,
   `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json`,
   `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-27_conversa_omegadrakon.md`,

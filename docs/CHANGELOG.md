@@ -6,6 +6,24 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Menu do painel: links internos voltam para a mesma aba; avaliar um por vez (correção de ordem do dono; sem bump) (2026-12-27, 109ª parte)
+
+**Origem:** dono: *"você cometeu alguns erros no link. site, admim, painel,
+chat, curadoria, legado e marketplace não são externos. melhor avaliar um
+por vez"*. Autor **Freebuff (Buffy)**.
+
+- **Correção:** o trabalho da 108ª (não commitado) que punha
+  `target="_blank"` + `rel="noopener"` nos 13 links do menu do painel foi
+  **revertido** — `site/admin.js` e `tests/test_api.py` voltaram ao HEAD
+  `547f485`. Os 7 links internos apontados pelo dono (Site, Admin, Painel,
+  Chat, Curadoria, Legado, Marketplace) abrem na **mesma aba**, como antes.
+- **Decisão registrada:** link do menu só abre em outra aba depois de
+  **avaliado um por vez** pelo dono. Os outros 6 (Homebox, Caderno, Caixa,
+  Cofre, CyberChef, Rádio) ficam como estavam (mesma aba) até a ordem dele.
+- **Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**.
+- **Não feito:** sem bump, sem restart (estáticos; a mudança errada nunca
+  foi commitada).
+
 ## [1.49.32] — Dedupe do backup diário restaurado: token aleatório `\restrict` do pg_dump removido do dump (sem bump) (2026-12-27, 108ª parte)
 
 **Origem:** dono: *"acabei de receber uma mensagem de off-site divergente"*

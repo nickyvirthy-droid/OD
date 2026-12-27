@@ -1,4 +1,14 @@
 {
+  "reversao_menu_links_aba_2026_12_27": {
+    "updated_at": "2026-12-27T04:05-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'voce cometeu alguns erros no link. site, admim, painel, chat, curadoria, legado e marketplace nao sao externos. melhor avaliar um por vez'.",
+    "feito": "Revertido ao HEAD 547f485 o trabalho da 108a (nao commitado) que punha target=_blank + rel=noopener nos 13 links do menu do painel: site/admin.js e tests/test_api.py voltaram ao estado anterior (mesma aba). Os 7 links internos apontados pelo dono (Site, Admin, Painel, Chat, Curadoria, Legado, Marketplace) abrem na mesma aba como antes. Os outros 6 (Homebox, Caderno, Caixa, Cofre, CyberChef, Radio) ficam como estavam (mesma aba) ate o dono avaliar um por vez.",
+    "prova": "tests/test_api.py -k 'menu or Menu' = 27 passed; git status limpo.",
+    "decisao": "Link do menu so abre em outra aba depois de avaliado um por vez pelo dono; nao aplicar regra geral a todos os links.",
+    "registro": "docs/CHANGELOG.md [1.49.32] 109a (sem bump), iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md §3, txt.txt, Telegram.",
+    "proximo": "Avaliar um por vez com o dono os links restantes (Homebox, Caderno, Caixa, Cofre, CyberChef, Radio), comecando pelo Radio (unico que aponta para outro host, 8446 na tailnet)."
+  },
   "fix_dedupe_pg_dump_2026_12_27": {
     "updated_at": "2026-12-27T03:50-03:00",
     "autor": "Freebuff (Buffy)",
@@ -7,7 +17,7 @@
     "corrigido": "runtime/pg_dump_diario.py: filtro _SemRestrict (escrita em streaming, aguenta bloco cortado no meio da linha) retira as linhas \\restrict/\\unrestrict do pg_dump antes do gzip/sha; meta-comandos do psql, nao dados -> SQL preservado e determinismo restaurado (mesmo banco => mesmo sha). tests/test_pg_dump_diario.py: +3 testes (token aleatorio nao muda sha e nao cria repetido; token quebrado em blocos; guarda do diff real 26/12 x 27/12).",
     "prova": "tests/test_pg_dump_diario.py + tests/test_backup.py: 99 passed. Prova real (DSN do .env): dois executar() seguidos com pg_dump real -> sha256 identicos bb70c419e7850d46 (19.280.253 B), e o SQL limpo == dump real de 26/12 limpo; as 4 linhas com 'restrict' que restam sao texto de versiculos da Biblia, nao meta-comando.",
     "nao_feito": "Dumps antigos (20-27/12) nao foram reescritos (dado do dono); o primeiro dump novo (28/12 02:50) ainda vai diferir 1x dos antigos (eles tem o token) e do 29/12 em diante o dedupe dispara. Tar diario segue carregando os dumps (politica do dono: data/pg_dumps entra de proposito). Sem bump (fix interno).",
-    "trabalho_parcial_de_outra_ia": "Arvore ja estava suja no boot (origem desconhecida, 03:26-03:27): site/admin.js com target=_blank+rel=noopener nos links do menu adm (3 levas), tests/test_api.py com a guarda correspondente (27 testes de menu passed, node --check ok), iniciar/session.json reformatado (indent 2) e com o registro de restart do od-core deste boot (PID 1172, 03:27:30). NAO revertido nem commitado; registrado em ATRIBUICOES.md com o proximo passo (CHANGELOG + registros + restart/commit).",
+    "trabalho_parcial_de_outra_ia": "Arvore ja estava suja no boot (origem desconhecida, 03:26-03:27): site/admin.js com target=_blank+rel=noopener nos links do menu adm (3 levas), tests/test_api.py com a guarda correspondente (27 testes de menu passed, node --check ok), iniciar/session.json reformatado (indent 2) e com o registro de restart do od-core deste boot (PID 1172, 03:27:30). NAO revertido nem commitado; registrado em ATRIBUICOES.md com o proximo passo (CHANGELOG + registros + restart/commit). RESOLVIDO em 27/12 04h05: o dono confirmou que o trabalho era de Freebuff (Buffy) e que os links internos nao sao externos; revertido ao HEAD 547f485 (ver reversao_menu_links_aba_2026_12_27).",
     "registro": "docs/CHANGELOG.md [1.49.32] 108a (sem bump), docs/ANALISE_SISTEMA_TODO.md §4, iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md §2, txt.txt, Telegram.",
     "proximo": "Dono confirmar se a 'mensagem de off-site divergente' e o backup de 4 partes de 03:28 (site explicacao acima) ou se ha outra mensagem. Depois: fila por ordem do dono (n 9/13, n 8, n 7, fim: n 5, 18, 19, 20, 21)."
   },
