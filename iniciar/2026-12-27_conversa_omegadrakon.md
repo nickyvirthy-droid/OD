@@ -271,3 +271,20 @@ blocos de JS ok.
 **Registro:** `docs/CHANGELOG.md` (117ª e 118ª), `iniciar/session.json`
 (`marketplace_legado_menu_e_rate_limit_2026_12_27`), `iniciar/ATRIBUICOES.md`,
 esta transcrição, `txt.txt`, Telegram.
+
+## §13 — Restart do od-core pós-correção do rate limit (Freebuff/Buffy, 05h31)
+
+**Autor:** Freebuff (Buffy). Validação verde: `test_api.py` +
+`test_radio_curadoria.py` + `test_orchestrator.py` = **387 passed**;
+HEAD == origin/master == `3d769d8`.
+
+**Deploy (regra 7.3):** `systemctl --user restart od-core` — PID **1172 →
+140360**, `NRestarts=0`, active/running; `/health` (X-API-Key) **200,
+ok=true, status=up, 37 checks**; `/app/version` **1.49.32/2099**; journal
+desde o restart **0** `[ERROR]`/Traceback.
+
+**Prova viva:** 150 `GET /auth/me` → **150×401, zero 429**; `/admin` servindo
+o `whoAmI` novo (só 401/403 redireciona) e `/chat` com `textoErro`.
+
+**Registro:** `iniciar/session.json` (campo `deploy`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

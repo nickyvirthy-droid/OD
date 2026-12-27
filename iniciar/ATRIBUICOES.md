@@ -9,6 +9,23 @@
 
 ---
 
+## 27/12/2026 (05h31) — Restart do od-core pós-correção do rate limit (regra 7.3)
+
+**Autor:** Freebuff (Buffy). Validação verde (`387 passed` em test_api +
+test_radio_curadoria + test_orchestrator; HEAD == origin/master == `3d769d8`).
+
+- **Deploy:** `systemctl --user restart od-core` — PID **1172 → 140360**,
+  `NRestarts=0`, active/running; `/health` (X-API-Key) **200, ok=true,
+  status=up, 37 checks**; `/app/version` **1.49.32/2099**; journal desde o
+  restart **0** `[ERROR]`/Traceback.
+- **Prova viva:** 150 `GET /auth/me` → **150×401, zero 429** (antes caía no
+  limiter); `/admin` servindo o `whoAmI` novo (só 401/403 redireciona) e
+  `/chat` com `textoErro` (traduz `rate_limited`).
+- **Registro:** `iniciar/session.json` (`marketplace_legado_menu_e_rate_limit_2026_12_27`,
+  campo `deploy`), esta entrada, transcrição §13, `txt.txt`, Telegram.
+
+---
+
 ## 27/12/2026 (05h25) — "rate_limited" + painel pedindo senha: /auth/me isento, whoAmI só desloga em 401, limites com folga (118ª parte)
 
 **Autor:** Freebuff (Buffy). Pedido do dono: *"está difícil trabalhar com a

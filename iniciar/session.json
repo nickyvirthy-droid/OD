@@ -9,14 +9,15 @@
     "rate_limited_correcao": "(1) GET /auth/me isento do rate limit HTTP; (2) whoAmI do /admin e do /dashboard so redireciona ao /chat em 401/403 (429/5xx: avisa e tenta de novo); (3) rate limit HTTP default 30 -> 120/min por IP e DEFAULT_RATE_LIMIT_MAX do chat 10 -> 30/min por usuario; (4) chat traduz 'rate_limited' para frase amigavel e nao repete pelo REST mensagem barrada pelo limiter.",
     "prova": "test_api.py (RateLimit/chat/admin/legado/marketplace/menu/dashboard) = 78 passed; test_radio_curadoria + test_orchestrator[rate/limiter] + test_websocket[rate] = 66 passed; node --check nos 3 blocos de JS ok.",
     "nao_feito": "Sem bump. O conserto do Python (server.py e orchestrator.py) so vale apos restart do od-core (regra 7.3). As duas paginas Google seguem com o menu padrao do site ate ordem do dono.",
-    "registro": "docs/CHANGELOG.md [1.49.32] 117a e 118a (sem bump), iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md §11 e §12, txt.txt, Telegram.",
-    "proximo": "Restart do od-core para o conserto do rate limit/whoAmI valer; depois o dono confere. Perguntar se quer o menu do painel tambem nas duas paginas Google."
+    "registro": "docs/CHANGELOG.md [1.49.32] 117a e 118a (sem bump), iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md §11 a §13, txt.txt, Telegram.",
+    "deploy": "Restart do od-core feito as 05h30 (regra 7.3, suite verde, HEAD == origin/master == 3d769d8): PID 1172 -> 140360, NRestarts=0, active/running; /health (X-API-Key) 200 ok=true status=up 37 checks; /app/version 1.49.32/2099; journal desde o restart 0 [ERROR]/Traceback. Prova viva: 150 GET /auth/me -> 150x401 e zero 429; /admin servindo whoAmI novo (401/403) e /chat com textoErro.",
+    "proximo": "Dono conferir o painel e o chat. Perguntar se quer o menu do painel tambem nas duas paginas Google (seguem com o menu padrao do site)."
   },
   "curadoria_menu_do_painel_2026_12_27": {
     "updated_at": "2026-12-27T04:41-03:00",
     "autor": "Freebuff (Buffy)",
     "pedido": "Dono: 'pagina curadoria. o menu deve ser o adm, esta trocando pelo padrao' + 'nao e para criar um novo menu, e paa usar o mesmo do painel'.",
-    "causa": "site_admin/radio-curadoria.html carregava /site/od-nav.js (menu \u22ee padrao do site, com Marca, Ecossistema, Loja, ProtoMaps...) e tinha nav-toggle/navPanel. O menu adm e o do PAINEL, montado por site/admin.js.",
+    "causa": "site_admin/radio-curadoria.html carregava /site/od-nav.js (menu ⋮ padrao do site, com Marca, Ecossistema, Loja, ProtoMaps...) e tinha nav-toggle/navPanel. O menu adm e o do PAINEL, montado por site/admin.js.",
     "feito": "radio-curadoria.html: removidos nav-toggle, navPanel e od-nav.js; entrou o MESMO site/admin.js do painel (nenhum menu novo); <nav> do topo ficou so com a marca; handler do botao voltar ao topo (toTop) movido para a pagina, com a classe .visivel do od.css. tests/test_radio_curadoria.py: guarda nova (admin.js presente; od-nav.js e id=navPanel ausentes).",
     "prova": "tests/test_radio_curadoria.py + tests/test_api.py -k 'radio_curadoria or pagina_tem_a_curadoria or paginas_admin_sem_style or paginas_nao_usam_variavel or offline_fontes or menu or Menu' = 81 passed.",
     "nao_feito": "Sem bump, sem restart (estatico). As outras paginas admin (marketplace, legado, google_*) seguem com od-nav.js ate ordem do dono.",
@@ -9473,16 +9474,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 942890,
-      "commit": "b7258fa",
-      "branch": "master",
-      "iniciado_em": "2026-12-08T08:46:37-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex",
-      "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
-    },
-    {
       "pid": 1300671,
       "commit": "3861bb2",
       "branch": "master",
@@ -9744,6 +9735,15 @@
       "commit": "d1077af",
       "branch": "master",
       "iniciado_em": "2026-12-27T03:27:30-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 140360,
+      "commit": "3d769d8",
+      "branch": "master",
+      "iniciado_em": "2026-12-27T05:30:20-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
