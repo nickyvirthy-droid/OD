@@ -9,6 +9,25 @@
 
 ---
 
+## 27/12/2026 (04h45) — Menu do painel: Caixa também em outra aba (113ª parte)
+
+**Autor:** Freebuff (Buffy). Pedido do dono: escolheu *"Sim, Caixa em outra
+aba"* na avaliação um por vez.
+
+- **Feito:** `site/admin.js` — `NOVA_ABA = { "Caderno": true, "Caixa": true,
+  "Homebox": true, "Rádio": true }`. Só esses 4 links do menu abrem em
+  outra aba; os outros 9 seguem na mesma aba.
+- **Guarda:** `tests/test_api.py` — mapa `NOVA_ABA` exato no teste do menu.
+- **Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+  `node --check site/admin.js` ok.
+- **Arquivos:** `site/admin.js`, `tests/test_api.py`, `docs/CHANGELOG.md`
+  (113ª, sem bump), `iniciar/session.json` (`menu_caixa_nova_aba_2026_12_27`),
+  `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (§7), `txt.txt`.
+- **Estado:** entregue e validada; sem bump, sem restart. Próximo: Cofre.
+
+---
+
 ## 27/12/2026 (04h35) — Menu do painel: Caderno também em outra aba (112ª parte)
 
 **Autor:** Freebuff (Buffy). Pedido do dono: escolheu *"Sim, Caderno em outra

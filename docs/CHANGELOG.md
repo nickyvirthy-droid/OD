@@ -6,6 +6,19 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Menu do painel: Caixa também em outra aba (`NOVA_ABA`) (sem bump) (2026-12-27, 113ª parte)
+
+**Origem:** dono escolheu *"Sim, Caixa em outra aba"* na avaliação um por
+vez. Autor **Freebuff (Buffy)**.
+
+- **Mudança:** `site/admin.js` — `NOVA_ABA = { "Caderno": true, "Caixa":
+  true, "Homebox": true, "Rádio": true }`. Só esses 4 links do menu abrem
+  em outra aba; os outros 9 seguem na mesma aba.
+- **Guarda:** `tests/test_api.py` — mapa `NOVA_ABA` exato no teste do menu.
+- **Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+  `node --check site/admin.js` ok.
+- **Não feito:** sem bump, sem restart (estático). Próximo: Cofre.
+
 ## [1.49.32] — Menu do painel: Caderno também em outra aba (`NOVA_ABA`) (sem bump) (2026-12-27, 112ª parte)
 
 **Origem:** dono escolheu *"Sim, Caderno em outra aba"* na avaliação um por

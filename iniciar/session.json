@@ -1,4 +1,13 @@
 {
+  "menu_caixa_nova_aba_2026_12_27": {
+    "updated_at": "2026-12-27T04:45-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono escolheu 'Sim, Caixa em outra aba' na avaliacao um por vez.",
+    "feito": "site/admin.js: NOVA_ABA = {Caderno: true, Caixa: true, Homebox: true, Radio: true}. So esses 4 links do menu abrem em outra aba; os outros 9 seguem na mesma aba. tests/test_api.py: guarda do mapa NOVA_ABA exato.",
+    "prova": "tests/test_api.py -k 'menu or Menu' = 27 passed; node --check site/admin.js ok.",
+    "registro": "docs/CHANGELOG.md [1.49.32] 113a (sem bump), iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md §7, txt.txt, Telegram.",
+    "proximo": "Avaliar um por vez os 2 links restantes: Cofre, CyberChef."
+  },
   "menu_caderno_nova_aba_2026_12_27": {
     "updated_at": "2026-12-27T04:35-03:00",
     "autor": "Freebuff (Buffy)",
