@@ -259,7 +259,16 @@ nav .nav-spacer { margin-left: auto; }
   /* A marca é um <a> (href=/dashboard): sem cor própria ela caía na cor
      de link padrão do navegador (#9e9eff — fora da paleta; auditoria de
      cores do /dashboard em 25/12). */
-  .od-lateral-marca { color: var(--texto); }
+  .od-lateral-marca {
+    display: grid; place-items: center;
+    color: var(--texto);
+  }
+  /* 27/12 (dono: "o menu ficou certo mas a imagem ficou enorme"): a marca
+     da barra montada pelo admin.js é o simbolo_minimo.png (192×192); sem
+     tamanho explícito ela ficava gigante nas páginas admin que usam o
+     od.css (Curadoria, Marketplace, Legado). Mesmo espelho do painel
+     (_FORMATO_ORION_CSS): 30×30. */
+  .od-lateral-marca img { width: 30px; height: 30px; }
   .od-lateral-btn {
     width: 34px; height: 34px; border-radius: 8px; flex: none; margin-left: auto;
     background: transparent; border: 1px solid var(--border-lit);

@@ -9,6 +9,31 @@
 
 ---
 
+## 27/12/2026 (05h40) — Marca da barra lateral com tamanho fixo nas páginas admin (119ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"o menu ficou certo mas a imagem ficou
+enorme"* (nas páginas admin Curadoria, Marketplace e Legado).
+
+- **Causa:** o `admin.js` monta a marca da barra com `/site/simbolo_minimo.png`
+  (192×192). O espelho do painel limita a 30×30, mas o `site/od.css` (usado
+  nas três páginas admin) só tinha a cor — sem `.od-lateral-marca img`. A
+  imagem aparecia em tamanho natural.
+- **Correção:** `site/od.css` ganhou `.od-lateral-marca { display: grid;
+  place-items: center; }` + `.od-lateral-marca img { width: 30px; height:
+  30px; }`. Estático: sem restart.
+- **Guarda:** o teste do espelho marca site × painel em `tests/test_api.py`
+  exige a regra nos dois lados.
+- **Prova:** `tests/test_api.py -k "marca or espelho or menu or dashboard or
+  legado or marketplace or offline"` = **42 passed**. Não abri navegador;
+  recarregar com Ctrl+F5 para conferir.
+- **Arquivos:** `site/od.css`, `tests/test_api.py`, `docs/CHANGELOG.md`
+  (119ª, sem bump), `iniciar/session.json` (`marca_barra`),
+  `iniciar/ATRIBUICOES.md` (este), `iniciar/2026-12-27_conversa_omegadrakon.md` (§14),
+  `txt.txt`.
+- **Pendente do dono:** ver as duas páginas Google quando estiver em casa.
+
+---
+
 ## 27/12/2026 (05h31) — Restart do od-core pós-correção do rate limit (regra 7.3)
 
 **Autor:** Freebuff (Buffy). Validação verde (`387 passed` em test_api +

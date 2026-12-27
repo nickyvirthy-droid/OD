@@ -6,6 +6,29 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Marca da barra lateral com tamanho fixo nas páginas admin (a imagem ficou enorme) (sem bump) (2026-12-27, 119ª parte)
+
+**Origem:** dono: *"depois verifico isso, não estou em casa e elas não abrem
+fora. o menu ficou certo mas a imagem ficou enorme"*. Autor **Freebuff (Buffy)**.
+
+- **Causa:** o `admin.js` monta a marca da barra lateral com
+  `/site/simbolo_minimo.png` (192×192). O espelho do painel
+  (`_FORMATO_ORION_CSS`) limita a **30×30**, mas o `site/od.css` (usado nas
+  páginas admin Curadoria, Marketplace e Legado) só tinha a cor da marca —
+  sem `img { width: 30px; height: 30px; }`. A imagem ficava em tamanho
+  natural nas três páginas.
+- **Correção:** `site/od.css` ganhou `.od-lateral-marca { display: grid;
+  place-items: center; }` + `.od-lateral-marca img { width: 30px; height:
+  30px; }` (mesmo espelho do painel). Estático: vale sem restart.
+- **Guarda:** o teste do espelho marca site × painel em `tests/test_api.py`
+  agora exige a regra do `img` nos dois lados.
+- **Prova:** `tests/test_api.py -k "marca or espelho or menu or dashboard or
+  legado or marketplace or offline"` = **42 passed**. Não abri navegador;
+  conferir no painel (recarregue com Ctrl+F5).
+- **Registros:** `iniciar/session.json` (campo `marca_barra`), 
+  `iniciar/ATRIBUICOES.md`, transcrição §14, `txt.txt`, Telegram.
+- **Pendente do dono:** ver as duas páginas Google quando estiver em casa.
+
 ## [1.49.32] — "rate_limited" + painel pedindo senha: /auth/me isento, whoAmI só desloga em 401, limites com folga e frase amigável (sem bump) (2026-12-27, 118ª parte)
 
 **Origem:** dono: *"está difícil trabalhar com a mensagem de rate_limited e

@@ -1004,13 +1004,18 @@ class TestAPIPublicEndpoints:
         # 3) Marca do menu com regra de cor nos DOIS lados (od.css do
         #    site + espelho do painel) e ícone dos KPI sem #fff.
         _, odcss, _h = _request(srv.bound_port, "GET", "/site/od.css")
-        marca_site = _re.search(r"\.od-lateral-marca \{[^}]*\}",
-                                odcss.decode("utf-8", "replace"))
+        css_site = odcss.decode("utf-8", "replace")
+        marca_site = _re.search(r"\.od-lateral-marca \{[^}]*\}", css_site)
         assert marca_site and "color:" in marca_site.group(0)
+        # 27/12: a marca da barra (simbolo_minimo.png, 192×192) precisa do
+        # tamanho nos DOIS lados — sem ele, nas páginas admin que usam o
+        # od.css (Curadoria, Marketplace, Legado) a imagem ficava enorme.
+        assert ".od-lateral-marca img { width: 30px; height: 30px; }" in css_site
         _, pagina, _h = _request(srv.bound_port, "GET", "/dashboard")
         html = pagina.decode("utf-8", "replace")
         marca_painel = _re.search(r"\.od-lateral-marca \{[^}]*\}", html)
         assert marca_painel and "color:" in marca_painel.group(0)
+        assert ".od-lateral-marca img { width: 30px; height: 30px; }" in html
         assert not _re.search(r"\.od-kpi-ico \{[^}]*#fff\b", html)
         # 4) stats.clima SEM HA: degrada honesto (ok=False), nunca quebra.
         import tools.actions.actions as _acoes

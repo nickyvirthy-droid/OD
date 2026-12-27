@@ -288,3 +288,27 @@ o `whoAmI` novo (só 401/403 redireciona) e `/chat` com `textoErro`.
 
 **Registro:** `iniciar/session.json` (campo `deploy`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §14 — Marca da barra lateral com tamanho fixo nas páginas admin (Freebuff/Buffy, 05h40)
+
+**Dono:** *"depois verifico isso, não estou em casa e elas não abrem fora.
+o menu ficou certo mas a imagem ficou enorme"*.
+
+**Causa:** o `admin.js` monta a marca da barra lateral com
+`/site/simbolo_minimo.png` (192×192). O espelho do painel
+(`_FORMATO_ORION_CSS`) limita a 30×30, mas o `site/od.css` (usado em
+Curadoria, Marketplace e Legado) só tinha a cor — sem `.od-lateral-marca img`.
+A imagem aparecia em tamanho natural.
+
+**Correção:** `site/od.css` ganhou `.od-lateral-marca { display: grid;
+place-items: center; }` + `.od-lateral-marca img { width: 30px; height: 30px; }`.
+Estático: vale sem restart. O teste do espelho (test_api.py) agora exige a
+regra nos dois lados.
+
+**Prova:** `tests/test_api.py -k "marca or espelho or menu or dashboard or
+legado or marketplace or offline"` = **42 passed**. Não abri navegador;
+recarregar com Ctrl+F5 para conferir.
+
+**Registro:** CHANGELOG 119ª, session `marca_barra`, ATRIBUICOES, esta
+transcrição, txt.txt, Telegram. As duas páginas Google ficam para quando o
+dono estiver em casa.
