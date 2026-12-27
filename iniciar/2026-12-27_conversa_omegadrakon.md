@@ -117,3 +117,18 @@ links seguem na mesma aba. Guarda em `tests/test_api.py`: 1 só
 **Registro:** `docs/CHANGELOG.md` (111ª), `iniciar/session.json`
 (`menu_homebox_nova_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
 transcrição, `txt.txt`, Telegram.
+
+## §6 — Caderno também em outra aba (Freebuff/Buffy, 04h35)
+
+**Decisão do dono (avaliado um por vez):** *"Sim, Caderno em outra aba"*.
+
+**Feito:** `site/admin.js` — `NOVA_ABA = { "Caderno": true, "Homebox": true,
+"Rádio": true }`. Só esses 3 links do menu abrem em outra aba; os outros 10
+seguem na mesma aba. Guarda em `tests/test_api.py` (mapa `NOVA_ABA` exato).
+
+**Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+`node --check site/admin.js` ok. Sem bump, sem restart (estático).
+
+**Registro:** `docs/CHANGELOG.md` (112ª), `iniciar/session.json`
+(`menu_caderno_nova_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.

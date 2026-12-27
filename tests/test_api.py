@@ -1473,11 +1473,11 @@ class TestMenuLateralOrion:
         trecho = js[inicio:fim]
         assert "lateralInserir" in trecho and "data-ordem" in trecho
         assert ".style." not in trecho, "menu adm ganhou style inline"
-        # 27/12 (avaliado UM POR VEZ com o dono): só os aprovados (Homebox e
-        # Rádio) abrem em outra aba; os demais seguem na mesma aba.
+        # 27/12 (avaliado UM POR VEZ com o dono): só os aprovados (Caderno,
+        # Homebox e Rádio) abrem em outra aba; os demais seguem na mesma aba.
         assert trecho.count('"target", "_blank"') == 1, trecho.count('"target", "_blank"')
         assert trecho.count('"rel", "noopener"') == 1
-        assert 'var NOVA_ABA = { "Homebox": true, "Rádio": true };' in trecho
+        assert 'var NOVA_ABA = { "Caderno": true, "Homebox": true, "Rádio": true };' in trecho
         # rótulo colorido: MESMAS classes no od.css e no espelho do painel
         css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
         from integrations.api.server import _FORMATO_ORION_CSS
