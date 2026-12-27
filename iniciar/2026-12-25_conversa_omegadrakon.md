@@ -135,3 +135,15 @@ checks · up`** e KPI **`37/37`** (mortos antes), 0 `style=` —
 `VEREDITO PRODUCAO 107a: TUDO OK` (`dashboard-tempo-prod.png`). Peças
 de vídeo pausadas (*"não mexa com os arquivos ainda"*); nº 8 (wizard +
 bibliotecas do Jellyfin) e nº 9/13 seguem com ele.
+
+## §3 — HD principal: o que esta sendo gravado e o que pode ir para a HD Arquivos (25/12, Freebuff/Buffy)
+
+**Pedido:** *"leia iniciar. Alguma coisa esta sendo gravada na hd principal, estamos ficando com pouco espaco, verifique o que e e a possibilidade de transferir para a hd arquivos"*.
+
+**Medicao:** `/` 232G, 198G usados, **24G livres (90%)**; `Arquivos` 42% (513G livres); `Midia` 88% (111G livres).
+Pesos: opencode snapshot **25G** (git packs de 16/10 sobre OmegaDrakon), omegadrakon-tools 32G (zim 26G), OmegaDrakon 26G (backups 6,9G, .venv 6,6G, app 5,7G, site 3,0G com brasil.pmtiles 3,1G), llama.cpp/models 17G (so 3b/0.5B usados), OpenClaude 9,1G, .cache/pip 6,3G, .gradle 4,6G, .npm 8,9G, docker ~19G (root), /tmp 5,1G (site_backup_reorg 3G de 11/12), /var/backups/od-midia 4,4G (root), journal 3,3G, swap 12G.
+Gravando ativo: backups automaticos (od-capturas de hoje 2,7G), journal/logs, opencode.db+wal, snapshot do OpenCode a cada sessao.
+
+**Candidatos a HD Arquivos:** A snapshot opencode 25G, B modelos llama.cpp frios 14,7G, C OpenClaude 9,1G, D caches ~14G, E /tmp/site_backup_reorg 3G, F backups antigos 6,6G (A-F ~65G); G ZIM 26G (exige mudar bind do od-kiwix + restart). Nada movido: aguarda ordem.
+
+**Registro:** `iniciar/session.json` (`disco_principal_o_que_grava_2026_12_25`), esta transcricao.
