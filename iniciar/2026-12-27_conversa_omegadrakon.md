@@ -346,3 +346,37 @@ ok. Estático: sem restart. Não abri navegador; conferir com Ctrl+F5.
 
 **Registro:** CHANGELOG 120ª, `iniciar/session.json` (`cores_curadoria`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §16 — Cores do Legado: card na receita canônica e badge com prefixo próprio (Freebuff/Buffy, 06h02)
+
+**Dono:** *"faça o mesmo com legado"* (a mesma verificação de cores da
+Curadoria).
+
+**Verificado:** zero cor fixa na página (só `var(--…)`); os aliases
+`--accent`/`--ok`/`--err` apontam para `--azul`/`--sucesso`/`--erro`;
+contraste WCAG medido: texto 16,2-17,7:1, muted 7,0-7,4:1, azul 5,1-5,4:1,
+aviso 8,7:1, sucesso 9,2:1; links e `code` já usam `--azul` (regra global
+`a { color: var(--azul) }` do `od.css`).
+
+**Divergências reais corrigidas:**
+1. o `.card` local sobrescrevia o `.card` do `od.css` com fundo `--bg3` e
+   borda cinza — fora da receita canônica do site (gradiente suave + borda
+   e filete azul + hover azul). A regra local agora só cuida do espaçamento
+   (`padding: 14px 16px; margin: 8px 0`) e herda a receita;
+2. o `.badge` local colidia com o `.badge` global (que tem
+   `letter-spacing: .18em`, `text-transform: uppercase` e
+   `margin-bottom: 20px`) — virou `.lg-badge`/`.lg-badge.ok` no CSS e nos
+   4 `<span>` da página.
+
+**Guarda:** `tests/test_api.py::TestLegadoFase4::test_paleta_sistema_sem_override_de_tema`
+exige zero hex/rgba/hsla, os três aliases com as canônicas, o `.card`
+local sem `background`/`border`, `lg-badge` no HTML/CSS e `var(--azul)` no
+`.card` do `od.css`.
+
+**Prova:** `test_api.py -k "Legado or legado or paleta or menu or marca or
+espelho or offline or marketplace or curadoria"` = **42 passed**;
+`test_radio_curadoria.py` = **51 passed**. Estático: sem restart. Não abri
+navegador; conferir com Ctrl+F5.
+
+**Registro:** CHANGELOG 121ª, `iniciar/session.json` (`cores_legado`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

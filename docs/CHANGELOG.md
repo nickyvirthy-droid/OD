@@ -6,6 +6,34 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Cores do Legado: card na receita canônica e badge com prefixo próprio (sem bump) (2026-12-27, 121ª parte)
+
+**Origem:** dono: *"faça o mesmo com legado"* (a mesma verificação de cores
+feita na Curadoria). Autor **Freebuff (Buffy)**.
+
+- **Verificado:** zero cor fixa na página (só `var(--…)`); os aliases
+  `--accent`/`--ok`/`--err` apontam para `--azul`/`--sucesso`/`--erro`;
+  contraste medido: texto 16,2-17,7:1, muted 7,0-7,4:1, azul 5,1-5,4:1,
+  aviso 8,7:1 sobre o fundo âmbar do aviso, sucesso 9,2:1. Links e `code`
+  já usam `--azul` (regra global `a { color: var(--azul) }` do `od.css`).
+- **Divergências reais corrigidas:** (1) o `.card` local sobrescrevia o
+  `.card` do `od.css` com fundo `--bg3` e borda cinza — fora da receita
+  canônica do site (gradiente suave + borda/filete azul + hover azul); a
+  regra local agora só cuida do espaçamento (herda a receita). (2) o
+  `.badge` local colidia com o `.badge` global (que tem `letter-spacing:
+  .18em`, `text-transform: uppercase` e `margin-bottom: 20px`) — virou
+  `.lg-badge`/`.lg-badge.ok` no CSS e nos 4 `<span>` da página.
+- **Guarda:** `tests/test_api.py::TestLegadoFase4::test_paleta_sistema_sem_override_de_tema`
+  agora exige zero hex/rgba/hsla, os três aliases com as canônicas, o
+  `.card` local sem `background`/`border`, `lg-badge` no HTML e no CSS, e
+  `var(--azul)` no `.card` do `od.css`.
+- **Prova:** `test_api.py -k "Legado or legado or paleta or menu or marca or
+  espelho or offline or marketplace or curadoria"` = **42 passed**;
+  `test_radio_curadoria.py` = **51 passed**. Estático: sem restart. Não abri
+  navegador; conferir na tela (Ctrl+F5).
+- **Registros:** `iniciar/session.json` (`cores_legado`),
+  `iniciar/ATRIBUICOES.md`, transcrição §16, `txt.txt`, Telegram.
+
 ## [1.49.32] — Cores da Curadoria: botões `.btn` e pílulas `.pill` fora do tema escuro (sem bump) (2026-12-27, 120ª parte)
 
 **Origem:** dono: *"agora verifique as cores da página curadoria"*. Autor

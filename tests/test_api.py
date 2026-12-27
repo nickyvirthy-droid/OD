@@ -3004,6 +3004,30 @@ class TestLegadoFase4:
         assert "var(--erro)" in html or "var(--err)" in html
         assert "var(--text)" not in html, "--text sem porta de tema"
         assert "var(--warn)" not in html, "--warn não existe em lugar nenhum"
+        # 27/12 (dono: *"faça o mesmo com legado"* — a mesma verificação de
+        # cores feita na Curadoria): zero cor fixa na página (fora as
+        # entidades numéricas tipo &#8592;); os aliases apontam para as 5
+        # canônicas; o .card herda a receita canônica do od.css (sem fundo
+        # nem borda próprios); os badges usam lg-badge (não herdam o .badge
+        # global com letter-spacing .18em/uppercase/margin-bottom 20px).
+        import re as _re
+        sem_entidades = _re.sub(r"&#\d+;", "", html)
+        assert not _re.search(r"#[0-9a-fA-F]{3,8}\b", sem_entidades), (
+            _re.findall(r"#[0-9a-fA-F]{3,8}\b", sem_entidades))
+        assert "rgba(" not in html and "hsla(" not in html
+        assert "--accent: var(--azul);" in html
+        assert "--ok: var(--sucesso);" in html
+        assert "--err: var(--erro);" in html
+        bloco = html[html.index("<style>"):html.index("</style>")]
+        regra_card = _re.search(r"\.card \{([^}]*)\}", bloco)
+        assert regra_card, "o bloco <style> perdeu a regra .card"
+        assert "background" not in regra_card.group(1)
+        assert "border" not in regra_card.group(1)
+        assert 'class="badge' not in html
+        assert 'class="lg-badge' in html
+        css = (Path(__file__).resolve().parents[1] / "site" / "od.css").read_text(
+            encoding="utf-8")
+        assert ".card {" in css and "var(--azul)" in css[css.index(".card {"):css.index(".card {") + 300]
 
 
 class TestHomeEnxaguada:

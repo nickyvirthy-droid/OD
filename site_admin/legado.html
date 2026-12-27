@@ -42,7 +42,11 @@
   code { background: var(--bg3); color: var(--accent); padding: 2px 6px; border-radius: 4px; font-size: 0.85rem; }
   pre { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 16px; overflow-x: auto; font-size: 0.8rem; line-height: 1.5; }
   pre code { background: none; padding: 0; color: var(--texto); }
-  .card { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin: 8px 0; }
+  /* 27/12 (dono: *"faça o mesmo com legado"* — mesma receita de cores da
+     Curadoria): o .card NÃO redefine fundo/borda — herda a receita
+     canônica do od.css (gradiente suave + borda e filete azuis + hover
+     azul). Só o espaçamento compacto da ficha .k/.v é local. */
+  .card { padding: 14px 16px; margin: 8px 0; }
   .card .k { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
   .card .v { font-size: 0.95rem; font-weight: 600; margin-top: 4px; color: var(--accent); }
   .warning { background: var(--aviso-soft); border: 1px solid var(--aviso); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
@@ -50,8 +54,10 @@
   .muted { color: var(--muted); font-size: 0.9rem; }
   .nota { margin-top: 14px; color: var(--muted); font-size: 0.85rem; }
   .nota a { color: var(--accent); }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; background: var(--bg3); border: 1px solid var(--border); color: var(--muted); }
-  .badge.ok { color: var(--ok); border-color: var(--ok); }
+  /* 27/12: prefixo lg- para não colidir com o .badge global do od.css
+     (que tem letter-spacing .18em, uppercase e margin-bottom 20px). */
+  .lg-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; background: var(--bg3); border: 1px solid var(--border); color: var(--muted); }
+  .lg-badge.ok { color: var(--ok); border-color: var(--ok); }
   .toc { display: grid; gap: 8px; margin-bottom: 16px; }
   .toc a { color: var(--accent); text-decoration: none; font-weight: 500; }
   .toc a:hover { text-decoration: underline; }
@@ -89,7 +95,7 @@
   </section>
 
   <section id="nucleo-marca">
-    <h2>1. Núcleo da Marca <span class="badge ok">VIVO — canônico atual</span></h2>
+    <h2>1. Núcleo da Marca <span class="lg-badge ok">VIVO — canônico atual</span></h2>
     <p><strong>Localização:</strong> <code>/home/alex/Legado/OMEGA_DRAKON/</code></p>
     <div class="grid">
       <div class="card"><div class="k">Identidade Visual</div><div class="v">MANUAL_IDENTIDADE_VISUAL_v1.md</div></div>
@@ -104,7 +110,7 @@
   </section>
 
   <section id="consolidacoes">
-    <h2>2. Consolidações Técnicas Canônicas <span class="badge ok">Google Drive — 2026-08</span></h2>
+    <h2>2. Consolidações Técnicas Canônicas <span class="lg-badge ok">Google Drive — 2026-08</span></h2>
     <p>4 documentos no Google Drive (<code>OmegaDrakon</code> / <code>OD</code>) que resumem 26+23+23 fontes do Legado:</p>
     <table>
       <thead><tr><th>Documento</th><th>Conteúdo</th><th>Cópia Local</th></tr></thead>
@@ -118,7 +124,7 @@
   </section>
 
   <section id="historico">
-    <h2>3. Projetos Históricos <span class="badge">Absorvidos — não são norma vigente</span></h2>
+    <h2>3. Projetos Históricos <span class="lg-badge">Absorvidos — não são norma vigente</span></h2>
     <table>
       <thead><tr><th>Projeto</th><th>Período</th><th>O que era</th></tr></thead>
       <tbody>
@@ -141,7 +147,7 @@
   </section>
 
   <section id="duplicacoes">
-    <h2>4. Mapa de Duplicações <span class="badge">Medido bit a bit — 09/10/2026</span></h2>
+    <h2>4. Mapa de Duplicações <span class="lg-badge">Medido bit a bit — 09/10/2026</span></h2>
     <p><strong>Nada foi apagado.</strong> Inventário para limpeza futura segura (só com backup + confirmação do dono).</p>
     <h3>4.1 Pares IDÊNTICOS (sha256 igual — 4 pares)</h3>
     <table>

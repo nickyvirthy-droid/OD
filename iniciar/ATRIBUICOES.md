@@ -9,6 +9,35 @@
 
 ---
 
+## 27/12/2026 (06h02) — Cores do Legado: card na receita canônica e badge com prefixo próprio (121ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"faça o mesmo com legado"* (mesma
+verificação de cores da Curadoria).
+
+- **Verificado:** zero cor fixa; `--accent`/`--ok`/`--err` = `--azul`/
+  `--sucesso`/`--erro`; contraste medido ok (texto 16,2-17,7:1; muted
+  7,0-7,4:1; azul 5,1-5,4:1; aviso 8,7:1; sucesso 9,2:1; links e `code`
+  já em `--azul` pela regra global `a`).
+- **Divergências corrigidas:** (1) `.card` local sobrescrevia o `.card` do
+  `od.css` (fundo `--bg3` + borda cinza) — agora só espaçamento, herda a
+  receita canônica (gradiente + borda/filete azul + hover azul); (2)
+  `.badge` local colidia com o `.badge` global (`letter-spacing: .18em`,
+  `uppercase`, `margin-bottom: 20px`) — virou `.lg-badge`/`.lg-badge.ok`
+  no CSS e nos 4 `<span>`.
+- **Guarda:** `tests/test_api.py::TestLegadoFase4::test_paleta_sistema_sem_override_de_tema`
+  (zero hex/rgba/hsla; aliases; `.card` local sem background/border;
+  `lg-badge`; `var(--azul)` no `.card` do `od.css`).
+- **Prova:** `test_api.py -k "Legado or legado or paleta or menu or marca or
+  espelho or offline or marketplace or curadoria"` = **42 passed**;
+  `test_radio_curadoria.py` = **51 passed**. Estático: sem restart. Não abri
+  navegador; conferir com Ctrl+F5.
+- **Arquivos:** `site_admin/legado.html`, `tests/test_api.py`,
+  `docs/CHANGELOG.md` (121ª, sem bump), `iniciar/session.json`
+  (`cores_legado`), `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (§16), `txt.txt`.
+
+---
+
 ## 27/12/2026 (05h50) — Cores da Curadoria: botões `.btn` e pílulas `.pill` fora do tema escuro (120ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"agora verifique as cores da página
