@@ -138,6 +138,44 @@ def _duplicata(estado: dict[str, Any], dumps: list[Path], digesto: str) -> Path 
     return None
 
 
+# Linhas `\restrict <token>` / `\unrestrict <token>` (pg_dump 16.10+: proteção
+# contra injeção na restauração). O token é ALEATÓRIO por execução — sai antes
+# do processamento, então nunca chega ao arquivo nem ao sha256.
+_RESTRICT_RE = re.compile(rb"^\\(?:un)?restrict ")
+
+
+class _SemRestrict:
+    r"""Filtra as linhas `\restrict`/`\unrestrict` do pg_dump recente.
+
+    Achado medido em 27/12/2026: os dumps de 26/12 e 27/12 eram idênticos
+    exceto pelo token aleatório nessas duas linhas. O sha256 mudava todo
+    dia → o dedupe "diário só se mudou" nunca disparava e o tar diário
+    carregava um dump novo de ~19 MB por dia (80 MB em 23/12 → 157 MB em
+    27/12). As linhas são meta-comandos do psql, não dados: retirá-las
+    preserva o SQL e devolve o determinismo de "mesmo banco ⇒ mesmo sha".
+    """
+
+    def __init__(self, alvo: Any) -> None:
+        self._alvo = alvo
+        self._resto = b""
+
+    def write(self, dados: bytes) -> int:
+        buf = self._resto + bytes(dados)
+        linhas = buf.split(b"\n")
+        self._resto = linhas.pop()
+        for linha in linhas:
+            if not _RESTRICT_RE.match(linha):
+                self._alvo.write(linha + b"\n")
+        return len(dados)
+
+    def flush(self) -> None:
+        if self._resto:
+            if not _RESTRICT_RE.match(self._resto):
+                self._alvo.write(self._resto)
+            self._resto = b""
+        self._alvo.flush()
+
+
 def executar(*, dsn: str, destino: Path, gerador: Gerador) -> dict[str, Any]:
     """Grava o dump em `.tmp` → renomeia; devolve `{arquivo, bytes, sha256}`.
 
@@ -151,7 +189,9 @@ def executar(*, dsn: str, destino: Path, gerador: Gerador) -> dict[str, Any]:
             # filename="" e mtime=0: o cabeçalho gzip não carrega hora nem
             # nome de temp — sha256 estável para o mesmo conteúdo.
             with gzip.GzipFile(filename="", mode="wb", fileobj=bruto, mtime=0) as gz:
-                gerador(dsn, gz)
+                filtro = _SemRestrict(gz)
+                gerador(dsn, filtro)
+                filtro.flush()
         digesto = hashlib.sha256(tmp.read_bytes()).hexdigest()
         tmp.replace(destino)
     except FalhaDump:

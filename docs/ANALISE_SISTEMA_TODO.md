@@ -763,6 +763,14 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       **FEITO 10/12:** movida para `/home/alex/Midia/3D/Laser/Projeti Artes/Game of Thrones/` (HD Midia montado) — não vai para `site/`, como previsto.
 #### Backlog de sugestões de acompanhamento
 > As 3 sugestões mostradas ao fim de cada turno são efêmeras: só a clicada vira
+> **27/12/2026 — achado da sessão (regra 25, nasceu e fechou no mesmo turno):**
+> - [x] **Token aleatório do pg_dump 16.10+ derrubava o dedupe do backup
+>       diário** — `\restrict`/`\unrestrict` com token aleatório por execução
+>       mudavam o sha256 do dump todo dia → backup diário sempre gravava
+>       (~19 MB/dia; 80 → 157 MB em 4 dias). **Resolvido 27/12 (108ª):**
+>       `_SemRestrict` em `runtime/pg_dump_diario.py` retira os meta-comandos
+>       antes do gzip; prova real: 2 dumps seguidos com sha256 idêntico
+>       `bb70c419e7850d46`; 99 passed. (Pendência nº 27/12 em `docs/CHANGELOG.md`.)
 > pedido, as outras desaparecem do cliente. A partir de 10/11/2026, toda
 > sugestão não escolhida é anotada aqui para não perder a melhoria.
 >

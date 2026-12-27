@@ -9,6 +9,54 @@
 
 ---
 
+## 27/12/2026 (03h50) — Dedupe do backup diário restaurado: token aleatório `\restrict` do pg_dump (108ª parte)
+
+**Autor:** Freebuff (Buffy). Pedidos do dono: *"leia iniciar"* (regra 3),
+*"acabei de receber uma mensagem de off-site divergente"* e *"backup diario
+esta seguindo a regra de só gravar se houver alterações?"*.
+
+- **Reboot medido:** máquina reiniciou às **03:26** (kernel 6.8.0-155 →
+  **6.8.0-163**; auto-update aplicado); tudo voltou no boot — `od-core`
+  **PID 1172** (03:27:30, NRestarts=0), `od-llm`, `od-vigia-do-pi` active,
+  `0 units failed`; `/health` **200, ok, up**; containers `healthy`.
+- **Off-site:** o diário de 27/12 (`od-2026-12-27_0304.tar.gz`, 157.155.126 B,
+  sha256 `55505891…`) foi enviado **uma vez**, às **03:28:21**, em **4 partes**
+  (catch-up normal do loop depois do boot). Sha do estado == sha do
+  arquivo em `/home/alex/Arquivos/backups/auto/`; sem envio duplicado.
+  Diferença vs dias anteriores: 4 partes em vez de 2–3 (tar +19 MB).
+- **Causa medida da regra "diário só se mudou" não disparar:** os dumps do
+  Postgres de 26/12 e 27/12 são **idênticos** exceto as 2 linhas
+  `\restrict`/`\unrestrict` que o **pg_dump 16.10+** emite com **token
+  aleatório** por execução. Assim o sha256 do dump mudava todo dia → sha do
+  tar mudava → backup gravava sempre (~19 MB novo por dia; 80 MB em 23/12 →
+  157 MB em 27/12; o dump tem 404.359 linhas de `biblia.versiculos`, que
+  desde 20/12 levam o dump de 45 KB para 19 MB). Zero casos de
+  `Backup igual ao do mes` no journal em 30 dias.
+- **Corrigido:** `runtime/pg_dump_diario.py` ganhou o filtro `_SemRestrict`
+  (streaming, aguenta bloco cortado no meio da linha) que retira as linhas
+  `\restrict`/`\unrestrict` antes do gzip/sha — são meta-comandos do psql,
+  não dados.
+- **Prova:** `tests/test_pg_dump_diario.py` (+3 testes) + `tests/test_backup.py`
+  = **99 passed**; prova real com `pg_dump` do ambiente: 2 execuções
+  seguidas → sha256 iguais `bb70c419e7850d46` (19.280.253 B), SQL limpo ==
+  dump real de 26/12 limpo.
+- **Não feito:** dumps antigos não reescritos; 28/12 ainda difere 1× dos
+  antigos (eles têm o token) e de 29/12 em diante o dedupe dispara. Sem bump.
+- **Trabalho parcial de ORIGEM DESCONHECIDA achado na árvore (03:26–03:27):**
+  `site/admin.js` com `target="_blank"` + `rel=noopener` nos links do menu
+  adm (3 levas), `tests/test_api.py` com a guarda (27 testes de menu
+  **passed**, `node --check` ok), `iniciar/session.json` reformatado
+  (indent 2) e com o restart do boot (PID 1172). **Não revertido nem
+  commitado** — próximo passo: CHANGELOG + registros + commit.
+- **Arquivos:** `runtime/pg_dump_diario.py`, `tests/test_pg_dump_diario.py`,
+  `docs/CHANGELOG.md`, `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json`,
+  `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-27_conversa_omegadrakon.md`,
+  `txt.txt`.
+- **Estado:** entregue e validada (sem bump); aguarda o dono dizer se a
+  mensagem divergente é essa de 4 partes.
+
+---
+
 ## 27/12/2026 (09h00) — Retomada "leia iniciar": estado verde e backup diário na HD Arquivos
 
 **Autor:** Freebuff (Buffy). Pedido do dono: *"leia iniciar"* (regra 3).

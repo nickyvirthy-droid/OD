@@ -6,6 +6,36 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Dedupe do backup diário restaurado: token aleatório `\restrict` do pg_dump removido do dump (sem bump) (2026-12-27, 108ª parte)
+
+**Origem:** dono: *"acabei de receber uma mensagem de off-site divergente"*
++ *"backup diario esta seguindo a regra de só gravar se houver alterações?"*.
+Autor **Freebuff (Buffy)**.
+
+- **Achado medido (regra 25):** os dumps do Postgres de 26/12 e 27/12 são
+  **idênticos** exceto as 2 linhas `\restrict`/`\unrestrict` que o
+  **pg_dump 16.10+** emite com **token aleatório** por execução. O sha256
+  do dump mudava todo dia → o dedupe "diário só se mudou"
+  (`core/backup.py` + `runtime/pg_dump_diario.py`) **nunca disparava** e o
+  backup diário gravava/crescia ~19 MB por dia (80 MB em 23/12 → 157 MB em
+  27/12; 404.359 linhas de `biblia.versiculos` desde 20/12 são 99% do
+  dump). Zero `Backup igual ao do mes` no journal em 30 dias.
+- **Correção:** `runtime/pg_dump_diario.py` — filtro `_SemRestrict`
+  (streaming, aguenta bloco cortado no meio da linha) retira as linhas
+  `\restrict`/`\unrestrict` antes do gzip/sha; são meta-comandos do psql,
+  não dados → SQL preservado, mesmo banco ⇒ mesmo sha256.
+- **Prova:** `tests/test_pg_dump_diario.py` (+3 testes: token aleatório não
+  cria repetido; token quebrado em blocos; guarda do diff real 26/12 ×
+  27/12) + `tests/test_backup.py` = **99 passed**; prova real com `pg_dump`:
+  2 execuções seguidas → sha256 `bb70c419e7850d46` (19.280.253 B), SQL
+  limpo == dump real de 26/12 limpo. Dumps antigos não reescritos; 28/12
+  ainda difere 1× deles e de 29/12 em diante o dedupe dispara.
+- **Off-site:** o diário de 27/12 (`od-2026-12-27_0304.tar.gz`) subiu uma vez
+  às 03:28:21, em 4 partes (catch-up do loop depois do reboot das 03:26);
+  sha do estado == sha do arquivo.
+- **Registros:** `iniciar/session.json` (`fix_dedupe_pg_dump_2026_12_27`),
+  `iniciar/ATRIBUICOES.md`, transcrição 27/12 §2, `txt.txt`.
+
 ## [1.49.32] — Auditoria de cores do /dashboard (pílula DEGRADADO consertada) + card do tempo ao lado do relógio (sem bump) 🜄 (2026-12-25, 107ª parte)
 
 **Origem:** dono: *"vamos para a primeira pagina do adm, painel.me parece

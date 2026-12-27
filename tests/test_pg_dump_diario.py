@@ -308,3 +308,64 @@ def test_podar_mensal_guarda_um_por_mes(tmp_path: Path) -> None:
                  gerador=_gerador_ok(SQL + str(mes).encode()), manter=1,
                  mensais=3)
     assert len(pg.listar_dumps(tmp_path)) == 3
+
+
+# ------------------- token aleatório do pg_dump 16.10+ (achado 27/12/2026)
+
+def _sql_com_restrict(token: bytes) -> bytes:
+    return (b"\\restrict " + token + b"\n" + SQL
+            + b"\\unrestrict " + token + b"\n")
+
+
+def test_token_restrict_nao_muda_sha_nem_cria_repetido(tmp_path: Path) -> None:
+    """Mesmo banco + tokens `\restrict` aleatórios diferentes = mesmo sha256
+    → o dedupe "diário só se mudou" dispara (antes nunca disparava)."""
+    env = {"OD_DB_URL": "postgres://sintetico/od"}
+    assert pg.rodar(env, dir=tmp_path, agora=AGORA,
+                    gerador=_gerador_ok(_sql_com_restrict(b"AAA111")),
+                    mensais=12) == 0
+    sha1 = json.loads((tmp_path / "estado.json").read_text())["ultimo_sha256"]
+    amanha = AGORA + 86400
+    assert pg.rodar(env, dir=tmp_path, agora=amanha,
+                    gerador=_gerador_ok(_sql_com_restrict(b"BBB222")),
+                    mensais=12) == 0
+    dumps = pg.listar_dumps(tmp_path)
+    assert len(dumps) == 1, "token aleatório fez o dump repetido ser criado"
+    estado = json.loads((tmp_path / "estado.json").read_text())
+    assert estado["ultimo_sha256"] == sha1
+    bruto = gzip.decompress(dumps[0].read_bytes())
+    assert b"restrict" not in bruto, "meta-comando \\restrict ficou no dump"
+    assert SQL in bruto
+
+
+def test_token_restrict_quebrado_em_blocos_pequenos(tmp_path: Path) -> None:
+    """O filtro precisa aguentar o pg_dump escrevendo em pedaços: um bloco
+    pode cortar a linha no meio."""
+    def gerar(dsn: str, saida) -> None:
+        bruto = _sql_com_restrict(b"TOKEN-CORTADO-EM-BLOCOS")
+        for i in range(0, len(bruto), 3):
+            saida.write(bruto[i:i + 3])
+
+    destino = tmp_path / "od-2026-11-14_0250.sql.gz"
+    info = pg.executar(dsn="postgres://sintetico/od", destino=destino,
+                       gerador=gerar)
+    assert b"restrict" not in gzip.decompress(destino.read_bytes())
+    assert info["sha256"] == hashlib.sha256(destino.read_bytes()).hexdigest()
+
+
+def test_dump_real_do_26_e_27_iguais_so_no_restrict() -> None:
+    """Guarda do achado: se os dumps reais de 26/12 e 27/12 existirem no
+    disco, o único diff entre eles é o token do `\restrict`."""
+    d = Path(__file__).resolve().parent.parent / "data" / "pg_dumps"
+    a = d / "od-2026-12-26_0250.sql.gz"
+    b = d / "od-2026-12-27_0250.sql.gz"
+    if not (a.exists() and b.exists()):
+        pytest.skip("dumps reais de 26/12 e 27/12 não estão neste disco")
+
+    def limpo(p: Path) -> bytes:
+        return b"\n".join(
+            linha for linha in gzip.decompress(p.read_bytes()).split(b"\n")
+            if not linha.startswith((b"\\restrict ", b"\\unrestrict "))
+        )
+
+    assert limpo(a) == limpo(b)
