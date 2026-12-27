@@ -9,6 +9,35 @@
 
 ---
 
+## 27/12/2026 (06h14) — Cores do Marketplace: contraste do roxo da categoria e `.row`/`.v` sem regra (122ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"verifique marketplace"*.
+
+- **Verificado:** sem cor fixa no HTML/JS; cores no bloco `.marketplace`
+  do `od.css` via variáveis; contraste no card: branco 16,2:1, texto-dim
+  9,7:1, azul 5,2:1, ciano 7,5:1 (6,2 sobre ciano-soft), sucesso 7,5:1,
+  aviso 10,5:1, erro 4,5:1, magenta 5,1:1, laranja 6,4:1.
+- **Corrigido:** (1) `.mp-cat` da categoria IA/experimental usava `--roxo`
+  (#8B5CF6) sobre `--roxo-soft` = **3,81:1** (falha AA) → `--roxo-hover`
+  (#A78BFA) = **5,93:1**; (2) `class="row"` (filtros e formulário) sem
+  regra no `od.css` (só no painel) → espelhado `.row { display:flex;
+  gap:10px; align-items:end; flex-wrap:wrap }`; (3) `#mpModalAutor` com
+  `class="v"` sem regra → `.marketplace .v { font-weight: 600; color:
+  var(--branco); }`.
+- **Guarda:** `tests/test_api.py::TestLojaPorSecoes::test_js_inline_do_marketplace_compila`
+  (zero hex/rgba/hsla; `--roxo-hover` na regra do `.mp-cat`; `.row` e
+  `.marketplace .v` no `od.css`).
+- **Prova:** `test_api.py -k "marketplace or marketplace or Loja or legado
+  or paleta or menu or marca or espelho or offline or curadoria"` =
+  **49 passed**; `test_radio_curadoria.py` = **51 passed**. Estático: sem
+  restart. Não abri navegador; conferir com Ctrl+F5.
+- **Arquivos:** `site/od.css`, `tests/test_api.py`, `docs/CHANGELOG.md`
+  (122ª, sem bump), `iniciar/session.json` (`cores_marketplace`),
+  `iniciar/ATRIBUICOES.md` (este), `iniciar/2026-12-27_conversa_omegadrakon.md` (§17),
+  `txt.txt`.
+
+---
+
 ## 27/12/2026 (06h02) — Cores do Legado: card na receita canônica e badge com prefixo próprio (121ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"faça o mesmo com legado"* (mesma

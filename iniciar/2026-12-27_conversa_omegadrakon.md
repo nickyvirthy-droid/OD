@@ -380,3 +380,36 @@ navegador; conferir com Ctrl+F5.
 
 **Registro:** CHANGELOG 121ª, `iniciar/session.json` (`cores_legado`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §17 — Cores do Marketplace: contraste do roxo da categoria e `.row`/`.v` sem regra (Freebuff/Buffy, 06h14)
+
+**Dono:** *"verifique marketplace"* (mesma verificação de cores da Curadoria
+e do Legado).
+
+**Verificado:** a página não tem cor fixa no HTML/JS; as cores vivem no bloco
+`.marketplace` do `od.css` e vêm das variáveis do sistema. Contraste medido
+no card (topo #091722): branco 16,2:1, texto-dim 9,7:1, azul 5,2:1, ciano
+7,5:1 (6,2 sobre ciano-soft), sucesso 7,5:1, aviso 10,5:1, erro 4,5:1,
+magenta 5,1:1, laranja 6,4:1.
+
+**Corrigido:**
+1. o texto da categoria IA/experimental (`.mp-cat`) usava `--roxo` (#8B5CF6)
+   sobre `--roxo-soft`: **3,81:1**, abaixo de 4,5:1 — passa a usar
+   `--roxo-hover` (#A78BFA, o mesmo Roxo do manual): **5,93:1**;
+2. o HTML usa `class="row"` (filtros e formulário de avaliação) e `.row` só
+   existia no CSS do painel — as linhas ficavam empilhadas; espelhado no
+   `od.css` (`display:flex; gap:10px; align-items:end; flex-wrap:wrap`);
+3. `#mpModalAutor` tem `class="v"` e `.v` não tinha regra — ganhou
+   `.marketplace .v { font-weight: 600; color: var(--branco); }`.
+
+**Guarda:** `tests/test_api.py::TestLojaPorSecoes::test_js_inline_do_marketplace_compila`
+exige zero hex/rgba/hsla, `color: var(--roxo-hover)` (e não `var(--roxo)`) na
+regra do `.mp-cat`, `\n.row {` e `.marketplace .v {` no `od.css`.
+
+**Prova:** `test_api.py -k "marketplace or Marketplace or Loja or legado or
+paleta or menu or marca or espelho or offline or curadoria"` = **49 passed**;
+`test_radio_curadoria.py` = **51 passed**. Estático: sem restart. Não abri
+navegador; conferir com Ctrl+F5.
+
+**Registro:** CHANGELOG 122ª, `iniciar/session.json` (`cores_marketplace`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

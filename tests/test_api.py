@@ -3347,6 +3347,24 @@ setTimeout(() => {
         assert 'src="/site/admin.js"' in pagina
         assert "od-nav.js" not in pagina
         assert 'id="navPanel"' not in pagina
+        # 27/12 (dono: *"verifique marketplace"* — mesma verificação de
+        # cores da Curadoria/Legado): a página não tem cor fixa; o texto da
+        # categoria IA/experimental usava --roxo (#8B5CF6) sobre roxo-soft:
+        # 3,81:1, abaixo de 4,5:1 — passa a usar --roxo-hover (#A78BFA,
+        # 5,93:1); .row (filtros e formulário) e .v (autor no modal) não
+        # tinham regra no od.css e agora têm.
+        import re as _re
+        assert not _re.search(r"#[0-9a-fA-F]{3,8}\b",
+                              _re.sub(r"&#\d+;", "", pagina))
+        assert "rgba(" not in pagina and "hsla(" not in pagina
+        css = (Path(__file__).resolve().parents[1] / "site" / "od.css").read_text(
+            encoding="utf-8")
+        bloco = css[css.index('[data-categoria="ia"] .mp-cat'):]
+        regra = bloco[:bloco.index("}") + 1]
+        assert "color: var(--roxo-hover);" in regra
+        assert "color: var(--roxo);" not in regra
+        assert "\n.row {" in css
+        assert ".marketplace .v {" in css
 
     def test_container_da_loja_nao_e_grid(self) -> None:
         """Medido em 16/12: o container externo #prateleira tinha `grid g3`;

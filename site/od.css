@@ -972,7 +972,9 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
 .marketplace [data-categoria="inteligencia"] .mp-cat,
 .marketplace [data-categoria="experimental"] .mp-cat,
 .marketplace [data-categoria="avancado"] .mp-cat {
-  color: var(--roxo); border-color: rgba(139, 92, 246, .45);
+  /* 27/12: --roxo (#8B5CF6) sobre o roxo-soft dava 3,81:1 (falha AA); o
+     --roxo-hover (#A78BFA, mesmo Roxo do manual) dá 5,93:1. */
+  color: var(--roxo-hover); border-color: rgba(139, 92, 246, .45);
   background: var(--roxo-soft);
 }
 .marketplace .mp-erro { color: var(--erro); }
@@ -1010,6 +1012,10 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
     O JS alterna o atributo `hidden` (não escreve style.display) e o
     estado do toast é classe (.mp-toast-ok/.mp-toast-erro), não cor
     inline. Trava: test_paginas_admin_sem_style_inline. */
+/* 27/12: o HTML do Marketplace usa class="row" (filtros e formulário de
+   avaliação) — no painel tem regra, no od.css não existia; os campos
+   ficavam empilhados. Espelho do _FORMATO_ORION_CSS. */
+.row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
 .mp-busca { margin-bottom: 24px; }
 .mp-filtros-linha { gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .mp-campo-busca { flex: 1; min-width: 200px; }
@@ -1059,6 +1065,9 @@ footer.site .f-slogan { text-align: center; margin-top: 22px; color: var(--azul)
   margin-bottom: 12px; }
 .mp-modal-card { margin-bottom: 16px; }
 .mp-modal-bloco { margin-bottom: 16px; }
+/* 27/12: #mpModalAutor tem class="v" (valor do card, como no Legado);
+   sem regra no od.css ficava texto comum. */
+.marketplace .v { font-weight: 600; color: var(--branco); }
 .mp-modal-autor { font-size: .9rem; }
 .mp-modal-estrelas { font-size: 1.5rem; letter-spacing: 4px; }
 .mp-modal-reviews { max-height: 200px; overflow-y: auto; }
