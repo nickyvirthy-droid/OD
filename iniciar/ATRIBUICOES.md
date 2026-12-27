@@ -9,6 +9,25 @@
 
 ---
 
+## 27/12/2026 (04h50) — Menu do painel: Cofre também em outra aba (114ª parte)
+
+**Autor:** Freebuff (Buffy). Pedido do dono: escolheu *"Sim, Cofre em outra
+aba"* na avaliação um por vez.
+
+- **Feito:** `site/admin.js` — `NOVA_ABA = { "Caderno": true, "Caixa": true,
+  "Cofre": true, "Homebox": true, "Rádio": true }`. Só esses 5 links do
+  menu abrem em outra aba; os outros 8 seguem na mesma aba.
+- **Guarda:** `tests/test_api.py` — mapa `NOVA_ABA` exato no teste do menu.
+- **Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+  `node --check site/admin.js` ok.
+- **Arquivos:** `site/admin.js`, `tests/test_api.py`, `docs/CHANGELOG.md`
+  (114ª, sem bump), `iniciar/session.json` (`menu_cofre_nova_aba_2026_12_27`),
+  `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (§8), `txt.txt`.
+- **Estado:** entregue e validada; sem bump, sem restart. Próximo: CyberChef.
+
+---
+
 ## 27/12/2026 (04h45) — Menu do painel: Caixa também em outra aba (113ª parte)
 
 **Autor:** Freebuff (Buffy). Pedido do dono: escolheu *"Sim, Caixa em outra

@@ -148,3 +148,19 @@ aba; os outros 9 seguem na mesma aba. Guarda em `tests/test_api.py` (mapa
 **Registro:** `docs/CHANGELOG.md` (113ª), `iniciar/session.json`
 (`menu_caixa_nova_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
 transcrição, `txt.txt`, Telegram.
+
+## §8 — Cofre também em outra aba (Freebuff/Buffy, 04h50)
+
+**Decisão do dono (avaliado um por vez):** *"Sim, Cofre em outra aba"*.
+
+**Feito:** `site/admin.js` — `NOVA_ABA = { "Caderno": true, "Caixa": true,
+"Cofre": true, "Homebox": true, "Rádio": true }`. Só esses 5 links do menu
+abrem em outra aba; os outros 8 seguem na mesma aba. Guarda em
+`tests/test_api.py` (mapa `NOVA_ABA` exato).
+
+**Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+`node --check site/admin.js` ok. Sem bump, sem restart (estático).
+
+**Registro:** `docs/CHANGELOG.md` (114ª), `iniciar/session.json`
+(`menu_cofre_nova_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.
