@@ -6,6 +6,28 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Menu do painel: SÓ o link Rádio abre em outra aba (avaliado um por vez com o dono; sem bump) (2026-12-27, 110ª parte)
+
+**Origem:** dono escolheu *"Sim, Rádio em outra aba"* ao avaliar um por vez.
+Autor **Freebuff (Buffy)**.
+
+- **Mudança:** `site/admin.js` — em `lateralFerramentas()`, só o item
+  **Rádio** (o único link do menu que aponta para outro host,
+  `nicky-server.tail1b1f51.ts.net:8446`, na tailnet) recebe
+  `target="_blank"` + `rel="noopener"`. Os outros 12 links seguem na
+  **mesma aba**.
+- **Guarda:** `tests/test_api.py` — `test_menu_adm_ordem_e_cores_sem_style_inline`
+  trava **1 só** `target="_blank"`/`rel="noopener"` no trecho do menu e a
+  condição `fs[i].rot === "Rádio"` (o filtro por `rot`, e não um campo novo
+  no item, preserva o formato que `test_icone_do_painel_igual_ao_do_site`
+  exige).
+- **Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+  `node --check site/admin.js` ok.
+- **Achado no caminho:** a 1ª tentativa usou um campo `novaAba: true` no
+  item e quebrou `test_icone_do_painel_igual_ao_do_site` (o regex do teste
+  exige `ico: "..." }` fechando o objeto) — corrigido com a condição por `rot`.
+- **Não feito:** sem bump, sem restart (estático).
+
 ## [1.49.32] — Menu do painel: links internos voltam para a mesma aba; avaliar um por vez (correção de ordem do dono; sem bump) (2026-12-27, 109ª parte)
 
 **Origem:** dono: *"você cometeu alguns erros no link. site, admim, painel,

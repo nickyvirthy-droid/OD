@@ -1,4 +1,14 @@
 {
+  "menu_radio_nova_aba_2026_12_27": {
+    "updated_at": "2026-12-27T04:15-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono escolheu 'Sim, Radio em outra aba' na avaliacao um por vez.",
+    "feito": "site/admin.js (lateralFerramentas): so o link Radio (unico do menu que aponta para outro host, nicky-server.tail1b1f51.ts.net:8446) recebe target=_blank + rel=noopener; os outros 12 links seguem na mesma aba. tests/test_api.py: guarda nova em test_menu_adm_ordem_e_cores_sem_style_inline (1 so target=_blank/rel=noopener no trecho do menu + condicao fs[i].rot === 'Radio').",
+    "prova": "tests/test_api.py -k 'menu or Menu' = 27 passed; node --check site/admin.js ok.",
+    "achado": "A 1a tentativa usou campo novaAba: true no item e quebrou test_icone_do_painel_igual_ao_do_site (regex exige ico: '...' } fechando o objeto); corrigido com condicao por rot.",
+    "registro": "docs/CHANGELOG.md [1.49.32] 110a (sem bump), iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md §4, txt.txt, Telegram.",
+    "proximo": "Avaliar um por vez os 5 links restantes (Homebox, Caderno, Caixa, Cofre, CyberChef)."
+  },
   "reversao_menu_links_aba_2026_12_27": {
     "updated_at": "2026-12-27T04:05-03:00",
     "autor": "Freebuff (Buffy)",

@@ -77,3 +77,26 @@ nunca foi commitada).
 **Registro:** `docs/CHANGELOG.md` (109ª), `iniciar/session.json`
 (`reversao_menu_links_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`,
 esta transcrição, `txt.txt`, Telegram.
+
+## §4 — Só o link Rádio abre em outra aba (Freebuff/Buffy, 04h15)
+
+**Decisão do dono (avaliado um por vez):** *"Sim, Rádio em outra aba"*.
+
+**Feito:** `site/admin.js` (`lateralFerramentas`) — só o item **Rádio** (o
+único link do menu que aponta para outro host,
+`nicky-server.tail1b1f51.ts.net:8446`, na tailnet) recebe
+`target="_blank"` + `rel="noopener"`; os outros 12 links seguem na mesma
+aba. Guarda em `tests/test_api.py` (`test_menu_adm_ordem_e_cores_sem_style_inline`):
+1 só `target="_blank"`/`rel="noopener"` no trecho do menu e a condição
+`fs[i].rot === "Rádio"`.
+
+**Achado no caminho:** a 1ª tentativa usou um campo `novaAba: true` no
+item e quebrou `test_icone_do_painel_igual_ao_do_site` (o regex do teste
+exige `ico: "..." }` fechando o objeto) — corrigido com a condição por `rot`.
+
+**Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+`node --check site/admin.js` ok. Sem bump, sem restart (estático).
+
+**Registro:** `docs/CHANGELOG.md` (110ª), `iniciar/session.json`
+(`menu_radio_nova_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.

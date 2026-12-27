@@ -1473,6 +1473,11 @@ class TestMenuLateralOrion:
         trecho = js[inicio:fim]
         assert "lateralInserir" in trecho and "data-ordem" in trecho
         assert ".style." not in trecho, "menu adm ganhou style inline"
+        # 27/12 (avaliado UM POR VEZ com o dono): SÓ o Rádio (outro host)
+        # abre em outra aba; os links internos seguem na mesma aba.
+        assert trecho.count('"target", "_blank"') == 1, trecho.count('"target", "_blank"')
+        assert trecho.count('"rel", "noopener"') == 1
+        assert 'fs[i].rot === "Rádio"' in trecho
         # rótulo colorido: MESMAS classes no od.css e no espelho do painel
         css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
         from integrations.api.server import _FORMATO_ORION_CSS

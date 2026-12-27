@@ -304,6 +304,9 @@
     // As 4 do portário (a ferramenta de dev saiu em 22/10 — decisão do
     // dono: fica em casa/tailnet). Nenhuma senha extra: o portário é o
     // único gate.
+    // 27/12 (avaliado UM POR VEZ com o dono): só o Rádio aponta para
+    // outro host → abre em OUTRA ABA (aprovado); os demais seguem na
+    // mesma aba.
     var fs = [
       { href: "/f/caderno/", rot: "Caderno", ico: "📝" },
       { href: "/f/cyberchef/", rot: "CyberChef", ico: "🧪" },
@@ -311,13 +314,18 @@
       { href: "/f/cofre/", rot: "Cofre", ico: "🔒" },
       // Rádio (28/10, pedido do dono): painel do AzuraCast pela porta TAILNET
       // 8446 (nunca pública) — proxy od conserta o Host com porta (guzzle
-      // 500) e o login é o do próprio AzuraCast por cima. Mesma aba.
+      // 500) e o login é o do próprio AzuraCast por cima.
       { href: "https://nicky-server.tail1b1f51.ts.net:8446", rot: "Rádio", ico: "📻" }
     ];
     for (var i = 0; i < fs.length; i++) {
       var a = document.createElement("a");
       a.setAttribute("href", hrefNaOrigem(fs[i].href));
       a.setAttribute("title", fs[i].rot);
+      // 27/12: aprovado pelo dono — outra aba só no Rádio (outro host).
+      if (fs[i].rot === "Rádio") {
+        a.setAttribute("target", "_blank");
+        a.setAttribute("rel", "noopener");
+      }
       a.innerHTML = '<span class="od-ico" aria-hidden="true">' + fs[i].ico +
         '</span><span class="od-rot">' + fs[i].rot + "</span>";
       lateralInserir(links, a, fs[i].rot);
