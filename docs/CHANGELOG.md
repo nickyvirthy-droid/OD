@@ -6,6 +6,29 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Página Curadoria usa o MESMO menu do painel, não o menu padrão do site (sem bump) (2026-12-27, 116ª parte)
+
+**Origem:** dono: *"pagina curadoria. o menu deve ser o adm, esta trocando
+pelo padrão"* + *"não é para criar um novo menu, é paa usar o mesmo do
+painel"*. Autor **Freebuff (Buffy)**.
+
+- **Causa medida:** `site_admin/radio-curadoria.html` carregava
+  `/site/od-nav.js` e tinha `nav-toggle`/`navPanel` — o menu ⋮ padrão do
+  site (Marca, Ecossistema, ..., Loja, ProtoMaps, Rádio Nicky, Verificar
+  peça). O menu adm (com Admin, Homebox, Curadoria, Legado, Marketplace e
+  as ferramentas do portário) é o do PAINEL, montado por `site/admin.js`.
+- **Correção:** a página passou a carregar o **mesmo `site/admin.js` do
+  painel** (nenhum menu novo criado) e o `nav-toggle`/`navPanel`/od-nav
+  saíram. A `<nav>` do topo ficou só com a marca. O botão "voltar ao topo"
+  (que o od-nav.js ligava) ganhou o handler na própria página, com a
+  classe `.visivel` do od.css.
+- **Guarda:** `tests/test_radio_curadoria.py::test_pagina_tem_a_curadoria`
+  exige `src="/site/admin.js"`, e proíbe `od-nav.js` e `id="navPanel"`.
+- **Prova:** `tests/test_radio_curadoria.py` + `tests/test_api.py`
+  (menu/admin/css/offline) = **81 passed**. Sem bump, sem restart (estático).
+- **Observação:** as outras páginas admin (`marketplace.html`, `legado.html`,
+  `google_*.html`) seguem com od-nav.js até ordem do dono.
+
 ## [1.49.32] — Menu do painel: CyberChef também em outra aba; avaliação dos 13 links concluída (sem bump) (2026-12-27, 115ª parte)
 
 **Origem:** dono escolheu *"Sim, CyberChef em outra aba"* na avaliação um

@@ -11,14 +11,15 @@
 </head>
 <body>
 
+<!-- 27/12 (ordem do dono: "o menu deve ser o adm, está trocando pelo
+     padrão"): o menu desta página é o do PAINEL (site/admin.js monta a
+     barra lateral com os itens admin + ferramentas), não o menu ⋮ padrão
+     do site. A nav do topo fica só com a marca. -->
 <nav>
   <div class="wrap">
     <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
-    <div class="nav-spacer"></div>
-    <button class="nav-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navPanel"><span class="dots">&#8942;</span></button>
   </div>
 </nav>
-<div class="nav-panel" id="navPanel"></div>
 
 <header class="compacto">
   <div class="wrap">
@@ -1018,8 +1019,20 @@
       .catch(function () { crStatus("Falha de rede — tente de novo."); });
   }
 
-  // Menu, tema, player e botão de topo são do od-nav.js (um handler só).
+  // Menu e player são do admin.js (menu adm do painel). O botão "voltar
+  // ao topo" vive aqui, com a mesma classe .visivel do od.css (sem
+  // escrita de estilo inline — guarda do test_api).
   document.addEventListener("DOMContentLoaded", function () {
+    var topo = $("toTop");
+    if (topo) {
+      window.addEventListener("scroll", function () {
+        topo.classList.toggle("visivel", window.scrollY > 400);
+      }, { passive: true });
+      topo.addEventListener("click", function () {
+        var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: suave ? "smooth" : "auto" });
+      });
+    }
     if ($("crBuscarBtn")) $("crBuscarBtn").addEventListener("click", function () {
       crCarrega(($("crBusca") || {}).value || "");
     });
@@ -1046,6 +1059,6 @@
 
 <button class="to-top" id="toTop" aria-label="Voltar ao topo" title="Voltar ao topo">&#8593;</button>
 
-<script src="/site/od-nav.js"></script>
+<script src="/site/admin.js"></script>
 </body>
 </html>

@@ -1,4 +1,15 @@
 {
+  "curadoria_menu_do_painel_2026_12_27": {
+    "updated_at": "2026-12-27T04:41-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'pagina curadoria. o menu deve ser o adm, esta trocando pelo padrao' + 'nao e para criar um novo menu, e paa usar o mesmo do painel'.",
+    "causa": "site_admin/radio-curadoria.html carregava /site/od-nav.js (menu \u22ee padrao do site, com Marca, Ecossistema, Loja, ProtoMaps...) e tinha nav-toggle/navPanel. O menu adm e o do PAINEL, montado por site/admin.js.",
+    "feito": "radio-curadoria.html: removidos nav-toggle, navPanel e od-nav.js; entrou o MESMO site/admin.js do painel (nenhum menu novo); <nav> do topo ficou so com a marca; handler do botao voltar ao topo (toTop) movido para a pagina, com a classe .visivel do od.css. tests/test_radio_curadoria.py: guarda nova (admin.js presente; od-nav.js e id=navPanel ausentes).",
+    "prova": "tests/test_radio_curadoria.py + tests/test_api.py -k 'radio_curadoria or pagina_tem_a_curadoria or paginas_admin_sem_style or paginas_nao_usam_variavel or offline_fontes or menu or Menu' = 81 passed.",
+    "nao_feito": "Sem bump, sem restart (estatico). As outras paginas admin (marketplace, legado, google_*) seguem com od-nav.js ate ordem do dono.",
+    "registro": "docs/CHANGELOG.md [1.49.32] 116a (sem bump), iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md §10, txt.txt, Telegram.",
+    "proximo": "Dono conferir a pagina Curadoria (menu do painel na barra lateral, com os itens admin + ferramentas). Se quiser o mesmo nas outras paginas admin, e so dizer."
+  },
   "menu_cyberchef_nova_aba_2026_12_27": {
     "updated_at": "2026-12-27T04:55-03:00",
     "autor": "Freebuff (Buffy)",

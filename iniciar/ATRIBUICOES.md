@@ -9,6 +9,32 @@
 
 ---
 
+## 27/12/2026 (04h41) — Página Curadoria usa o mesmo menu do painel (116ª parte)
+
+**Autor:** Freebuff (Buffy). Pedido do dono: *"pagina curadoria. o menu deve
+ser o adm, esta trocando pelo padrão"* + *"não é para criar um novo menu,
+é paa usar o mesmo do painel"*.
+
+- **Causa medida:** `site_admin/radio-curadoria.html` carregava
+  `/site/od-nav.js` e tinha `nav-toggle`/`navPanel` — o menu ⋮ padrão do
+  site. O menu adm é o do PAINEL, montado por `site/admin.js`.
+- **Feito:** a página passou a carregar o **mesmo `site/admin.js` do
+  painel** (nenhum menu novo); `nav-toggle`, `navPanel` e o od-nav.js
+  saíram; a `<nav>` do topo ficou só com a marca; o botão "voltar ao
+  topo" ganhou o handler na página, com a classe `.visivel` do od.css.
+- **Guarda:** `tests/test_radio_curadoria.py::test_pagina_tem_a_curadoria`
+  exige `src="/site/admin.js"` e proíbe `od-nav.js` e `id="navPanel"`.
+- **Prova:** `tests/test_radio_curadoria.py` + `tests/test_api.py`
+  (menu/admin/css/offline) = **81 passed**.
+- **Arquivos:** `site_admin/radio-curadoria.html`, `tests/test_radio_curadoria.py`,
+  `docs/CHANGELOG.md` (116ª, sem bump), `iniciar/session.json`
+  (`curadoria_menu_do_painel_2026_12_27`), `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (§10), `txt.txt`.
+- **Estado:** entregue e validada; sem bump, sem restart. Outras páginas
+  admin (marketplace, legado, google_*) seguem com od-nav.js até ordem do dono.
+
+---
+
 ## 27/12/2026 (04h55) — Menu do painel: CyberChef também em outra aba; avaliação concluída (115ª parte)
 
 **Autor:** Freebuff (Buffy). Pedido do dono: escolheu *"Sim, CyberChef em

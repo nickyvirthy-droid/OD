@@ -531,6 +531,12 @@ class TestPaginaERotas:
         assert "/api/radio/musicas/decisao" in html
         assert 'id="curadoriaCard"' in html
         assert 'id="crDecisoes"' in html
+        # 27/12 (ordem do dono: *"o menu deve ser o adm, está trocando pelo
+        # padrão"*): a página carrega o menu do PAINEL (site/admin.js monta
+        # a barra lateral do admin) e NÃO o menu ⋮ padrão do site.
+        assert 'src="/site/admin.js"' in html
+        assert "od-nav.js" not in html
+        assert 'id="navPanel"' not in html
         # …e a área do ouvinte ficou SEM a seção (página separada de
         # verdade, não escondida por CSS dentro do /radio-pro).
         ouvinte = (raiz / "site" / "radio-pro.html").read_text(encoding="utf-8")

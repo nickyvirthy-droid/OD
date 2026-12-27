@@ -182,3 +182,32 @@ transcrição, `txt.txt`, Telegram.
 **Registro:** `docs/CHANGELOG.md` (115ª), `iniciar/session.json`
 (`menu_cyberchef_nova_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
 transcrição, `txt.txt`, Telegram. Avaliação encerrada.
+
+## §10 — Página Curadoria usa o mesmo menu do painel (Freebuff/Buffy, 04h41)
+
+**Pedido do dono:** *"pagina curadoria. o menu deve ser o adm, esta trocando
+pelo padrão"* + *"não é para criar um novo menu, é paa usar o mesmo do
+painel"*.
+
+**Causa medida:** `site_admin/radio-curadoria.html` carregava
+`/site/od-nav.js` e tinha `nav-toggle`/`navPanel` — o menu ⋮ padrão do site
+(Marca, Ecossistema, ..., Loja, ProtoMaps, Rádio Nicky, Verificar peça). O
+menu adm é o do PAINEL, montado por `site/admin.js`.
+
+**Feito:** a página passou a carregar o **mesmo `site/admin.js` do painel**
+(nenhum menu novo); `nav-toggle`, `navPanel` e o od-nav.js saíram; a `<nav>`
+do topo ficou só com a marca; o botão "voltar ao topo" ganhou o handler na
+própria página, com a classe `.visivel` do od.css.
+
+**Guarda:** `tests/test_radio_curadoria.py::test_pagina_tem_a_curadoria`
+exige `src="/site/admin.js"` e proíbe `od-nav.js` e `id="navPanel"`.
+
+**Prova:** `tests/test_radio_curadoria.py` + `tests/test_api.py`
+(menu/admin/css/offline) = **81 passed**. Sem bump, sem restart (estático).
+
+**Não feito:** as outras páginas admin (marketplace, legado, google_*)
+seguem com od-nav.js até ordem do dono.
+
+**Registro:** `docs/CHANGELOG.md` (116ª), `iniciar/session.json`
+(`curadoria_menu_do_painel_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.
