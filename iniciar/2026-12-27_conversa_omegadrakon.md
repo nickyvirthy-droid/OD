@@ -100,3 +100,20 @@ exige `ico: "..." }` fechando o objeto) — corrigido com a condição por `rot`
 **Registro:** `docs/CHANGELOG.md` (110ª), `iniciar/session.json`
 (`menu_radio_nova_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
 transcrição, `txt.txt`, Telegram.
+
+## §5 — Homebox também em outra aba; mapa `NOVA_ABA` (Freebuff/Buffy, 04h25)
+
+**Decisão do dono (avaliado um por vez):** *"Sim, Homebox em outra aba"*.
+
+**Feito:** `site/admin.js` — mapa **`NOVA_ABA = { "Homebox": true, "Rádio": true }`**
++ helper `abrirEmOutraAba(a, rot)`, chamado nas duas levas (`lateralAdmin` e
+`lateralFerramentas`). Só Homebox e Rádio abrem em outra aba; os outros 11
+links seguem na mesma aba. Guarda em `tests/test_api.py`: 1 só
+`target="_blank"`/`rel="noopener"` no trecho do menu e o mapa `NOVA_ABA` exato.
+
+**Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+`node --check site/admin.js` ok. Sem bump, sem restart (estático).
+
+**Registro:** `docs/CHANGELOG.md` (111ª), `iniciar/session.json`
+(`menu_homebox_nova_aba_2026_12_27`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.

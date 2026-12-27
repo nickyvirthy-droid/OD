@@ -6,6 +6,22 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Menu do painel: Homebox também em outra aba; mapa `NOVA_ABA` centraliza os aprovados (sem bump) (2026-12-27, 111ª parte)
+
+**Origem:** dono escolheu *"Sim, Homebox em outra aba"* na avaliação um por
+vez. Autor **Freebuff (Buffy)**.
+
+- **Mudança:** `site/admin.js` — novo mapa **`NOVA_ABA = { "Homebox": true,
+  "Rádio": true }`** + helper `abrirEmOutraAba(a, rot)`, chamado nas duas
+  levas (`lateralAdmin` e `lateralFerramentas`). Só Homebox e Rádio abrem
+  em outra aba (`target="_blank"` + `rel="noopener"`); os outros 11 links
+  seguem na mesma aba.
+- **Guarda:** `tests/test_api.py` — 1 só `target="_blank"`/`rel="noopener"`
+  no trecho do menu e o mapa `NOVA_ABA` exato (Homebox e Rádio).
+- **Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+  `node --check site/admin.js` ok.
+- **Não feito:** sem bump, sem restart (estático). Próximo: Caderno.
+
 ## [1.49.32] — Menu do painel: SÓ o link Rádio abre em outra aba (avaliado um por vez com o dono; sem bump) (2026-12-27, 110ª parte)
 
 **Origem:** dono escolheu *"Sim, Rádio em outra aba"* ao avaliar um por vez.

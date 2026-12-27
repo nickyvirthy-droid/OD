@@ -1,4 +1,13 @@
 {
+  "menu_homebox_nova_aba_2026_12_27": {
+    "updated_at": "2026-12-27T04:25-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono escolheu 'Sim, Homebox em outra aba' na avaliacao um por vez.",
+    "feito": "site/admin.js: mapa NOVA_ABA = {Homebox: true, Radio: true} + helper abrirEmOutraAba(a, rot), chamado em lateralAdmin e lateralFerramentas. So Homebox e Radio abrem em outra aba; os outros 11 links seguem na mesma aba. tests/test_api.py: guarda do mapa NOVA_ABA exato.",
+    "prova": "tests/test_api.py -k 'menu or Menu' = 27 passed; node --check site/admin.js ok.",
+    "registro": "docs/CHANGELOG.md [1.49.32] 111a (sem bump), iniciar/session.json (este), iniciar/ATRIBUICOES.md, iniciar/2026-12-27_conversa_omegadrakon.md §5, txt.txt, Telegram.",
+    "proximo": "Avaliar um por vez os 4 links restantes: Caderno, Caixa, Cofre, CyberChef."
+  },
   "menu_radio_nova_aba_2026_12_27": {
     "updated_at": "2026-12-27T04:15-03:00",
     "autor": "Freebuff (Buffy)",

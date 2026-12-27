@@ -252,6 +252,16 @@
     });
   }
 
+  // 27/12 (avaliado UM POR VEZ com o dono): só estes links do menu abrem
+  // em OUTRA ABA; todos os demais seguem na mesma aba. Cada item entra
+  // aqui só depois de aprovado pelo dono (Homebox e Rádio até agora).
+  var NOVA_ABA = { "Homebox": true, "Rádio": true };
+  function abrirEmOutraAba(a, rot) {
+    if (!NOVA_ABA[rot]) return;
+    a.setAttribute("target", "_blank");
+    a.setAttribute("rel", "noopener");
+  }
+
   function lateralAdmin() {
     var l = document.getElementById("odLateral");
     if (!l) return;
@@ -274,6 +284,7 @@
       var a = document.createElement("a");
       a.setAttribute("href", it.href);
       a.setAttribute("title", it.title);
+      abrirEmOutraAba(a, it.rot);
       a.innerHTML = '<span class="od-ico" aria-hidden="true">' + it.ico + '</span>' +
         '<span class="od-rot">' + it.rot + '</span>';
       lateralInserir(links, a, it.rot);
@@ -305,8 +316,7 @@
     // dono: fica em casa/tailnet). Nenhuma senha extra: o portário é o
     // único gate.
     // 27/12 (avaliado UM POR VEZ com o dono): só o Rádio aponta para
-    // outro host → abre em OUTRA ABA (aprovado); os demais seguem na
-    // mesma aba.
+    // outro host → abre em OUTRA ABA (aprovado; ver NOVA_ABA).
     var fs = [
       { href: "/f/caderno/", rot: "Caderno", ico: "📝" },
       { href: "/f/cyberchef/", rot: "CyberChef", ico: "🧪" },
@@ -321,11 +331,7 @@
       var a = document.createElement("a");
       a.setAttribute("href", hrefNaOrigem(fs[i].href));
       a.setAttribute("title", fs[i].rot);
-      // 27/12: aprovado pelo dono — outra aba só no Rádio (outro host).
-      if (fs[i].rot === "Rádio") {
-        a.setAttribute("target", "_blank");
-        a.setAttribute("rel", "noopener");
-      }
+      abrirEmOutraAba(a, fs[i].rot);
       a.innerHTML = '<span class="od-ico" aria-hidden="true">' + fs[i].ico +
         '</span><span class="od-rot">' + fs[i].rot + "</span>";
       lateralInserir(links, a, fs[i].rot);

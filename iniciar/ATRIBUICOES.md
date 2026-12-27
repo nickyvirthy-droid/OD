@@ -9,6 +9,27 @@
 
 ---
 
+## 27/12/2026 (04h25) — Menu do painel: Homebox também em outra aba; mapa `NOVA_ABA` (111ª parte)
+
+**Autor:** Freebuff (Buffy). Pedido do dono: escolheu *"Sim, Homebox em
+outra aba"* na avaliação um por vez.
+
+- **Feito:** `site/admin.js` — novo mapa **`NOVA_ABA = { "Homebox": true,
+  "Rádio": true }`** + helper `abrirEmOutraAba(a, rot)`, chamado nas duas
+  levas (`lateralAdmin` e `lateralFerramentas`). Só Homebox e Rádio abrem
+  em outra aba; os outros 11 links seguem na mesma aba.
+- **Guarda:** `tests/test_api.py` — 1 só `target="_blank"`/`rel="noopener"`
+  no trecho do menu e o mapa `NOVA_ABA` exato.
+- **Prova:** `tests/test_api.py -k "menu or Menu"` = **27 passed**;
+  `node --check site/admin.js` ok.
+- **Arquivos:** `site/admin.js`, `tests/test_api.py`, `docs/CHANGELOG.md`
+  (111ª, sem bump), `iniciar/session.json` (`menu_homebox_nova_aba_2026_12_27`),
+  `iniciar/ATRIBUICOES.md` (este),
+  `iniciar/2026-12-27_conversa_omegadrakon.md` (§5), `txt.txt`.
+- **Estado:** entregue e validada; sem bump, sem restart. Próximo: Caderno.
+
+---
+
 ## 27/12/2026 (04h15) — Menu do painel: SÓ o link Rádio abre em outra aba (110ª parte)
 
 **Autor:** Freebuff (Buffy). Pedido do dono: escolheu *"Sim, Rádio em outra
