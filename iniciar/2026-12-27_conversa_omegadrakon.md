@@ -413,3 +413,29 @@ navegador; conferir com Ctrl+F5.
 
 **Registro:** CHANGELOG 122ª, `iniciar/session.json` (`cores_marketplace`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §18 — Explicação do Marketplace enviada no Telegram (Freebuff/Buffy, 06h25)
+
+**Dono:** *"explique melhor o que seria o marketplace, como posso usar e porque
+tem 0 plugins, eu quem devo criar esse plugin, trazer de outro programa, me
+responda no telegram"*.
+
+**Enviado no Telegram (e registrado no `txt.txt`):**
+- **O que é:** loja de plugins interna do próprio servidor (não é da internet).
+  Plugin = manifesto JSON com id, nome, versão, descrição, autor, categoria,
+  tags, código Python (uma função `funcao`), permissão e assinatura Ed25519.
+  Instalado, vira uma ferramenta (action) que o assistente pode chamar.
+- **Por que 0:** o catálogo (`data/marketplace_catalogo.json`) nunca foi povoado;
+  confirmado em produção: `GET /admin/marketplace/stats` → catálogo 0,
+  instalados 0; `/catalogo` → `plugins: []`. Não é erro.
+- **Quem cria / trazer de outro programa:** o conteúdo tem que ser criado
+  (por ele ou por alguém). Não dá para copiar de outro programa sem adaptar:
+  precisa ser Python, uma função só, imports da allowlist do auto_extension
+  (`math`, `json`, `re`, `datetime`, `time`, `collections`, `urllib.parse`…).
+- **Publicar:** exige assinatura Ed25519 + chave pública; a página `/marketplace`
+  só tem buscar/filtrar/instalar/desinstalar/avaliar — **não há botão de publicar**;
+  publicar é só pela rota de admin `POST /admin/marketplace/publicar`. O app
+  (`marketplace_screen.dart`) só lista/instala ("publicar continua sendo ato do
+  dono no painel").
+- **Oferta:** preparar um plugin de exemplo (calculadora) + botão "Publicar
+  plugin" na página, se o dono mandar.
