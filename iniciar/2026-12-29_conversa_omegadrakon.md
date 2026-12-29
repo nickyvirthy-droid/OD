@@ -46,3 +46,49 @@ catálogo **1** (publicado), instalados **0** (o dono instala pela tela
 **Registro:** CHANGELOG 123ª, `iniciar/session.json`
 (`plugin_exemplo_marketplace_2026_12_29`), `iniciar/ATRIBUICOES.md`, esta
 transcrição, `txt.txt`, Telegram.
+
+## §2 — Legado só do dono + páginas de leitura dos documentos MD (Freebuff/Buffy, 11h20)
+
+**Dono:** *"vamos ajustar a pagina legado. quam pode ver ela alem de mim já
+que expoe caminhos do sistema. Aproveita e já gera as paginas para abrir os
+arquivos MD, já que citou então quero ler"*.
+
+**Quem via o /legado:** só o dono. No Postgres existem 2 contas — `alex`
+(dono, `OD_OWNER_USERNAME`) e `teste` (papel `user`); papéis válidos no banco
+são só `user` e `familia`, então ninguém além do dono tem papel `admin`.
+Ainda assim o gate foi endurecido: `/legado` e `/legado/consolidado.md`
+passam por `_dono_gate` (só `_is_owner_username`, sem passar pelo papel
+`admin`, que `_role()` devolve também para chamada sem conta, como a chave de
+operador). Anônimo → `/chat?next=...`; conta comum → `/site`; `X-API-Key` do
+servidor → login (302).
+
+**Páginas de MD:** `GET /legado/docs` (índice dos .md do projeto) e
+`GET /legado/md/{file}` (documento renderizado em HTML com od.css + menu do
+painel `site/admin.js`). Novo módulo `integrations/api/md_docs.py` (stdlib
+puro): lista os .md de `docs`, `iniciar`, `conhecimento`, `knowledge`,
+`agents`, `app`, `evals`, `runtime`, `site_admin`, `site`, `tools` e da raiz;
+renderiza títulos, listas, tabelas, cercas de código, citações, negrito,
+itálico, código inline e links (URL validada; texto escapado); trava de
+path traversal (`resolve` + `is_relative_to` + rejeição de `..`/ocultos) e
+cache por mtime.
+
+**Links no Legado:** a visão geral ganhou o link "Abrir os documentos MD do
+projeto"; §2 e §7 apontam para `/legado/md/docs/...` (OMEGADRAKON_SPEC,
+VERSIONAMENTO, CHANGELOG, ANALISE_ECOSSISTEMA, REGRAS_DE_TRABALHO,
+LEGADO_CONSOLIDADO); o `/legado/consolidado.md` continua. O `/chat` aceita
+`next` começando por `/legado/` (volta ao documento depois do login).
+
+**Prova:** `test_api` — PaginasInternasDoDono + LegadoFase4 + novo
+`test_documentos_md_paginas_so_do_dono` = 11 passed; live após restart
+(`systemctl --user restart od-core`, PID 3321631): health 200; anônimo 302
+login em `/legado`, `/legado/docs`, `/legado/md/docs/LEGADO_CONSOLIDADO.md`
+e `/legado/consolidado.md`; `X-API-Key` do servidor → 302 login. Não logado
+como dono em navegador (sem Chrome no host): a conferência visual é do dono.
+
+**Não feito:** sem bump; sem busca/filtro nos MD; sem link no menu lateral
+para os MD; sem abrir os .md externos de `/home/alex/Legado` (fora do repo).
+
+**Registro:** CHANGELOG 124ª, `iniciar/session.json`
+(`legado_dono_e_docs_md_2026_12_29`), `iniciar/ATRIBUICOES.md` (29/12 11h20),
+esta transcrição, `txt.txt`, Telegram, `docs/ANALISE_SISTEMA_TODO.md`
+(3 sugestões no backlog).

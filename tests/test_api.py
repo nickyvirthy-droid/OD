@@ -3911,6 +3911,81 @@ class TestPaginasInternasDoDono:
         assert b'proximo === "/legado"' in js
         assert b'proximoBoot === "/legado"' in js
 
+    def test_documentos_md_paginas_so_do_dono(self, serve, tmp_path: Path,
+                                               monkeypatch) -> None:
+        """29/12/2026 (dono: *"vamos ajustar a pagina legado. quem pode ver
+        ela alem de mim já que expoe caminhos do sistema ... gera as paginas
+        para abrir os arquivos MD"*): o Legado é só da conta do dono (gate
+        `_dono_gate`, não o papel admin) e as páginas de leitura dos .md
+        (/legado/docs e /legado/md/{file}) seguem a MESMA régua. Anônimo
+        cai no login, conta comum cai no /site, só o dono lê. Caminho fora
+        da allowlist ou com `..` é 404."""
+        import urllib.error
+        import urllib.request
+
+        class _SemRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+
+        abre = urllib.request.build_opener(_SemRedirect)
+
+        def pedir(rota: str, token: str = ""):
+            req = urllib.request.Request(
+                f"http://127.0.0.1:{port}{rota}", method="GET")
+            if token:
+                req.add_header("Authorization", "Bearer " + token)
+            try:
+                with abre.open(req, timeout=10) as r:
+                    return r.status, r.read(), dict(r.headers)
+            except urllib.error.HTTPError as exc:
+                return exc.code, exc.read(), dict(exc.headers)
+
+        monkeypatch.chdir(Path(__file__).resolve().parents[1])
+        srv, toks = self._dono_e_comum(serve, tmp_path)
+        port = srv.bound_port
+        for rota in ("/legado/docs", "/legado/md/docs/LEGADO_CONSOLIDADO.md"):
+            st, _, h = pedir(rota)
+            assert st == 302, f"{rota} deveria redirecionar o anônimo"
+            assert h.get("location", h.get("Location")).startswith(
+                "/chat?next=/legado"), h
+            st, _, h = pedir(rota, toks["comum"])
+            assert st == 302, f"{rota} deveria fechar a conta comum"
+            assert h.get("location", h.get("Location")) == "/site", h
+        # índice: só o dono vê, e lista os .md do projeto
+        st, body, _ = pedir("/legado/docs", toks["dono"])
+        assert st == 200
+        assert b"Documentos MD do projeto" in body
+        assert b"CHANGELOG.md" in body
+        assert b"/legado/md/docs/CHANGELOG.md" in body
+        assert b'name="robots"' in body and b"noindex" in body
+        assert b'src="/site/admin.js"' in body
+        # documento renderizado (título virou <h1>, markdown virou HTML)
+        st, body, _ = pedir(
+            "/legado/md/docs/LEGADO_CONSOLIDADO.md", toks["dono"])
+        assert st == 200
+        assert b"<h1" in body and b"Legado Omega Drakon" in body
+        assert b"<table" in body and b"<code" in body
+        assert b"/legado/docs" in body  # volta para o índice
+        # allowlist de pastas + trava de path traversal
+        for ruim in (
+            "/legado/md/data/od.db",
+            "/legado/md/docs/nao_existe.md",
+            "/legado/md/docs/%2e%2e/%2e%2e/.env",
+            "/legado/md/.env",
+            "/legado/md/.git/config",
+        ):
+            st, _, _ = pedir(ruim, toks["dono"])
+            assert st == 404, f"{ruim} deveria ser 404 (veio {st})"
+        # a página Legado aponta para o visualizador
+        st, body, _ = pedir("/legado", toks["dono"])
+        assert st == 200
+        assert b"/legado/docs" in body
+        assert b"/legado/md/docs/CHANGELOG.md" in body
+        # o /chat devolve o ?next das páginas de MD depois do login
+        _s, js, _h = _request(port, "GET", "/chat")
+        assert b'proximo.startsWith("/legado/")' in js
+        assert b'proximoBoot.startsWith("/legado/")' in js
+
     def test_marketplace_e_administrativo_e_nao_publico(self, serve,
                                                         tmp_path: Path,
                                                         monkeypatch) -> None:

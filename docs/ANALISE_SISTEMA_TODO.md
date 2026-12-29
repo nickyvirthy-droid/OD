@@ -793,7 +793,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 - [ ] **Botão "Testar" na página do plugin instalado (`POST /executa`)** —
       mostra o resultado da action na própria tela do Marketplace, sem precisar
       de rota/curl; o dono vê o efeito do exemplo sem sair da página.
-
+- [ ] **Item "Documentos MD" no menu lateral (`site/admin.js`)** apontando para
+      `/legado/docs` — hoje o visualizador só é alcançado pelo link dentro da
+      página Legado; entra no menu só com aprovação do dono (ordem/cores do menu
+      têm trava em teste).
+- [ ] **Busca/filtro dentro do visualizador de MD** — `/legado/docs` só lista
+      por pasta; buscar por palavra nos documentos (ou saltar por título) fica
+      para depois; o renderer já gera `id` nos títulos.
+- [ ] **Ler os .md externos de `/home/alex/Legado` pelo visualizador** — ficaram
+      de fora de propósito (fora do repo e com tokens em texto puro nos docs
+      antigos, aviso §5 do Legado); exigiria allowlist própria e revisão de
+      segredos antes.
 - [x] **Canal local de avisos (`ntfy`) como sink do notifier** — resolve o
       buraco do item 1 da lista de pendências: hoje o Telegram é o **único**
       canal e ele morre junto com a internet. **Prós:** entrega no celular

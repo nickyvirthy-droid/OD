@@ -9,6 +9,17 @@
 
 ---
 
+## 29/12/2026 (11h20) — Legado só do dono + páginas de leitura dos documentos MD (124ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"vamos ajustar a pagina legado. quam pode ver ela alem de mim já que expoe caminhos do sistema. Aproveita e já gera as paginas para abrir os arquivos MD, já que citou então quero ler"*.
+
+- **Quem via o `/legado`:** só a conta do dono (`alex`, `OD_OWNER_USERNAME`); conta comum (`user`) e `familia` são barradas; não existe conta com papel `admin` no banco (papéis válidos: `user`, `familia`).
+- **Endurecido:** `_dono_gate` (só `_is_owner_username`) substitui o gate por papel em `/legado` e `/legado/consolidado.md`; anônimo → login; conta comum → `/site`; chave de operador → login.
+- **Páginas de MD:** `GET /legado/docs` (índice) e `GET /legado/md/{file}` (HTML renderizado com od.css + menu do painel); módulo novo `integrations/api/md_docs.py` (stdlib puro, escape de HTML, URL validada, allowlist de pastas, trava de path traversal, cache).
+- **Links:** `/legado` aponta para o índice e para os docs citados (`CHANGELOG.md`, `REGRAS_DE_TRABALHO.md`, `VERSIONAMENTO.md`, `OMEGADRAKON_SPEC.md`, `ANALISE_ECOSSISTEMA.md`, `LEGADO_CONSOLIDADO.md`).
+- **Provas:** `test_api` (PaginasInternasDoDono + LegadoFase4 + `test_documentos_md_paginas_so_do_dono`) = 11 passed; live: health 200 e os 4 caminhos do Legado redirecionam o anônimo para login (302); `X-API-Key` do servidor também cai no login. Restart do `od-core` feito (PID 3321631). Sem visual em navegador (sem Chrome no host).
+- **Registros:** `docs/CHANGELOG.md` (124ª, sem bump), `iniciar/session.json` (`legado_dono_e_docs_md_2026_12_29`), `iniciar/2026-12-29_conversa_omegadrakon.md` §2, `txt.txt`, Telegram, `docs/ANALISE_SISTEMA_TODO.md`.
+
 ## 29/12/2026 (09h15) — Marketplace: plugin de exemplo publicado e prova do fluxo (123ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"esse plugin vai agir onde… As 132 Actions não são plugins? gere o exemplo para eu ver como fica"*.

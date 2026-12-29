@@ -6,6 +6,53 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Legado só do dono + páginas de leitura dos documentos MD (sem bump) (2026-12-29, 124ª parte)
+
+**Origem:** dono: *"vamos ajustar a pagina legado. quam pode ver ela alem
+de mim já que expoe caminhos do sistema. Aproveita e já gera as paginas
+para abrir os arquivos MD, já que citou então quero ler"*. Autor
+**Freebuff (Buffy)**.
+
+- **Quem via o /legado (medido):** só a conta do dono (`alex`,
+  `OD_OWNER_USERNAME`). No Postgres há 2 contas (`alex` dono, `teste`
+  papel `user`); conta comum e `familia` são barradas, e o banco não
+  aceita papel `admin` (`PAPEIS_CONTA_VALIDOS = user/familia`).
+- **Endurecido:** `/legado` e `/legado/consolidado.md` passam a usar
+  `_dono_gate` — só `_is_owner_username`, sem depender do papel `admin`
+  (que `_role()` devolve também para chamada sem conta, como a chave de
+  operador). Anônimo → `/chat?next=...`; conta comum → `/site`;
+  `X-API-Key` do servidor → login (302).
+- **Páginas de MD:** `GET /legado/docs` (índice dos .md do projeto) e
+  `GET /legado/md/{file}` (documento renderizado em HTML, tema od.css +
+  menu do painel `site/admin.js`). Novo módulo
+  `integrations/api/md_docs.py` (stdlib puro): listagem, resolução
+  segura, renderer próprio do Markdown usado nos docs (títulos, listas,
+  tabelas, cercas de código, citações, negrito/itálico/código/links com
+  URL validada, escape de HTML) e cache por mtime.
+- **Escopo seguro:** só `.md` das pastas allowlist (`docs`, `iniciar`,
+  `conhecimento`, `knowledge`, `agents`, `app`, `evals`, `runtime`,
+  `site_admin`, `site`, `tools`) e da raiz; `resolve()` +
+  `is_relative_to()` + rejeição de `..` e arquivos ocultos; fora disso
+  404 (testado `data/od.db`, `.env`, `.git/config` e traversal).
+- **Links no Legado:** visão geral → `/legado/docs`; §2 e §7 apontam
+  para `/legado/md/docs/...` (OMEGADRAKON_SPEC, VERSIONAMENTO, CHANGELOG,
+  ANALISE_ECOSSISTEMA, REGRAS_DE_TRABALHO, LEGADO_CONSOLIDADO); o link
+  cru `/legado/consolidado.md` continua.
+- **Login com next:** `/chat` devolve `next` começando por `/legado/`
+  (o dono volta ao doc depois de entrar).
+- **Prova:** testes `PaginasInternasDoDono` + `LegadoFase4` + novo
+  `test_documentos_md_paginas_so_do_dono` = 11 passed; live após
+  restart: health 200, anônimo 302 login em `/legado`, `/legado/docs`,
+  `/legado/md/docs/LEGADO_CONSOLIDADO.md` e `/legado/consolidado.md`;
+  `X-API-Key` do servidor → 302 login. Sem Chrome no host: a conferência
+  visual é do dono.
+- **Restart:** `systemctl --user restart od-core` (PID 3321631) após
+  bateria verde.
+- **Registros:** `iniciar/session.json`
+  (`legado_dono_e_docs_md_2026_12_29`), `iniciar/ATRIBUICOES.md`,
+  `iniciar/2026-12-29_conversa_omegadrakon.md` §2, `txt.txt`, Telegram,
+  `docs/ANALISE_SISTEMA_TODO.md` (3 sugestões no backlog).
+
 ## [1.49.32] — Marketplace: plugin de exemplo publicado (`util.resumo_texto`) e prova do fluxo (sem bump) (2026-12-29, 123ª parte)
 
 **Origem:** dono: *"esse plugin vai agir onde, porque fica estranho um usuário

@@ -1,4 +1,18 @@
 {
+  "legado_dono_e_docs_md_2026_12_29": {
+    "updated_at": "2026-12-29T11:20-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'vamos ajustar a pagina legado. quam pode ver ela alem de mim ja que expoe caminhos do sistema. Aproveita e ja gera as paginas para abrir os arquivos MD, ja que citou entao quero ler'.",
+    "quem_ve_legado": "So a conta do dono (OD_OWNER_USERNAME, 'alex'). Medido no Postgres: 2 contas (alex dono, teste user); bancos so aceitam papel user/familia (PAPEIS_CONTA_VALIDOS), entao ninguem alem do dono tem papel admin.",
+    "endurecido": "/legado e /legado/consolidado.md agora usam _dono_gate (so _is_owner_username, sem depender de role=='admin'); anonimo -> /chat?next=..., conta comum -> /site, X-API-Key do servidor -> login 302.",
+    "paginas_md": "GET /legado/docs (indice dos .md do projeto) e GET /legado/md/{file} (documento renderizado em HTML com od.css e menu site/admin.js). Modulo novo integrations/api/md_docs.py (stdlib puro; renderer proprio de Markdown com escape de HTML e URL validada; cache por mtime).",
+    "escopo_seguro": "So .md das pastas allowlist (docs, iniciar, conhecimento, knowledge, agents, app, evals, runtime, site_admin, site, tools) e da raiz; resolve()+is_relative_to()+rejeicao de .. e ocultos; fora disso 404 (testado data/od.db, .env, .git/config, traversal).",
+    "links_no_legado": "Visao geral -> /legado/docs; §2 e §7 -> /legado/md/docs/... (OMEGADRAKON_SPEC, VERSIONAMENTO, CHANGELOG, ANALISE_ECOSSISTEMA, REGRAS_DE_TRABALHO, LEGADO_CONSOLIDADO); /legado/consolidado.md continua. /chat devolve next comecando por /legado/.",
+    "prova": "test_api: PaginasInternasDoDono + LegadoFase4 + test_documentos_md_paginas_so_do_dono = 11 passed. Live apos restart (PID 3321631): health 200; anonimo 302 login em /legado, /legado/docs, /legado/md/docs/LEGADO_CONSOLIDADO.md, /legado/consolidado.md; X-API-Key do servidor -> 302 login.",
+    "nao_feito": "Sem bump. Sem visual em navegador (sem Chrome no host); leitura visual e do dono.",
+    "registro": "docs/CHANGELOG.md [1.49.32] 124a (sem bump), iniciar/session.json (esta), iniciar/ATRIBUICOES.md, iniciar/2026-12-29_conversa_omegadrakon.md §2, txt.txt, Telegram, docs/ANALISE_SISTEMA_TODO.md.",
+    "proximo": "Dono abrir /legado (Ctrl+F5) e clicar em 'Abrir os documentos MD do projeto' (/legado/docs); links diretos para CHANGELOG, regras e analises."
+  },
   "plugin_exemplo_marketplace_2026_12_29": {
     "updated_at": "2026-12-29T09:15-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9491,16 +9505,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 1300671,
-      "commit": "3861bb2",
-      "branch": "master",
-      "iniciado_em": "2026-12-08T14:44:28-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex",
-      "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
-    },
-    {
       "pid": 1683786,
       "commit": "26d3f37",
       "branch": "master",
@@ -9761,6 +9765,15 @@
       "commit": "3d769d8",
       "branch": "master",
       "iniciado_em": "2026-12-27T05:30:20-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 3321631,
+      "commit": "d2349f4",
+      "branch": "master",
+      "iniciado_em": "2026-12-29T11:17:24-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

@@ -177,6 +177,10 @@ PAGE_PATHS = frozenset({"/", "/chat", "/dashboard", "/admin", "/site", "/site/{f
                         # gate de sessão + papel admin no handler; arquivo
                         # em site_admin/, fora do site público.
                         "/legado",
+                        # Documentos MD do projeto (29/12, ordem do dono):
+                        # páginas do DONO — gate de dono no handler; lê só
+                        # os .md das pastas allowlist (md_docs).
+                        "/legado/docs", "/legado/md/{file}",
                         # Marketplace (16/12, ordem do dono: *"se
                         # marketplace é admin, esta no local errado,
                         # transfira para a cessão admin"*): mesma régua
@@ -218,6 +222,10 @@ AUTH_EXEMPT_PATHS = frozenset(
      # Legado (16/12, ordem do dono): página administrativa — o gate
      # (sessão + papel admin) é do handler; o markdown também.
      "/legado", "/legado/consolidado.md",
+     # Documentos MD (29/12, ordem do dono): páginas do DONO — gate de dono
+     # (só a conta OD_OWNER_USERNAME) no handler; o navegador opera por
+     # cookie, então a rota fica fora do header.
+     "/legado/docs", "/legado/md/{file}",
      # Marketplace (16/12, ordem do dono): página administrativa — o
      # gate (sessão + papel admin) é do handler; opera por cookie.
      "/marketplace",
@@ -475,6 +483,12 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # (legado_consolidado.md) segue a mesma régua.
     ("GET", "/legado", "legado_page", False),
     ("GET", "/legado/consolidado.md", "legado_md", False),
+    # Documentos MD do projeto (29/12, ordem do dono: *"já gera as
+    # páginas para abrir os arquivos MD, já que citou então quero ler"*):
+    # índice em /legado/docs e cada .md em /legado/md/{file} — gate de DONO
+    # (só a conta OD_OWNER_USERNAME) no handler; lê só as pastas allowlist.
+    ("GET", "/legado/docs", "legado_docs_index", False),
+    ("GET", "/legado/md/{file}", "legado_md_page", False),
     # Marketplace (16/12, ordem do dono: "se marketplace é admin, esta no
     # local errado, transfira para a cessão admin"): saiu de /site/ e mora
     # em site_admin/; gate de sessão + papel admin dentro do handler.
@@ -5966,6 +5980,7 @@ $("enter").onclick = async () => {
     if (proximo && (proximo.startsWith("/f/")
                     || proximo === "/homebox"
                     || proximo === "/legado"
+                    || proximo.startsWith("/legado/")
                     || proximo === "/marketplace"
                     || proximo === "/radio-curadoria")) {
       location.replace(proximo); return;
@@ -6037,6 +6052,7 @@ async function tryAutoLogin() {
         if (proximoBoot && (proximoBoot.startsWith("/f/")
                             || proximoBoot === "/homebox"
                             || proximoBoot === "/legado"
+                            || proximoBoot.startsWith("/legado/")
                             || proximoBoot === "/marketplace"
                             || proximoBoot === "/radio-curadoria")) {
           location.replace(proximoBoot); return;
@@ -7127,17 +7143,73 @@ class APIHandler(BaseHTTPRequestHandler):
             return False
         return True
 
+    def _dono_gate(self, rota: str = "/legado") -> bool:
+        """Gate das páginas do DONO (Legado e documentos MD, 29/12).
+
+        Mais estreito que o `_legado_admin_gate`: a página Legado expõe
+        caminhos do sistema, então só a conta do dono abre — e NÃO qualquer
+        papel `admin` (que o `_role()` também devolve para chamadas sem
+        conta, como a chave de operador). Usa só `OD_OWNER_USERNAME`.
+
+        False quando já respondeu:
+          * sem sessão → 302 /chat?next=<rota> (login de verdade);
+          * conta diferente do dono → 302 /site;
+          * a conta do dono → segue.
+        """
+        if not self._sessao_do_ouvinte():
+            self.send_response(302)
+            self.send_header("Location", "/chat?next=" + rota)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return False
+        if not self._is_owner_username(self._nome_do_ouvinte()):
+            self.send_response(302)
+            self.send_header("Location", "/site")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return False
+        return True
+
     def legado_page(self) -> None:
-        """GET /legado — Legado (administrativo) em site_admin/legado.html."""
-        if not self._legado_admin_gate():
+        """GET /legado — Legado (só o dono) em site_admin/legado.html."""
+        if not self._dono_gate("/legado"):
             return
         self._serve_site_file("legado.html", DEFAULT_SITE_ADMIN_DIR)
 
     def legado_md(self) -> None:
-        """GET /legado/consolidado.md — versão Markdown do Legado (admin)."""
-        if not self._legado_admin_gate():
+        """GET /legado/consolidado.md — versão Markdown do Legado (dono)."""
+        if not self._dono_gate("/legado"):
             return
         self._serve_site_file("legado_consolidado.md", DEFAULT_SITE_ADMIN_DIR)
+
+    def legado_docs_index(self) -> None:
+        """GET /legado/docs — índice dos documentos .md do projeto (dono)."""
+        if not self._dono_gate("/legado/docs"):
+            return
+        from integrations.api.md_docs import listar_markdowns, pagina_indice
+
+        itens = listar_markdowns(REPO_ROOT)
+        self._html(200, pagina_indice(itens))
+
+    def legado_md_page(self, file: str) -> None:
+        """GET /legado/md/{file} — um .md do projeto renderizado (dono).
+
+        `file` é o caminho relativo à raiz do projeto (ex.:
+        docs/CHANGELOG.md); só pastas da allowlist (md_docs.MD_DIRS),
+        resolve() + is_relative_to() contra path traversal.
+        """
+        rota = urlsplit(self.path).path or "/legado/docs"
+        if not self._dono_gate(rota):
+            return
+        from integrations.api.md_docs import documento_html, resolver_markdown
+
+        rel = unquote(file).strip().replace("\\", "/")
+        try:
+            alvo = resolver_markdown(REPO_ROOT, rel)
+        except (ValueError, FileNotFoundError):
+            raise APIError(404, "not_found")
+        rel_real = alvo.relative_to(REPO_ROOT.resolve()).as_posix()
+        self._html(200, documento_html(alvo, rel_real))
 
     def marketplace_page(self) -> None:
         """GET /marketplace — Marketplace (administrativo) em
