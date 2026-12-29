@@ -1,4 +1,17 @@
 {
+  "plugin_exemplo_marketplace_2026_12_29": {
+    "updated_at": "2026-12-29T09:15-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'esse plugin vai agir onde, porque fica estranho um usuario instalar qualquer cousa no servidor. As 132 Actions nao sao plugins? gere o exemplo para eu ver como fica'.",
+    "onde_age": "Plugin instalado vira uma Action no Action Registry do servidor (mesmo catalogo das 132): codigo em data/ferramentas/<id>.py + entrada em data/ferramentas_catalogo.json. Executado pelo assistente (chat/Telegram) ou POST /executa, com gate do Security Layer e permissao plugin.<id>. Nao instala pacote no sistema, nao cria servico, nao roda sozinho; so stdlib da allowlist do auto_extension.",
+    "quem_instala": "So admin (dono): POST /admin/marketplace/* exigem _require_admin; pagina /marketplace usa _legado_admin_gate; conta comum (user/familia) recebe 403 ou redirect. Assinatura Ed25519 atual garante integridade, nao identidade (chave publica vai junto); o gate de admin e o que barra terceiro.",
+    "132_actions": "Nao sao plugins: sao o catalogo nativo fixo de tools/actions/actions.py (GET /actions = 132). Plugin do Marketplace (e ferramenta do /gerar) entra no MESMO registry; instalado acrescenta uma Action (132 -> 133).",
+    "exemplo": "Plugin util.resumo_texto 1.0.0 ('Resumo de texto', categoria utilidades, tags texto/resumo/exemplo, funcao resumo_texto, imports re+collections) assinado Ed25519 e publicado via POST /admin/marketplace/publicar (201) em data/marketplace_catalogo.json. Recebe texto e devolve palavras, caracteres, frases, unicas e as 5 palavras mais comuns.",
+    "prova": "GET /actions 132 -> POST /admin/marketplace/instalar/util.resumo_texto (200) -> /actions 133 com util.resumo_texto -> POST /executa (admin) devolveu palavras=8 caracteres=34 frases=2 unicas=6 -> POST /admin/marketplace/desinstalar (200) -> /actions 132. Estado final: catalogo 1 (publicado), instalados 0. O codigo passou por AutoExtension.validate_code (ok).",
+    "nao_feito": "Sem bump, sem restart (dado em data/, gitignored); sem botao Publicar na pagina (nao pedido agora).",
+    "registro": "docs/CHANGELOG.md [1.49.32] 123a (sem bump), iniciar/session.json (esta), iniciar/ATRIBUICOES.md, iniciar/2026-12-29_conversa_omegadrakon.md §1, txt.txt, Telegram.",
+    "proximo": "Dono abrir /marketplace (Ctrl+F5) e ver o card 'Resumo de texto'; pode instalar/desinstalar pela tela. Se quiser, criar tambem o botao 'Publicar plugin' na pagina."
+  },
   "marketplace_legado_menu_e_rate_limit_2026_12_27": {
     "updated_at": "2026-12-27T05:25-03:00",
     "autor": "Freebuff (Buffy)",

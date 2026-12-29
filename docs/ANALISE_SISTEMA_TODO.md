@@ -782,6 +782,18 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > `ntfy` saiu em 19/12, os outros já estavam fechados por entrega; +1 em
 > 19/12 11h: fonte do Pi).
 
+- [ ] **Botão "Publicar plugin" na página `/marketplace`** — hoje publicar só
+      dá por `POST /admin/marketplace/publicar` (manifest + assinatura Ed25519);
+      o dono pediu só o exemplo (29/12). Resolve publicar pela tela, sem curl.
+- [ ] **Fixar a chave pública Ed25519 do dono (allowlist de chaves)** — a
+      assinatura hoje garante integridade, não autoria: a chave pública viaja
+      no próprio item do catálogo, então qualquer par serve; o que barra
+      terceiro é o gate de admin. Fixar a chave do dono faz a assinatura provar
+      autoria também.
+- [ ] **Botão "Testar" na página do plugin instalado (`POST /executa`)** —
+      mostra o resultado da action na própria tela do Marketplace, sem precisar
+      de rota/curl; o dono vê o efeito do exemplo sem sair da página.
+
 - [x] **Canal local de avisos (`ntfy`) como sink do notifier** — resolve o
       buraco do item 1 da lista de pendências: hoje o Telegram é o **único**
       canal e ele morre junto com a internet. **Prós:** entrega no celular

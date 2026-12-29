@@ -9,6 +9,32 @@
 
 ---
 
+## 29/12/2026 (09h15) — Marketplace: plugin de exemplo publicado e prova do fluxo (123ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"esse plugin vai agir onde… As 132 Actions não são plugins? gere o exemplo para eu ver como fica"*.
+
+- **Onde age:** o plugin instalado vira uma **Action** no Action Registry do
+  servidor (mesmo catálogo das 132), guardado em `data/ferramentas/<id>.py` e
+  `data/ferramentas_catalogo.json`; chamado pelo assistente ou por
+  `POST /executa`, com gate do Security Layer. Não instala pacote/serviço no
+  sistema; só stdlib da allowlist.
+- **Quem instala:** só admin (dono): rotas `/admin/marketplace/*` têm
+  `_require_admin`; `/marketplace` tem `_legado_admin_gate`; conta comum
+  recebe 403/redirect. A assinatura Ed25519 garante integridade, não
+  identidade (chave pública vai junto).
+- **132 Actions:** catálogo nativo fixo de `tools/actions/actions.py`, não
+  são plugins; plugin instalado acrescenta uma Action (132 → 133).
+- **Exemplo:** `util.resumo_texto` 1.0.0 assinado Ed25519 e publicado via
+  `POST /admin/marketplace/publicar` em `data/marketplace_catalogo.json`.
+- **Prova viva:** `/actions` 132 → instalar → 133 → `POST /executa` devolveu
+  `palavras: 8, caracteres: 34, frases: 2, únicas: 6` → desinstalar → 132.
+  Estado final: catálogo 1, instalados 0.
+- **Registros:** `docs/CHANGELOG.md` (123ª, sem bump),
+  `iniciar/session.json` (`plugin_exemplo_marketplace_2026_12_29`),
+  `iniciar/2026-12-29_conversa_omegadrakon.md` §1, `txt.txt`, Telegram.
+
+---
+
 ## 27/12/2026 (06h14) — Cores do Marketplace: contraste do roxo da categoria e `.row`/`.v` sem regra (122ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"verifique marketplace"*.
