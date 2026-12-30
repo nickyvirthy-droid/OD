@@ -1,4 +1,12 @@
 {
+  "retomada_2026_12_30": {
+    "updated_at": "2026-12-30T09:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'leia iniciar' (regra 3) - retomada pelo checkpoint, sem pedido de mudanca.",
+    "estado_medido": "Versao 1.49.32; HEAD == origin/master == 307b6d3, arvore LIMPA. od-core, od-llm, od-azura-proxy e od-vigia-do-pi active; /health (X-API-Key) 200. Disco principal 59% (92G livres), Arquivos 47% (464G livres), Midia montada em /home/alex/Midia. /home/alex/analise VAZIA (regra 22). docs/PENDENCIAS.md: 9 abertas. txt.txt termina com o resumo das entregas de 29/12 (Marketplace e Legado/MD); sem pedido novo do dono.",
+    "ultimas_entregas": "124a (Legado so do dono + paginas de leitura dos MD: /legado/docs e /legado/md/{file}) e 123a (Marketplace: plugin de exemplo util.resumo_texto publicado, prova 132->133->132).",
+    "proximo": "Nada executado neste turno alem de leitura e registro. Aguardar ordem do dono (regra 26/27): proxima pagina/pendencia da sequencia."
+  },
   "legado_dono_e_docs_md_2026_12_29": {
     "updated_at": "2026-12-29T11:20-03:00",
     "autor": "Freebuff (Buffy)",

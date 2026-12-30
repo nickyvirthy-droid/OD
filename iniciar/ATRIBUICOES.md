@@ -9,6 +9,15 @@
 
 ---
 
+## 30/12/2026 (09h00) — Retomada "leia iniciar": estado verde (125ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"leia iniciar"* (regra 3); sem pedido de mudança.
+
+- **Estado medido:** versão 1.49.32; HEAD == `origin/master` == `307b6d3`; árvore limpa; `od-core`, `od-llm`, `od-azura-proxy` e `od-vigia-do-pi` active; `/health` (X-API-Key) 200; principal 59% (92G livres), Arquivos 47% (464G livres); mídia montada; `/home/alex/analise` vazia; `docs/PENDENCIAS.md` com 9 abertas; `txt.txt` sem pedido novo.
+- **Feito:** só leitura, medição e registro. Nada alterado em código.
+- **Registros:** `iniciar/session.json` (`retomada_2026_12_30`), `iniciar/2026-12-30_conversa_omegadrakon.md`, este arquivo.
+- **Próximo:** aguardar ordem do dono (regra 26/27).
+
 ## 29/12/2026 (11h20) — Legado só do dono + páginas de leitura dos documentos MD (124ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"vamos ajustar a pagina legado. quam pode ver ela alem de mim já que expoe caminhos do sistema. Aproveita e já gera as paginas para abrir os arquivos MD, já que citou então quero ler"*.
