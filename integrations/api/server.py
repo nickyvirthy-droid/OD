@@ -4848,9 +4848,10 @@ async function iaLoad() {
     const cp = d.checkpoint || {};
     const sujos = d.arvore_suja || [];
     cards.innerHTML = "";
-    const add = (k, v, cls) => {
+    const add = (k, v, cls, dica) => {
       const el = document.createElement("div");
       el.className = "card";
+      if (dica) el.title = dica;
       el.innerHTML = "<div class='k'></div><div class='v'></div>";
       el.querySelector(".k").textContent = k;
       const val = el.querySelector(".v");
@@ -4859,12 +4860,16 @@ async function iaLoad() {
       cards.appendChild(el);
     };
     add("Versão · build", d.versao + " · " + (d.head || "?"),
-        d.sincronizado ? "ok" : "err");
+        d.sincronizado ? "ok" : "err",
+        "Versão do OmegaDrakon e commit atual (HEAD). A pílula ao lado mostra 'sincronizado' quando HEAD == origin/master (publicado) ou 'DIVERGENTE' quando há commit local sem publicar.");
     add("Último registro", iaIdade(cp.idade_s),
-        (cp.idade_s !== null && cp.idade_s > 6 * 3600) ? "err" : "ok");
+        (cp.idade_s !== null && cp.idade_s > 6 * 3600) ? "err" : "ok",
+        "Há quanto tempo o checkpoint mais recente (iniciar/session.json) foi atualizado. Acima de 6 horas fica vermelho: o registro está parado.");
     add("Árvore suja", sujos.length ? sujos.length + " arquivo(s)" : "limpa",
-        sujos.length ? "" : "ok");
-    add("Checkpoint", cp.chave || "—");
+        sujos.length ? "" : "ok",
+        "Arquivos modificados e ainda não commitados no git (git status). Trabalho parcial de outra IA; não reverter — continuar daí.");
+    add("Checkpoint", cp.chave || "—", null,
+        "Chave do checkpoint vigente em iniciar/session.json — o ponto de partida que a próxima IA recebe no brief (tools/brief_multi_ia.py).");
     resumo.textContent = d.sincronizado ? "sincronizado" : "DIVERGENTE";
     document.getElementById("iaArvore").textContent =
       sujos.length ? sujos.join("\\n") : "limpa";

@@ -9,6 +9,14 @@
 
 ---
 
+## 30/12/2026 (14h30) — Tooltips (`title`) nos 4 cards de "IAs no projeto" do `/admin` (133ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"perfeito. agora IAs no Projeto. Coloque os title nos cards"*.
+
+- **Feito:** `iaLoad()` do JS do `/admin`: `add(k, v, cls, dica)` grava `el.title = dica`; os 4 cards (Versão · build, Último registro, Árvore suja, Checkpoint) ganharam `title` nativo com explicação (status sincronizado/DIVERGENTE; idade do checkpoint >6h em vermelho; arquivos do `git status`; chave do checkpoint vigente e o brief `tools/brief_multi_ia.py`).
+- **Provas:** Chrome CDP em `/admin/secao/ias`: 4 cards, 4 com `title` não vazio; `pytest -k "admin or visao or ias"` 44 passed (guarda nova `test_cards_ias_tem_tooltip`); `node --check` OK; restart `od-core` PID 715738 active.
+- **Registros:** `docs/CHANGELOG.md` (133ª, sem bump), `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json` (`tooltips_cards_ias_2026_12_30`), `iniciar/2026-12-30_conversa_omegadrakon.md` §11, `txt.txt`, Telegram.
+
 ## 30/12/2026 (14h15) — Nomes das ferramentas padronizados: "Português (Ferramenta)" no menu e nas pílulas (132ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"agora ferramentas estacionadas. existem as pilulas com os nomes das ferramentas, assim como no menu elas aparecem com nomes em ingles e portugues. vamos padronizar, exemplo Inventário (HomeBox)..."*.

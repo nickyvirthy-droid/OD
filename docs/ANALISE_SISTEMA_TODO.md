@@ -882,6 +882,12 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       (AzuraCast)); `.od-rot` quebra em 2 linhas em vez de cortar com "…".
       Prova por Chrome CDP em `/admin/secao/estacionadas`; suíte focada 332
       passed; restart do od-core (PID 680827).
+      **30/12 (133ª) — tooltips nos 4 cards de IAs no projeto:** `iaLoad()`
+      agora passa `dica` ao `add()` e grava `title` nativo em Versão · build,
+      Último registro, Árvore suja e Checkpoint. Prova por Chrome CDP em
+      `/admin/secao/ias` (4/4 com `title`); guarda nova
+      `test_cards_ias_tem_tooltip`; `pytest -k "admin or visao or ias"` 44
+      passed; restart do od-core (PID 715738).
       (reabertura do item "Reorganizar o site" abaixo): *"ainda acho o
       site confuso, com muitas informações por página"* — medido: **3
       páginas = 64% do texto do site** (`historico` 2726 · `index` 1682 ·

@@ -248,3 +248,23 @@ núcleo"*.
 - **Provas:** Chrome CDP em `/admin/secao/estacionadas`: 13 itens no menu com os rótulos novos (3 em 2 linhas, sem overflow) e 9 pílulas padronizadas; `pytest tests/test_api.py tests/test_nomad_religar.py tests/test_nomad_tools.py` = **332 passed**; restart do `od-core` (PID 680827, active); `/health` ok/up. Guardas novas: `test_rotulo_padronizado_em_todas` (catálogo), asserts de `rotulo` em `test_nomad_religar.py` e nome padronizado em `test_menu_adm_ordem_e_cores_sem_style_inline`.
 
 **Registro:** `docs/CHANGELOG.md` (132ª, sem bump), `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json` (`nomes_ferramentas_padronizados_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §11 — Tooltips (`title`) nos cards de "IAs no projeto" (Freebuff/Buffy, 14h30)
+
+**Pedido:** *"perfeito. agora IAs no Projeto. Coloque os title nos cards"*.
+
+- **Feito:** em `iaLoad()` (seção **IAs no projeto**, `/admin/secao/ias`), a
+  função `add(k, v, cls, dica)` grava `el.title = dica`; os 4 cards ganharam
+  `title` nativo: **Versão · build** (versão + `HEAD`; pílula
+  sincronizado/DIVERGENTE contra `origin/master`), **Último registro** (idade
+  do checkpoint em `iniciar/session.json`; >6h em vermelho), **Árvore suja**
+  (arquivos do `git status`; não reverter) e **Checkpoint** (chave vigente e
+  o brief `tools/brief_multi_ia.py`).
+- **Provas:** Chrome CDP em `/admin/secao/ias`: 4 cards, 4 com `title` não
+  vazio; `pytest -k "admin or visao or ias"` 44 passed (guarda nova
+  `test_cards_ias_tem_tooltip`); `node --check` OK; restart do `od-core`
+  (PID 715738, active); `/admin` 200.
+- **Nota:** corrigido o `updated_at` da 132ª no `session.json` (13:58 →
+  14:15), que fazia o checkpoint vigente apontar para a entrega anterior.
+
+**Registro:** `docs/CHANGELOG.md` (133ª, sem bump), `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json` (`tooltips_cards_ias_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

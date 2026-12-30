@@ -1,6 +1,14 @@
 {
+  "tooltips_cards_ias_2026_12_30": {
+    "updated_at": "2026-12-30T14:30-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'perfeito. agora IAs no Projeto. Coloque os title nos cards'.",
+    "feito": "JS do /admin (iaLoad, secao IAs no projeto): add(k, v, cls, dica) agora grava el.title = dica; os 4 cards ganharam tooltip nativo: Versao · build (versao + commit HEAD; pilula sincronizado = HEAD == origin/master), Ultimo registro (idade do checkpoint mais recente em iniciar/session.json; >6h fica vermelho), Arvore suja (arquivos modificados nao commitados do git status; trabalho parcial de outra IA, nao reverter) e Checkpoint (chave do checkpoint vigente em iniciar/session.json, ponto de partida do brief em tools/brief_multi_ia.py).",
+    "prova": "Chrome CDP em /admin/secao/ias: 4 cards renderizados, 4 com title nao vazio (177/136/124/132 chars), 1 secao visivel, titulo 'OmegaDrakon — Admin · IAs no projeto'; pytest -k 'admin or visao or ias' 44 passed (inclui guarda nova test_cards_ias_tem_tooltip); node --check no JS do admin OK; restart od-core PID 715738 active.",
+    "nota": "Tooltip nativo do navegador; nao fotografa em headless — o title no DOM e a prova. Corrigido tambem o updated_at da 132a (13:58 -> 14:15) para o checkpoint vigente deixar de apontar para tras."
+  },
   "nomes_ferramentas_padronizados_2026_12_30": {
-    "updated_at": "2026-12-30T13:58-03:00",
+    "updated_at": "2026-12-30T14:15-03:00",
     "autor": "Freebuff (Buffy)",
     "pedido": "Dono: 'agora ferramentas estacionadas. existem as pilulas com os nomes das ferramentas, assim como no menu elas aparecem com nomes em ingles e portugues. vamos padronizar, exemplo Inventário (HomeBox)...'.",
     "feito": "Padrao 'Portugues (Ferramenta)' nas pilulas de Ferramentas estacionadas e no menu do painel. core/nomad_tools.py: campo rotulo em FerramentaNomad (9 nomes: Wikipedia offline (Kiwix), Dados (CyberChef), Utilitarios de dev (IT-Tools), Caderno (FlatNotes), Ferramentas de PDF (Stirling PDF), Caixa (File Browser), Biblioteca (Calibre-Web), Inventario (HomeBox), Cofre (Vaultwarden)); /api/nomad/estado devolve rotulo. JS do /admin: pílula usa rotulo e estado em PT (no ar/estacionada); linha estacionada(s) e mensagens de religar usam rotulo. site/admin.js: menu com Caderno (FlatNotes), Caixa (File Browser), Cofre (Vaultwarden), Dados (CyberChef), Inventario (HomeBox), Radio (AzuraCast); Curadoria/Legado/Marketplace/Admin/Site/Painel/Chat inalterados; MENU_ORDEM/CORES_MENU/NOVA_ABA atualizados (ordem A-Z e cores mantidas). od.css + _FORMATO_ORION_CSS: .od-rot com white-space normal + min-width 0 para quebrar em 2 linhas em vez de cortar com '...'.",
@@ -9591,15 +9599,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2151758,
-      "commit": "1258cec",
-      "branch": "master",
-      "iniciado_em": "2026-12-15T04:02:55-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2168110,
       "commit": "401b45d",
       "branch": "master",
@@ -9856,6 +9855,15 @@
       "commit": "0c7f3b6",
       "branch": "master",
       "iniciado_em": "2026-12-30T13:52:23-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 715738,
+      "commit": "dfdbf7d",
+      "branch": "master",
+      "iniciado_em": "2026-12-30T14:26:35-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

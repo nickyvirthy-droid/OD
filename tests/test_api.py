@@ -2062,6 +2062,23 @@ class TestVisaoDoSistema:
         # declarada UMA vez e chamada UMA vez (só dentro do loadSystem)
         assert js.count("visaoCards(health, sup, stats)") == 2
 
+    def test_cards_ias_tem_tooltip(self) -> None:
+        """Seção IAs no projeto (133ª, 30/12): cada um dos 4 cards ganha
+        `title` nativo com explicação (mesmo padrão dos KPIs e da Visão)."""
+        from integrations.api.server import _ADMIN_PAGE_HTML
+        html = _ADMIN_PAGE_HTML
+        inicio = html.index("async function iaLoad() {")
+        fim = html.index("const carregarTudo", inicio)
+        js = html[inicio:fim]
+        assert "el.title = dica" in js
+        for rotulo in ("Versão · build", "Último registro", "Árvore suja",
+                       "Checkpoint"):
+            assert f'add("{rotulo}"' in js, rotulo
+        assert js.count("\n    add(\"") == 4
+        assert "sincronizado" in js and "git status" in js
+        assert "iniciar/session.json" in js
+        assert "tools/brief_multi_ia.py" in js
+
     _HARNESS = """
 'use strict';
 const fs = require('fs'), vm = require('vm');

@@ -6,6 +6,35 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Tooltips (`title`) nos 4 cards de "IAs no projeto" do `/admin` (sem bump) (2026-12-30, 133ª parte)
+
+**Origem:** dono: *"perfeito. agora IAs no Projeto. Coloque os title nos cards"*.
+Autor **Freebuff (Buffy)**.
+
+- **Feito:** no JS do `/admin`, em `iaLoad()` (seção **IAs no projeto**,
+  `/admin/secao/ias`), a função `add(k, v, cls, dica)` passou a gravar
+  `el.title = dica` no `<div class="card">`. Os **4 cards** ganharam tooltip
+  nativo com explicação:
+  - **Versão · build:** versão do OmegaDrakon e commit atual (`HEAD`); a
+    pílula mostra `sincronizado` quando `HEAD == origin/master` ou
+    `DIVERGENTE` quando há commit local sem publicar.
+  - **Último registro:** há quanto tempo o checkpoint mais recente
+    (`iniciar/session.json`) foi atualizado; acima de 6 horas fica vermelho.
+  - **Árvore suja:** arquivos modificados e ainda não commitados
+    (`git status`); trabalho parcial de outra IA — não reverter.
+  - **Checkpoint:** chave do checkpoint vigente em `iniciar/session.json`,
+    ponto de partida do brief (`tools/brief_multi_ia.py`).
+- **Prova:** Chrome CDP em `/admin/secao/ias`: 4 cards renderizados,
+  **4 com `title`** não vazio (177/136/124/132 chars), 1 seção visível,
+  título `OmegaDrakon — Admin · IAs no projeto`; `pytest -k "admin or visao
+  or ias"` **44 passed** (inclui a guarda nova `test_cards_ias_tem_tooltip`);
+  `node --check` no JS do admin OK; restart do `od-core` (PID 715738,
+  active); `/admin` 200.
+- **Nota:** tooltip nativo do navegador (não fotografa em headless — o
+  `title` no DOM é a prova). Corrigido também o `updated_at` da 132ª no
+  `session.json` (13:58 → 14:15), que fazia o card *Checkpoint* apontar para
+  a entrega anterior.
+
 ## [1.49.32] — Nomes das ferramentas padronizados: "Português (Ferramenta)" no menu e nas pílulas (sem bump) (2026-12-30, 132ª parte)
 
 **Origem:** dono: *"agora ferramentas estacionadas. existem as pilulas com os
