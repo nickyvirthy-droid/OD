@@ -268,3 +268,27 @@ núcleo"*.
   14:15), que fazia o checkpoint vigente apontar para a entrega anterior.
 
 **Registro:** `docs/CHANGELOG.md` (133ª, sem bump), `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json` (`tooltips_cards_ias_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §12 — Canal de desenvolvimento sem scroll horizontal (Freebuff/Buffy, 14h40)
+
+**Pedido:** *"canal de desenvolvimento esta muito comprido, saindo da tela,
+ não gosto de scroll horizontal"*.
+
+- **Causa medida (Chrome CDP):** o `<main>` do `/admin` é `display: grid` e a
+  seção era um item com `min-width: auto`; o min-content dos `<pre>`
+  `sess-info`/`sess-log` (linha de 527 chars) alargava a coluna do grid até
+  **3829 px** (documento 4100 px numa viewport de 1345).
+- **Feito (CSS do `_ADMIN_PAGE_HTML`):** `main` com
+  `grid-template-columns: minmax(0, 1fr)` e `pre` com
+  `white-space: pre-wrap; overflow-wrap: anywhere` (linha longa quebra em vez
+  de rolar de lado).
+- **Provas:** Chrome CDP em `/admin/secao/desenvolvimento` em 1360 e 800:
+  `docScrollWidth == clientWidth`, 0 culpados; capturas conferidas
+  (`/tmp/dev_depois_1360.png`, `/tmp/dev_depois_800.png`); `pytest -k "admin
+  or visao or paginas or style or cores"` 55 passed (guarda nova
+  `test_canal_desenvolvimento_sem_scroll_horizontal`); `node --check` OK;
+  restart do `od-core` (PID 729042, active).
+- **Nota:** a barra vertical interna do `sess-info` (`max-height:150px`)
+  continua; é altura limitada, não largura.
+
+**Registro:** `docs/CHANGELOG.md` (134ª, sem bump), `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json` (`canal_desenvolvimento_sem_scroll_horizontal_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

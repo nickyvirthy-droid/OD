@@ -1553,7 +1553,11 @@ _ADMIN_PAGE_HTML = """<!doctype html>
   header h1 { font-size: 15px; font-weight: 600; margin: 0; color: var(--warn); }
   #badge { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
   #badge b { color: var(--accent); }
-  main { max-width: 1080px; margin: 0 auto; padding: 20px; display: grid; gap: 18px; }
+  /* 30/12/2026 (134a): grid com trilha 1fr travada em minmax(0,1fr) —
+     antes o min-content de um <pre> com linha longa (Canal de
+     desenvolvimento: sess-info/sess-log) alargava a secao e a pagina
+     inteira ate ~3800px (scroll horizontal). */
+  main { max-width: 1080px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
   section h2 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
   .card {
@@ -1599,6 +1603,9 @@ _ADMIN_PAGE_HTML = """<!doctype html>
   pre {
     background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
     padding: 10px; font-size: 0.75rem; overflow-x: auto; color: var(--muted);
+    /* 30/12/2026 (134a): linha longa quebra em vez de rolar de lado
+       (dono: "nao gosto de scroll horizontal"). */
+    white-space: pre-wrap; overflow-wrap: anywhere;
   }
   /* 30/12/2026: menu das seções do /admin (ordem do dono: "divida as
      seções em páginas"). Links em pílula com as cores do tema; o ativo

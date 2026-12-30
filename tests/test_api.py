@@ -1027,6 +1027,19 @@ class TestAPIPublicEndpoints:
         assert s == 404
         assert b"/admin" in b
 
+    def test_canal_desenvolvimento_sem_scroll_horizontal(self) -> None:
+        """30/12/2026 (134ª, dono: "canal de desenvolvimento esta muito
+        comprido, saindo da tela, nao gosto de scroll horizontal"): o
+        <main> do admin trava a trilha do grid em minmax(0, 1fr) — sem
+        isso o min-content de um <pre> com linha longa (sess-info/sess-log)
+        alargava a página até ~3800px — e os <pre> quebram a linha em vez
+        de rolar de lado."""
+        from integrations.api.server import _ADMIN_PAGE_HTML
+        html = _ADMIN_PAGE_HTML
+        assert ("display: grid; grid-template-columns: minmax(0, 1fr); "
+                "gap: 18px" in html)
+        assert "white-space: pre-wrap; overflow-wrap: anywhere;" in html
+
     def test_card_tempo_no_hero_e_health_autenticada(
             self, serve, tmp_path: Path, monkeypatch) -> None:
         """25/12/2026 (107ª, pedido do dono): card "Tempo" AO LADO do

@@ -9,6 +9,14 @@
 
 ---
 
+## 30/12/2026 (14h40) — Canal de desenvolvimento sem scroll horizontal (134ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"canal de desenvolvimento esta muito comprido, saindo da tela, não gosto de scroll horizontal"*.
+
+- **Feito:** CSS do `_ADMIN_PAGE_HTML`: `main` com `grid-template-columns: minmax(0, 1fr)` (o grid crescia até 3829 px por causa do min-content dos `<pre>`) e `pre` com `white-space: pre-wrap; overflow-wrap: anywhere` (linha longa quebra em vez de rolar).
+- **Provas:** Chrome CDP em `/admin/secao/desenvolvimento` em 1360 e 800: `docScrollWidth == clientWidth`, 0 culpados; capturas `/tmp/dev_depois_1360.png` e `_800.png` conferidas; `pytest -k "admin or visao or paginas or style or cores"` 55 passed (guarda nova `test_canal_desenvolvimento_sem_scroll_horizontal`); `node --check` OK; restart `od-core` PID 729042 active.
+- **Registros:** `docs/CHANGELOG.md` (134ª, sem bump), `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json` (`canal_desenvolvimento_sem_scroll_horizontal_2026_12_30`), `iniciar/2026-12-30_conversa_omegadrakon.md` §12, `txt.txt`, Telegram.
+
 ## 30/12/2026 (14h30) — Tooltips (`title`) nos 4 cards de "IAs no projeto" do `/admin` (133ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"perfeito. agora IAs no Projeto. Coloque os title nos cards"*.

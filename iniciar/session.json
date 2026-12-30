@@ -1,4 +1,13 @@
 {
+  "canal_desenvolvimento_sem_scroll_horizontal_2026_12_30": {
+    "updated_at": "2026-12-30T14:40-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'canal de desenvolvimento esta muito comprido, saindo da tela, não gosto de scroll horizontal'.",
+    "causa": "O <main> do /admin e display:grid e a secao era item com min-width:auto; o min-content dos <pre> sess-info/sess-log (linha de 527 chars) alargava a coluna do grid ate 3829 px (documento 4100 px em viewport 1345).",
+    "feito": "CSS do _ADMIN_PAGE_HTML: main com grid-template-columns: minmax(0, 1fr); pre com white-space: pre-wrap e overflow-wrap: anywhere (linha longa quebra em vez de rolar de lado).",
+    "prova": "Chrome CDP em /admin/secao/desenvolvimento em 1360 e 800: docScrollWidth == clientWidth (1360/1360, 800/800), 0 culpados; capturas /tmp/dev_depois_1360.png e /tmp/dev_depois_800.png conferidas; pytest -k 'admin or visao or paginas or style or cores' 55 passed (guarda nova test_canal_desenvolvimento_sem_scroll_horizontal); node --check OK; restart od-core PID 729042 active.",
+    "nota": "A barra vertical interna do sess-info (max-height:150px) continua; e altura limitada, nao largura. A correcao vale para todas as secoes do /admin (main e pre sao globais do admin)."
+  },
   "tooltips_cards_ias_2026_12_30": {
     "updated_at": "2026-12-30T14:30-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9599,15 +9608,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2168110,
-      "commit": "401b45d",
-      "branch": "master",
-      "iniciado_em": "2026-12-15T04:19:50-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2669438,
       "commit": "d39b7fc",
       "branch": "master",
@@ -9864,6 +9864,15 @@
       "commit": "dfdbf7d",
       "branch": "master",
       "iniciado_em": "2026-12-30T14:26:35-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 729042,
+      "commit": "6cdb0c5",
+      "branch": "master",
+      "iniciado_em": "2026-12-30T14:39:14-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

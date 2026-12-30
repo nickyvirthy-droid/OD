@@ -6,6 +6,33 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Canal de desenvolvimento sem scroll horizontal: `main` travado e `pre` com quebra de linha (sem bump) (2026-12-30, 134ª parte)
+
+**Origem:** dono: *"canal de desenvolvimento esta muito comprido, saindo da
+ tela, não gosto de scroll horizontal"*. Autor **Freebuff (Buffy)**.
+
+- **Causa medida (Chrome CDP em `/admin/secao/desenvolvimento`):** o `<main>`
+  do `/admin` é `display: grid` e a seção era um item com `min-width: auto`;
+  o min-content dos `<pre>` `sess-info`/`sess-log` (linha de 527 chars) alargava
+  a coluna do grid até **3829 px** (`main` 1080 → scrollWidth 3849; documento
+  1345 → 4100), criando a barra horizontal na página inteira.
+- **Correção no CSS do `_ADMIN_PAGE_HTML`:**
+  - `main` ganhou `grid-template-columns: minmax(0, 1fr);` — a trilha do
+    grid não cresce mais com o conteúdo mínimo dos filhos.
+  - `pre` ganhou `white-space: pre-wrap; overflow-wrap: anywhere;` — as
+    linhas longas quebram em vez de rolar de lado (a regra antiga era só
+    `overflow-x: auto`).
+- **Prova:** Chrome CDP em `/admin/secao/desenvolvimento` nas larguras
+  **1360** e **800**: `docScrollWidth == clientWidth` (1360/1360 e 800/800),
+  0 elementos fora da viewport, 0 culpados; capturas `/tmp/dev_depois_*.png`
+  conferidas (texto quebrado dentro do pre, sem barra horizontal);
+  `pytest -k "admin or visao or paginas or style or cores"` **55 passed**
+  (inclui a guarda nova `test_canal_desenvolvimento_sem_scroll_horizontal`);
+  `node --check` OK; restart do `od-core` (PID 729042, active).
+- **Nota:** a barra **vertical** interna do `sess-info` (`max-height:150px`)
+  continua (é altura limitada, não largura). A correção vale para todas as
+  seções do `/admin`, porque o `main` e o `pre` são globais do admin.
+
 ## [1.49.32] — Tooltips (`title`) nos 4 cards de "IAs no projeto" do `/admin` (sem bump) (2026-12-30, 133ª parte)
 
 **Origem:** dono: *"perfeito. agora IAs no Projeto. Coloque os title nos cards"*.

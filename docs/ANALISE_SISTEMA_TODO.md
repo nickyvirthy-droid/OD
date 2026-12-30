@@ -888,6 +888,14 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       `/admin/secao/ias` (4/4 com `title`); guarda nova
       `test_cards_ias_tem_tooltip`; `pytest -k "admin or visao or ias"` 44
       passed; restart do od-core (PID 715738).
+      **30/12 (134ª) — Canal de desenvolvimento sem scroll horizontal:**
+      `main` do admin com `grid-template-columns: minmax(0, 1fr)` (o
+      min-content dos `<pre>` alargava a página até 3829 px) e `pre` com
+      `white-space: pre-wrap; overflow-wrap: anywhere`. Prova por Chrome CDP
+      em 1360 e 800 (`docScrollWidth == clientWidth`, 0 culpados); guarda
+      nova `test_canal_desenvolvimento_sem_scroll_horizontal`; `pytest -k
+      \"admin or visao or paginas or style or cores\"` 55 passed; restart do
+      od-core (PID 729042).
       (reabertura do item "Reorganizar o site" abaixo): *"ainda acho o
       site confuso, com muitas informações por página"* — medido: **3
       páginas = 64% do texto do site** (`historico` 2726 · `index` 1682 ·
