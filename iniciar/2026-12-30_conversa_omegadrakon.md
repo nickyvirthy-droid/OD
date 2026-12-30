@@ -207,3 +207,23 @@ transcrição, `txt.txt`, Telegram.
 `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
 (`auditoria_cores_admin_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta
 transcrição, `txt.txt`, Telegram.
+
+## §8 — Tooltips nos 4 cards KPI do /admin (Freebuff/Buffy, 13h40)
+
+**Pergunta/pedido:** *"como chama aquele balão de texto que aparece quando o
+mouse para em cima de alguma coisa. coloque ele com explicações sobre o que
+é os cards actions prontas, stack nomade, checks de saude e update do
+núcleo"*.
+
+- **Resposta:** o balão chama-se **tooltip**; o projeto usa o `title` nativo
+  do HTML (tooltip do navegador).
+- **Feito:** `title` em cada `<div class="od-kpi">` do `_ADMIN_PAGE_HTML`
+  (vale no `/admin` e nas 18 `/admin/secao/<slug>`), explicando:
+  Actions prontas = actions do catálogo `/actions`; Stack Nômade =
+  ferramentas ligadas/total de `/dashboard/stats`; Checks de saúde = checks
+  OK/total do `/health` (mesmo resultado da pílula ONLINE/DEGRADADO);
+  Uptime do núcleo = tempo desde que o `od-core` subiu.
+- **Provas:** `/admin` e `/admin/secao/contas` servem os 4 `title` (curl);
+  `pytest -k admin` 37 passed; restart do `od-core` (PID 634342). O balão é
+  o tooltip nativo do navegador (não fotografa em headless).
+- **Nota:** faixa de KPIs do `/painel` não foi alterada (fora do pedido).

@@ -9,6 +9,16 @@
 
 ---
 
+## 30/12/2026 (13h40) — Tooltips (`title`) nos 4 cards KPI do `/admin` (130ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"como chama aquele balão de texto que aparece quando o mouse para em cima de alguma coisa. coloque ele com explicações sobre o que é os cards actions prontas, stack nomade, checks de saude e update do núcleo"*.
+
+- **Resposta:** o balão chama-se **tooltip**; o projeto usa o `title` nativo do HTML (tooltip do navegador).
+- **Feito:** `title` em cada `<div class="od-kpi">` do `_ADMIN_PAGE_HTML` (Actions prontas, Stack Nômade, Checks de saúde, Uptime do núcleo) — vale no `/admin` e nas 18 `/admin/secao/<slug>`. Textos explicando o que cada KPI mede (catálogo `/actions`, ferramentas ligadas/total de `/dashboard/stats`, checks OK/total do `/health`, tempo desde o início do `od-core`).
+- **Provas:** `/admin` e `/admin/secao/contas` servem os 4 `title` (curl); `pytest -k admin` 37 passed; restart `od-core` PID 634342. O piscar do balão é do navegador (não fotografa em headless).
+- **Nota:** faixa de KPIs do `/painel` não foi alterada (fora do pedido).
+- **Registros:** `docs/CHANGELOG.md` (130ª, sem bump), `docs/PENDENCIAS.md`, `iniciar/session.json` (`tooltip_cards_kpi_admin_2026_12_30`), `iniciar/2026-12-30_conversa_omegadrakon.md` §8, `txt.txt`, Telegram.
+
 ## 30/12/2026 (13h00) — Auditoria de cores do `/admin` (19 páginas): 5 desvios fora da paleta corrigidos (129ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"verifique tudo e veja se as cores estão certas"*.

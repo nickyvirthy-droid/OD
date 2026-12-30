@@ -1651,16 +1651,17 @@ _ADMIN_PAGE_HTML = """<!doctype html>
       </div>
     </div>
   </div>
-  <div class="od-kpis">
-    <div class="od-kpi"><div class="od-kpi-ico od-ico-azul">⚡</div>
+    <div class="od-kpis">
+    <div class="od-kpi" title="Actions prontas: quantas actions (comandos) existem no catálogo do núcleo (/actions). Elas podem ser executadas ou enfileiradas em Tarefas."><div class="od-kpi-ico od-ico-azul">⚡</div>
       <div><div class="n" id="kpiAcoes">—</div><div class="l">Actions prontas</div></div></div>
-    <div class="od-kpi"><div class="od-kpi-ico od-ico-laranja">🧰</div>
+    <div class="od-kpi" title="Stack Nômade: ferramentas do stack que estão ligadas sobre o total (ex.: 5/9). Lidas de /dashboard/stats."><div class="od-kpi-ico od-ico-laranja">🧰</div>
       <div><div class="n" id="kpiStack">—</div><div class="l">Stack Nômade</div></div></div>
-    <div class="od-kpi"><div class="od-kpi-ico od-ico-roxo">🩺</div>
+    <div class="od-kpi" title="Checks de saúde: checks do /health que estão OK sobre o total (ex.: 37/37). Mesmo resultado da pílula ONLINE/DEGRADADO do topo."><div class="od-kpi-ico od-ico-roxo">🩺</div>
       <div><div class="n" id="kpiChecks">—</div><div class="l">Checks de saúde</div></div></div>
-    <div class="od-kpi"><div class="od-kpi-ico od-ico-verde">⏱</div>
+    <div class="od-kpi" title="Uptime do núcleo: tempo desde que o od-core subiu (ex.: 1m). Zera a cada reinício."><div class="od-kpi-ico od-ico-verde">⏱</div>
       <div><div class="n" id="kpiUptime">—</div><div class="l">Uptime do núcleo</div></div></div>
   </div>
+
   <section>
     <h2>Visão do sistema (System Overview)
       <span class="pill" id="sys-resumo">…</span></h2>

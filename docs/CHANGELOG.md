@@ -6,6 +6,31 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Tooltips (`title`) nos 4 cards KPI do `/admin` (sem bump) (2026-12-30, 130ª parte)
+
+**Origem:** dono: *"como chama aquele balão de texto que aparece quando o
+mouse para em cima de alguma coisa"* (= tooltip) e pedido de colocá-lo nos
+cards **Actions prontas**, **Stack Nômade**, **Checks de saúde** e **Uptime
+do núcleo**. Autor **Freebuff (Buffy)**.
+
+- **Feito:** atributo `title` nativo (padrão já usado no admin; tooltip do
+  navegador) em cada `<div class="od-kpi">` do `_ADMIN_PAGE_HTML` — vale
+  para `/admin` e as 18 `/admin/secao/<slug>`:
+  - Actions prontas: quantas actions (comandos) há no catálogo do núcleo
+    (`/actions`); podem ser executadas ou enfileiradas em Tarefas.
+  - Stack Nômade: ferramentas do stack ligadas sobre o total (ex.: 5/9),
+    lidas de `/dashboard/stats`.
+  - Checks de saúde: checks do `/health` OK sobre o total (ex.: 37/37),
+    mesmo resultado da pílula ONLINE/DEGRADADO do topo.
+  - Uptime do núcleo: tempo desde que o `od-core` subiu (ex.: 1m); zera a
+    cada reinício.
+- **Prova:** `/admin` e `/admin/secao/contas` servem os 4 `title`; restart
+  do `od-core` (PID 634342, active); `pytest -k admin` 37 passed. O balão
+  é o tooltip nativo do navegador (aparece ao parar o mouse no card); não
+  é fotografável em headless — o atributo no DOM é a prova.
+- **Nota:** a faixa de KPIs do `/painel` (fora do admin) tem os mesmos 4
+  cards sem `title`; não foi alterada (fora do pedido).
+
 ## [1.49.32] — Auditoria de cores do `/admin` (19 páginas): 5 desvios fora da paleta corrigidos (sem bump) (2026-12-30, 129ª parte)
 
 **Origem:** dono: *"verifique tudo e veja se as cores estão certas"* (após a

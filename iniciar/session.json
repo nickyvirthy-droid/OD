@@ -1,4 +1,13 @@
 {
+  "tooltip_cards_kpi_admin_2026_12_30": {
+    "updated_at": "2026-12-30T13:40-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'como chama aquele balão de texto que aparece quando o mouse para em cima de alguma coisa. coloque ele com explicações sobre o que é os cards actions prontas, stack nomade, checks de saude e update do núcleo'.",
+    "resposta": "O balão se chama tooltip; o projeto usa o atributo title nativo do HTML (tooltip do navegador).",
+    "feito": "title em cada <div class='od-kpi'> do _ADMIN_PAGE_HTML (Actions prontas, Stack Nômade, Checks de saúde, Uptime do núcleo), valendo em /admin e nas 18 /admin/secao/<slug>. Textos: catálogo /actions; ferramentas ligadas/total de /dashboard/stats; checks OK/total do /health (mesmo da pílula ONLINE/DEGRADADO); tempo desde o início do od-core (zera a cada reinício).",
+    "prova": "/admin e /admin/secao/contas servem os 4 titles (curl); pytest -k admin 37 passed; restart od-core PID 634342 active. Tooltip nativo não é fotografável em headless; o atributo no DOM é a prova.",
+    "nota": "Faixa de KPIs do /painel (fora do admin) não foi alterada (fora do pedido)."
+  },
   "auditoria_cores_admin_2026_12_30": {
     "updated_at": "2026-12-30T13:00-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9566,16 +9575,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 3905905,
-      "commit": "ac67d2e",
-      "branch": "master",
-      "iniciado_em": "2026-12-10T10:32:25-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex",
-      "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
-    },
-    {
       "pid": 3958977,
       "commit": "28236b2",
       "branch": "master",
@@ -9833,6 +9832,15 @@
       "commit": "dbf3ab5",
       "branch": "master",
       "iniciado_em": "2026-12-30T12:50:07-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 634342,
+      "commit": "0d328eb",
+      "branch": "master",
+      "iniciado_em": "2026-12-30T13:07:40-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
