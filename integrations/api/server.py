@@ -2307,30 +2307,41 @@ function visaoCards(health, sup, stats) {
       : "—";
     const soErr = !soOk || so.falhas_consecutivas > 0 ? "err" : "";
     const cards = [
-      ["Estado", health.status || (health.ok ? "up" : "?"), health.ok ? "ok" : "err"],
-      ["Uptime", fmtUptime(stats.uptime_s != null ? stats.uptime_s : health.uptime_s), ""],
-      ["Processadas", stats.processed != null ? stats.processed : "—", ""],
-      ["Latência média", stats.avg_latency_ms != null ? stats.avg_latency_ms + " ms" : "—", ""],
-      ["Loops", sup.restarts + " restart", sup.ok ? "ok" : "err"],
-      ["Cache LLM", stats.cache && stats.cache.entries != null ? stats.cache.entries : "—", ""],
-      ["Sistema (SO)", soTxt, soErr],
+      ["Estado", health.status || (health.ok ? "up" : "?"), health.ok ? "ok" : "err",
+        "Estado geral do núcleo lido de /health: up quando ok; outro valor indica núcleo degradado."],
+      ["Uptime", fmtUptime(stats.uptime_s != null ? stats.uptime_s : health.uptime_s), "",
+        "Tempo desde que o od-core subiu (de /dashboard/stats ou /health). Zera a cada reinício."],
+      ["Processadas", stats.processed != null ? stats.processed : "—", "",
+        "Mensagens processadas pelo orquestrador desde que subiu (contador de /dashboard/stats)."],
+      ["Latência média", stats.avg_latency_ms != null ? stats.avg_latency_ms + " ms" : "—", "",
+        "Tempo médio de resposta das mensagens processadas, em milissegundos (total de latência dividido pelas processadas)."],
+      ["Loops", sup.restarts + " restart", sup.ok ? "ok" : "err",
+        "Reinícios dos loops supervisionados de fundo (de /supervision), somados. Vermelho se a supervisão aponta problema."],
+      ["Cache LLM", stats.cache && stats.cache.entries != null ? stats.cache.entries : "—", "",
+        "Respostas de LLM guardadas em cache para não chamar o modelo de novo (de /dashboard/stats)."],
+      ["Sistema (SO)", soTxt, soErr,
+        "Checagem de atualizações do SO: pacotes disponíveis (pac), firmwares (fw), reboot pendente e falhas consecutivas (check os_updater do /health)."],
       ["Stack Nômade", stats.nomad_tools
         ? stats.nomad_tools.up + "/" + stats.nomad_tools.total
           + (stats.nomad_tools.estacionadas && stats.nomad_tools.estacionadas.length
             ? " +" + stats.nomad_tools.estacionadas.length + " estacionada(s)" : "")
         : "—",
-        stats.nomad_tools && stats.nomad_tools.fora.length ? "err" : ""],
+        stats.nomad_tools && stats.nomad_tools.fora.length ? "err" : "",
+        "Ferramentas do Stack Nômade ligadas sobre o total (+ estacionadas). Vermelho se alguma ferramenta está fora."],
       ["Alertas", stats.notifier
         ? stats.notifier.alerts_emitted + " env · " + stats.notifier.alerts_blocked + " blq" : "—",
-        stats.notifier && stats.notifier.errors ? "err" : ""],
+        stats.notifier && stats.notifier.errors ? "err" : "",
+        "Alertas emitidos (env) e bloqueados pelo anti-spam (blq) pelo notificador. Vermelho se houver erro."],
       ["Backup", stats.backup && stats.backup.estado
         ? (stats.backup.estado.ultimo_sucesso_em || "—") + " · " + fmtBytes(stats.backup.estado.ultimo_bytes)
         : "—",
-        stats.backup && stats.backup.estado && (stats.backup.estado.pendente_hoje || stats.backup.estado.falhas) ? "err" : ""],
+        stats.backup && stats.backup.estado && (stats.backup.estado.pendente_hoje || stats.backup.estado.falhas) ? "err" : "",
+        "Último backup de dados bem-sucedido (perfil estado) e tamanho. Vermelho se está pendente hoje ou com falhas."],
       ["Backup fotos", stats.backup && stats.backup.capturas
         ? (stats.backup.capturas.ultimo_sucesso_em || "—") + " · " + fmtBytes(stats.backup.capturas.ultimo_bytes)
         : "—",
-        stats.backup && stats.backup.capturas && (stats.backup.capturas.pendente_hoje || stats.backup.capturas.falhas) ? "err" : ""],
+        stats.backup && stats.backup.capturas && (stats.backup.capturas.pendente_hoje || stats.backup.capturas.falhas) ? "err" : "",
+        "Último backup de fotos bem-sucedido (perfil capturas) e tamanho. Vermelho se está pendente hoje ou com falhas."],
       // Snapshots de HD externo (core/hd_backup.py): um card por alvo,
       // com o rótulo do dono — "HD fora" quando o fstab nofail montou
       // sem disco (pendente honesto, não verde de mentira).
@@ -2340,14 +2351,16 @@ function visaoCards(health, sup, stats) {
           b.ultimo_sucesso_em
             ? b.ultimo_sucesso_em + " · " + fmtBytes(b.ultimo_bytes)
             : (b.montado ? "nunca" : "HD fora"),
-          (b.pendente_hoje || b.falhas || !b.montado) ? "err" : ""];
+          (b.pendente_hoje || b.falhas || !b.montado) ? "err" : "",
+          "Snapshot do HD externo: último envio e tamanho. HD fora quando o HD não está montado; vermelho se pendente, com falha ou fora."];
       }),
       // Off-site (canal privado do Telegram, 20/10): "nunca" em vermelho
       // enquanto o primeiro envio não acontecer — pendente honesto.
       ["Off-site", stats.offsite
         ? (stats.offsite.ultimo_diario
             ? "ok · " + stats.offsite.ultimo_diario : "nunca")
-        : "—", stats.offsite && !stats.offsite.ultimo_diario ? "err" : ""],
+        : "—", stats.offsite && !stats.offsite.ultimo_diario ? "err" : "",
+        "Último envio do backup off-site (cópia fora de casa, pelo canal privado do Telegram). nunca fica vermelho até o primeiro envio."],
       // --- System Overview (TODO §3.6, 20/10): os quatro subsistemas que
       // o /dashboard/stats JÁ trazia e a visão não mostrava. Sempre com
       // fallback honesto: bloco ausente = "—" (nunca verde de mentira).
@@ -2355,7 +2368,8 @@ function visaoCards(health, sup, stats) {
       ["RAG", stats.vector_store
         ? stats.vector_store.docs + " docs · " +
           (stats.vector_store.namespaces || []).length + " ns"
-        : "—", ""],
+        : "—", "",
+        "Memória viva (RAG): documentos indexados (docs) e namespaces (ns) no vector store."],
       // Auto-update (Parte E): alvos do manifesto × auto-disable ×
       // pendentes — desligado é problema de verdade (vermelho).
       ["Auto-update", stats.auto_update
@@ -2363,21 +2377,24 @@ function visaoCards(health, sup, stats) {
           stats.auto_update.desabilitados + " desl · " +
           stats.auto_update.pendentes + " pend"
         : "—",
-        stats.auto_update && stats.auto_update.desabilitados ? "err" : ""],
+        stats.auto_update && stats.auto_update.desabilitados ? "err" : "",
+        "Auto-update: total de alvos do manifesto, alvos desabilitados por falha (desl) e pendentes (pend). Vermelho se algum está desabilitado."],
       // Fila de downloads (Parte D): em voo × concluídos × erros.
       ["Downloads", stats.downloads
         ? stats.downloads.ativas + " ativas · " +
           stats.downloads.concluidos + " ok · " +
           stats.downloads.erros + " erro"
         : "—",
-        stats.downloads && stats.downloads.erros ? "err" : ""],
+        stats.downloads && stats.downloads.erros ? "err" : "",
+        "Fila de downloads: ativas (em voo), concluídas (ok) e com erro (erro). Vermelho se houver erro."],
       // Supply Depot (Parte F): catálogo ativo, versões guardadas e o
       // último erro de restauração (se existe, o card fica vermelho).
       ["Ferramentas", stats.ferramentas
         ? stats.ferramentas.ativas + "/" + stats.ferramentas.total +
           " · " + stats.ferramentas.com_historico + " c/ histórico"
         : "—",
-        stats.ferramentas && stats.ferramentas.ultimo_erro ? "err" : ""],
+        stats.ferramentas && stats.ferramentas.ultimo_erro ? "err" : "",
+        "Supply Depot: ferramentas ativas sobre o total e quantas têm histórico de versões (rollback). Vermelho se houve erro na última restauração."],
     ];
   return cards;
 }
@@ -2393,7 +2410,7 @@ async function loadSystem() {
     ]);
     const cards = visaoCards(health, sup, stats);
     document.getElementById("sys").innerHTML = cards.map(c =>
-      '<div class="card"><div class="k">' + c[0] + '</div><div class="v ' + c[2] + '">' + c[1] + "</div></div>"
+      '<div class="card" title="' + esc(c[3] || "") + '"><div class="k">' + c[0] + '</div><div class="v ' + c[2] + '">' + c[1] + "</div></div>"
     ).join("");
     // Resumo da visão (§3.6): a pill conta os cards em atenção — o
     // número vem dos MESMOS cards, então nunca pinta "tudo ok" por fora.

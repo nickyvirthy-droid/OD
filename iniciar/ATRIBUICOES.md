@@ -9,6 +9,14 @@
 
 ---
 
+## 30/12/2026 (14h05) — Tooltips (`title`) nos cards da Visão do sistema do `/admin` (131ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"ok. visão do sistema possui vários cards, faça o mesmo para todos eles"*.
+
+- **Feito:** em `visaoCards(health, sup, stats)` do JS do `/admin`, cada card ganhou uma 4ª posição com a dica de tooltip; o render de `#sys` agora inclui `title="..."` (com `esc()`). Cobre os 16 cards fixos + os snapshots de HD externo (`hd_*`, dinâmicos): Estado, Uptime, Processadas, Latência média, Loops, Cache LLM, Sistema (SO), Stack Nômade, Alertas, Backup, Backup fotos, HD externo, Off-site, RAG, Auto-update, Downloads, Ferramentas.
+- **Provas:** `/admin/secao/visao` no Chrome CDP: 17 cards renderizados, 17 com `title` não vazio (conferido card a card); `pytest -k admin` 37 passed; restart `od-core` PID 647803.
+- **Registros:** `docs/CHANGELOG.md` (131ª, sem bump), `docs/PENDENCIAS.md`, `iniciar/session.json` (`tooltips_visao_sistema_2026_12_30`), `iniciar/2026-12-30_conversa_omegadrakon.md` §9, `txt.txt`, Telegram.
+
 ## 30/12/2026 (13h40) — Tooltips (`title`) nos 4 cards KPI do `/admin` (130ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"como chama aquele balão de texto que aparece quando o mouse para em cima de alguma coisa. coloque ele com explicações sobre o que é os cards actions prontas, stack nomade, checks de saude e update do núcleo"*.

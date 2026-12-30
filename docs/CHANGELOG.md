@@ -6,6 +6,25 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Tooltips (`title`) nos cards da Visão do sistema do `/admin` (sem bump) (2026-12-30, 131ª parte)
+
+**Origem:** dono: *"ok. visão do sistema possui vários cards, faça o mesmo
+para todos eles"* (continuação dos tooltips dos 4 KPIs do herói). Autor
+**Freebuff (Buffy)**.
+
+- **Feito:** em `visaoCards(health, sup, stats)` do JS do `/admin`, cada card
+  ganhou uma 4ª posição com a dica; o render de `#sys` agora inclui
+  `title="..."` (com `esc()`). Vale para todos os cards fixos e para os
+  snapshots de HD externo (`hd_*`, gerados dinamicamente):
+  Estado, Uptime, Processadas, Latência média, Loops, Cache LLM, Sistema
+  (SO), Stack Nômade, Alertas, Backup, Backup fotos, HD externo (um por
+  alvo), Off-site, RAG, Auto-update, Downloads, Ferramentas (Supply Depot).
+- **Prova:** `/admin/secao/visao` no Chrome CDP: 17 cards renderizados,
+  **17 com `title`** não vazio (texto conferido card a card); `pytest -k
+  admin` 37 passed; restart do `od-core` (PID 647803, active).
+- **Nota:** o tooltip é o nativo do navegador (não fotografa em headless);
+  o `title` no DOM é a prova.
+
 ## [1.49.32] — Tooltips (`title`) nos 4 cards KPI do `/admin` (sem bump) (2026-12-30, 130ª parte)
 
 **Origem:** dono: *"como chama aquele balão de texto que aparece quando o

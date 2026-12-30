@@ -227,3 +227,12 @@ núcleo"*.
   `pytest -k admin` 37 passed; restart do `od-core` (PID 634342). O balão é
   o tooltip nativo do navegador (não fotografa em headless).
 - **Nota:** faixa de KPIs do `/painel` não foi alterada (fora do pedido).
+
+## §9 — Tooltips nos cards da Visão do sistema (Freebuff/Buffy, 14h05)
+
+**Pedido:** *"ok. visão do sistema possui vários cards, faça o mesmo para todos eles"*.
+
+- **Feito:** em `visaoCards(health, sup, stats)` do JS do `/admin`, cada card ganhou uma 4ª posição com a dica; o render de `#sys` inclui `title` com `esc()`. Cobre 16 cards fixos + os de HD externo (`hd_*`, dinâmicos): Estado, Uptime, Processadas, Latência média, Loops, Cache LLM, Sistema (SO), Stack Nômade, Alertas, Backup, Backup fotos, HD externo, Off-site, RAG, Auto-update, Downloads, Ferramentas.
+- **Provas:** `/admin/secao/visao` no Chrome CDP: 17 cards, 17 com `title` não vazio; `pytest -k admin` 37 passed; restart do `od-core` (PID 647803).
+
+**Registro:** `docs/CHANGELOG.md` (131ª, sem bump), `docs/PENDENCIAS.md`, `iniciar/session.json` (`tooltips_visao_sistema_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
