@@ -1,4 +1,12 @@
 {
+  "ajuste_pagina_admin_inicio_2026_12_30": {
+    "updated_at": "2026-12-30T12:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'vamos ajustar a pagina admin' (sem dizer o que ajustar).",
+    "medido": "Pagina /admin = _ADMIN_PAGE_HTML no integrations/api/server.py (15 secs: Visao do sistema, Ferramentas estacionadas, IAs no projeto, Google, Ideias, Canal de desenvolvimento, Limitacoes, Radio, Contas, Baldes sem conta, Registro Mestre, Downloads, Tarefas, Auto-update, Ferramentas, Vigia da Rede, Atualizador de SO, Comparador de modelos). Ha tambem paginas admin em site_admin/ (marketplace, radio-curadoria, legado, google_apics/auth).",
+    "em_andamento": "Aguardando o dono dizer o que ajustar e qual pagina (a /admin ou uma das site_admin/). Nada alterado.",
+    "proximo": "Com a indicacao do dono: medir a pagina, propor e so depois mudar (fluxo do n 9/13)."
+  },
   "consulta_proxima_pendencia_2026_12_30": {
     "updated_at": "2026-12-30T11:50-03:00",
     "autor": "Freebuff (Buffy)",

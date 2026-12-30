@@ -104,3 +104,15 @@ exceções do dono):
    14, 20 Estação meteorológica, 21 Velocidade da internet.
 
 Nada executado: leitura e resposta apenas.
+
+## §5 — Início: "vamos ajustar a página admin" (Freebuff/Buffy, 12h00)
+
+**Pedido:** *"vamos ajustar a pagina admin"* — sem dizer o que ajustar.
+Medido o que existe: `/admin` (`_ADMIN_PAGE_HTML` em
+`integrations/api/server.py`, ~157 KB, 18 seções: Visão do sistema,
+Ferramentas estacionadas, IAs no projeto, Google, Ideias, Canal de
+desenvolvimento, Limitações, Rádio, Contas, Baldes sem conta, Registro
+Mestre, Downloads, Tarefas, Auto-update, Ferramentas, Vigia da Rede,
+Atualizador de SO, Comparador de modelos) e as páginas de `site_admin/`
+(`marketplace`, `radio-curadoria`, `legado`, `google_apis`, `google_auth`).
+**Aguardando** o dono dizer qual página e o que mudar; nada alterado.
