@@ -160,8 +160,16 @@ Atualizador de SO, Comparador de modelos) e as páginas de `site_admin/`
   título "OmegaDrakon — Admin · Contas", link ativo); `/admin/secao/nao-existe`
   → 404; `/admin/users` sem chave 401; `/admin/ideias` com chave 200
   (APIs intactas); journal 0 erros.
-- Sem visual em navegador (sem Chrome no host): o dono abre `/admin`
-  (Ctrl+F5) e confere o menu.
+- Prova visual no Chrome headless via CDP (`conhecimento/navegador_chrome.md`;
+  sessão emitida e apagada): `/admin` índice com 0 de 18 seções visíveis e
+  19 links no menu ("Índice" ativo); `/admin/secao/contas` com 1 visível
+  ("Contas", título "Admin · Contas") e `/admin/secao/downloads` com 1
+  visível; o clique no menu leva de `/admin` a `/admin/secao/contas`;
+  `main` 258→1338, `nav` 278→1318, lateral 0→236. Capturas em
+  `data/provas/admin_em_paginas_2026-12-30/`.
+- **Regressão:** eu escrevi "sem Chrome no host" de novo (o dono cobrou);
+  a regra está em `conhecimento/navegador_chrome.md` — Chrome for Testing
+  em `~/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome`.
 
 **Registro:** `docs/CHANGELOG.md` (128ª, sem bump), `docs/PENDENCIAS.md`
 (nº 9/13), `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`

@@ -37,9 +37,20 @@ Autor **Freebuff (Buffy)**.
   200; `/admin` 200 com menu 18 links e 18 seções `hidden`;
   `/admin/secao/contas` 200 (17 `hidden`, título "Admin · Contas");
   `/admin/secao/nao-existe` 404; `/admin/users` sem chave 401 e
-  `/admin/ideias` com chave 200 (APIs intactas); journal 0 erros. Sem
-  visual em navegador (sem Chrome no host): o dono abre `/admin` e
-  confere o menu.
+  `/admin/ideias` com chave 200 (APIs intactas); journal 0 erros.
+- **Prova visual (Chrome headless via CDP, `conhecimento/navegador_chrome.md`,
+  sessão emitida e apagada):** `/admin` como índice (0 de 18 seções
+  visíveis, 19 links no menu, "Índice" ativo, herói + KPIs);
+  `/admin/secao/contas` (1 visível: "Contas"; título "Admin · Contas";
+  link ativo); `/admin/secao/downloads` (1 visível: "Downloads (fila
+  resumable)"); o clique no menu leva de `/admin` a `/admin/secao/contas`;
+  badge "alex · admin". Geometria medida: `main` 258→1338,
+  `nav.adm-menu` 278→1318, barra lateral 0→236 (`html` padding-left 236).
+  Capturas em `data/provas/admin_em_paginas_2026-12-30/` (fora do git).
+  **Regressão corrigida no mesmo turno:** eu tinha escrito "sem Chrome no
+  host" outra vez; o Chrome for Testing está em
+  `~/.cache/ms-playwright/chromium-1248/chrome-linux64/chrome` e a receita
+  em `conhecimento/navegador_chrome.md` (o dono cobrou).
 
 ## [1.49.32] — Legado só do dono + páginas de leitura dos documentos MD (sem bump) (2026-12-29, 124ª parte)
 
