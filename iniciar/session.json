@@ -1,4 +1,12 @@
 {
+  "tooltips_visao_sistema_2026_12_30": {
+    "updated_at": "2026-12-30T14:05-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'ok. visão do sistema possui vários cards, faça o mesmo para todos eles' (tooltips nos cards da Visão do sistema).",
+    "feito": "Em visaoCards(health, sup, stats) do JS do /admin, cada card ganhou uma 4ª posição com a dica; o render de #sys inclui title com esc(). Cobre os cards fixos e os de HD externo (hd_*): Estado, Uptime, Processadas, Latência média, Loops, Cache LLM, Sistema (SO), Stack Nômade, Alertas, Backup, Backup fotos, HD externo, Off-site, RAG, Auto-update, Downloads, Ferramentas.",
+    "prova": "/admin/secao/visao no Chrome CDP: 17 cards renderizados, 17 com title não vazio (conferido card a card); pytest -k admin 37 passed; restart od-core PID 647803 active.",
+    "nota": "Tooltip nativo do navegador; não fotografa em headless — o title no DOM é a prova."
+  },
   "tooltip_cards_kpi_admin_2026_12_30": {
     "updated_at": "2026-12-30T13:40-03:00",
     "autor": "Freebuff (Buffy)",
