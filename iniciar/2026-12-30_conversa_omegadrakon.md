@@ -175,3 +175,35 @@ Atualizador de SO, Comparador de modelos) e as páginas de `site_admin/`
 (nº 9/13), `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
 (`admin_em_paginas_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta
 transcrição, `txt.txt`, Telegram.
+
+## §7 — Auditoria de cores do /admin nas 19 páginas (Freebuff/Buffy, 13h00)
+
+**Pedido:** *"verifique tudo e veja se as cores estão certas"*.
+
+- **Método:** Chrome headless via CDP (`conhecimento/navegador_chrome.md`;
+  sessão emitida e apagada); cor computada de `color`, `background-color`,
+  `border-*` e `outline` de todo elemento visível nas **19 páginas**
+  (`/admin` + 18 `/admin/secao/<slug>`), comparada à paleta de
+  `conhecimento/cores_sistema.md`.
+- **Achados (5, todos do CSS antigo do admin):** `#9e9eff` em links sem
+  regra global (`a#g-apis`, `a#g-auth`, 1 `a` em Rádio/Registro); `#858585`
+  (borda de `select`/`textarea`); `#6b6b6b` (fundo de `select`); `#3b3b3b`
+  (fundo de `textarea`); `#ffffff` (texto de `select`/`textarea` — o Branco
+  Técnico é `#F2F2F2`).
+- **Correção no CSS do `_ADMIN_PAGE_HTML`:** `main a { color: var(--accent) }`;
+  `select, textarea` com `--bg`/`--text`/`--border`; `textarea { font-family:
+  inherit }`; `select option` em `--bg2`/`--text`.
+- **Guarda de `od.css` corrigida:** `test_cores_principais_e_complementares_no_od_css`
+  falhava desde 27/12 (`a43b7d3`: `.mp-cat` passou de `var(--roxo)` para
+  `var(--roxo-hover)`, contraste 3,81 → 5,93 AA) — agora aceita a família
+  `var(--roxo`. Não era defeito de cor.
+- **Provas:** depois da correção, **13 cores computadas distintas, 0 fora da
+  paleta** nas 19 páginas; `test_api` **261 passed / 0 failed**; restart do
+  `od-core` (PID 570877 → 614987); capturas em
+  `data/provas/admin_em_paginas_2026-12-30/paginas/` (19 pngs, fora do git);
+  conferido visualmente contas/google/comparador.
+
+**Registro:** `docs/CHANGELOG.md` (129ª, sem bump), `docs/PENDENCIAS.md`,
+`docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
+(`auditoria_cores_admin_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.

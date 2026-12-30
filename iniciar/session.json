@@ -1,4 +1,13 @@
 {
+  "auditoria_cores_admin_2026_12_30": {
+    "updated_at": "2026-12-30T13:00-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'verifique tudo e veja se as cores estão certas' (depois da divisao do /admin em paginas).",
+    "medido": "Auditoria de cores via Chrome headless/CDP (conhecimento/navegador_chrome.md; sessao do dono emitida e apagada) nas 19 paginas (/admin + 18 /admin/secao/<slug>): cor computada de color, background-color, border-* e outline de todo elemento visivel, comparada com conhecimento/cores_sistema.md. 18 cores distintas antes; 5 desvios, todos do CSS antigo do admin: #9e9eff (links sem regra global: a#g-apis, a#g-auth, 1 a em radio/registro; azul padrao do navegador), #858585 (borda de select/textarea, 24 usos/5 paginas), #6b6b6b (fundo de select, 4 usos/3 paginas), #3b3b3b (fundo de textarea, 2 usos/2 paginas), #ffffff (texto de select/textarea; Branco Tecnico e #F2F2F2).",
+    "feito": "CSS do _ADMIN_PAGE_HTML: main a { color: var(--accent) }; select, textarea com background --bg, color --text, border --border; textarea { font-family: inherit }; select option em --bg2/--text. Guarda test_cores_principais_e_complementares_no_od_css corrigida: falhava desde 27/12 (a43b7d3) porque o .mp-cat do Marketplace passou de var(--roxo) para var(--roxo-hover) (contraste 3,81 -> 5,93 AA); agora aceita a familia var(--roxo. Nao era defeito de cor.",
+    "prova": "Depois: 19 paginas, 13 cores computadas distintas, 0 fora da paleta (2c2c2c, f2f2f2, 9aa3b2, 111111, 171717, 0a0a0a, 0088ff, 00d47e, ffb800, 06b6d4, 8b5cf6, ff6b00, ff0000); test_api 261 passed / 0 failed; restart od-core (PID 570877 -> 614987, active); capturas das 19 paginas em data/provas/admin_em_paginas_2026-12-30/paginas/ (fora do git); conferido visualmente contas.png, google.png, comparador.png (Chrome CDP).",
+    "proximo": "Aguardar o dono conferir /admin; nenhuma pendencia aberta de cor no /admin."
+  },
   "admin_em_paginas_2026_12_30": {
     "updated_at": "2026-12-30T12:20-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9557,16 +9566,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 3888798,
-      "commit": "ac67d2e",
-      "branch": "master",
-      "iniciado_em": "2026-12-10T10:19:20-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex",
-      "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
-    },
-    {
       "pid": 3905905,
       "commit": "ac67d2e",
       "branch": "master",
@@ -9825,6 +9824,15 @@
       "commit": "70e94f1",
       "branch": "master",
       "iniciado_em": "2026-12-30T12:09:20-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 614987,
+      "commit": "dbf3ab5",
+      "branch": "master",
+      "iniciado_em": "2026-12-30T12:50:07-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

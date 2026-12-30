@@ -1543,6 +1543,10 @@ _ADMIN_PAGE_HTML = """<!doctype html>
   }
   header a { color: var(--text); text-decoration: none; font-weight: 700; }
   header a:hover { color: var(--accent); }
+  /* 30/12/2026 (auditoria de cores do /admin): link dentro do conteudo
+     saia no azul padrao do navegador (#9e9eff, fora da paleta). Agora usa
+     o Azul Eletrico (canonica); header e nav.adm-menu tem regras proprias. */
+  main a { color: var(--accent); }
   header h1 { font-size: 15px; font-weight: 600; margin: 0; color: var(--warn); }
   #badge { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
   #badge b { color: var(--accent); }
@@ -1575,6 +1579,15 @@ _ADMIN_PAGE_HTML = """<!doctype html>
     background: var(--bg); color: var(--text); border: 1px solid var(--border);
     border-radius: 8px; padding: 6px 10px; font-size: 0.85rem; width: 180px; max-width: 100%;
   }
+  /* 30/12/2026 (auditoria de cores do /admin): select e textarea nao tinham
+     regra e herdavam o cinza/branco puro do navegador (#858585, #6b6b6b,
+     #3b3b3b, #fff — fora da paleta). Mesmas cores do input. */
+  select, textarea {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 10px; font-size: 0.85rem;
+  }
+  textarea { font-family: inherit; }
+  select option { background: var(--bg2); color: var(--text); }
   .row { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; }
   .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; background: var(--bg3); border: 1px solid var(--border); }
   .pill.ok { color: var(--ok); }

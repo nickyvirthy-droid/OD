@@ -864,6 +864,11 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       os ids de todas); slug inválido → 404. Guarda nova
       `test_admin_dividido_em_paginas_por_secao`; `test_api` 260 passed + 1
       pré-existente de od.css. Restart do od-core feito (PID 570877).
+      **30/12 (129ª) — auditoria de cores do `/admin` (19 páginas, Chrome CDP):**
+      5 desvios fora da paleta (links `#9e9eff`, `select`/`textarea` com cinza e
+      branco puro do navegador) corrigidos no CSS do admin; depois, 13 cores
+      computadas, 0 fora. Guarda do od.css consertada (aceita `var(--roxo-hover)`).
+      `test_api` 261 passed / 0 failed. Restart do od-core (PID 614987).
       (reabertura do item "Reorganizar o site" abaixo): *"ainda acho o
       site confuso, com muitas informações por página"* — medido: **3
       páginas = 64% do texto do site** (`historico` 2726 · `index` 1682 ·

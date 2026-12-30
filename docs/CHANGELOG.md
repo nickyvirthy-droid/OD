@@ -6,6 +6,40 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Auditoria de cores do `/admin` (19 páginas): 5 desvios fora da paleta corrigidos (sem bump) (2026-12-30, 129ª parte)
+
+**Origem:** dono: *"verifique tudo e veja se as cores estão certas"* (após a
+divisão do `/admin` em páginas). Autor **Freebuff (Buffy)**.
+
+- **Método:** Chrome headless via CDP (`conhecimento/navegador_chrome.md`,
+  sessão emitida e apagada), 19 páginas (`/admin` + 18 `/admin/secao/<slug>`),
+  cor COMPUTADA de `color`, `background-color`, `border-*` e `outline` de
+  todo elemento visível, comparada com a paleta de
+  `conhecimento/cores_sistema.md` (5 canônicas + secundárias + derivadas).
+- **Achados (5 desvios, todos do CSS antigo do admin):** `#9e9eff`
+  (rgb 158,158,255) nos links sem regra global (`a#g-apis`, `a#g-auth`,
+  1 `a` em Rádio/Registro — azul padrão do navegador, 4 usos, 3 páginas);
+  `#858585` de borda de `select`/`textarea` (24 usos, 5 páginas);
+  `#6b6b6b` de fundo de `select` (4 usos, 3 páginas); `#3b3b3b` de fundo
+  de `textarea` (2 usos, 2 páginas); `#fff` branco puro no texto de
+  `select`/`textarea` (6 usos, 5 páginas) — o Branco Técnico é `#F2F2F2`.
+- **Correção (no CSS do `_ADMIN_PAGE_HTML`):** `main a { color:
+  var(--accent) }`; `select, textarea` com fundo `--bg`, texto `--text`
+  e borda `--border`; `textarea { font-family: inherit }`; `select option`
+  em `--bg2`/`--text`. Sem style inline novo.
+- **Guarda de `od.css` corrigida junto:** `test_cores_principais_e_complementares_no_od_css`
+  falhava desde 27/12 (commit `a43b7d3`) porque o `.mp-cat` da categoria IA
+  do Marketplace passou de `var(--roxo)` para `var(--roxo-hover)` (contraste
+  3,81:1 → 5,93:1, AA) — a guarda agora aceita a FAMÍLIA `var(--roxo`.
+  Não era defeito de cor.
+- **Prova (depois da correção):** 19 páginas auditadas, **13 cores
+  computadas distintas, 0 fora da paleta** (2c2c2c, f2f2f2, 9aa3b2, 111111,
+  171717, 0a0a0a, 0088ff, 00d47e, ffb800, 06b6d4, 8b5cf6, ff6b00, ff0000);
+  `test_api` **261 passed / 0 failed**; restart do `od-core` (PID 570877 →
+  614987, active); capturas das 19 páginas em
+  `data/provas/admin_em_paginas_2026-12-30/paginas/` (fora do git); conferido
+  visualmente contas/google/comparador.
+
 ## [1.49.32] — Página `/admin` dividida em páginas por seção (sem bump) (2026-12-30, 128ª parte)
 
 **Origem:** dono: *"quero a pagina admin. divida as secoes em paginas"*.

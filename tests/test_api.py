@@ -1364,7 +1364,12 @@ class TestTemaFixoEscuro:
         trecho = css[inicio:inicio + 6000]
         for var in ("--laranja", "--sucesso", "--aviso", "--roxo",
                     "--ciano", "--magenta"):
-            assert f"var({var})" in trecho, var
+            # 30/12: em 27/12 (a43b7d3) o .mp-cat da categoria IA passou de
+            # var(--roxo) para var(--roxo-hover) (contraste 3,81:1 -> 5,93:1,
+            # AA) — a guarda antiga só aceitava o nome exato e quebrou sem
+            # ser defeito de cor. Aceita a FAMÍLIA da variável
+            # (var(--roxo), var(--roxo-hover), var(--roxo-soft)).
+            assert f"var({var}" in trecho, var
 
     def test_as_paginas_do_site_carregam_css_e_js(self) -> None:
         """Todas as páginas do site carregam od.css e od-nav.js."""
