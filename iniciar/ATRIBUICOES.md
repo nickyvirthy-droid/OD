@@ -9,6 +9,17 @@
 
 ---
 
+## 30/12/2026 (11h20) — Transferência dos backups para a HD Backups, na USB frontal (126ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"verifique qual a hd montada na usb frontal, se for a backup, inicie a transferencia de backups"*.
+
+- **Qual HD está na USB frontal:** a **HD Backups** — USB 2.0 (`usb1/1-10`, porta frontal preta), `/dev/sdd1`, NTFS, rótulo `Backups`, UUID `E80425C804259B18`, Seagate Expansion HDD série `NAC5M7PZ` (932G). As outras duas estão nas USB 3.0 traseiras: Mídia `/dev/sdb` (`usb2/2-3`) e Arquivos `/dev/sdc` (`usb2/2-4`).
+- **Cópia:** `/home/alex/Arquivos/para_hd_externa/` (preparada em 26/12) → `/home/alex/HD_Backups/Servidor/`: `backups_auto` → `Servidor/auto` (6 tar.gz, 2.186.947.832 B); `backups_auto-capturas` → `Servidor/auto-capturas` (4 tar.gz, 4.869.565.053 B); `od-midia-2026-12-07` → `Servidor/od-midia-2026-12-07` (5.684 arquivos, 4.725.280.133 B). 3 rsync `rc=0`, 11:13:53 → 11:18:58 (~11,78 GB).
+- **HD:** montada no host em `/home/alex/HD_Backups` com `ntfs3` (senha `SUDO_PASSWORD` do `.env` por pipe), verificada, `sync` e desmontada. `df` depois: 469G usados (51%), 463G livres.
+- **Conferência (nome + `st_size` arquivo a arquivo):** 6/6, 4/4 e 5.684/5.684 arquivos da origem estão no destino com tamanho idêntico; 0 faltando, 0 diferente. Os extras no destino são os backups antigos que já estavam lá (7 em `auto`, 4 em `auto-capturas`).
+- **Origem preservada:** `/home/alex/Arquivos/para_hd_externa/` **não apagada**; aguarda ordem do dono (o `LEIA-ME` diz que pode ser apagada depois de copiar e conferir).
+- **Registros:** `iniciar/session.json` (`transferencia_backups_hd_2026_12_30`), `iniciar/2026-12-30_conversa_omegadrakon.md` §2, `txt.txt`, Telegram. Sem código, sem restart, sem bump.
+
 ## 30/12/2026 (09h00) — Retomada "leia iniciar": estado verde (125ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"leia iniciar"* (regra 3); sem pedido de mudança.

@@ -1,4 +1,14 @@
 {
+  "transferencia_backups_hd_2026_12_30": {
+    "updated_at": "2026-12-30T11:25-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'verifique qual a hd montada na usb frontal, se for a backup, inicie a transferencia de backups'.",
+    "medido": "A HD na USB frontal preta (USB 2.0, barramento 1 porta 10, usb1/1-10) e a HD Backups: /dev/sdd1, NTFS, rotulo Backups, UUID E80425C804259B18, Seagate Expansion HDD serie NAC5M7PZ (932G). As outras duas estao nas USB 3.0 traseiras: Midia /dev/sdb (usb2/2-3) e Arquivos /dev/sdc (usb2/2-4). O container od-backup-externo tinha montado a HD as 13:59 UTC, visto o .concluido de 06/12 ('copia ja concluida antes; nada a copiar') e desmontado.",
+    "feito": "Montei a HD no host em /home/alex/HD_Backups (ntfs3, uid/gid alex, SUDO_PASSWORD do .env por pipe). Copiei /home/alex/Arquivos/para_hd_externa/ (preparado em 26/12) para /home/alex/HD_Backups/Servidor/: backups_auto -> Servidor/auto (6 tar.gz, 2.186.947.832 B), backups_auto-capturas -> Servidor/auto-capturas (4 tar.gz, 4.869.565.053 B), od-midia-2026-12-07 -> Servidor/od-midia-2026-12-07 (5.684 arqs, 4.725.280.133 B). 3 rsync rc=0; 11:13:53 -> 11:18:58 (~11,78 GB, USB 2.0). Destino escolhido para continuar o historico que ja estava na HD (Servidor/auto e auto-capturas tinham 7 e 4 tar.gz antigos de out/nov).",
+    "verificacao": "Conferencia por nome + st_size arquivo a arquivo: todos os 6/6, 4/4 e 5.684/5.684 arquivos da origem estao no destino com tamanho identico (0 faltando, 0 tamanho diferente). Extras no destino = apenas os backups antigos preexistentes. df da HD: 469G usados (51%), 463G livres. sync + umount OK: HD desmontada.",
+    "origem": "NAO apagada: /home/alex/Arquivos/para_hd_externa/ segue intacta; o LEIA-ME diz que pode ser apagada depois de copiar e conferir - aguarda ordem do dono.",
+    "proximo": "Aguardar ordem do dono (26/27); nenhum codigo, restart ou bump."
+  },
   "retomada_2026_12_30": {
     "updated_at": "2026-12-30T09:00-03:00",
     "autor": "Freebuff (Buffy)",

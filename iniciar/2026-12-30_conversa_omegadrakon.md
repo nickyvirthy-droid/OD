@@ -22,3 +22,50 @@
 
 **Registro:** `iniciar/session.json` (`retomada_2026_12_30`),
 `iniciar/ATRIBUICOES.md`, esta transcrição.
+
+## §2 — HD da USB frontal é a Backups; transferência dos backups feita (Freebuff/Buffy, 11h20)
+
+**Pedido:** *"verifique qual a hd montada na usb frontal, se for a backup,
+inicie a transferencia de backups"*.
+
+### Qual HD está na USB frontal
+
+| HD | Dispositivo | Porta | Rótulo |
+|---|---|---|---|
+| **Backups** | `/dev/sdd1` (NTFS, UUID `E80425C804259B18`) | **`usb1/1-10`** — USB 2.0, frontal preta | `Backups` |
+| Mídia | `/dev/sdb1` | `usb2/2-3` — USB 3.0 traseira | `MIDIA` |
+| Arquivos | `/dev/sdc1` | `usb2/2-4` — USB 3.0 traseira | `Arquivos` |
+
+A HD da USB frontal é a **Backups** (Seagate Expansion HDD, série
+`NAC5M7PZ`, 932G). O container `od-backup-externo` já tinha montado a HD
+e visto o `.concluido` de 06/12 (`copia ja concluida antes; nada a copiar`)
+e desmontado.
+
+### O que foi transferido
+
+A pasta `/home/alex/Arquivos/para_hd_externa/` (preparada em 26/12, 11G)
+foi copiada para `/home/alex/HD_Backups/Servidor/`:
+
+| Origem | Destino | Conteúdo |
+|---|---|---|
+| `backups_auto/` | `Servidor/auto/` | 6 tar.gz (06→26/12), 2.186.947.832 B |
+| `backups_auto-capturas/` | `Servidor/auto-capturas/` | 4 tar.gz (04→25/12), 4.869.565.053 B |
+| `od-midia-2026-12-07/` | `Servidor/od-midia-2026-12-07/` | 5.684 arquivos, 4.725.280.133 B |
+
+Destino escolhido para continuar o histórico já existente na HD
+(`Servidor/auto` e `Servidor/auto-capturas` tinham 7 e 4 tar.gz antigos
+de out/nov). 3 `rsync` com `rc=0`; 11:13:53 → 11:18:58 (~11,78 GB).
+
+### Provas
+
+- Conferência por nome + `st_size` arquivo a arquivo: **6/6, 4/4 e
+  5.684/5.684** da origem no destino com tamanho idêntico; **0 faltando,
+  0 diferente**. Extras no destino = só os antigos preexistentes.
+- HD montada no host em `/home/alex/HD_Backups` (`ntfs3`, senha
+  `SUDO_PASSWORD` do `.env` por pipe), `sync` + `umount` OK: desmontada.
+- `df` da HD: 469G usados (51%), **463G livres**.
+- **Origem preservada** em `Arquivos/para_hd_externa/`; o `LEIA-ME` diz
+  que pode ser apagada depois de copiar e conferir — **aguarda ordem do dono**.
+
+**Registro:** `iniciar/session.json` (`transferencia_backups_hd_2026_12_30`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
