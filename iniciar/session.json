@@ -1,4 +1,12 @@
 {
+  "limpeza_para_hd_externa_2026_12_30": {
+    "updated_at": "2026-12-30T11:40-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'pode limpar' - apagar /home/alex/Arquivos/para_hd_externa depois da copia conferida para a HD Backups.",
+    "medido_antes": "A HD Backups nao estava mais conectada (sdd ausente; by-uuid E80425C804259B18 inexistente): o dono a desplugou depois do umount. A prova da copia e a conferencia de 11:20 feita com a HD montada: 6/6, 4/4 e 5.684/5.684 arquivos no destino com tamanho identico.",
+    "feito": "rm -rf /home/alex/Arquivos/para_hd_externa (backups_auto, backups_auto-capturas, od-midia-2026-12-07 e LEIA-ME.txt). HD Arquivos: 407G -> 396G usados (464G -> 475G livres, 47% -> 46%).",
+    "proximo": "Aguardar ordem do dono (26/27); nenhum codigo, restart ou bump."
+  },
   "transferencia_backups_hd_2026_12_30": {
     "updated_at": "2026-12-30T11:25-03:00",
     "autor": "Freebuff (Buffy)",

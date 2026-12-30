@@ -9,6 +9,14 @@
 
 ---
 
+## 30/12/2026 (11h40) — Limpeza da `para_hd_externa` em Arquivos (127ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"pode limpar"*.
+
+- **Apagado:** `rm -rf /home/alex/Arquivos/para_hd_externa` (as 3 pastas + `LEIA-ME.txt`), com a cópia já conferida na HD Backups. HD Arquivos: 407G → 396G usados (**464G → 475G livres**).
+- **Observação:** ao remontar a HD para a conferência final, ela já não estava conectada (desplugada depois do `umount`); a prova é a conferência de 11h20 (6/6, 4/4, 5.684/5.684 iguais).
+- **Registros:** `iniciar/session.json` (`limpeza_para_hd_externa_2026_12_30`), `iniciar/2026-12-30_conversa_omegadrakon.md` §3, `txt.txt`, Telegram. Sem código, sem restart, sem bump.
+
 ## 30/12/2026 (11h20) — Transferência dos backups para a HD Backups, na USB frontal (126ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"verifique qual a hd montada na usb frontal, se for a backup, inicie a transferencia de backups"*.

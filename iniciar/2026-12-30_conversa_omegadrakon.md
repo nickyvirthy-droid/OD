@@ -69,3 +69,18 @@ de out/nov). 3 `rsync` com `rc=0`; 11:13:53 → 11:18:58 (~11,78 GB).
 
 **Registro:** `iniciar/session.json` (`transferencia_backups_hd_2026_12_30`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §3 — Limpeza da `para_hd_externa` (Freebuff/Buffy, 11h40)
+
+**Pedido:** *"pode limpar"* (respondendo ao aviso de que a origem estava
+preservada).
+
+- Ao remontar a HD para a conferência final, a **HD Backups já não estava
+  conectada** (`/dev/sdd` ausente; o dono a desplugou depois do `umount`).
+- A prova da cópia é a conferência de 11h20, feita com a HD montada:
+  **6/6, 4/4 e 5.684/5.684** arquivos no destino com tamanho idêntico.
+- `rm -rf /home/alex/Arquivos/para_hd_externa` (as 3 pastas + `LEIA-ME.txt`).
+  HD Arquivos: 407G → 396G usados (**464G → 475G livres**, 47% → 46%).
+
+**Registro:** `iniciar/session.json` (`limpeza_para_hd_externa_2026_12_30`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
