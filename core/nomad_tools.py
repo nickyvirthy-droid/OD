@@ -101,12 +101,16 @@ class FerramentaNomad:
         porta:     Porta local em 127.0.0.1 (bind do compose).
         caminho:   Caminho da sonda (default "/").
         descricao: Texto curto para o painel.
+        rotulo:    Nome padronizado do painel: "Português (Ferramenta)"
+                   (ex.: "Inventário (HomeBox)") — igual no menu e nas
+                   pílulas (ordem do dono, 30/12).
     """
 
     nome: str
     porta: int
     caminho: str = "/"
     descricao: str = ""
+    rotulo: str = ""
 
     @property
     def url(self) -> str:
@@ -123,15 +127,25 @@ class FerramentaNomad:
 # saiu em 17/10 (compose comentado) e voltou no mesmo dia (v1.38.0, uso
 # definido do dono) — reencaixado aqui no v1.39.0.
 FERRAMENTAS_NOMAD: tuple[FerramentaNomad, ...] = (
-    FerramentaNomad("kiwix", 8090, "/", "Wikipedia offline (ZIM 14,4 GB)"),
-    FerramentaNomad("cyberchef", 8100, "/", "Data tools (~300 operações)"),
-    FerramentaNomad("it-tools", 8430, "/", "Utilitários de dev"),
-    FerramentaNomad("flatnotes", 8200, "/", "Caderno Markdown"),
-    FerramentaNomad("stirling-pdf", 8400, "/", "50+ ferramentas de PDF"),
-    FerramentaNomad("filebrowser", 8410, "/", "Arquivos na web"),
-    FerramentaNomad("calibre-web", 8420, "/", "Biblioteca de e-books"),
-    FerramentaNomad("homebox", 8470, "/", "Inventário de ferramentas e peças"),
-    FerramentaNomad("vaultwarden", 8480, "/alive", "Cofre de senhas"),
+    FerramentaNomad("kiwix", 8090, "/", "Wikipédia offline (ZIM 14,4 GB)",
+                    "Wikipédia offline (Kiwix)"),
+    FerramentaNomad("cyberchef", 8100, "/",
+                    "Ferramentas de dados (~300 operações)",
+                    "Dados (CyberChef)"),
+    FerramentaNomad("it-tools", 8430, "/", "Utilitários de dev",
+                    "Utilitários de dev (IT-Tools)"),
+    FerramentaNomad("flatnotes", 8200, "/", "Caderno Markdown",
+                    "Caderno (FlatNotes)"),
+    FerramentaNomad("stirling-pdf", 8400, "/", "50+ ferramentas de PDF",
+                    "Ferramentas de PDF (Stirling PDF)"),
+    FerramentaNomad("filebrowser", 8410, "/", "Arquivos na web",
+                    "Caixa (File Browser)"),
+    FerramentaNomad("calibre-web", 8420, "/", "Biblioteca de e-books",
+                    "Biblioteca (Calibre-Web)"),
+    FerramentaNomad("homebox", 8470, "/", "Inventário de ferramentas e peças",
+                    "Inventário (HomeBox)"),
+    FerramentaNomad("vaultwarden", 8480, "/alive", "Cofre de senhas",
+                    "Cofre (Vaultwarden)"),
 )
 
 # ---------------------------------------------------------------------------

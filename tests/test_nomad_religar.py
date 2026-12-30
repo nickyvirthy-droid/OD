@@ -184,6 +184,9 @@ class TestRotas:
         por_nome = {f["servico"]: f for f in dados["ferramentas"]}
         assert por_nome["stirling-pdf"]["no_ar"] is False
         assert por_nome["flatnotes"]["no_ar"] is True
+        # 30/12: nome padronizado "Português (Ferramenta)" na pílula
+        assert por_nome["homebox"]["rotulo"] == "Inventário (HomeBox)"
+        assert por_nome["stirling-pdf"]["rotulo"] == "Ferramentas de PDF (Stirling PDF)"
 
     def test_get_cruza_com_a_sonda_do_monitor(self, servidor) -> None:
         monitor = SimpleNamespace(
@@ -239,3 +242,6 @@ class TestRotas:
         assert 'id="nomad-refresh"' in _ADMIN_PAGE_HTML
         assert "nomadReligar" in _ADMIN_PAGE_HTML
         assert "/api/nomad/religar" in _ADMIN_PAGE_HTML
+        # pílulas usam o rótulo padronizado e o estado em PT
+        assert "f.rotulo || f.servico" in _ADMIN_PAGE_HTML
+        assert "no ar" in _ADMIN_PAGE_HTML and "estacionada" in _ADMIN_PAGE_HTML

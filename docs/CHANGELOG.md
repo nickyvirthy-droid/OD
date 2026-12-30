@@ -6,6 +6,40 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Nomes das ferramentas padronizados: "Português (Ferramenta)" no menu e nas pílulas (sem bump) (2026-12-30, 132ª parte)
+
+**Origem:** dono: *"agora ferramentas estacionadas. existem as pilulas com os
+nomes das ferramentas, assim como no menu elas aparecem com nomes em ingles
+e portugues. vamos padronizar, exemplo Inventário (HomeBox)..."*. Autor
+**Freebuff (Buffy)**.
+
+- **Feito — padrão `Português (Ferramenta)` nas duas superfícies:**
+  - **Pílulas de Ferramentas estacionadas** (`/admin/secao/estacionadas`):
+    `FerramentaNomad` ganhou `rotulo` (`core/nomad_tools.py`) e
+    `/api/nomad/estado` devolve `rotulo`. As 9 pílulas agora leem
+    `Wikipédia offline (Kiwix)`, `Dados (CyberChef)`,
+    `Utilitários de dev (IT-Tools)`, `Caderno (FlatNotes)`,
+    `Ferramentas de PDF (Stirling PDF)`, `Caixa (File Browser)`,
+    `Biblioteca (Calibre-Web)`, `Inventário (HomeBox)` e
+    `Cofre (Vaultwarden)`. O estado do docker virou PT (`no ar`,
+    `estacionada`, …) e a linha `estacionada(s):` usa os rótulos.
+  - **Menu do painel** (`site/admin.js`, nas 3 páginas): Caderno (FlatNotes),
+    Caixa (File Browser), Cofre (Vaultwarden), Dados (CyberChef),
+    Inventário (HomeBox), Rádio (AzuraCast). Curadoria, Legado,
+    Marketplace, Admin, Site, Painel e Chat não têm nome de ferramenta em
+    inglês e ficaram como estavam. Ordem A-Z e cores mantidas (chaves de
+    `MENU_ORDEM`, `CORES_MENU` e `NOVA_ABA` atualizadas).
+  - **CSS** (`od.css` + espelho `_FORMATO_ORION_CSS`): `.od-rot` quebra em
+    2 linhas em vez de cortar o nome com "…" — o menu tem 236px e
+    Caderno/Cofre/Inventário não cabiam numa linha.
+- **Prova:** Chrome CDP em `/admin/secao/estacionadas`: 13 itens no menu com
+  os rótulos novos (sem overflow; 3 em 2 linhas) e 9 pílulas padronizadas;
+  captura em `/tmp/nomes_estacionadas.png`; `pytest tests/test_api.py
+  tests/test_nomad_religar.py tests/test_nomad_tools.py` = **332 passed**;
+  restart do `od-core` (PID 680827, active); `/health` ok/up.
+- **Nota:** `servico` técnico (`homebox`, `stirling-pdf`…) continua igual na
+  API e no `compose start` — só o rótulo visível mudou.
+
 ## [1.49.32] — Tooltips (`title`) nos cards da Visão do sistema do `/admin` (sem bump) (2026-12-30, 131ª parte)
 
 **Origem:** dono: *"ok. visão do sistema possui vários cards, faça o mesmo

@@ -236,3 +236,15 @@ núcleo"*.
 - **Provas:** `/admin/secao/visao` no Chrome CDP: 17 cards, 17 com `title` não vazio; `pytest -k admin` 37 passed; restart do `od-core` (PID 647803).
 
 **Registro:** `docs/CHANGELOG.md` (131ª, sem bump), `docs/PENDENCIAS.md`, `iniciar/session.json` (`tooltips_visao_sistema_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §10 — Nomes das ferramentas padronizados: "Português (Ferramenta)" (Freebuff/Buffy, 14h15)
+
+**Pedido:** *"agora ferramentas estacionadas. existem as pilulas com os nomes das ferramentas, assim como no menu elas aparecem com nomes em ingles e portugues. vamos padronizar, exemplo Inventário (HomeBox)..."*.
+
+- **Feito:** padrão `Português (Ferramenta)` nas duas superfícies:
+  - **Pílulas de Ferramentas estacionadas** (`/admin/secao/estacionadas`): `FerramentaNomad` ganhou `rotulo` (`core/nomad_tools.py`) e `/api/nomad/estado` devolve `rotulo`; a pílula mostra `Wikipédia offline (Kiwix) · no ar`, `Dados (CyberChef) · estacionada`, `Utilitários de dev (IT-Tools)`, `Caderno (FlatNotes)`, `Ferramentas de PDF (Stirling PDF)`, `Caixa (File Browser)`, `Biblioteca (Calibre-Web)`, `Inventário (HomeBox)`, `Cofre (Vaultwarden)`. O estado do docker virou PT (`no ar`, `estacionada`, …) e a linha `estacionada(s):` também usa os rótulos.
+  - **Menu do painel** (`site/admin.js`, nas 3 páginas): Caderno (FlatNotes), Caixa (File Browser), Cofre (Vaultwarden), Dados (CyberChef), Inventário (HomeBox), Rádio (AzuraCast). Curadoria, Legado, Marketplace, Admin, Site, Painel e Chat ficaram como estavam (não são ferramenta com nome em inglês). Ordem A-Z e cores mantidas (`MENU_ORDEM`, `CORES_MENU`, `NOVA_ABA` atualizados).
+  - **CSS:** `.od-rot` quebra em 2 linhas (espelho em `site/od.css` e `_FORMATO_ORION_CSS`) em vez de cortar o nome com "…" — o menu tem 236px e Caderno/Cofre/Inventário não cabiam numa linha.
+- **Provas:** Chrome CDP em `/admin/secao/estacionadas`: 13 itens no menu com os rótulos novos (3 em 2 linhas, sem overflow) e 9 pílulas padronizadas; `pytest tests/test_api.py tests/test_nomad_religar.py tests/test_nomad_tools.py` = **332 passed**; restart do `od-core` (PID 680827, active); `/health` ok/up. Guardas novas: `test_rotulo_padronizado_em_todas` (catálogo), asserts de `rotulo` em `test_nomad_religar.py` e nome padronizado em `test_menu_adm_ordem_e_cores_sem_style_inline`.
+
+**Registro:** `docs/CHANGELOG.md` (132ª, sem bump), `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json` (`nomes_ferramentas_padronizados_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

@@ -1509,20 +1509,24 @@ class TestMenuLateralOrion:
         m = re.search(r"var MENU_ORDEM = \[(.*?)\];", js, re.S)
         assert m, "MENU_ORDEM sumiu do admin.js"
         ordem = re.findall(r'"([^"]+)"', m.group(1))
+        # 30/12 (ordem do dono): nomes padronizados "Português (Ferramenta)"
+        # no menu e nas pílulas — ex.: Inventário (HomeBox).
         assert ordem == [
-            "Site", "Admin", "Painel", "Caderno", "Caixa", "Chat", "Cofre",
-            "Curadoria", "CyberChef", "Homebox", "Legado", "Marketplace",
-            "Rádio"], ordem
+            "Site", "Admin", "Painel", "Caderno (FlatNotes)",
+            "Caixa (File Browser)", "Chat", "Cofre (Vaultwarden)",
+            "Curadoria", "Dados (CyberChef)", "Inventário (HomeBox)",
+            "Legado", "Marketplace", "Rádio (AzuraCast)"], ordem
         # o mapa de cores cobre EXATAMENTE a ordem — e sem magenta
         m2 = re.search(r"var CORES_MENU = \{(.*?)\};", js, re.S)
         assert m2, "CORES_MENU sumiu do admin.js"
         cores = dict(re.findall(r'"([^"]+)":\s*"([^"]+)"', m2.group(1)))
         assert cores == {
-            "Rádio": "laranja", "Site": "azul", "Admin": "vermelho",
-            "Caderno": "branco", "Caixa": "ciano", "Chat": "azul",
-            "Cofre": "verde", "Curadoria": "roxo", "CyberChef": "roxo",
-            "Homebox": "ciano", "Legado": "ambar", "Marketplace": "laranja",
-            "Painel": "verde"}, cores
+            "Rádio (AzuraCast)": "laranja", "Site": "azul",
+            "Admin": "vermelho", "Caderno (FlatNotes)": "branco",
+            "Caixa (File Browser)": "ciano", "Chat": "azul",
+            "Cofre (Vaultwarden)": "verde", "Curadoria": "roxo",
+            "Dados (CyberChef)": "roxo", "Inventário (HomeBox)": "ciano",
+            "Legado": "ambar", "Marketplace": "laranja", "Painel": "verde"}, cores
         assert "magenta" not in cores.values()
         # as 13 âncoras continuam no arquivo (reordenar não remove item)
         for href in ("/dashboard", "/chat", "/site", "/homebox",
@@ -1542,7 +1546,7 @@ class TestMenuLateralOrion:
         # demais seguem na mesma aba.
         assert trecho.count('"target", "_blank"') == 1, trecho.count('"target", "_blank"')
         assert trecho.count('"rel", "noopener"') == 1
-        assert 'var NOVA_ABA = { "Caderno": true, "Caixa": true, "Cofre": true, "CyberChef": true, "Homebox": true, "Rádio": true };' in trecho
+        assert 'var NOVA_ABA = { "Caderno (FlatNotes)": true, "Caixa (File Browser)": true, "Cofre (Vaultwarden)": true, "Dados (CyberChef)": true, "Inventário (HomeBox)": true, "Rádio (AzuraCast)": true };' in trecho
         # rótulo colorido: MESMAS classes no od.css e no espelho do painel
         css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
         from integrations.api.server import _FORMATO_ORION_CSS

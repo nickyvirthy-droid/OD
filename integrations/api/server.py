@@ -1084,6 +1084,9 @@ _FORMATO_ORION_CSS = """<style>
     }
     .od-lateral-links a .od-rot {
       overflow: hidden; text-overflow: ellipsis;
+      /* 30/12 (nomes padronizados "Português (Ferramenta)"): quebra em 2
+         linhas em vez de cortar o nome com "…" (espelho do od.css). */
+      white-space: normal; min-width: 0; line-height: 1.25;
       /* 25/12, opção A do dono (rótulo colorido): o RÓTULO fica na cor
          da paleta do item (--od-cor sobe do <a>); sem a classe, herda o
          que já herdava. Espelho do od.css do site. */
@@ -4741,11 +4744,23 @@ function nomadSetMsg(texto, classe) {
   el.className = "muted msg" + (classe ? " " + classe : "");
 }
 
+// Nome padronizado (30/12): "Português (Ferramenta)" vem de "rotulo" na
+// API; o estado do docker (running/exited) vira texto do painel em PT.
+const NOMAD_ESTADO_PT = {
+  running: "no ar", exited: "estacionada", created: "criada",
+  restarting: "reiniciando", paused: "pausada", dead: "parada",
+  ausente: "ausente", desconhecido: "desconhecido"
+};
+let nomadRotulos = {};
+function nomadEstado(e) { return NOMAD_ESTADO_PT[e] || e || "—"; }
+
 function nomadPintar(d) {
   const alvo = document.getElementById("nomad-lista");
   const resumo = document.getElementById("nomad-resumo");
   if (!alvo) return;
   const lista = d.ferramentas || [];
+  nomadRotulos = {};
+  lista.forEach(f => { nomadRotulos[f.servico] = f.rotulo || f.servico; });
   const noAr = lista.filter(f => f.no_ar).length;
   if (resumo) resumo.textContent = noAr + "/" + lista.length + " no ar";
   alvo.innerHTML = lista.map(f => {
@@ -4756,7 +4771,7 @@ function nomadPintar(d) {
     const titulo = esc(f.descricao || "") + (f.detalhe ? " — " + esc(f.detalhe) : "");
     return '<span title="' + titulo + '" style="border:1px solid ' + cor +
       ';color:' + cor + ';border-radius:12px;padding:2px 8px;white-space:nowrap">' +
-      esc(f.servico) + " · " + esc(f.estado) + botao + "</span>";
+      esc(f.rotulo || f.servico) + " · " + esc(nomadEstado(f.estado)) + botao + "</span>";
   }).join("") || '<span class="muted">sem dados</span>';
   alvo.querySelectorAll(".nomad-religar").forEach(btn => {
     btn.onclick = () => nomadReligar(btn.dataset.svc);
@@ -4773,7 +4788,8 @@ async function nomadCarregar() {
         : (data.error || "Erro HTTP " + resp.status), "err");
       return;
     }
-    const est = data.estacionadas || [];
+    const est = (data.ferramentas || []).filter(f => !f.no_ar)
+      .map(f => f.rotulo || f.servico);
     nomadSetMsg(est.length
       ? "estacionada(s): " + est.join(", ")
       : "todas no ar", est.length ? "" : "ok");
@@ -4782,7 +4798,8 @@ async function nomadCarregar() {
 }
 
 async function nomadReligar(servico) {
-  nomadSetMsg("religando " + servico + "…");
+  const rot = nomadRotulos[servico] || servico;
+  nomadSetMsg("religando " + rot + "…");
   try {
     const resp = await fetch("/api/nomad/religar", {
       method: "POST",
@@ -4793,7 +4810,7 @@ async function nomadReligar(servico) {
     if (!resp.ok) {
       nomadSetMsg(data.message || data.error || "Erro HTTP " + resp.status, "err");
     } else {
-      nomadSetMsg("✓ " + servico + " religado — a sonda confirma em ~10 s.", "ok");
+      nomadSetMsg("✓ " + rot + " religado — a sonda confirma em ~10 s.", "ok");
     }
     nomadCarregar();
   } catch (e) { nomadSetMsg("Falha ao religar: " + e.message, "err"); }
@@ -8171,6 +8188,9 @@ class APIHandler(BaseHTTPRequestHandler):
             sonda = sondas.get(ferramenta.nome) or {}
             ferramentas.append({
                 "servico": ferramenta.nome,
+                # Nome padronizado do painel (30/12): "Português (Ferramenta)"
+                # — o mesmo rótulo do menu; "servico" segue técnico para o religar.
+                "rotulo": ferramenta.rotulo or ferramenta.nome,
                 "estado": estado,
                 "no_ar": estado == "running",
                 "porta": ferramenta.porta,

@@ -9,6 +9,14 @@
 
 ---
 
+## 30/12/2026 (14h15) — Nomes das ferramentas padronizados: "Português (Ferramenta)" no menu e nas pílulas (132ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"agora ferramentas estacionadas. existem as pilulas com os nomes das ferramentas, assim como no menu elas aparecem com nomes em ingles e portugues. vamos padronizar, exemplo Inventário (HomeBox)..."*.
+
+- **Feito:** padrão `Português (Ferramenta)` nas pílulas de **Ferramentas estacionadas** (`core/nomad_tools.py`: campo `rotulo`; `/api/nomad/estado` devolve `rotulo`; pílula mostra `Inventário (HomeBox) · no ar`, estado do docker em PT) e no **menu do painel** (`site/admin.js`: Caderno (FlatNotes), Caixa (File Browser), Cofre (Vaultwarden), Dados (CyberChef), Inventário (HomeBox), Rádio (AzuraCast); Curadoria/Legado/Marketplace/Admin/Site/Painel/Chat ficaram como estavam). `.od-rot` quebra em 2 linhas (espelho em `od.css` e `_FORMATO_ORION_CSS`) para não cortar o nome com "…".
+- **Provas:** Chrome CDP em `/admin/secao/estacionadas`: 13 itens no menu com rótulos novos (3 em 2 linhas, sem overflow) e 9 pílulas padronizadas; `pytest tests/test_api.py tests/test_nomad_religar.py tests/test_nomad_tools.py` = 332 passed; restart `od-core` PID 680827, `/health` ok.
+- **Registros:** `docs/CHANGELOG.md` (132ª, sem bump), `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json` (`nomes_ferramentas_padronizados_2026_12_30`), `iniciar/2026-12-30_conversa_omegadrakon.md` §10, `txt.txt`, Telegram.
+
 ## 30/12/2026 (14h05) — Tooltips (`title`) nos cards da Visão do sistema do `/admin` (131ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"ok. visão do sistema possui vários cards, faça o mesmo para todos eles"*.

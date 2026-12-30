@@ -295,6 +295,10 @@ nav .nav-spacer { margin-left: auto; }
   }
   .od-lateral-links a .od-rot {
     overflow: hidden; text-overflow: ellipsis;
+    /* 30/12 (nomes padronizados "Português (Ferramenta)"): o rótulo pode
+       quebrar em 2 linhas em vez de cortar o nome com "…" — o menu só
+       tem 236px. */
+    white-space: normal; min-width: 0; line-height: 1.25;
     /* 25/12, opção A do dono (rótulo colorido): o RÓTULO fica na cor da
        paleta do item (--od-cor sobe do <a>); sem a classe, herda o que
        já herdava (comportamento antigo intacto). */

@@ -172,19 +172,24 @@
   // menu nasce em três levas (base sempre; admin e ferramentas só com
   // o papel), quem entra depois é posicionado por data-ordem
   // (lateralInserir), sem redesenhar o que já está na tela.
-  var MENU_ORDEM = ["Site", "Admin", "Painel", "Caderno", "Caixa", "Chat",
-    "Cofre", "Curadoria", "CyberChef", "Homebox", "Legado", "Marketplace",
-    "Rádio"];
+  // 30/12 (ordem do dono): nomes padronizados "Português (Ferramenta)" no
+  // menu e nas pílulas — ex.: Inventário (HomeBox), Caderno (FlatNotes). A
+  // ordem A-Z continua a mesma (Dados fica depois de Curadoria; Inventário
+  // depois de Curadoria e antes de Legado, como CyberChef/Homebox antes).
+  var MENU_ORDEM = ["Site", "Admin", "Painel", "Caderno (FlatNotes)",
+    "Caixa (File Browser)", "Chat", "Cofre (Vaultwarden)", "Curadoria",
+    "Dados (CyberChef)", "Inventário (HomeBox)", "Legado", "Marketplace",
+    "Rádio (AzuraCast)"];
   // Opção A do dono (25/12): rótulo na cor da sua paleta + hover no
   // -soft da MESMA cor (od.css e o espelho do painel). Magenta ficou de
   // fora: é a cor destrutiva (conhecimento/cores_sistema.md) e nada no
   // menu é destrutivo.
   var CORES_MENU = {
-    "Rádio": "laranja", "Site": "azul", "Admin": "vermelho",
-    "Caderno": "branco", "Caixa": "ciano", "Chat": "azul",
-    "Cofre": "verde", "Curadoria": "roxo", "CyberChef": "roxo",
-    "Homebox": "ciano", "Legado": "ambar", "Marketplace": "laranja",
-    "Painel": "verde"
+    "Rádio (AzuraCast)": "laranja", "Site": "azul", "Admin": "vermelho",
+    "Caderno (FlatNotes)": "branco", "Caixa (File Browser)": "ciano",
+    "Chat": "azul", "Cofre (Vaultwarden)": "verde", "Curadoria": "roxo",
+    "Dados (CyberChef)": "roxo", "Inventário (HomeBox)": "ciano",
+    "Legado": "ambar", "Marketplace": "laranja", "Painel": "verde"
   };
   function odCorDe(rot) { return "od-cor-" + (CORES_MENU[rot] || "azul"); }
   function odOrdemDe(rot) { return MENU_ORDEM.indexOf(rot); }
@@ -256,7 +261,7 @@
   // em OUTRA ABA; todos os demais seguem na mesma aba. Cada item entra
   // aqui só depois de aprovado pelo dono (Caderno, Caixa, Cofre, CyberChef,
   // Homebox e Rádio).
-  var NOVA_ABA = { "Caderno": true, "Caixa": true, "Cofre": true, "CyberChef": true, "Homebox": true, "Rádio": true };
+  var NOVA_ABA = { "Caderno (FlatNotes)": true, "Caixa (File Browser)": true, "Cofre (Vaultwarden)": true, "Dados (CyberChef)": true, "Inventário (HomeBox)": true, "Rádio (AzuraCast)": true };
   function abrirEmOutraAba(a, rot) {
     if (!NOVA_ABA[rot]) return;
     a.setAttribute("target", "_blank");
@@ -273,7 +278,7 @@
     // no menu do painel. Homebox, Curadoria, Legado, Marketplace e Admin
     // (Admin sempre por último).
     var itens = [
-      { href: "/homebox", rot: "Homebox", title: "Inventário — abre na rede de casa", ico: "📦" },
+      { href: "/homebox", rot: "Inventário (HomeBox)", title: "Inventário — abre na rede de casa", ico: "📦" },
       { href: "/radio-curadoria", rot: "Curadoria", title: "Curadoria do acervo", ico: "🎛️" },
       { href: "/legado", rot: "Legado", title: "Legado", ico: "📜" },
       { href: "/marketplace", rot: "Marketplace", title: "Marketplace", ico: "🏪" },
@@ -319,14 +324,14 @@
     // 27/12 (avaliado UM POR VEZ com o dono): só o Rádio aponta para
     // outro host → abre em OUTRA ABA (aprovado; ver NOVA_ABA).
     var fs = [
-      { href: "/f/caderno/", rot: "Caderno", ico: "📝" },
-      { href: "/f/cyberchef/", rot: "CyberChef", ico: "🧪" },
-      { href: "/f/caixa/", rot: "Caixa", ico: "📂" },
-      { href: "/f/cofre/", rot: "Cofre", ico: "🔒" },
+      { href: "/f/caderno/", rot: "Caderno (FlatNotes)", ico: "📝" },
+      { href: "/f/cyberchef/", rot: "Dados (CyberChef)", ico: "🧪" },
+      { href: "/f/caixa/", rot: "Caixa (File Browser)", ico: "📂" },
+      { href: "/f/cofre/", rot: "Cofre (Vaultwarden)", ico: "🔒" },
       // Rádio (28/10, pedido do dono): painel do AzuraCast pela porta TAILNET
       // 8446 (nunca pública) — proxy od conserta o Host com porta (guzzle
       // 500) e o login é o do próprio AzuraCast por cima.
-      { href: "https://nicky-server.tail1b1f51.ts.net:8446", rot: "Rádio", ico: "📻" }
+      { href: "https://nicky-server.tail1b1f51.ts.net:8446", rot: "Rádio (AzuraCast)", ico: "📻" }
     ];
     for (var i = 0; i < fs.length; i++) {
       var a = document.createElement("a");

@@ -869,6 +869,19 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       branco puro do navegador) corrigidos no CSS do admin; depois, 13 cores
       computadas, 0 fora. Guarda do od.css consertada (aceita `var(--roxo-hover)`).
       `test_api` 261 passed / 0 failed. Restart do od-core (PID 614987).
+      **30/12 (130ª) — tooltips nos 4 cards KPI do `/admin`:** `title` nativo nos
+      cards Actions prontas, Stack Nômade, Checks de saúde e Uptime do núcleo
+      (vale nas 19 páginas). **30/12 (131ª) — tooltips nos 17 cards da Visão do
+      sistema:** cada card de `visaoCards` ganhou dica e o render de `#sys`
+      inclui `title` (inclui snapshots de HD externo `hd_*`).
+      **30/12 (132ª) — nomes das ferramentas padronizados:** padrão
+      `Português (Ferramenta)` nas pílulas de Ferramentas estacionadas
+      (`FerramentaNomad.rotulo` + `/api/nomad/estado`; estado do docker em PT)
+      e no menu do painel (Inventário (HomeBox), Caderno (FlatNotes), Caixa
+      (File Browser), Cofre (Vaultwarden), Dados (CyberChef), Rádio
+      (AzuraCast)); `.od-rot` quebra em 2 linhas em vez de cortar com "…".
+      Prova por Chrome CDP em `/admin/secao/estacionadas`; suíte focada 332
+      passed; restart do od-core (PID 680827).
       (reabertura do item "Reorganizar o site" abaixo): *"ainda acho o
       site confuso, com muitas informações por página"* — medido: **3
       páginas = 64% do texto do site** (`historico` 2726 · `index` 1682 ·

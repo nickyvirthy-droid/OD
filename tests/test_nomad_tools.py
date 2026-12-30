@@ -151,6 +151,17 @@ class TestCatalogo:
         assert por_nome["homebox"] == 8470
         assert por_nome["vaultwarden"] == 8480
 
+    def test_rotulo_padronizado_em_todas(self) -> None:
+        # 30/12 (ordem do dono): pílulas e menu com "Português (Ferramenta)".
+        for ferramenta in FERRAMENTAS_NOMAD:
+            assert " (" in ferramenta.rotulo, ferramenta.nome
+            assert ferramenta.rotulo.endswith(")"), ferramenta.nome
+        rotulos = {f.nome: f.rotulo for f in FERRAMENTAS_NOMAD}
+        assert rotulos["homebox"] == "Inventário (HomeBox)"
+        assert rotulos["flatnotes"] == "Caderno (FlatNotes)"
+        assert rotulos["vaultwarden"] == "Cofre (Vaultwarden)"
+        assert rotulos["filebrowser"] == "Caixa (File Browser)"
+
     def test_url_e_nome_check(self) -> None:
         ferramenta = next(f for f in FERRAMENTAS_NOMAD if f.nome == "kiwix")
         assert ferramenta.url == "http://127.0.0.1:8090/"

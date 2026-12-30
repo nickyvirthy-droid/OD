@@ -1,4 +1,12 @@
 {
+  "nomes_ferramentas_padronizados_2026_12_30": {
+    "updated_at": "2026-12-30T13:58-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'agora ferramentas estacionadas. existem as pilulas com os nomes das ferramentas, assim como no menu elas aparecem com nomes em ingles e portugues. vamos padronizar, exemplo Inventário (HomeBox)...'.",
+    "feito": "Padrao 'Portugues (Ferramenta)' nas pilulas de Ferramentas estacionadas e no menu do painel. core/nomad_tools.py: campo rotulo em FerramentaNomad (9 nomes: Wikipedia offline (Kiwix), Dados (CyberChef), Utilitarios de dev (IT-Tools), Caderno (FlatNotes), Ferramentas de PDF (Stirling PDF), Caixa (File Browser), Biblioteca (Calibre-Web), Inventario (HomeBox), Cofre (Vaultwarden)); /api/nomad/estado devolve rotulo. JS do /admin: pílula usa rotulo e estado em PT (no ar/estacionada); linha estacionada(s) e mensagens de religar usam rotulo. site/admin.js: menu com Caderno (FlatNotes), Caixa (File Browser), Cofre (Vaultwarden), Dados (CyberChef), Inventario (HomeBox), Radio (AzuraCast); Curadoria/Legado/Marketplace/Admin/Site/Painel/Chat inalterados; MENU_ORDEM/CORES_MENU/NOVA_ABA atualizados (ordem A-Z e cores mantidas). od.css + _FORMATO_ORION_CSS: .od-rot com white-space normal + min-width 0 para quebrar em 2 linhas em vez de cortar com '...'.",
+    "prova": "Chrome CDP em /admin/secao/estacionadas: 13 itens no menu com rotulos novos (3 quebram em 2 linhas: Caderno, Cofre, Inventario; sem overflow) e 9 pilulas padronizadas; pytest tests/test_api.py tests/test_nomad_religar.py tests/test_nomad_tools.py = 332 passed; restart od-core PID 680827 active; /health ok/up.",
+    "nota": "servico tecnico (homebox, stirling-pdf...) segue igual na API e no compose start; so o rotulo visivel mudou."
+  },
   "tooltips_visao_sistema_2026_12_30": {
     "updated_at": "2026-12-30T14:05-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9583,24 +9591,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 1226,
-      "commit": "ac82b3f",
-      "branch": "master",
-      "iniciado_em": "2026-12-10T13:52:27-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 1108143,
-      "commit": "7e83937",
-      "branch": "master",
-      "iniciado_em": "2026-12-14T09:49:22-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2151758,
       "commit": "1258cec",
       "branch": "master",
@@ -9848,6 +9838,24 @@
       "commit": "ad09a3b",
       "branch": "master",
       "iniciado_em": "2026-12-30T13:20:54-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 675704,
+      "commit": "0c7f3b6",
+      "branch": "master",
+      "iniciado_em": "2026-12-30T13:47:51-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 680827,
+      "commit": "0c7f3b6",
+      "branch": "master",
+      "iniciado_em": "2026-12-30T13:52:23-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
