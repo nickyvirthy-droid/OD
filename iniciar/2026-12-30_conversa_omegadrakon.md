@@ -84,3 +84,23 @@ preservada).
 
 **Registro:** `iniciar/session.json` (`limpeza_para_hd_externa_2026_12_30`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §4 — Consulta: qual a próxima pendência (Freebuff/Buffy, 11h50)
+
+**Pedido:** *"ok. qual a próxima pendência"*. Lido `docs/PENDENCIAS.md`
+(regra 32): **9 abertas**. Pela ordem combinada (antiguidade, com as
+exceções do dono):
+
+1. **nº 9 / nº 13 — "Site ainda confuso — modo uma página por vez"** (a
+   próxima): espera **o dono apontar a próxima página** (fluxo: ele aponta →
+   medição → proposta → ordem); a fase 5 (`radio-pro` + 5 `ecossistema-*`) só
+   com ordem nova.
+2. **nº 8 — Jellyfin** (serviço no ar): falta o **dono** rodar o wizard e
+   definir as bibliotecas.
+3. **nº 7 — App com todas as opções do site**: juntar os pedaços de vídeo
+   ficou para depois (opção **B** escolhida em 24/12); mapa nativo MapLibre
+   no fim da fila.
+4. **Fim da fila:** nº 5 WhatsApp (senha do Facebook), 18 Kaggle, 19 Versão
+   14, 20 Estação meteorológica, 21 Velocidade da internet.
+
+Nada executado: leitura e resposta apenas.

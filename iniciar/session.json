@@ -1,4 +1,11 @@
 {
+  "consulta_proxima_pendencia_2026_12_30": {
+    "updated_at": "2026-12-30T11:50-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'ok. qual a proxima pendencia' (regra 32: leitura de docs/PENDENCIAS.md).",
+    "respondido": "Lista canonica docs/PENDENCIAS.md: 9 abertas. Proxima pela ordem combinada (antiguidade com excecoes do dono): n 9/13 'Site ainda confuso - modo uma pagina por vez' - espera o DONO apontar a proxima pagina (fluxo: ele aponta -> medicao -> proposta -> ordem); fase 5 (5 ecossistema-* + radio-pro) so com ordem nova. Depois: n 8 Jellyfin (wizard + bibliotecas sao dele; servico no ar), n 7 App (pedacos de video: ele escolheu B em 24/12, ficam para depois; mapa nativo no fim da fila). Fim da fila: n 5 WhatsApp (senha do Facebook), 18 Kaggle, 19 Versao 14, 20 estacao, 21 velocidade.",
+    "proximo": "Aguardar ordem do dono (26/27) - nada executado neste turno alem de leitura e resposta."
+  },
   "limpeza_para_hd_externa_2026_12_30": {
     "updated_at": "2026-12-30T11:40-03:00",
     "autor": "Freebuff (Buffy)",
