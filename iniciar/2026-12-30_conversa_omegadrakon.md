@@ -116,3 +116,54 @@ Mestre, Downloads, Tarefas, Auto-update, Ferramentas, Vigia da Rede,
 Atualizador de SO, Comparador de modelos) e as páginas de `site_admin/`
 (`marketplace`, `radio-curadoria`, `legado`, `google_apis`, `google_auth`).
 **Aguardando** o dono dizer qual página e o que mudar; nada alterado.
+
+## §6 — Página /admin dividida em páginas por seção (Freebuff/Buffy, 12h20–12h30)
+
+**Pedido:** *"quero a pagina admin. divida as secoes em paginas"*.
+
+### O que mudou
+
+- **`/admin` = índice:** herói + KPIs + menu (`nav.adm-menu`) com as 18
+  seções; nenhuma seção visível.
+- **18 páginas:** `GET /admin/secao/<slug>` — `visao`, `estacionadas`,
+  `ias`, `google`, `ideias`, `desenvolvimento`, `limitacoes`, `radio`,
+  `contas`, `baldes`, `registro`, `downloads`, `tarefas`, `auto-update`,
+  `ferramentas`, `vigia`, `so`, `comparador`. Cada uma tem `<title>` da
+  seção, link ativo no menu, só ela visível e 404 com link de volta para
+  slug inválido.
+- **Sem mexer no JS:** a fonte única continua o `_ADMIN_PAGE_HTML`; o
+  parser fatia as 18 `<section>` (cache) e as não ativas vão com `hidden`
+  — elas seguem no DOM porque o JS único liga os ids de todas no fim do
+  script (`getElementById` sem guarda).
+- **Rotas:** `PAGE_PATHS` += `/admin/secao/{secao}`; registrada depois de
+  todas as `/admin/*`. O prefixo `secao/` evita colidir com as APIs GET
+  `/admin/ideias`, `/admin/downloads`, `/admin/ferramentas`, `/admin/vigia`,
+  `/admin/limitacoes`, `/admin/auto-update`.
+
+### Achados
+
+1. O espelho de rotas do teste (`test_routes_mirror_legacy`) estava **2
+   rotas atrás desde 29/12**: `/legado/docs` e `/legado/md/{file}` não
+   tinham entrado (167 vs 169). Corrigido junto: 170 = 169 + a nova.
+2. Falha **pré-existente** em `test_cores_principais_e_complementares_no_od_css`
+   (`var(--roxo)` no trecho do Marketplace do od.css — arquivo não tocado
+   aqui). Não corrigida (fora do escopo).
+
+### Provas
+
+- `test_admin_dividido_em_paginas_por_secao` (novo) + 5 guardas do admin
+  = **6 passed**; `test_api` **260 passed**, 1 falha pré-existente acima;
+  `test_acervo_atualizador` **20 passed**.
+- Restart do `od-core` feito (PID 3321631 → **570877**, NRestarts=0,
+  active). Vivo: `/health` 200; `/admin` 200 com `nav.adm-menu`, 18 links
+  e 18 `<section hidden>`; `/admin/secao/contas` 200 (17 `hidden` de 18,
+  título "OmegaDrakon — Admin · Contas", link ativo); `/admin/secao/nao-existe`
+  → 404; `/admin/users` sem chave 401; `/admin/ideias` com chave 200
+  (APIs intactas); journal 0 erros.
+- Sem visual em navegador (sem Chrome no host): o dono abre `/admin`
+  (Ctrl+F5) e confere o menu.
+
+**Registro:** `docs/CHANGELOG.md` (128ª, sem bump), `docs/PENDENCIAS.md`
+(nº 9/13), `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
+(`admin_em_paginas_2026_12_30`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.

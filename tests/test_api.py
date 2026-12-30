@@ -169,7 +169,9 @@ class TestAPIRoutes:
         30/11) + religação das ferramentas Nômade (/api/nomad/estado e
         /api/nomad/religar, 30/11) + curadoria do acervo em página
         própria (/radio-curadoria, 16/12)."""
-        assert len(ROUTES) == 167
+        # 30/12: 170 = 169 de antes (o 167 estava 2 atrás desde as rotas
+        # /legado/docs e /legado/md/{file} de 29/12) + /admin/secao/{secao}.
+        assert len(ROUTES) == 170
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -178,6 +180,8 @@ class TestAPIRoutes:
             ("GET", "/api/public/inventario"),
             ("GET", "/profiles/{name}"), ("GET", "/presence/today"),
             ("GET", "/dashboard"), ("GET", "/admin"), ("GET", "/chat"),
+            # Admin em páginas (30/12): /admin/secao/<secao> — seção por vez.
+            ("GET", "/admin/secao/{secao}"),
             ("GET", "/metrics"),
             ("GET", "/site"), ("GET", "/site/{file}"),
             ("GET", "/app/version"),
@@ -191,6 +195,8 @@ class TestAPIRoutes:
             ("GET", "/radio-curadoria"),
             # Legado (16/12, ordem do dono): administrativo, gate no handler.
             ("GET", "/legado"), ("GET", "/legado/consolidado.md"),
+            # 29/12 (124ª): páginas de leitura dos documentos MD do dono.
+            ("GET", "/legado/docs"), ("GET", "/legado/md/{file}"),
             # Marketplace (16/12, ordem do dono): administrativo, gate no handler.
             ("GET", "/marketplace"),
             # Homebox pelo site (30/11): mesmo portão do portário.
@@ -474,6 +480,9 @@ class TestAPIRoutes:
             ("GET", "/api/ping"), ("GET", "/api/public/inventario"),
             ("GET", "/profiles/{name}"), ("GET", "/presence/today"),
             ("GET", "/dashboard"), ("GET", "/admin"), ("GET", "/chat"),
+            # Admin em páginas (30/12): mesmo shell público do /admin; o
+            # gate real é o JS whoAmI + os handlers /admin/* (auth=True).
+            ("GET", "/admin/secao/{secao}"),
             ("GET", "/metrics"),
             ("GET", "/site"), ("GET", "/site/{file}"),
             ("GET", "/app/version"),
@@ -484,6 +493,8 @@ class TestAPIRoutes:
             ("GET", "/radio-curadoria"),
             # Legado (16/12, ordem do dono): administrativo, gate no handler.
             ("GET", "/legado"), ("GET", "/legado/consolidado.md"),
+            # 29/12 (124ª): páginas de leitura dos documentos MD do dono.
+            ("GET", "/legado/docs"), ("GET", "/legado/md/{file}"),
             ("GET", "/marketplace"),
             # Homebox pelo site (30/11): gate de dono dentro do handler.
             ("GET", "/homebox"),
@@ -972,6 +983,49 @@ class TestAPIPublicEndpoints:
         # markup não existe lá (CSS/JS injetados ali são inócuos).
         _s, corpo_chat, _h = _request(srv.bound_port, "GET", "/chat")
         assert 'class="od-hero"' not in corpo_chat.decode("utf-8", "replace")
+
+    def test_admin_dividido_em_paginas_por_secao(
+            self, serve, tmp_path: Path) -> None:
+        """30/12/2026 (ordem do dono: *"quero a pagina admin. divida as
+        secoes em paginas"*): /admin é o ÍNDICE (herói + KPIs + menu das 18
+        seções, nenhuma seção visível) e cada seção ganha /admin/secao/<slug>,
+        onde SÓ ela aparece. As 18 <section> continuam no DOM com `hidden`
+        nas demais — o JS único do /admin liga os ids de todas
+        (getElementById sem guarda) e não pode quebrar. Slug desconhecido
+        → 404 com link de volta."""
+        from integrations.api.server import _ADMIN_SECOES
+
+        srv = serve(make_orch(tmp_path))
+        assert len(_ADMIN_SECOES) == 18
+
+        status, body, headers = _request(srv.bound_port, "GET", "/admin")
+        assert status == 200
+        assert headers.get("Cache-Control", "") == "no-store"
+        indice = body.decode("utf-8", "replace")
+        assert 'class="adm-menu"' in indice
+        assert indice.count("<section hidden") == 18
+        assert indice.count("<section") == 18
+        assert '<a href="/admin" class="ativo">Índice</a>' in indice
+        for slug, _rotulo, _chave in _ADMIN_SECOES:
+            assert f'href="/admin/secao/{slug}"' in indice, slug
+
+        for slug, rotulo, chave in _ADMIN_SECOES:
+            s, b, _h = _request(
+                srv.bound_port, "GET", f"/admin/secao/{slug}")
+            assert s == 200, slug
+            html = b.decode("utf-8", "replace")
+            assert f"<title>OmegaDrakon — Admin · {rotulo}</title>" in html, slug
+            assert html.count("<section") == 18, slug
+            assert html.count("<section hidden") == 17, slug
+            assert (f'<a href="/admin/secao/{slug}" class="ativo">{rotulo}</a>'
+                    in html), slug
+            assert chave in html, slug
+            # o JS único segue ligado às 18 seções (ids de todas no DOM)
+            assert 'id="btn-refresh"' in html, slug
+
+        s, b, _h = _request(srv.bound_port, "GET", "/admin/secao/nao-existe")
+        assert s == 404
+        assert b"/admin" in b
 
     def test_card_tempo_no_hero_e_health_autenticada(
             self, serve, tmp_path: Path, monkeypatch) -> None:

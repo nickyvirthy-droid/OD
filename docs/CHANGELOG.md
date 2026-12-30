@@ -6,6 +6,41 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Página `/admin` dividida em páginas por seção (sem bump) (2026-12-30, 128ª parte)
+
+**Origem:** dono: *"quero a pagina admin. divida as secoes em paginas"*.
+Autor **Freebuff (Buffy)**.
+
+- **`/admin` agora é o ÍNDICE:** herói + KPIs + menu (`nav.adm-menu`) com
+  as 18 seções; nenhuma seção visível.
+- **Cada seção ganha página própria:** `GET /admin/secao/<slug>` (18 rotas:
+  `visao`, `estacionadas`, `ias`, `google`, `ideias`, `desenvolvimento`,
+  `limitacoes`, `radio`, `contas`, `baldes`, `registro`, `downloads`,
+  `tarefas`, `auto-update`, `ferramentas`, `vigia`, `so`, `comparador`),
+  com `<title>` da seção, link ativo no menu, só ela visível e 404 com
+  link de volta para slug desconhecido. O prefixo `secao/` evita colidir
+  com as APIs GET `/admin/ideias`, `/admin/downloads`, `/admin/ferramentas`,
+  `/admin/vigia`, `/admin/limitacoes`, `/admin/auto-update`.
+- **Sem mexer no JS:** a fonte única continua o `_ADMIN_PAGE_HTML`; o
+  parser fatia as 18 `<section>` (cache) e as demais vão com o atributo
+  `hidden` — o JS único liga os ids de todas no fim do script
+  (`getElementById` sem guarda), então todas seguem no DOM.
+- **Rotas:** `PAGE_PATHS` += `/admin/secao/{secao}`; rota registrada
+  depois de todas as `/admin/*`. O espelho de rotas do teste estava 2
+  rotas atrás desde 29/12 (`/legado/docs`, `/legado/md/{file}`) e foi
+  corrigido junto (167 → 170).
+- **Prova:** `test_admin_dividido_em_paginas_por_secao` (novo) + 5
+  guardas do admin = 6 passed; `test_api` **260 passed**, 1 falha
+  pré-existente em `test_cores_principais_e_complementares_no_od_css`
+  (od.css/Marketplace, não tocado aqui); `test_acervo_atualizador` 20
+  passed. Vivo após restart do `od-core` (PID 3321631 → 570877): `/health`
+  200; `/admin` 200 com menu 18 links e 18 seções `hidden`;
+  `/admin/secao/contas` 200 (17 `hidden`, título "Admin · Contas");
+  `/admin/secao/nao-existe` 404; `/admin/users` sem chave 401 e
+  `/admin/ideias` com chave 200 (APIs intactas); journal 0 erros. Sem
+  visual em navegador (sem Chrome no host): o dono abre `/admin` e
+  confere o menu.
+
 ## [1.49.32] — Legado só do dono + páginas de leitura dos documentos MD (sem bump) (2026-12-29, 124ª parte)
 
 **Origem:** dono: *"vamos ajustar a pagina legado. quam pode ver ela alem

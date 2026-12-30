@@ -164,7 +164,7 @@ DEFAULT_SITE_ADMIN_DIR = Path(__file__).resolve().parents[2] / "site_admin"
 # continuam abertos para o navegador carregar a UI mesmo com auth_all.
 # /site* entra aqui para a landing + download do APK funcionarem no
 # celular (Tailscale) sem exigir X-API-Key no navegador.
-PAGE_PATHS = frozenset({"/", "/chat", "/dashboard", "/admin", "/site", "/site/{file}", "/auth/register", "/auth/login",
+PAGE_PATHS = frozenset({"/", "/chat", "/dashboard", "/admin", "/admin/secao/{secao}", "/site", "/site/{file}", "/auth/register", "/auth/login",
                         # Área do ouvinte: shell de página, gate de sessão
                         # no handler (anônimo cai no /chat).
                         "/radio-pro",
@@ -737,6 +737,14 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # Comparador de modelos (fila item 5, 26/11) — o mesmo prompt em 2+ IAs
     ("GET", "/admin/comparador/modelos", "admin_comparador_modelos", True),
     ("POST", "/admin/comparador/comparar", "admin_comparador_comparar", True),
+    # Admin dividido em páginas (30/12/2026, ordem do dono: *"quero a
+    # pagina admin. divida as secoes em paginas"*): /admin vira o ÍNDICE e
+    # cada seção ganha /admin/secao/<slug>. O prefixo `secao/` evita
+    # colidir com as APIs GET /admin/ideias, /admin/limitacoes,
+    # /admin/downloads, /admin/ferramentas, /admin/vigia, /admin/auto-update
+    # (registradas antes e casadas primeiro pelo roteador, que usa a ordem
+    # de ROUTES). Ainda assim fica DEPOIS de todas as rotas /admin/*.
+    ("GET", "/admin/secao/{secao}", "admin_secao_html", False),
     # Dados protegidos
     ("GET", "/dashboard/stats", "dashboard_stats", True),
     ("GET", "/llms", "llms", True),
@@ -1576,6 +1584,18 @@ _ADMIN_PAGE_HTML = """<!doctype html>
     background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
     padding: 10px; font-size: 0.75rem; overflow-x: auto; color: var(--muted);
   }
+  /* 30/12/2026: menu das seções do /admin (ordem do dono: "divida as
+     seções em páginas"). Links em pílula com as cores do tema; o ativo
+     fica na cor de destaque. Sem style inline. */
+  nav.adm-menu { display: flex; flex-wrap: wrap; gap: 8px; }
+  nav.adm-menu a {
+    display: inline-block; padding: 5px 12px; border: 1px solid var(--border);
+    border-radius: 999px; background: var(--bg2); color: var(--text);
+    text-decoration: none; font-size: 0.8rem;
+  }
+  nav.adm-menu a:hover { border-color: var(--accent); color: var(--accent); }
+  nav.adm-menu a.ativo { border-color: var(--accent); color: var(--accent); background: var(--bg3); }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -4839,6 +4859,122 @@ setInterval(async () => {
 """
 
 
+# ---------------------------------------------------------------------------
+# /admin dividido em páginas (30/12/2026 — ordem do dono: *"quero a pagina
+# admin. divida as secoes em paginas"*). A fonte única continua sendo o
+# _ADMIN_PAGE_HTML: o parser fatia as 18 <section> uma vez (cache) e o
+# handler monta:
+#   GET /admin                -> ÍNDICE (herói + KPIs + menu das 18 seções)
+#   GET /admin/secao/<slug>   -> índice + só a seção pedida visível
+# As demais seções continuam no DOM com o atributo `hidden`: o JS único do
+# /admin liga os ids de TODAS elas no fim do script (getElementById sem
+# guarda) — tirar do DOM derrubaria o boot inteiro. A URL escolhe o visível.
+# ---------------------------------------------------------------------------
+_ADMIN_SECOES: tuple[tuple[str, str, str], ...] = (
+    # (slug da URL, rótulo do menu, trecho esperado do <h2> da seção)
+    ("visao", "Visão do sistema", "Visão do sistema"),
+    ("estacionadas", "Ferramentas estacionadas", "Ferramentas estacionadas"),
+    ("ias", "IAs no projeto", "IAs no projeto"),
+    ("google", "Google", "Google (Drive"),
+    ("ideias", "Ideias (txt.txt)", "Ideias (txt.txt)"),
+    ("desenvolvimento", "Canal de desenvolvimento", "Canal de desenvolvimento"),
+    ("limitacoes", "Limitações", "Limitações (registro automático)"),
+    ("radio", "Rádio — acervo e cantores", "Rádio — acervo e cantores"),
+    ("contas", "Contas", "Contas"),
+    ("baldes", "Baldes sem conta", "Baldes sem conta"),
+    ("registro", "Registro Mestre", "Registro Mestre"),
+    ("downloads", "Downloads", "Downloads (fila"),
+    ("tarefas", "Tarefas", "Tarefas (Task Queue)"),
+    ("auto-update", "Auto-update", "Auto-update (modelos"),
+    ("ferramentas", "Ferramentas (Supply Depot)", "Ferramentas (Supply Depot)"),
+    ("vigia", "Vigia da Rede", "Vigia da Rede"),
+    ("so", "Atualizador de SO", "Atualizador de SO"),
+    ("comparador", "Comparador de modelos", "Comparador de modelos"),
+)
+
+_ADMIN_SEC_RE = re.compile(r"<section\b[^>]*>.*?</section>", re.S)
+_ADMIN_PAGINAS: Optional[dict[str, Any]] = None
+
+
+def _admin_menu_html(ativo: Optional[str]) -> str:
+    """Menu das 18 seções (30/12): links /admin/secao/<slug>; o ativo
+    ganha a classe `ativo` (cor do tema, sem style inline)."""
+    itens = [
+        '<a href="/admin"%s>Índice</a>'
+        % (' class="ativo"' if ativo is None else "")
+    ]
+    for slug, rotulo, _chave in _ADMIN_SECOES:
+        cls = ' class="ativo"' if slug == ativo else ""
+        itens.append(f'<a href="/admin/secao/{slug}"{cls}>{rotulo}</a>')
+    return ('<nav class="adm-menu" aria-label="Seções do Admin">'
+            + "".join(itens) + "</nav>")
+
+
+def _admin_paginas() -> Optional[dict[str, Any]]:
+    """Fatia o _ADMIN_PAGE_HTML UMA vez (cache): cabeça (até `<main>`),
+    topo (herói + KPIs), as 18 `<section>` e o rodapé (`</main>` + script).
+
+    Devolve None se o HTML não casar com _ADMIN_SECOES (contagem ou h2
+    diferente) — aí o /admin cai no HTML inteiro de antes, sem risco.
+    """
+    global _ADMIN_PAGINAS
+    if _ADMIN_PAGINAS is not None:
+        return _ADMIN_PAGINAS or None
+    html = _ADMIN_PAGE_HTML
+    secoes = list(_ADMIN_SEC_RE.finditer(html))
+    if len(secoes) != len(_ADMIN_SECOES) or "<main>" not in html:
+        log.warn("admin em páginas: HTML fora do esperado",
+                 secoes=len(secoes))
+        _ADMIN_PAGINAS = {}
+        return None
+    for (slug, _rotulo, chave), m in zip(_ADMIN_SECOES, secoes):
+        h2 = re.search(r"<h2[^>]*>(.*?)</h2>", m.group(0), re.S)
+        texto = re.sub(r"<[^>]+>", "", h2.group(1)) if h2 else ""
+        if chave not in texto:
+            log.warn("admin em páginas: seção fora de ordem", slug=slug)
+            _ADMIN_PAGINAS = {}
+            return None
+    pos_main = html.index("<main>") + len("<main>")
+    _ADMIN_PAGINAS = {
+        "cabeca": html[:pos_main],
+        "topo": html[pos_main:secoes[0].start()],
+        "secoes": [m.group(0) for m in secoes],
+        "rodape": html[secoes[-1].end():],
+    }
+    return _ADMIN_PAGINAS
+
+
+def _admin_pagina_html(secao: Optional[str]) -> Optional[str]:
+    """HTML da página do /admin: ÍNDICE (secao=None) ou uma seção por slug.
+
+    None = slug desconhecido ou HTML fora do esperado (o chamador decide).
+    """
+    base = _admin_paginas()
+    if base is None:
+        if secao is None:
+            return _ADMIN_PAGE_HTML.replace(
+                "__SESSAO_CLIS_OPCOES__", _opcoes_sessao_html())
+        return None
+    if secao is not None:
+        rotulos = {slug: rotulo for slug, rotulo, _ in _ADMIN_SECOES}
+        if secao not in rotulos:
+            return None
+        cabeca = base["cabeca"].replace(
+            "<title>OmegaDrakon — Admin</title>",
+            f"<title>OmegaDrakon — Admin · {rotulos[secao]}</title>", 1)
+    else:
+        cabeca = base["cabeca"]
+    partes = [cabeca, _admin_menu_html(secao), base["topo"]]
+    for (slug, _r, _c), txt in zip(_ADMIN_SECOES, base["secoes"]):
+        if secao is not None and slug == secao:
+            partes.append(txt)
+        else:
+            partes.append(txt.replace("<section", "<section hidden", 1))
+    partes.append(base["rodape"])
+    return "".join(partes).replace(
+        "__SESSAO_CLIS_OPCOES__", _opcoes_sessao_html())
+
+
 _CHAT_PAGE_HTML = """<!doctype html>
 <html lang="pt-BR">
 <head>
@@ -6921,12 +7057,38 @@ class APIHandler(BaseHTTPRequestHandler):
         self._html(200, _com_tema(_DASHBOARD_PAGE_HTML))
 
     def admin_html(self) -> None:
-        """Painel do DONO (papel admin): contas, uso e saúde do sistema.
-        O gate de dados é o _require_admin nos handlers /admin/users* — aqui
-        é só o shell; sem papel admin a própria página se desliga."""
-        pagina = _ADMIN_PAGE_HTML.replace(
-            "__SESSAO_CLIS_OPCOES__", _opcoes_sessao_html()
-        )
+        """Painel do DONO (papel admin): ÍNDICE das seções do admin.
+
+        30/12/2026 (ordem do dono: *"quero a pagina admin. divida as secoes
+        em paginas"*): /admin mostra herói + KPIs + menu das 18 seções;
+        cada seção vive em /admin/secao/<slug> (admin_secao_html). As seções
+        continuam todas no DOM (ocultas com `hidden`) porque o JS único
+        liga os ids de todas — a URL escolhe qual aparece. O gate de dados
+        é o _require_admin nos handlers /admin/users* — aqui é só o shell;
+        sem papel admin a própria página se desliga."""
+        pagina = _admin_pagina_html(None)
+        if pagina is None:  # pragma: no cover — fallback: HTML de antes
+            pagina = _ADMIN_PAGE_HTML.replace(
+                "__SESSAO_CLIS_OPCOES__", _opcoes_sessao_html()
+            )
+        self._html(200, _com_tema(pagina))
+
+    def admin_secao_html(self, secao: str) -> None:
+        """GET /admin/secao/<secao> — uma seção da página admin por vez (30/12).
+
+        Slug desconhecido → 404 com link de volta ao índice (nunca 500).
+        """
+        pagina = _admin_pagina_html(secao)
+        if pagina is None:
+            self._html(404, (
+                '<!doctype html><html lang="pt-BR"><head>'
+                '<meta charset="utf-8"><title>OmegaDrakon — Admin</title>'
+                '<link rel="stylesheet" href="/site/od.css"></head>'
+                '<body><main class="wrap"><h1>Seção não encontrada</h1>'
+                '<p><a href="/admin">Voltar ao Admin</a></p>'
+                '</main></body></html>'
+            ))
+            return
         self._html(200, _com_tema(pagina))
 
     def chat_html(self) -> None:

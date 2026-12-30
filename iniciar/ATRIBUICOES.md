@@ -9,6 +9,17 @@
 
 ---
 
+## 30/12/2026 (12h20) — Página `/admin` dividida em páginas por seção (128ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"quero a pagina admin. divida as secoes em paginas"*.
+
+- **`/admin` = índice:** herói + KPIs + menu (`nav.adm-menu`, pílulas nas cores do tema, sem style inline) com as 18 seções; nenhuma seção visível.
+- **18 páginas:** `GET /admin/secao/<slug>` (`visao`, `estacionadas`, `ias`, `google`, `ideias`, `desenvolvimento`, `limitacoes`, `radio`, `contas`, `baldes`, `registro`, `downloads`, `tarefas`, `auto-update`, `ferramentas`, `vigia`, `so`, `comparador`) — `<title>` da seção, link ativo, só ela visível, 404 com link de volta para slug inválido.
+- **Sem mexer no JS:** fonte única `_ADMIN_PAGE_HTML`; `_admin_paginas()` fatia as 18 `<section>` (cache) e `_admin_pagina_html(secao)` monta. As não ativas vão com `hidden` (seguem no DOM: o JS único liga os ids de todas no fim do script).
+- **Rotas:** `PAGE_PATHS` += `/admin/secao/{secao}`; rota registrada após todas as `/admin/*` (prefixo `secao/` evita colidir com `/admin/ideias`, `/admin/downloads`, `/admin/ferramentas`, `/admin/vigia`, `/admin/limitacoes`, `/admin/auto-update`). **Achado:** o espelho de rotas do teste estava 2 rotas atrás desde 29/12 (`/legado/docs`, `/legado/md/{file}`); corrigido junto (167 → 170).
+- **Provas:** `test_admin_dividido_em_paginas_por_secao` (novo) + 5 guardas do admin = 6 passed; `test_api` **260 passed**, 1 falha pré-existente em `test_cores_principais_e_complementares_no_od_css` (od.css/Marketplace, não tocado); `test_acervo_atualizador` 20 passed. Restart do `od-core` (PID 3321631 → 570877, NRestarts=0): `/health` 200; `/admin` 200 (menu 18 links, 18 `hidden`); `/admin/secao/contas` 200 (17 `hidden`, título "Admin · Contas"); `/admin/secao/nao-existe` 404; `/admin/users` sem chave 401; `/admin/ideias` com chave 200; journal 0 erros. Sem visual em navegador (sem Chrome no host).
+- **Registros:** `docs/CHANGELOG.md` (128ª, sem bump), `docs/PENDENCIAS.md` (nº 9/13), `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json` (`admin_em_paginas_2026_12_30`), `iniciar/2026-12-30_conversa_omegadrakon.md` §6, `txt.txt`, Telegram.
+
 ## 30/12/2026 (11h40) — Limpeza da `para_hd_externa` em Arquivos (127ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"pode limpar"*.

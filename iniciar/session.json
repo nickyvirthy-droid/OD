@@ -1,4 +1,13 @@
 {
+  "admin_em_paginas_2026_12_30": {
+    "updated_at": "2026-12-30T12:20-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'quero a pagina admin. divida as secoes em paginas'.",
+    "feito": "A pagina /admin (18 secoes no _ADMIN_PAGE_HTML) foi dividida em paginas: /admin virou o INDICE (heroi + KPIs + menu nav.adm-menu com as 18 secoes, nenhuma secao visivel) e cada secao ganha GET /admin/secao/<slug> (18 slugs: visao, estacionadas, ias, google, ideias, desenvolvimento, limitacoes, radio, contas, baldes, registro, downloads, tarefas, auto-update, ferramentas, vigia, so, comparador), com <title> proprio, link ativo no menu, so a secao pedida visivel e 404 com link de volta para slug desconhecido. As 18 <section> continuam no DOM (as nao ativas com o atributo hidden) porque o JS unico do /admin liga os ids de todas no fim do script (getElementById sem guarda). Fonte unica: _ADMIN_PAGE_HTML; _admin_paginas() fatia uma vez (cache); _admin_pagina_html(secao) monta. Prefixo /admin/secao/ evita colidir com as APIs GET /admin/ideias, /admin/downloads, /admin/ferramentas, /admin/vigia, /admin/limitacoes, /admin/auto-update; rota registrada depois de todas as /admin/* e PAGE_PATHS += /admin/secao/{secao}.",
+    "achados": "(1) O espelho de rotas do teste (test_routes_mirror_legacy) estava 2 rotas atras desde 29/12: /legado/docs e /legado/md/{file} nao tinham entrado (167 vs 169); corrigido junto (170 = 169 + a nova). (2) Falha pre-existente em test_cores_principais_e_complementares_no_od_css (var(--roxo) no trecho do Marketplace do od.css, arquivo nao tocado aqui); nao corrigida (fora do escopo).",
+    "prova": "Guarda nova test_admin_dividido_em_paginas_por_secao + 5 guardas do admin = 6 passed; test_api 260 passed / 1 failed (pre-existente od.css); test_acervo_atualizador 20 passed. Restart do od-core feito (PID 3321631 -> 570877, NRestarts=0, active): /health 200; /admin 200 com nav.adm-menu, 18 links e 18 <section hidden>; /admin/secao/contas 200 (title 'OmegaDrakon — Admin · Contas', 17 hidden de 18, ativo); /admin/secao/nao-existe 404; /admin/users sem chave 401; /admin/ideias com chave 200; journal 0 erros. Sem visual em navegador (sem Chrome no host).",
+    "proximo": "Dono abre /admin (Ctrl+F5) e confere o menu das 18 paginas; paginas /dashboard e /admin ja apontadas no fluxo do n 9/13."
+  },
   "ajuste_pagina_admin_inicio_2026_12_30": {
     "updated_at": "2026-12-30T12:00-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9546,16 +9555,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 1683786,
-      "commit": "26d3f37",
-      "branch": "master",
-      "iniciado_em": "2026-12-08T20:51:01-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex",
-      "motivo": "I1 desligado: medicao sem ganho + isolamento por conta (Buffy 08/12)"
-    },
-    {
       "pid": 3888798,
       "commit": "ac67d2e",
       "branch": "master",
@@ -9815,6 +9814,15 @@
       "commit": "d2349f4",
       "branch": "master",
       "iniciado_em": "2026-12-29T11:17:24-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 570877,
+      "commit": "70e94f1",
+      "branch": "master",
+      "iniciado_em": "2026-12-30T12:09:20-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

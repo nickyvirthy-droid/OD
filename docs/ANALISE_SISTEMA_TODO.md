@@ -857,6 +857,13 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       (regra 26); só o que ele dispensar entra em `CANDIDATOS_PADRAO`.
 
 - [ ] **Site ainda confuso (dono, 12/12) — modo "uma página por vez"**
+      **30/12 (128ª) — `/admin` em páginas (ordem do dono: *"quero a pagina
+      admin. divida as secoes em paginas"*):** `/admin` virou o índice (herói
+      + KPIs + menu das 18 seções) e cada seção vive em `/admin/secao/<slug>`
+      (18 páginas; as seções seguem no DOM com `hidden` porque o JS único liga
+      os ids de todas); slug inválido → 404. Guarda nova
+      `test_admin_dividido_em_paginas_por_secao`; `test_api` 260 passed + 1
+      pré-existente de od.css. Restart do od-core feito (PID 570877).
       (reabertura do item "Reorganizar o site" abaixo): *"ainda acho o
       site confuso, com muitas informações por página"* — medido: **3
       páginas = 64% do texto do site** (`historico` 2726 · `index` 1682 ·
