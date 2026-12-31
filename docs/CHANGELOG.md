@@ -6,6 +6,37 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Jellyfin: estado dos vídeos medido e migração Temp→Mídia retomada (sem bump) (2026-12-31, 136ª parte)
+
+**Origem:** dono: *"913 todos já foram, vamos ao jellyfin, todos os videos já estão ok?"*.
+Autor **Freebuff (Buffy)**.
+
+- **Vídeos (medido):** 1245 prontos (`data/migracao_temp/state.json`). A
+  unidade transiente `od-migracao-temp` foi encerrada pelo boot de 27/12
+  03:26 (log parou às 03:22, no descanso de 30 min) — **150 pendentes**:
+  149 reencode (31 G) + 1 remux. Em `/home/alex/Midia`: 1763 `.mkv` + 29
+  `.mp4` (570 Filmes, 770 Series, 200 Documentarios, 211 Clipes, 27 Nicoly,
+  9 Alex, 5 Shows).
+- **Retomada (31/12 03h45):** `systemd-run --user --collect --unit=od-migracao-temp`
+  (Nice=10, I/O idle; `--fase mover && --fase remux && --fase reencode`;
+  mesmo ritmo de 30 min no reencode). `--dry-run` 03h43: 150 pendentes
+  (feitos 1245), destino com 99 G livres para 31 G. Reencode rodando
+  (PID 1490281).
+- **1 origem corrompida (regra 25):** `Clipes/Clipes/Internacionais/Rihanna
+  ft. Calvin Harris - We Found Love.mp4` — 139 KB, header diz 275,4 s,
+  ffmpeg acusa `Invalid NAL unit size`; o pré-voo do remux recusou
+  (*"duração divergente (274.7s)"*) e preservou a origem. Não bloqueia o
+  resto; decisão do dono (arquivo incompleto na origem).
+- **Jellyfin:** `od-jellyfin` Up 4 dias (`healthy`), HTTP 200 em `:8096`;
+  `IsStartupWizardCompleted=false`, sem bibliotecas — falta o dono rodar o
+  wizard em `http://192.168.0.205:8096` e definir as bibliotecas.
+- **Proposta de bibliotecas (decisão do dono):** Filmes
+  (`/media/midia/Filmes`), Séries (`/media/midia/Series`), Documentários
+  (`/media/midia/Documentarios`), Shows (`/media/midia/Shows`), Clipes
+  (`/media/midia/Clipes`), Infantil (Nicoly) (`/media/midia/Nicoly`),
+  Pessoal (Alex) (`/media/midia/Alex`).
+- **Código:** nenhum alterado; só medição, retomada do job e registro.
+
 ## [1.49.32] — "Rádio — acervo e cantores" do `/admin` mesclada à página Curadoria (`/radio-curadoria`) (sem bump) (2026-12-31, 135ª parte)
 
 **Origem:** dono: *"vamos para admin radio - acervo e cantores. essa pagina

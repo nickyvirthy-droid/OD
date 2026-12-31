@@ -115,3 +115,35 @@ disse: *"ok. acho que fechamos esse item"*.
 
 **Próximo da sequência:** nº 9/13 (uma página por vez — espera o dono apontar
 a página); depois nº 8 Jellyfin e nº 7 App.
+
+## §4 — Jellyfin: estado dos vídeos medido; migração Temp→Mídia retomada (Freebuff/Buffy, 03h55)
+
+**Pedido:** dono: *"913 todos já foram, vamos ao jellyfin, todos os videos já
+estão ok?"*.
+
+**Medido:**
+- `od-jellyfin` Up 4 dias (`healthy`), HTTP 200 em `:8096`, mas
+  `IsStartupWizardCompleted=false` e sem bibliotecas — falta o dono rodar o
+  wizard e definir as bibliotecas.
+- Vídeos: **1245 prontos** (`data/migracao_temp/state.json`); a unidade
+  `od-migracao-temp` foi encerrada pelo boot de 27/12 03:26 e deixou **150
+  pendentes** (149 reencode = 31 G + 1 remux). Em `/home/alex/Midia`:
+  1763 `.mkv` + 29 `.mp4` (570 Filmes, 770 Series, 200 Documentarios,
+  211 Clipes, 27 Nicoly, 9 Alex, 5 Shows).
+- 1 origem corrompida: `Clipes/Clipes/Internacionais/Rihanna ft. Calvin
+  Harris - We Found Love.mp4` (139 KB, header 275,4 s, h264 inválido).
+
+**Feito:** retomada a unidade transiente `od-migracao-temp` às 03h45
+(mesmo comando, Nice=10, I/O idle, ritmo de 30 min no reencode); dry-run
+03h43: 150 pendentes (feitos 1245), 99 G livres para 31 G. Reencode rodando
+(PID 1490281) — termina em ~3–4 dias.
+
+**Proposta de bibliotecas (decisão do dono):** Filmes (`/media/midia/Filmes`),
+Séries (`/media/midia/Series`), Documentários (`/media/midia/Documentarios`),
+Shows (`/media/midia/Shows`), Clipes (`/media/midia/Clipes`), Infantil
+(Nicoly) (`/media/midia/Nicoly`), Pessoal (Alex) (`/media/midia/Alex`).
+
+**Registro:** `docs/CHANGELOG.md` (136ª, sem bump), `docs/PENDENCIAS.md`
+(nº 8), `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
+(`jellyfin_migracao_temp_retomada_2026_12_31`), `iniciar/ATRIBUICOES.md`,
+esta transcrição, `txt.txt`, Telegram.

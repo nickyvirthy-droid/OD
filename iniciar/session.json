@@ -1,4 +1,14 @@
 {
+  "jellyfin_migracao_temp_retomada_2026_12_31": {
+    "updated_at": "2026-12-31T03:55-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: '913 todos já foram, vamos ao jellyfin, todos os videos já estão ok?'.",
+    "medido": "Jellyfin od-jellyfin Up 4 dias healthy, HTTP 200 em :8096; IsStartupWizardCompleted=false, sem bibliotecas (falta wizard + bibliotecas, decisão do dono). Videos: 1245 prontos (state.json); a unidade od-migracao-temp foi encerrada pelo boot de 27/12 03:26 e deixou 150 pendentes (149 reencode = 31 G + 1 remux). Em /home/alex/Midia: 1763 mkv + 29 mp4 (570 Filmes, 770 Series, 200 Documentarios, 211 Clipes, 27 Nicoly, 9 Alex, 5 Shows).",
+    "feito": "Retomada a unidade transiente od-migracao-temp as 03h45 (systemd-run --user --collect, Nice=10, I/O idle; mover && remux && reencode; ritmo de 30 min no reencode). Dry-run 03h43: 150 pendentes (feitos 1245), 99 G livres para 31 G. Reencode rodando (PID 1490281).",
+    "achado": "1 origem corrompida: Clipes/Clipes/Internacionais/Rihanna ft. Calvin Harris - We Found Love.mp4 (139 KB, header 275,4 s, ffmpeg Invalid NAL unit size); o remux recusou por duracao divergente e preservou a origem; nao bloqueia o reencode.",
+    "proposta_bibliotecas": "Filmes (/media/midia/Filmes), Series (/media/midia/Series), Documentarios (/media/midia/Documentarios), Shows (/media/midia/Shows), Clipes (/media/midia/Clipes), Infantil Nicoly (/media/midia/Nicoly), Pessoal Alex (/media/midia/Alex) - decisao do dono.",
+    "proximo": "Dono aprovar as bibliotecas e rodar o wizard em http://192.168.0.205:8096; reencode termina em ~3-4 dias (ritmo de 30 min entre arquivos)."
+  },
   "fechamento_item_radio_curadoria_2026_12_31": {
     "updated_at": "2026-12-31T04:10-03:00",
     "autor": "Freebuff (Buffy)",

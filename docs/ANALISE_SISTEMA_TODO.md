@@ -2719,6 +2719,13 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       unidade transiente `od-migracao-temp` rodando desde 05:05:39 (PID
       2215640, fase mover), estado em `data/migracao_temp/`. Fontes viram
       `.migrado`; `--apagar-fontes` só com ordem do dono.
+      **[~] 31/12/2026 — medido: a migração parou no boot de 27/12 03:26
+      (unidade transiente encerrada); 1245 prontos, 150 pendentes (149
+      reencode = 31 G + 1 remux). Retomada às 03h45 com a mesma unidade
+      (PID 1490281, ritmo de 30 min); o remux pendente falhou por origem
+      corrompida (`Clipes/Clipes/Internacionais/Rihanna ft. Calvin Harris -
+      We Found Love.mp4`, 139 KB, header 275,4 s, h264 inválido) e não
+      bloqueia o resto.**
       **[~] Serviço instalado (24/12, ordem do dono *"apenas instale o
       jelly"*):** `od-jellyfin` no ar pelo `docker/tools-compose.yaml`
       (imagem pinada `jellyfin/jellyfin:12.4` — versão 12.4.0 medida no
