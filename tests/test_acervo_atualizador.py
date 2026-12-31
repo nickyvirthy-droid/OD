@@ -255,9 +255,18 @@ class TestRotas:
                                  "chave-dono", {})
         assert status == 409 and dados["error"] == "ja_em_execucao"
 
-    def test_painel_tem_o_botao(self) -> None:
+    def test_pagina_curadoria_tem_o_botao(self) -> None:
+        """31/12/2026 (135ª): o botão do atualizador saiu do /admin (antiga
+        seção "Rádio — acervo e cantores") e vive na página
+        /radio-curadoria, mesclado com a curadoria."""
+        from pathlib import Path
+
         from integrations.api.server import _ADMIN_PAGE_HTML
 
-        assert 'id="acervo-atualizar"' in _ADMIN_PAGE_HTML
-        assert 'id="acervo-estado"' in _ADMIN_PAGE_HTML
-        assert "acervoDisparar" in _ADMIN_PAGE_HTML
+        assert 'id="acervo-atualizar"' not in _ADMIN_PAGE_HTML
+        raiz = Path(__file__).resolve().parents[1]
+        html = (raiz / "site_admin" / "radio-curadoria.html").read_text(
+            encoding="utf-8")
+        assert 'id="crAcervoAtualizar"' in html
+        assert 'id="crAcervoEstado"' in html
+        assert "acervoDisparar" in html

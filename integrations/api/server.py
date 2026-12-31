@@ -234,6 +234,10 @@ AUTH_EXEMPT_PATHS = frozenset(
      # há header (a página /radio-pro opera por cookie).
      "/api/radio/musicas", "/api/radio/musicas/excluir",
      "/api/radio/musicas/curiosidade",
+     # Cantores indesejados (31/12/2026, 135ª): mesma régua — a página
+     # /radio-curadoria (cookie od_sessao) chama a lista; o gate (sessão do
+     # dono + papel admin) é do handler (_exige_admin_do_acervo).
+     "/api/radio/cantores",
      "/api/radio/musicas/bloqueadas", "/api/radio/musicas/excecoes",
      "/api/radio/musicas/decisao",
      # Pré-escuta da quarentena (28/11): mesma régua — gate no handler e o
@@ -509,10 +513,13 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     ("POST", "/api/radio/pro/pedido", "api_radio_pro_pedido", False),
     # Cantores indesejados (ordem do dono, 05/11): a lista mora em
     # data/cantores_indesejados.txt (editável à mão) e o dono também pode
-    # incluir/tirar pela API. Só admin — é curadoria do acervo.
-    ("GET", "/api/radio/cantores", "api_radio_cantores", True),
-    ("POST", "/api/radio/cantores", "api_radio_cantores_add", True),
-    ("DELETE", "/api/radio/cantores", "api_radio_cantores_remove", True),
+    # incluir/tirar pela API. Só admin — é curadoria do acervo. auth=False
+    # de propósito (31/12/2026, 135ª): a página /radio-curadoria opera por
+    # cookie od_sessao; o gate é do handler (_exige_admin_do_acervo), como
+    # no resto da curadoria. Todas em AUTH_EXEMPT_PATHS pelo mesmo motivo.
+    ("GET", "/api/radio/cantores", "api_radio_cantores", False),
+    ("POST", "/api/radio/cantores", "api_radio_cantores_add", False),
+    ("DELETE", "/api/radio/cantores", "api_radio_cantores_remove", False),
     # Curadoria do acervo (pedidos 2 e 3 do txt.txt, 17/11): excluir a
     # música que o dono não gosta, bloquear a faixa para não voltar e
     # liberar músicas escolhidas de cantores indesejados. auth=False de
@@ -1803,107 +1810,6 @@ _ADMIN_PAGE_HTML = """<!doctype html>
       <span class="muted msg" id="lim-msg"></span>
     </div>
     <pre id="lim-lista" style="display:none;max-height:220px;overflow:auto">—</pre>
-  </section>
-
-  <section>
-    <h2>Rádio — acervo e cantores</h2>
-    <p class="muted" style="font-size:0.8rem;margin-bottom:8px">
-      Curadoria do acervo (ordem do dono, 17/11): <b>excluir</b> a música que
-      você não gosta (sai do disco, do banco e das playlists, e não volta em
-      pedido futuro) e <b>liberar</b> uma música específica de um cantor da
-      lista de indesejados — a lista negra é por música
-      (<code>data/musicas_bloqueadas.txt</code>) e a exceção também
-      (<code>data/cantores_excecoes.txt</code>). Tudo funciona igual na
-      <a href="/radio-pro">área do ouvinte</a>, que também é sua.
-    </p>
-
-    <h3 style="font-size:0.95rem;margin-bottom:6px">Músicas do acervo</h3>
-    <div class="row">
-      <input id="mus-busca" placeholder="Buscar por artista ou música" style="flex:1;min-width:200px">
-      <button id="mus-buscar">🔎 Buscar</button>
-      <button id="mus-refresh">↻ Carregar</button>
-      <span class="muted msg" id="mus-msg"></span>
-    </div>
-    <div id="mus-lista" style="margin-top:10px;max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:8px;padding:8px">— carregando… —</div>
-
-    <div style="display:flex;gap:22px;flex-wrap:wrap;margin-top:14px">
-      <div style="flex:1;min-width:280px">
-        <h3 style="font-size:0.95rem;margin-bottom:6px">Músicas bloqueadas</h3>
-        <p class="muted" style="font-size:0.78rem;margin-bottom:6px">
-          Não voltam ao acervo nem por pedido de link.
-        </p>
-        <div class="row">
-          <input id="blq-artista" placeholder="Artista" style="width:132px">
-          <input id="blq-titulo" placeholder="Título" style="width:132px">
-          <button id="blq-add" style="border-color:var(--accent);color:var(--accent)">＋ Bloquear</button>
-        </div>
-        <div id="blq-lista" style="margin-top:8px">— carregando… —</div>
-      </div>
-      <div style="flex:1;min-width:280px">
-        <h3 style="font-size:0.95rem;margin-bottom:6px">Exceções (cantor bloqueado)</h3>
-        <p class="muted" style="font-size:0.78rem;margin-bottom:6px">
-          O cantor continua bloqueado, mas ESTA música fica no acervo.
-        </p>
-        <div class="row">
-          <input id="exc-artista" placeholder="Artista" style="width:132px">
-          <input id="exc-titulo" placeholder="Título" style="width:132px">
-          <button id="exc-add" style="border-color:var(--accent);color:var(--accent)">＋ Liberar</button>
-        </div>
-        <div id="exc-lista" style="margin-top:8px">— carregando… —</div>
-      </div>
-    </div>
-
-    <h3 style="font-size:0.95rem;margin:18px 0 6px">Decisões pendentes (24 h)</h3>
-    <p class="muted" style="font-size:0.8rem;margin-bottom:8px">
-      Faixa de cantor ou música bloqueada que tocou para o ouvinte e está
-      esperando você: <b>permitir</b> mantém no acervo (vira exceção) e
-      <b>sem decisão em 24 h</b> ela é apagada automaticamente.
-    </p>
-    <div id="dec-lista" style="margin-top:6px">— nenhuma pendente —</div>
-
-    <h3 style="font-size:0.95rem;margin:18px 0 6px">Cantores indesejados</h3>
-    <p class="muted" style="font-size:0.8rem;margin-bottom:8px">
-      Lista do dono (fila A2, 05/11): se um ouvinte pedir música de um
-      artista daqui, ela <b>toca uma vez</b> para ele e depois sai do acervo
-      (arquivo, banco e playlists) — a não ser que a música esteja nas
-      exceções acima. A mesma lista mora em
-      <code>data/cantores_indesejados.txt</code> — dá para editar à mão; aqui
-      é o atalho, inclusive do celular.
-    </p>
-    <div class="row">
-      <input id="cantor-nome" placeholder="Nome do cantor (ex.: Annita)" style="width:230px">
-      <button id="cantor-add" style="border-color:var(--accent);color:var(--accent)">＋ Incluir</button>
-      <button id="cantor-refresh">↻ Carregar</button>
-      <span class="muted msg" id="cantor-msg"></span>
-    </div>
-    <div id="cantor-lista" style="margin-top:10px">— carregando… —</div>
-    <details style="margin-top:8px">
-      <summary>Marcadas para apagar depois de tocar</summary>
-      <table style="margin-top:6px">
-        <thead><tr><th>Artista</th><th>Título</th><th>Marcada em</th></tr></thead>
-        <tbody id="cantor-pendentes"><tr><td colspan="3" class="muted">— nenhuma —</td></tr></tbody>
-      </table>
-    </details>
-    <details style="margin-top:8px">
-      <summary>Arquivo como está (data/cantores_indesejados.txt)</summary>
-      <pre id="cantor-arquivo" style="max-height:200px;overflow:auto">—</pre>
-    </details>
-
-    <h3 style="font-size:0.95rem;margin:18px 0 6px">Atualizador do acervo</h3>
-    <p class="muted" style="font-size:0.8rem;margin-bottom:8px">
-      Fecha o ciclo das faixas que entraram pela quarentena:
-      <b>enriquece</b> o que falta (curiosidade, pronúncia, ano e gênero via
-      Gemini), <b>reclassifica</b> pelo TCON (tira de <code>Outros/</code>),
-      <b>reindexa</b> banco e playlists na estação e <b>aquece as letras</b>.
-      Roda em segundo plano — pode fechar a página. Não apaga nem move música
-      para fora do acervo; só troca de pasta dentro dele.
-    </p>
-    <div class="row">
-      <button id="acervo-atualizar" style="border-color:var(--accent);color:var(--accent)">▶ Atualizar acervo</button>
-      <button id="acervo-refresh">↻ Estado</button>
-      <span class="muted msg" id="acervo-msg"></span>
-    </div>
-    <div id="acervo-estado" style="margin-top:8px">— carregando… —</div>
   </section>
 
   <section>
@@ -4327,419 +4233,6 @@ async function frDelete(id) {
   } catch (e) { frSetMsg("Falha: " + e.message, "err"); }
 }
 
-// --- Rádio: cantores indesejados (fila A2, 09/11) ---------------------
-// A lista é um arquivo (data/cantores_indesejados.txt) e a API já existia
-// desde 05/11 — esta seção é só o atalho do painel. Nomes NUNCA vão para
-// atributo HTML: o índice é a chave das ações (nome com aspas não quebra).
-let cantoresAtuais = [];
-
-function cantorSetMsg(t, cls) {
-  const el = document.getElementById("cantor-msg");
-  el.textContent = t;
-  el.className = "muted msg " + (cls || "");
-}
-
-function cantorPintar(data) {
-  cantoresAtuais = data.cantores || [];
-  const lista = cantoresAtuais.length
-    ? cantoresAtuais.map((n, i) =>
-        '<span class="pill" style="margin:0 6px 6px 0">' + esc(n) +
-        ' <button class="cantor-del" data-i="' + i +
-        '" title="Tirar da lista">✕</button></span>').join("")
-    : '<span class="muted">— lista vazia —</span>';
-  document.getElementById("cantor-lista").innerHTML = lista;
-  document.querySelectorAll(".cantor-del").forEach(b => {
-    b.onclick = () => cantorRemove(cantoresAtuais[Number(b.getAttribute("data-i"))]);
-  });
-  const pend = data.apagar_depois || [];
-  document.getElementById("cantor-pendentes").innerHTML = pend.length
-    ? pend.map(p => "<tr><td>" + esc(p.artista) + "</td><td>" + esc(p.titulo) +
-        "</td><td>" + esc(p.criado_em || "—") + "</td></tr>").join("")
-    : '<tr><td colspan="3" class="muted">— nenhuma —</td></tr>';
-  document.getElementById("cantor-arquivo").textContent = data.conteudo || "—";
-}
-
-async function cantoresLoad() {
-  try {
-    const resp = await fetch("/api/radio/cantores", { headers: authHeaders() });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) { cantorSetMsg(data.error || "Erro HTTP " + resp.status, "err"); return; }
-    cantorPintar(data);
-  } catch (e) { cantorSetMsg("Falha ao carregar: " + e.message, "err"); }
-}
-
-async function cantorAdd() {
-  const campo = document.getElementById("cantor-nome");
-  const nome = (campo.value || "").trim();
-  if (!nome) { cantorSetMsg("Escreva o nome do cantor.", "err"); return; }
-  try {
-    const resp = await fetch("/api/radio/cantores", {
-      method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ nome: nome })
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) { cantorSetMsg(data.error || "Erro HTTP " + resp.status, "err"); return; }
-    campo.value = "";
-    await cantoresLoad();
-    cantorSetMsg(data.novo ? "＋ " + nome + " incluído." : nome + " já estava na lista.", "ok");
-  } catch (e) { cantorSetMsg("Falha ao incluir: " + e.message, "err"); }
-}
-
-async function cantorRemove(nome) {
-  if (!nome) return;
-  if (!window.confirm("Tirar " + nome + " da lista?")) return;
-  try {
-    const resp = await fetch("/api/radio/cantores", {
-      method: "DELETE", headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ nome: nome })
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) { cantorSetMsg(data.error || "Erro HTTP " + resp.status, "err"); return; }
-    await cantoresLoad();
-    cantorSetMsg("✕ " + nome + " removido.", "ok");
-  } catch (e) { cantorSetMsg("Falha ao remover: " + e.message, "err"); }
-}
-
-document.getElementById("cantor-add").onclick = cantorAdd;
-document.getElementById("cantor-refresh").onclick = cantoresLoad;
-document.getElementById("cantor-nome").addEventListener("keydown", e => { if (e.key === "Enter") cantorAdd(); });
-
-// --- Rádio: curadoria do acervo (pedidos 2 e 3 do txt.txt, 17/11) -----
-// Excluir música (disco + banco + playlists, opcionalmente bloqueando) e
-// liberar uma faixa de cantor bloqueado. O gate é o do servidor (dono);
-// nomes nunca vão para atributo HTML — o índice é a chave das ações.
-let musicasAtuais = [];
-let bloqueadasAtuais = [];
-let excecoesAtuais = [];
-
-function musSetMsg(t, cls) {
-  const el = document.getElementById("mus-msg");
-  el.textContent = t;
-  el.className = "muted msg " + (cls || "");
-}
-
-function musPintarListas(data) {
-  bloqueadasAtuais = data.bloqueadas || [];
-  excecoesAtuais = data.excecoes || [];
-  const pilulas = (itens, classe, titulo) => itens.length
-    ? itens.map((p, i) =>
-        '<span class="pill" style="margin:0 6px 6px 0">' + esc(p.artista) +
-        " — " + esc(p.titulo) + ' <button class="' + classe + '" data-i="' + i +
-        '" title="' + titulo + '">✕</button></span>').join("")
-    : '<span class="muted">— nenhuma —</span>';
-  document.getElementById("blq-lista").innerHTML =
-    pilulas(bloqueadasAtuais, "blq-del", "Desbloquear");
-  document.getElementById("exc-lista").innerHTML =
-    pilulas(excecoesAtuais, "exc-del", "Tirar a exceção");
-  document.querySelectorAll(".blq-del").forEach(b => {
-    b.onclick = () => blqRemove(bloqueadasAtuais[Number(b.getAttribute("data-i"))]);
-  });
-  document.querySelectorAll(".exc-del").forEach(b => {
-    b.onclick = () => excRemove(excecoesAtuais[Number(b.getAttribute("data-i"))]);
-  });
-  decPintar(data);
-}
-
-function decRestante(seg) {
-  if (seg === null || seg === undefined) return "sem prazo";
-  if (seg <= 0) return "vencida";
-  const h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60);
-  return h + "h " + m + "min";
-}
-
-function decPintar(data) {
-  const box = document.getElementById("dec-lista");
-  if (!box) return;
-  const itens = (data && data.decisoes) || [];
-  if (!itens.length) {
-    box.innerHTML = '<span class="muted">— nenhuma pendente —</span>';
-    return;
-  }
-  box.innerHTML = itens.map((i, n) =>
-    '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;' +
-    'border-bottom:1px solid var(--border)">' +
-    '<span style="flex:1;font-size:0.85rem"><b>' + esc(i.artista || "?") +
-    " — " + esc(i.titulo || "?") + '</b><br>' +
-    '<span class="muted" style="font-size:0.76rem">' +
-    (i.motivo === "musica" ? "música bloqueada" : "cantor bloqueado") +
-    (i.usuario ? " · pedido de @" + esc(i.usuario) : "") +
-    " · apaga em " + esc(decRestante(i.segundos_restantes)) +
-    '</span></span>' +
-    '<button data-d="' + n + '" data-p="1" style="border-color:var(--accent);' +
-    'color:var(--accent);white-space:nowrap">✓ Permitir</button>' +
-    '<button data-d="' + n + '" data-p="0" style="white-space:nowrap">✕ Apagar já</button>' +
-    '</div>').join("");
-  box.querySelectorAll("button").forEach(b => {
-    b.onclick = () => decDecidir(itens[Number(b.getAttribute("data-d"))],
-                                 b.getAttribute("data-p") === "1");
-  });
-}
-
-async function decDecidir(item, permitir) {
-  if (!item) return;
-  const nome = (item.artista ? item.artista + " — " : "") + (item.titulo || "");
-  if (!permitir && !window.confirm("APAGAR JÁ " + nome + "?\\n\\n" +
-      "Sai do disco, do acervo.db e das playlists agora, sem esperar as 24 h. " +
-      "Pode ser baixada de novo num pedido futuro se você quiser.")) return;
-  try {
-    const resp = await fetch("/api/radio/musicas/decisao", {
-      method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ artista: item.artista, titulo: item.titulo,
-                             permitir: permitir })
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      musSetMsg(data.motivo === "ja_decidida"
-        ? "Essa faixa já foi decidida."
-        : (data.motivo || data.error || "Erro HTTP " + resp.status), "err");
-      await musCarregar();
-      return;
-    }
-    musPintarListas(data);
-    await musCarregar();
-    musSetMsg(permitir ? "✓ " + nome + " permitida — fica no acervo."
-                       : "✕ " + nome + " apagada.", "ok");
-  } catch (e) { musSetMsg("Falha: " + e.message, "err"); }
-}
-
-function musPintar(data) {
-  musicasAtuais = data.musicas || [];
-  const alvo = document.getElementById("mus-lista");
-  if (!musicasAtuais.length) {
-    alvo.innerHTML = '<span class="muted">— nenhuma música encontrada —</span>';
-  } else {
-    alvo.innerHTML = musicasAtuais.map((m, i) => {
-      const selo = m.bloqueada
-        ? ' <span class="pill" style="border-color:#FF0000;color:#FF0000">bloqueada</span>'
-        : (m.artista_bloqueado
-          ? ' <span class="pill" style="border-color:#FF0000;color:#FF0000">cantor bloqueado</span>'
-          : "");
-      return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;' +
-        'padding:4px 0;border-bottom:1px solid var(--border)">' +
-        '<span style="font-size:0.85rem">' + esc(m.artista || "?") + " — " +
-        esc(m.titulo || "?") + selo +
-        ' <span class="muted" style="font-size:0.75rem">' + esc(m.genero || "") + '</span></span>' +
-        '<button class="mus-del" data-i="' + i + '" style="white-space:nowrap">🚫 Excluir</button>' +
-        '</div>';
-    }).join("");
-  }
-  document.querySelectorAll(".mus-del").forEach(b => {
-    b.onclick = () => musExcluir(musicasAtuais[Number(b.getAttribute("data-i"))]);
-  });
-  musPintarListas(data);
-}
-
-async function musCarregar(termo) {
-  const q = termo === undefined
-    ? ((document.getElementById("mus-busca") || {}).value || "").trim()
-    : termo;
-  try {
-    const resp = await fetch("/api/radio/musicas" +
-      (q ? "?q=" + encodeURIComponent(q) : ""), { headers: authHeaders() });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      musSetMsg(data.error === "acesso_negado"
-        ? "Só o dono pode ver a curadoria do acervo."
-        : (data.error || "Erro HTTP " + resp.status), "err");
-      return;
-    }
-    musPintar(data);
-    musSetMsg(musicasAtuais.length + " música(s).", "");
-  } catch (e) { musSetMsg("Falha ao carregar: " + e.message, "err"); }
-}
-
-async function musExcluir(m) {
-  if (!m || !m.caminho) return;
-  const nome = (m.artista ? m.artista + " — " : "") + (m.titulo || "");
-  if (!window.confirm("EXCLUIR " + nome + " do acervo?\\n\\n" +
-      "Sai do disco, do acervo.db e das playlists. NÃO bloqueia: se alguém " +
-      "pedir de novo, ela pode ser baixada outra vez (útil quando você " +
-      "apaga só para baixar uma versão melhor). Para impedir de voltar, use " +
-      "'＋ Bloquear' abaixo.")) return;
-  try {
-    const resp = await fetch("/api/radio/musicas/excluir", {
-      method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ caminho: m.caminho, bloquear: false })
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      musSetMsg(data.motivo || data.error || "Erro HTTP " + resp.status, "err");
-      return;
-    }
-    musPintar(data.musicas ? data : { musicas: musicasAtuais, bloqueadas: data.bloqueadas, excecoes: data.excecoes });
-    await musCarregar();
-    musSetMsg("✕ " + nome + " excluída" +
-      (data.bloqueada ? " e bloqueada" : "") +
-      (data.sync ? " (AzuraCast sincronizado)." : " (sync do AzuraCast falhou)."),
-      data.sync ? "ok" : "err");
-  } catch (e) { musSetMsg("Falha ao excluir: " + e.message, "err"); }
-}
-
-async function musPar(rota, metodo, artista, titulo, campoArt, campoTit) {
-  const a = (document.getElementById(campoArt).value || "").trim();
-  const t = (document.getElementById(campoTit).value || "").trim();
-  if (!a || !t) { musSetMsg("Preencha artista e título.", "err"); return null; }
-  try {
-    const resp = await fetch(rota, {
-      method: metodo, headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ artista: a, titulo: t })
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      musSetMsg(data.error === "nao_estava_na_lista"
-        ? "Essa música não estava na lista."
-        : (data.error || "Erro HTTP " + resp.status), "err");
-      return null;
-    }
-    document.getElementById(campoArt).value = "";
-    document.getElementById(campoTit).value = "";
-    musPintarListas(data);
-    musCarregar();
-    return data;
-  } catch (e) { musSetMsg("Falha: " + e.message, "err"); return null; }
-}
-
-async function blqAdd() {
-  const d = await musPar("/api/radio/musicas/bloqueadas", "POST", null, null,
-    "blq-artista", "blq-titulo");
-  if (d) musSetMsg(d.novo ? "＋ música bloqueada." : "Essa música já estava bloqueada.", "ok");
-}
-
-async function blqRemove(p) {
-  if (!p) return;
-  try {
-    const resp = await fetch("/api/radio/musicas/bloqueadas", {
-      method: "DELETE", headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ artista: p.artista, titulo: p.titulo })
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) { musSetMsg(data.error || "Erro HTTP " + resp.status, "err"); return; }
-    musPintarListas(data);
-    musCarregar();
-    musSetMsg("✕ " + p.titulo + " desbloqueada.", "ok");
-  } catch (e) { musSetMsg("Falha: " + e.message, "err"); }
-}
-
-async function excAdd() {
-  const d = await musPar("/api/radio/musicas/excecoes", "POST", null, null,
-    "exc-artista", "exc-titulo");
-  if (d) musSetMsg(d.novo ? "＋ exceção criada — a música fica no acervo."
-                          : "Essa exceção já existia.", "ok");
-}
-
-async function excRemove(p) {
-  if (!p) return;
-  try {
-    const resp = await fetch("/api/radio/musicas/excecoes", {
-      method: "DELETE", headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ artista: p.artista, titulo: p.titulo })
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) { musSetMsg(data.error || "Erro HTTP " + resp.status, "err"); return; }
-    musPintarListas(data);
-    musCarregar();
-    musSetMsg("✕ exceção de " + p.titulo + " removida.", "ok");
-  } catch (e) { musSetMsg("Falha: " + e.message, "err"); }
-}
-
-document.getElementById("mus-buscar").onclick = () => musCarregar();
-document.getElementById("mus-refresh").onclick = () => musCarregar("");
-document.getElementById("mus-busca").addEventListener("keydown", e => { if (e.key === "Enter") musCarregar(); });
-document.getElementById("blq-add").onclick = blqAdd;
-document.getElementById("exc-add").onclick = excAdd;
-
-// Atualizador do acervo (ordem do dono, 30/11): dispara o ciclo do painel e
-// mostra o resultado do último. O ciclo roda em processo separado, então o
-// estado é consultado de novo enquanto `ativo` for true.
-let acervoTimer = null;
-
-function acervoSetMsg(texto, classe) {
-  const el = document.getElementById("acervo-msg");
-  if (!el) return;
-  el.textContent = texto || "";
-  el.className = "muted msg" + (classe ? " " + classe : "");
-}
-
-function acervoPintar(d) {
-  const alvo = document.getElementById("acervo-estado");
-  if (!alvo) return;
-  const linhas = [];
-  if (d.ativo) {
-    linhas.push('<b>rodando</b> desde ' + esc(d.iniciado_em || "?") +
-      ' (PID ' + esc(String(d.pid || "?")) + ", limite " +
-      esc(String(d.limite || "?")) + " faixas" +
-      (d.letras ? " + letras" : "") + ")…");
-  } else if (d.terminado_em) {
-    linhas.push('<b>último ciclo:</b> ' + esc(d.terminado_em) +
-      (d.erro ? ' — <span style="color:#FF0000">' + esc(d.erro) + "</span>" : ""));
-    const r = d.resultado || {};
-    const enr = r.enriquecer || {};
-    const cls = r.classificar || {};
-    if (enr.pendentes_antes !== undefined) {
-      linhas.push("enriquecidas " + esc(String(enr.enriquecidas || 0)) +
-        " de " + esc(String(enr.pendentes_antes)) + " pendente(s)" +
-        (enr.gemini ? " (Gemini)" : " (fallback sem Gemini)") +
-        (enr.restantes ? " · restam " + esc(String(enr.restantes)) : ""));
-    }
-    if (cls.movidas !== undefined) {
-      linhas.push("reclassificadas " + esc(String(cls.movidas)) +
-        " de " + esc(String(cls.total || 0)) + " faixa(s)");
-    }
-    if (r.sync !== undefined) linhas.push("sync da estação: " + (r.sync ? "ok" : "falhou"));
-    if (r.letras) {
-      linhas.push("letras: " + esc(String(r.letras.achadas || 0)) + " achada(s) de " +
-        esc(String(r.letras.tentadas || 0)) + " tentada(s)");
-    }
-    if (!r.enriquecer && !r.classificar) {
-      linhas.push('<span class="muted">sem resultado gravado</span>');
-    }
-  } else {
-    linhas.push('<span class="muted">nenhum ciclo rodou ainda neste servidor.</span>');
-  }
-  alvo.innerHTML = linhas.map(l => '<div style="font-size:0.85rem;margin:2px 0">' + l + "</div>").join("");
-}
-
-async function acervoEstado() {
-  try {
-    const resp = await fetch("/api/radio/acervo/atualizar", { headers: authHeaders() });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      acervoSetMsg(data.error === "acesso_negado"
-        ? "Só o dono pode rodar o atualizador."
-        : (data.error || "Erro HTTP " + resp.status), "err");
-      return null;
-    }
-    acervoPintar(data);
-    if (acervoTimer) { clearTimeout(acervoTimer); acervoTimer = null; }
-    if (data.ativo) acervoTimer = setTimeout(acervoEstado, 5000);
-    return data;
-  } catch (e) { acervoSetMsg("Falha ao consultar: " + e.message, "err"); return null; }
-}
-
-async function acervoDisparar() {
-  try {
-    const resp = await fetch("/api/radio/acervo/atualizar", {
-      method: "POST", headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({})
-    });
-    const data = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      acervoSetMsg(data.error === "ja_em_execucao"
-        ? "Já existe um ciclo rodando — acompanhe abaixo."
-        : (data.error || "Erro HTTP " + resp.status), "err");
-    } else {
-      acervoSetMsg("▶ ciclo iniciado (PID " + (data.pid || "?") +
-        ") — pode fechar a página, o servidor termina sozinho.", "ok");
-    }
-    acervoPintar(data.ativo === undefined ? {} : data);
-    acervoEstado();
-  } catch (e) { acervoSetMsg("Falha ao disparar: " + e.message, "err"); }
-}
-
-document.getElementById("acervo-atualizar").onclick = acervoDisparar;
-document.getElementById("acervo-refresh").onclick = () => acervoEstado();
-acervoEstado();
-
 // Ferramentas estacionadas (pedido do dono, 30/11): religar é `compose
 // start` (segundos, nada apagado — ver core/nomad_tools.py). O estado vem
 // do container, não só da sonda: uma ferramenta respondendo mal não vira
@@ -4885,7 +4378,7 @@ async function iaLoad() {
   } catch (e) { resumo.textContent = "falha: " + e.message; }
 }
 
-const carregarTudo = () => { loadSystem(); loadUsers(); sessaoStatus(); caixaLoad(); ideiasLoad(); limLoad(); vigiaLoad(); cantoresLoad(); musCarregar(""); regLoad(); colLoad(); dlLoad(); tqLoad(); auLoad(); frLoad(); linkGoogle(); iaLoad(); soLoad(); cmpLoad(); };
+const carregarTudo = () => { loadSystem(); loadUsers(); sessaoStatus(); caixaLoad(); ideiasLoad(); limLoad(); vigiaLoad(); regLoad(); colLoad(); dlLoad(); tqLoad(); auLoad(); frLoad(); linkGoogle(); iaLoad(); soLoad(); cmpLoad(); };
 document.getElementById("btn-refresh").onclick = carregarTudo;
 document.getElementById("reg-add").onclick = regAdd;
 document.getElementById("reg-refresh").onclick = regLoad;
@@ -4922,9 +4415,9 @@ setInterval(async () => {
 # ---------------------------------------------------------------------------
 # /admin dividido em páginas (30/12/2026 — ordem do dono: *"quero a pagina
 # admin. divida as secoes em paginas"*). A fonte única continua sendo o
-# _ADMIN_PAGE_HTML: o parser fatia as 18 <section> uma vez (cache) e o
+# _ADMIN_PAGE_HTML: o parser fatia as 17 <section> uma vez (cache) e o
 # handler monta:
-#   GET /admin                -> ÍNDICE (herói + KPIs + menu das 18 seções)
+#   GET /admin                -> ÍNDICE (herói + KPIs + menu das 17 seções)
 #   GET /admin/secao/<slug>   -> índice + só a seção pedida visível
 # As demais seções continuam no DOM com o atributo `hidden`: o JS único do
 # /admin liga os ids de TODAS elas no fim do script (getElementById sem
@@ -4939,7 +4432,6 @@ _ADMIN_SECOES: tuple[tuple[str, str, str], ...] = (
     ("ideias", "Ideias (txt.txt)", "Ideias (txt.txt)"),
     ("desenvolvimento", "Canal de desenvolvimento", "Canal de desenvolvimento"),
     ("limitacoes", "Limitações", "Limitações (registro automático)"),
-    ("radio", "Rádio — acervo e cantores", "Rádio — acervo e cantores"),
     ("contas", "Contas", "Contas"),
     ("baldes", "Baldes sem conta", "Baldes sem conta"),
     ("registro", "Registro Mestre", "Registro Mestre"),
@@ -4957,7 +4449,7 @@ _ADMIN_PAGINAS: Optional[dict[str, Any]] = None
 
 
 def _admin_menu_html(ativo: Optional[str]) -> str:
-    """Menu das 18 seções (30/12): links /admin/secao/<slug>; o ativo
+    """Menu das 17 seções (30/12): links /admin/secao/<slug>; o ativo
     ganha a classe `ativo` (cor do tema, sem style inline)."""
     itens = [
         '<a href="/admin"%s>Índice</a>'
@@ -4972,7 +4464,7 @@ def _admin_menu_html(ativo: Optional[str]) -> str:
 
 def _admin_paginas() -> Optional[dict[str, Any]]:
     """Fatia o _ADMIN_PAGE_HTML UMA vez (cache): cabeça (até `<main>`),
-    topo (herói + KPIs), as 18 `<section>` e o rodapé (`</main>` + script).
+    topo (herói + KPIs), as 17 `<section>` e o rodapé (`</main>` + script).
 
     Devolve None se o HTML não casar com _ADMIN_SECOES (contagem ou h2
     diferente) — aí o /admin cai no HTML inteiro de antes, sem risco.
@@ -7120,7 +6612,7 @@ class APIHandler(BaseHTTPRequestHandler):
         """Painel do DONO (papel admin): ÍNDICE das seções do admin.
 
         30/12/2026 (ordem do dono: *"quero a pagina admin. divida as secoes
-        em paginas"*): /admin mostra herói + KPIs + menu das 18 seções;
+        em paginas"*): /admin mostra herói + KPIs + menu das 17 seções;
         cada seção vive em /admin/secao/<slug> (admin_secao_html). As seções
         continuam todas no DOM (ocultas com `hidden`) porque o JS único
         liga os ids de todas — a URL escolhe qual aparece. O gate de dados
@@ -7137,7 +6629,16 @@ class APIHandler(BaseHTTPRequestHandler):
         """GET /admin/secao/<secao> — uma seção da página admin por vez (30/12).
 
         Slug desconhecido → 404 com link de volta ao índice (nunca 500).
+        O slug antigo `radio` ("Rádio — acervo e cantores") foi mesclado na
+        página /radio-curadoria (31/12/2026, ordem do dono) e redireciona
+        para lá — favorito/link antigo continua funcionando.
         """
+        if secao == "radio":
+            self.send_response(302)
+            self.send_header("Location", "/radio-curadoria")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         pagina = _admin_pagina_html(secao)
         if pagina is None:
             self._html(404, (
@@ -7636,7 +7137,8 @@ class APIHandler(BaseHTTPRequestHandler):
         dono (05/11): pedida uma música de artista da lista, ela toca uma
         vez para quem pediu e é apagada.
         """
-        self._require_admin()
+        if not self._exige_admin_do_acervo():
+            return
         from integrations import radio_cantores
 
         self._json(200, {
@@ -7653,7 +7155,8 @@ class APIHandler(BaseHTTPRequestHandler):
         Body: {"nome": "Annita"}. Idempotente: 200 com `novo=false`
         quando já estava na lista.
         """
-        self._require_admin()
+        if not self._exige_admin_do_acervo():
+            return
         from integrations import radio_cantores
 
         nome = str((self._read_json() or {}).get("nome") or "").strip()
@@ -7669,7 +7172,8 @@ class APIHandler(BaseHTTPRequestHandler):
 
         Body: {"nome": "Annita"}. 404 quando não estava na lista.
         """
-        self._require_admin()
+        if not self._exige_admin_do_acervo():
+            return
         from integrations import radio_cantores
 
         nome = str((self._read_json() or {}).get("nome") or "").strip()

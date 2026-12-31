@@ -30,3 +30,69 @@ e bibliotecas são do dono), nº 7 App; fim da fila: nº 5 WhatsApp, 18 Kaggle,
 
 **Registro:** `iniciar/session.json` (`retomada_2026_12_31`),
 `iniciar/ATRIBUICOES.md`, esta transcrição.
+
+## §2 — "Rádio — acervo e cantores" do /admin mesclada à página Curadoria (Freebuff/Buffy, 03h20)
+
+**Pedido:** *"certo, vamos para admin radio - acervo e cantores. essa pagina
+ deve ser mesclada com curadoria, são o mesmo assunto"*.
+
+### O que mudou
+
+- **Saiu do `/admin`:** a seção **Rádio — acervo e cantores** (18ª seção do
+  `_ADMIN_PAGE_HTML`), o JS dela (cantores, curadoria, acervo) e a entrada em
+  `_ADMIN_SECOES` — o `/admin` passou de 18 para **17 seções**.
+- **Entrou na página `/radio-curadoria`** (`site_admin/radio-curadoria.html`):
+  - **Cantores indesejados** (inline: `crCantorNome`, `crCantorAdd`,
+    `crCantorRefresh`, `crCantores`, `crCantorPendentes`, `crCantorArquivo`) —
+    incluir/remover, marcadas para apagar depois de tocar, arquivo cru.
+  - **Atualizador do acervo** (`crAcervoAtualizar`, `crAcervoRefresh`,
+    `crAcervoMsg`, `crAcervoEstado`) — ▶ Atualizar acervo, estado do último
+    ciclo, polling de 5 s enquanto ativo.
+  - Mesmos endpoints de antes (`/api/radio/cantores`,
+    `/api/radio/acervo/atualizar`). JS novo só com DOM
+    (`createElement`/`textContent`), sem `style=`/`.style.` (guarda do
+    `test_paginas_admin_sem_style_inline`); CSS novo no `od.css`:
+    `.cr-secao`, `.cr-input-largo`, `.cr-tabela`, `.cr-pre`,
+    `.cr-acervo-linha`. A curadoria (busca, excluir, bloqueadas, exceções,
+    decisões) e a quarentena já estavam na página desde 16/12.
+- **Link antigo:** `GET /admin/secao/radio` → **302** `/radio-curadoria`.
+- **Aviso do Telegram** (`integrations/radio_cantores.py`): "Permita em
+  /admin → Curadoria (/radio-curadoria)".
+
+### Erro encontrado e corrigido no mesmo turno (regra 25)
+
+1ª prova visual mostrou "Cantores indesejados" preso em "carregando…" e
+fetch de `/api/radio/cantores` → **401**: a rota era `auth=True` no dispatch
+(só `X-API-Key`/Bearer) e a página opera por cookie `od_sessao`. As 3 rotas
+passaram a `auth=False` + `AUTH_EXEMPT_PATHS` e o gate é do handler
+(`_exige_admin_do_acervo`), como o resto da curadoria; anônimo continua
+401 e conta comum 403 (testes de rotas atualizados: `cantores` em
+`public`, fora de `auth`).
+
+### Provas
+
+- `pytest tests/test_radio_curadoria.py tests/test_acervo_atualizador.py`
+  **71 passed**; `pytest tests/test_radio_cantores.py tests/test_radio_curadoria.py
+  tests/test_api.py` **345 passed** (263 no test_api); `pytest
+  tests/test_radio*.py` (6 arquivos) **367 passed**; `node --check` do JS
+  inline OK; `style=`/`.style.` ausentes.
+- Restart do `od-core` (PID 1454344, active, NRestarts=0): `/health` 200;
+  `/admin` com 17 links de seção e 0 "Rádio — acervo"; `/admin/secao/radio`
+  → 302 `/radio-curadoria`; `/admin/secao/contas` 200; `/radio-curadoria`
+  anônimo → 302 login; journal 0 erros.
+- Chrome CDP (sessão do dono emitida e apagada) em `/radio-curadoria`:
+  card visível, 6 títulos incluindo "Cantores indesejados" e "Atualizador
+  do acervo"; cantores pintados (`Annita ✕`); estado do acervo real
+  (último ciclo 30/11 11:07:33); `docScrollWidth == clientWidth`
+  (1345 == 1345); capturas `/tmp/curadoria_135.png` e
+  `/tmp/curadoria_135_blocos.png` conferidas.
+- Guardas: `test_admin_dividido_em_paginas_por_secao` (17 seções + 302 do
+  slug `radio`), `TestCantoresIndesejadosNaCuradoria` (página nova,
+  `textContent`, innerHTML só para limpar),
+  `test_curadoria_vive_so_na_pagina_propria`,
+  `test_pagina_curadoria_tem_o_botao`.
+
+**Registro:** `docs/CHANGELOG.md` (135ª, sem bump), `docs/PENDENCIAS.md`,
+`docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
+(`radio_acervo_cantores_mesclado_na_curadoria_2026_12_31`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

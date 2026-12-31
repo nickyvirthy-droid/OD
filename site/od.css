@@ -735,6 +735,14 @@ blockquote footer { margin-top: 12px; color: var(--muted); font-size: .8rem;
   border: 1px solid var(--border-lit); background: transparent; color: inherit; }
 .cr-quarentena { margin-top: 22px; border-top: 1px solid var(--border-lit);
   padding-top: 18px; }
+/* 31/12/2026 (135ª): Cantores indesejados e Atualizador do acervo, que
+   vieram da antiga seção "Rádio — acervo e cantores" do /admin. */
+.cr-secao { margin-top: 22px; border-top: 1px solid var(--border-lit);
+  padding-top: 18px; }
+.cr-input-largo { width: 230px; }
+.cr-tabela { width: 100%; margin-top: 6px; }
+.cr-pre { max-height: 200px; overflow: auto; white-space: pre-wrap; }
+.cr-acervo-linha { font-size: .85rem; margin: 2px 0; }
 .cr-filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .cr-ordens { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
 .cr-lote { margin-top: 10px; padding: 10px; border: 1px solid var(--border-lit);

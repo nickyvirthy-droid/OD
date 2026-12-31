@@ -465,14 +465,10 @@ class TestAPIRoutes:
             ("GET", "/history/{user_id}/stats"),
             ("GET", "/history/{user_id}"),
             ("GET", "/memory/{user_id}/search"), ("GET", "/ws/chat"),
-            # Cantores indesejados (05/11): curadoria do acervo, só admin.
-            ("GET", "/api/radio/cantores"),
             # Streaming SSE do chat web (I5, 10/11): exige API Key.
             ("GET", "/api/v1/chat/stream"),
             # Decisão humana de turno pausado (human_loop).
             ("POST", "/api/v1/chat/decision"),
-            ("POST", "/api/radio/cantores"),
-            ("DELETE", "/api/radio/cantores"),
         }
         public = {(r.method, r.path) for r in ROUTES if not r.auth}
         assert public == {
@@ -491,6 +487,12 @@ class TestAPIRoutes:
             ("GET", "/radio-pro"),
             # Curadoria em página própria (16/12): mesmo portão.
             ("GET", "/radio-curadoria"),
+            # Cantores indesejados (31/12/2026, 135ª): a página
+            # /radio-curadoria opera por cookie; gate no handler
+            # (_exige_admin_do_acervo), como o resto da curadoria.
+            ("GET", "/api/radio/cantores"),
+            ("POST", "/api/radio/cantores"),
+            ("DELETE", "/api/radio/cantores"),
             # Legado (16/12, ordem do dono): administrativo, gate no handler.
             ("GET", "/legado"), ("GET", "/legado/consolidado.md"),
             # 29/12 (124ª): páginas de leitura dos documentos MD do dono.
@@ -987,24 +989,29 @@ class TestAPIPublicEndpoints:
     def test_admin_dividido_em_paginas_por_secao(
             self, serve, tmp_path: Path) -> None:
         """30/12/2026 (ordem do dono: *"quero a pagina admin. divida as
-        secoes em paginas"*): /admin é o ÍNDICE (herói + KPIs + menu das 18
+        secoes em paginas"*): /admin é o ÍNDICE (herói + KPIs + menu das
         seções, nenhuma seção visível) e cada seção ganha /admin/secao/<slug>,
-        onde SÓ ela aparece. As 18 <section> continuam no DOM com `hidden`
+        onde SÓ ela aparece. As <section> continuam no DOM com `hidden`
         nas demais — o JS único do /admin liga os ids de todas
         (getElementById sem guarda) e não pode quebrar. Slug desconhecido
-        → 404 com link de volta."""
+        → 404 com link de volta.
+        31/12/2026 (135ª): 17 seções — a antiga "Rádio — acervo e cantores"
+        saiu do /admin e foi mesclada em /radio-curadoria (o slug antigo
+        `radio` redireciona para lá)."""
         from integrations.api.server import _ADMIN_SECOES
 
         srv = serve(make_orch(tmp_path))
-        assert len(_ADMIN_SECOES) == 18
+        n = len(_ADMIN_SECOES)
+        assert n == 17
+        assert "radio" not in {slug for slug, _r, _c in _ADMIN_SECOES}
 
         status, body, headers = _request(srv.bound_port, "GET", "/admin")
         assert status == 200
         assert headers.get("Cache-Control", "") == "no-store"
         indice = body.decode("utf-8", "replace")
         assert 'class="adm-menu"' in indice
-        assert indice.count("<section hidden") == 18
-        assert indice.count("<section") == 18
+        assert indice.count("<section hidden") == n
+        assert indice.count("<section") == n
         assert '<a href="/admin" class="ativo">Índice</a>' in indice
         for slug, _rotulo, _chave in _ADMIN_SECOES:
             assert f'href="/admin/secao/{slug}"' in indice, slug
@@ -1015,17 +1022,35 @@ class TestAPIPublicEndpoints:
             assert s == 200, slug
             html = b.decode("utf-8", "replace")
             assert f"<title>OmegaDrakon — Admin · {rotulo}</title>" in html, slug
-            assert html.count("<section") == 18, slug
-            assert html.count("<section hidden") == 17, slug
+            assert html.count("<section") == n, slug
+            assert html.count("<section hidden") == n - 1, slug
             assert (f'<a href="/admin/secao/{slug}" class="ativo">{rotulo}</a>'
                     in html), slug
             assert chave in html, slug
-            # o JS único segue ligado às 18 seções (ids de todas no DOM)
+            # o JS único segue ligado às seções (ids de todas no DOM)
             assert 'id="btn-refresh"' in html, slug
 
         s, b, _h = _request(srv.bound_port, "GET", "/admin/secao/nao-existe")
         assert s == 404
         assert b"/admin" in b
+
+        # 31/12/2026: link/favorito antigo do slug `radio` cai na página
+        # nova (302), sem 404.
+        import urllib.error
+        import urllib.request
+
+        class _SemRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *args, **kwargs):  # noqa: ANN002, ANN003
+                return None
+
+        opener = urllib.request.build_opener(_SemRedirect)
+        try:
+            opener.open(f"http://127.0.0.1:{srv.bound_port}/admin/secao/radio",
+                        timeout=10)
+            raise AssertionError("/admin/secao/radio deveria redirecionar")
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 302
+            assert exc.headers.get("Location") == "/radio-curadoria"
 
     def test_canal_desenvolvimento_sem_scroll_horizontal(self) -> None:
         """30/12/2026 (134ª, dono: "canal de desenvolvimento esta muito
@@ -6855,36 +6880,47 @@ class TestAdminVigia:
         assert salvo["pendentes_seguranca"] == []
 
 
-class TestAdminCantoresIndesejados:
+class TestCantoresIndesejadosNaCuradoria:
     """Fila A2 (09/11): a lista de cantores indesejados, que até então só
     existia em arquivo + API, ganhou o atalho no painel /admin.
+    31/12/2026 (135ª, ordem do dono: *"vamos para admin radio - acervo e
+    cantores. essa pagina deve ser mesclada com curadoria, são o mesmo
+    assunto"*): a antiga seção "Rádio — acervo e cantores" saiu do /admin e
+    o atalho mora agora na página /radio-curadoria, junto com o resto da
+    curadoria.
 
-    Guardas: (a) a seção existe e usa os MESMOS endpoints de 05/11 — rota
-    nova aqui seria fonte paralela; (b) o nome digitado pelo dono nunca vira
-    atributo HTML (aspas quebrariam a marcação) — a ação é indexada; (c) a
-    lista carrega junto com o resto do painel.
+    Guardas: (a) a página usa os MESMOS endpoints de 05/11 — rota nova
+    aqui seria fonte paralela; (b) o nome digitado pelo dono nunca vira
+    HTML (createElement/textContent, sem `data-nome`); (c) a lista carrega
+    junto com o resto da página.
     """
 
-    def _js_da_secao(self) -> str:
-        from integrations.api.server import _ADMIN_PAGE_HTML
+    @staticmethod
+    def _pagina() -> str:
+        from pathlib import Path
 
-        html = _ADMIN_PAGE_HTML
-        inicio = html.index("// --- Rádio: cantores indesejados")
-        fim = html.index("// Páginas internas do Google")
+        raiz = Path(__file__).resolve().parents[1]
+        return (raiz / "site_admin" / "radio-curadoria.html").read_text(
+            encoding="utf-8")
+
+    def _js_da_secao(self) -> str:
+        html = self._pagina()
+        inicio = html.index("// --- Cantores indesejados")
+        fim = html.index("// --- Atualizador do acervo")
         return html[inicio:fim]
 
-    def test_secao_no_painel_usa_os_endpoints_existentes(self) -> None:
+    def test_cantores_na_pagina_curadoria_usa_os_endpoints_existentes(self) -> None:
         from integrations.api.server import _ADMIN_PAGE_HTML
 
-        html = _ADMIN_PAGE_HTML
-        assert "Rádio — acervo e cantores" in html
-        for ident in ("cantor-nome", "cantor-add", "cantor-lista",
-                      "cantor-pendentes", "cantor-arquivo"):
+        html = self._pagina()
+        assert "Cantores indesejados" in html
+        for ident in ("crCantorNome", "crCantorAdd", "crCantorRefresh",
+                      "crCantores", "crCantorPendentes", "crCantorArquivo"):
             assert f'id="{ident}"' in html, ident
         # Curadoria (17/11): excluir música e as duas listas de pares.
-        for ident in ("mus-busca", "mus-lista", "blq-artista", "blq-titulo",
-                      "blq-add", "blq-lista", "exc-artista", "exc-titulo",
-                      "exc-add", "exc-lista"):
+        for ident in ("crBusca", "crMusicas", "crBlqArtista", "crBlqTitulo",
+                      "crBlqAdd", "crBloqueadas", "crExcArtista",
+                      "crExcTitulo", "crExcAdd", "crExcecoes", "crDecisoes"):
             assert f'id="{ident}"' in html, ident
 
         js = self._js_da_secao()
@@ -6892,14 +6928,26 @@ class TestAdminCantoresIndesejados:
         assert 'method: "POST"' in js and 'method: "DELETE"' in js
         assert '"/admin/cantores"' not in html      # nenhuma rota inventada
 
-        # entra no carregamento geral do painel
-        assert "limLoad(); vigiaLoad(); cantoresLoad();" in html
+        # entra no carregamento da página
+        assert "crCarrega(\"\");" in html
+        assert "cantoresCarrega();" in html
 
-    def test_nome_do_cantor_nao_vai_para_atributo_html(self) -> None:
+        # a antiga seção SAIU do /admin (mesclada, não duplicada)
+        assert "Rádio — acervo e cantores" not in _ADMIN_PAGE_HTML
+        assert 'id="cantor-nome"' not in _ADMIN_PAGE_HTML
+        assert 'id="mus-busca"' not in _ADMIN_PAGE_HTML
+
+    def test_nome_do_cantor_nao_vira_html(self) -> None:
+        import re as _re
+
         js = self._js_da_secao()
-        assert 'data-i="' in js
+        # o nome é escrito só via textContent (nunca em atributo nem HTML)
+        assert "span.textContent = nome" in js
         assert "data-nome" not in js
-        assert "esc(n)" in js
+        assert "data-i=" not in js
+        # innerHTML só é usado para limpar (""), nunca com conteúdo/nome
+        assert not _re.search(r'\.innerHTML\s*=(?!\s*"";)', js), (
+            "cantores: innerHTML recebeu conteúdo — use textContent")
 
 
 class TestMarketplaceLigadoNaAPI:

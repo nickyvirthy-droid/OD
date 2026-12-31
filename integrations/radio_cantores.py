@@ -547,8 +547,8 @@ def aviso_de_decisao(item: Optional[dict[str, Any]]) -> str:
     quem = str(item.get("usuario") or "")
     origem = f"@{quem} pediu " if quem else "Entrou "
     return (f"⏳ Decisão necessária ({HORAS_DECISAO} h): {origem}\""
-            f"{nome}\" ({motivo}). Permita em /admin → Rádio — acervo e"
-            " cantores. Sem resposta, ela é apagada automaticamente.")
+            f"{nome}\" ({motivo}). Permita em /admin → Curadoria"
+            " (/radio-curadoria). Sem resposta, ela é apagada automaticamente.")
 
 
 def pendentes(*, registro: Optional[Path] = None) -> list[dict[str, Any]]:

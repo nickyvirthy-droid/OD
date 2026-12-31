@@ -572,14 +572,31 @@ class TestPaginaERotas:
         assert "/radio-curadoria" in server.AUTH_EXEMPT_PATHS
         assert "/radio-curadoria" in server.PAGE_PATHS
 
-    def test_painel_tem_a_secao(self) -> None:
+    def test_curadoria_vive_so_na_pagina_propria(self) -> None:
+        """31/12/2026 (135ª, ordem do dono: *"vamos para admin radio -
+        acervo e cantores. essa pagina deve ser mesclada com curadoria, são
+        o mesmo assunto"*): a curadoria do acervo, os cantores indesejados e
+        o atualizador do acervo saem do /admin e ficam só na página
+        /radio-curadoria (o slug antigo /admin/secao/radio redireciona
+        para lá — guarda em test_api)."""
         from integrations.api import server
 
         html = server._ADMIN_PAGE_HTML
         for marca in ("mus-busca", "mus-lista", "blq-add", "exc-add",
-                      "dec-lista", "/api/radio/musicas/decisao",
-                      "/api/radio/musicas"):
-            assert marca in html, marca
+                      "dec-lista", "Rádio — acervo e cantores",
+                      "/api/radio/musicas/decisao", "/api/radio/musicas",
+                      "/api/radio/cantores", "/api/radio/acervo/atualizar"):
+            assert marca not in html, marca
+        assert "radio" not in {slug for slug, _r, _c in server._ADMIN_SECOES}
+
+        raiz = Path(server.__file__).resolve().parents[2]
+        pagina = (raiz / "site_admin" / "radio-curadoria.html").read_text(
+            encoding="utf-8")
+        for marca in ("/api/radio/musicas/decisao", "/api/radio/musicas",
+                      "/api/radio/cantores", "/api/radio/acervo/atualizar",
+                      'id="crCantorNome"', 'id="crAcervoAtualizar"',
+                      "Cantores indesejados", "Atualizador do acervo"):
+            assert marca in pagina, marca
 
 
 class TestPaginaPropriaComGate:

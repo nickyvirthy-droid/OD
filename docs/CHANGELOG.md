@@ -6,6 +6,54 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — "Rádio — acervo e cantores" do `/admin` mesclada à página Curadoria (`/radio-curadoria`) (sem bump) (2026-12-31, 135ª parte)
+
+**Origem:** dono: *"vamos para admin radio - acervo e cantores. essa pagina
+ deve ser mesclada com curadoria, são o mesmo assunto"*. Autor **Freebuff
+ (Buffy)**.
+
+- **O que saiu do `/admin`:** a seção **Rádio — acervo e cantores** (18ª e
+  última seção do `_ADMIN_PAGE_HTML`), seu JS (cantores, curadoria, acervo)
+  e a entrada em `_ADMIN_SECOES` — o `/admin` passou de 18 para **17
+  seções**. A curadoria já vivia em `/radio-curadoria` desde 16/12; agora
+  ela é a **única** casa do assunto.
+- **O que entrou na página `/radio-curadoria`** (`site_admin/radio-curadoria.html`):
+  **Cantores indesejados** (incluir/remover, marcadas para apagar depois de
+  tocar, arquivo cru) e **Atualizador do acervo** (▶ Atualizar acervo,
+  estado do último ciclo, polling de 5 s enquanto ativo) — mesmos endpoints
+  de antes (`/api/radio/cantores`, `/api/radio/acervo/atualizar`). JS novo
+  da página: só DOM (`createElement`/`textContent`), sem `style=`/`.style.`
+  (guarda do `test_paginas_admin_sem_style_inline`); classes novas no
+  `od.css`: `.cr-secao`, `.cr-input-largo`, `.cr-tabela`, `.cr-pre`,
+  `.cr-acervo-linha`.
+- **Gate de cookie (causa medida na prova visual):** `/api/radio/cantores`
+  estava com `auth=True` no dispatch (só `X-API-Key`/Bearer) e a página
+  opera por cookie `od_sessao` → devolvia **401** no Chrome. As 3 rotas
+  passaram a `auth=False` + `AUTH_EXEMPT_PATHS` e o gate é do handler
+  (`_exige_admin_do_acervo`), como o resto da curadoria; anônimo continua
+  401 e conta comum 403.
+- **Link antigo:** `GET /admin/secao/radio` → **302** `/radio-curadoria`.
+- **Aviso do Telegram** (`integrations/radio_cantores.py`): "Permita em
+  /admin → Curadoria (/radio-curadoria)".
+- **Provas:** `pytest tests/test_radio_curadoria.py tests/test_acervo_atualizador.py`
+  **71 passed**; `pytest tests/test_radio_cantores.py tests/test_radio_curadoria.py
+  tests/test_api.py` **345 passed**; `pytest tests/test_radio*.py` (6
+  arquivos) **367 passed**; `node --check` do JS inline OK;
+  `style=`/`.style.` ausentes na página. Restart do `od-core` (PID
+  1454344, active, NRestarts=0, `/health` 200, journal 0 erros): `/admin`
+  com 17 links de seção e 0 ocorrências de "Rádio — acervo";
+  `/admin/secao/radio` → 302; `/radio-curadoria` anônimo → 302 login.
+  Chrome CDP (sessão do dono emitida e apagada) em `/radio-curadoria`:
+  card visível, 6 títulos incluindo "Cantores indesejados" e "Atualizador
+  do acervo", cantores pintados (`Annita ✕`), estado do acervo real
+  (último ciclo 30/11 11:07:33), sem scroll horizontal (1345 == 1345);
+  capturas `/tmp/curadoria_135.png` e `_blocos.png` conferidas.
+- **Guardas atualizadas/movidas:** `test_admin_dividido_em_paginas_por_secao`
+  (17 seções + 302 do slug `radio`), `TestCantoresIndesejadosNaCuradoria`
+  (página nova, `textContent`, innerHTML só para limpar),
+  `test_curadoria_vive_so_na_pagina_propria`,
+  `test_pagina_curadoria_tem_o_botao`, rotas `cantores` em `public`.
+
 ## [1.49.32] — Canal de desenvolvimento sem scroll horizontal: `main` travado e `pre` com quebra de linha (sem bump) (2026-12-30, 134ª parte)
 
 **Origem:** dono: *"canal de desenvolvimento esta muito comprido, saindo da

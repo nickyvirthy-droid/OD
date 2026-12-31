@@ -25,7 +25,7 @@
   <div class="wrap">
     <div><span class="badge">Admin · Área do dono · Só o dono vê</span></div>
     <h1>Curadoria do acervo</h1>
-    <div class="tagline">Excluir, bloquear, liberar e decidir o que toca na Rádio Nicky</div>
+    <div class="tagline">Excluir, bloquear, liberar, cantores indesejados e atualizador do acervo na Rádio Nicky</div>
     <p class="migalha"><a href="/radio-pro">&#8592; Área do ouvinte</a></p>
   </div>
 </header>
@@ -112,6 +112,58 @@
         </div>
         <audio id="qtPlayer" class="cr-player" controls preload="none" hidden></audio>
         <div id="qtFaixas" class="cr-faixas"></div>
+      </div>
+
+      <!-- Cantores indesejados e atualizador do acervo: vieram da antiga
+           seção "Rádio — acervo e cantores" do /admin (31/12/2026, ordem
+           do dono: *"essa pagina deve ser mesclada com curadoria, são o
+           mesmo assunto"*). -->
+      <div id="crCantorBloco" class="cr-secao">
+        <h3 class="cr-h3">Cantores indesejados</h3>
+        <p class="cr-nota85">
+          Se um ouvinte pedir música de um artista daqui, ela <b>toca uma
+          vez</b> para ele e depois sai do acervo (arquivo, banco e
+          playlists) — a não ser que a música esteja nas exceções acima.
+          A mesma lista mora em <code>data/cantores_indesejados.txt</code> —
+          dá para editar à mão; aqui é o atalho, inclusive do celular.
+        </p>
+        <div class="cr-linha8">
+          <input id="crCantorNome" class="cr-input cr-input-largo" placeholder="Nome do cantor (ex.: Annita)">
+          <button id="crCantorAdd" class="btn" type="button">＋ Incluir</button>
+          <button id="crCantorRefresh" class="btn" type="button">↻ Carregar</button>
+        </div>
+        <div id="crCantorMsg" class="od-status-menor"></div>
+        <div id="crCantores" class="cr-lista">— carregando… —</div>
+        <details class="cr-mt8">
+          <summary>Marcadas para apagar depois de tocar</summary>
+          <table class="cr-tabela">
+            <thead><tr><th>Artista</th><th>Título</th><th>Marcada em</th></tr></thead>
+            <tbody id="crCantorPendentes"><tr><td colspan="3" class="cr-vazio">— nenhuma —</td></tr></tbody>
+          </table>
+        </details>
+        <details class="cr-mt8">
+          <summary>Arquivo como está (data/cantores_indesejados.txt)</summary>
+          <pre id="crCantorArquivo" class="cr-pre">—</pre>
+        </details>
+      </div>
+
+      <div id="crAcervoBloco" class="cr-secao">
+        <h3 class="cr-h3">Atualizador do acervo</h3>
+        <p class="cr-nota85">
+          Fecha o ciclo das faixas que entraram pela quarentena:
+          <b>enriquece</b> o que falta (curiosidade, pronúncia, ano e gênero
+          via Gemini), <b>reclassifica</b> pelo TCON (tira de
+          <code>Outros/</code>), <b>reindexa</b> banco e playlists na
+          estação e <b>aquece as letras</b>. Roda em segundo plano — pode
+          fechar a página. Não apaga nem move música para fora do acervo;
+          só troca de pasta dentro dele.
+        </p>
+        <div class="cr-linha10">
+          <button id="crAcervoAtualizar" class="btn btn-primary" type="button">▶ Atualizar acervo</button>
+          <button id="crAcervoRefresh" class="btn" type="button">↻ Estado</button>
+        </div>
+        <div id="crAcervoMsg" class="od-status-menor"></div>
+        <div id="crAcervoEstado" class="cr-lista">— carregando… —</div>
       </div>
     </div>
 
@@ -1020,6 +1072,236 @@
       .catch(function () { crStatus("Falha de rede — tente de novo."); });
   }
 
+  // --- Cantores indesejados (mesclado do /admin em 31/12/2026) ----------
+  // A lista é um arquivo (data/cantores_indesejados.txt). Os nomes NUNCA
+  // viram HTML: cada pílula é montada com createElement/textContent —
+  // aspas ou sinal não quebram a marcação.
+  var cantoresAtuais = [];
+
+  function cantorStatus(t) { texto("crCantorMsg", t || ""); }
+
+  function cantorPintar(d) {
+    cantoresAtuais = (d && d.cantores) || [];
+    var alvo = $("crCantores");
+    if (alvo) {
+      alvo.innerHTML = "";
+      if (!cantoresAtuais.length) {
+        var vazio = document.createElement("span");
+        vazio.className = "cr-vazio";
+        vazio.textContent = "— lista vazia —";
+        alvo.appendChild(vazio);
+      }
+      cantoresAtuais.forEach(function (nome, i) {
+        var span = document.createElement("span");
+        span.className = "pill cr-pill";
+        span.textContent = nome + " ";
+        var b = document.createElement("button");
+        b.className = "cr-pill-x";
+        b.type = "button";
+        b.textContent = "✕";
+        b.title = "Tirar da lista";
+        b.addEventListener("click", function () { cantorRemove(i); });
+        span.appendChild(b);
+        alvo.appendChild(span);
+      });
+    }
+    var tbody = $("crCantorPendentes");
+    if (tbody) {
+      tbody.innerHTML = "";
+      var pend = (d && d.apagar_depois) || [];
+      if (!pend.length) {
+        var tr = document.createElement("tr");
+        var td = document.createElement("td");
+        td.colSpan = 3;
+        td.className = "cr-vazio";
+        td.textContent = "— nenhuma —";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+      pend.forEach(function (p) {
+        var tr = document.createElement("tr");
+        [p.artista || "—", p.titulo || "—", p.criado_em || "—"].forEach(function (v) {
+          var td = document.createElement("td");
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+    var arq = $("crCantorArquivo");
+    if (arq) arq.textContent = (d && d.conteudo) || "—";
+  }
+
+  function cantoresCarrega() {
+    return fetch("/api/radio/cantores", {
+      credentials: "same-origin", headers: { "Accept": "application/json" } })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) {
+          var card = $("curadoriaCard");
+          if (card) card.hidden = true;
+          return null;
+        }
+        return r.json().then(function (d) {
+          if (!r.ok) throw new Error((d && d.error) || "falhou");
+          cantorPintar(d);
+          return d;
+        });
+      })
+      .catch(function (e) {
+        cantorStatus("Não consegui carregar os cantores agora.");
+        console.warn("cantores:", e);
+      });
+  }
+
+  function cantorAdd() {
+    var campo = $("crCantorNome");
+    var nome = ((campo || {}).value || "").trim();
+    if (!nome) { cantorStatus("Escreva o nome do cantor."); return; }
+    fetch("/api/radio/cantores", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: nome })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.status !== 200 || !res.d.ok) {
+          cantorStatus(res.d.error === "nome_obrigatorio"
+            ? "Escreva o nome do cantor." : "Não deu para incluir agora.");
+          return;
+        }
+        if (campo) campo.value = "";
+        cantoresCarrega().then(function () {
+          cantorStatus(res.d.novo ? "＋ " + nome + " incluído."
+                                  : nome + " já estava na lista.");
+        });
+      })
+      .catch(function () { cantorStatus("Falha de rede — tente de novo."); });
+  }
+
+  function cantorRemove(i) {
+    var nome = cantoresAtuais[i];
+    if (!nome) return;
+    if (!window.confirm("Tirar " + nome + " da lista?")) return;
+    fetch("/api/radio/cantores", {
+      method: "DELETE", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome: nome })
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        if (res.status !== 200 || !res.d.ok) {
+          cantorStatus("Não deu para remover agora.");
+          return;
+        }
+        cantoresCarrega().then(function () { cantorStatus("✕ " + nome + " removido."); });
+      })
+      .catch(function () { cantorStatus("Falha de rede — tente de novo."); });
+  }
+
+  // --- Atualizador do acervo (mesclado do /admin em 31/12/2026) ---------
+  // O ciclo roda em processo separado; o estado é consultado de novo a
+  // cada 5 s enquanto `ativo` for true (mesma regra do painel antigo).
+  var acervoTimer = null;
+
+  function acervoStatus(t) { texto("crAcervoMsg", t || ""); }
+
+  function acervoLinha(alvo, rotulo, resto, classe) {
+    var div = document.createElement("div");
+    div.className = "cr-acervo-linha" + (classe ? " " + classe : "");
+    if (rotulo) {
+      var b = document.createElement("b");
+      b.textContent = rotulo;
+      div.appendChild(b);
+    }
+    if (resto) div.appendChild(document.createTextNode(resto));
+    alvo.appendChild(div);
+  }
+
+  function acervoPintar(d) {
+    var alvo = $("crAcervoEstado");
+    if (!alvo) return;
+    alvo.innerHTML = "";
+    if (d.ativo) {
+      acervoLinha(alvo, "rodando", " desde " + (d.iniciado_em || "?") +
+        " (PID " + (d.pid || "?") + ", limite " + (d.limite || "?") +
+        " faixas" + (d.letras ? " + letras" : "") + ")…");
+    } else if (d.terminado_em) {
+      acervoLinha(alvo, "último ciclo: ", (d.terminado_em || "") +
+        (d.erro ? " — " + d.erro : ""), d.erro ? "cr-erro" : "");
+      var r = d.resultado || {};
+      var enr = r.enriquecer || {};
+      var cls = r.classificar || {};
+      if (enr.pendentes_antes !== undefined) {
+        acervoLinha(alvo, "", "enriquecidas " + (enr.enriquecidas || 0) +
+          " de " + enr.pendentes_antes + " pendente(s)" +
+          (enr.gemini ? " (Gemini)" : " (fallback sem Gemini)") +
+          (enr.restantes ? " · restam " + enr.restantes : ""));
+      }
+      if (cls.movidas !== undefined) {
+        acervoLinha(alvo, "", "reclassificadas " + cls.movidas + " de " +
+          (cls.total || 0) + " faixa(s)");
+      }
+      if (r.sync !== undefined) {
+        acervoLinha(alvo, "", "sync da estação: " + (r.sync ? "ok" : "falhou"));
+      }
+      if (r.letras) {
+        acervoLinha(alvo, "", "letras: " + (r.letras.achadas || 0) +
+          " achada(s) de " + (r.letras.tentadas || 0) + " tentada(s)");
+      }
+      if (!r.enriquecer && !r.classificar) {
+        acervoLinha(alvo, "", "sem resultado gravado", "cr-vazio");
+      }
+    } else {
+      acervoLinha(alvo, "", "nenhum ciclo rodou ainda neste servidor.", "cr-vazio");
+    }
+  }
+
+  function acervoEstado() {
+    return fetch("/api/radio/acervo/atualizar", {
+      credentials: "same-origin", headers: { "Accept": "application/json" } })
+      .then(function (r) {
+        if (r.status === 401 || r.status === 403) {
+          acervoStatus("Só o dono pode rodar o atualizador.");
+          return null;
+        }
+        return r.json().then(function (d) {
+          if (!r.ok) throw new Error((d && d.error) || "falhou");
+          acervoPintar(d);
+          if (acervoTimer) { clearTimeout(acervoTimer); acervoTimer = null; }
+          if (d.ativo) acervoTimer = setTimeout(acervoEstado, 5000);
+          return d;
+        });
+      })
+      .catch(function (e) {
+        acervoStatus("Não consegui consultar o atualizador agora.");
+        console.warn("acervo:", e);
+      });
+  }
+
+  function acervoDisparar() {
+    acervoStatus("Disparando…");
+    fetch("/api/radio/acervo/atualizar", {
+      method: "POST", credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({})
+    })
+      .then(function (r) { return r.json().then(function (d) { return { status: r.status, d: d || {} }; }); })
+      .then(function (res) {
+        var d = res.d || {};
+        if (res.status !== 202 && res.status !== 200) {
+          acervoStatus(d.error === "ja_em_execucao"
+            ? "Já existe um ciclo rodando — acompanhe abaixo."
+            : "Não deu para disparar agora.");
+        } else {
+          acervoStatus("▶ ciclo iniciado (PID " + (d.pid || "?") +
+            ") — pode fechar a página, o servidor termina sozinho.");
+        }
+        if (d.ativo !== undefined) acervoPintar(d);
+        acervoEstado();
+      })
+      .catch(function () { acervoStatus("Falha de rede — tente de novo."); });
+  }
+
   // Menu e player são do admin.js (menu adm do painel). O botão "voltar
   // ao topo" vive aqui, com a mesma classe .visivel do od.css (sem
   // escrita de estilo inline — guarda do test_api).
@@ -1050,10 +1332,19 @@
       crAdd("/api/radio/musicas/excecoes", "crExcArtista", "crExcTitulo");
     });
     if ($("qtBulk")) $("qtBulk").addEventListener("click", qtCorrigirDesconhecidos);
+    if ($("crCantorAdd")) $("crCantorAdd").addEventListener("click", cantorAdd);
+    if ($("crCantorRefresh")) $("crCantorRefresh").addEventListener("click", cantoresCarrega);
+    if ($("crCantorNome")) $("crCantorNome").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") { ev.preventDefault(); cantorAdd(); }
+    });
+    if ($("crAcervoAtualizar")) $("crAcervoAtualizar").addEventListener("click", acervoDisparar);
+    if ($("crAcervoRefresh")) $("crAcervoRefresh").addEventListener("click", acervoEstado);
     // A curadoria NÃO entra no polling: o dono carrega uma vez por
     // abertura e a cada ação (evita uma chamada admin de 15 em 15 s).
     crCarrega("");
     qtCarrega();
+    cantoresCarrega();
+    acervoEstado();
   });
 })();
 </script>

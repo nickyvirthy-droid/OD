@@ -9,6 +9,16 @@
 
 ---
 
+## 31/12/2026 (03h20) — "Rádio — acervo e cantores" do /admin mesclada à página Curadoria (135ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"certo, vamos para admin radio - acervo e cantores. essa pagina deve ser mesclada com curadoria, são o mesmo assunto"*.
+
+- **Feito:** seção **Rádio — acervo e cantores** removida do `_ADMIN_PAGE_HTML` e de `_ADMIN_SECOES` (18 → **17 seções**), junto com o JS dela. Na página `/radio-curadoria` entraram **Cantores indesejados** e **Atualizador do acervo** (mesmos endpoints `/api/radio/cantores` e `/api/radio/acervo/atualizar`; JS em DOM/`textContent`, sem `style=`/`.style.`). `GET /admin/secao/radio` → **302** `/radio-curadoria`. Aviso do Telegram (`integrations/radio_cantores.py`) passa a dizer "/admin → Curadoria (/radio-curadoria)".
+- **Erro corrigido no mesmo turno (regra 25):** `/api/radio/cantores` era `auth=True` no dispatch e a página opera por cookie → **401** medido no Chrome CDP; as 3 rotas viraram `auth=False` + `AUTH_EXEMPT_PATHS` com gate `_exige_admin_do_acervo`.
+- **Arquivos modificados:** `integrations/api/server.py`, `integrations/radio_cantores.py`, `site_admin/radio-curadoria.html`, `site/od.css`, `tests/test_api.py`, `tests/test_radio_curadoria.py`, `tests/test_acervo_atualizador.py`, `docs/CHANGELOG.md` (135ª, sem bump), `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json` (`radio_acervo_cantores_mesclado_na_curadoria_2026_12_31`), `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-31_conversa_omegadrakon.md` (§2), `txt.txt`. Nenhum arquivo novo no repo.
+- **Provas:** `test_radio_curadoria + test_acervo_atualizador` 71 passed; `test_radio_cantores + test_radio_curadoria + test_api` 345 passed (test_api 263); `test_radio*.py` 367 passed; `node --check` OK; restart `od-core` PID 1454344 active (`/health` 200, `/admin` 17 links, `/admin/secao/radio` 302, journal 0 erros); Chrome CDP com sessão do dono emitida e apagada (6 títulos, `Annita ✕`, estado do acervo real, sem scroll horizontal).
+- **Próximo:** aguardar o dono conferir `/radio-curadoria` (Ctrl+F5); próxima da sequência: nº 9/13 (espera o dono apontar a página).
+
 ## 31/12/2026 (02h45) — Retomada "leia iniciar" (sem entrega de código)
 
 **Autor:** Freebuff (Buffy). Dono: *"leia iniciar"* (regra 3).

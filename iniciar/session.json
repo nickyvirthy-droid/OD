@@ -1,4 +1,15 @@
 {
+  "radio_acervo_cantores_mesclado_na_curadoria_2026_12_31": {
+    "updated_at": "2026-12-31T03:20-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'certo, vamos para admin radio - acervo e cantores. essa pagina deve ser mesclada com curadoria, são o mesmo assunto'.",
+    "feito": "Seção 'Rádio — acervo e cantores' removida do _ADMIN_PAGE_HTML e de _ADMIN_SECOES (18 -> 17 seções), junto com o JS dela (cantores, curadoria, acervo). Na página /radio-curadoria (site_admin/radio-curadoria.html) entraram os blocos que faltavam: Cantores indesejados (crCantorNome/crCantorAdd/crCantorRefresh/crCantores/crCantorPendentes/crCantorArquivo) e Atualizador do acervo (crAcervoAtualizar/crAcervoRefresh/crAcervoMsg/crAcervoEstado), com JS novo em DOM/textContent (sem style inline). CSS novo no od.css (.cr-secao, .cr-input-largo, .cr-tabela, .cr-pre, .cr-acervo-linha). GET /admin/secao/radio -> 302 /radio-curadoria. Aviso do Telegram (integrations/radio_cantores.py) atualizado para '/admin -> Curadoria (/radio-curadoria)'.",
+    "achado_corrigido": "/api/radio/cantores estava auth=True no dispatch (so X-API-Key/Bearer) e a pagina opera por cookie od_sessao -> 401 medido no Chrome CDP; as 3 rotas passaram a auth=False + AUTH_EXEMPT_PATHS com gate do handler (_exige_admin_do_acervo), como o resto da curadoria (anonimo 401, conta comum 403).",
+    "prova": "pytest tests/test_radio_curadoria.py tests/test_acervo_atualizador.py = 71 passed; tests/test_radio_cantores.py + test_radio_curadoria.py + test_api.py = 345 passed (test_api 263); test_radio*.py (6 arqs) = 367 passed; node --check do JS inline OK; style=/.style. ausentes. Restart od-core PID 1454344 active NRestarts=0: /health 200, /admin 17 links e 0 'Rádio — acervo', /admin/secao/radio -> 302 /radio-curadoria, /admin/secao/contas 200, /radio-curadoria anon 302 login, journal 0 erros. Chrome CDP (sessao do dono emitida e apagada): card visivel, 6 titulos incl. Cantores indesejados e Atualizador do acervo, cantores 'Annita x', acervo com ultimo ciclo real, docScrollWidth==clientWidth (1345); capturas /tmp/curadoria_135.png e /tmp/curadoria_135_blocos.png conferidas.",
+    "arquivos": "Modificados: integrations/api/server.py, integrations/radio_cantores.py, site_admin/radio-curadoria.html, site/od.css, tests/test_api.py, tests/test_radio_curadoria.py, tests/test_acervo_atualizador.py, docs/CHANGELOG.md, docs/PENDENCIAS.md, docs/ANALISE_SISTEMA_TODO.md, iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2026-12-31_conversa_omegadrakon.md, txt.txt. Nenhum arquivo novo no repo (provas em /tmp).",
+    "registro": "CHANGELOG 135ª (sem bump), PENDENCIAS nº 9/13, TODO §9, transcricao 2026-12-31 §2, ATRIBUICOES, txt.txt, Telegram.",
+    "proximo": "Dono conferir /radio-curadoria (Ctrl+F5) e o /admin com 17 seções. Proxima da sequencia: n 9/13 (uma pagina por vez - espera o dono apontar a pagina); depois n 8 Jellyfin (wizard/bibliotecas sao do dono) e n 7 App."
+  },
   "retomada_2026_12_31": {
     "updated_at": "2026-12-31T02:45-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9616,33 +9627,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2669438,
-      "commit": "d39b7fc",
-      "branch": "master",
-      "iniciado_em": "2026-12-15T13:08:08-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 4034418,
-      "commit": "adc531f",
-      "branch": "master",
-      "iniciado_em": "2026-12-16T13:21:38-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 4173325,
-      "commit": "ec84be4",
-      "branch": "master",
-      "iniciado_em": "2026-12-16T15:32:37-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 7838,
       "commit": "bf5656b",
       "branch": "master",
@@ -9881,6 +9865,33 @@
       "commit": "6cdb0c5",
       "branch": "master",
       "iniciado_em": "2026-12-30T14:39:14-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 1443070,
+      "commit": "94a0cfd",
+      "branch": "master",
+      "iniciado_em": "2026-12-31T03:01:28-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 1449992,
+      "commit": "94a0cfd",
+      "branch": "master",
+      "iniciado_em": "2026-12-31T03:07:02-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 1454344,
+      "commit": "94a0cfd",
+      "branch": "master",
+      "iniciado_em": "2026-12-31T03:10:14-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

@@ -896,6 +896,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       nova `test_canal_desenvolvimento_sem_scroll_horizontal`; `pytest -k
       \"admin or visao or paginas or style or cores\"` 55 passed; restart do
       od-core (PID 729042).
+      **31/12 (135ª) — "Rádio — acervo e cantores" do /admin mesclada à
+      Curadoria:** a seção saiu do `/admin` (17 seções) e Cantores
+      indesejados + Atualizador do acervo entraram na página
+      `/radio-curadoria` (DOM/textContent, sem style inline);
+      `/admin/secao/radio` → 302 `/radio-curadoria`; `/api/radio/cantores`
+      passou para `auth=False` + `AUTH_EXEMPT_PATHS` com gate
+      `_exige_admin_do_acervo` (cookie da página; encontrado 401 no Chrome
+      CDP). Provas: `tests/test_api.py` 263 passed, `test_radio*` 367
+      passed, `test_radio_curadoria + test_acervo_atualizador` 71 passed;
+      Chrome CDP com sessão do dono (Annita ✕ + estado do acervo real, sem
+      scroll horizontal); restart do od-core (PID 1454344).
       (reabertura do item "Reorganizar o site" abaixo): *"ainda acho o
       site confuso, com muitas informações por página"* — medido: **3
       páginas = 64% do texto do site** (`historico` 2726 · `index` 1682 ·
