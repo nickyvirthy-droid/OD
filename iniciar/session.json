@@ -1,4 +1,12 @@
 {
+  "retomada_2026_12_31": {
+    "updated_at": "2026-12-31T02:45-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'leia iniciar' (regra 3) - retomada pelo checkpoint, sem pedido de mudanca.",
+    "estado_medido": "Versao 1.49.32; HEAD == origin/master == 0c4c3fd, arvore LIMPA. od-core, od-llm, od-azura-proxy e od-vigia-do-pi active. Disco principal 59% (92G livres), Arquivos 46% (475G livres), Midia 89% (99G livres). /home/alex/analise VAZIA (regra 22). docs/PENDENCIAS.md: 9 abertas. txt.txt VAZIO (0 bytes, mtime 30/12 16h03 - dono apagou apos ler, regra 20); sem pedido novo do dono.",
+    "ultimas_entregas": "134a (30/12 14h40): Canal de desenvolvimento sem scroll horizontal (CSS do _ADMIN_PAGE_HTML: main grid minmax(0,1fr) + pre pre-wrap/anywhere); 133a: tooltips (title) nos 4 cards de IAs no projeto; 132a: nomes padronizados 'Portugues (Ferramenta)'.",
+    "proximo": "Nada executado neste turno alem de leitura, medicao e registro. Aguardar ordem do dono (regras 26/27): proxima da sequencia e o n 9/13 'Site ainda confuso - modo uma pagina por vez' (espera o dono apontar a proxima pagina); depois n 8 Jellyfin (wizard e bibliotecas sao do dono), n 7 App (depois); fim da fila: n 5 WhatsApp, 18 Kaggle, 19 Versao 14, 20 estacao, 21 velocidade."
+  },
   "canal_desenvolvimento_sem_scroll_horizontal_2026_12_30": {
     "updated_at": "2026-12-30T14:40-03:00",
     "autor": "Freebuff (Buffy)",

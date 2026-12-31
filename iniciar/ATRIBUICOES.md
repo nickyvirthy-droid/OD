@@ -9,6 +9,15 @@
 
 ---
 
+## 31/12/2026 (02h45) — Retomada "leia iniciar" (sem entrega de código)
+
+**Autor:** Freebuff (Buffy). Dono: *"leia iniciar"* (regra 3).
+
+- **Feito:** só leitura e medição do estado (brief multi-IA, `session.json`, transcrição de 30/12, git, serviços, discos, `analise/`, `txt.txt`): versão 1.49.32, HEAD == origin/master == `0c4c3fd`, árvore limpa, 4 serviços active, discos 59%/46%/89%, `analise/` vazia, 9 pendências abertas, `txt.txt` vazio (dono apagou depois de ler).
+- **Arquivos modificados:** `iniciar/session.json` (checkpoint `retomada_2026_12_31`), `iniciar/ATRIBUICOES.md` (esta linha).
+- **Arquivos criados:** `iniciar/2026-12-31_conversa_omegadrakon.md`.
+- **Próximo:** aguardar ordem do dono (regras 26/27); próxima da sequência é o nº 9/13 (uma página por vez, espera o dono apontar a página).
+
 ## 30/12/2026 (14h40) — Canal de desenvolvimento sem scroll horizontal (134ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"canal de desenvolvimento esta muito comprido, saindo da tela, não gosto de scroll horizontal"*.
