@@ -1,4 +1,13 @@
 {
+  "n7_app_mapa_nativo_maplibre_2026_12_31": {
+    "updated_at": "2026-12-31T19:34-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'então conclua o 7, crie o mapa nativo'.",
+    "feito": "Mapa nativo MapLibre no app (fecha o nº 7): GET /api/mapa/estilo no servidor (público, em AUTH_EXEMPT_PATHS) devolve {ok, modo, fonte, estilo} com o estilo escuro do protomaps.html e URLs absolutas do host (Host + X-Forwarded-Proto; Host inválido cai em config.public_url); offline com site/maps/brasil.pmtiles via pmtiles:// (PMTiles nativo do MapLibre Android) e glifos locais; online raster OSM sem o arquivo. App: app/lib/screens/mapa_screen.dart (novo) com maplibre_gl 0.28.2 (MapLibre Native 13.7.1): MapLibreMap com o estilo do servidor, camera inicial do site, marcador azul 'Casa', chip do modo, botões Voltar à casa/zoom +-/'Abrir no navegador' (/site/protomaps.html)/Recarregar e erro com 'Tentar de novo'. conteudo_screen.dart: ProtoMaps abre a tela nativa (não a webview). od_api.dart: getMapaEstilo() + OdMapaEstilo. pubspec ganhou maplibre_gl ^0.28.2. Bump 1.49.34+2101: .env, core/capabilities.py, pubspec, server.py _APP_VERSION_CODE, site/index.html, releases.html (120), historico.html (120), CHANGELOG e README_VERSAO. APK 1.49.33 arquivado em backups/apk-v1.49.33-2100/. JDK 21 (Temurin 21.0.13.1) instalado em /home/alex/jdk21 — maplibre_gl exige JDK 21 no build Android.",
+    "prova": "flutter analyze limpo; flutter test test/mapa_screen_test.dart test/conteudo_screen_test.dart = 9 passed; pytest tests/test_mapa_estilo.py = 7 passed; pytest tests/test_version_policy.py + test_api (rotas/versão/histórico/protomaps) = 16 + 40 passed.",
+    "arquivos": "integrations/api/server.py, tests/test_mapa_estilo.py (novo), tests/test_api.py, app/lib/screens/mapa_screen.dart (novo), app/lib/screens/conteudo_screen.dart, app/lib/services/od_api.dart, app/pubspec.yaml, app/pubspec.lock, app/test/mapa_screen_test.dart (novo), app/test/conteudo_screen_test.dart, site/index.html, site/releases.html, site/historico.html, core/capabilities.py, docs/CHANGELOG.md, docs/README_VERSAO.md, docs/PENDENCIAS.md, docs/ANALISE_SISTEMA_TODO.md, backups/apk-v1.49.33-2100/, iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2026-12-31_conversa_omegadrakon.md (11), txt.txt",
+    "proximo": "Dono instalar o APK 1.49.34+2101 e conferir o mapa nativo (Painel > Conteúdo do site > ProtoMaps). Nº 7 FECHADO (abertas agora: 6 — nº 8 pela migração/união, 5, 18, 19, 20, 21)."
+  },
   "n7_app_area_do_ouvinte_opcao_a_2026_12_31": {
     "updated_at": "2026-12-31T18:33-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9701,15 +9710,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 69343,
-      "commit": "af93ebc",
-      "branch": "master",
-      "iniciado_em": "2026-12-16T16:51:04-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 113193,
       "commit": "164395a",
       "branch": "master",
@@ -9966,6 +9966,15 @@
       "commit": "5689859",
       "branch": "master",
       "iniciado_em": "2026-12-31T18:45:00-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2450187,
+      "commit": "6593b6e",
+      "branch": "master",
+      "iniciado_em": "2026-12-31T19:39:15-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

@@ -9,6 +9,19 @@
 
 ---
 
+## 31/12/2026 (19h34) — Mapa nativo MapLibre no app — fecha o nº 7 + bump 1.49.34+2101
+
+**Autor:** Freebuff (Buffy). Dono: *"então conclua o 7, crie o mapa nativo"*.
+
+- **Feito (servidor):** `GET /api/mapa/estilo` (público, em `AUTH_EXEMPT_PATHS`) devolve `{ok, modo, fonte, estilo}` com o mesmo estilo escuro do `protomaps.html` e URLs absolutas do host da requisição (`Host` + `X-Forwarded-Proto`; Host fora do formato cai em `config.public_url`): **offline** com `site/maps/brasil.pmtiles` via `pmtiles://<base>/site/maps/brasil.pmtiles` (PMTiles nativo do MapLibre) e glifos locais; **online** raster OSM sem o arquivo.
+- **Feito (app):** `app/lib/screens/mapa_screen.dart` (novo) com `maplibre_gl 0.28.2` (MapLibre Native 13.7.1, OpenGL ES): `MapLibreMap` com o estilo do servidor, câmera inicial do site (casa z11 offline / Brasil z4 online), marcador azul "Casa", chip do modo, botões "Voltar à casa", zoom +/−, "Abrir no navegador" (`/site/protomaps.html`) e "Recarregar"; erro mostra a mensagem e "Tentar de novo". `conteudo_screen.dart`: o item ProtoMaps abre a tela nativa (não a webview); `od_api.dart`: `getMapaEstilo()` + `OdMapaEstilo`. `pubspec`: `maplibre_gl: ^0.28.2`.
+- **Build:** `maplibre_gl` exige **JDK 21** — Temurin 21.0.13.1 instalado em `/home/alex/jdk21` e usado só no build (`JAVA_HOME=/home/alex/jdk21`).
+- **Bump 1.49.34+2101:** `.env`, `core/capabilities.py`, `app/pubspec.yaml`, `integrations/api/server.py` (`_APP_VERSION_CODE = 2101`), `site/index.html`, `site/releases.html` e `site/historico.html` (120 lançamentos, linha da 1.49.34, Era 10 = 35), `docs/CHANGELOG.md` e `docs/README_VERSAO.md`. APK 1.49.33 arquivado em `backups/apk-v1.49.33-2100/`.
+- **Validação:** `flutter analyze` limpo; `flutter test test/mapa_screen_test.dart test/conteudo_screen_test.dart` = **9 passed**; `pytest tests/test_mapa_estilo.py` = **7 passed**; `pytest tests/test_api.py -k "routes_mirror or public or historico_cobre or version or changelog or protomaps"` = **40 passed**.
+- **Arquivos criados:** `app/lib/screens/mapa_screen.dart`, `app/test/mapa_screen_test.dart`, `tests/test_mapa_estilo.py`, `backups/apk-v1.49.33-2100/` (2 APKs antigos).
+- **Arquivos modificados:** `integrations/api/server.py`, `tests/test_api.py`, `app/lib/screens/conteudo_screen.dart`, `app/lib/services/od_api.dart`, `app/pubspec.yaml`, `app/pubspec.lock`, `app/test/conteudo_screen_test.dart`, `core/capabilities.py`, `site/index.html`, `site/releases.html`, `site/historico.html`, `docs/CHANGELOG.md`, `docs/README_VERSAO.md`, `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-31_conversa_omegadrakon.md` (§11), `txt.txt`.
+- **Estado:** **nº 7 FECHADO** (abertas: 6 — nº 8 pela migração/união, 5, 18, 19, 20, 21); próximo passo = dono instalar o APK 1.49.34+2101 e conferir o mapa nativo em Painel → Conteúdo do site → ProtoMaps.
+
 ## 31/12/2026 (18h33) — Área do ouvinte no app (opção A do nº 7) + bump 1.49.33+2100
 
 **Autor:** Freebuff (Buffy). Dono: *"a"* — escolha da opção A do estudo do nº 7.

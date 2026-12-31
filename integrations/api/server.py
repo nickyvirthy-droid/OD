@@ -65,7 +65,7 @@ from core.dev_canal import ideia_ja_implementada
 # celular do dono está na linhagem arm64 (2016). Um code abaixo disso é
 # downgrade e o instalador recusa ("pacote parece ser inválido").
 # O versionName (X.Y.Z) é o OD_VERSION — vem do core.capabilities.
-_APP_VERSION_CODE = 2100  # versionCode cru do APK publicado (v1.49.33+2100)
+_APP_VERSION_CODE = 2101  # versionCode cru do APK publicado (v1.49.34+2101)
 
 # Cache dos metadados do APK (F3, 2026-11-10): o handler de /app/version
 # relia e re-hashava ~70 MB a CADA chamada (p50 medido: 174 ms; 20 req/s com
@@ -160,6 +160,132 @@ DEFAULT_SITE_DIR = Path(__file__).resolve().parents[2] / "site"
 # caminho do token. Continuam existindo — só que atrás do gate de dono.
 DEFAULT_SITE_ADMIN_DIR = Path(__file__).resolve().parents[2] / "site_admin"
 
+
+def _mapa_estilo_offline(base: str) -> dict[str, Any]:
+    """Estilo do mapa nativo (MapLibre) com o PMTiles local do Brasil.
+
+    Mesmas camadas/cores do `site/protomaps.html` (fonte única do visual),
+    com URLs ABSOLUTAS: o MapLibre Native não resolve caminho relativo em
+    `styleString`. O `pmtiles://` é suportado pelo MapLibre Native (Android
+    11.8+), o mesmo protocolo registrado no navegador pelo protomaps.html.
+    """
+    return {
+        "version": 8,
+        "name": "Omega Drakon ProtoMaps",
+        "glyphs": f"{base}/site/vendor/fonts/{{fontstack}}/{{range}}.pbf",
+        "sources": {
+            "protomaps": {
+                "type": "vector",
+                "url": f"pmtiles://{base}/site/maps/brasil.pmtiles",
+            }
+        },
+        "layers": [
+            {
+                "id": "background",
+                "type": "background",
+                "paint": {"background-color": "#0A0A0A"},
+            },
+            {
+                "id": "water",
+                "type": "fill",
+                "source": "protomaps",
+                "source-layer": "water",
+                "paint": {"fill-color": "#1a1a2e", "fill-opacity": 0.9},
+            },
+            {
+                "id": "landuse",
+                "type": "fill",
+                "source": "protomaps",
+                "source-layer": "landuse",
+                "paint": {"fill-color": "#111111"},
+            },
+            {
+                "id": "road",
+                "type": "line",
+                "source": "protomaps",
+                "source-layer": "roads",
+                "paint": {
+                    "line-color": "#2C2C2C",
+                    "line-width": [
+                        "interpolate", ["linear"], ["zoom"],
+                        0, 0.5, 10, 1.5, 14, 3,
+                    ],
+                },
+            },
+            {
+                "id": "road-label",
+                "type": "symbol",
+                "source": "protomaps",
+                "source-layer": "roads",
+                "layout": {
+                    "text-field": ["get", "name"],
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": 10,
+                    "symbol-placement": "line",
+                },
+                "paint": {
+                    "text-color": "#666",
+                    "text-halo-color": "#0A0A0A",
+                    "text-halo-width": 1,
+                },
+            },
+            {
+                "id": "poi",
+                "type": "circle",
+                "source": "protomaps",
+                "source-layer": "pois",
+                "paint": {
+                    "circle-radius": 4,
+                    "circle-color": "#0088FF",
+                    "circle-opacity": 0.7,
+                },
+            },
+            {
+                "id": "place-label",
+                "type": "symbol",
+                "source": "protomaps",
+                "source-layer": "places",
+                "layout": {
+                    "text-field": ["get", "name"],
+                    "text-font": ["Noto Sans Regular"],
+                    "text-size": [
+                        "interpolate", ["linear"], ["zoom"],
+                        5, 10, 10, 14,
+                    ],
+                },
+                "paint": {
+                    "text-color": "#0088FF",
+                    "text-halo-color": "#0A0A0A",
+                    "text-halo-width": 2,
+                },
+            },
+        ],
+    }
+
+
+def _mapa_estilo_online() -> dict[str, Any]:
+    """Estilo de reserva do mapa nativo: raster OSM (igual ao site)."""
+    return {
+        "version": 8,
+        "name": "Omega Drakon OSM",
+        "sources": {
+            "osm": {
+                "type": "raster",
+                "tiles": ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+                "tileSize": 256,
+                "attribution": "© OpenStreetMap",
+            }
+        },
+        "layers": [
+            {
+                "id": "bg",
+                "type": "background",
+                "paint": {"background-color": "#0A0A0A"},
+            },
+            {"id": "osm", "type": "raster", "source": "osm"},
+        ],
+    }
+
 # Shells de página (HTML estático, sem dados) — com page_shells_public,
 # continuam abertos para o navegador carregar a UI mesmo com auth_all.
 # /site* entra aqui para a landing + download do APK funcionarem no
@@ -209,6 +335,10 @@ AUTH_EXEMPT_PATHS = frozenset(
      # Rádio (Item 1): a página da rádio consulta /api/radio/agora sem
      # credencial — mesma natureza de /app/version (só metadados).
      "/api/radio/agora",
+     # Mapa nativo (item 7, 31/12): o estilo JSON sai com URLs absolutas do
+     # próprio host; o MapLibre Native busca o estilo sem header customizado
+     # (os tiles/glyphs de /site/* já são públicos e isentos do limiter).
+     "/api/mapa/estilo",
      "/registry", "/registry/collections", "/registry/{codigo}",
      "/registry/{codigo}/photo", "/registry/{codigo}/chat",
      # Área do ouvinte logado (04/11): o gate é a sessão do ouvinte no
@@ -471,6 +601,10 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # "Tocando agora" a cada 15 s — público como /app/version (só
     # metadados; o áudio continua exclusivamente no /radio.mp3).
     ("GET", "/api/radio/agora", "api_radio_agora", False),
+    # Mapa nativo no app (item 7, 31/12): estilo JSON para o MapLibre Native
+    # (offline via PMTiles local do Brasil; online via raster OSM). Público
+    # como o /site/protomaps.html — não carrega dado nenhum.
+    ("GET", "/api/mapa/estilo", "api_mapa_estilo", False),
     # Área do ouvinte LOGADO (ordem do dono, 04/11): página própria com a
     # letra da música do ar e o pedido de música. auth=False porque o gate
     # é a SESSÃO dentro do handler (cookie od_sessao / Bearer) — navegador
@@ -6725,6 +6859,51 @@ class APIHandler(BaseHTTPRequestHandler):
                              "message": str(exc)[:200]})
             return
         self._json(200, {"ok": True, **dados})
+
+    def _base_publica(self) -> str:
+        """Base absoluta (esquema://host) da requisição — para o estilo.
+
+        O MapLibre Native precisa de URLs absolutas no style JSON. Usar o
+        Host/X-Forwarded-Proto da requisição garante que os tiles e glifos
+        saiam pelo MESMO caminho que o app já usa na `api.baseUrl` (LAN ou
+        Funnel). Host fora do formato vira `config.public_url` (nunca sai
+        texto arbitrário do header dentro do JSON).
+        """
+        host = (self.headers.get("Host") or "").strip()
+        proto = (self.headers.get("X-Forwarded-Proto") or "http")
+        proto = proto.split(",")[0].strip().lower()
+        if proto not in ("http", "https"):
+            proto = "http"
+        if re.fullmatch(r"[A-Za-z0-9.\-:\[\]]{1,255}", host) is None:
+            host = ""
+        if not host:
+            return (self.api.config.public_url or "").rstrip("/") or \
+                "http://127.0.0.1"
+        return f"{proto}://{host}"
+
+    def api_mapa_estilo(self) -> None:
+        """GET /api/mapa/estilo — estilo do mapa nativo MapLibre (item 7).
+
+        Devolve `{ok, modo, fonte, estilo}`. Com o `site/maps/brasil.pmtiles`
+        local (recorte do Brasil, z0–14) o modo é `offline` com o mesmo
+        estilo escuro do protomaps.html; sem o arquivo, cai no raster OSM
+        (`online`), exatamente como a página do site.
+        """
+        base = self._base_publica()
+        site_dir = Path(self.api.config.site_dir or DEFAULT_SITE_DIR).resolve()
+        tem_local = (site_dir / "maps" / "brasil.pmtiles").is_file()
+        if tem_local:
+            modo, fonte = "offline", "pmtiles"
+            estilo = _mapa_estilo_offline(base)
+        else:
+            modo, fonte = "online", "osm"
+            estilo = _mapa_estilo_online()
+        self._json(200, {
+            "ok": True,
+            "modo": modo,
+            "fonte": fonte,
+            "estilo": estilo,
+        })
 
     def api_radio_agora(self) -> None:
         """GET /api/radio/agora — "Tocando agora" da rádio (Item 1, público).

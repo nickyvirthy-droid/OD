@@ -87,4 +87,29 @@ void main() {
     // baseUrl com barra final não pode virar `//site/`.
     expect(abertas.single.toString(), 'http://od.test:8000/site/avatares.html');
   });
+
+  testWidgets('tocar no ProtoMaps abre o mapa nativo, não a webview',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    var abriuMapa = 0;
+    final abertas = <Uri>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ConteudoScreen(
+          api: _api(),
+          abrirPagina: (_, uri, __) => abertas.add(uri),
+          abrirMapa: (_) => abriuMapa++,
+        ),
+      ),
+    );
+
+    // 31/12/2026 (nº 7): ProtoMaps virou tela nativa MapLibre.
+    await tester.tap(find.text('ProtoMaps — mapa offline'));
+    await tester.pumpAndSettle();
+
+    expect(abriuMapa, 1);
+    expect(abertas, isEmpty);
+  });
 }

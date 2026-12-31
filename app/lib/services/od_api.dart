@@ -1902,6 +1902,29 @@ class OdApi {
     );
   }
 
+  /// GET /api/mapa/estilo — estilo do mapa nativo MapLibre (nº 7, 31/12).
+  ///
+  /// O servidor devolve `{ok, modo, fonte, estilo}` já com URLs absolutas
+  /// (base no host da requisição). `modo` é `offline` quando o
+  /// `site/maps/brasil.pmtiles` existe, ou `online` (raster OSM).
+  Future<OdMapaEstilo> getMapaEstilo() async {
+    final response = await _send(
+      'GET',
+      Uri.parse('$baseUrl/api/mapa/estilo'),
+    );
+    final data = _tryJson(response.body);
+    if (response.statusCode == 200 &&
+        data != null &&
+        data['ok'] == true &&
+        data['estilo'] is Map) {
+      return OdMapaEstilo.fromJson(data);
+    }
+    throw OdApiError(
+      'Mapa indisponível (${response.statusCode}).',
+      statusCode: response.statusCode,
+    );
+  }
+
   /// GET /api/radio/pro/dados?q= — Área do ouvinte (nº 7, 31/12):
   /// tocando agora, letra, catálogo do acervo e os meus pedidos.
   ///
@@ -3261,6 +3284,36 @@ class OdQuarentena {
             .map(OdFaixaQuarentena.fromJson)
             .toList(),
       );
+}
+
+// ---------------------------------------------------------------------------
+//  Mapa nativo MapLibre (31/12, nº 7)
+// ---------------------------------------------------------------------------
+
+/// Estilo do mapa nativo (`GET /api/mapa/estilo`).
+class OdMapaEstilo {
+  final String modo;
+  final String fonte;
+  final Map<String, dynamic> estilo;
+
+  const OdMapaEstilo({
+    required this.modo,
+    required this.fonte,
+    required this.estilo,
+  });
+
+  factory OdMapaEstilo.fromJson(Map<String, dynamic> json) => OdMapaEstilo(
+        modo: (json['modo'] as String?) ?? '',
+        fonte: (json['fonte'] as String?) ?? '',
+        estilo: Map<String, dynamic>.from(json['estilo'] as Map),
+      );
+
+  /// `true` com o PMTiles local do Brasil (tiles vetoriais ProtoMaps).
+  bool get offline => modo == 'offline';
+
+  String get modoRotulo => offline
+      ? 'Offline — tiles ProtoMaps locais'
+      : 'Online — tiles OSM';
 }
 
 // ---------------------------------------------------------------------------

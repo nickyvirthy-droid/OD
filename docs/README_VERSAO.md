@@ -7,6 +7,23 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.34] — Mapa nativo MapLibre no app (fecha o nº 7) (2026-12-31, 145ª parte)
+
+**Origem:** dono: *"então conclua o 7, crie o mapa nativo"*. Autor
+**Freebuff (Buffy)**. **App + servidor + bump `1.49.34+2101`.**
+
+- **Entregue:** mapa nativo MapLibre no app (`MapaScreen` com `maplibre_gl`
+  0.28.2) alimentado por `GET /api/mapa/estilo`: modo **offline** com o
+  PMTiles do Brasil (`pmtiles://` nativo) e o mesmo visual do site, ou
+  **online** raster OSM; marcador da casa e botões casa/zoom/recarregar/abrir
+  no navegador. O ProtoMaps deixou a webview no Conteúdo.
+- **Prova:** `flutter analyze` limpo; `flutter test` focado **9 passed**
+  (`mapa_screen_test.dart` + `conteudo_screen_test.dart`);
+  `pytest tests/test_mapa_estilo.py` **7 passed**; guardas de
+  rotas/versão/histórico verdes; APK **1.49.34+2101** publicado em `site/`
+  (JDK 21 em `/home/alex/jdk21`).
+- **Nº 7 fechado:** todos os sub-itens no app, incluindo o mapa nativo.
+
 ## [1.49.33] — Área do ouvinte (letra, tradução e pedido) no app (2026-12-31, 144ª parte)
 
 **Origem:** dono: *"a"* → opção A do estudo do nº 7 (levar a Área do ouvinte

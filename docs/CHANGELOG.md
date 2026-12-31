@@ -6,6 +6,50 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.34] — Mapa nativo MapLibre no app — fecha o nº 7 (2026-12-31, 145ª parte)
+
+**Origem:** dono: *"então conclua o 7, crie o mapa nativo"*. Autor **Freebuff (Buffy)**.
+**App + servidor + bump `1.49.34+2101`.**
+
+- **Nº 7 fechado:** a última ponta era o mapa nativo MapLibre — o ProtoMaps
+  abria em webview (`site/protomaps.html`).
+- **Servidor — `GET /api/mapa/estilo`** (público, em `AUTH_EXEMPT_PATHS` como
+  `/api/radio/agora`): devolve `{ok, modo, fonte, estilo}` com o MESMO estilo
+  escuro do site e URLs **absolutas** do host da requisição (Host +
+  `X-Forwarded-Proto`; Host fora do formato cai em `config.public_url`).
+  - **offline** (com `site/maps/brasil.pmtiles`): fonte vetorial ProtoMaps
+    via `pmtiles://<base>/site/maps/brasil.pmtiles` (o MapLibre Native fala
+    PMTiles desde o Android 11.8) e glifos locais em
+    `/site/vendor/fonts/{fontstack}/{range}.pbf`;
+  - **online** (sem o arquivo): raster OSM `tile.openstreetmap.org`, igual
+    ao fallback do protomaps.html.
+- **App — tela nativa `app/lib/screens/mapa_screen.dart`** (`maplibre_gl
+  0.28.2`, MapLibre Native 13.7.1, OpenGL ES): `MapLibreMap` com o estilo do
+  servidor, câmera inicial igual ao site (casa, zoom 11 no offline; Brasil,
+  zoom 4 no online), marcador azul #0088FF "Casa" (mesmo CASA do site),
+  chip do modo (Offline — tiles ProtoMaps locais / Online — tiles OSM),
+  botões "Voltar à casa", zoom +/−, "Abrir no navegador" (abre o
+  `/site/protomaps.html`) e "Recarregar"; erro mostra a mensagem e "Tentar
+  de novo".
+- **App — `conteudo_screen.dart`:** o item "ProtoMaps — mapa offline" passou
+  a abrir a tela nativa (não a webview); resumo novo ("Mapa nativo com
+  MapLibre e tiles ProtoMaps (Brasil offline)").
+- **App — `od_api.dart`:** `getMapaEstilo()` e modelo `OdMapaEstilo`
+  (`modo`, `fonte`, `estilo`, `offline`, `modoRotulo`).
+- **Build:** `maplibre_gl` exige **JDK 21** (o projeto usava Temurin 17):
+  JDK 21 instalado em `/home/alex/jdk21` (Temurin 21.0.13.1) e usado só no
+  build; APK conferido pelo `aapt` e publicado em `site/` (`OmegaDrakon.apk`
+  e `OmegaDrakon-arm64.apk`), anterior arquivado em
+  `backups/apk-v1.49.33-2100/`.
+- **Validação:** `flutter analyze` limpo; `flutter test
+  test/mapa_screen_test.dart test/conteudo_screen_test.dart` = **9 passed**;
+  `pytest tests/test_mapa_estilo.py` = **7 passed**; guardas de
+  rotas/versão/histórico verdes.
+- **Nº 7 FECHADO:** os sub-itens (Rádio, Marketplace, Conteúdo, Loja +
+  início da landing, Área do ouvinte e agora o mapa nativo MapLibre) estão
+  no app. Próximas páginas do site continuam pelo padrão webview — só com
+  ordem do dono.
+
 ## [1.49.33] — Área do ouvinte (letra, tradução e pedido) no app — opção A do nº 7 (2026-12-31, 144ª parte)
 
 **Origem:** dono: *"a"* — escolha da opção A do estudo do nº 7. Autor **Freebuff (Buffy)**.

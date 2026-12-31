@@ -308,3 +308,36 @@ esta transcrição, `txt.txt`.
   `app/test/radio_ouvinte_test.dart`; modificados os listados no CHANGELOG.
 - **Próximo:** dono instalar o APK novo e conferir a aba Ouvinte no celular.
   Nº 7 segue aberto só com o mapa nativo MapLibre no fim da fila.
+
+
+---
+
+## 31/12/2026 (19h34) — Mapa nativo MapLibre no app — fecha o nº 7 + bump 1.49.34+2101 (145ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"então conclua o 7, crie o mapa nativo"*.
+
+- **Feito:** mapa **nativo** MapLibre no app (`app/lib/screens/mapa_screen.dart`, novo,
+  com `maplibre_gl 0.28.2` — MapLibre Native 13.7.1) e o endpoint
+  `GET /api/mapa/estilo` no servidor: devolve `{ok, modo, fonte, estilo}` com o
+  mesmo estilo escuro do `site/protomaps.html` e URLs absolutas do host
+  (`Host` + `X-Forwarded-Proto`); **offline** com o `site/maps/brasil.pmtiles`
+  via `pmtiles://` (suportado pelo MapLibre Native desde o Android 11.8) e
+  glifos locais em `/site/vendor/fonts`; **online** raster OSM sem o arquivo.
+- **App:** `MapLibreMap` com o estilo do servidor, câmera inicial do site
+  (casa z11 no offline; Brasil z4 no online), marcador azul "Casa", chip do
+  modo, botões "Voltar à casa", zoom +/−, "Abrir no navegador"
+  (`/site/protomaps.html`) e "Recarregar"; erro com "Tentar de novo".
+  O item ProtoMaps do Conteúdo abriu a tela nativa (não a webview).
+- **Build:** `maplibre_gl` exige **JDK 21** — Temurin 21.0.13.1 instalado em
+  `/home/alex/jdk21` (o projeto usa Temurin 17 em `/home/alex/jdk`).
+- **Bump 1.49.34+2101:** `.env`, `core/capabilities.py`, `app/pubspec.yaml`,
+  `integrations/api/server.py` (`_APP_VERSION_CODE = 2101`), `site/index.html`,
+  `site/releases.html`, `site/historico.html` (120 lançamentos; Era 10 = 35),
+  `docs/CHANGELOG.md`, `docs/README_VERSAO.md`. APK 1.49.33 movido para
+  `backups/apk-v1.49.33-2100/`.
+- **Validação:** `flutter analyze` limpo; **9 passed** em
+  `mapa_screen_test.dart` + `conteudo_screen_test.dart`; **7 passed** em
+  `tests/test_mapa_estilo.py`; **40 passed** nas guardas de rotas, versão,
+  histórico e protomaps do `test_api.py`.
+- **Nº 7 FECHADO** (abertas: 6). Próximo: dono instalar o APK 1.49.34+2101 e
+  conferir o mapa nativo em Painel → Conteúdo do site → ProtoMaps.

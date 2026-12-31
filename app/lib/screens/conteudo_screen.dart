@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/od_api.dart';
+import 'mapa_screen.dart';
 import 'pagina_site_screen.dart';
 
 /// Páginas de conteúdo do site no app (item da sequência, 02/12).
@@ -10,14 +11,26 @@ import 'pagina_site_screen.dart';
 /// não vale para sempre): a regra de 19/10 — "sem webview" — nasceu para a
 /// Caixa e o Calibre, que têm login/fluxo próprios. Aqui a melhor experiência
 /// é ler **dentro do app** (`PaginaSiteScreen`), com "Abrir no navegador" no
-/// menu como saída. O mapa nativo com tiles fica para o fim da sequência.
+/// menu como saída.
+///
+/// 31/12/2026 (nº 7, ordem do dono "conclua o 7, crie o mapa nativo"): o
+/// ProtoMaps deixou a webview e abre na tela nativa `MapaScreen` (MapLibre
+/// GL Native + tiles ProtoMaps via `GET /api/mapa/estilo`).
 class ConteudoScreen extends StatelessWidget {
-  const ConteudoScreen({super.key, required this.api, this.abrirPagina});
+  const ConteudoScreen({
+    super.key,
+    required this.api,
+    this.abrirPagina,
+    this.abrirMapa,
+  });
 
   final OdApi api;
 
   /// Injetável nos testes; sem ele, empurra a leitura in-app.
   final void Function(BuildContext, Uri, String)? abrirPagina;
+
+  /// Injetável nos testes; sem ele, empurra a tela nativa do mapa.
+  final void Function(BuildContext)? abrirMapa;
 
   // 16/12/2026 (ordem do dono: *"legado é administrativo e não público"*):
   // o Legado saiu do app — a página vive atrás do login de admin (/legado),
@@ -77,9 +90,10 @@ class ConteudoScreen extends StatelessWidget {
         ),
         _Pagina(
           titulo: 'ProtoMaps — mapa offline',
-          resumo: 'Mapa com MapLibre e tiles ProtoMaps (abre no navegador).',
+          resumo: 'Mapa nativo com MapLibre e tiles ProtoMaps (Brasil offline).',
           arquivo: 'protomaps.html',
           icone: Icons.map_outlined,
+          mapaNativo: true,
         ),
       ],
     ),
@@ -107,6 +121,18 @@ class ConteudoScreen extends StatelessWidget {
   ];
 
   void _abrir(BuildContext context, _Pagina pagina) {
+    if (pagina.mapaNativo) {
+      if (abrirMapa != null) {
+        abrirMapa!(context);
+        return;
+      }
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => MapaScreen(api: api),
+        ),
+      );
+      return;
+    }
     final base = api.baseUrl.replaceFirst(RegExp(r'/+$'), '');
     final uri = Uri.parse('$base/site/${pagina.arquivo}');
     if (abrirPagina != null) {
@@ -153,7 +179,9 @@ class ConteudoScreen extends StatelessWidget {
                   leading: Icon(pagina.icone),
                   title: Text(pagina.titulo),
                   subtitle: Text(pagina.resumo),
-                  trailing: const Icon(Icons.open_in_new, size: 20),
+                  trailing: pagina.mapaNativo
+                      ? const Icon(Icons.chevron_right, size: 20)
+                      : const Icon(Icons.open_in_new, size: 20),
                   onTap: () => _abrir(context, pagina),
                 ),
               ),
@@ -170,10 +198,14 @@ class _Pagina {
     required this.resumo,
     required this.arquivo,
     required this.icone,
+    this.mapaNativo = false,
   });
 
   final String titulo;
   final String resumo;
   final String arquivo;
   final IconData icone;
+
+  /// `true` = abre na tela nativa `MapaScreen` (MapLibre), não na webview.
+  final bool mapaNativo;
 }

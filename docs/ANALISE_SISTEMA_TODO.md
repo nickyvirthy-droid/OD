@@ -3678,7 +3678,7 @@ dono. O que já existe e o que falta está em cada item.
       LLM, falha só loga). Prova: aquecimento **10,56 s** no boot e primeira
       mensagem depois do restart em **915 ms** (antes **20.747 ms** — ~22×).
       Gate 6140 / 24 / 0; `/health up`.
-- [ ] **App com todas as opções do site** (pedido do dono 02/12, anotado no fim
+- [x] **App com todas as opções do site** (pedido do dono 02/12, anotado no fim
       pela regra 27) — *"se conseguir colocar todas as opções do site do app
       fica excelente"*, dito no contexto da quarentena (ele vai ouvir faixa a
       faixa, e o PC que está usando tem problema de som). Resolve:
@@ -3714,6 +3714,14 @@ dono. O que já existe e o que falta está em cada item.
       test/radio_ouvinte_test.dart test/radio_screen_test.dart` = 13 passed.
       Bump **1.49.33+2100** publicado (APK em `site/`). **Item segue ABERTO**
       só pelo mapa nativo MapLibre (fim da fila) e próximas páginas do site.
+      **31/12 (145ª, ordem do dono "então conclua o 7, crie o mapa nativo"):
+      o mapa nativo MapLibre entrou no app** — `app/lib/screens/mapa_screen.dart`
+      (`maplibre_gl 0.28.2`, MapLibre Native 13.7.1) + `GET /api/mapa/estilo`
+      no servidor (estilo escuro do site com URLs absolutas; `offline` via
+      `pmtiles://` do Brasil, `online` raster OSM). ProtoMaps saiu da webview
+      no Conteúdo. Prova: `flutter analyze` limpo; 9 passed no app; 7 passed
+      em `tests/test_mapa_estilo.py`; bump **1.49.34+2101** publicado.
+      **Nº 7 FECHADO (31/12, 145ª):** todos os sub-itens estão no app.
   - [x] **Rádio (Ao vivo + Quarentena) — FEITO 02/12:** aba nova no app
         (`app/lib/screens/radio_screen.dart`, entre Painel e Verificar; nav
         8 → 9 abas). Ao vivo: player do stream (`:8600/radio.mp3` em HTTP,

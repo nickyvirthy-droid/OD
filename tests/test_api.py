@@ -169,9 +169,8 @@ class TestAPIRoutes:
         30/11) + religação das ferramentas Nômade (/api/nomad/estado e
         /api/nomad/religar, 30/11) + curadoria do acervo em página
         própria (/radio-curadoria, 16/12)."""
-        # 30/12: 170 = 169 de antes (o 167 estava 2 atrás desde as rotas
-        # /legado/docs e /legado/md/{file} de 29/12) + /admin/secao/{secao}.
-        assert len(ROUTES) == 170
+        # 31/12: 171 = 170 + GET /api/mapa/estilo (mapa nativo do app, item 7).
+        assert len(ROUTES) == 171
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -188,6 +187,8 @@ class TestAPIRoutes:
             # Rádio (Item 1, 02/11): "Tocando agora" — pública como
             # /app/version (a página do ouvinte sonda sem credencial)
             ("GET", "/api/radio/agora"),
+            # Mapa nativo no app (31/12, item 7): estilo do MapLibre.
+            ("GET", "/api/mapa/estilo"),
             # Área do ouvinte logado (04/11): gate de sessão no handler.
             ("GET", "/radio-pro"),
             # Curadoria em página própria (16/12, ordem do dono): gate de
@@ -483,6 +484,8 @@ class TestAPIRoutes:
             ("GET", "/site"), ("GET", "/site/{file}"),
             ("GET", "/app/version"),
             ("GET", "/api/radio/agora"),  # Tocando agora da rádio (02/11)
+            # Mapa nativo no app (31/12, item 7): estilo do MapLibre.
+            ("GET", "/api/mapa/estilo"),
             # Área do ouvinte logado (04/11): gate de sessão no handler.
             ("GET", "/radio-pro"),
             # Curadoria em página própria (16/12): mesmo portão.

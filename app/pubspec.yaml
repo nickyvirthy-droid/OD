@@ -1,7 +1,7 @@
 name: omegadrakon
 description: OmegaDrakon — Interface Viva no bolso
 publish_to: 'none'
-version: 1.49.33+2100
+version: 1.49.34+2101
 
 environment:
   sdk: '>=3.6.0 <4.0.0'   # Dart 3.6+ (Flutter 3.27+) — o código usa withValues
@@ -24,6 +24,7 @@ dependencies:
   mobile_scanner: ^7.4.2
   image_picker: ^1.1.2
   webview_flutter: ^4.14.1
+  maplibre_gl: ^0.28.2
 
 dev_dependencies:
   flutter_test:
