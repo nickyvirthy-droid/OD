@@ -22,11 +22,14 @@ Autor **Freebuff (Buffy)**.
   mesmo ritmo de 30 min no reencode). `--dry-run` 03h43: 150 pendentes
   (feitos 1245), destino com 99 G livres para 31 G. Reencode rodando
   (PID 1490281).
-- **1 origem corrompida (regra 25):** `Clipes/Clipes/Internacionais/Rihanna
+- **2 origens corrompidas (regra 25, até 03h48):** (1) `Clipes/Clipes/Internacionais/Rihanna
   ft. Calvin Harris - We Found Love.mp4` — 139 KB, header diz 275,4 s,
   ffmpeg acusa `Invalid NAL unit size`; o pré-voo do remux recusou
-  (*"duração divergente (274.7s)"*) e preservou a origem. Não bloqueia o
-  resto; decisão do dono (arquivo incompleto na origem).
+  (*"duração divergente (274.7s)"*); (2) `Series/Agente 86/Temporada 03/S03Ep22
+  - Operação ridiculo.mp4` — MP4 com vídeo VP8, `File ended prematurely` e
+  `Invalid partitions`; o reencode leu só 21,1 s dos 1.463 s do header
+  (*"duração divergente (21.1s)"*). Os dois foram preservados na origem e
+  não bloqueiam o resto (o job segue); decisão do dono.
 - **Jellyfin:** `od-jellyfin` Up 4 dias (`healthy`), HTTP 200 em `:8096`;
   `IsStartupWizardCompleted=false`, sem bibliotecas — falta o dono rodar o
   wizard em `http://192.168.0.205:8096` e definir as bibliotecas.

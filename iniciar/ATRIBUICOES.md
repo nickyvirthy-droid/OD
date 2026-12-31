@@ -14,7 +14,7 @@
 **Autor:** Freebuff (Buffy). Dono: *"913 todos já foram, vamos ao jellyfin, todos os videos já estão ok?"*.
 
 - **Medido:** `od-jellyfin` healthy em `:8096`, wizard não concluído (`IsStartupWizardCompleted=false`), sem bibliotecas. Vídeos: 1245 prontos; 150 pendentes (149 reencode = 31 G + 1 remux) porque o boot de 27/12 03:26 encerrou a unidade transiente.
-- **Feito:** retomada a unidade `od-migracao-temp` às 03h45 (systemd-run --user --collect, Nice=10, I/O idle, ritmo de 30 min); reencode rodando (PID 1490281). 1 origem corrompida (`Rihanna ft. Calvin Harris - We Found Love.mp4`, 139 KB) — o remux recusou e preservou a origem.
+- **Feito:** retomada a unidade `od-migracao-temp` às 03h45 (systemd-run --user --collect, Nice=10, I/O idle, ritmo de 30 min); reencode rodando (PID 1490281). 2 origens corrompidas até 03h48 (`Rihanna ft. Calvin Harris - We Found Love.mp4`, 139 KB; `Agente 86 S03Ep22`, VP8 truncado, 21,1 s lidos de 1.463 s) — preservadas, o job segue.
 - **Proposta:** 7 bibliotecas a partir de `/media/midia` (Filmes, Séries, Documentários, Shows, Clipes, Infantil Nicoly, Pessoal Alex) — decisão do dono.
 - **Arquivos modificados:** `docs/CHANGELOG.md`, `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-31_conversa_omegadrakon.md` (§4), `txt.txt`. Nenhum código alterado.
 - **Próximo:** dono aprovar as bibliotecas e rodar o wizard; reencode termina em ~3–4 dias.

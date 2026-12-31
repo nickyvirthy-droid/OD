@@ -130,8 +130,11 @@ estão ok?"*.
   pendentes** (149 reencode = 31 G + 1 remux). Em `/home/alex/Midia`:
   1763 `.mkv` + 29 `.mp4` (570 Filmes, 770 Series, 200 Documentarios,
   211 Clipes, 27 Nicoly, 9 Alex, 5 Shows).
-- 1 origem corrompida: `Clipes/Clipes/Internacionais/Rihanna ft. Calvin
-  Harris - We Found Love.mp4` (139 KB, header 275,4 s, h264 inválido).
+- 2 origens corrompidas (até 03h48): `Clipes/Clipes/Internacionais/Rihanna
+  ft. Calvin Harris - We Found Love.mp4` (139 KB, header 275,4 s, h264
+  inválido) e `Series/Agente 86/Temporada 03/S03Ep22 - Operação ridiculo.mp4`
+  (VP8 com `File ended prematurely`; o reencode leu 21,1 s de 1.463 s).
+  As duas preservadas; o job segue (descanso de 30 min após cada tentativa).
 
 **Feito:** retomada a unidade transiente `od-migracao-temp` às 03h45
 (mesmo comando, Nice=10, I/O idle, ritmo de 30 min no reencode); dry-run

@@ -2722,10 +2722,11 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       **[~] 31/12/2026 — medido: a migração parou no boot de 27/12 03:26
       (unidade transiente encerrada); 1245 prontos, 150 pendentes (149
       reencode = 31 G + 1 remux). Retomada às 03h45 com a mesma unidade
-      (PID 1490281, ritmo de 30 min); o remux pendente falhou por origem
-      corrompida (`Clipes/Clipes/Internacionais/Rihanna ft. Calvin Harris -
-      We Found Love.mp4`, 139 KB, header 275,4 s, h264 inválido) e não
-      bloqueia o resto.**
+      (PID 1490281, ritmo de 30 min); 2 origens corrompidas até 03h48
+      (`Clipes/.../Rihanna ft. Calvin Harris - We Found Love.mp4`, 139 KB,
+      h264 inválido; `Series/Agente 86/Temporada 03/S03Ep22 - Operação
+      ridiculo.mp4`, VP8 com `File ended prematurely`, 21,1 s lidos de
+      1.463 s) — preservadas, não bloqueiam o resto.**
       **[~] Serviço instalado (24/12, ordem do dono *"apenas instale o
       jelly"*):** `od-jellyfin` no ar pelo `docker/tools-compose.yaml`
       (imagem pinada `jellyfin/jellyfin:12.4` — versão 12.4.0 medida no
