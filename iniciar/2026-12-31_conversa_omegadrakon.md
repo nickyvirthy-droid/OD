@@ -150,3 +150,31 @@ Shows (`/media/midia/Shows`), Clipes (`/media/midia/Clipes`), Infantil
 (nº 8), `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
 (`jellyfin_migracao_temp_retomada_2026_12_31`), `iniciar/ATRIBUICOES.md`,
 esta transcrição, `txt.txt`, Telegram.
+
+## §5 — Jellyfin: wizard concluído e 7 bibliotecas criadas (Freebuff/Buffy, 04h35)
+
+**Pedido:** dono: *"divisão ok. pode fazer a configuração a senha e usuário
+são os padrões"*.
+
+**Feito:** wizard concluído pela API (`:8096`, Jellyfin 12.4.0): `POST
+/Startup/Configuration` (pt-BR/BR/pt), `POST /Startup/User` com o par padrão
+da OD (`OD_EMAIL_PADRAO`/`OD_SENHA_PADRAO` do `.env`, regra 28 — valores não
+escritos em arquivo rastreado), `POST /Startup/RemoteAccess`
+(true/false), `POST /Startup/Complete` — todos 204. `StartupWizardCompleted
+=true`; `AuthenticateByName` 200 e `GET /Users/Me` admin=true.
+
+**7 bibliotecas** (`POST /Library/VirtualFolders`): Filmes (`movies`),
+Séries (`tvshows`), Documentários (`movies`), Shows (`musicvideos`),
+Clipes (`musicvideos`), Infantil (Nicoly) (`movies`), Pessoal (Alex)
+(`homevideos`) — todas a partir de `/media/midia`.
+
+**Provas:** `GET /Library/VirtualFolders` = 7; pela LAN
+(`http://192.168.0.205:8096`): `/System/Info/Public` 200 (wizard true),
+`/Users/Me` 200 admin, `/Library/VirtualFolders` 7, `/Items` 200 (208 Movie
+parciais às 04h23). `Scan Media Library` rodando em segundo plano (~86% às
+04h22; extração de capa via ffmpeg dos 1.770 vídeos) — termina sozinho.
+
+**Registro:** `docs/CHANGELOG.md` (137ª, sem bump), `docs/PENDENCIAS.md`
+(nº 8), `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
+(`jellyfin_configurado_2026_12_31`), `iniciar/ATRIBUICOES.md`, esta
+transcrição, `txt.txt`, Telegram.

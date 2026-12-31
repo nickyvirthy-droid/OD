@@ -6,6 +6,34 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Jellyfin: wizard concluído e 7 bibliotecas criadas (sem bump) (2026-12-31, 137ª parte)
+
+**Origem:** dono: *"divisão ok. pode fazer a configuração a senha e usuário são os padrões"*.
+Autor **Freebuff (Buffy)**.
+
+- **Wizard (API Jellyfin 12.4.0, `:8096`):** `GET /Startup/Configuration` →
+  `POST` com `pt-BR`/`BR`/`pt` (204) · `POST /Startup/User` com o par padrão
+  da OD (`OD_EMAIL_PADRAO`/`OD_SENHA_PADRAO` do `.env`, regra 28 — valores
+  não escritos em arquivo rastreado) (204) · `POST /Startup/RemoteAccess`
+  (`EnableRemoteAccess=true`, `EnableAutomaticPortMapping=false`) (204) ·
+  `POST /Startup/Complete` (204). `GET /System/Info/Public`:
+  `StartupWizardCompleted=true`; `POST /Users/AuthenticateByName` 200 e
+  `GET /Users/Me` admin=true.
+- **7 bibliotecas** (`POST /Library/VirtualFolders`): Filmes (`movies`,
+  `/media/midia/Filmes`), Séries (`tvshows`, `/media/midia/Series`),
+  Documentários (`movies`, `/media/midia/Documentarios`), Shows
+  (`musicvideos`, `/media/midia/Shows`), Clipes (`musicvideos`,
+  `/media/midia/Clipes`), Infantil (Nicoly) (`movies`, `/media/midia/Nicoly`),
+  Pessoal (Alex) (`homevideos`, `/media/midia/Alex`).
+  `GET /Library/VirtualFolders` 200 = 7.
+- **Indexação:** o scan disparou em cada criação e segue rodando
+  (`Scan Media Library` ~86% às 04h22; extração de capa via ffmpeg dos
+  1.770 vídeos; parcial 208 Movie às 04h23). Termina em segundo plano.
+- **Validação LAN:** `http://192.168.0.205:8096/System/Info/Public` 200
+  (wizard true), `/Users/Me` 200 admin, `/Library/VirtualFolders` 7,
+  `/Items` 200.
+- **Sem código alterado.**
+
 ## [1.49.32] — Jellyfin: estado dos vídeos medido e migração Temp→Mídia retomada (sem bump) (2026-12-31, 136ª parte)
 
 **Origem:** dono: *"913 todos já foram, vamos ao jellyfin, todos os videos já estão ok?"*.

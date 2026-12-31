@@ -9,6 +9,15 @@
 
 ---
 
+## 31/12/2026 (04h35) — Jellyfin: wizard concluído e 7 bibliotecas criadas (137ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"divisão ok. pode fazer a configuração a senha e usuário são os padrões"*.
+
+- **Feito:** wizard pela API do Jellyfin 12.4.0 (pt-BR/BR, par padrão da OD do `.env` — valores não escritos); 7 bibliotecas: Filmes (`movies`), Séries (`tvshows`), Documentários (`movies`), Shows (`musicvideos`), Clipes (`musicvideos`), Infantil (Nicoly) (`movies`), Pessoal (Alex) (`homevideos`), de `/media/midia`.
+- **Provas:** `StartupWizardCompleted=true`; `AuthenticateByName` 200; `/Users/Me` admin=true; `GET /Library/VirtualFolders` = 7; LAN `http://192.168.0.205:8096` 200; `Scan Media Library` em segundo plano (~86%, 208 Movie parciais às 04h23).
+- **Arquivos modificados:** `docs/CHANGELOG.md`, `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-31_conversa_omegadrakon.md` (§5), `txt.txt`. Nenhum código alterado.
+- **Próximo:** dono conferir o Jellyfin em `http://192.168.0.205:8096`; scan termina sozinho; migração Temp→Mídia em ~3 dias.
+
 ## 31/12/2026 (03h55) — Jellyfin: vídeos medidos e migração Temp→Mídia retomada (136ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"913 todos já foram, vamos ao jellyfin, todos os videos já estão ok?"*.

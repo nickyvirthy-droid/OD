@@ -1,4 +1,12 @@
 {
+  "jellyfin_configurado_2026_12_31": {
+    "updated_at": "2026-12-31T04:35-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'divisão ok. pode fazer a configuração a senha e usuário são os padrões'.",
+    "feito": "Wizard concluído pela API do Jellyfin 12.4.0 (pt-BR/BR/pt): POST /Startup/Configuration, /Startup/User (par padrão OD_EMAIL_PADRAO/OD_SENHA_PADRAO do .env, regra 28, valores nao escritos), /Startup/RemoteAccess (true/false), /Startup/Complete -> todos 204; StartupWizardCompleted=true; AuthenticateByName 200 e /Users/Me admin=true. 7 bibliotecas criadas via POST /Library/VirtualFolders: Filmes (movies, /media/midia/Filmes), Series (tvshows, /media/midia/Series), Documentarios (movies, /media/midia/Documentarios), Shows (musicvideos, /media/midia/Shows), Clipes (musicvideos, /media/midia/Clipes), Infantil (Nicoly) (movies, /media/midia/Nicoly), Pessoal (Alex) (homevideos, /media/midia/Alex).",
+    "prova": "GET /Library/VirtualFolders = 7; LAN http://192.168.0.205:8096: /System/Info/Public 200 wizard true, /Users/Me 200 admin, /Items 200 (Movie 208 parciais as 04h23). Scan Media Library rodando em segundo plano (~86% as 04h22, extracao de capa via ffmpeg dos 1770 videos).",
+    "proximo": "Scan indexa sozinho; dono conferir http://192.168.0.205:8096 com usuario/senha padrao. Migracao Temp->Midia termina em ~3 dias (149 reencode + 2 origens corrompidas)."
+  },
   "jellyfin_migracao_temp_retomada_2026_12_31": {
     "updated_at": "2026-12-31T03:55-03:00",
     "autor": "Freebuff (Buffy)",

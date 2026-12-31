@@ -2727,6 +2727,15 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       h264 inválido; `Series/Agente 86/Temporada 03/S03Ep22 - Operação
       ridiculo.mp4`, VP8 com `File ended prematurely`, 21,1 s lidos de
       1.463 s) — preservadas, não bloqueiam o resto.**
+      **[~] 31/12/2026 — configuração feita (ordem do dono, bibliotecas
+      aprovadas):** wizard concluído pela API (pt-BR/BR, `StartupWizardCompleted=true`)
+      e 7 bibliotecas criadas (`POST /Library/VirtualFolders`): Filmes
+      (`movies`), Séries (`tvshows`), Documentários (`movies`), Shows
+      (`musicvideos`), Clipes (`musicvideos`), Infantil (Nicoly) (`movies`),
+      Pessoal (Alex) (`homevideos`) — usuário/senha padrão da OD (regra 28,
+      valores não escritos). Scan da biblioteca rodando em segundo plano
+      (~86% às 04h22; 208 Movie parciais às 04h23). Conferência do dono:
+      http://192.168.0.205:8096.
       **[~] Serviço instalado (24/12, ordem do dono *"apenas instale o
       jelly"*):** `od-jellyfin` no ar pelo `docker/tools-compose.yaml`
       (imagem pinada `jellyfin/jellyfin:12.4` — versão 12.4.0 medida no
