@@ -250,3 +250,36 @@ conferência do dono no acesso externo; resta a migração Temp→Mídia termina
 
 **Registro:** `iniciar/session.json` (`pendencias_revisadas_dono_2026_12_31`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`.
+
+## §9 — Estudo do nº 7 (App com todas as opções do site): estado atual, site × app (Freebuff/Buffy, 05h24)
+
+**Dono (31/12):** *"vamos analisar o 7"*. Só análise; nada alterado.
+
+**Medido:** páginas do site (`site/*.html`, `site_admin/*.html`) e menu do
+painel (`site/admin.js`) contra as 10 abas e telas empurradas do app
+(`app/lib/main.dart`, `conteudo_screen.dart`, `dashboard_screen.dart`,
+`radio_screen.dart`).
+
+**Coberto no app:** Chat, Rádio (ao vivo + quarentena), Verificar peça,
+Painel, Ações, Status, Downloads, Tarefas, Casa, Config (recorte por papel);
+Conteúdo do site (5 `ecossistema-*`, Avatares, Histórico, ProtoMaps, Loja,
+Início do site — webview); Marketplace e Curadoria (telas). `releases.html`
+e `analise_aiml_nicky.html` são subpáginas linkadas dentro de
+`historico.html`/`index.html` e abrem na mesma leitura (webview).
+
+**Gap real hoje:** **Área do ouvinte** (`/radio-pro`): letra da música,
+tradução e **pedir música** (`/api/radio/pro/dados`, `/api/radio/pro/pedido`)
+— o app não tem letra nem pedido (só ao vivo e quarentena). **Mapa nativo
+MapLibre** segue no fim da fila (ordem dele 24/12; ProtoMaps via webview
+continua valendo). Páginas de admin (`legado`, `google_apis`, `google_auth`)
+são de dono — Legado saiu do app em 16/12; ferramentas do menu do painel
+(Jellyfin, AzuraCast, HomeBox, FlatNotes, File Browser, Vaultwarden,
+CyberChef) são ferramentas de dono, fora do escopo do app.
+
+**Opções:** A) levar a Área do ouvinte ao app agora; B) manter o 7 só
+esperando o mapa MapLibre e páginas novas do site; C) fechar o 7 e deixar o
+mapa no backlog. Recomendação: A para a letra/pedido; mapa no fim da fila.
+
+**Registro:** `iniciar/session.json`
+(`estudo_n7_app_opcoes_site_estado_2026_12_31`), `iniciar/ATRIBUICOES.md`,
+esta transcrição, `txt.txt`.

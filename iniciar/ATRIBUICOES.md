@@ -9,6 +9,17 @@
 
 ---
 
+## 31/12/2026 (08h24) — Estudo do nº 7: estado do app × site (só análise, sem bump)
+
+**Autor:** Freebuff (Buffy). Dono: *"vamos analisar o 7"*.
+
+- **Medido:** páginas públicas e de admin do site contra as abas e telas do app. Coberto: Chat, Rádio (ao vivo + quarentena), Verificar peça, Painel, Conteúdo (5 ecossistema, Avatares, Histórico, ProtoMaps, Loja, Início), Marketplace, Curadoria; `releases`/`analise_aiml` abrem linkadas na webview.
+- **Gap real:** Área do ouvinte (`/radio-pro`: letra, tradução, pedir música) — o app não tem. Mapa nativo MapLibre segue no fim da fila (ordem de 24/12).
+- **Opções:** A) levar a Área do ouvinte ao app agora; B) manter o 7 só esperando o mapa e páginas novas; C) fechar o 7 e deixar o mapa no backlog.
+- **Arquivos modificados:** `iniciar/session.json` (`estudo_n7_app_opcoes_site_estado_2026_12_31`), `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-31_conversa_omegadrakon.md` (§9), `txt.txt`. Nada alterado no app.
+
+---
+
 ## 31/12/2026 (08h16) — Revisão da lista de pendências: 9 e 13 fechados, 7 separado de 8 (sem bump)
 
 **Autor:** Freebuff (Buffy). Dono: *"9 e 13 já concluídos, 7 parece ter opções idênticas com 8. 8 já acessei o site e disse que funciona"*.

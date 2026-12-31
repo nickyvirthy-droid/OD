@@ -1,4 +1,12 @@
 {
+  "estudo_n7_app_opcoes_site_estado_2026_12_31": {
+    "updated_at": "2026-12-31T05:24-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'vamos analisar o 7'.",
+    "feito": "Analise medida site x app (sem alterar codigo). Coberto no app: Chat, Radio ao vivo + quarentena (aba), Verificar peca, Painel, Acervo (5 ecossistema, Avatares, Historico, ProtoMaps, Loja e Inicio do site via webview), Marketplace, Curadoria; subpaginas releases e analise_aiml abrem linkadas dentro de historico/index na webview. Gap real hoje: Area do ouvinte da radio (/radio-pro: letra da musica, traducao e pedir musica) — o app nao tem letra nem pedido. Mapa nativo MapLibre segue no fim da fila (ordem do dono 24/12). Paginas de admin (legado, google_apis, google_auth) sao de dono e nao sao 'opcoes do site' (Legado saiu do app por ordem de 16/12). Ferramentas do menu do painel (Jellyfin, AzuraCast, HomeBox, FlatNotes etc.) sao de dono, fora do escopo do app.",
+    "opcoes": "A) levar a Area do ouvinte ao app agora (nativo via /api/radio/pro/dados e /api/radio/pro/pedido, ou webview de /radio-pro); B) manter o 7 so esperando o mapa MapLibre e paginas novas do site; C) fechar o 7 e deixar o mapa MapLibre no backlog (fim da fila).",
+    "recomendacao": "A para o item letra/pedido se o dono quiser o app completo; o mapa nativo segue no fim da fila. Nada alterado ate a escolha dele."
+  },
   "pendencias_revisadas_dono_2026_12_31": {
     "updated_at": "2026-12-31T05:16-03:00",
     "autor": "Freebuff (Buffy)",
