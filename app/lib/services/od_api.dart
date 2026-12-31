@@ -1902,6 +1902,111 @@ class OdApi {
     );
   }
 
+  /// GET /api/radio/pro/dados?q= — Área do ouvinte (nº 7, 31/12):
+  /// tocando agora, letra, catálogo do acervo e os meus pedidos.
+  ///
+  /// Só com sessão do ouvinte: sem login o servidor responde 401.
+  Future<OdRadioOuvinte> getRadioOuvinte({String busca = ''}) async {
+    final termo = busca.trim();
+    final response = await _send(
+      'GET',
+      Uri.parse('$baseUrl/api/radio/pro/dados')
+          .replace(queryParameters: termo.isEmpty ? null : {'q': termo}),
+    );
+    final data = _tryJson(response.body);
+    if (response.statusCode == 200 && data != null && data['ok'] == true) {
+      return OdRadioOuvinte.fromJson(data);
+    }
+    if (response.statusCode == 401) {
+      throw OdApiError(
+        'Entre com sua conta (aba Config) para usar a área do ouvinte.',
+        statusCode: 401,
+      );
+    }
+    throw OdApiError(
+      'Área do ouvinte indisponível (${response.statusCode}).',
+      statusCode: response.statusCode,
+    );
+  }
+
+  /// GET /api/radio/pro/traducao — tradução da letra do ar.
+  ///
+  /// Sem letra (ou fora do ar) devolve `Ok: false` com o motivo; não é erro.
+  Future<OdRadioTraducao> getRadioTraducao() async {
+    final response = await _send(
+      'GET',
+      Uri.parse('$baseUrl/api/radio/pro/traducao'),
+    );
+    final data = _tryJson(response.body);
+    if (response.statusCode == 401) {
+      throw OdApiError(
+        'Entre com sua conta (aba Config) para usar a área do ouvinte.',
+        statusCode: 401,
+      );
+    }
+    if (response.statusCode == 200 && data != null && data['ok'] == true) {
+      final trad = (data['traducao'] as Map?)?.cast<String, dynamic>() ?? {};
+      return OdRadioTraducao(
+        ok: trad['ok'] == true,
+        texto: (trad['texto'] as String?) ?? '',
+        motivo: (trad['motivo'] as String?) ?? '',
+      );
+    }
+    return const OdRadioTraducao(ok: false, texto: '', motivo: 'indisponivel');
+  }
+
+  /// POST /api/radio/pro/pedido — pedido do ouvinte logado.
+  ///
+  /// Manda `caminho` (do catálogo) OU `link` (YouTube), com `recado`
+  /// opcional. Erros viram [OdApiError] com a mesma mensagem do site.
+  Future<OdRadioPedidoResposta> pedirMusica({
+    String caminho = '',
+    String link = '',
+    String recado = '',
+  }) async {
+    final corpo = <String, dynamic>{'recado': recado};
+    if (link.trim().isNotEmpty) {
+      corpo['link'] = link.trim();
+    } else {
+      corpo['caminho'] = caminho;
+    }
+    final response = await _send(
+      'POST',
+      Uri.parse('$baseUrl/api/radio/pro/pedido'),
+      body: jsonEncode(corpo),
+    );
+    final data = _tryJson(response.body);
+    if (response.statusCode == 201 && data != null && data['ok'] == true) {
+      return OdRadioPedidoResposta(
+        ok: true,
+        baixando: data['baixando'] == true,
+        fila: (data['fila'] as String?) ?? '',
+        pedidos: ((data['pedidos'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(OdRadioPedido.fromJson)
+            .toList(),
+      );
+    }
+    final erro = (data?['error'] as String?) ?? '';
+    final mensagem = switch (erro) {
+      'musica_repetida' =>
+        'Essa música já está no servidor ou já foi pedida.',
+      'link_invalido' =>
+        'Link inválido — mande um link de vídeo ou playlist do YouTube.',
+      'recado_longo' => 'O recado passa de 200 caracteres.',
+      'limite_tempo' =>
+        'Você pediu há pouco — espere 30 minutos para pedir de novo.',
+      'login_obrigatorio' =>
+        'Entre com sua conta (aba Config) para pedir música.',
+      _ => response.statusCode == 429
+          ? 'Você pediu há pouco — espere 30 minutos para pedir de novo.'
+          : response.statusCode == 401
+              ? 'Entre com sua conta (aba Config) para pedir música.'
+              : 'Não deu para registrar o pedido agora.',
+    };
+    throw OdApiError(mensagem, statusCode: response.statusCode, details: data);
+  }
+
   /// GET /api/radio/quarentena?motivo=&ordenar= — a fila de revisão.
   Future<OdQuarentena> getQuarentena({
     String motivo = '',
@@ -3156,6 +3261,196 @@ class OdQuarentena {
             .map(OdFaixaQuarentena.fromJson)
             .toList(),
       );
+}
+
+// ---------------------------------------------------------------------------
+//  Área do ouvinte da Rádio (31/12, nº 7)
+// ---------------------------------------------------------------------------
+
+/// Resposta do `GET /api/radio/pro/dados`.
+class OdRadioOuvinte {
+  final String usuario;
+  final OdRadioAgora agora;
+  final OdRadioLetra letra;
+  final List<OdRadioMusica> catalogo;
+  final List<OdRadioPedido> pedidos;
+
+  const OdRadioOuvinte({
+    required this.usuario,
+    required this.agora,
+    required this.letra,
+    required this.catalogo,
+    required this.pedidos,
+  });
+
+  factory OdRadioOuvinte.fromJson(Map<String, dynamic> json) => OdRadioOuvinte(
+        usuario: (json['usuario'] as String?) ?? '',
+        agora: OdRadioAgora.fromJson(
+            (json['agora'] as Map?)?.cast<String, dynamic>() ?? {}),
+        letra: OdRadioLetra.fromJson(
+            (json['letra'] as Map?)?.cast<String, dynamic>() ?? {}),
+        catalogo: ((json['catalogo'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(OdRadioMusica.fromJson)
+            .toList(),
+        pedidos: ((json['pedidos'] as List?) ?? const [])
+            .whereType<Map<String, dynamic>>()
+            .map(OdRadioPedido.fromJson)
+            .toList(),
+      );
+}
+
+/// Letra da música do ar (`letra` do `/api/radio/pro/dados`).
+class OdRadioLetra {
+  final bool ok;
+  final String letra;
+  final String motivo;
+  final bool cache;
+
+  const OdRadioLetra({
+    required this.ok,
+    required this.letra,
+    required this.motivo,
+    required this.cache,
+  });
+
+  factory OdRadioLetra.fromJson(Map<String, dynamic> json) => OdRadioLetra(
+        ok: json['ok'] == true,
+        letra: (json['letra'] as String?) ?? '',
+        motivo: (json['motivo'] as String?) ?? '',
+        cache: json['cache'] == true,
+      );
+
+  String get mensagem => switch (motivo) {
+        'indisponivel' =>
+          'O serviço de letras está fora do ar agora — tente de novo em instantes.',
+        'sem_musica' =>
+          'Neste instante a rádio está com a locução no ar, sem música.',
+        _ => 'Não encontrei a letra desta música.',
+      };
+}
+
+/// Música do catálogo para o pedido (`catalogo` do `/api/radio/pro/dados`).
+class OdRadioMusica {
+  final String caminho;
+  final String artista;
+  final String titulo;
+  final String genero;
+
+  const OdRadioMusica({
+    required this.caminho,
+    required this.artista,
+    required this.titulo,
+    required this.genero,
+  });
+
+  factory OdRadioMusica.fromJson(Map<String, dynamic> json) => OdRadioMusica(
+        caminho: (json['caminho'] as String?) ?? '',
+        artista: (json['artista'] as String?) ?? '',
+        titulo: (json['titulo'] as String?) ?? '',
+        genero: (json['genero'] as String?) ?? '',
+      );
+
+  String get nome => artista.isEmpty ? titulo : '$artista — $titulo';
+}
+
+/// Pedido do ouvinte (`pedidos` do `/api/radio/pro/dados`).
+class OdRadioPedido {
+  final String artista;
+  final String titulo;
+  final String status;
+  final String motivo;
+  final String recado;
+  final String link;
+
+  const OdRadioPedido({
+    required this.artista,
+    required this.titulo,
+    required this.status,
+    required this.motivo,
+    required this.recado,
+    required this.link,
+  });
+
+  factory OdRadioPedido.fromJson(Map<String, dynamic> json) => OdRadioPedido(
+        artista: (json['artista'] as String?) ?? '',
+        titulo: (json['titulo'] as String?) ?? '',
+        status: (json['status'] as String?) ?? '',
+        motivo: (json['motivo'] as String?) ?? '',
+        recado: (json['recado'] as String?) ?? '',
+        link: (json['link'] as String?) ?? '',
+      );
+
+  static const _rotulos = {
+    'baixando': 'baixando e classificando…',
+    'pendente': 'aguardando a fila',
+    'na_fila': 'na fila ✓',
+    'no_ar': 'saindo no ar',
+    'tocada': 'tocada',
+    'rejeitada': 'não entrou',
+  };
+  static const _motivos = {
+    'musica_repetida': 'já está no acervo',
+    'musica_bloqueada': 'música bloqueada pelo dono',
+    'link_repetido': 'link já pedido',
+    'link_invalido': 'link inválido',
+    'falha_download': 'não consegui baixar',
+    'falha_agendamento': 'falha ao agendar',
+  };
+
+  String get nome => artista.isEmpty && titulo.isEmpty
+      ? (link.isEmpty ? 'Pedido' : 'link do YouTube')
+      : (artista.isEmpty ? titulo : '$artista — $titulo');
+
+  String get statusRotulo => _rotulos[status] ?? status;
+  String get motivoRotulo => _motivos[motivo] ?? motivo;
+
+  String get resumo {
+    final partes = <String>[statusRotulo];
+    if (motivo.isNotEmpty) partes.add('($motivoRotulo)');
+    final linha = '$nome · ${partes.join(' ')}';
+    return recado.isEmpty ? linha : '$linha · recado: $recado';
+  }
+}
+
+/// Tradução da letra (`GET /api/radio/pro/traducao`).
+class OdRadioTraducao {
+  final bool ok;
+  final String texto;
+  final String motivo;
+
+  const OdRadioTraducao({
+    required this.ok,
+    required this.texto,
+    required this.motivo,
+  });
+}
+
+/// Resposta do `POST /api/radio/pro/pedido`.
+class OdRadioPedidoResposta {
+  final bool ok;
+  final bool baixando;
+  final String fila;
+  final List<OdRadioPedido> pedidos;
+
+  const OdRadioPedidoResposta({
+    required this.ok,
+    required this.baixando,
+    required this.fila,
+    required this.pedidos,
+  });
+
+  /// A mesma mensagem que o site mostra depois de um 201.
+  String get mensagem {
+    if (baixando) {
+      return 'Link recebido! Baixando e classificando — o pedido entra na fila '
+          'assim que a música estiver no acervo.';
+    }
+    if (fila == 'azuracast') {
+      return 'Pedido enviado para a fila da rádio! A locutora avisa antes de tocar.';
+    }
+    return 'Pedido registrado! A fila está fora do ar agora — o dono foi avisado.';
+  }
 }
 
 // ---------------------------------------------------------------------------

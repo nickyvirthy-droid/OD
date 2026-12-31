@@ -3703,6 +3703,17 @@ dono. O que já existe e o que falta está em cada item.
       offline via webview continua valendo. **31/12: a união dos pedaços de
       vídeo saiu deste item e passou ao nº 8 (Jellyfin/mídias), após o dono
       apontar que 7 e 8 se sobrepunham — o app não muda por ela.**
+      **31/12 (144ª, opção A escolhida pelo dono — "a"): a Área do ouvinte
+      do site (`/radio-pro`) entrou no app, nativa, na terceira aba
+      "Ouvinte" da tela Rádio** (`app/lib/screens/radio_ouvinte_tab.dart`):
+      tocando agora, letra do ar, Traduzir letra
+      (`GET /api/radio/pro/traducao`), pedir música do catálogo (busca
+      `?q=`) ou por link do YouTube com recado (`POST /api/radio/pro/pedido`)
+      e "Seus últimos pedidos"; sem sessão o 401 manda entrar pela aba
+      Config. Prova: `flutter analyze` limpo; `flutter test
+      test/radio_ouvinte_test.dart test/radio_screen_test.dart` = 13 passed.
+      Bump **1.49.33+2100** publicado (APK em `site/`). **Item segue ABERTO**
+      só pelo mapa nativo MapLibre (fim da fila) e próximas páginas do site.
   - [x] **Rádio (Ao vivo + Quarentena) — FEITO 02/12:** aba nova no app
         (`app/lib/screens/radio_screen.dart`, entre Painel e Verificar; nav
         8 → 9 abas). Ao vivo: player do stream (`:8600/radio.mp3` em HTTP,

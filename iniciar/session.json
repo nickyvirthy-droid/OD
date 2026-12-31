@@ -1,4 +1,13 @@
 {
+  "n7_app_area_do_ouvinte_opcao_a_2026_12_31": {
+    "updated_at": "2026-12-31T18:33-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'a' — escolha da opção A do estudo do nº 7 (levar a Área do ouvinte ao app agora).",
+    "feito": "Área do ouvinte (/radio-pro do site) levada ao app, nativa, como terceira aba 'Ouvinte' na tela Rádio (app/lib/screens/radio_ouvinte_tab.dart): tocando agora, letra do ar, Traduzir letra (/api/radio/pro/traducao), pedir música do catálogo (busca ?q=) ou por link do YouTube com recado (POST /api/radio/pro/pedido), e Seus últimos pedidos; 401 explica entrar pela conta na aba Config. OdApi ganhou getRadioOuvinte, getRadioTraducao, pedirMusica e os modelos OdRadioOuvinte, OdRadioLetra, OdRadioMusica, OdRadioPedido, OdRadioTraducao, OdRadioPedidoResposta. Teste novo app/test/radio_ouvinte_test.dart (7 casos). Bump 1.49.33+2100: .env, core/capabilities.py, pubspec, server.py _APP_VERSION_CODE, site/index.html (badge + APK), releases/historico (119 lancamentos), CHANGELOG e README_VERSAO.",
+    "prova": "flutter analyze limpo; flutter test test/radio_ouvinte_test.dart test/radio_screen_test.dart = 13 passed; pytest version_policy + historico = 15 passed.",
+    "arquivos": "app/lib/services/od_api.dart, app/lib/screens/radio_ouvinte_tab.dart (novo), app/lib/screens/radio_screen.dart, app/test/radio_ouvinte_test.dart (novo), app/pubspec.yaml, core/capabilities.py, integrations/api/server.py, site/index.html, site/releases.html, site/historico.html, docs/CHANGELOG.md, docs/README_VERSAO.md, docs/PENDENCIAS.md, docs/ANALISE_SISTEMA_TODO.md, iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2026-12-31_conversa_omegadrakon.md (10), txt.txt",
+    "proximo": "Instalar o APK 1.49.33+2100 no celular (ou atualizar pelo app) e conferir a aba Ouvinte. Nº 7 segue aberto só com o mapa nativo MapLibre no fim da fila; nº 8 segue pela migração e união das partes."
+  },
   "estudo_n7_app_opcoes_site_estado_2026_12_31": {
     "updated_at": "2026-12-31T05:24-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9692,15 +9701,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 7838,
-      "commit": "bf5656b",
-      "branch": "master",
-      "iniciado_em": "2026-12-16T15:57:25-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 69343,
       "commit": "af93ebc",
       "branch": "master",
@@ -9957,6 +9957,15 @@
       "commit": "94a0cfd",
       "branch": "master",
       "iniciado_em": "2026-12-31T03:10:14-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 2394974,
+      "commit": "5689859",
+      "branch": "master",
+      "iniciado_em": "2026-12-31T18:45:00-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

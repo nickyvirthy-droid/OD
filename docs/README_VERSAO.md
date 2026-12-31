@@ -7,6 +7,19 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.33] — Área do ouvinte (letra, tradução e pedido) no app (2026-12-31, 144ª parte)
+
+**Origem:** dono: *"a"* → opção A do estudo do nº 7 (levar a Área do ouvinte
+ao app agora). Autor **Freebuff (Buffy)**. **App + bump `1.49.33+2100`.**
+
+- **Entregue:** aba **Ouvinte** na tela Rádio, nativa, com as rotas do site
+  `/api/radio/pro/dados`, `/api/radio/pro/traducao` e
+  `/api/radio/pro/pedido`: letra, tradução, pedido (catálogo ou link do
+  YouTube, com recado) e últimos pedidos.
+- **Prova:** `flutter analyze` limpo; `flutter test` focado **13 passed**
+  (`radio_ouvinte_test.dart` + `radio_screen_test.dart`).
+- **Fica aberto no nº 7:** mapa nativo MapLibre no fim da fila.
+
 ## [1.49.32] — Loja e início do site levados ao app (gap medido do nº 7) (2026-12-24, 103ª parte)
 
 **Origem:** dono: *"prossiga"* → estudo do nº 7 com A/B/C → **"A:

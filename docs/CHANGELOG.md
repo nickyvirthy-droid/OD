@@ -6,6 +6,33 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.33] — Área do ouvinte (letra, tradução e pedido) no app — opção A do nº 7 (2026-12-31, 144ª parte)
+
+**Origem:** dono: *"a"* — escolha da opção A do estudo do nº 7. Autor **Freebuff (Buffy)**.
+**App + bump `1.49.33+2100`.**
+
+- **Gap fechado:** a Área do ouvinte (`/radio-pro` do site) não estava no app —
+  não dava para ver a letra, a tradução nem pedir música pelo celular.
+- **Entregue (nativo, nas mesmas rotas do site):** terceira aba **Ouvinte** na
+  tela Rádio (`app/lib/screens/radio_ouvinte_tab.dart`) com:
+  - tocando agora (artista/título, curiosidade, próxima, ouvintes) do
+    `GET /api/radio/pro/dados`;
+  - letra do ar e **Traduzir letra** por `GET /api/radio/pro/traducao`;
+  - **pedir música** do catálogo (busca `?q=`) ou por link do YouTube, com
+    recado (até 200 caracteres), por `POST /api/radio/pro/pedido`;
+  - "Seus últimos pedidos" com os mesmos rótulos e motivos do site;
+  - 401 explica: entrar pela conta na aba **Config**.
+- **Código:** `app/lib/services/od_api.dart` — `getRadioOuvinte`,
+  `getRadioTraducao`, `pedirMusica` e modelos (`OdRadioOuvinte`,
+  `OdRadioLetra`, `OdRadioMusica`, `OdRadioPedido`, `OdRadioTraducao`,
+  `OdRadioPedidoResposta`).
+- **Validação:** `flutter analyze` limpo; `flutter test
+  test/radio_ouvinte_test.dart test/radio_screen_test.dart` = **13 passed**
+  (o teste novo cobre letra, busca `?q=`, tradução, pedido por caminho e
+  recado, pedido por link, 409 e 401).
+- **Nº 7 continua aberto:** só o mapa nativo MapLibre (fim da fila, ordem de
+  24/12) e as próximas páginas do site.
+
 ## [1.49.32] — Jellyfin: acesso externo pelo Funnel (porta 10000) e link "Mídia (Jellyfin)" no menu do painel (sem bump) (2026-12-31, 138ª parte)
 
 **Origem:** dono: *"não estou em casa, liberece acesso externo, crie link no menu"*.

@@ -9,6 +9,17 @@
 
 ---
 
+## 31/12/2026 (18h33) — Área do ouvinte no app (opção A do nº 7) + bump 1.49.33+2100
+
+**Autor:** Freebuff (Buffy). Dono: *"a"* — escolha da opção A do estudo do nº 7.
+
+- **Feito:** terceira aba **Ouvinte** na tela Rádio (`app/lib/screens/radio_ouvinte_tab.dart`, novo), nativa, nas rotas do site: `GET /api/radio/pro/dados` (tocando agora, letra, catálogo com `?q=`, meus pedidos), `GET /api/radio/pro/traducao` (Traduzir letra) e `POST /api/radio/pro/pedido` (do catálogo ou link do YouTube, recado até 200). "Seus últimos pedidos" com os rótulos/motivos do site; 401 avisa para entrar pela aba Config. `od_api.dart`: `getRadioOuvinte`, `getRadioTraducao`, `pedirMusica` + modelos. Teste novo `app/test/radio_ouvinte_test.dart` (7 casos).
+- **Bump 1.49.33+2100:** `.env`, `core/capabilities.py`, `app/pubspec.yaml`, `integrations/api/server.py` (`_APP_VERSION_CODE = 2100`), `site/index.html` (badge + APK), `site/releases.html` e `site/historico.html` (119 lançamentos, linha da 1.49.33), `docs/CHANGELOG.md` e `docs/README_VERSAO.md`. APK 1.49.32 arquivado em `backups/apk-v1.49.32-2099/`.
+- **Validação:** `flutter analyze` limpo; `flutter test test/radio_ouvinte_test.dart test/radio_screen_test.dart` = **13 passed**; `pytest tests/test_version_policy.py tests/test_api.py -k "historico_cobre or version or app_version or changelog"` = **15 passed**; APK novo gerado por `app/build_apk.sh` (conferência de versionCode pelo `aapt`).
+- **Arquivos criados:** `app/lib/screens/radio_ouvinte_tab.dart`, `app/test/radio_ouvinte_test.dart`, `backups/apk-v1.49.32-2099/` (2 APKs antigos).
+- **Arquivos modificados:** `app/lib/services/od_api.dart`, `app/lib/screens/radio_screen.dart`, `app/pubspec.yaml`, `core/capabilities.py`, `integrations/api/server.py`, `site/index.html`, `site/releases.html`, `site/historico.html`, `docs/CHANGELOG.md`, `docs/README_VERSAO.md`, `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-31_conversa_omegadrakon.md` (§10), `txt.txt`.
+- **Estado:** nº 7 segue aberto só pelo mapa nativo MapLibre (fim da fila); próximo passo = dono instalar o APK 1.49.33+2100 e conferir a aba Ouvinte.
+
 ## 31/12/2026 (08h24) — Estudo do nº 7: estado do app × site (só análise, sem bump)
 
 **Autor:** Freebuff (Buffy). Dono: *"vamos analisar o 7"*.

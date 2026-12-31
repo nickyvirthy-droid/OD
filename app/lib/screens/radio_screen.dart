@@ -5,11 +5,12 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
 import '../services/od_api.dart';
+import 'radio_ouvinte_tab.dart';
 
 /// Tela **Rádio** do app (pedido do dono, 02/12): as opções da rádio do site
 /// no celular, com o player que ele não tinha.
 ///
-/// Duas abas:
+/// Três abas:
 /// - **Ao vivo** — o stream (`/radio.mp3`), "tocando agora" com a
 ///   curiosidade, a próxima e as últimas 5 do `GET /api/radio/agora`
 ///   (público; o painel atualiza a cada 15 s enquanto a tela está aberta).
@@ -19,6 +20,9 @@ import '../services/od_api.dart';
 ///   gênero), **corrigir** artista/título e **apagar** com confirmação.
 ///   É o que destrava o dono ouvir as 30 faixas uma por vez quando o PC
 ///   está sem som.
+/// - **Ouvinte** — a Área do ouvinte (`/radio-pro` do site, nº 7, 31/12):
+///   letra da música do ar, tradução sob demanda e pedido de música (do
+///   acervo ou por link do YouTube), só com conta.
 ///
 /// A curadoria do acervo continua na tela própria, empurrada pelo Painel.
 class RadioScreen extends StatefulWidget {
@@ -37,7 +41,7 @@ class _RadioScreenState extends State<RadioScreen>
   @override
   void initState() {
     super.initState();
-    _tabs = TabController(length: 2, vsync: this);
+    _tabs = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -57,6 +61,7 @@ class _RadioScreenState extends State<RadioScreen>
             tabs: const [
               Tab(icon: Icon(Icons.radio), text: 'Ao vivo'),
               Tab(icon: Icon(Icons.playlist_play), text: 'Quarentena'),
+              Tab(icon: Icon(Icons.lyrics), text: 'Ouvinte'),
             ],
           ),
         ),
@@ -66,6 +71,7 @@ class _RadioScreenState extends State<RadioScreen>
             children: [
               _AoVivoTab(api: widget.api),
               _QuarentenaTab(api: widget.api),
+              RadioOuvinteTab(api: widget.api),
             ],
           ),
         ),

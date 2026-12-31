@@ -283,3 +283,28 @@ mapa no backlog. Recomendação: A para a letra/pedido; mapa no fim da fila.
 **Registro:** `iniciar/session.json`
 (`estudo_n7_app_opcoes_site_estado_2026_12_31`), `iniciar/ATRIBUICOES.md`,
 esta transcrição, `txt.txt`.
+
+
+---
+
+## 31/12/2026 (18h33) — Área do ouvinte no app (opção A do nº 7) + bump 1.49.33+2100 (144ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"a"* (escolha da opção A do estudo do nº 7).
+
+- **Feito:** aba **Ouvinte** na tela Rádio do app, nativa — letra da música do ar,
+  tradução sob demanda (`GET /api/radio/pro/traducao`), pedido de música do
+  catálogo (busca `?q=`) ou por link do YouTube com recado
+  (`POST /api/radio/pro/pedido`) e "Seus últimos pedidos". Sem sessão (401),
+  a aba avisa para entrar pela conta na aba Config.
+- **Bump 1.49.33+2100:** `.env`, `core/capabilities.py`, `app/pubspec.yaml`,
+  `integrations/api/server.py`, `site/index.html`, `site/releases.html`,
+  `site/historico.html`, `docs/CHANGELOG.md`, `docs/README_VERSAO.md`.
+  APK 1.49.32 movido para `backups/apk-v1.49.32-2099/`.
+- **Validação:** `flutter analyze` limpo; **13 passed** nos testes do app
+  (`radio_ouvinte_test.dart` novo + `radio_screen_test.dart`); **15 passed**
+  nas guardas de versão/histórico; APK gerado por `app/build_apk.sh`
+  (precisa de `JAVA_HOME=/home/alex/jdk` — sem ele o Gradle falha).
+- **Arquivos:** novos `app/lib/screens/radio_ouvinte_tab.dart` e
+  `app/test/radio_ouvinte_test.dart`; modificados os listados no CHANGELOG.
+- **Próximo:** dono instalar o APK novo e conferir a aba Ouvinte no celular.
+  Nº 7 segue aberto só com o mapa nativo MapLibre no fim da fila.
