@@ -96,3 +96,22 @@ passaram a `auth=False` + `AUTH_EXEMPT_PATHS` e o gate é do handler
 `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
 (`radio_acervo_cantores_mesclado_na_curadoria_2026_12_31`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §3 — Fechamento do item da 135ª confirmado pelo dono (Freebuff/Buffy, 04h10)
+
+**Pedido:** o dono perguntou *"ferramentas (Supply Depot) explique como funciona"*
+e *"como funciona, como usar"*; a resposta foi só explicação (o módulo
+`tools/supply_depot.py`, a página `/admin/secao/ferramentas`, o pré-voo, o
+rollback, a customização preservada, export/import e o `/gerar`). Depois ele
+disse: *"ok. acho que fechamos esse item"*.
+
+**Feito:** fechamento registrado. Nada alterado em código. Item da 135ª
+(mescla "Rádio — acervo e cantores" na página Curadoria) marcado como
+**fechado pelo dono em 31/12/2026**.
+
+**Registro:** `iniciar/session.json` (`fechamento_item_radio_curadoria_2026_12_31`),
+`iniciar/ATRIBUICOES.md`, `docs/PENDENCIAS.md` (nº 9/13), esta transcrição,
+`txt.txt`, Telegram.
+
+**Próximo da sequência:** nº 9/13 (uma página por vez — espera o dono apontar
+a página); depois nº 8 Jellyfin e nº 7 App.

@@ -18,6 +18,7 @@
 - **Arquivos modificados:** `integrations/api/server.py`, `integrations/radio_cantores.py`, `site_admin/radio-curadoria.html`, `site/od.css`, `tests/test_api.py`, `tests/test_radio_curadoria.py`, `tests/test_acervo_atualizador.py`, `docs/CHANGELOG.md` (135ª, sem bump), `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json` (`radio_acervo_cantores_mesclado_na_curadoria_2026_12_31`), `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-31_conversa_omegadrakon.md` (§2), `txt.txt`. Nenhum arquivo novo no repo.
 - **Provas:** `test_radio_curadoria + test_acervo_atualizador` 71 passed; `test_radio_cantores + test_radio_curadoria + test_api` 345 passed (test_api 263); `test_radio*.py` 367 passed; `node --check` OK; restart `od-core` PID 1454344 active (`/health` 200, `/admin` 17 links, `/admin/secao/radio` 302, journal 0 erros); Chrome CDP com sessão do dono emitida e apagada (6 títulos, `Annita ✕`, estado do acervo real, sem scroll horizontal).
 - **Próximo:** aguardar o dono conferir `/radio-curadoria` (Ctrl+F5); próxima da sequência: nº 9/13 (espera o dono apontar a página).
+- **Fechamento (31/12, 04h10):** dono confirmou o item (*"ok. acho que fechamos esse item"*) depois de explicado o Ferramentas (Supply Depot); nada alterado em código. Registrado em `iniciar/session.json` (`fechamento_item_radio_curadoria_2026_12_31`), transcrição §3, `docs/PENDENCIAS.md` e `txt.txt`.
 
 ## 31/12/2026 (02h45) — Retomada "leia iniciar" (sem entrega de código)
 

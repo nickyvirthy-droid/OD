@@ -1,4 +1,12 @@
 {
+  "fechamento_item_radio_curadoria_2026_12_31": {
+    "updated_at": "2026-12-31T04:10-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'ok. acho que fechamos esse item' (depois de perguntar como funciona/usar Ferramentas (Supply Depot)).",
+    "feito": "Fechamento registrado: item da 135ª (mescla 'Rádio — acervo e cantores' na página Curadoria) confirmado pelo dono. Nada alterado em código. Esclarecidas as dúvidas sobre o Supply Depot (explicação, sem mudança).",
+    "status": "fechado pelo dono em 31/12/2026",
+    "proximo": "Nº 9/13 (uma página por vez - espera o dono apontar a página); depois nº 8 Jellyfin (wizard/bibliotecas são do dono) e nº 7 App."
+  },
   "radio_acervo_cantores_mesclado_na_curadoria_2026_12_31": {
     "updated_at": "2026-12-31T03:20-03:00",
     "autor": "Freebuff (Buffy)",
@@ -8,7 +16,8 @@
     "prova": "pytest tests/test_radio_curadoria.py tests/test_acervo_atualizador.py = 71 passed; tests/test_radio_cantores.py + test_radio_curadoria.py + test_api.py = 345 passed (test_api 263); test_radio*.py (6 arqs) = 367 passed; node --check do JS inline OK; style=/.style. ausentes. Restart od-core PID 1454344 active NRestarts=0: /health 200, /admin 17 links e 0 'Rádio — acervo', /admin/secao/radio -> 302 /radio-curadoria, /admin/secao/contas 200, /radio-curadoria anon 302 login, journal 0 erros. Chrome CDP (sessao do dono emitida e apagada): card visivel, 6 titulos incl. Cantores indesejados e Atualizador do acervo, cantores 'Annita x', acervo com ultimo ciclo real, docScrollWidth==clientWidth (1345); capturas /tmp/curadoria_135.png e /tmp/curadoria_135_blocos.png conferidas.",
     "arquivos": "Modificados: integrations/api/server.py, integrations/radio_cantores.py, site_admin/radio-curadoria.html, site/od.css, tests/test_api.py, tests/test_radio_curadoria.py, tests/test_acervo_atualizador.py, docs/CHANGELOG.md, docs/PENDENCIAS.md, docs/ANALISE_SISTEMA_TODO.md, iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2026-12-31_conversa_omegadrakon.md, txt.txt. Nenhum arquivo novo no repo (provas em /tmp).",
     "registro": "CHANGELOG 135ª (sem bump), PENDENCIAS nº 9/13, TODO §9, transcricao 2026-12-31 §2, ATRIBUICOES, txt.txt, Telegram.",
-    "proximo": "Dono conferir /radio-curadoria (Ctrl+F5) e o /admin com 17 seções. Proxima da sequencia: n 9/13 (uma pagina por vez - espera o dono apontar a pagina); depois n 8 Jellyfin (wizard/bibliotecas sao do dono) e n 7 App."
+    "proximo": "Dono conferir /radio-curadoria (Ctrl+F5) e o /admin com 17 seções. Proxima da sequencia: n 9/13 (uma pagina por vez - espera o dono apontar a pagina); depois n 8 Jellyfin (wizard/bibliotecas sao do dono) e n 7 App.",
+    "fechado_pelo_dono": "31/12/2026 - dono: \"ok. acho que fechamos esse item\""
   },
   "retomada_2026_12_31": {
     "updated_at": "2026-12-31T02:45-03:00",
