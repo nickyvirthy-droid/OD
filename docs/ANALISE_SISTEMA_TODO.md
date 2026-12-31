@@ -774,6 +774,15 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
 > pedido, as outras desaparecem do cliente. A partir de 10/11/2026, toda
 > sugestão não escolhida é anotada aqui para não perder a melhoria.
 >
+> **31/12/2026 — dono (anotado para depois, regra 27):**
+> - [ ] **Unir as partes em arquivo único** — obras divididas em `pt1..ptN`
+>       (61 grupos, 251 arquivos: 38 em Documentarios, 21 em Filmes, 2 em
+>       Nicoly) viram um só arquivo por obra depois que a migração
+>       Temp→Mídia terminar; método previsto: `ffmpeg concat -c copy` (sem
+>       perda), ordem numérica e duração conferida = soma das partes.
+> - [ ] **Idioma da interface do Jellyfin** — dono notou pt-PT em vez de
+>       pt-BR ("resolvo depois", 31/12) — não mexido.
+>
 > **Verificação nº 16 (pendência de 13/12, fechada 14/12):** não existe
 > pipeline de código (`core/suggestions.py` nem similar — grep no repo);
 > esta seção **é** o mecanismo (regra 21 do `iniciar/RULES.md`), versionada

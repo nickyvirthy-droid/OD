@@ -1,4 +1,11 @@
 {
+  "plano_dono_midias_uniao_partes_2026_12_31": {
+    "updated_at": "2026-12-31T09:25-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'parece que esta como portugues de Portugal, mas isso resolvo depois, as midias ainda precisam terminar e depois ainda vamos unir as partes em arquivos unicos'.",
+    "feito": "Medido o andamento: od-migracao-temp.service ativo (PID 1490281, desde 03h45), 1248 prontos, 147 pendentes (146 reencode + 1 remux), 0 quebrados; ritmo ~33 min por reencode (30 min de descanso) -> ~3,3 dias. Mapeadas 61 obras divididas em 2+ partes (pt1, pt2...): 251 arquivos, todas ja em Midia (38 grupos em Documentarios, 21 em Filmes, 2 em Nicoly) — uniao prevista para depois que a migracao terminar. Idioma da interface do Jellyfin (pt-PT em vez de pt-BR): dono disse que resolve depois; nao mexido.",
+    "proximo": "Aguardar od-migracao-temp terminar (conferir data/migracao_temp/log.txt). Depois: unir as partes por ffmpeg concat -c copy (sem perda), ordenadas por ptN, duracao conferida = soma das partes; confirmar com o dono o destino do arquivo unico. Idioma do Jellyfin: aguardar ordem."
+  },
   "jellyfin_acesso_externo_menu_2026_12_31": {
     "updated_at": "2026-12-31T08:05-03:00",
     "autor": "Freebuff (Buffy)",

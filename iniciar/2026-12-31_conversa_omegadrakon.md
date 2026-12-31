@@ -210,3 +210,25 @@ contém o item (servido do disco) — sem restart.
 (nº 8), `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/ACESSO_EXTERNO.md`,
 `iniciar/session.json` (`jellyfin_acesso_externo_menu_2026_12_31`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §7 — Dono: mídias terminam primeiro, depois unir as partes; idioma pt-PT fica para depois (Freebuff/Buffy, 09h25)
+
+**Dono (31/12):** *"parece que está como português de Portugal, mas isso
+resolvo depois, as mídias ainda precisam terminar e depois ainda vamos unir
+as partes em arquivos únicos"*.
+
+**Medido:** `od-migracao-temp.service` ativo (PID 1490281, desde 03h45);
+1248 prontos, **147 pendentes** (146 reencode + 1 remux), 0 quebrados novos;
+ritmo de ~33 min por reencode (30 min de descanso) → ~3,3 dias.
+
+**Partes mapeadas:** 61 obras divididas em 2+ partes (`pt1`, `pt2`...): 251
+arquivos, todas já em `Midia` — 38 grupos em `Documentarios`, 21 em
+`Filmes`, 2 em `Nicoly`. A união fica para depois da migração: método
+previsto `ffmpeg concat -c copy` (sem perda), ordem numérica e duração
+conferida = soma das partes.
+
+**Idioma do Jellyfin:** dono disse que resolve depois — nada mexido.
+
+**Registro:** `iniciar/session.json`
+(`plano_dono_midias_uniao_partes_2026_12_31`), `docs/ANALISE_SISTEMA_TODO.md`
+§4 (duas linhas no backlog), esta transcrição, `txt.txt`.
