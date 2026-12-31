@@ -232,3 +232,21 @@ conferida = soma das partes.
 **Registro:** `iniciar/session.json`
 (`plano_dono_midias_uniao_partes_2026_12_31`), `docs/ANALISE_SISTEMA_TODO.md`
 §4 (duas linhas no backlog), esta transcrição, `txt.txt`.
+
+## §8 — Dono: 9 e 13 concluídos; 7 e 8 se sobrepunham; 8 conferido e funcionando (Freebuff/Buffy, 05h16)
+
+**Dono (31/12):** *"9 e 13 já concluídos, 7 parece ter opções idênticas com 8.
+8 já acessei o site e disse que funciona"*.
+
+**Feito:** `docs/PENDENCIAS.md` — 9 e 13 saíram de "Abertas" e entraram em
+"Fechadas recentemente" (fechados pelo dono 31/12); abertas **9 → 7**. O
+nº 7 ficou só com o App (mapa MapLibre no fim da fila + próximas páginas do
+site). O sub-item "unir as partes `ptN`" saiu do 7 e passou ao **nº 8**
+(é mídia, não app — era a sobreposição que o dono viu). O nº 8 registra a
+conferência do dono no acesso externo; resta a migração Temp→Mídia terminar
+(147 pendentes, ~3–4 dias) e unir os 251 arquivos `ptN` (61 obras) com
+`ffmpeg concat -c copy`. `docs/ANALISE_SISTEMA_TODO.md` §9 sincronizado
+(itens 7 e 8). Sem bump de versão.
+
+**Registro:** `iniciar/session.json` (`pendencias_revisadas_dono_2026_12_31`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`.

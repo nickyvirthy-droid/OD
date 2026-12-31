@@ -1,4 +1,11 @@
 {
+  "pendencias_revisadas_dono_2026_12_31": {
+    "updated_at": "2026-12-31T05:16-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: '9 e 13 ja concluidos, 7 parece ter opcoes identicas com 8. 8 ja acessei o site e disse que funciona'.",
+    "feito": "docs/PENDENCIAS.md: 9 e 13 movidos para Fechadas recentemente (fechados pelo dono); abertas 9 -> 7. Item 7 ficou so com o App (mapa MapLibre no fim da fila + proximas paginas do site). O sub-item 'unir as partes ptN' saiu do 7 e passou ao 8 (e midia). Item 8: registrada a conferencia do dono (acesso externo funciona); resta a migracao terminar (147 pendentes, ~3-4 dias) e unir os 251 arquivos ptN (61 obras) com ffmpeg concat -c copy. TODO §9 sincronizado (itens 7 e 8).",
+    "proximo": "Dono escolher a proxima frente; 8 segue em andamento pela migracao. Sem bump de versao."
+  },
   "pendencias_consultadas_2026_12_31": {
     "updated_at": "2026-12-31T05:10-03:00",
     "autor": "Freebuff (Buffy)",

@@ -9,6 +9,16 @@
 
 ---
 
+## 31/12/2026 (08h16) — Revisão da lista de pendências: 9 e 13 fechados, 7 separado de 8 (sem bump)
+
+**Autor:** Freebuff (Buffy). Dono: *"9 e 13 já concluídos, 7 parece ter opções idênticas com 8. 8 já acessei o site e disse que funciona"*.
+
+- **Feito:** `docs/PENDENCIAS.md` — 9 e 13 para "Fechadas recentemente" (fechados pelo dono 31/12), abertas 9 → 7; nº 7 só com o App (MapLibre no fim da fila + próximas páginas do site); o sub-item "unir as partes `ptN`" saiu do 7 e passou ao 8 (é mídia); nº 8 com a conferência do dono (acesso externo funciona) e o estado real (migração 147 pendentes + união dos 251 `ptN`/61 obras depois).
+- **Arquivos modificados:** `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md` (§9 itens 7 e 8), `iniciar/session.json` (`pendencias_revisadas_dono_2026_12_31`), `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-31_conversa_omegadrakon.md` (§8), `txt.txt`.
+- **Próximo:** dono escolher a frente seguinte; nº 8 segue de pé pela migração.
+
+---
+
 ## 31/12/2026 (08h05) — Jellyfin: acesso externo pelo Funnel (porta 10000) e link "Mídia (Jellyfin)" no menu do painel (138ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"não estou em casa, liberece acesso externo, crie link no menu"*.

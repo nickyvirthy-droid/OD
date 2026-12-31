@@ -2767,6 +2767,12 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       no disco do dono, config em `omegadrakon-tools/jellyfin`; 177 testes
       do compose verdes). **Ainda falta (nº 8 segue aberto):** o dono
       definir as bibliotecas e rodar o wizard inicial em `:8096`.
+      **[~] 31/12/2026 — dono conferiu o acesso externo e confirmou que
+      funciona.** Resta a migração Temp→Mídia terminar (147 pendentes, ~3–4
+      dias) e **unir os pedaços de vídeo** (61 grupos / 251 arquivos `ptN` /
+      20,5 GB — Documentários, Filmes e Nicoly; `ffmpeg concat -c copy`, sem
+      reencode) depois da migração — ordem dele: *"quero juntar"* (veio do
+      nº 7 em 31/12).
 
 - [ ] **Canal "sem internet" DENTRO do APK (ideia do dono, 08/12 —
       *"quem sabe no futuro adicionamos essa função sem internet no apk pra não
@@ -3694,10 +3700,9 @@ dono. O que já existe e o que falta está em cada item.
       **24/12 (estudo §7): o dono confirmou o mapa nativo** — *"não uso
       muito os mapas, mas ter um melhor é sempre bom"* → **MapLibre como
       tela Flutter vai para o FIM DA FILA** (regra 27); até lá o ProtoMaps
-      offline via webview continua valendo. Trazido à fila: **juntar os
-      pedaços de vídeo** (61 grupos / 251 pedaços / 20,5 GB medidos no
-      Midia — Documentários, Filmes e Nicoly; concat `-c copy`, sem
-      reencode) — ordem dele: *"quero juntar"*.
+      offline via webview continua valendo. **31/12: a união dos pedaços de
+      vídeo saiu deste item e passou ao nº 8 (Jellyfin/mídias), após o dono
+      apontar que 7 e 8 se sobrepunham — o app não muda por ela.**
   - [x] **Rádio (Ao vivo + Quarentena) — FEITO 02/12:** aba nova no app
         (`app/lib/screens/radio_screen.dart`, entre Painel e Verificar; nav
         8 → 9 abas). Ao vivo: player do stream (`:8600/radio.mp3` em HTTP,
