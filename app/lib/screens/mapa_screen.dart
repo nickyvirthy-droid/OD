@@ -19,8 +19,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../services/od_api.dart';
 
-/// Localização real da casa (o mesmo CASA do `site/protomaps.html`).
-const LatLng kCasaLatLng = LatLng(-21.8713, -51.8505);
+/// Localização real da casa (o mesmo CASA do `site/protomaps.html`):
+/// Rua General Osório, 640 — Vila Carmem, Presidente Venceslau/SP, CEP
+/// 19407-018 (entre as ruas Operários e São Bento). Coordenada do CNEFE
+/// 2022 do IBGE (endereço "RUA GENERAL OSORIO, 640", CEP 19407018).
+const LatLng kCasaLatLng = LatLng(-21.869759, -51.851196);
 
 /// Centro/zoom do mapa online de reserva (igual ao `protomaps.html`).
 const LatLng kBrasilLatLng = LatLng(-20.5, -51.2);

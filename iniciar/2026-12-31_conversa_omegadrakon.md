@@ -341,3 +341,38 @@ esta transcrição, `txt.txt`.
   histórico e protomaps do `test_api.py`.
 - **Nº 7 FECHADO** (abertas: 6). Próximo: dono instalar o APK 1.49.34+2101 e
   conferir o mapa nativo em Painel → Conteúdo do site → ProtoMaps.
+
+---
+
+## 31/12/2026 (20h18) — Endereço da casa corrigido no mapa + bump 1.49.35+2102 (146ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"da onde ele esta pegando o endereço da
+minha casa. esta errado. é general osorio 640, fica entre as ruas operarios e
+são bento"* + CEP 19407-018.
+
+- **Origem do valor errado:** `site/protomaps.html` tinha
+  `const CASA = [-51.8505, -21.8713]; // localização real da casa (HA)` e o
+  app copiava o mesmo ponto em `kCasaLatLng`
+  (`app/lib/screens/mapa_screen.dart`). Fica ~165 m a sudoeste do endereço
+  certo. O `.env` só tem `HA_URL` (sem token), então a configuração do Home
+  Assistant não foi lida — se ele ainda estiver com o ponto antigo, corrigir
+  em Configurações → Sistema → Geral.
+- **Coordenada certa:** **-21.869759, -51.851196** — Rua General Osório, 640,
+  Vila Carmem, Presidente Venceslau/SP, CEP 19407-018, entre as ruas
+  Operários e São Bento. Medida no CNEFE do Censo 2022 do IBGE (endereço
+  "RUA GENERAL OSORIO, 640", CEP 19407018); confere com o OpenStreetMap
+  (~31 m da esquina com Operários, ~54 m da esquina com São Bento) e com o
+  vizinho nº 690 (Bar dos Amigos, ~16 m a nordeste).
+- **Correção:** `site/protomaps.html` (`CASA = [-51.851196, -21.869759]`) e
+  `app/lib/screens/mapa_screen.dart` (`LatLng(-21.869759, -51.851196)`).
+- **Bump 1.49.35+2102 (PATCH):** `.env`, `core/capabilities.py`,
+  `app/pubspec.yaml`, `integrations/api/server.py` (`_APP_VERSION_CODE = 2102`),
+  `site/index.html`, `site/releases.html` (121 lançamentos, Era 10 = 36),
+  `site/historico.html`, `docs/CHANGELOG.md`, `docs/README_VERSAO.md`,
+  `docs/ANALISE_SISTEMA_TODO.md`. APK 1.49.34+2101 em
+  `backups/apk-v1.49.34-2101/`; APK 1.49.35+2102 (JDK 21) em `site/`.
+- **Validação:** `flutter analyze` limpo; 9 passed no app; 16 passed em
+  `test_version_policy.py` + `test_mapa_estilo.py`; guarda de histórico
+  passed; `aapt` = 1.49.35+2102 nos dois APKs; `od-core` reiniciado
+  (MainPID 2486898, active, NRestarts=0, journal 0 erros); `/app/version` =
+  1.49.35 / 2102 / sha256 `339246b2…`.

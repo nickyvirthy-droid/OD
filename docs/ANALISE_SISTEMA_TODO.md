@@ -3722,6 +3722,12 @@ dono. O que já existe e o que falta está em cada item.
       no Conteúdo. Prova: `flutter analyze` limpo; 9 passed no app; 7 passed
       em `tests/test_mapa_estilo.py`; bump **1.49.34+2101** publicado.
       **Nº 7 FECHADO (31/12, 145ª):** todos os sub-itens estão no app.
+      **31/12 (146ª, correção do dono): coordenada da casa no mapa estava
+      errada** — o site (`protomaps.html`, `CASA`) e o app (`mapa_screen.dart`,
+      `kCasaLatLng`) usavam `-21.8713, -51.8505` (o comentário dizia "HA").
+      Corrigido para **-21.869759, -51.851196** — Rua General Osório, 640,
+      Vila Carmem, CEP 19407-018, entre Operários e São Bento (CNEFE 2022 do
+      IBGE). Bump **1.49.35+2102** publicado.
   - [x] **Rádio (Ao vivo + Quarentena) — FEITO 02/12:** aba nova no app
         (`app/lib/screens/radio_screen.dart`, entre Painel e Verificar; nav
         8 → 9 abas). Ao vivo: player do stream (`:8600/radio.mp3` em HTTP,

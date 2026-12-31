@@ -9,6 +9,19 @@
 
 ---
 
+## 31/12/2026 (20h18) — Endereço da casa corrigido no mapa (General Osório, 640) + bump 1.49.35+2102
+
+**Autor:** Freebuff (Buffy). Dono: *"da onde ele esta pegando o endereço da minha casa. esta errado. é general osorio 640, fica entre as ruas operarios e são bento"* + CEP 19407-018.
+
+- **Causa medida:** a coordenada fixa da casa era `-21.8713, -51.8505` — em `site/protomaps.html` (`const CASA`, comentada como "localização real da casa (HA)") e copiada para `app/lib/screens/mapa_screen.dart` (`kCasaLatLng`) — ~165 m a sudoeste do endereço certo. A origem declarada era o Home Assistant; o `.env` só tem `HA_URL` (sem token), então a configuração do HA não foi lida.
+- **Coordenada certa:** **-21.869759, -51.851196** — Rua General Osório, 640, Vila Carmem, Presidente Venceslau/SP, CEP 19407-018, entre as ruas Operários e São Bento. Medida no CNEFE do Censo 2022 do IBGE (endereço "RUA GENERAL OSORIO, 640", CEP 19407018); confere com as esquinas do OpenStreetMap (~31 m de Operários, ~54 m de São Bento) e com o vizinho nº 690 (Bar dos Amigos, ~16 m a nordeste).
+- **Correção:** `site/protomaps.html` (`CASA = [-51.851196, -21.869759]`) e `app/lib/screens/mapa_screen.dart` (`kCasaLatLng = LatLng(-21.869759, -51.851196)`).
+- **Bump 1.49.35+2102:** `.env`, `core/capabilities.py`, `app/pubspec.yaml`, `integrations/api/server.py` (`_APP_VERSION_CODE = 2102`), `site/index.html` (badge, card, 121 lançamentos, "Ver os 121 releases"), `site/releases.html` (121 lançamentos, Era 10 = 36, linha da 1.49.35), `site/historico.html` (121), `docs/CHANGELOG.md`, `docs/README_VERSAO.md`, `docs/ANALISE_SISTEMA_TODO.md`. APK 1.49.34+2101 movido para `backups/apk-v1.49.34-2101/`; APK 1.49.35+2102 gerado com JDK 21 e publicado em `site/`.
+- **Validação:** `flutter analyze` limpo; `flutter test test/mapa_screen_test.dart test/conteudo_screen_test.dart` = **9 passed**; `pytest tests/test_version_policy.py tests/test_mapa_estilo.py` = **16 passed**; `pytest tests/test_api.py -k "historico_cobre"` = **1 passed**; `aapt`: os dois APKs = 1.49.35+2102; `od-core` reiniciado (MainPID 2486898, active, NRestarts=0, journal 0 erros); `/app/version` = 1.49.35 / 2102 / sha256 `339246b2…`; `/api/mapa/estilo` = offline/pmtiles; `/site/protomaps.html` ao vivo com `CASA = [-51.851196, -21.869759]`.
+- **Arquivos criados:** `backups/apk-v1.49.34-2101/` (2 APKs antigos).
+- **Arquivos modificados:** `site/protomaps.html`, `app/lib/screens/mapa_screen.dart`, `app/pubspec.yaml`, `core/capabilities.py`, `integrations/api/server.py`, `site/index.html`, `site/releases.html`, `site/historico.html`, `docs/CHANGELOG.md`, `docs/README_VERSAO.md`, `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/session.json`, `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-31_conversa_omegadrakon.md` (§12), `txt.txt`.
+- **Estado:** pendências abertas seguem 6 (8, 5, 18, 19, 20, 21); próximo passo = dono instalar o APK 1.49.35+2102 e conferir o marcador da casa.
+
 ## 31/12/2026 (19h34) — Mapa nativo MapLibre no app — fecha o nº 7 + bump 1.49.34+2101
 
 **Autor:** Freebuff (Buffy). Dono: *"então conclua o 7, crie o mapa nativo"*.

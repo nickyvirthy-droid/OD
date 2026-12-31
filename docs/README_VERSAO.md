@@ -7,6 +7,27 @@
 > uma seção aqui ANTES de ser publicada no GitHub.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.35] — Endereço da casa corrigido no mapa: Rua General Osório, 640 (2026-12-31, 146ª parte)
+
+**Origem:** dono: *"da onde ele esta pegando o endereço da minha casa. esta
+errado. é general osorio 640, fica entre as ruas operarios e são bento"*
+(CEP 19407-018). Autor **Freebuff (Buffy)**. **App + site + bump
+`1.49.35+2102`.**
+
+- **Causa medida:** a coordenada fixa da casa era `-21.8713, -51.8505` em
+  `site/protomaps.html` (`const CASA`, comentada como "localização real da
+  casa (HA)") e em `app/lib/screens/mapa_screen.dart` (`kCasaLatLng`) —
+  ~165 m a sudoeste do endereço certo. O `.env` só tem `HA_URL` (sem token),
+  então a configuração do HA não foi lida.
+- **Coordenada certa:** **-21.869759, -51.851196** — Rua General Osório,
+  640, Vila Carmem, Presidente Venceslau/SP, CEP 19407-018, entre as ruas
+  Operários e São Bento (CNEFE 2022 do IBGE, endereço "RUA GENERAL OSORIO,
+  640", CEP 19407018; confere com as esquinas do OpenStreetMap).
+- **Prova:** `flutter analyze` limpo; testes focados do mapa no app
+  **5 passed**; `pytest tests/test_mapa_estilo.py` e guardas de
+  versão/histórico/rotas verdes; APK **1.49.35+2102** publicado em `site/`;
+  `/app/version` no ar = 1.49.35 / 2102.
+
 ## [1.49.34] — Mapa nativo MapLibre no app (fecha o nº 7) (2026-12-31, 145ª parte)
 
 **Origem:** dono: *"então conclua o 7, crie o mapa nativo"*. Autor

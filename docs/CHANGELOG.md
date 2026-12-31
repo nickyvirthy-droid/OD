@@ -6,6 +6,39 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.35] — Endereço da casa corrigido no mapa: Rua General Osório, 640 (2026-12-31, 146ª parte)
+
+**Origem:** dono: *"da onde ele esta pegando o endereço da minha casa. esta errado. é general osorio 640, fica entre as ruas operarios e são bento"* (CEP 19407-018). Autor **Freebuff (Buffy)**.
+**App + site + bump `1.49.35+2102`.**
+
+- **Causa medida:** o mapa usava coordenada fixa errada `-21.8713, -51.8505` —
+  em `site/protomaps.html` (`const CASA`, comentada "localização real da
+  casa (HA)") e copiada para `app/lib/screens/mapa_screen.dart`
+  (`kCasaLatLng`). O ponto antigo fica ~165 m a sudoeste do endereço certo.
+  A origem declarada era o Home Assistant; o `.env` só tem `HA_URL` (sem
+  token), então a configuração do HA não foi lida — se o HA ainda estiver
+  com o ponto antigo, corrigir lá também (Configurações → Sistema → Geral).
+- **Endereço certo:** Rua General Osório, 640, Vila Carmem, Presidente
+  Venceslau/SP, CEP 19407-018 — entre as ruas Operários e São Bento.
+  Coordenada medida no CNEFE do Censo 2022 do IBGE (endereço "RUA GENERAL
+  OSORIO, 640", CEP 19407018): **-21.869759, -51.851196**. Confere com o
+  OpenStreetMap: ~31 m da esquina com a Rua dos Operários e ~54 m da esquina
+  com a Rua São Bento; o vizinho nº 690 (Bar dos Amigos) fica ~16 m a
+  nordeste.
+- **Correção:** `site/protomaps.html` → `const CASA = [-51.851196,
+  -21.869759];`; `app/lib/screens/mapa_screen.dart` → `kCasaLatLng =
+  LatLng(-21.869759, -51.851196);`.
+- **Validação:** `flutter analyze` limpo; testes focados do mapa no app
+  **5 passed**; guardas de versão/histórico/rotas e `tests/test_mapa_estilo.py`
+  verdes; APK **1.49.35+2102** gerado com o JDK 21 e publicado em `site/`
+  (`aapt` confere a versão); `/app/version` no ar = 1.49.35 / 2102.
+- **Bump `1.49.35+2102`:** `.env`, `core/capabilities.py`,
+  `app/pubspec.yaml`, `integrations/api/server.py` (`_APP_VERSION_CODE =
+  2102`), `site/index.html`, `site/releases.html` e `site/historico.html`
+  (121 lançamentos, Era 10 = 36), `docs/CHANGELOG.md` e
+  `docs/README_VERSAO.md`; APK 1.49.34+2101 arquivado em
+  `backups/apk-v1.49.34-2101/`.
+
 ## [1.49.34] — Mapa nativo MapLibre no app — fecha o nº 7 (2026-12-31, 145ª parte)
 
 **Origem:** dono: *"então conclua o 7, crie o mapa nativo"*. Autor **Freebuff (Buffy)**.

@@ -118,7 +118,10 @@
   // URL ABSOLUTA: o protocolo PMTiles faz `new URL(...)` no caminho, e um
   // caminho relativo ("pmtiles:///site/...") não tem base para resolver.
   const MAPA_LOCAL = new URL("/site/maps/brasil.pmtiles", location.origin).href;
-  const CASA = [-51.8505, -21.8713]; // localização real da casa (HA)
+  // Rua General Osório, 640 — Vila Carmem, Presidente Venceslau/SP, CEP
+  // 19407-018 (entre as ruas Operários e São Bento). Coordenada do CNEFE
+  // 2022 do IBGE (endereço "RUA GENERAL OSORIO, 640", CEP 19407018).
+  const CASA = [-51.851196, -21.869759];
 </script>
 <script>
   // Estilo Omega Drakon para MapLibre (baseado em OSM Bright, adaptado)
