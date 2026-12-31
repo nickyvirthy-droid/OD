@@ -1,4 +1,13 @@
 {
+  "jellyfin_acesso_externo_menu_2026_12_31": {
+    "updated_at": "2026-12-31T08:05-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'não estou em casa, liberece acesso externo, crie link no menu'.",
+    "feito": "Jellyfin publicado externo pelo Funnel do Tailscale na porta 10000: tailscale funnel --bg --https=10000 http://127.0.0.1:8096 -> https://nicky-server.tail1b1f51.ts.net:10000 (HTTPS). A 443 publica (/, /ws, /radio.mp3) e as 8443/8446 tailnet-only ficaram intactas. Item 'Mídia (Jellyfin)' (🎬) no menu do painel (site/admin.js, lateralFerramentas) entre Marketplace e Rádio (AzuraCast), cor azul, em NOVA_ABA (abre em outra aba), href https://nicky-server.tail1b1f51.ts.net:10000. Fica no menu do painel (item de dono; o menu do site nao anuncia ferramenta de dono, divisao 16/12).",
+    "prova": "GET /System/Info/Public 200 pela busca externa (Jellyfin 12.4.0, StartupWizardCompleted=true); / 302 -> /web/ 200; /web/ 200; POST /Users/AuthenticateByName pela URL publica 200 admin=true; WebSocket wss://...:10000/socket abriu com Authorization (com api_key na query da 403 'Token is required' igual no local e no publico - exigencia do Jellyfin 12.4, nao do Funnel); 443 /health 401 intacto. node --check admin.js OK; pytest test_api.py -k 'menu_adm_ordem or painel_igual_ao_do_site or painel_servido_com_icones or js_do_site_compila' = 5 passed. GET /site/admin.js local e Funnel ja contem o item (sem restart).",
+    "arquivos": "site/admin.js, tests/test_api.py, docs/CHANGELOG.md (138a, sem bump), docs/PENDENCIAS.md (n 8), docs/ANALISE_SISTEMA_TODO.md (9), docs/ACESSO_EXTERNO.md, iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2026-12-31_conversa_omegadrakon.md (6), txt.txt.",
+    "proximo": "Dono abrir https://nicky-server.tail1b1f51.ts.net:10000 (ou o item 'Mídia (Jellyfin)' no menu do painel) com o usuario/senha padrao da OD e conferir; desligar o acesso externo: tailscale funnel --https=10000 off."
+  },
   "jellyfin_configurado_2026_12_31": {
     "updated_at": "2026-12-31T04:35-03:00",
     "autor": "Freebuff (Buffy)",

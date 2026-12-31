@@ -2736,6 +2736,17 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       valores não escritos). Scan da biblioteca rodando em segundo plano
       (~86% às 04h22; 208 Movie parciais às 04h23). Conferência do dono:
       http://192.168.0.205:8096.
+      **[~] 31/12/2026 — acesso externo e menu (ordem do dono: "não estou
+      em casa, liberece acesso externo, crie link no menu"):** Jellyfin
+      publicado pelo Funnel do Tailscale na porta 10000
+      (`tailscale funnel --bg --https=10000 http://127.0.0.1:8096`) →
+      https://nicky-server.tail1b1f51.ts.net:10000 (HTTPS; 443 e
+      8443/8446 intactas). Provas: `/System/Info/Public` 200 por busca
+      externa (Jellyfin 12.4.0, wizard true), `/web/` 200, login pela URL
+      pública 200 admin=true e WebSocket público abriu com `Authorization`.
+      Item `Mídia (Jellyfin)` (🎬) no menu do painel entre `Marketplace` e
+      `Rádio (AzuraCast)`, cor `azul`, em `NOVA_ABA`; 5 testes focados
+      passaram.
       **[~] Serviço instalado (24/12, ordem do dono *"apenas instale o
       jelly"*):** `od-jellyfin` no ar pelo `docker/tools-compose.yaml`
       (imagem pinada `jellyfin/jellyfin:12.4` — versão 12.4.0 medida no

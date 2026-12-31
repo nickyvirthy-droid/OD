@@ -178,3 +178,35 @@ parciais às 04h23). `Scan Media Library` rodando em segundo plano (~86% às
 (nº 8), `docs/ANALISE_SISTEMA_TODO.md` §9, `iniciar/session.json`
 (`jellyfin_configurado_2026_12_31`), `iniciar/ATRIBUICOES.md`, esta
 transcrição, `txt.txt`, Telegram.
+
+## §6 — Jellyfin: acesso externo pelo Funnel (porta 10000) e link no menu do painel (Freebuff/Buffy, 08h05)
+
+**Pedido:** dono: *"não estou em casa, liberece acesso externo, crie link no menu"*.
+
+**Acesso externo:** `tailscale funnel --bg --https=10000 http://127.0.0.1:8096`
+→ `https://nicky-server.tail1b1f51.ts.net:10000` (HTTPS do Tailscale). A 443
+pública (`/`, `/ws`, `/radio.mp3`) e as 8443/8446 (tailnet only) ficaram
+intactas; o Jellyfin continua em `:8096` na LAN/loopback.
+
+**Provas:** `GET /System/Info/Public` 200 pela busca externa (Jellyfin 12.4.0,
+wizard true); `/` 302 → `/web/` 200; `POST /Users/AuthenticateByName` pela URL
+pública 200 (admin=true); WebSocket `wss://...:10000/socket` abriu com
+`Authorization`. Achado: `/socket` com `api_key` na query dá 403 ("Token is
+required") igual no local e no público — exigência do Jellyfin 12.4, não do
+Funnel; com o header abre nos dois.
+
+**Menu do painel (`site/admin.js`):** item `Mídia (Jellyfin)` (🎬) na ordem
+A-Z entre `Marketplace` e `Rádio (AzuraCast)` (cor `azul`), em `NOVA_ABA`
+(abre em outra aba), href `https://nicky-server.tail1b1f51.ts.net:10000`.
+Fica no menu do painel (item de dono; o menu do site não anuncia ferramenta
+de dono — divisão de 16/12).
+
+**Validação:** `node --check site/admin.js` OK; `tests/test_api.py -k
+"menu_adm_ordem or painel_igual_ao_do_site or painel_servido_com_icones or
+js_do_site_compila"` = 5 passed; `GET /site/admin.js` (local e Funnel) já
+contém o item (servido do disco) — sem restart.
+
+**Registro:** `docs/CHANGELOG.md` (138ª, sem bump), `docs/PENDENCIAS.md`
+(nº 8), `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/ACESSO_EXTERNO.md`,
+`iniciar/session.json` (`jellyfin_acesso_externo_menu_2026_12_31`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

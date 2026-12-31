@@ -6,6 +6,33 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.32] — Jellyfin: acesso externo pelo Funnel (porta 10000) e link "Mídia (Jellyfin)" no menu do painel (sem bump) (2026-12-31, 138ª parte)
+
+**Origem:** dono: *"não estou em casa, liberece acesso externo, crie link no menu"*.
+Autor **Freebuff (Buffy)**.
+
+- **Acesso externo:** `tailscale funnel --bg --https=10000 http://127.0.0.1:8096`
+  → `https://nicky-server.tail1b1f51.ts.net:10000` (HTTPS do Tailscale).
+  A 443 pública (`/`, `/ws`, `/radio.mp3`) e as `8443`/`8446` (tailnet only)
+  ficaram intactas; o Jellyfin continua em `:8096` na LAN/loopback.
+- **Provas:** `GET /System/Info/Public` 200 pela busca externa (Jellyfin
+  12.4.0, wizard true); `/` 302 → `/web/` 200; `POST
+  /Users/AuthenticateByName` pela URL pública 200 (admin=true); WebSocket
+  `wss://...:10000/socket` abriu com `Authorization`.
+- **Achado (não é o Funnel):** `/socket` com `api_key` na query dá 403
+  ("Token is required") igual no local e no público — o Jellyfin 12.4 exige
+  `Token` no header `Authorization`; com o header o WS abre nos dois.
+- **Menu do painel (`site/admin.js`):** item `Mídia (Jellyfin)` (🎬) na ordem
+  A-Z entre `Marketplace` e `Rádio (AzuraCast)` (cor `azul`), em `NOVA_ABA`
+  (abre em outra aba), href `https://nicky-server.tail1b1f51.ts.net:10000`.
+  Fica no menu do painel (item de dono; o menu do site não anuncia
+  ferramenta de dono — divisão de 16/12).
+- **Validação:** `node --check site/admin.js` OK; `tests/test_api.py -k
+  "menu_adm_ordem or painel_igual_ao_do_site or painel_servido_com_icones or
+  js_do_site_compila"` = 5 passed (travas de ordem, cores, hrefs,
+  `NOVA_ABA` e ferramentas atualizadas). Sem restart: `GET /site/admin.js`
+  (local e Funnel) já contém o item (servido do disco).
+
 ## [1.49.32] — Jellyfin: wizard concluído e 7 bibliotecas criadas (sem bump) (2026-12-31, 137ª parte)
 
 **Origem:** dono: *"divisão ok. pode fazer a configuração a senha e usuário são os padrões"*.

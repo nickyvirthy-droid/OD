@@ -91,6 +91,7 @@ A Opção A foi **executada e provada de fora**:
 | URL pública | **https://nicky-server.tail1b1f51.ts.net** |
 | REST | `/` → `127.0.0.1:8000` (`tailscale funnel --bg --https=443 8000`) |
 | Streaming | `/ws` → `127.0.0.1:8001` (`tailscale serve --bg --https=443 --set-path=/ws 8001`) |
+| Jellyfin (31/12/2026) | `https://nicky-server.tail1b1f51.ts.net:10000` → `127.0.0.1:8096` (`tailscale funnel --bg --https=10000 http://127.0.0.1:8096`) — HTTPS público, login próprio do Jellyfin (par padrão da OD); desligar: `tailscale funnel --https=10000 off` |
 | TLS | cert emitido via ACME dns-01 (journal `got cert` 10:06:23) |
 | DNS público | `209.177.145.97` / `209.177.145.192` (ingress Tailscale; propagou ~4 min após publicar) |
 

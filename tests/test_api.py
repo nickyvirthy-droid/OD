@@ -1553,7 +1553,8 @@ class TestMenuLateralOrion:
             "Site", "Admin", "Painel", "Caderno (FlatNotes)",
             "Caixa (File Browser)", "Chat", "Cofre (Vaultwarden)",
             "Curadoria", "Dados (CyberChef)", "Inventário (HomeBox)",
-            "Legado", "Marketplace", "Rádio (AzuraCast)"], ordem
+            "Legado", "Marketplace", "Mídia (Jellyfin)",
+            "Rádio (AzuraCast)"], ordem
         # o mapa de cores cobre EXATAMENTE a ordem — e sem magenta
         m2 = re.search(r"var CORES_MENU = \{(.*?)\};", js, re.S)
         assert m2, "CORES_MENU sumiu do admin.js"
@@ -1564,13 +1565,15 @@ class TestMenuLateralOrion:
             "Caixa (File Browser)": "ciano", "Chat": "azul",
             "Cofre (Vaultwarden)": "verde", "Curadoria": "roxo",
             "Dados (CyberChef)": "roxo", "Inventário (HomeBox)": "ciano",
-            "Legado": "ambar", "Marketplace": "laranja", "Painel": "verde"}, cores
+            "Legado": "ambar", "Marketplace": "laranja",
+            "Mídia (Jellyfin)": "azul", "Painel": "verde"}, cores
         assert "magenta" not in cores.values()
         # as 13 âncoras continuam no arquivo (reordenar não remove item)
         for href in ("/dashboard", "/chat", "/site", "/homebox",
                      "/radio-curadoria", "/legado", "/marketplace", "/admin",
                      "/f/caderno/", "/f/cyberchef/", "/f/caixa/", "/f/cofre/",
-                     "nicky-server.tail1b1f51.ts.net:8446"):
+                     "nicky-server.tail1b1f51.ts.net:8446",
+                     "nicky-server.tail1b1f51.ts.net:10000"):
             assert href in js, href
         # o menu entra posicionado (lateralInserir/data-ordem) e SEM
         # style inline — topoBotao (fora do trecho) pode usar o seu
@@ -1584,7 +1587,7 @@ class TestMenuLateralOrion:
         # demais seguem na mesma aba.
         assert trecho.count('"target", "_blank"') == 1, trecho.count('"target", "_blank"')
         assert trecho.count('"rel", "noopener"') == 1
-        assert 'var NOVA_ABA = { "Caderno (FlatNotes)": true, "Caixa (File Browser)": true, "Cofre (Vaultwarden)": true, "Dados (CyberChef)": true, "Inventário (HomeBox)": true, "Rádio (AzuraCast)": true };' in trecho
+        assert 'var NOVA_ABA = { "Caderno (FlatNotes)": true, "Caixa (File Browser)": true, "Cofre (Vaultwarden)": true, "Dados (CyberChef)": true, "Inventário (HomeBox)": true, "Mídia (Jellyfin)": true, "Rádio (AzuraCast)": true };' in trecho
         # rótulo colorido: MESMAS classes no od.css e no espelho do painel
         css = (raiz / "site" / "od.css").read_text(encoding="utf-8")
         from integrations.api.server import _FORMATO_ORION_CSS
@@ -2927,7 +2930,10 @@ class TestIconesDoMenuLateral:
                        # Rádio (28/10): AzuraCast pela porta tailnet 8446,
                        # fora do portário (SPA de caminhos absolutos não
                        # encaixa em /f/ — decisão medida com o dono).
-                       "https://nicky-server.tail1b1f51.ts.net:8446"}
+                       "https://nicky-server.tail1b1f51.ts.net:8446",
+                       # Mídia (31/12): Jellyfin pela porta Funnel 10000,
+                       # mesmo motivo do Rádio (SPA de caminhos absolutos).
+                       "https://nicky-server.tail1b1f51.ts.net:10000"}
         assert set(painel) == compartilhados | ferramentas
         for href in compartilhados:
             assert site.get(href) == painel[href], (href, painel[href])

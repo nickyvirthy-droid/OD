@@ -179,7 +179,7 @@
   var MENU_ORDEM = ["Site", "Admin", "Painel", "Caderno (FlatNotes)",
     "Caixa (File Browser)", "Chat", "Cofre (Vaultwarden)", "Curadoria",
     "Dados (CyberChef)", "Inventário (HomeBox)", "Legado", "Marketplace",
-    "Rádio (AzuraCast)"];
+    "Mídia (Jellyfin)", "Rádio (AzuraCast)"];
   // Opção A do dono (25/12): rótulo na cor da sua paleta + hover no
   // -soft da MESMA cor (od.css e o espelho do painel). Magenta ficou de
   // fora: é a cor destrutiva (conhecimento/cores_sistema.md) e nada no
@@ -189,7 +189,8 @@
     "Caderno (FlatNotes)": "branco", "Caixa (File Browser)": "ciano",
     "Chat": "azul", "Cofre (Vaultwarden)": "verde", "Curadoria": "roxo",
     "Dados (CyberChef)": "roxo", "Inventário (HomeBox)": "ciano",
-    "Legado": "ambar", "Marketplace": "laranja", "Painel": "verde"
+    "Legado": "ambar", "Marketplace": "laranja", "Mídia (Jellyfin)": "azul",
+    "Painel": "verde"
   };
   function odCorDe(rot) { return "od-cor-" + (CORES_MENU[rot] || "azul"); }
   function odOrdemDe(rot) { return MENU_ORDEM.indexOf(rot); }
@@ -261,7 +262,7 @@
   // em OUTRA ABA; todos os demais seguem na mesma aba. Cada item entra
   // aqui só depois de aprovado pelo dono (Caderno, Caixa, Cofre, CyberChef,
   // Homebox e Rádio).
-  var NOVA_ABA = { "Caderno (FlatNotes)": true, "Caixa (File Browser)": true, "Cofre (Vaultwarden)": true, "Dados (CyberChef)": true, "Inventário (HomeBox)": true, "Rádio (AzuraCast)": true };
+  var NOVA_ABA = { "Caderno (FlatNotes)": true, "Caixa (File Browser)": true, "Cofre (Vaultwarden)": true, "Dados (CyberChef)": true, "Inventário (HomeBox)": true, "Mídia (Jellyfin)": true, "Rádio (AzuraCast)": true };
   function abrirEmOutraAba(a, rot) {
     if (!NOVA_ABA[rot]) return;
     a.setAttribute("target", "_blank");
@@ -331,7 +332,12 @@
       // Rádio (28/10, pedido do dono): painel do AzuraCast pela porta TAILNET
       // 8446 (nunca pública) — proxy od conserta o Host com porta (guzzle
       // 500) e o login é o do próprio AzuraCast por cima.
-      { href: "https://nicky-server.tail1b1f51.ts.net:8446", rot: "Rádio (AzuraCast)", ico: "📻" }
+      { href: "https://nicky-server.tail1b1f51.ts.net:8446", rot: "Rádio (AzuraCast)", ico: "📻" },
+      // Mídia (31/12, pedido do dono: "libere acesso externo, crie link no
+      // menu"): Jellyfin pela porta Funnel 10000 — HTTPS público, login
+      // próprio do Jellyfin (par padrão da OD). Fora do portário porque a
+      // UI é SPA de caminhos absolutos (mesmo motivo do Rádio).
+      { href: "https://nicky-server.tail1b1f51.ts.net:10000", rot: "Mídia (Jellyfin)", ico: "🎬" }
     ];
     for (var i = 0; i < fs.length; i++) {
       var a = document.createElement("a");

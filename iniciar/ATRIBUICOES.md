@@ -9,6 +9,17 @@
 
 ---
 
+## 31/12/2026 (08h05) — Jellyfin: acesso externo pelo Funnel (porta 10000) e link "Mídia (Jellyfin)" no menu do painel (138ª parte)
+
+**Autor:** Freebuff (Buffy). Dono: *"não estou em casa, liberece acesso externo, crie link no menu"*.
+
+- **Feito:** `tailscale funnel --bg --https=10000 http://127.0.0.1:8096` → `https://nicky-server.tail1b1f51.ts.net:10000` (HTTPS); item `Mídia (Jellyfin)` (🎬) no menu do painel (`site/admin.js`, entre `Marketplace` e `Rádio (AzuraCast)`, cor `azul`, em `NOVA_ABA`), href da porta 10000.
+- **Provas:** `/System/Info/Public` 200 por busca externa (Jellyfin 12.4.0, wizard true); `/web/` 200; login pela URL pública 200 admin=true; WebSocket público abriu com `Authorization` (com `api_key` na query dá 403 `Token is required` — exigência do Jellyfin 12.4, igual no local e no público); 443 intacta (`/health` 401). `node --check admin.js` OK; 5 testes focados passaram; `/site/admin.js` (local e Funnel) já contém o item — sem restart.
+- **Arquivos modificados:** `site/admin.js`, `tests/test_api.py`, `docs/CHANGELOG.md`, `docs/PENDENCIAS.md`, `docs/ANALISE_SISTEMA_TODO.md`, `docs/ACESSO_EXTERNO.md`, `iniciar/session.json` (`jellyfin_acesso_externo_menu_2026_12_31`), `iniciar/ATRIBUICOES.md`, `iniciar/2026-12-31_conversa_omegadrakon.md` (§6), `txt.txt`.
+- **Próximo:** dono abrir a URL ou o item do menu com o par padrão da OD; desligar: `tailscale funnel --https=10000 off`.
+
+---
+
 ## 31/12/2026 (04h35) — Jellyfin: wizard concluído e 7 bibliotecas criadas (137ª parte)
 
 **Autor:** Freebuff (Buffy). Dono: *"divisão ok. pode fazer a configuração a senha e usuário são os padrões"*.
