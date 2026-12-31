@@ -211,7 +211,7 @@ contém o item (servido do disco) — sem restart.
 `iniciar/session.json` (`jellyfin_acesso_externo_menu_2026_12_31`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
 
-## §7 — Dono: mídias terminam primeiro, depois unir as partes; idioma pt-PT fica para depois (Freebuff/Buffy, 09h25)
+## §7 — Dono: mídias terminam primeiro, depois unir as partes; idioma pt-PT fica para depois (Freebuff/Buffy, 05h05)
 
 **Dono (31/12):** *"parece que está como português de Portugal, mas isso
 resolvo depois, as mídias ainda precisam terminar e depois ainda vamos unir
