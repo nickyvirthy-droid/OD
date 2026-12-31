@@ -3727,7 +3727,10 @@ dono. O que já existe e o que falta está em cada item.
       `kCasaLatLng`) usavam `-21.8713, -51.8505` (o comentário dizia "HA").
       Corrigido para **-21.869759, -51.851196** — Rua General Osório, 640,
       Vila Carmem, CEP 19407-018, entre Operários e São Bento (CNEFE 2022 do
-      IBGE). Bump **1.49.35+2102** publicado.
+      IBGE). Bump **1.49.35+2102** publicado. O **Home Assistant** também
+      estava com o ponto errado (`-21.8712863, -51.8505497`, origem do
+      `CASA` antigo) e foi corrigido pelo WebSocket (`config/core/update`)
+      para `-21.869759, -51.851196` — `GET /api/config` ao vivo confirma.
   - [x] **Rádio (Ao vivo + Quarentena) — FEITO 02/12:** aba nova no app
         (`app/lib/screens/radio_screen.dart`, entre Painel e Verificar; nav
         8 → 9 abas). Ao vivo: player do stream (`:8600/radio.mp3` em HTTP,

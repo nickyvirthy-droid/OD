@@ -28,6 +28,13 @@
 - **Correção:** `site/protomaps.html` → `const CASA = [-51.851196,
   -21.869759];`; `app/lib/screens/mapa_screen.dart` → `kCasaLatLng =
   LatLng(-21.869759, -51.851196);`.
+- **Home Assistant corrigido (mesma causa, 20h23):** a configuração do HA
+  estava com o ponto errado (`latitude -21.8712863,
+  longitude -51.8505497`; lida com `config/iot_credentials.json` via
+  `GET /api/config` em `http://192.168.0.205:8123`) — era daí que o
+  `CASA` antigo saiu. Corrigido pelo WebSocket API do HA
+  (`config/core/update`) para `-21.869759, -51.851196`; o `GET /api/config`
+  ao vivo confirma `Casa -21.869759 -51.851196`.
 - **Validação:** `flutter analyze` limpo; testes focados do mapa no app
   **5 passed**; guardas de versão/histórico/rotas e `tests/test_mapa_estilo.py`
   verdes; APK **1.49.35+2102** gerado com o JDK 21 e publicado em `site/`

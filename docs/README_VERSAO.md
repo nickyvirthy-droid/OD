@@ -23,6 +23,11 @@ errado. é general osorio 640, fica entre as ruas operarios e são bento"*
   640, Vila Carmem, Presidente Venceslau/SP, CEP 19407-018, entre as ruas
   Operários e São Bento (CNEFE 2022 do IBGE, endereço "RUA GENERAL OSORIO,
   640", CEP 19407018; confere com as esquinas do OpenStreetMap).
+- **HA corrigido (20h23):** o Home Assistant (lido com
+  `config/iot_credentials.json` via `GET /api/config`) estava com o ponto
+  errado, `-21.8712863, -51.8505497` — a origem do `CASA` antigo. Atualizado
+  pelo WebSocket (`config/core/update`) para `-21.869759, -51.851196`;
+  `GET /api/config` confirma `Casa -21.869759 -51.851196`.
 - **Prova:** `flutter analyze` limpo; testes focados do mapa no app
   **5 passed**; `pytest tests/test_mapa_estilo.py` e guardas de
   versão/histórico/rotas verdes; APK **1.49.35+2102** publicado em `site/`;

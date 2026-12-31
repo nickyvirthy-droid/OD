@@ -376,3 +376,10 @@ são bento"* + CEP 19407-018.
   passed; `aapt` = 1.49.35+2102 nos dois APKs; `od-core` reiniciado
   (MainPID 2486898, active, NRestarts=0, journal 0 erros); `/app/version` =
   1.49.35 / 2102 / sha256 `339246b2…`.
+- **Home Assistant corrigido (20h23):** o HA estava com o ponto errado
+  (`latitude -21.8712863, longitude -51.8505497`; lido com
+  `config/iot_credentials.json` via `GET /api/config` em
+  `http://192.168.0.205:8123`) — era a origem do `CASA` antigo. Corrigido
+  pelo WebSocket API do HA (`config/core/update`) para
+  `-21.869759, -51.851196`; o `GET /api/config` ao vivo confirma
+  `Casa -21.869759 -51.851196`.
