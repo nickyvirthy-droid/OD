@@ -1,4 +1,11 @@
 {
+  "pendencias_consultadas_2026_12_31": {
+    "updated_at": "2026-12-31T05:10-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'quais as proximas pendencias?'.",
+    "feito": "Lida a lista canonica docs/PENDENCIAS.md (regra 32), sem recalcular datas: 9 abertas — na ordem da fila: 7 (App com todas as opcoes do site), 8 (Jellyfin, aguarda conferencia do dono), 9 (site uma pagina por vez), 13 (seguir o plano, fase 5), 18 (Kaggle), 19 (Versao 14), 20 (Estacao meteorologica), 21 (Velocidade da internet) e 5 (WhatsApp) no fim da fila.",
+    "proximo": "Dono escolher a proxima; nos itens 7/8/9/13 varios passos esperam decisao ou conferencia dele."
+  },
   "plano_dono_midias_uniao_partes_2026_12_31": {
     "updated_at": "2026-12-31T05:05-03:00",
     "autor": "Freebuff (Buffy)",
