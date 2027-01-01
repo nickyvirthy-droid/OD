@@ -1,4 +1,12 @@
 {
+  "consulta_dependencia_n20_n21_2027_01_01": {
+    "updated_at": "2027-01-01T17h45-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: '20 e 21 depende do que?'",
+    "respondido": "Lido docs/PENDENCIAS.md e TODO §9. Nº 20 (Estacao meteorologica) e nº 21 (Velocidade da internet) dependem apenas de DECISAO/ORDEM DO DONO — nao dependem de aprovacao externa nem da migracao. 20: estacao desativada, schema antigo 'estacao' retirado p/ backup (14.497 linhas); recriar do zero com campos certos (id, data/hora com fuso, sensor, temp °C, umidade %), nada migrado. 21: o sistema nao mede velocidade hoje; possibilidade futura (speedtest por timer, download/upload/ping/perda em tabela propria). Nada executado.",
+    "arquivos": "iniciar/session.json, iniciar/2027-01-01_conversa_omegadrakon.md",
+    "proximo": "Aguardar ordem do dono (26/27) — nada executado neste turno alem de leitura e resposta."
+  },
   "retomada_2027_01_01_17h40": {
     "updated_at": "2027-01-01T17:40-03:00",
     "autor": "Freebuff (Buffy)",

@@ -288,3 +288,20 @@ só com ordem do dono**.
 **Nada alterado** em código, sem bump, sem restart. Só leitura, medição e
 registro: `iniciar/session.json` (`retomada_2027_01_01_17h40`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`.
+
+## §7 — Dúvida do dono: "20 e 21 depende do que?" (Freebuff/Buffy, 17h45)
+
+**Respondido (lido `docs/PENDENCIAS.md` e TODO §9):** os dois dependem apenas
+de **decisão/ordem do dono** — não dependem da Meta nem da migração.
+
+- **Nº 20 — Estação meteorológica:** está desativada por ordem dele (20/12);
+  o schema antigo `estacao` (14.497 linhas) foi retirado para backup. Recriar
+  do zero com os campos certos (id, data/hora com fuso, sensor, temperatura
+  °C, umidade %). Nada a migrar.
+- **Nº 21 — Velocidade da internet:** o sistema não mede isso hoje (só
+  inventário da LAN e latência de serviços locais). É uma possibilidade
+  futura (ex.: `speedtest` por timer gravando download/upload/ping/perda).
+  Não começar sem ordem do dono.
+
+**Nada executado** além de leitura e resposta. Registro: `iniciar/session.json`
+(`consulta_dependencia_n20_n21_2027_01_01`), esta transcrição.
