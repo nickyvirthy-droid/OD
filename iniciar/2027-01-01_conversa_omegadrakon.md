@@ -473,5 +473,4 @@ itens** (o que o dono tem). Não havia lista de produtos editável.
 - **Deploy:** commit/push + restart do `od-core` e prova viva logo depois
   (registrados na continuação).
 
-**Falta:** restart do `od-core` e prova viva da página/API; depois Telegram.
-Sem bump.
+**Deploy:** commit `2c184e1` publicado (`HEAD == origin/master`). Restart do `od-core` (regra 7.3): PID 3819903 → 3879634, `NRestarts=0`, `active`, journal **0 erros** (60 s), `/health` **200**. Ao vivo: `/compras` anônimo **302** `/chat?next=/compras`; `/api/compras` anônimo **401**; `/api/compras?homebox=1` com `X-API-Key` **200** (`ok: true`, `total: 0`, `homebox.ok: true`); `/site/admin.js` tem `/compras`; `/site/od-nav.js` tem o ícone. A página **não foi aberta em navegador** (Chrome ausente) — revisão visual fica com o dono. Telegram enviado. Sem bump.

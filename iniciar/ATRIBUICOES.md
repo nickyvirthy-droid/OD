@@ -31,8 +31,13 @@
   entra); CLI `tools/lista_compras.py` (o assistente consulta o que falta ×
   o que já tem). **Pronto:** 17 testes novos, TestTemaFixoEscuro 14 (2
   falhas da página corrigidas), sandbox SQLite, Postgres real, Homebox ao
-  vivo lido (29 itens) sem escrita. **Falta:** restart do od-core + prova
-  viva + Telegram (na sequência deste turno). Sem bump.
+  vivo lido (29 itens) sem escrita. **Deploy:** commit 2c184e1 publicado,
+  restart od-core PID 3819903→3879634 (NRestarts=0, active, journal 0
+  erros, /health 200); ao vivo /compras anônimo 302 /chat?next=/compras,
+  /api/compras anônimo 401, /api/compras?homebox=1 com X-API-Key 200
+  (ok true, total 0, homebox.ok true), /site/admin.js e od-nav.js com
+  /compras. Página não aberta em navegador (Chrome ausente). Telegram
+  enviado. Sem bump.
 
 ---
 ## 01/01/2027 (18h20) — nº 20 INICIADO: estação meteorológica com os dados do Home Assistant no banco do sistema
