@@ -1,0 +1,23 @@
+[Unit]
+Description=Omega Drakon - Estacao meteorologica: le o clima do Home Assistant e grava no Postgres
+Documentation=https://github.com/OmegaDrakon
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/alex/OmegaDrakon
+# OD_DB_URL, HA_URL/HA_TOKEN e o resto do .env (o config/iot_credentials.json
+# fica fora do .env; a ferramenta lê o ambiente e cai no arquivo).
+EnvironmentFile=-/home/alex/OmegaDrakon/.env
+ExecStart=/home/alex/OmegaDrakon/.venv/bin/python tools/estacao_coletar.py --json
+TimeoutStartSec=60
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=od-estacao
+
+# Segurança (mesmo desenho do od-suplentes): sem privilégio novo.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+# Só leitura do código/config; o banco é o Postgres local (rede) e nada é
+# escrito em disco pelo coletor — a pasta de estado fica liberada por padrão.
+ReadWritePaths=/home/alex/OmegaDrakon/data

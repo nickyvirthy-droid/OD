@@ -3939,6 +3939,19 @@ dono. O que já existe e o que falta está em cada item.
       térmico calculado podem ficar fora ou ser derivados). Calibrar/conferir
       a posição do sensor (os dados antigos tinham 18–49 °C e 21–39 % de
       umidade). Nada migrado: começa vazia.
+      **[~] 01/01/2027 — INICIADA (Freebuff/Buffy):** ordem do dono *"pode
+      iniciar criando com os dados da internet e no futuro vamos adicionado
+      os sensores esp. tudo guardado no banco de dados do sistema"* e *"temos
+      o Home Assistant no sistema, porque pede informação de outra fonte"*.
+      Fonte = Home Assistant (`weather.forecast_casa`); tabela
+      `public.estacao_leituras` no PostgreSQL do sistema (id, ts timestamptz,
+      sensor, origem internet/esp, temperatura_c, umidade_pct, vento_kmh,
+      chuva_mm, pressao_hpa, codigo_tempo, condicao, fonte, criado_em;
+      UNIQUE (sensor, ts) + índice em ts); coleta horária em
+      `tools/estacao_coletar.py` + `od-estacao-coletar.timer`; porta de
+      entrada ESP pronta (`registrar_leitura_esp`, origem='esp'). Detalhe em
+      `docs/ESTACAO_METEOROLOGICA.md`. **Falta:** sensores ESP (hardware do
+      dono) e, se ele quiser, card/página lendo a tabela.
 
 ### Medir velocidade da internet — possibilidade futura (guardado 20/12, ordem do dono)
 

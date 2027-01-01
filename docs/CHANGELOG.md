@@ -6,6 +6,53 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.35] — Estação meteorológica (nº 20): primeira fase com os dados do Home Assistant no banco do sistema (sem bump) (2027-01-01, 149ª parte)
+
+**Origem:** dono: *"estação meteorologica vai depender dos sensores. voce pode
+iniciar criando com os dados da internet e no futuro vamos adicionado os
+sensores esp. tudo guardado no banco de dados do sistema"* e, no meio do
+trabalho, *"temos o Home Assistant no sistema, porque pede informação de outra
+fonte"* — a fonte passou a ser o HA (já integrado), não uma API externa nova.
+Autor **Freebuff (Buffy)**. **Sem bump** (servidor + timer; app e site
+intactos).
+
+- **Tabela `public.estacao_leituras`** no PostgreSQL do sistema (`OD_DB_URL`,
+  `CREATE TABLE IF NOT EXISTS`): `id` identity PK, `ts` timestamptz NOT NULL,
+  `sensor` (entity_id do HA; id do ESP no futuro), `origem` CHECK
+  `internet`/`esp`, `temperatura_c`, `umidade_pct`, `vento_kmh`, `chuva_mm`,
+  `pressao_hpa`, `codigo_tempo`, `condicao`, `fonte`, `criado_em` DEFAULT
+  `now()`; **UNIQUE (sensor, ts)** + índice `estacao_leituras_ts_idx` em `ts`.
+  Nada migrado do schema antigo `estacao` (retirado para backup em 20/12).
+- **`tools/estacao_coletar.py` (novo):** lê `GET /api/states` do Home
+  Assistant com as credenciais do sistema (ambiente `HA_URL`/`HA_TOKEN` →
+  `config/iot_credentials.json`), pega `weather.forecast_casa` (ou a primeira
+  `weather.*`; `--entidade` troca), converte unidades quando preciso (°F/K →
+  °C, m/s/mph/nós → km/h, Pa/inHg/psi/mmHg → hPa), grava em
+  `estacao_leituras` (ON CONFLICT DO NOTHING) e sai com código 1 + motivo se
+  o HA/banco falhar. `--db` roda em SQLite (sandbox); `--json` é a saída do
+  timer. **Porta futura dos ESP:** `registrar_leitura_esp(db, sensor, ...)`
+  grava na mesma tabela com `origem='esp'`.
+- **Timer:** `systemd/od-estacao-coletar.service` (oneshot, `--json`) +
+  `systemd/od-estacao-coletar.timer` (5 min após o boot e a cada hora, sem
+  `Requires=`), copiados para `~/.config/systemd/user/` e
+  **enabled/active**.
+- **Docs:** `docs/ESTACAO_METEOROLOGICA.md` (novo: schema, fonte, unidades,
+  agendamento, caminho dos ESP), `docs/PENDENCIAS.md` nº 20 (em andamento),
+  `docs/ANALISE_SISTEMA_TODO.md` §9.
+- **Provas:** `pytest tests/test_estacao_meteorologica.py` = **22 passed**
+  (leitura do HA com cliente falso, conversão de unidades, DDL PG, tabela
+  real em SQLite, deduplicação, `CHECK` de origem, `registrar_leitura_esp`,
+  CLI e units); **sandbox** `--db /tmp/estacao_sandbox.db` gravou
+  `31.6 °C / 69.0 % / 9.0 km/h / 1012.5 hPa / Parcialmente nublado` e a 2ª
+  execução não duplicou; **ao vivo no Postgres:** colunas/constraints/índice
+  conferidos no `psql`, 1ª linha gravada
+  (`2027-01-01 18:09:59-03`, `weather.forecast_casa`, `internet`), serviço
+  rodado pelo `systemd` gravou a 2ª (`--json` no journal, `ok: true`), timer
+  `NEXT` em 1 h; **gate completo** `python3 -m pytest -q` = **6703 passed /
+  17 skipped / 0 failed**.
+- **Falta:** sensores ESP (hardware do dono) e, se ele quiser, card/página
+  lendo `estacao_leituras`.
+
 ## [1.49.35] — nº 5 (Meta/WhatsApp): 3 credenciais implantadas, webhook provado de ponta a ponta (sem bump) (2027-01-01, 148ª parte)
 
 **Origem:** dono no `txt.txt`: *"pronto, leia o txt"* (os 3 valores do nº 5).

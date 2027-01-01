@@ -305,3 +305,59 @@ de **decisão/ordem do dono** — não dependem da Meta nem da migração.
 
 **Nada executado** além de leitura e resposta. Registro: `iniciar/session.json`
 (`consulta_dependencia_n20_n21_2027_01_01`), esta transcrição.
+
+## §8 — nº 20 INICIADO: estação meteorológica com os dados do Home Assistant no banco do sistema (Freebuff/Buffy, 18h20)
+
+**Pedido:** dono: *"estação meteorologica vai depender dos sensores. voce pode
+iniciar criando com os dados da internet e no futuro vamos adicionado os
+sensores esp. tudo guardado no banco de dados do sistema"*. No meio do
+trabalho ele corrigiu a fonte: *"temos o Home Assistant no sistema, porque
+pede informação de outra fonte"* — e perguntou se dá para controlar o HA e
+instalar ferramentas nele.
+
+**Medido antes de mexer:** a estação antiga (`estacao.dados`, 14.497 linhas,
+Arduino Uno) foi retirada para backup em 20/12; o banco do sistema é o
+PostgreSQL do `OD_DB_URL` (`public` com 13 tabelas); o HA está no ar (container
+`homeassistant`, 2026.7.2, Casa -21.869759/-51.851196, 50 entidades,
+`weather.forecast_casa` = 31.6 °C, 69 % UR, 9.0 km/h, 1012.5 hPa,
+`partlycloudy`), credenciais do sistema em `config/iot_credentials.json`.
+
+**Feito:**
+
+- **Tabela `public.estacao_leituras`** no PostgreSQL do sistema: `id`
+  identity PK, `ts` timestamptz NOT NULL (UTC), `sensor` (entity_id do HA;
+  id do ESP no futuro), `origem` CHECK `internet`/`esp`, `temperatura_c`,
+  `umidade_pct`, `vento_kmh`, `chuva_mm`, `pressao_hpa`, `codigo_tempo`,
+  `condicao`, `fonte`, `criado_em` DEFAULT `now()`; **UNIQUE (sensor, ts)** e
+  índice `estacao_leituras_ts_idx` em `ts`. Nada migrado.
+- **`tools/estacao_coletar.py` (novo):** lê `GET /api/states` do HA
+  (credenciais: ambiente `HA_URL`/`HA_TOKEN` → `config/iot_credentials.json`),
+  pega `weather.forecast_casa` (ou a primeira `weather.*`; `--entidade`
+  troca), converte unidades quando o HA usa outra (°F/K→°C, m/s/mph/nós→km/h,
+  Pa/inHg/psi/mmHg→hPa), grava com `ON CONFLICT (sensor, ts) DO NOTHING` e
+  sai com código 1 + motivo se HA/banco falharem. `--db` roda em SQLite
+  (sandbox), `--json` é a saída do timer. **ESP no futuro:**
+  `registrar_leitura_esp(db, sensor, ...)` grava na mesma tabela com
+  `origem='esp'`.
+- **Timer:** `systemd/od-estacao-coletar.service` (oneshot, `--json`) +
+  `systemd/od-estacao-coletar.timer` (5 min após o boot e **a cada hora**, sem
+  `Requires=`), instalados em `~/.config/systemd/user/` e **enabled/active**.
+- **Docs:** `docs/ESTACAO_METEOROLOGICA.md` (novo), `docs/PENDENCIAS.md`
+  nº 20 (em andamento), `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/CHANGELOG.md`
+  149ª parte (sem bump).
+
+**Provas:** `pytest tests/test_estacao_meteorologica.py` = **22 passed**
+(cliente do HA falso, unidades, DDL PG, SQLite real, dedupe, CHECK, ESP, CLI,
+units); **gate completo** = **6703 passed / 17 skipped / 0 failed (309 s)**;
+sandbox SQLite gravou 31.6 °C / 69 % / 9.0 km/h / 1012.5 hPa / Parcialmente
+nublado e a 2ª execução não duplicou; **vivo no Postgres:** `psql` confere
+colunas, CHECK, UNIQUE e índice; 2 linhas (18:09:59 e 18:10:14 -03), a 2ª
+gravada pelo próprio unit (`{"ok": true, ...}` no journal); timer `NEXT` em 1 h.
+
+**Resposta sobre o HA:** dá para **controlar** (REST/WS com o token de longa
+duração; as actions `iot_*` já usam) e **instalar ferramentas** (o container
+roda como root e tem `pip`; o que persiste em upgrade de imagem é o que vive
+em `/config`: HACS/`custom_components`/configuração).
+
+**Falta:** fase ESP (sensores do dono) e, se ele quiser, card/página lendo
+`estacao_leituras`.

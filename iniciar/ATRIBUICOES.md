@@ -8,6 +8,38 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (18h20) — nº 20 INICIADO: estação meteorológica com os dados do Home Assistant no banco do sistema
+
+- **Autor:** Freebuff (Buffy). **Pedido do dono:** *"estação meteorologica vai
+  depender dos sensores. voce pode iniciar criando com os dados da internet e
+  no futuro vamos adicionado os sensores esp. tudo guardado no banco de dados
+  do sistema"*; depois *"temos o Home Assistant no sistema, porque pede
+  informação de outra fonte"* — a fonte passou a ser o **HA**, não uma API
+  externa nova (Open-Meteo descartado antes de implantar).
+- **Criados:** `tools/estacao_coletar.py`, `tests/test_estacao_meteorologica.py`,
+  `systemd/od-estacao-coletar.service`, `systemd/od-estacao-coletar.timer`,
+  `docs/ESTACAO_METEOROLOGICA.md`.
+- **Modificados:** `docs/PENDENCIAS.md` (nº 20), `docs/ANALISE_SISTEMA_TODO.md`
+  (§9), `docs/CHANGELOG.md` (149ª parte, sem bump), `iniciar/session.json`,
+  este arquivo, transcrição §8, `txt.txt`.
+- **Intenção e estado:** tabela **`public.estacao_leituras`** criada no
+  PostgreSQL do sistema (id identity PK, ts timestamptz, sensor, origem
+  internet/esp CHECK, temperatura_c, umidade_pct, vento_kmh, chuva_mm,
+  pressao_hpa, codigo_tempo, condicao, fonte, criado_em; UNIQUE (sensor, ts) +
+  índice em ts). Coleta **horária** do `weather.forecast_casa` do HA pelo
+  timer `od-estacao-coletar.timer` (enabled/active; instalado em
+  `~/.config/systemd/user/`). Porta dos ESP pronta (`registrar_leitura_esp`,
+  origem='esp'). **Pronto e provado:** 22 testes novos, gate 6703 passed /
+  17 skipped / 0 failed, sandbox SQLite, linha viva no Postgres e serviço
+  rodado pelo `systemd`. **Falta:** sensores ESP (hardware do dono) e, se
+  ele quiser, card/página lendo a tabela.
+- **Pergunta dele respondida:** HA = container `homeassistant` no host
+  (root, network host, `/config` em `/srv/omegadrakon/homeassistant/config`
+  com HACS); controlar = sim (REST/WS com token de longa duração, já usado
+  nas actions `iot_*`); instalar ferramentas = sim (pip no container; o que
+  persiste é HACS/`custom_components`/config).
+
+---
 ## 01/01/2027 (17h40) — retomada "leia iniciar": estado verde, sem pedido novo
 
 - **Autor:** Freebuff (Buffy). **Pedido do dono:** *"leia iniciar"* (regra 3).
