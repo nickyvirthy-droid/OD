@@ -416,3 +416,62 @@ para 10 minutos, mas só grava se for diferente"*.
   `href="/estacao"` presente em `/dashboard` e `/admin`.
 
 **Falta:** fase ESP (hardware do dono). Sem bump.
+
+## §10 — Lista de compras no banco do sistema (`/compras`) com conferência no Homebox (Freebuff/Buffy, 19h52)
+
+**Pedido:** dono: *"temos alguma lista de compras? quero colocar produtos lá e
+poder checar para as proximas compras, voce também pode me auxiliar avisando
+do que preciso e do que ja tenho. o que tenho esta no homebox mas o que
+preciso comprar ainda não tenho onde ver"*; logo depois: *"use o banco de
+dados se for a melhor solução"*.
+
+**Medido antes:** existia só `docs/COMPRAS.md` (lista canônica de peças do
+projeto, regra 31, em markdown e estática). O Homebox está no ar com **29
+itens** (o que o dono tem). Não havia lista de produtos editável.
+
+**Feito:**
+- **Tabela `public.lista_compras`** no PostgreSQL do sistema: `id` identity,
+  `nome`, `quantidade` (> 0), `categoria`, `nota`, `comprado` (0/1),
+  `criado_em`, `comprado_em`; índice `lista_compras_comprado_idx`. DDL
+  idempotente em `tools/lista_compras.py` (mesmo padrão da estação).
+- **`tools/lista_compras.py` (novo):** `adicionar_item` (nome pendente igual
+  soma quantidade), `listar_itens` (pendentes primeiro), `marcar_item`
+  (comprado/desmarcar), `remover_item`, `limpar_comprados` e
+  **`conferir_homebox`** — cruza os pendentes com os 100 primeiros itens do
+  inventário (`HomeboxClient.publico`) e separa **já tem no Homebox** ×
+  **falta**; Homebox fora do ar não derruba a lista (`ok: false` + motivo,
+  sem correspondência inventada). CLI com `listar/conferir/adicionar/marcar/
+  desmarcar/remover/limpar`, `--db` (SQLite sandbox) e `--json`.
+- **Página `site_admin/compras.html` (nova):** gate admin no handler
+  (`_legado_admin_gate("/compras")`: anônimo → 302 `/chat?next=/compras`,
+  conta comum → `/site`); formulário de adicionar, seção **Para comprar**
+  (checkbox marca comprado; badge "Já tem no Homebox: nome (local)" ou "não
+  está no Homebox") e **Comprados** (desmarcar, remover, limpar). Item
+  **Compras** (🛒, verde) no menu do painel (`site/admin.js`, ordem A-Z) e
+  ícone em `site/od-nav.js`; `/compras` nos dois allowlists de `?next`.
+- **API (gate admin: cookie de sessão, Bearer ou `X-API-Key`):**
+  `GET /api/compras?homebox=1`, `POST /api/compras`,
+  `POST /api/compras/marcar`, `POST /api/compras/remover`,
+  `POST /api/compras/limpar`; sem banco → 503.
+- **Docs:** `docs/COMPRAS.md` (seção "Lista de compras no sistema"), este
+  registro e CHANGELOG 151ª parte (sem bump).
+
+**Provas:**
+- `pytest tests/test_lista_compras.py` = **17 passed** (tabela, adicionar/
+  somar, marcar/desmarcar, remover/limpar, Homebox fake, Homebox fora, CLI,
+  API anônimo 401 / comum 403 / dono fluxo completo / X-API-Key admin).
+- `tests/test_api.py` atualizado (ROUTES 179, menu/ícone/allowlist).
+  **Gate completo:** 6722 passed / 17 skipped / **2 failed** — as 2 falhas
+  eram a página nova (`var(--text)` inexistente e `style=` inline);
+  corrigidas, `TestTemaFixoEscuro` + `test_lista_compras.py` = **31 passed**.
+- `node --check` do JS da página = OK; `py_compile` de `server.py` e
+  `tools/lista_compras.py` = OK.
+- **Postgres real:** tabela `lista_compras` criada pelo próprio CLI (8
+  colunas, índice `lista_compras_comprado_idx`, total 0).
+- **Homebox ao vivo (só leitura):** 29 itens; casamento `Arroz` ↔
+  `Arroz tipo 1` = True; `Cabo HDMI` não casou.
+- **Deploy:** commit/push + restart do `od-core` e prova viva logo depois
+  (registrados na continuação).
+
+**Falta:** restart do `od-core` e prova viva da página/API; depois Telegram.
+Sem bump.

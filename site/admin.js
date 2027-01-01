@@ -177,9 +177,9 @@
   // ordem A-Z continua a mesma (Dados fica depois de Curadoria; Inventário
   // depois de Curadoria e antes de Legado, como CyberChef/Homebox antes).
   var MENU_ORDEM = ["Site", "Admin", "Painel", "Caderno (FlatNotes)",
-    "Caixa (File Browser)", "Chat", "Cofre (Vaultwarden)", "Curadoria",
-    "Dados (CyberChef)", "Inventário (HomeBox)", "Legado", "Marketplace",
-    "Mídia (Jellyfin)", "Rádio (AzuraCast)"];
+    "Caixa (File Browser)", "Chat", "Cofre (Vaultwarden)", "Compras",
+    "Curadoria", "Dados (CyberChef)", "Inventário (HomeBox)", "Legado",
+    "Marketplace", "Mídia (Jellyfin)", "Rádio (AzuraCast)"];
   // Opção A do dono (25/12): rótulo na cor da sua paleta + hover no
   // -soft da MESMA cor (od.css e o espelho do painel). Magenta ficou de
   // fora: é a cor destrutiva (conhecimento/cores_sistema.md) e nada no
@@ -187,7 +187,8 @@
   var CORES_MENU = {
     "Rádio (AzuraCast)": "laranja", "Site": "azul", "Admin": "vermelho",
     "Caderno (FlatNotes)": "branco", "Caixa (File Browser)": "ciano",
-    "Chat": "azul", "Cofre (Vaultwarden)": "verde", "Curadoria": "roxo",
+    "Chat": "azul", "Cofre (Vaultwarden)": "verde", "Compras": "verde",
+    "Curadoria": "roxo",
     "Dados (CyberChef)": "roxo", "Inventário (HomeBox)": "ciano",
     "Legado": "ambar", "Marketplace": "laranja", "Mídia (Jellyfin)": "azul",
     "Painel": "verde"
@@ -280,6 +281,7 @@
     // (Admin sempre por último).
     var itens = [
       { href: "/homebox", rot: "Inventário (HomeBox)", title: "Inventário — abre na rede de casa", ico: "📦" },
+      { href: "/compras", rot: "Compras", title: "Lista de compras — o que falta e o que já tem no Homebox", ico: "🛒" },
       { href: "/radio-curadoria", rot: "Curadoria", title: "Curadoria do acervo", ico: "🎛️" },
       { href: "/legado", rot: "Legado", title: "Legado", ico: "📜" },
       { href: "/marketplace", rot: "Marketplace", title: "Marketplace", ico: "🏪" },

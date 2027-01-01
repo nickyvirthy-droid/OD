@@ -29,6 +29,35 @@
 > Homebox acontece **só quando a peça chegar** (princípio do inventário:
 > só o que o dono já tem).
 
+## Lista de compras no sistema (`/compras`, 01/01/2027)
+
+Além desta lista canônica de **peças/compras do projeto** (regra 31), o dono
+agora tem uma **lista de produtos editável** no sistema, guardada no banco:
+
+- **Página `/compras`** (`site_admin/compras.html`, gate admin no handler):
+  adicionar produto (nome, quantidade, categoria, nota), marcar/desmarcar
+  como comprado, remover e limpar comprados. O menu do painel ganhou o item
+  **Compras** (🛒).
+- **Tabela `public.lista_compras`** no PostgreSQL do sistema: `id` identity,
+  `nome`, `quantidade` (> 0), `categoria`, `nota`, `comprado` (0/1),
+  `criado_em`, `comprado_em`; índice em `comprado`. O DDL é idempotente e
+  roda no primeiro uso (`tools/lista_compras.py`).
+- **API (admin; cookie de sessão, Bearer ou `X-API-Key`):**
+  - `GET /api/compras?homebox=1` → itens (pendentes primeiro), resumo
+    (`precisa` × `já tem no Homebox`) e estado do Homebox;
+  - `POST /api/compras` → adiciona `{nome, quantidade?, categoria?, nota?}`
+    (nome pendente igual soma a quantidade);
+  - `POST /api/compras/marcar` → `{id, comprado?}`;
+  - `POST /api/compras/remover` → `{id}`;
+  - `POST /api/compras/limpar` → remove os comprados.
+- **Conferência com o Homebox:** cada item pendente é cruzado com os 100
+  primeiros itens do inventário (`HomeboxClient.publico`) e a página mostra
+  **Já tem no Homebox: nome (local)** ou **não está no Homebox**. Homebox
+  fora do ar não derruba a lista: o aviso aparece e nada é inventado.
+- **CLI:** `tools/lista_compras.py` (`listar`, `conferir`, `adicionar`,
+  `marcar`, `desmarcar`, `remover`, `limpar`; `--db` para SQLite sandbox).
+  É por ele que o assistente consulta **o que falta** e **o que já tem**.
+
 ## Como este arquivo é mantido
 
 - **Entrou uma necessidade que só se resolve comprando?** Ela vira linha aqui e

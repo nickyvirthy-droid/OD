@@ -6,6 +6,50 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.35] — Lista de compras no banco do sistema (`/compras`) com conferência no Homebox (sem bump) (2027-01-01, 151ª parte)
+
+**Origem:** dono: *"temos alguma lista de compras? quero colocar produtos lá e
+poder checar para as proximas compras, voce também pode me auxiliar avisando
+do que preciso e do que ja tenho. o que tenho esta no homebox mas o que
+preciso comprar ainda não tenho onde ver"* e *"use o banco de dados se for a
+melhor solução"*. Autor **Freebuff (Buffy)**. **Sem bump** (servidor + página
+interna; app e site público intactos).
+
+- **Tabela `public.lista_compras`** no PostgreSQL do sistema: `id` identity,
+  `nome`, `quantidade` (> 0), `categoria`, `nota`, `comprado` (0/1),
+  `criado_em`, `comprado_em`; índice `lista_compras_comprado_idx`. DDL
+  idempotente em `tools/lista_compras.py` (mesmo padrão da estação).
+- **`tools/lista_compras.py` (novo):** adicionar (nome pendente igual soma
+  quantidade), listar (pendentes primeiro), marcar/desmarcar comprado,
+  remover, limpar comprados e **`conferir_homebox()`** — cruza os itens
+  pendentes com os 100 primeiros do inventário (`HomeboxClient.publico`) e
+  separa **já tem no Homebox** × **falta**; Homebox fora do ar não derruba a
+  lista (`ok: false` com motivo, sem correspondência inventada). CLI com
+  `--db` para SQLite sandbox e `--json`.
+- **Página `site_admin/compras.html` (nova):** gate admin no handler
+  (`_legado_admin_gate("/compras")`; anônimo → 302 `/chat?next=/compras`,
+  conta comum → `/site`); formulário de adicionar, seção **Para comprar**
+  (checkbox marca comprado; mostra "Já tem no Homebox: nome (local)" ou
+  "não está no Homebox") e **Comprados** (desmarcar, remover, limpar).
+  Item **Compras** (🛒) no menu do painel (`site/admin.js`, cor verde na
+  ordem A-Z); `/compras` adicionado aos dois allowlists de `?next` do login.
+- **API (gate admin: cookie de sessão, Bearer ou `X-API-Key`):**
+  `GET /api/compras?homebox=1`, `POST /api/compras`,
+  `POST /api/compras/marcar`, `POST /api/compras/remover`,
+  `POST /api/compras/limpar`. Sem banco → 503.
+- **Docs:** `docs/COMPRAS.md` (seção "Lista de compras no sistema"), este
+  CHANGELOG. `docs/COMPRAS.md` continua a lista canônica de peças/compras do
+  projeto (regra 31); a página é a lista de produtos editável do dono.
+- **Provas:** `pytest tests/test_lista_compras.py` = **17 passed**; rotas
+  atualizadas em `tests/test_api.py` (ROUTES 179, menu/ícone, allowlist).
+  Gate completo: **6722 passed / 17 skipped / 2 failed** — as 2 falhas eram
+  a página nova (`--text` inexistente e `style=` inline); corrigidas, e
+  `TestTemaFixoEscuro` + `test_lista_compras.py` = **31 passed**.
+- **Ao vivo no Postgres:** tabela `lista_compras` criada (8 colunas e índice
+  `lista_compras_comprado_idx`, total 0); Homebox ao vivo lido sem escrita
+  (29 itens) e o casamento `Arroz` ↔ `Arroz tipo 1` = True.
+- **Layout:** `node --check` do JS da página = OK.
+
 ## [1.49.35] — Estação meteorológica (nº 20): card do tempo leva à página com dados e gráficos; coleta de 10 min gravando só o que muda (sem bump) (2027-01-01, 150ª parte)
 
 **Origem:** dono: *"tanto no painel quanto no admin tem um card de tempo. use

@@ -298,6 +298,10 @@ PAGE_PATHS = frozenset({"/", "/chat", "/dashboard", "/admin", "/admin/secao/{sec
                         # no painel e no admin leva aqui; gate de sessão no
                         # handler, arquivo em site_admin/.
                         "/estacao",
+                        # Lista de compras (01/01/2027): página interna do
+                        # dono (site_admin/compras.html), gate admin no
+                        # handler; os dados vêm de /api/compras.
+                        "/compras",
                         # Curadoria do acervo em página própria (16/12):
                         # mesma régua — gate de sessão + papel admin no
                         # handler; o arquivo mora em site_admin/.
@@ -352,6 +356,10 @@ AUTH_EXEMPT_PATHS = frozenset(
      # Estação meteorológica (01/01/2027): página e dados com gate de sessão
      # no handler (navegador opera por cookie).
      "/estacao", "/api/estacao/dados",
+     # Lista de compras (01/01/2027): página e API com gate admin no
+     # handler (navegador opera por cookie; também aceita X-API-Key).
+     "/compras", "/api/compras", "/api/compras/marcar",
+     "/api/compras/remover", "/api/compras/limpar",
      # Curadoria do acervo em página própria (16/12): mesma régua da
      # área do ouvinte — o gate (sessão + papel admin) é do handler, no
      # dispatch não há header (a página opera por cookie).
@@ -626,6 +634,15 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # sessão no handler (navegador não manda header).
     ("GET", "/estacao", "estacao_page", False),
     ("GET", "/api/estacao/dados", "api_estacao_dados", False),
+    # Lista de compras (01/01/2027): lista de produtos no banco do sistema,
+    # com conferência contra o inventário do Homebox. Gate admin no handler
+    # (navegador não manda header; a chave do servidor também entra).
+    ("GET", "/compras", "compras_page", False),
+    ("GET", "/api/compras", "api_compras", False),
+    ("POST", "/api/compras", "api_compras_adicionar", False),
+    ("POST", "/api/compras/marcar", "api_compras_marcar", False),
+    ("POST", "/api/compras/remover", "api_compras_remover", False),
+    ("POST", "/api/compras/limpar", "api_compras_limpar", False),
     # Curadoria do acervo em página própria (ordem do dono, 16/12): os
     # cards saíram de /radio-pro ("uma pagina separada acessível pelo
     # menu adm"). auth=False de propósito: o gate é a SESSÃO + papel
@@ -5824,7 +5841,8 @@ $("enter").onclick = async () => {
                     || proximo.startsWith("/legado/")
                     || proximo === "/marketplace"
                     || proximo === "/radio-curadoria"
-                    || proximo === "/estacao")) {
+                    || proximo === "/estacao"
+                    || proximo === "/compras")) {
       location.replace(proximo); return;
     }
     showChat();
@@ -5897,7 +5915,8 @@ async function tryAutoLogin() {
                             || proximoBoot.startsWith("/legado/")
                             || proximoBoot === "/marketplace"
                             || proximoBoot === "/radio-curadoria"
-                            || proximoBoot === "/estacao")) {
+                            || proximoBoot === "/estacao"
+                            || proximoBoot === "/compras")) {
           location.replace(proximoBoot); return;
         }
         showChat(); return;
@@ -7067,6 +7086,173 @@ class APIHandler(BaseHTTPRequestHandler):
             "total": total,
             "intervalo_min": 10,
         })
+
+    # -- Lista de compras (ordem do dono, 01/01/2027) ----------------------
+    def compras_page(self) -> None:
+        """GET /compras — lista de compras do dono (site_admin/compras.html).
+
+        Página interna (como Legado/Marketplace): sem sessão → login; conta
+        comum → /site; admin → o HTML. Os dados vêm de /api/compras.
+        """
+        if not self._legado_admin_gate("/compras"):
+            return
+        self._serve_site_file("compras.html", DEFAULT_SITE_ADMIN_DIR)
+
+    def _db_da_lista(self) -> Optional[Any]:
+        """Banco da lista de compras (config → UserStore)."""
+        db = getattr(self.api.config, "database", None)
+        if db is not None:
+            return db
+        store = getattr(self.api, "_user_store", None)
+        return getattr(store, "_db", None)
+
+    def api_compras(self) -> None:
+        """GET /api/compras?homebox=1 — lista + conferência no Homebox.
+
+        Devolve os itens (pendentes primeiro), o resumo (o que falta × o que
+        já tem no Homebox) e o estado da conferência. Homebox fora do ar não
+        derruba a lista: `homebox.ok=false` com o motivo. Sem banco: 503.
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        db = self._db_da_lista()
+        if db is None:
+            self._json(503, {"ok": False, "error": "banco_indisponivel"})
+            return
+        from tools import lista_compras as lc
+
+        query = parse_qs(urlsplit(self.path).query)
+        quer_homebox = (query.get("homebox") or ["1"])[0].strip().lower() not in (
+            "0", "false", "nao", "não", "off")
+        try:
+            if quer_homebox:
+                rel = lc.conferir_homebox(lc.listar_itens(db))
+                itens, resumo = rel["itens"], rel["resumo"]
+                homebox = {"ok": rel["ok"], "erro": rel["erro"]}
+            else:
+                itens = [dict(i, homebox=[]) for i in lc.listar_itens(db)]
+                pend = sum(1 for i in itens if not i["comprado"])
+                resumo = {"pendentes": pend, "comprados": len(itens) - pend}
+                homebox = {"ok": None, "erro": None}
+        except Exception as exc:  # banco fora/tabela quebrada → 503
+            self._json(503, {"ok": False, "error": "banco_indisponivel",
+                             "message": str(exc)[:200]})
+            return
+        self._json(200, {
+            "ok": True, "itens": itens, "total": len(itens),
+            "resumo": resumo, "homebox": homebox,
+        })
+
+    def api_compras_adicionar(self) -> None:
+        """POST /api/compras — adiciona um produto à lista (admin).
+
+        Body: {nome, quantidade?, categoria?, nota?}. Se já houver um item
+        PENDENTE com o mesmo nome, soma a quantidade (`criado=false`).
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        db = self._db_da_lista()
+        if db is None:
+            self._json(503, {"ok": False, "error": "banco_indisponivel"})
+            return
+        from tools import lista_compras as lc
+
+        data = self._read_json()
+        try:
+            item, criado = lc.adicionar_item(
+                db,
+                str(data.get("nome") or ""),
+                quantidade=data.get("quantidade", 1),
+                categoria=str(data.get("categoria") or ""),
+                nota=str(data.get("nota") or ""),
+            )
+        except ValueError as exc:
+            self._json(400, {"ok": False, "error": "parametro_invalido",
+                             "message": str(exc)})
+            return
+        except Exception as exc:
+            self._json(503, {"ok": False, "error": "banco_indisponivel",
+                             "message": str(exc)[:200]})
+            return
+        self._json(200, {"ok": True, "criado": criado, "item": item})
+
+    def api_compras_marcar(self) -> None:
+        """POST /api/compras/marcar — marca/desmarca um item como comprado.
+
+        Body: {"id": 1, "comprado": true} (comprado padrão true).
+        """
+        if not self._exige_admin_do_acervo():
+            return
+        db = self._db_da_lista()
+        if db is None:
+            self._json(503, {"ok": False, "error": "banco_indisponivel"})
+            return
+        from tools import lista_compras as lc
+
+        data = self._read_json()
+        try:
+            item_id = int(data.get("id"))
+        except (TypeError, ValueError):
+            self._json(400, {"ok": False, "error": "id_obrigatorio"})
+            return
+        comprado = data.get("comprado", True)
+        if isinstance(comprado, str):
+            comprado = comprado.strip().lower() not in ("0", "false", "nao", "não")
+        try:
+            item = lc.marcar_item(db, item_id, comprado=bool(comprado))
+        except Exception as exc:
+            self._json(503, {"ok": False, "error": "banco_indisponivel",
+                             "message": str(exc)[:200]})
+            return
+        if item is None:
+            self._json(404, {"ok": False, "error": "item_nao_encontrado"})
+            return
+        self._json(200, {"ok": True, "item": item})
+
+    def api_compras_remover(self) -> None:
+        """POST /api/compras/remover — remove um item da lista (admin)."""
+        if not self._exige_admin_do_acervo():
+            return
+        db = self._db_da_lista()
+        if db is None:
+            self._json(503, {"ok": False, "error": "banco_indisponivel"})
+            return
+        from tools import lista_compras as lc
+
+        data = self._read_json()
+        try:
+            item_id = int(data.get("id"))
+        except (TypeError, ValueError):
+            self._json(400, {"ok": False, "error": "id_obrigatorio"})
+            return
+        try:
+            removido = lc.remover_item(db, item_id)
+        except Exception as exc:
+            self._json(503, {"ok": False, "error": "banco_indisponivel",
+                             "message": str(exc)[:200]})
+            return
+        if not removido:
+            self._json(404, {"ok": False, "error": "item_nao_encontrado"})
+            return
+        self._json(200, {"ok": True, "id": item_id})
+
+    def api_compras_limpar(self) -> None:
+        """POST /api/compras/limpar — remove todos os itens comprados (admin)."""
+        if not self._exige_admin_do_acervo():
+            return
+        db = self._db_da_lista()
+        if db is None:
+            self._json(503, {"ok": False, "error": "banco_indisponivel"})
+            return
+        from tools import lista_compras as lc
+
+        try:
+            removidos = lc.limpar_comprados(db)
+        except Exception as exc:
+            self._json(503, {"ok": False, "error": "banco_indisponivel",
+                             "message": str(exc)[:200]})
+            return
+        self._json(200, {"ok": True, "removidos": removidos})
 
     def radio_curadoria_page(self) -> None:
         """GET /radio-curadoria — curadoria do acervo em página própria.

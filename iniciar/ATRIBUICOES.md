@@ -8,6 +8,33 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (19h52) — Lista de compras no banco do sistema (`/compras`) com conferência no Homebox
+
+- **Autor:** Freebuff (Buffy). **Pedido do dono:** *"temos alguma lista de
+  compras? quero colocar produtos lá e poder checar para as proximas compras,
+  voce também pode me auxiliar avisando do que preciso e do que ja tenho. o
+  que tenho esta no homebox mas o que preciso comprar ainda não tenho onde
+  ver"* + *"use o banco de dados se for a melhor solução"*.
+- **Criados:** `tools/lista_compras.py`, `site_admin/compras.html`,
+  `tests/test_lista_compras.py`.
+- **Modificados:** `integrations/api/server.py` (rotas/handlers `/compras` e
+  `/api/compras*`, gates, allowlist `?next`), `site/admin.js` (item Compras
+  no menu, ordem A-Z/cor), `site/od-nav.js` (ícone), `tests/test_api.py`
+  (ROUTES 179, menu/ícone), `docs/COMPRAS.md` (seção da lista no sistema),
+  `docs/CHANGELOG.md` (151ª, sem bump), `iniciar/session.json`, este
+  arquivo, transcrição §10, `txt.txt`.
+- **Intenção e estado:** tabela **`public.lista_compras`** criada no
+  PostgreSQL do sistema (8 colunas + índice `lista_compras_comprado_idx`,
+  total 0); página `/compras` (gate admin) com adicionar, marcar comprado,
+  remover, limpar e **conferência no Homebox** (Já tem × não está); API
+  `GET/POST /api/compras` + marcar/remover/limpar (gate admin; X-API-Key
+  entra); CLI `tools/lista_compras.py` (o assistente consulta o que falta ×
+  o que já tem). **Pronto:** 17 testes novos, TestTemaFixoEscuro 14 (2
+  falhas da página corrigidas), sandbox SQLite, Postgres real, Homebox ao
+  vivo lido (29 itens) sem escrita. **Falta:** restart do od-core + prova
+  viva + Telegram (na sequência deste turno). Sem bump.
+
+---
 ## 01/01/2027 (18h20) — nº 20 INICIADO: estação meteorológica com os dados do Home Assistant no banco do sistema
 
 - **Autor:** Freebuff (Buffy). **Pedido do dono:** *"estação meteorologica vai

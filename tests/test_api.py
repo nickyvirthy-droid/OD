@@ -169,9 +169,9 @@ class TestAPIRoutes:
         30/11) + religação das ferramentas Nômade (/api/nomad/estado e
         /api/nomad/religar, 30/11) + curadoria do acervo em página
         própria (/radio-curadoria, 16/12)."""
-        # 01/01/2027: 173 = 171 + GET /estacao e GET /api/estacao/dados
-        # (página da estação meteorológica + dados/gráficos).
-        assert len(ROUTES) == 173
+        # 01/01/2027: 179 = 173 + GET /compras, GET/POST /api/compras e
+        # os POST /api/compras/marcar|remover|limpar (lista de compras).
+        assert len(ROUTES) == 179
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -195,6 +195,12 @@ class TestAPIRoutes:
             # Estação meteorológica (01/01/2027): página e dados com gate
             # de sessão no handler (card do tempo leva pra cá).
             ("GET", "/estacao"), ("GET", "/api/estacao/dados"),
+            # Lista de compras (01/01/2027): página interna + API (gate
+            # admin no handler; Homebox entra na conferência).
+            ("GET", "/compras"), ("GET", "/api/compras"),
+            ("POST", "/api/compras"), ("POST", "/api/compras/marcar"),
+            ("POST", "/api/compras/remover"),
+            ("POST", "/api/compras/limpar"),
             # Curadoria em página própria (16/12, ordem do dono): gate de
             # sessão + papel admin no handler, arquivo em site_admin/.
             ("GET", "/radio-curadoria"),
@@ -495,6 +501,12 @@ class TestAPIRoutes:
             # Estação meteorológica (01/01/2027): página e dados com gate
             # de sessão no handler (navegador opera por cookie).
             ("GET", "/estacao"), ("GET", "/api/estacao/dados"),
+            # Lista de compras (01/01/2027): página e API com gate admin
+            # no handler (navegador opera por cookie).
+            ("GET", "/compras"), ("GET", "/api/compras"),
+            ("POST", "/api/compras"), ("POST", "/api/compras/marcar"),
+            ("POST", "/api/compras/remover"),
+            ("POST", "/api/compras/limpar"),
             # Curadoria em página própria (16/12): mesmo portão.
             ("GET", "/radio-curadoria"),
             # Cantores indesejados (31/12/2026, 135ª): a página
@@ -1562,9 +1574,9 @@ class TestMenuLateralOrion:
         assert ordem == [
             "Site", "Admin", "Painel", "Caderno (FlatNotes)",
             "Caixa (File Browser)", "Chat", "Cofre (Vaultwarden)",
-            "Curadoria", "Dados (CyberChef)", "Inventário (HomeBox)",
-            "Legado", "Marketplace", "Mídia (Jellyfin)",
-            "Rádio (AzuraCast)"], ordem
+            "Compras", "Curadoria", "Dados (CyberChef)",
+            "Inventário (HomeBox)", "Legado", "Marketplace",
+            "Mídia (Jellyfin)", "Rádio (AzuraCast)"], ordem
         # o mapa de cores cobre EXATAMENTE a ordem — e sem magenta
         m2 = re.search(r"var CORES_MENU = \{(.*?)\};", js, re.S)
         assert m2, "CORES_MENU sumiu do admin.js"
@@ -1573,7 +1585,8 @@ class TestMenuLateralOrion:
             "Rádio (AzuraCast)": "laranja", "Site": "azul",
             "Admin": "vermelho", "Caderno (FlatNotes)": "branco",
             "Caixa (File Browser)": "ciano", "Chat": "azul",
-            "Cofre (Vaultwarden)": "verde", "Curadoria": "roxo",
+            "Cofre (Vaultwarden)": "verde", "Compras": "verde",
+            "Curadoria": "roxo",
             "Dados (CyberChef)": "roxo", "Inventário (HomeBox)": "ciano",
             "Legado": "ambar", "Marketplace": "laranja",
             "Mídia (Jellyfin)": "azul", "Painel": "verde"}, cores
@@ -2934,7 +2947,7 @@ class TestIconesDoMenuLateral:
             _FORMATO_ORION_JS))
         compartilhados = {"/dashboard", "/chat", "/site", "/admin",
                           "/radio-curadoria", "/homebox", "/legado",
-                          "/marketplace"}
+                          "/marketplace", "/compras"}
         ferramentas = {"/f/caderno/", "/f/cyberchef/",
                        "/f/caixa/", "/f/cofre/",
                        # Rádio (28/10): AzuraCast pela porta tailnet 8446,

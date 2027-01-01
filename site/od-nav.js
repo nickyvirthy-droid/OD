@@ -205,7 +205,7 @@
     '/site/radio.html': '📻', '/radio-pro': '📻',
     '/radio-curadoria': '🎛️',
     '/site/historico.html': '🕰️', '/site/index.html': '🐉',
-    '/marketplace': '🏪', '/legado': '📜',
+    '/marketplace': '🏪', '/legado': '📜', '/compras': '🛒',
     '/site': '🌐', '/dashboard': '🖥️', '/chat': '💬',
     '/admin': '🛡️', '/homebox': '📦'
   };

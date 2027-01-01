@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lista de compras — Omega Drakon</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/site/favicon.png">
+<link rel="stylesheet" href="/site/od.css">
+<style>
+  .cmp-topo { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .cmp-topo h2 { margin: 0; }
+  .cmp-nota { color: var(--muted); font-size: .8rem; }
+  .cmp-form { display: grid; grid-template-columns: 2fr .6fr 1fr 1.4fr auto; gap: 10px; align-items: end; margin-top: 12px; }
+  @media (max-width: 820px) { .cmp-form { grid-template-columns: 1fr 1fr; } .cmp-form .cmp-largo { grid-column: 1 / -1; } }
+  .cmp-campo label { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+  .cmp-campo input, .cmp-campo select {
+    width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--texto);
+    font-size: .9rem;
+  }
+  .cmp-campo input:focus, .cmp-campo select:focus { outline: none; border-color: var(--azul); }
+  .cmp-btn {
+    padding: 9px 14px; border-radius: 8px; border: 1px solid var(--azul);
+    background: var(--azul); color: var(--bg); font-weight: 600; cursor: pointer;
+    font-size: .86rem;
+  }
+  .cmp-btn:disabled { opacity: .5; cursor: default; }
+  .cmp-btn-ghost {
+    padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: transparent; color: var(--texto); cursor: pointer; font-size: .8rem;
+  }
+  .cmp-btn-ghost:hover { border-color: var(--azul); }
+  .cmp-msg { color: var(--muted); font-size: .8rem; margin-top: 8px; }
+  .cmp-msg.err { color: var(--erro); }
+  .cmp-resumo { color: var(--muted); font-size: .82rem; margin-top: 10px; }
+  .cmp-lista { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .cmp-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .cmp-item.feito { opacity: .58; }
+  .cmp-item input[type="checkbox"] {
+    width: 18px; height: 18px; margin-top: 2px; cursor: pointer; accent-color: var(--verde);
+  }
+  .cmp-corpo { flex: 1; min-width: 0; }
+  .cmp-nome { font-weight: 600; word-break: break-word; }
+  .cmp-item.feito .cmp-nome { text-decoration: line-through; }
+  .cmp-det { color: var(--muted); font-size: .76rem; margin-top: 2px; }
+  .cmp-tag {
+    display: inline-block; font-size: .68rem; padding: 1px 7px; border-radius: 99px;
+    border: 1px solid var(--border); margin-left: 6px; vertical-align: middle;
+    color: var(--muted); white-space: nowrap;
+  }
+  .cmp-tag.cat { color: var(--ciano); border-color: rgba(0, 200, 255, .35); }
+  .cmp-tag.tem { color: var(--verde); border-color: rgba(0, 200, 100, .40); margin: 4px 0 0 0; }
+  .cmp-tag.nao { color: var(--muted); margin: 4px 0 0 0; }
+  .cmp-x {
+    border: none; background: transparent; color: var(--muted); cursor: pointer;
+    font-size: 1rem; padding: 2px 6px; border-radius: 6px;
+  }
+  .cmp-x:hover { color: var(--erro); background: rgba(255, 255, 255, .05); }
+  .cmp-vazio { color: var(--muted); font-size: .82rem; padding: 14px 0; }
+  .cmp-secao { margin-top: 20px; }
+  .cmp-linha-titulo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .cmp-linha-titulo h2 { margin: 0; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <span class="badge"><b id="odSiteVer">…</b> &nbsp;·&nbsp; <span class="od-site-on"><span class="od-site-ponto"></span>Lista de compras</span></span>
+    <h1>Lista de Compras</h1>
+    <div class="tagline">Produtos que faltam comprar, guardados no banco do sistema — o que você já tem aparece pelo inventário do Homebox</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="cmp-topo">
+      <h2>Adicionar produto</h2>
+      <span class="cmp-nota" id="cmpAtualizado">Carregando…</span>
+      <button class="cmp-btn-ghost" id="cmpAtualizar" type="button">↻ Atualizar</button>
+    </div>
+    <form class="cmp-form" id="cmpForm" autocomplete="off">
+      <div class="cmp-campo cmp-largo">
+        <label for="cmpNome">Produto</label>
+        <input id="cmpNome" type="text" maxlength="120" placeholder="Ex.: Arroz, pilha AA, cabo HDMI" required>
+      </div>
+      <div class="cmp-campo">
+        <label for="cmpQtd">Qtd.</label>
+        <input id="cmpQtd" type="number" min="1" max="9999" value="1" inputmode="numeric">
+      </div>
+      <div class="cmp-campo">
+        <label for="cmpCategoria">Categoria</label>
+        <select id="cmpCategoria">
+          <option value="">—</option>
+          <option>Mercado</option>
+          <option>Higiene</option>
+          <option>Limpeza</option>
+          <option>Casa</option>
+          <option>Ferramentas</option>
+          <option>Energia</option>
+          <option>Outros</option>
+        </select>
+      </div>
+      <div class="cmp-campo">
+        <label for="cmpNota">Nota (opcional)</label>
+        <input id="cmpNota" type="text" maxlength="300" placeholder="marca, tamanho, onde comprar…">
+      </div>
+      <button class="cmp-btn" id="cmpAdd" type="submit">+ Adicionar</button>
+    </form>
+    <div class="cmp-msg" id="cmpMsg"></div>
+    <div class="cmp-resumo" id="cmpResumo"></div>
+  </section>
+
+  <section class="cmp-secao">
+    <div class="cmp-linha-titulo">
+      <h2>Para comprar</h2>
+      <span class="cmp-nota" id="cmpPendentesNota">—</span>
+    </div>
+    <div class="cmp-lista" id="cmpPendentes"><div class="cmp-vazio">Carregando…</div></div>
+  </section>
+
+  <section class="cmp-secao">
+    <div class="cmp-linha-titulo">
+      <h2>Comprados</h2>
+      <span class="cmp-nota" id="cmpCompradosNota">—</span>
+      <button class="cmp-btn-ghost" id="cmpLimpar" type="button">Limpar comprados</button>
+    </div>
+    <div class="cmp-lista" id="cmpComprados"><div class="cmp-vazio">Carregando…</div></div>
+  </section>
+</main>
+
+<script src="/site/admin.js"></script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;",
+               '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function dataHora(iso) {
+    if (!iso) return "";
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("pt-BR") + " " +
+      d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  var estado = { itens: [], resumo: {}, homebox: { ok: null, erro: null } };
+
+  function mensagem(texto, erro) {
+    var el = $("cmpMsg");
+    el.textContent = texto || "";
+    el.className = erro ? "cmp-msg err" : "cmp-msg";
+  }
+
+  function api(metodo, rota, corpo) {
+    var opcoes = {
+      method: metodo,
+      credentials: "same-origin",
+      headers: { "Accept": "application/json" }
+    };
+    if (corpo !== undefined) {
+      opcoes.headers["Content-Type"] = "application/json";
+      opcoes.body = JSON.stringify(corpo);
+    }
+    return fetch(rota, opcoes).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401) throw new Error("Sessão expirada — entre de novo em /chat?next=/compras");
+        if (!r.ok || !d.ok) throw new Error((d && (d.message || d.error)) || ("HTTP " + r.status));
+        return d;
+      });
+    });
+  }
+
+  function tagHomebox(item) {
+    var achados = item.homebox || [];
+    if (achados.length) {
+      var nomes = achados.map(function (a) {
+        var det = a.nome + (a.local ? " (" + a.local + ")" : "");
+        return esc(det);
+      }).join(", ");
+      return '<div><span class="cmp-tag tem">✔ Já tem no Homebox: ' + nomes + '</span></div>';
+    }
+    if (estado.homebox && estado.homebox.ok === false) return "";
+    return '<div><span class="cmp-tag nao">não está no Homebox</span></div>';
+  }
+
+  function linha(item, feito) {
+    var tags = "";
+    if (item.categoria) tags += '<span class="cmp-tag cat">' + esc(item.categoria) + "</span>";
+    var det = [];
+    det.push("x" + esc(item.quantidade));
+    if (item.nota) det.push(esc(item.nota));
+    if (feito && item.comprado_em) det.push("comprado em " + esc(dataHora(item.comprado_em)));
+    return '<div class="cmp-item' + (feito ? " feito" : "") + '" data-id="' + esc(item.id) + '">' +
+      '<input type="checkbox" class="cmp-check" ' + (feito ? "checked" : "") +
+        ' title="' + (feito ? "Voltar para a lista" : "Marcar como comprado") + '">' +
+      '<div class="cmp-corpo">' +
+        '<div class="cmp-nome">' + esc(item.nome) + tags + "</div>" +
+        '<div class="cmp-det">' + det.join(" · ") + "</div>" +
+        (feito ? "" : tagHomebox(item)) +
+      "</div>" +
+      '<button type="button" class="cmp-x" title="Remover da lista" aria-label="Remover">✕</button>' +
+      "</div>";
+  }
+
+  function pintar() {
+    var pendentes = estado.itens.filter(function (i) { return !i.comprado; });
+    var comprados = estado.itens.filter(function (i) { return i.comprado; });
+    $("cmpPendentes").innerHTML = pendentes.length
+      ? pendentes.map(function (i) { return linha(i, false); }).join("")
+      : '<div class="cmp-vazio">Nada para comprar. Adicione um produto acima.</div>';
+    $("cmpComprados").innerHTML = comprados.length
+      ? comprados.map(function (i) { return linha(i, true); }).join("")
+      : '<div class="cmp-vazio">Nenhum item comprado ainda.</div>';
+    $("cmpPendentesNota").textContent = pendentes.length + " item(ns)";
+    $("cmpCompradosNota").textContent = comprados.length + " item(ns)";
+
+    var r = estado.resumo || {};
+    var partes = [pendentes.length + " para comprar"];
+    if (r.total_ja_tem != null) {
+      partes.push(r.total_ja_tem + " já no Homebox");
+      partes.push(r.total_falta + " fora do Homebox");
+    }
+    var texto = partes.join(" · ");
+    if (estado.homebox && estado.homebox.ok === false) {
+      texto += " · Homebox indisponível (" + (estado.homebox.erro || "sem resposta") + ")";
+    }
+    $("cmpResumo").textContent = texto;
+
+    $("cmpAtualizado").textContent = "Atualizado às " +
+      new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    $("cmpLimpar").disabled = comprados.length === 0;
+  }
+
+  function carregar() {
+    return api("GET", "/api/compras?homebox=1").then(function (d) {
+      estado.itens = d.itens || [];
+      estado.resumo = d.resumo || {};
+      estado.homebox = d.homebox || { ok: null, erro: null };
+      mensagem("");
+      pintar();
+    }).catch(function (e) {
+      mensagem("Não foi possível carregar a lista: " + e.message, true);
+      if ($("cmpAtualizado").textContent === "Carregando…") {
+        $("cmpAtualizado").textContent = "Falha ao carregar";
+      }
+    });
+  }
+
+  $("cmpForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var nome = $("cmpNome").value.trim();
+    if (!nome) { mensagem("Informe o nome do produto.", true); return; }
+    $("cmpAdd").disabled = true;
+    api("POST", "/api/compras", {
+      nome: nome,
+      quantidade: parseInt($("cmpQtd").value, 10) || 1,
+      categoria: $("cmpCategoria").value,
+      nota: $("cmpNota").value.trim()
+    }).then(function (d) {
+      $("cmpNome").value = "";
+      $("cmpQtd").value = "1";
+      $("cmpNota").value = "";
+      $("cmpNome").focus();
+      mensagem(d.criado ? "Produto adicionado." : "Quantidade somada ao item já pendente.");
+      return carregar();
+    }).catch(function (e) {
+      mensagem("Falha ao adicionar: " + e.message, true);
+    }).then(function () {
+      $("cmpAdd").disabled = false;
+    });
+  });
+
+  function acaoEm(ev) {
+    var alvo = ev.target;
+    var itemEl = alvo.closest ? alvo.closest(".cmp-item") : null;
+    if (!itemEl) return;
+    var id = parseInt(itemEl.getAttribute("data-id"), 10);
+    if (!id) return;
+    if (alvo.classList.contains("cmp-check")) {
+      var marcar = alvo.checked;
+      alvo.disabled = true;
+      api("POST", "/api/compras/marcar", { id: id, comprado: marcar })
+        .then(carregar)
+        .catch(function (e) { mensagem("Falha ao marcar: " + e.message, true); carregar(); });
+    } else if (alvo.classList.contains("cmp-x")) {
+      api("POST", "/api/compras/remover", { id: id })
+        .then(carregar)
+        .catch(function (e) { mensagem("Falha ao remover: " + e.message, true); });
+    }
+  }
+  $("cmpPendentes").addEventListener("click", acaoEm);
+  $("cmpComprados").addEventListener("click", acaoEm);
+
+  $("cmpLimpar").addEventListener("click", function () {
+    if (!confirm("Remover todos os itens marcados como comprados?")) return;
+    api("POST", "/api/compras/limpar", {}).then(function (d) {
+      mensagem("Removidos " + (d.removidos || 0) + " item(ns) comprado(s).");
+      return carregar();
+    }).catch(function (e) {
+      mensagem("Falha ao limpar: " + e.message, true);
+    });
+  });
+
+  $("cmpAtualizar").addEventListener("click", carregar);
+  carregar();
+})();
+</script>
+</body>
+</html>
