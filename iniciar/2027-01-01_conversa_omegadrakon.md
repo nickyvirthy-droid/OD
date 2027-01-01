@@ -121,3 +121,64 @@ o webhook no painel da Meta e o teste de mensagem.
 (nº 5), `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/META_CONEXAO.md` §9,
 `iniciar/session.json` (`meta_n5_ferramenta_implantacao_2027_01_01`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §3 — nº 5: 3 credenciais implantadas, webhook provado de ponta a ponta (Freebuff/Buffy, 13h15)
+
+**Pedido:** dono: *"pronto, leia o txt"* (escreveu os 3 valores no
+`txt.txt`) — antes, ele perguntou *"sistema esta pedindo a chave da API sua
+para conectar"* e esclareceu que era a **IA Muse da Meta**: expliquei que a
+chave da Muse (`MODEL_API_KEY`, `dev.meta.ai`) é **outro produto** e não
+fecha o nº 5 (que usa Graph API/WhatsApp); guiei a criação da chave da Muse
+por separado.
+
+### Validação (antes de mexer em nada)
+
+`python3 tools/meta_configurar.py --de-txt --json`:
+
+- formato: token **257 chars**, phone id **16 chars**, app secret **32 hex** ✓
+- **Graph API 200** no `GET /{phone_id}?fields=display_phone_number,verified_name`
+  → número `+1 555-171-2495` (**Test Number** da Meta), sem erro 190/100.
+
+### Implantação + achado (regra 12)
+
+`--de-txt --aplicar` gravou as 3 chaves no `.env` (resto do arquivo
+intacto, modo 600) e reiniciou o `od-core` — mas saiu **`ok: false`**.
+Medindo: tudo tinha dado certo **exceto a prova do `/health`**, que
+respondeu **401**: `auth_all` liga por padrão (`OD_API_AUTH_ALL` default
+`"1"` em `runtime/launcher.py`) e `/health` não é isento — a sonda mandava
+sem `X-API-Key`. **Corrigido na ferramenta:** sonda agora envia
+`X-API-Key: OD_API_KEY` (do `.env`) e o retorno traz `motivo` listando qual
+prova falhou. Testes novos/ajustados: sonda com a chave; testes de CLI
+**herméticos** (pararam de bater no servidor ao vivo — que mudou de 503
+para 403 justamente com a implantação).
+
+### Prova verde final (exit 0) + E2E
+
+| Prova | Resultado |
+|---|---|
+| chaves no `.env` | 3/3 PRESENTE (600) |
+| `GET /health` (com chave) | **200** |
+| journal | `Webhook da Meta (WhatsApp) plugado` |
+| `POST` sem assinatura | **403 `meta_assinatura_invalida`** (era 503) |
+| `POST` **assinado** (HMAC-SHA256 com o app secret) | **200** `{"ok": true, "recebidas": 0, "respondidas": 0, "erros": 0}` |
+| `POST` assinatura errada | **403** |
+| `GET` challenge pelo Funnel (público) | **200** |
+| `debug_token` | USER token emitido 01/01 12h26, **expira 02/03/2027 (60 dias)** — não é temporary de 24h; escopos `whatsapp_business_management` + `whatsapp_business_messaging` |
+
+### Testes
+
+- `pytest tests/test_meta_configurar.py tests/test_meta.py` = **49 passed**
+  (1 novo: sonda do `/health` com `X-API-Key`).
+- Gate completo = **6636 passed / 24 skipped / 0 failed** (324 s).
+
+### Falta (2 cliques do dono no painel da Meta)
+
+1. *WhatsApp → Configuration → Webhook → Edit*: →
+   `https://nicky-server.tail1b1f51.ts.net/webhook/meta` + o
+   `OD_META_VERIFY_TOKEN` → **Verify and save** → assinar **messages**.
+2. Teste de mensagem (API Setup → To com o número dele).
+
+**Registro:** `docs/CHANGELOG.md` (148ª, sem bump), `docs/PENDENCIAS.md`
+(nº 5), `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/META_CONEXAO.md` §9,
+`iniciar/session.json` (`meta_n5_implantado_2027_01_01`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

@@ -318,9 +318,8 @@ Sem os três valores o código fica dormente — por desenho.
 | `POST /webhook/meta` sem assinatura | **503 `meta_indisponivel`** (handler não plugado) |
 | `.env` | `OD_META_VERIFY_TOKEN` **presente**; `OD_META_TOKEN`, `OD_META_PHONE_ID`, `OD_META_APP_SECRET` **ausentes** |
 
-Ou seja: **o servidor está pronto e provado, do lado de fora só entram os
-três valores** — e eles dependem da conta do dono (senha do Facebook para
-revelar o App secret; App ID `1909348087168551`).
+Ou seja: **o servidor estava pronto e provado** — e em 01/01/2027, 13h08, os
+três valores entraram (ver *Implantado* abaixo); App ID `1909348087168551`.
 
 ### Fluxo de um passo (entregue em 01/01/2027)
 
@@ -342,7 +341,31 @@ arquivo intacto, modo 600) → `systemctl --user restart od-core` → espera
 repete o `POST` e espera **403** (assinatura) em vez de 503. **Os valores
 nunca aparecem na saída** (máscara com comprimento).
 
-### O que continua sendo do dono (depois dos 3 valores)
+### Implantado (01/01/2027, 13h08) — prova verde
+
+O dono escreveu os 3 valores no `txt.txt` e a sessão rodou
+`python3 tools/meta_configurar.py --de-txt --aplicar`:
+
+| Prova | Resultado |
+|---|---|
+| Graph API `GET /{phone_id}` | **200** — número `+1 555-171-2495` (Test Number) |
+| Chaves no `.env` | `OD_META_TOKEN`, `OD_META_PHONE_ID`, `OD_META_APP_SECRET` **PRESENTE** (arquivo resto intacto, modo 600) |
+| `GET /health` após restart | **200** (com `X-API-Key` — ver achado abaixo) |
+| journal | `Webhook da Meta (WhatsApp) plugado` |
+| `POST /webhook/meta` sem assinatura | **403 `meta_assinatura_invalida`** (era 503) |
+| `POST` **assinado** com o app secret (HMAC-SHA256) | **200** `{"ok": true, "recebidas": 0, "respondidas": 0, "erros": 0}` |
+| `POST` com assinatura errada | **403** |
+| `GET` challenge pelo Funnel (público) | **200** |
+| Token (`debug_token`) | USER token emitido 01/01 12h26, **expira 02/03/2027 (60 dias)** — não é temporary de 24h; escopos `whatsapp_business_management` + `whatsapp_business_messaging` |
+
+**Achado na implantação (regra 12):** a primeira execução saiu com
+`ok: false` mesmo com tudo certo — **`/health` responde 401 sem
+`X-API-Key`** porque `auth_all` liga por padrão (`OD_API_AUTH_ALL`, default
+`"1"` em `runtime/launcher.py`) e `/health` não é isento. A sonda da
+ferramenta foi corrigida para enviar `X-API-Key: OD_API_KEY` (do `.env`) e o
+retorno agora lista em `motivo` qual prova falhou.
+
+### O que continua sendo do dono (2 cliques)
 
 1. **Webhook no painel:** *WhatsApp → Configuration → Webhook → Edit*:
    `https://nicky-server.tail1b1f51.ts.net/webhook/meta` + o

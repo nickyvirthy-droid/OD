@@ -3576,18 +3576,20 @@ dono. O que já existe e o que falta está em cada item.
       `integrations/meta.py` + rotas `GET/POST /webhook/meta` (verificação
       `hub.challenge`, assinatura `X-Hub-Signature-256`, texto → orquestrador
       → resposta pelo Graph API). App **criado pelo dono em 10/12**
-      (App ID 1909348087168551). **Medido em 01/01/2027:** verificação
-      **200** local e pelo Funnel (token errado 403), `POST` → **503** e no
-      `.env` só `OD_META_VERIFY_TOKEN` — faltam `OD_META_TOKEN`,
-      `OD_META_PHONE_ID` e `OD_META_APP_SECRET`, que dependem da **senha do
-      Facebook** dele para revelar o App secret. **01/01: ferramenta
-      `tools/meta_configurar.py` entregue** — valida no Graph API
-      (`190`/`100`), grava as 3 chaves no `.env` (resto intacto, 600),
-      reinicia o `od-core` e prova o log `Webhook da Meta (WhatsApp)
-      plugado` + `POST` 503→403; o passo dele é escrever os 3 valores no
-      `txt.txt` e mandar rodar `--de-txt --aplicar`. Relatório técnico
-      exato (linguagem, portas, rotas, auth, Funnel, Homebox) +
-      **`docs/META_CONEXAO.md` §9** (estado e fluxo de um passo).
+      (App ID 1909348087168551). **IMPLANTADO 01/01/2027:** os 3 valores
+      chegaram no `txt.txt` e `tools/meta_configurar.py --de-txt --aplicar`
+      gravou no `.env`, reiniciou o `od-core` e provou — Graph **200**
+      (número `+1 555-171-2495` Test Number), health **200** (achado:
+      `/health` exige `X-API-Key` com `auth_all` ligado por padrão — sonda
+      da ferramenta corrigida), log `Webhook da Meta (WhatsApp) plugado`,
+      `POST` 503→**403**; E2E assinado com o app secret → **200** (errado →
+      403); challenge pelo Funnel **200**; token USER de 60 dias (expira
+      02/03/2027). **Falta (painel da Meta do dono, 2 cliques):** apontar o
+      webhook para `https://nicky-server.tail1b1f51.ts.net/webhook/meta` +
+      verify token → *Verify and save* → assinar **messages** → teste de
+      mensagem. Relatório técnico exato (linguagem, portas, rotas, auth,
+      Funnel, Homebox) + **`docs/META_CONEXAO.md` §9** (estado, fluxo e
+      prova da implantação).
 - [x] **Reexecutar o espelho de segredos do cofre** (sugestão de 30/11,
       escolhida) — **FEITO 30/11:** escrita **28/28 gravados+conferem** (cofre
       com 30 itens) e `--check` independente **28/28, rc=0**. No caminho, o

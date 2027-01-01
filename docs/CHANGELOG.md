@@ -6,6 +6,48 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.35] — nº 5 (Meta/WhatsApp): 3 credenciais implantadas, webhook provado de ponta a ponta (sem bump) (2027-01-01, 148ª parte)
+
+**Origem:** dono no `txt.txt`: *"pronto, leia o txt"* (os 3 valores do nº 5).
+Autor **Freebuff (Buffy)**. **Comportamento do servidor inalterado** — só
+`.env` + correção da prova da ferramenta.
+
+- **Validação antes de mexer:** `tools/meta_configurar.py --de-txt --json`
+  aceitou os 3 valores — formato OK (token 257 chars, phone id 16 chars, app
+  secret 32 hex) e **Graph API 200** no `GET /{phone_id}` → número
+  `+1 555-171-2495` ("Test Number" da Meta), sem erro `190`/`100`.
+- **Implantado com `--de-txt --aplicar`:** as 3 chaves gravadas no `.env`
+  (resto do arquivo intacto, modo 600) + `systemctl --user restart od-core`.
+- **Achado e corrigido na hora (regra 12):** a primeira execução saiu com
+  `ok: false` mesmo com tudo certo — **`/health` responde 401 sem
+  `X-API-Key`** porque `auth_all` liga por padrão (`OD_API_AUTH_ALL` default
+  `"1"` no `runtime/launcher.py`) e `/health` não é isento. A prova da
+  ferramenta mandava a sonda sem credencial. Corrigido: sonda do `aplicar()`
+  agora envia `X-API-Key: OD_API_KEY` (do próprio `.env`) e o retorno traz
+  `motivo` listando qual prova falhou. **Medição:** com a chave, `/health`
+  **200**.
+- **Prova verde final (exit 0):** 3 chaves PRESENTE · `/health` **200** ·
+  journal `Webhook da Meta (WhatsApp) plugado` · `POST /webhook/meta`
+  **403 `meta_assinatura_invalida`** (handler plugado, sem assinatura).
+- **E2E da assinatura (o que a Meta vai mandar):** POST com
+  `X-Hub-Signature-256` = HMAC-SHA256 do corpo com o app secret → **200**
+  `{"ok": true, "recebidas": 0, "respondidas": 0, "erros": 0}`; assinatura
+  errada → **403**. `GET /webhook/meta` pelo **Funnel** (HTTPS público) →
+  **200** devolvendo o challenge.
+- **Token medido no `debug_token`:** `USER` token emitido 01/01 12h26,
+  **expira 02/03/2027** (60 dias) — **não** é o temporary de 24h; escopos
+  `whatsapp_business_management` + `whatsapp_business_messaging`.
+- **Testes:** `pytest tests/test_meta_configurar.py tests/test_meta.py` =
+  **49 passed** (1 novo: sonda do `/health` com `X-API-Key`; os testes de
+  CLI deixaram de bater no servidor ao vivo — `diagnosticar()`/`aplicar()`
+  aceitam `requisicao=None` resolvendo em tempo de chamada, porque o vivo
+  mudou de 503 para 403 com a implantação); **gate completo `python3 -m
+  pytest -q` = 6636 passed / 24 skipped / 0 failed (324 s)**.
+- **Falta (painel da Meta, 2 cliques do dono):** apontar o webhook para
+  `https://nicky-server.tail1b1f51.ts.net/webhook/meta` + verify token →
+  *Verify and save* → assinar **messages** → teste de mensagem (§9 de
+  `docs/META_CONEXAO.md`).
+
 ## [1.49.35] — nº 5 (Meta/WhatsApp): ferramenta que fecha a implantação das 3 credenciais + estado medido (sem bump) (2027-01-01, 147ª parte)
 
 **Origem:** dono: *"vamos tentar o 5"* (nº 5 da fila, `docs/PENDENCIAS.md`).

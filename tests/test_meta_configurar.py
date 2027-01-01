@@ -189,24 +189,53 @@ class TestAplicar:
 
     def test_grava_restart_e_prova(self, tmp_path: Path) -> None:
         env = tmp_path / ".env"
-        env.write_text("OD_META_VERIFY_TOKEN=tok\n", encoding="utf-8")
+        env.write_text("OD_META_VERIFY_TOKEN=tok\nOD_API_KEY=chave-dono\n",
+                       encoding="utf-8")
         chamadas: list = []
-        req = _http([
-            ("GET", "http://127.0.0.1:8000/health", (200, "{}")),
-            ("POST", "http://127.0.0.1:8000/webhook/meta", (403, "")),
-        ])
+        headers_vistos: list[dict] = []
+
+        def req(url: str, headers: dict, corpo: bytes = b"",
+                metodo: str = "GET", tempo: float = 20.0) -> tuple[int, str]:
+            if url.endswith("/health"):
+                headers_vistos.append(headers)
+                return 200, "{}"
+            if metodo == "POST" and url.endswith("/webhook/meta"):
+                return 403, ""
+            return 404, ""
+
         r = mc.aplicar({"OD_META_TOKEN": "t", "OD_META_PHONE_ID": "1",
                         "OD_META_APP_SECRET": VERDADEIRO},
                        mc.ler_env(env), caminho_env=env, rodar=self._rodar(chamadas),
                        dormir=lambda _s: None, requisicao=req)
         assert r["ok"] is True and r["health_200"] and r["log_plugado"]
         assert r["post_status"] == 403
+        assert "motivo" not in r
+        # /health no auth_all exige X-API-Key (defeito medido 01/01/2027)
+        assert headers_vistos and headers_vistos[0].get("X-API-Key") == "chave-dono"
         assert set(r["gravadas"]) == set(mc.CHAVES)
         assert chamadas[0] == ["systemctl", "--user", "restart", "od-core"]
         texto = env.read_text(encoding="utf-8")
         assert "OD_META_VERIFY_TOKEN=tok" in texto
         assert VERDADEIRO in texto
         assert (env.stat().st_mode & 0o777) == 0o600
+
+    def test_health_401_vira_motivo_claro(self, tmp_path: Path) -> None:
+        env = tmp_path / ".env"
+        env.write_text("OD_API_KEY=chave\n", encoding="utf-8")
+
+        def req(url: str, headers: dict, corpo: bytes = b"",
+                metodo: str = "GET", tempo: float = 20.0) -> tuple[int, str]:
+            if url.endswith("/health"):
+                return 401, ""
+            if metodo == "POST":
+                return 403, ""
+            return 404, ""
+
+        r = mc.aplicar({"OD_META_TOKEN": "t"}, {}, caminho_env=env,
+                       rodar=self._rodar([]), dormir=lambda _s: None,
+                       requisicao=req)
+        assert r["ok"] is False and r["health_200"] is False
+        assert "health não respondeu 200" in r["motivo"]
 
     def test_restart_falhando_nao_diz_ok(self, tmp_path: Path) -> None:
         env = tmp_path / ".env"
@@ -234,6 +263,13 @@ class TestCLI:
                                           monkeypatch) -> None:
         monkeypatch.setattr(mc, "ENV", tmp_path / ".env")
         (tmp_path / ".env").write_text("OD_META_VERIFY_TOKEN=tok\n", encoding="utf-8")
+        # Requisição falsa: o teste NÃO depende do servidor ao vivo (que
+        # muda de 503 para 403 quando o nº 5 é implantado).
+        monkeypatch.setattr(mc, "_requisicao_padrao", _http([
+            ("GET", "http://127.0.0.1:8000/webhook/meta?", (200, "od-diag")),
+            ("POST", "http://127.0.0.1:8000/webhook/meta",
+             (503, '{"error":"meta_indisponivel"}')),
+        ]))
         codigo = mc.main(["--json"])
         saida = capsys.readouterr().out
         assert codigo == 0
@@ -244,6 +280,10 @@ class TestCLI:
                                                     monkeypatch) -> None:
         monkeypatch.setattr(mc, "ENV", tmp_path / ".env")
         monkeypatch.setattr(mc, "TXT", tmp_path / "txt.txt")
+        monkeypatch.setattr(mc, "_requisicao_padrao", _http([
+            ("GET", "http://127.0.0.1:8000/webhook/meta?", (200, "od-diag")),
+            ("POST", "http://127.0.0.1:8000/webhook/meta", (503, "")),
+        ]))
         (tmp_path / ".env").write_text("OD_META_VERIFY_TOKEN=tok\n", encoding="utf-8")
         segredo = VERDADEIRO
         (tmp_path / "txt.txt").write_text(
@@ -261,6 +301,10 @@ class TestCLI:
                                               monkeypatch) -> None:
         monkeypatch.setattr(mc, "ENV", tmp_path / ".env")
         (tmp_path / ".env").write_text("OD_META_VERIFY_TOKEN=tok\n", encoding="utf-8")
+        monkeypatch.setattr(mc, "_requisicao_padrao", _http([
+            ("GET", "http://127.0.0.1:8000/webhook/meta?", (200, "od-diag")),
+            ("POST", "http://127.0.0.1:8000/webhook/meta", (503, "")),
+        ]))
         monkeypatch.setattr(mc, "aplicar", lambda *a, **k: (_ for _ in ()).throw(
             AssertionError("não deveria implantar sem valor")))
         codigo = mc.main(["--aplicar", "--json"])

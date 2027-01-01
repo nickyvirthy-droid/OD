@@ -1,4 +1,16 @@
 {
+  "meta_n5_implantado_2027_01_01": {
+    "updated_at": "2027-01-01T13:25-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'pronto, leia o txt' — os 3 valores do n5 estavam no txt.txt. Antes: duvida dele sobre 'chave da API' da IA Muse da Meta — esclarecido que MODEL_API_KEY (dev.meta.ai) e produto diferente do Graph/WhatsApp do n5.",
+    "estado_medido": "Validacao --de-txt --json: formato OK (token 257 chars, phone id 16, app secret 32 hex) e Graph API 200 -> numero +1 555-171-2495 (Test Number). Implantado com --de-txt --aplicar: 3 chaves no .env (resto intacto, 600) + restart od-core.",
+    "achado_regra_12": "1a execucao saiu ok:false com tudo certo: /health da 401 sem X-API-Key porque auth_all liga por padrao (OD_API_AUTH_ALL default '1' em runtime/launcher.py) e /health nao e isento. Sonda da ferramenta corrigida (X-API-Key: OD_API_KEY do .env) e retorno agora traz 'motivo' com a prova que falhou. Testes de CLI herméticos (o vivo mudou de 503 p/ 403 com a implantação).",
+    "prova_verde": "exit 0: 3/3 chaves PRESENTE · health 200 · journal 'Webhook da Meta (WhatsApp) plugado' · POST 503->403 meta_assinatura_invalida · E2E: POST assinado HMAC-SHA256 com o app secret -> 200 {ok:true, recebidas:0} (errado -> 403) · GET challenge pelo Funnel -> 200 · debug_token: USER token emitido 01/01 12h26, expira 02/03/2027 (60 dias, nao temporary de 24h), escopos whatsapp_business_management + whatsapp_business_messaging.",
+    "prova_testes": "pytest tests/test_meta_configurar.py tests/test_meta.py = 49 passed (1 novo: sonda do /health com X-API-Key; CLI hermético). GATE COMPLETO: 6636 passed / 24 skipped / 0 failed (324 s).",
+    "arquivos": "tools/meta_configurar.py (fix sonda+motivo), tests/test_meta_configurar.py (1 novo + hermetico), .env (3 chaves, 600), docs/CHANGELOG.md (148a sem bump), docs/PENDENCIAS.md (n5), docs/ANALISE_SISTEMA_TODO.md (§9), docs/META_CONEXAO.md (§9 implantado), iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2027-01-01_conversa_omegadrakon.md (§3), txt.txt",
+    "proximo": "Dono: 2 cliques no painel da Meta — webhook https://nicky-server.tail1b1f51.ts.net/webhook/meta + OD_META_VERIFY_TOKEN -> Verify and save -> assinar messages -> teste de mensagem. Depois disso o n5 fecha de verdade.",
+    "proxima_sequencia": "n5 Meta/WhatsApp (falta painel da Meta do dono) -> n18 Kaggle, n19 Versao 14, n20 Estacao meteorologica, n21 Velocidade da internet; n8 Jellyfin espera a migracao Temp->Midia (~93 pendentes)."
+  },
   "meta_n5_ferramenta_implantacao_2027_01_01": {
     "updated_at": "2027-01-01T10:58-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9741,24 +9753,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 360795,
-      "commit": "bcd028f",
-      "branch": "master",
-      "iniciado_em": "2026-12-16T21:33:38-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
-      "pid": 2772664,
-      "commit": "d2baf43",
-      "branch": "master",
-      "iniciado_em": "2026-12-18T15:42:14-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 2784908,
       "commit": "d2baf43",
       "branch": "master",
@@ -10009,6 +10003,24 @@
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"
+    },
+    {
+      "pid": 3458489,
+      "commit": "d5871ac",
+      "branch": "master",
+      "iniciado_em": "2027-01-01T12:59:43-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 3466365,
+      "commit": "d5871ac",
+      "branch": "master",
+      "iniciado_em": "2027-01-01T13:07:07-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
     }
   ],
   "meta_whatsapp_2026_11_21": {
@@ -10107,9 +10119,9 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "topic": "OmegaDrakon 01/01/2027: n5 (Meta/WhatsApp) destravado do nosso lado — tools/meta_configurar.py valida no Graph, grava o .env e prova o restart; faltam os 3 valores do dono no txt.txt.",
-  "next": "Dono escreve OD_META_TOKEN, OD_META_PHONE_ID e OD_META_APP_SECRET no txt.txt -> rodar 'python3 tools/meta_configurar.py --de-txt --aplicar' e depois configurar o webhook no painel da Meta. Enquanto isso, fila: n8 (migracao), n18, n19, n20, n21.",
-  "last_turn": "2027-01-01 10:58 — n5 'vamos tentar o 5': medi (verify 200 local+Funnel, POST 503, 3 chaves ausentes), entregue tools/meta_configurar.py + docs + allowlist do espelho + fix do docstring de integrations/meta.py; 48+168 testes e GATE 6635 passed/0 failed; commit e push feitos.",
+  "topic": "OmegaDrakon 01/01/2027: n5 (Meta/WhatsApp) IMPLANTADO — 3 chaves no .env, webhook provado E2E (assinado 200, errado 403, Funnel 200), token 60 dias; falta o dono apontar o webhook no painel da Meta.",
+  "next": "Dono: apontar webhook no painel da Meta (https://nicky-server.tail1b1f51.ts.net/webhook/meta + verify token, assinar messages) e mandar teste de mensagem -> n5 fecha. Fila: n18 Kaggle, n19 Versao 14, n20 Estacao, n21 Velocidade; n8 Jellyfin espera a migracao (93 pendentes).",
+  "last_turn": "2027-01-01 13:25 — n5 implantado e provado E2E (Graph 200, .env 600, health 200 com X-API-Key, log plugado, POST 403, assinado 200/errado 403, Funnel 200, token 60 dias); 49 + GATE 6636 passed/0 failed; registro 148a; commit+push a seguir.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",
@@ -10571,7 +10583,7 @@
     "pendente_ordem": "Apagar as pastas abertas Nicky Locutor/ e backups/ (liberam ~3,2 GB) para deixar so compactados. E a UNICA copia desses dados => so com ordem explicita (regra 7).",
     "hd": "Montada em /mnt/backups, NAO desmontada (o dono esta conferindo)."
   },
-  "updated_at": "2027-01-01T10:45:00-03:00",
+  "updated_at": "2027-01-01T13:15:00-03:00",
   "pastas_abertas_apagadas_hd_2026_12_14": "14/12/2026 16:23: por ordem do dono, apagadas as pastas abertas 000/Nicky Locutor/ e 000/backups/ da HD (/mnt/backups/Servidor/analise_2026-12-14). Antes de apagar: 7z l confirmou Nicky Locutor.7z (10377 linhas de indice) e backups.7z (82). Prova anterior: extracao + diff -r = 0 diferencas nas duas. Restaram so os 5 arquivos compactados em 000/. Espaco livre na HD: 471G -> 474G (3,0 GiB liberados). LEIA-ME.txt atualizado.",
   "hd_backups_desmontada_2026_12_14": "14/12/2026 16:27: HD Backups (/dev/sdd1) desmontada de /mnt/backups com o SUDO_PASSWORD do .env por pipe (sudo -S), rc=0. `mount | grep backups` nao mostra nada e /mnt/backups esta vazio. Estado final da copia: Servidor/analise_2026-12-14/ com 5 arquivos compactados em 000/, LEIA-ME.txt, google-services.json e 3 MEGA-CHAVEDERECUPERACAO. HD pode ser desconectada com seguranca.",
   "pasta_3d_midia_para_arquivos_2026_12_15": "15/12/2026: pasta /home/alex/Midia/3D (1,2G, 349 itens: 3D_FDM, Laser, Software, 278 arquivos) movida para /home/alex/Arquivos/3D a pedido do dono. Copia feita com rsync -a (rc=0, 1.277.066.227 bytes), conferida com rsync -a -n -i --delete sem diferencas e 349/349 itens; fonte removida (rm -rf). Livre: Midia 357G -> 358G; Arquivos 65G -> 63G (93% usados).",

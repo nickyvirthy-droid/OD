@@ -22,8 +22,10 @@ Descrição: o lado do servidor da conexão com a Meta está pronto desde
                 verified_name`): erro 190 = token inválido/expirado,
                 100 = phone_id errado;
              3. **`--aplicar`** — grava as chaves no `.env` (preserva o resto
-                do arquivo, modo 600), reinicia o `od-core`, espera o `/health`
-                e confere no journal a linha `Webhook da Meta (WhatsApp)
+                do arquivo, modo 600), reinicia o `od-core`, espera o
+                `/health` **200 com `X-API-Key`** (o `auth_all` de produção
+                barra o `/health` sem chave — defeito medido em 01/01/2027),
+                confere no journal a linha `Webhook da Meta (WhatsApp)
                 plugado` + o POST deixando de responder 503.
 
            **Nunca imprime nem loga o valor das chaves** (só máscara com
@@ -236,8 +238,15 @@ def _post_webhook(host: str, porta: int, requisicao: Requisicao) -> tuple[int, s
 
 
 def diagnosticar(env: dict[str, str], host: str = "127.0.0.1", porta: int = 8000,
-                 requisicao: Requisicao = _requisicao_padrao) -> dict[str, Any]:
-    """O que falta e o que o servidor já responde agora (sem mexer em nada)."""
+                 requisicao: Optional[Requisicao] = None) -> dict[str, Any]:
+    """O que falta e o que o servidor já responde agora (sem mexer em nada).
+
+    `requisicao=None` resolve `_requisicao_padrao` em tempo de chamada —
+    assim os testes trocam a requisição por uma falsa e NÃO dependem do
+    servidor ao vivo (que muda de resposta conforme o nº 5 é implantado:
+    503 → 403).
+    """
+    requisicao = requisicao or _requisicao_padrao
     faltando = [c for c in CHAVES if not env.get(c)]
     verify = env.get(CHAVE_VERIFY, "")
     status_ver, corpo_ver = (0, "")
@@ -268,11 +277,12 @@ def diagnosticar(env: dict[str, str], host: str = "127.0.0.1", porta: int = 8000
 # --------------------------------------------------------------- implantação
 def aplicar(valores: dict[str, str], env: dict[str, str], *,
             reiniciar: bool = True, host: str = "127.0.0.1", porta: int = 8000,
-            requisicao: Requisicao = _requisicao_padrao,
+            requisicao: Optional[Requisicao] = None,
             caminho_env: Optional[Path] = None,
             rodar: Callable[..., subprocess.CompletedProcess] = subprocess.run,
             dormir: Callable[[float], None] = time.sleep) -> dict[str, Any]:
     """Grava no `.env`, reinicia o `od-core` e prova que o webhook plugou."""
+    requisicao = requisicao or _requisicao_padrao
     tocas = gravar_env(valores, caminho_env)
     novo_env = dict(env)
     novo_env.update(valores)
@@ -283,10 +293,17 @@ def aplicar(valores: dict[str, str], env: dict[str, str], *,
     if r.returncode != 0:
         return {"ok": False, "gravadas": tocas,
                 "erro": f"restart falhou: {(r.stderr or r.stdout).strip()[:300]}"}
+    # /health NÃO é isento do auth_all (OD_API_AUTH_ALL liga por padrão em
+    # produção): sem X-API-Key ele responde 401 e a prova de saúde falharia
+    # mesmo com o servidor perfeito (defeito medido em 01/01/2027 na
+    # primeira implantação do nº 5). O OD_API_KEY do .env é a credencial
+    # correta — o próprio dono.
+    chave_api = (env or {}).get("OD_API_KEY", "")
+    headers_saude = {"X-API-Key": chave_api} if chave_api else {}
     saudavel = False
     for _ in range(30):
         dormir(1)
-        status, _ = requisicao(f"http://{host}:{porta}/health", {})
+        status, _ = requisicao(f"http://{host}:{porta}/health", headers_saude)
         if status == 200:
             saudavel = True
             break
@@ -295,9 +312,17 @@ def aplicar(valores: dict[str, str], env: dict[str, str], *,
                     timeout=60)
     plugado = "Webhook da Meta (WhatsApp) plugado" in (journal.stdout or "")
     status_post, _ = _post_webhook(host, porta, requisicao)
-    return {"ok": saudavel and plugado and status_post == 403,
-            "gravadas": tocas, "reinicio": True, "health_200": saudavel,
-            "log_plugado": plugado, "post_status": status_post}
+    falhas: list[str] = []
+    if not saudavel:
+        falhas.append("health não respondeu 200 em 30 s (sem X-API-Key?)")
+    if not plugado:
+        falhas.append("log 'Webhook da Meta (WhatsApp) plugado' ausente")
+    if status_post != 403:
+        falhas.append(f"POST /webhook/meta = {status_post} (esperado 403)")
+    return {"ok": not falhas, "gravadas": tocas, "reinicio": True,
+            "health_200": saudavel, "log_plugado": plugado,
+            "post_status": status_post,
+            **({"motivo": "; ".join(falhas)} if falhas else {})}
 
 
 # --------------------------------------------------------------------- CLI
@@ -401,7 +426,9 @@ def _imprimir(rel: dict[str, Any]) -> None:
                   f"health 200 · log 'Webhook da Meta (WhatsApp) plugado' · "
                   f"POST {imp['post_status']} (assinatura) ==")
         else:
-            print(f"\n== NÃO implantado: {imp.get('motivo') or imp.get('erro')} ==")
+            detalhe = (imp.get("motivo") or imp.get("erro")
+                       or "prova incompleta")
+            print(f"\n== NÃO implantado: {detalhe} ==")
     if not rel.get("recebidas") and not rel.get("erros"):
         print("\nNada a validar: passe os 3 valores (--de-txt ou --token/--phone-id/"
               "--app-secret). Depois --aplicar grava, reinicia e prova.")

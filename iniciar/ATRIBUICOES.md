@@ -8,6 +8,38 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (13h15) — nº 5 Meta/WhatsApp: 3 credenciais IMPLANTADAS, webhook provado E2E
+
+- **Autor:** Freebuff (Buffy). **Pedido do dono:** *"pronto, leia o txt"* —
+  ele escreveu os 3 valores no `txt.txt`.
+- **Validação:** `tools/meta_configurar.py --de-txt --json` → formato OK
+  (token 257 chars, phone id 16, app secret 32 hex) e **Graph API 200** →
+  número `+1 555-171-2495` (Test Number da Meta).
+- **Implantação:** `--de-txt --aplicar` gravou as 3 chaves no `.env`
+  (resto intacto, 600) + restart do `od-core`.
+- **Achado e corrigido (regra 12):** 1ª execução saiu `ok: false` mesmo
+  com tudo certo — **`/health` dá 401 sem `X-API-Key`** (auth_all liga por
+  padrão; `/health` não é isento). Sonda da ferramenta corrigida
+  (`X-API-Key: OD_API_KEY`) + `motivo` listando a prova que falhou.
+- **Prova verde (exit 0):** health **200** · journal `Webhook da Meta
+  (WhatsApp) plugado` · `POST` 503→**403** · **E2E assinado** com o app
+  secret → **200** (errado → **403**) · challenge pelo Funnel → **200** ·
+  token USER **60 dias** (expira 02/03/2027, não é temporary de 24h).
+- **Testes:** `test_meta_configurar + test_meta` = **49 passed** (1 novo:
+  sonda com `X-API-Key`; testes de CLI herméticos — pararam de depender do
+  servidor ao vivo, que mudou de 503 p/ 403); gate completo = **6636 passed / 24 skipped / 0 failed** (324 s).
+- **Modificados:** `tools/meta_configurar.py`, `tests/test_meta_configurar.py`,
+  `docs/CHANGELOG.md` (148ª, sem bump), `docs/PENDENCIAS.md` (nº 5),
+  `docs/ANALISE_SISTEMA_TODO.md` (§9), `docs/META_CONEXAO.md` (§9 +
+  implantação), `iniciar/session.json`
+  (`meta_n5_implantado_2027_01_01`), `iniciar/2027-01-01_conversa_omegadrakon.md`
+  (§3), este arquivo, `txt.txt`.
+- **Estado:** **nosso lado 100%** — falta o dono no painel da Meta (2
+  cliques): webhook `https://nicky-server.tail1b1f51.ts.net/webhook/meta` +
+  verify token → *Verify and save* → assinar **messages** → teste de
+  mensagem.
+
+
 ## 01/01/2027 (10h45) — nº 5 Meta/WhatsApp: estado medido + `tools/meta_configurar.py`
 
 - **Autor:** Freebuff (Buffy). **Pedido do dono:** *"vamos tentar o 5"*.
