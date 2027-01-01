@@ -1,4 +1,15 @@
 {
+  "retomada_2027_01_01": {
+    "updated_at": "2027-01-01T10:05-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'leia iniciar' (regra 3) — sem pedido de mudança, só retomada.",
+    "estado_medido": "Versao 1.49.35; HEAD == origin/master == 89a52fb, arvore limpa (git status vazio). od-core/od-llm/od-azura-proxy/od-vigia-do-pi active e /health 200; containers od-jellyfin (Up 5 days, healthy), od-ntfy, od-kiwix, azuracast, od-backup-externo, od-otel-collector, od-grafana, od-tempo, od-prometheus, od-promtail no ar. Discos: / 63% (82G livres), Midia 90% (91G), Arquivos 47% (468G). /home/alex/analise vazia (regra 22). docs/PENDENCIAS.md: 6 abertas (8 Jellyfin, 5 WhatsApp fim da fila, 18 Kaggle, 19 Versao 14, 20 Estacao meteorologica, 21 Velocidade da internet). txt.txt com 256 bytes (nota do HA de 31/12 20h23, ainda nao apagada) — sem pedido novo do dono. Brief multi-IA lido antes de qualquer coisa.",
+    "migracao": "od-migracao-temp active desde 31/12 03h45 (PID 1490281, fase reencode, descanso 30 min). Dry-run 01/01 10h00: 1302 feitos, 93 pendentes (92 reencode = 22 G + 1 remux); ultimo OK no journal 09h27 (Todo Mundo Odeia o Chris T01E01, 110 s) -> ~2 dias. 2 origens corrompidas preservadas (Rihanna We Found Love.mp4, Agente 86 S03Ep22). Jellyfin com wizard concluido, 7 bibliotecas e acesso externo (Funnel :10000) confirmado pelo dono em 31/12.",
+    "feito": "Nada alterado em codigo: apenas leitura, medicao (dry-run de migracao incluido) e registro. Transcript novo iniciar/2027-01-01_conversa_omegadrakon.md.",
+    "proximo": "Sequencia: n8 Jellyfin (espera a migracao terminar e depois unir os 251 arquivos ptN de 61 obras com ffmpeg concat -c copy); depois n5 WhatsApp, 18 Kaggle, 19 Versao 14, 20 Estacao meteorologica, 21 Velocidade da internet. Dono: instalar o APK 1.49.35+2102 e conferir o marcador da casa no mapa.",
+    "arquivos": "iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2027-01-01_conversa_omegadrakon.md, txt.txt",
+    "proxima_sequencia": "n8 Jellyfin (aguarda migracao terminar -> unir 251 arquivos ptN de 61 obras com ffmpeg concat -c copy) e, na fila, n5 WhatsApp, 18 Kaggle, 19 Versao 14, 20 Estacao meteorologica, 21 Velocidade da internet."
+  },
   "mapa_endereco_casa_corrigido_2026_12_31": {
     "updated_at": "2026-12-31T20:23-03:00",
     "autor": "Freebuff (Buffy)",
@@ -10085,9 +10096,9 @@
     "nao_visto": "Nao cliquei o botao em navegador; prova pela API real e pelo HTML servido.",
     "autor": "Freebuff (Buffy)"
   },
-  "topic": "OmegaDrakon: caixa de entrada analise/ analisada (18 arquivos); portas.txt virou docs/PORTAS.md e 7 decisões aguardam o dono.",
-  "next": "Regerar docs/PORTAS.md com medicao de agora; aguardar decisao do dono sobre chaves em claro, documentos sigilosos, 458 MB de binarios Windows, material de marca, sobras e fan art. Bluetooth depende do celular na mao.",
-  "last_turn": "2026-12-08 10:05 — caixa de entrada analisada (18 arquivos/447 MB, regra 22): achado de chaves em claro, documentos sigilosos, portas.txt incorporado como docs/PORTAS.md e 458 MB de binarios Windows sem uso; nada movido, 7 decisoes com o dono.",
+  "topic": "OmegaDrakon em 01/01/2027: estado verde (1.49.35, HEAD 89a52fb sincronizado, arvore limpa); migracao Temp->Midia com 1302 feitos e 93 pendentes (~2 dias); 6 pendencias abertas.",
+  "next": "Aguardar a migracao Temp->Midia terminar (93 pendentes, ~2 dias) e depois unir os 251 arquivos ptN de 61 obras (ffmpeg concat -c copy) — fecha o n8; em paralelo, sequencia n5 WhatsApp, 18 Kaggle, 19 Versao 14, 20 Estacao, 21 Velocidade da internet.",
+  "last_turn": "2027-01-01 10:05 — retomada 'leia iniciar': brief lido, estado medido (verde, 1.49.35/89a52fb), migracao em 1302/93, 6 pendencias, analise/ vazia; nada alterado em codigo.",
   "atualizador_acervo_2026_11_29": {
     "pedido": "Dono: aprovadas vao para Outros; depois rodar atualizador que reclassifica e completa letra/curiosidade/genero.",
     "feito": "tools/atualizar_acervo.py: enriquece (Gemini do pipeline), reclassifica por TCON, reindexa+sync (_ressincronizar) e aquece o cache de letras. 141 curiosidades placeholder ('pendente') reescritas. Acervo 503 faixas, 0 sem curiosidade, 0 sem genero, 0 com placeholder. Generos: Gospel 159, Outros 116, Rock 87, MPB 45, Pop 36, Internacional 30, Sertanejo 20, Eletronica 10.",
@@ -10549,7 +10560,7 @@
     "pendente_ordem": "Apagar as pastas abertas Nicky Locutor/ e backups/ (liberam ~3,2 GB) para deixar so compactados. E a UNICA copia desses dados => so com ordem explicita (regra 7).",
     "hd": "Montada em /mnt/backups, NAO desmontada (o dono esta conferindo)."
   },
-  "updated_at": "2026-12-16T15:05:00-03:00",
+  "updated_at": "2027-01-01T10:05:00-03:00",
   "pastas_abertas_apagadas_hd_2026_12_14": "14/12/2026 16:23: por ordem do dono, apagadas as pastas abertas 000/Nicky Locutor/ e 000/backups/ da HD (/mnt/backups/Servidor/analise_2026-12-14). Antes de apagar: 7z l confirmou Nicky Locutor.7z (10377 linhas de indice) e backups.7z (82). Prova anterior: extracao + diff -r = 0 diferencas nas duas. Restaram so os 5 arquivos compactados em 000/. Espaco livre na HD: 471G -> 474G (3,0 GiB liberados). LEIA-ME.txt atualizado.",
   "hd_backups_desmontada_2026_12_14": "14/12/2026 16:27: HD Backups (/dev/sdd1) desmontada de /mnt/backups com o SUDO_PASSWORD do .env por pipe (sudo -S), rc=0. `mount | grep backups` nao mostra nada e /mnt/backups esta vazio. Estado final da copia: Servidor/analise_2026-12-14/ com 5 arquivos compactados em 000/, LEIA-ME.txt, google-services.json e 3 MEGA-CHAVEDERECUPERACAO. HD pode ser desconectada com seguranca.",
   "pasta_3d_midia_para_arquivos_2026_12_15": "15/12/2026: pasta /home/alex/Midia/3D (1,2G, 349 itens: 3D_FDM, Laser, Software, 278 arquivos) movida para /home/alex/Arquivos/3D a pedido do dono. Copia feita com rsync -a (rc=0, 1.277.066.227 bytes), conferida com rsync -a -n -i --delete sem diferencas e 349/349 itens; fonte removida (rm -rf). Livre: Midia 357G -> 358G; Arquivos 65G -> 63G (93% usados).",

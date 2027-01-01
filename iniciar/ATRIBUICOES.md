@@ -8,6 +8,29 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (10h05) — Retomada "leia iniciar": estado verde, sem pedido novo
+
+- **Autor:** Freebuff (Buffy).
+- **Pedido do dono:** *"leia iniciar"* (regra 3) — sem pedido de mudança.
+- **Feito:** brief multi-IA lido antes de tudo; estado medido: versão 1.49.35,
+  HEAD == origin/master == `89a52fb`, árvore limpa; `od-core`/`od-llm`/
+  `od-azura-proxy`/`od-vigia-do-pi` active e `/health` 200; `od-jellyfin`
+  healthy (Up 5 days); discos `/` 63% (82G), `Midia` 90% (91G),
+  `Arquivos` 47% (468G); `analise/` vazia; `docs/PENDENCIAS.md` com 6
+  abertas; `txt.txt` só com a nota do HA de 31/12 (sem pedido novo).
+  Migração Temp→Mídia (dry-run, nada alterado): **1302 feitos · 93
+  pendentes** (92 reencode = 22 G + 1 remux), ~2 dias no ritmo de 30 min.
+- **Provas:** `git status`/`git rev-parse HEAD origin/master`,
+  `systemctl --user is-active`, `curl /health`, `df -h`, `docker ps`,
+  `python3 tools/migrar_temp.py --dry-run --fase reencode`, leitura de
+  `docs/PENDENCIAS.md` e `iniciar/session.json`.
+- **Modificados:** `iniciar/session.json` (`retomada_2027_01_01` + `topic`/
+  `next`/`last_turn`/`updated_at`), `iniciar/2027-01-01_conversa_omegadrakon.md`
+  (novo), `iniciar/ATRIBUICOES.md`, `txt.txt`.
+- **Estado:** entregue (registro). Nada alterado em código. Próxima da ordem:
+  esperar a migração terminar (nº 8) e depois unir os 251 arquivos `ptN`.
+
+
 
 ## 31/12/2026 (20h18) — Endereço da casa corrigido no mapa (General Osório, 640) + bump 1.49.35+2102
 
