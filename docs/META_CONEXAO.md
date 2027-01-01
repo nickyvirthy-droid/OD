@@ -365,6 +365,21 @@ O dono escreveu os 3 valores no `txt.txt` e a sessão rodou
 ferramenta foi corrigida para enviar `X-API-Key: OD_API_KEY` (do `.env`) e o
 retorno agora lista em `motivo` qual prova falhou.
 
+### Ao vivo (01/01/2027, 14h05–14h16) — recebido e respondido
+
+3 mensagens do dono (`meta:5518996066271`, perfil guardian) passaram pelo
+webhook assinado, pelo orquestrador (rota `llm` com groq e rota
+`datetime`) e as respostas foram aceitas pelo Graph (200 + wamid; nenhuma
+`Meta: falha ao responder` no log). Envio manual de teste via Graph
+também **200**.
+
+**Porém:** no painel o dono constatou que **precisou cadastrar a empresa
+("a firma") na Meta e a entrega das mensagens aguarda a APROVAÇÃO (pode
+demorar ~2 dias)** — até lá a API aceita (200) mas a mensagem não chega
+ao aparelho. **Por ordem dele, o nº 5 voltou para o fim da fila** até
+poder ser concluído (restam: aprovação → webhook *Verify and save* →
+assinar **messages** → teste de mensagem).
+
 ### O que continua sendo do dono (2 cliques)
 
 1. **Webhook no painel:** *WhatsApp → Configuration → Webhook → Edit*:

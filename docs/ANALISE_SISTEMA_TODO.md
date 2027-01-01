@@ -3584,7 +3584,12 @@ dono. O que já existe e o que falta está em cada item.
       da ferramenta corrigida), log `Webhook da Meta (WhatsApp) plugado`,
       `POST` 503→**403**; E2E assinado com o app secret → **200** (errado →
       403); challenge pelo Funnel **200**; token USER de 60 dias (expira
-      02/03/2027). **Falta (painel da Meta do dono, 2 cliques):** apontar o
+      02/03/2027). **AO VIVO 14h05–14h16:** 3 mensagens recebidas
+      (`meta:5518996066271`) e 3 respostas geradas; Graph aceitou todos os
+      envios (200 + wamid). **Dono conferiu no painel: precisou cadastrar
+      a empresa na Meta e aguarda aprovação (~2 dias)** — por ordem dele o
+      nº 5 **voltou para o fim da fila** até poder ser concluído.
+      **Falta (painel da Meta do dono, 2 cliques):** apontar o
       webhook para `https://nicky-server.tail1b1f51.ts.net/webhook/meta` +
       verify token → *Verify and save* → assinar **messages** → teste de
       mensagem. Relatório técnico exato (linguagem, portas, rotas, auth,

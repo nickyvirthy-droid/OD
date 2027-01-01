@@ -43,6 +43,13 @@ Autor **Freebuff (Buffy)**. **Comportamento do servidor inalterado** — só
   aceitam `requisicao=None` resolvendo em tempo de chamada, porque o vivo
   mudou de 503 para 403 com a implantação); **gate completo `python3 -m
   pytest -q` = 6636 passed / 24 skipped / 0 failed (324 s)**.
+- **Ao vivo (14h05–14h16): 3 mensagens recebidas e respondidas** —
+  histórico `meta:5518996066271` (rotas `llm`/groq e `datetime`), Graph
+  aceitou todos os envios (200 + wamid), envio manual de teste também 200,
+  **0** `Meta: falha ao responder`. **Mas:** o dono conferiu no painel e
+  **precisou cadastrar a empresa na Meta — aguarda aprovação (~2 dias)**;
+  por ordem dele o nº 5 **voltou para o fim da fila** até poder ser
+  concluído (`docs/PENDENCIAS.md`).
 - **Falta (painel da Meta, 2 cliques do dono):** apontar o webhook para
   `https://nicky-server.tail1b1f51.ts.net/webhook/meta` + verify token →
   *Verify and save* → assinar **messages** → teste de mensagem (§9 de

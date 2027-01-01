@@ -8,6 +8,30 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (14h35) — nº 5 provado ao vivo, mas volta ao fim da fila (aguarda aprovação da Meta)
+
+- **Autor:** Freebuff (Buffy). **Pedido do dono:** *"ja mandei a mensagem"*
+  → *"verifiquei na meta, tive que cadastrar a firma, agora preciso aguardar
+  a aprovação, pode demorar dois dias. então essa opção volta ao final até
+  poder ser concluida"*.
+- **Medido (nada alterado):** 3 mensagens recebidas (`meta:5518996066271`,
+  rotas `llm`/groq e `datetime`, reentrega deduplicada); Graph aceitou
+  **todos** os envios (200 + wamid) e o envio manual de teste também 200;
+  **0** `Meta: falha ao responder`. Histórico via
+  `GET /history/meta:5518996066271` (6 mensagens).
+- **Real:** a entrega ao aparelho não acontece — o dono **cadastrou a
+  empresa na Meta** e **aguarda aprovação (~2 dias)**.
+- **Decisão do dono:** nº 5 **volta para o FINAL da fila** até poder ser
+  concluído. `docs/PENDENCIAS.md` (linha movida para depois do nº 21 +
+  nota na ordem de execução), TODO §9, `META_CONEXAO.md` §9, CHANGELOG 148ª.
+- **Fila agora:** n8 Jellyfin (espera migração) → n18 Kaggle → n19 Versão
+  14 → n20 Estação → n21 Velocidade → **n5 (aguarda aprovação)**.
+- **Registro:** CHANGELOG 148ª, PENDENCIAS nº 5, TODO §9, META_CONEXAO §9,
+  `iniciar/session.json` (`meta_n5_aguarda_aprovacao_2027_01_01`),
+  `iniciar/2027-01-01_conversa_omegadrakon.md` (§4), este arquivo,
+  `txt.txt`, Telegram.
+
+
 ## 01/01/2027 (13h15) — nº 5 Meta/WhatsApp: 3 credenciais IMPLANTADAS, webhook provado E2E
 
 - **Autor:** Freebuff (Buffy). **Pedido do dono:** *"pronto, leia o txt"* —

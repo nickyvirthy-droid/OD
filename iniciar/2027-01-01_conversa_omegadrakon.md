@@ -182,3 +182,42 @@ para 403 justamente com a implantação).
 (nº 5), `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/META_CONEXAO.md` §9,
 `iniciar/session.json` (`meta_n5_implantado_2027_01_01`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §4 — nº 5: provado ao vivo, mas volta ao fim da fila (aguarda aprovação da Meta) (Freebuff/Buffy, 14h35)
+
+**Pedido:** dono: *"ja mandei a mensagem"* → depois *"verifiquei na meta,
+tive que cadastrar a firma, agora preciso aguardar a aprovação, pode demorar
+dois dias. então essa opção volta ao final até poder ser concluida"*.
+
+### Medido
+
+- **Entrada ✓:** 3 mensagens do dono (`meta:5518996066271`) passaram pelo
+  webhook assinado e pelo orquestrador — `Oi` → rota `llm`/groq (743 ms),
+  reentrega da Meta deduplicada, `Teste dois, que horas são..` e
+  `Não chegou a resposta` (rotas `datetime`/`llm`). Histórico recuperado
+  via `GET /history/meta:5518996066271` (6 mensagens, 3 pares).
+- **Saída ✓ no nível da API:** Graph aceitou todos os envios (200 +
+  `wamid`); envio **manual de teste** para o número dele também **200**;
+  **0** `Meta: falha ao responder` no journal.
+- **Porém a entrega não acontece:** o dono conferiu no painel — **teve que
+  cadastrar a empresa ("a firma") na Meta e agora aguarda a APROVAÇÃO
+  (pode demorar ~2 dias)**. A API aceita, mas o aparelho não recebe até a
+  aprovação.
+
+### Decisão do dono (ordem explícita)
+
+**O nº 5 volta para o FINAL da fila até poder ser concluído.** Registrado
+em `docs/PENDENCIAS.md` (linha movida para depois do nº 21 + nota na
+ordem de execução), `docs/ANALISE_SISTEMA_TODO.md` §9,
+`docs/META_CONEXAO.md` §9 e `docs/CHANGELOG.md` (148ª). Restam, quando a
+aprovação sair: webhook + *Verify and save* → assinar **messages** →
+teste de mensagem.
+
+**Fila agora:** n8 Jellyfin (espera migração Temp→Mídia) → n18 Kaggle →
+n19 Versão 14 → n20 Estação → n21 Velocidade → **n5 (aguarda aprovação
+da Meta)**.
+
+**Registro:** `docs/CHANGELOG.md` (148ª), `docs/PENDENCIAS.md` (nº 5
+movido), `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/META_CONEXAO.md` §9,
+`iniciar/session.json` (`meta_n5_aguarda_aprovacao_2027_01_01`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
