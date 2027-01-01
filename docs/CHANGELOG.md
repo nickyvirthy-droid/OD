@@ -6,6 +6,28 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.35] — `docs/COMPRAS.md` migrado para `/compras` e o arquivo foi para backup (sem bump) (2027-01-01, 152ª parte)
+
+**Origem:** ordem do dono: *"a lista compras.md, o conteudo vai para lista
+compras e depois esse arquivo vai para backup"*. Autor **Freebuff (Buffy)**.
+**Sem bump** (dado + docs; app e site público intactos).
+
+- **Lista no banco:** os 7 itens ativos de `docs/COMPRAS.md` (nº 1, 2, 4, 6, 7,
+  8, 9) entraram na tabela `public.lista_compras` (ids 1–7) com nome,
+  categoria e nota (estado, motivo e ponteiro de detalhe). Os itens fechados
+  nº 3 (mídia off-site) e nº 5 (nobreak) **não entraram** — não se compra.
+- **Arquivo em backup:** `docs/COMPRAS.md` saiu do repositório e a cópia
+  integral ficou em `backups/COMPRAS_2027-01-01.md` (6076 bytes, sha256
+  `1ddd638d…` idêntico ao do original no git).
+- **Ponteiros:** referências ativas a `docs/COMPRAS.md` trocadas por
+  `/compras` em `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`,
+  `docs/CONTINUIDADE.md`, `docs/SEGUNDO_NO.md` e `docs/README_VERSAO.md`;
+  regra 31 em `iniciar/RULES.md` atualizada (`/compras` passa a ser a lista
+  canônica de compras); docstring de `tools/lista_compras.py` atualizada.
+- **Provas:** sandbox SQLite com 7 itens antes do real; produção 0 → 7 itens;
+  `tools/lista_compras.py conferir` ao vivo: 7 pendentes, 0 no Homebox,
+  Homebox ok (29 itens); backup com sha256 igual ao original.
+
 ## [1.49.35] — Lista de compras no banco do sistema (`/compras`) com conferência no Homebox (sem bump) (2027-01-01, 151ª parte)
 
 **Origem:** dono: *"temos alguma lista de compras? quero colocar produtos lá e

@@ -10656,7 +10656,7 @@
     "pendente_ordem": "Apagar as pastas abertas Nicky Locutor/ e backups/ (liberam ~3,2 GB) para deixar so compactados. E a UNICA copia desses dados => so com ordem explicita (regra 7).",
     "hd": "Montada em /mnt/backups, NAO desmontada (o dono esta conferindo)."
   },
-  "updated_at": "2027-01-01T15:55:00-03:00",
+  "updated_at": "2027-01-01T20:04:18",
   "pastas_abertas_apagadas_hd_2026_12_14": "14/12/2026 16:23: por ordem do dono, apagadas as pastas abertas 000/Nicky Locutor/ e 000/backups/ da HD (/mnt/backups/Servidor/analise_2026-12-14). Antes de apagar: 7z l confirmou Nicky Locutor.7z (10377 linhas de indice) e backups.7z (82). Prova anterior: extracao + diff -r = 0 diferencas nas duas. Restaram so os 5 arquivos compactados em 000/. Espaco livre na HD: 471G -> 474G (3,0 GiB liberados). LEIA-ME.txt atualizado.",
   "hd_backups_desmontada_2026_12_14": "14/12/2026 16:27: HD Backups (/dev/sdd1) desmontada de /mnt/backups com o SUDO_PASSWORD do .env por pipe (sudo -S), rc=0. `mount | grep backups` nao mostra nada e /mnt/backups esta vazio. Estado final da copia: Servidor/analise_2026-12-14/ com 5 arquivos compactados em 000/, LEIA-ME.txt, google-services.json e 3 MEGA-CHAVEDERECUPERACAO. HD pode ser desconectada com seguranca.",
   "pasta_3d_midia_para_arquivos_2026_12_15": "15/12/2026: pasta /home/alex/Midia/3D (1,2G, 349 itens: 3D_FDM, Laser, Software, 278 arquivos) movida para /home/alex/Arquivos/3D a pedido do dono. Copia feita com rsync -a (rc=0, 1.277.066.227 bytes), conferida com rsync -a -n -i --delete sem diferencas e 349/349 itens; fonte removida (rm -rf). Livre: Midia 357G -> 358G; Arquivos 65G -> 63G (93% usados).",
@@ -11158,5 +11158,14 @@
     "gravacao": "/dev/sdd gravado em 19/12 10:40 (2026-12-19T10:40:12-0300) com 2026-12-18-raspios-trixie-arm64-lite.img.xz: sha256 f825dceb1d0e... conferido, 3.120.562.176 bytes (3,12 GB) em 252,7 s, dd rc=0, usuario od. Conferido montado ro: bootfs tem ssh (0 B) e userconf.txt (1 linha, usuario od); rootfs = Debian GNU/Linux 13 (trixie), bash ELF 64-bit ARM aarch64; particoes sdd1 bootfs 512M e sdd2 rootfs 2.4G. data/pi/ultima_gravacao.json atualizado.",
     "registro": "CHANGELOG 56a parte, TODO, PENDENCIAS nº 1, SEGUNDO_NO, CARTAO_DRAKON_ANTIGO, ATRIBUICOES, transcricao 19/12 §7, txt.txt, Telegram; commit+push (regra 7.1).",
     "proximo": "Dono tira o cartao com seguranca, poe no Pi 3 com cabo Ethernet e liga a fonte; depois ssh od@<ip> (senha padrao OD); primeiro apt update/full-upgrade; depois vigia do servidor (ntfy/Telegram) e chave SSH. Cartao desmontado e sem pendencias pela metade."
+  },
+  "compras_md_migrado_2027_01_01": {
+    "topico": "Migracao de docs/COMPRAS.md para a lista de compras do banco e envio do arquivo para backup",
+    "ordem_do_dono": "a lista compras.md, o conteudo vai para lista compras e depois esse arquivo vai para backup",
+    "feito": "Os 7 itens ativos de docs/COMPRAS.md (1,2,4,6,7,8,9) foram inseridos na tabela public.lista_compras do PostgreSQL do sistema via tools/lista_compras.py (nomes, categoria, nota com estado/motivo/ponteiro). Itens fechados 3 (midia off-site) e 5 (nobreak) nao entraram: nao se compra. docs/COMPRAS.md removido do repo (git rm) e copia integral gravada em backups/COMPRAS_2027-01-01.md (6076 bytes, sha256 1ddd638d... identico ao HEAD). Referencias ativas a docs/COMPRAS.md trocadas para /compras em docs/ANALISE_SISTEMA_TODO.md, docs/PENDENCIAS.md, docs/CONTINUIDADE.md, docs/SEGUNDO_NO.md, docs/README_VERSAO.md; regra 31 em iniciar/RULES.md atualizada (/compras passa a ser a lista canonica); docstring de tools/lista_compras.py atualizada.",
+    "prova": "Sandbox SQLite /tmp/compras_sandbox.db: 7 itens inseridos. Producao: antes 0, depois 7 itens (ids 1-7). CLI conferir ao vivo: 7 pendentes, 0 no Homebox, Homebox ok (29 itens). Backup sha256 igual ao original.",
+    "arquivos": "docs/COMPRAS.md (removido do git; copia em backups/COMPRAS_2027-01-01.md), docs/ANALISE_SISTEMA_TODO.md, docs/PENDENCIAS.md, docs/CONTINUIDADE.md, docs/SEGUNDO_NO.md, docs/README_VERSAO.md, iniciar/RULES.md, tools/lista_compras.py, docs/CHANGELOG.md, iniciar/ATRIBUICOES.md, iniciar/2027-01-01_conversa_omegadrakon.md, txt.txt, tabela public.lista_compras (7 linhas)",
+    "estado": "concluido; sem bump; sem restart necessario (mudanca de dado + docs)",
+    "proximo": "Nada pendente; aguardar ordem do dono."
   }
 }

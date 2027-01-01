@@ -474,3 +474,22 @@ itens** (o que o dono tem). Não havia lista de produtos editável.
   (registrados na continuação).
 
 **Deploy:** commit `2c184e1` publicado (`HEAD == origin/master`). Restart do `od-core` (regra 7.3): PID 3819903 → 3879634, `NRestarts=0`, `active`, journal **0 erros** (60 s), `/health` **200**. Ao vivo: `/compras` anônimo **302** `/chat?next=/compras`; `/api/compras` anônimo **401**; `/api/compras?homebox=1` com `X-API-Key` **200** (`ok: true`, `total: 0`, `homebox.ok: true`); `/site/admin.js` tem `/compras`; `/site/od-nav.js` tem o ícone. A página **não foi aberta em navegador** (Chrome ausente) — revisão visual fica com o dono. Telegram enviado. Sem bump.
+
+## §11 — `docs/COMPRAS.md` migrado para `/compras` e arquivo para backup (Freebuff/Buffy, 23h05)
+
+- **Ordem do dono:** *"a lista compras.md, o conteudo vai para lista compras e
+  depois esse arquivo vai para backup"*.
+- **Feito:** os 7 itens ativos de `docs/COMPRAS.md` (nº 1, 2, 4, 6, 7, 8, 9)
+  entraram na tabela `public.lista_compras` do PostgreSQL do sistema (ids 1–7),
+  com categoria e nota (estado, motivo, ponteiro). Os fechados nº 3 (mídia
+  off-site) e nº 5 (nobreak) **não entraram** — não se compra.
+- **Backup:** `docs/COMPRAS.md` saiu do git (`git rm`) e a cópia integral está
+  em `backups/COMPRAS_2027-01-01.md` — 6076 bytes, sha256 `1ddd638d…`
+  idêntico ao original.
+- **Ponteiros:** `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`,
+  `docs/CONTINUIDADE.md`, `docs/SEGUNDO_NO.md`, `docs/README_VERSAO.md`
+  apontam agora para `/compras`; regra 31 em `iniciar/RULES.md` atualizada;
+  docstring de `tools/lista_compras.py` atualizada.
+- **Provas:** sandbox SQLite com 7 itens; produção 0 → 7 itens; `conferir` ao
+  vivo: 7 pendentes, 0 no Homebox, Homebox ok (29 itens); backup sha256 igual
+  ao original. Sem bump; sem restart (dado + docs).

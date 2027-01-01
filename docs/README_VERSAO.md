@@ -108,7 +108,7 @@ tailscale mkcert, faça o teste de queda, pode rodar o teste"*. Autor
   badge/card, Era 10 → **32 entradas**, contagens **116 → 117**, APK.
 - **Estado:** **nº 1 FECHADA** (segundo nó provado em campo + PWA
   offline instalável). Abrem fora do escopo: chave SSH do Pi (espera
-  chave do dono) e LoRa (`COMPRAS.md` #4).
+  chave do dono) e LoRa (`/compras` #4).
 
 ## [1.49.30] — `privilegio` virou domínio 0–9, coluna legada removida, FK `responsavel` criada (2026-12-22, 100ª parte)
 

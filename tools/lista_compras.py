@@ -14,10 +14,10 @@ Ordem do dono (01/01/2027):
      comprar ainda não tenho onde ver"
     "use o banco de dados se for a melhor solução"
 
-Relação com `docs/COMPRAS.md` (regra 31): aquele documento continua sendo a
-lista canônica de PEÇAS/COMPRAS do projeto (com motivo medido e ponteiro de
-detalhe). Esta ferramenta é a lista de produtos editável pelo dono, com
-marcação de comprado e conferência com o Homebox.
+Relação com `docs/COMPRAS.md` (regra 31): em 01/01/2027 o dono mandou migrar o
+conteúdo daquele arquivo para esta lista no banco e mover o arquivo para
+`backups/COMPRAS_2027-01-01.md` — agora ela é a lista única de compras
+(peças do projeto e produtos do dia a dia), com Homebox.
 
 Tabela `lista_compras` (schema public):
     id           bigint identity (PostgreSQL) / INTEGER PK (SQLite sandbox)

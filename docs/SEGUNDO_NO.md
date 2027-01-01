@@ -177,7 +177,7 @@ as melhorias aplicadas no novo nó:
 - **Não** instalar nada que exponha o nó à internet (regra 18/26) sem ordem do
   dono; o nó vive na LAN (`192.168.0.x`).
 - O Pi está na mesma casa: se faltar luz, ele e o servidor caem juntos (o
-  nobreak Attiv protege hoje servidor, roteador e AP; ver `docs/COMPRAS.md`).
+  nobreak Attiv protege hoje servidor, roteador e AP; ver `/compras`).
 
 ## Estado em 20/12/2026 (69ª parte)
 

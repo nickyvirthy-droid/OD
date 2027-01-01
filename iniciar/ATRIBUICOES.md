@@ -8,6 +8,23 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (23h05) — `docs/COMPRAS.md` migrado para `/compras` e arquivo para backup
+
+- **Autor:** Freebuff (Buffy). **Ordem do dono:** *"a lista compras.md, o
+  conteudo vai para lista compras e depois esse arquivo vai para backup"*.
+- **Removido:** `docs/COMPRAS.md` (cópia integral em
+  `backups/COMPRAS_2027-01-01.md`, sha256 `1ddd638d…` = original).
+- **Modificados:** `tools/lista_compras.py` (docstring), `docs/CHANGELOG.md`
+  (152ª), `docs/ANALISE_SISTEMA_TODO.md`, `docs/PENDENCIAS.md`,
+  `docs/CONTINUIDADE.md`, `docs/SEGUNDO_NO.md`, `docs/README_VERSAO.md`
+  (ponteiros `docs/COMPRAS.md` → `/compras`), `iniciar/RULES.md` (regra 31),
+  `iniciar/session.json`, `iniciar/2027-01-01_conversa_omegadrakon.md` (§11),
+  `txt.txt`.
+- **Banco:** tabela `public.lista_compras` com 7 itens (ids 1–7: nº 1, 2, 4,
+  6, 7, 8, 9 do documento; fechados 3 e 5 fora).
+- **Estado:** concluído; sem bump; sem restart (dado + docs).
+
+---
 ## 01/01/2027 (19h52) — Lista de compras no banco do sistema (`/compras`) com conferência no Homebox
 
 - **Autor:** Freebuff (Buffy). **Pedido do dono:** *"temos alguma lista de
