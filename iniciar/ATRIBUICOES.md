@@ -8,6 +8,24 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (17h40) — retomada "leia iniciar": estado verde, sem pedido novo
+
+- **Autor:** Freebuff (Buffy). **Pedido do dono:** *"leia iniciar"* (regra 3).
+- **Medido:** versão 1.49.35; HEAD == origin/master == `f742bfa`, árvore
+  limpa. `od-core`, `od-llm`, `od-azura-proxy` e `od-vigia-do-pi` active,
+  `/health` 200 (porta 8000, X-API-Key). `od-jellyfin` Up 5 days (healthy),
+  demais containers no ar. Discos: / 64% (82G), Mídia 90% (89G), Arquivos
+  47% (468G). `/home/alex/analise` vazia. 6 pendências abertas (5, 8, 18,
+  19, 20, 21). `txt.txt` com as notas de 14h35 e 15h55 de 01/01.
+- **Migração:** `od-migracao-temp` active (PID 1490281, desde 31/12 03h45).
+  Dry-run 17h36: **1316 feitos / 79 pendentes** (era 83 às 15h55) → ~1,5–2
+  dias.
+- **Intenção/estado:** só leitura, medição e registro — nada alterado em
+  código, sem bump, sem restart.
+- **Registro:** `iniciar/session.json` (`retomada_2027_01_01_17h40`),
+  transcrição §6, este arquivo, `txt.txt`.
+
+---
 ## 01/01/2027 (15h55) — nº 8 (Jellyfin) vai para o fim da fila (depende da migração)
 
 - **Autor:** Freebuff (Buffy). **Pedido do dono:** *"neumero 8 tambem

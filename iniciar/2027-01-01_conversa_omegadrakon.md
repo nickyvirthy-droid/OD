@@ -249,3 +249,42 @@ da migração)**.
 **Registro:** `docs/PENDENCIAS.md` (nº 8 movido), `docs/ANALISE_SISTEMA_TODO.md`
 §9, `iniciar/session.json` (`n8_fim_da_fila_2027_01_01`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §6 — Retomada "leia iniciar": estado verde, sem pedido novo (Freebuff/Buffy, 17h40)
+
+**Pedido:** o dono escreveu *"leia iniciar"* (regra 3). Sem pedido de mudança —
+só leitura, medição e registro.
+
+**Brief multi-IA lido** (`python3 tools/brief_multi_ia.py`): versão **1.49.35**,
+HEAD == `origin/master` == **`f742bfa`**, árvore limpa, checkpoint vigente
+`n8_fim_da_fila_2027_01_01`.
+
+**Estado medido (01/01/2027, 17h40):**
+
+- `od-core`, `od-llm`, `od-azura-proxy` e `od-vigia-do-pi` **active**;
+  `GET /health` (porta 8000, `X-API-Key`) → **200**.
+- Containers: `od-jellyfin` **Up 5 days (healthy)**, `od-ntfy`, `od-kiwix`,
+  `azuracast`, `od-backup-externo`, `od-otel-collector`, `od-grafana`,
+  `od-tempo`, `od-prometheus`, `od-promtail`, `od-loki`, `od-filebrowser`,
+  `od-calibre-web`, `od-vaultwarden`, `od-homebox` no ar.
+- Discos: principal **64%** (82G livres), **Mídia 90%** (89G livres),
+  **Arquivos 47%** (468G livres).
+- `/home/alex/analise` **vazia** (regra 22).
+- `docs/PENDENCIAS.md`: **6 abertas** — nº 5 (Meta, fim da fila), nº 8
+  (Jellyfin, fim da fila), nº 18 Kaggle, nº 19 Versão 14, nº 20 Estação
+  meteorológica, nº 21 Velocidade da internet.
+- `txt.txt` (1511 bytes): notas de 14h35 e 15h55 de 01/01 (nº 5 e nº 8 no
+  fim da fila) — **sem pedido novo do dono**.
+
+**Migração Temp→Mídia (nº 8):** `od-migracao-temp` **active** (PID 1490281,
+desde 31/12 03h45). `--dry-run --fase reencode` (17h36): **1316 feitos /
+79 pendentes** (era 83 às 15h55) → ritmo ~1 arquivo/30 min, **~1,5–2 dias**.
+
+**Fila:** n18 Kaggle → n19 Versão 14 → n20 Estação → n21 Velocidade → n5
+Meta/WhatsApp (aguarda aprovação da empresa na Meta, ~2 dias) → n8 Jellyfin
+(migração). Toda a fila espera algo do dono ou do tempo — **próximo ataque
+só com ordem do dono**.
+
+**Nada alterado** em código, sem bump, sem restart. Só leitura, medição e
+registro: `iniciar/session.json` (`retomada_2027_01_01_17h40`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`.

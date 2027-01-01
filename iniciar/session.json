@@ -1,4 +1,16 @@
 {
+  "retomada_2027_01_01_17h40": {
+    "updated_at": "2027-01-01T17:40-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'leia iniciar' (regra 3) — sem pedido de mudança, só retomada.",
+    "estado_medido": "Versao 1.49.35; HEAD == origin/master == f742bfa, arvore limpa. od-core, od-llm, od-azura-proxy e od-vigia-do-pi active; /health (X-API-Key, porta 8000) 200. od-jellyfin Up 5 days (healthy), demais containers no ar. Discos: / 64% (82G livres), Midia 90% (89G), Arquivos 47% (468G). /home/alex/analise vazia (regra 22). docs/PENDENCIAS.md: 6 abertas (5, 8, 18, 19, 20, 21). txt.txt com 1511 bytes (notas de 14h35 e 15h55 de 01/01) — sem pedido novo do dono.",
+    "migracao": "od-migracao-temp active (PID 1490281, desde 31/12 03h45, 2 origens corrompidas preservadas). Dry-run 01/01 17h36: 1316 feitos / 79 pendentes (era 83 as 15h55) -> ritmo ~1 arquivo/30 min, ~1,5-2 dias.",
+    "fila": "n18 Kaggle -> n19 Versao 14 -> n20 Estacao -> n21 Velocidade -> n5 Meta/WhatsApp (aguarda aprovacao da empresa na Meta ~2 dias) -> n8 Jellyfin (migracao, ~79 pendentes).",
+    "feito": "Nada alterado em codigo: apenas leitura, medicao e registro. Transcript: nova secao §6 em iniciar/2027-01-01_conversa_omegadrakon.md.",
+    "proximo": "Toda a fila espera algo do dono ou do tempo (aprovacao da Meta, migracao). Proximo ataque so com ordem do dono.",
+    "arquivos": "iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2027-01-01_conversa_omegadrakon.md, txt.txt",
+    "proxima_sequencia": "n18 Kaggle -> n19 Versao 14 -> n20 Estacao -> n21 Velocidade -> n5 (aprovacao Meta) -> n8 (migracao)"
+  },
   "n8_fim_da_fila_2027_01_01": {
     "updated_at": "2027-01-01T15:55-03:00",
     "autor": "Freebuff (Buffy)",
