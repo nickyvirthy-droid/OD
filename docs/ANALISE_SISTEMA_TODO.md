@@ -2773,6 +2773,11 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       20,5 GB — Documentários, Filmes e Nicoly; `ffmpeg concat -c copy`, sem
       reencode) depois da migração — ordem dele: *"quero juntar"* (veio do
       nº 7 em 31/12).
+      **[~] 01/01/2027 — nº 8 foi para o FIM da fila (ordem do dono:
+      "número 8 também depende do término da migração, vai para o fim"):
+      migração medida no turno — 1312 feitos / 83 pendentes (82 reencode
+      20 G + 1 remux), unidade `od-migracao-temp` ativa desde 31/12 03h45,
+      ritmo ~1 arquivo/30 min → ~2 dias.**
 
 - [ ] **Canal "sem internet" DENTRO do APK (ideia do dono, 08/12 —
       *"quem sabe no futuro adicionamos essa função sem internet no apk pra não

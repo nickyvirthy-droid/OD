@@ -221,3 +221,31 @@ da Meta)**.
 movido), `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/META_CONEXAO.md` §9,
 `iniciar/session.json` (`meta_n5_aguarda_aprovacao_2027_01_01`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.
+
+## §5 — nº 8 (Jellyfin) também vai para o fim da fila (Freebuff/Buffy, 15h55)
+
+**Pedido:** dono: *"neumero 8 tambem depende do termino da migração, vai
+para o fim"*.
+
+### Medido
+
+- Migração Temp→Mídia (`--dry-run --fase reencode`): **1312 feitos /
+  83 pendentes** (82 reencode = 20 G + 1 remux).
+- Unidade `od-migracao-temp` **active** desde 31/12 03h45 (PID 1490281),
+  ritmo do dono ~1 arquivo a cada 30 min (último reencode às 15:17) →
+  **~2 dias** para terminar.
+
+### Decisão do dono (ordem explícita)
+
+**Nº 8 vai para o FIM da fila** — depende do término da migração.
+Registrado em `docs/PENDENCIAS.md` (linha movida para depois do nº 5 +
+nota na ordem de execução + medição na linha) e
+`docs/ANALISE_SISTEMA_TODO.md` §9 (Jellyfin, nota [~] 01/01).
+
+**Fila agora:** n18 Kaggle → n19 Versão 14 → n20 Estação → n21 Velocidade
+→ n5 Meta/WhatsApp (aguarda aprovação da Meta) → **n8 Jellyfin (depende
+da migração)**.
+
+**Registro:** `docs/PENDENCIAS.md` (nº 8 movido), `docs/ANALISE_SISTEMA_TODO.md`
+§9, `iniciar/session.json` (`n8_fim_da_fila_2027_01_01`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

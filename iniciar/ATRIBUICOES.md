@@ -8,6 +8,24 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (15h55) — nº 8 (Jellyfin) vai para o fim da fila (depende da migração)
+
+- **Autor:** Freebuff (Buffy). **Pedido do dono:** *"neumero 8 tambem
+  depende do termino da migração, vai para o fim"*.
+- **Medido:** migração Temp→Mídia **1312 feitos / 83 pendentes** (82
+  reencode 20 G + 1 remux); `od-migracao-temp` **active** desde 31/12
+  03h45, ritmo ~1 arquivo/30 min → **~2 dias**.
+- **Decisão:** nº 8 movido para o **fim da fila** em `docs/PENDENCIAS.md`
+  (linha após o nº 5 + nota na ordem de execução + medição na linha) e
+  `docs/ANALISE_SISTEMA_TODO.md` §9 (nota [~] 01/01).
+- **Fila agora:** n18 Kaggle → n19 Versão 14 → n20 Estação → n21
+  Velocidade → n5 Meta/WhatsApp (aprovação da Meta) → **n8 Jellyfin
+  (migração)**.
+- **Registro:** PENDENCIAS nº 8, TODO §9, `iniciar/session.json`
+  (`n8_fim_da_fila_2027_01_01`), transcrição §5, este arquivo, `txt.txt`,
+  Telegram.
+
+
 ## 01/01/2027 (14h35) — nº 5 provado ao vivo, mas volta ao fim da fila (aguarda aprovação da Meta)
 
 - **Autor:** Freebuff (Buffy). **Pedido do dono:** *"ja mandei a mensagem"*
