@@ -19,9 +19,12 @@ Descrição: Conexão com a Meta — WhatsApp Cloud API (preparada em 21/11/2026
                Texto → orquestrador → resposta enviada de volta pelo Graph
                API.
 
-           **Sem credencial, nada acontece**: `configurado()` é False, a
-           verificação responde 503 e o POST 503 — o resto do od-core segue
-           igual. As chaves no `.env`:
+           **Sem credencial, nada acontece**: `configurado()` é False e o
+           POST responde **503** (`meta_indisponivel`); a verificação GET
+           continua respondendo **200** enquanto existir
+           `OD_META_VERIFY_TOKEN` (**403** se faltar ou errar — medido em
+           01/01/2027: 200 local e 200 pelo Funnel, POST 503). O resto do
+           od-core segue igual. As chaves no `.env`:
              OD_META_TOKEN         (Bearer do Graph, system user token)
              OD_META_PHONE_ID      (id do número, não o telefone)
              OD_META_VERIFY_TOKEN  (segredo escolhido por nós, vai no painel)

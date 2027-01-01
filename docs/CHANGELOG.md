@@ -6,6 +6,54 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.35] — nº 5 (Meta/WhatsApp): ferramenta que fecha a implantação das 3 credenciais + estado medido (sem bump) (2027-01-01, 147ª parte)
+
+**Origem:** dono: *"vamos tentar o 5"* (nº 5 da fila, `docs/PENDENCIAS.md`).
+Autor **Freebuff (Buffy)**. **Nenhuma mudança de comportamento no servidor** —
+ferramenta nova + documentação + allowlist do espelho.
+
+- **Estado medido do nº 5 (01/01/2027, 10h20):** o lado do servidor está
+  pronto desde 21/11 (`integrations/meta.py`, rotas `GET/POST /webhook/meta`
+  públicas com portão no handler) e **responde certo**: verificação local
+  **200** devolvendo o `hub.challenge` (token errado → **403**) e o mesmo
+  **200** pelo Funnel (`https://nicky-server.tail1b1f51.ts.net/webhook/meta`);
+  `POST` → **503 `meta_indisponivel`** (handler não plugado). No `.env` só
+  existe `OD_META_VERIFY_TOKEN`; **`OD_META_TOKEN`, `OD_META_PHONE_ID` e
+  `OD_META_APP_SECRET` estão ausentes** — e dependem da conta do dono
+  (senha do Facebook, App ID `1909348087168551`).
+- **Entregue:** **`tools/meta_configurar.py`** — o passo do dono vira **um
+  só**: ele escreve os 3 valores no `txt.txt` (ou a sessão passa por
+  argumento) e a ferramenta (a) diagnostica o que falta, (b) valida
+  **sem rede** o formato do app secret (32 hex) e, com rede, token + phone id
+  no Graph API (`190` = token inválido/expirado, `100` = phone id errado),
+  (c) com `--aplicar` grava no `.env` **preservando o resto do arquivo**
+  (modo 600), reinicia o `od-core`, espera o `/health` 200 e confere no
+  journal a linha `Webhook da Meta (WhatsApp) plugado` + o `POST` deixando de
+  responder 503 (vira 403 de assinatura). **Nunca imprime o valor das
+  chaves** (só máscara com comprimento).
+- **Espelho do cofre:** `OD_META_TOKEN`, `OD_META_PHONE_ID` e
+  `OD_META_APP_SECRET` entram na allowlist do `vault_env_mirror.py` (com
+  descrição) — enquanto não existirem no `.env` o espelho avisa
+  "ausente/vazio — item não tratado", que é o comportamento já testado.
+- **Documentação:** `docs/META_CONEXAO.md` ganhou a seção de estado + fluxo
+  de um passo; `docs/ANALISE_SISTEMA_TODO.md` §9 e `docs/PENDENCIAS.md` nº 5
+  atualizados com a medição.
+- **Defeito de documentação achado e corrigido (regra 25):** o docstring de
+  `integrations/meta.py` afirmava *"a verificação responde 503 e o POST 503"* —
+  medido ao vivo, a verificação responde **200** com o `OD_META_VERIFY_TOKEN`
+  presente (e **403** se faltar/errar); **503 é só do `POST`**. Texto corrigido
+  com o comportamento medido.
+- **Validação:** `pytest tests/test_meta_configurar.py tests/test_meta.py` =
+  **48 passed** (23 novos, sem rede e sem restart de verdade — requisição,
+  `systemctl` e `journalctl` injetados); `pytest tests/test_vault_env_mirror.py
+  tests/test_version_policy.py tests/test_security.py` = **168 passed**;
+  **gate completo `python3 -m pytest -q` = 6635 passed / 24 skipped /
+  0 failed (292 s)**; execução real `python3 tools/meta_configurar.py`
+  imprime o diagnóstico acima e **não altera nada**.
+- **Falta (só o dono):** os 3 valores — ver `docs/META_CONEXAO.md` §8. Depois
+  disso: webhook no painel da Meta apontando para
+  `https://nicky-server.tail1b1f51.ts.net/webhook/meta` e teste de mensagem.
+
 ## [1.49.35] — Endereço da casa corrigido no mapa: Rua General Osório, 640 (2026-12-31, 146ª parte)
 
 **Origem:** dono: *"da onde ele esta pegando o endereço da minha casa. esta errado. é general osorio 640, fica entre as ruas operarios e são bento"* (CEP 19407-018). Autor **Freebuff (Buffy)**.

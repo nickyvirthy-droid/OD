@@ -107,7 +107,22 @@ CREDENCIAIS: dict[str, str] = {
     "GRAFANA_ADMIN_PASSWORD": "Senha do admin do Grafana.",
     "OD_META_VERIFY_TOKEN": (
         "Token de verificação do webhook da Meta/WhatsApp Cloud API "
-        "(hub.verify_token; o app ainda não foi criado pelo dono)."
+        "(hub.verify_token; app criado pelo dono em 10/12/2026)."
+    ),
+    # Número 5 da fila — só entram no .env quando o dono entrega os 3 valores
+    # (tools/meta_configurar.py valida no Graph e grava). Enquanto isso, o
+    # espelho avisa "ausente/vazio" — comportamento esperado e testado.
+    "OD_META_TOKEN": (
+        "Bearer do Graph API da Meta/WhatsApp Cloud API (temporary token de "
+        "24h ou system user token de longa duração)."
+    ),
+    "OD_META_PHONE_ID": (
+        "Phone number ID do WhatsApp Business da Meta (id do número, não é o "
+        "telefone)."
+    ),
+    "OD_META_APP_SECRET": (
+        "App secret do app Meta (App ID 1909348087168551) — assinatura "
+        "X-Hub-Signature-256 do webhook."
     ),
     "SUDO_PASSWORD": (
         "Senha de sudo do host (entrega do dono; usada só por scripts "

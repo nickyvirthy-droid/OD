@@ -305,3 +305,50 @@ curl -s "https://graph.facebook.com/${OD_META_GRAPH_VERSION:-v21.0}/${OD_META_PH
 Erro `190` = token inválido/expirado; `100` = phone_id errado.
 
 Sem os três valores o código fica dormente — por desenho.
+
+## 9. ESTADO EM 01/01/2027 + FLUXO DE UM PASSO (nº 5 da fila)
+
+**Medido em 01/01/2027, 10h20** (nada foi alterado):
+
+| Verificação | Resultado |
+|---|---|
+| `GET /webhook/meta` (challenge certo) local | **200** devolvendo o `hub.challenge` |
+| `GET /webhook/meta` (token errado) | **403** |
+| `GET /webhook/meta` pelo Funnel (HTTPS público) | **200** |
+| `POST /webhook/meta` sem assinatura | **503 `meta_indisponivel`** (handler não plugado) |
+| `.env` | `OD_META_VERIFY_TOKEN` **presente**; `OD_META_TOKEN`, `OD_META_PHONE_ID`, `OD_META_APP_SECRET` **ausentes** |
+
+Ou seja: **o servidor está pronto e provado, do lado de fora só entram os
+três valores** — e eles dependem da conta do dono (senha do Facebook para
+revelar o App secret; App ID `1909348087168551`).
+
+### Fluxo de um passo (entregue em 01/01/2027)
+
+`tools/meta_configurar.py` tirou todo o passo manual de escrever no `.env`:
+
+```bash
+# 1) o dono escreve os 3 valores no txt.txt (canal dele) e a sessão roda:
+python3 tools/meta_configurar.py --de-txt --json     # só valida (sem mexer)
+
+# 2) verde → implanta (grava .env, reinicia od-core e PROVA):
+python3 tools/meta_configurar.py --de-txt --aplicar
+```
+
+O que a ferramenta faz: diagnostica → valida formato (app secret = 32 hex) →
+confere token + phone id no Graph API (`190` token inválido/expirado,
+`100` phone id errado) → grava **só** essas três chaves no `.env` (resto do
+arquivo intacto, modo 600) → `systemctl --user restart od-core` → espera
+`/health` 200 → confere no journal `Webhook da Meta (WhatsApp) plugado` →
+repete o `POST` e espera **403** (assinatura) em vez de 503. **Os valores
+nunca aparecem na saída** (máscara com comprimento).
+
+### O que continua sendo do dono (depois dos 3 valores)
+
+1. **Webhook no painel:** *WhatsApp → Configuration → Webhook → Edit*:
+   `https://nicky-server.tail1b1f51.ts.net/webhook/meta` + o
+   `OD_META_VERIFY_TOKEN` → **Verify and save** → assinar **messages**.
+2. **Teste:** adicionar o número dele em *API Setup → To* e mandar uma
+   mensagem para o número de teste.
+3. **Token duradouro:** temporary token vale 24 h; para o canal ficar de pé,
+   system user token (passo 3 da §8).
+

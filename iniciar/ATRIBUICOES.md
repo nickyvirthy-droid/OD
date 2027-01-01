@@ -8,6 +8,36 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (10h45) — nº 5 Meta/WhatsApp: estado medido + `tools/meta_configurar.py`
+
+- **Autor:** Freebuff (Buffy). **Pedido do dono:** *"vamos tentar o 5"*.
+- **Medido (nada alterado no servidor):** `GET /webhook/meta` devolve o
+  `hub.challenge` com **200** local e **200 pelo Funnel** (token errado →
+  403); `POST` → **503 `meta_indisponivel`**; no `.env` só
+  `OD_META_VERIFY_TOKEN` — `OD_META_TOKEN`, `OD_META_PHONE_ID` e
+  `OD_META_APP_SECRET` **ausentes** (bloqueio: senha do Facebook do dono
+  para revelar o App secret; nenhum arquivo do repo guarda esses valores).
+- **Criado:** `tools/meta_configurar.py` — diagnóstico → validação (formato
+  32 hex sem rede; Graph API `190`/`100` com rede) → `--aplicar` grava **só**
+  as 3 chaves no `.env` (resto intacto, 600), reinicia o `od-core`, espera
+  `/health` 200, confere o log `Webhook da Meta (WhatsApp) plugado` e o
+  `POST` 503→403. Nunca imprime segredo.
+- **Modificados:** `tests/test_meta_configurar.py` (novo, 23 testes),
+  `vault_env_mirror.py` (3 chaves na allowlist do espelho), `docs/META_CONEXAO.md`
+  (§9 estado + fluxo de um passo), `docs/ANALISE_SISTEMA_TODO.md` (§9),
+  `docs/PENDENCIAS.md` (nº 5), `docs/CHANGELOG.md` (147ª, sem bump),
+  `iniciar/session.json` (`meta_n5_ferramenta_implantacao_2027_01_01`),
+  `iniciar/2027-01-01_conversa_omegadrakon.md` (§2), este arquivo, `txt.txt`.
+- **Provas:** `pytest tests/test_meta_configurar.py tests/test_meta.py` =
+  **48 passed**; com `test_vault_env_mirror` + `test_version_policy` +
+  `test_security` = **168 passed**; **gate completo = 6635 passed /
+  24 skipped / 0 failed**; execução real
+  da ferramenta (só leitura) = diagnóstico acima.
+- **Estado:** pronto do nosso lado — **falta o dono escrever os 3 valores no
+  `txt.txt`** e mandar rodar `--de-txt --aplicar`; depois webhook no painel
+  da Meta e teste de mensagem.
+
+
 ## 01/01/2027 (10h05) — Retomada "leia iniciar": estado verde, sem pedido novo
 
 - **Autor:** Freebuff (Buffy).

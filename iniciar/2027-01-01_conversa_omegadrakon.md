@@ -55,3 +55,69 @@ nº 5 WhatsApp, 18 Kaggle, 19 Versão 14, 20 Estação meteorológica,
 
 **Registro:** `iniciar/session.json` (`retomada_2027_01_01`),
 `iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`.
+
+## §2 — nº 5 (Meta/WhatsApp): estado medido e ferramenta que fecha a implantação (Freebuff/Buffy, 10h45)
+
+**Pedido:** dono: *"vamos tentar o 5"* (nº 5 de `docs/PENDENCIAS.md` —
+Conexão com a Meta / WhatsApp Cloud API).
+
+### Medido (nada alterado no servidor)
+
+- Lado do servidor **pronto desde 21/11** (`integrations/meta.py` +
+  `GET/POST /webhook/meta` públicas com portão no handler) e respondendo
+  certo: **200** com o `hub.challenge` local e **200 pelo Funnel**
+  (`https://nicky-server.tail1b1f51.ts.net/webhook/meta`); token errado →
+  **403**; `POST` → **503 `meta_indisponivel`** (handler não plugado).
+- `.env`: `OD_META_VERIFY_TOKEN` **presente**; **`OD_META_TOKEN`,
+  `OD_META_PHONE_ID`, `OD_META_APP_SECRET` ausentes**. App criado pelo dono
+  em 10/12 (App ID 1909348087168551). Bloqueio continua sendo a **senha do
+  Facebook** para revelar o App secret — não achada em cofre nem no Google
+  Gerenciador, e o Chrome aqui é headless sem sessão dele.
+- Busca no repositório: nenhum arquivo guarda esses valores (só o verify
+  token, em `.env` 600 e no espelho do cofre).
+
+### Entregue: `tools/meta_configurar.py` (fecha o passo manual)
+
+O passo do dono vira **um só** — escrever os 3 valores no `txt.txt` e mandar
+rodar:
+
+1. **diagnóstico** — o que falta + o que o servidor já responde;
+2. **validação** — formato do app secret (32 hex) sem rede; com rede,
+   `GET /{phone_id}?fields=display_phone_number,verified_name` no Graph
+   (`190` = token inválido/expirado, `100` = phone id errado);
+3. **`--aplicar`** — grava **só** as 3 chaves no `.env` (resto do arquivo
+   intacto, modo 600), `systemctl --user restart od-core`, espera `/health`
+   200, confere no journal `Webhook da Meta (WhatsApp) plugado` e repete o
+   `POST` esperando **403** (assinatura) em vez de 503.
+
+**Nunca imprime valor de segredo** (máscara com comprimento). Valores chegam
+por argumento (`--token/--phone-id/--app-secret`) ou por `--de-txt`.
+
+### Também
+
+- `vault_env_mirror.py`: as 3 chaves entram na allowlist do espelho do cofre
+  (com descrição); enquanto não existirem, o espelho avisa
+  "ausente/vazio — item não tratado" (comportamento já testado).
+- Docs: `docs/META_CONEXAO.md` **§9** (estado medido + fluxo de um passo),
+  `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/PENDENCIAS.md` nº 5.
+
+### Provas
+
+- `pytest tests/test_meta_configurar.py tests/test_meta.py` = **48 passed**
+  (23 novos: `.env` preservado + 600, leitura do `txt.txt`, formato,
+  máscara, diagnóstico 503/403/200, Graph 190/100, implantação com
+  `systemctl`/`journalctl` injetados — **sem rede e sem restart real**);
+  `pytest … test_vault_env_mirror.py test_version_policy.py test_security.py`
+  = **168 passed**; **gate completo `python3 -m pytest -q` = 6635 passed /
+  24 skipped / 0 failed (292 s)**.
+- Execução real `python3 tools/meta_configurar.py` (só leitura) imprime:
+  3 chaves AUSENTE, verify PRESENTE, verificação **200 challenge OK**,
+  `POST` **503 meta_indisponivel**.
+
+**Falta (só o dono):** os 3 valores no `txt.txt` → `--de-txt --aplicar`; depois
+o webhook no painel da Meta e o teste de mensagem.
+
+**Registro:** `docs/CHANGELOG.md` (147ª, sem bump), `docs/PENDENCIAS.md`
+(nº 5), `docs/ANALISE_SISTEMA_TODO.md` §9, `docs/META_CONEXAO.md` §9,
+`iniciar/session.json` (`meta_n5_ferramenta_implantacao_2027_01_01`),
+`iniciar/ATRIBUICOES.md`, esta transcrição, `txt.txt`, Telegram.

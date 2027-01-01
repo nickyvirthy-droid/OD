@@ -3575,13 +3575,19 @@ dono. O que já existe e o que falta está em cada item.
 - [ ] **Conexão com a Meta (WhatsApp Cloud API).** Preparada em 21/11:
       `integrations/meta.py` + rotas `GET/POST /webhook/meta` (verificação
       `hub.challenge`, assinatura `X-Hub-Signature-256`, texto → orquestrador
-      → resposta pelo Graph API). Falta só o dono criar o app no Meta for
-      Developers e preencher `OD_META_TOKEN`, `OD_META_PHONE_ID` e
-      `OD_META_APP_SECRET` no `.env`. O `OD_META_VERIFY_TOKEN` já foi gerado
-      em 21/11 e a verificação do webhook já responde 200 pelo Funnel; sem os
-      outros três o POST responde 503 e nada mais do sistema muda. Relatório
-      técnico exato (linguagem, portas, rotas, auth, Funnel, Homebox) em
-      `docs/META_CONEXAO.md`.
+      → resposta pelo Graph API). App **criado pelo dono em 10/12**
+      (App ID 1909348087168551). **Medido em 01/01/2027:** verificação
+      **200** local e pelo Funnel (token errado 403), `POST` → **503** e no
+      `.env` só `OD_META_VERIFY_TOKEN` — faltam `OD_META_TOKEN`,
+      `OD_META_PHONE_ID` e `OD_META_APP_SECRET`, que dependem da **senha do
+      Facebook** dele para revelar o App secret. **01/01: ferramenta
+      `tools/meta_configurar.py` entregue** — valida no Graph API
+      (`190`/`100`), grava as 3 chaves no `.env` (resto intacto, 600),
+      reinicia o `od-core` e prova o log `Webhook da Meta (WhatsApp)
+      plugado` + `POST` 503→403; o passo dele é escrever os 3 valores no
+      `txt.txt` e mandar rodar `--de-txt --aplicar`. Relatório técnico
+      exato (linguagem, portas, rotas, auth, Funnel, Homebox) +
+      **`docs/META_CONEXAO.md` §9** (estado e fluxo de um passo).
 - [x] **Reexecutar o espelho de segredos do cofre** (sugestão de 30/11,
       escolhida) — **FEITO 30/11:** escrita **28/28 gravados+conferem** (cofre
       com 30 itens) e `--check` independente **28/28, rc=0**. No caminho, o
