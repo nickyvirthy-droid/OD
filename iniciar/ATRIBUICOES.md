@@ -8,6 +8,27 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (23h40) — Planejamento de construção da estação meteorológica + faltas na lista
+
+- **Autor:** Freebuff (Buffy). **Ordem do dono:** *"verifique o que é
+  necessário para criar os medidores da estação meteorologica. O que ja tenho
+  deve estar no homebox e que falta inclua na lista de compras. crie uma
+  documentação de planejamento de construção da estação. se conseguir criar
+  mapas mentais e guias de montagem fica muito melhor"* + *"tire os documentos
+  de docs e coloque em planos dentro de conhecimento. docs é apenas para
+  documentação do sistema"*.
+- **Criados:** `conhecimento/planos/ESTACAO_METEOROLOGICA_CONSTRUCAO.md`,
+  `conhecimento/planos/README.md`.
+- **Modificados:** `docs/ESTACAO_METEOROLOGICA.md` (ponteiro para o plano),
+  `docs/ANALISE_SISTEMA_TODO.md`, `iniciar/RULES.md` (regra 34),
+  `docs/CHANGELOG.md` (153ª), `iniciar/session.json`,
+  `iniciar/2027-01-01_conversa_omegadrakon.md` (§12), `txt.txt`.
+- **Banco:** tabela `public.lista_compras` ganhou os ids 8–16 (categoria
+  `estação meteorológica`): 7 → 16 itens.
+- **Estado:** concluído; sem bump; sem restart. Planejamentos antigos de
+  `docs/` não movidos (escopo aguarda confirmação; referências em código).
+
+---
 ## 01/01/2027 (23h05) — `docs/COMPRAS.md` migrado para `/compras` e arquivo para backup
 
 - **Autor:** Freebuff (Buffy). **Ordem do dono:** *"a lista compras.md, o

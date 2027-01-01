@@ -124,6 +124,12 @@ Caminhos possíveis quando o dono decidir (não iniciados sem ordem):
 - **MQTT** direto (o `integrations/mqtt/` já existe no sistema);
 - **HTTP** para uma rota do od-core.
 
+**Planejamento de construção (sensores, peças, mapa mental e guia de
+montagem):** `conhecimento/planos/ESTACAO_METEOROLOGICA_CONSTRUCAO.md` —
+planejamento mora em `conhecimento/planos/` (ordem do dono, 01/01/2027);
+`docs/` é só documentação do sistema. O que falta comprar está na lista
+`/compras`, categoria `estação meteorológica` (itens #8–#16).
+
 ## 6. Estado (01/01/2027)
 
 - Tabela criada no Postgres do sistema (`public.estacao_leituras`), colunas,
@@ -137,4 +143,6 @@ Caminhos possíveis quando o dono decidir (não iniciados sem ordem):
   minutos** (`NEXT` conferido).
 - Página `/estacao` + API `/api/estacao/dados` entregues (card do tempo do
   painel e do admin leva para lá).
-- **Falta:** sensores ESP (depende do dono/hardware).
+- **Falta:** sensores ESP (hardware do dono) — planejamento em
+  `conhecimento/planos/ESTACAO_METEOROLOGICA_CONSTRUCAO.md` e itens que
+  faltam na lista `/compras` (#8–#16).

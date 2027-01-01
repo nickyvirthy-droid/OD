@@ -6,6 +6,37 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.35] — Planejamento de construção da estação meteorológica em `conhecimento/planos/` + faltas na lista (sem bump) (2027-01-01, 153ª parte)
+
+**Origem:** dono: *"verifique o que é necessário para criar os medidores da
+estação meteorologica. O que ja tenho deve estar no homebox e que falta
+inclua na lista de compras. crie uma documentação de planejamento de
+construção da estação. se conseguir criar mapas mentais e guias de montagem
+fica muito melhor"* e *"tire os documentos de docs e coloque em planos dentro
+de conhecimento. docs é apenas para documentação do sistema"*. Autor
+**Freebuff (Buffy)**. **Sem bump** (dado + docs).
+
+- **`conhecimento/planos/ESTACAO_METEOROLOGICA_CONSTRUCAO.md` (novo):**
+  planejamento completo — o que já existe no sistema, inventário conferido no
+  Homebox (29 itens), faltas com estimativa, BOM, **mapa mental** (árvore +
+  Mermaid), fluxograma de dados, pinos do NodeMCU, **guia de montagem A–H**,
+  fases, riscos e decisões pendentes. `conhecimento/planos/README.md` registra
+  a regra nova.
+- **Lista `/compras`:** 9 itens novos na categoria `estação meteorológica`
+  (ids 8–16): BME280, kit jumpers/protoboard/resistores 10k, filamento PETG
+  branco, caixa IP65, fonte USB 5V, DHT22 avulso (opcional),
+  anemômetro+catavento, pluviômetro basculante, BH1750 (opcional). Lista: 7 →
+  16 itens.
+- **`iniciar/RULES.md` regra 34:** `docs/` é documentação do sistema;
+  planejamento mora em `conhecimento/planos/`. `docs/ESTACAO_METEOROLOGICA.md`
+  e o TODO apontam para o plano.
+- **Conferência:** Homebox ao vivo 29 itens (já tem NodeMCU ESP8266, ESP-01S
+  com DHT22, Bambu Lab A1, bateria+PWM, materiais; nenhum dos 9 faltantes);
+  HA ao vivo 50 entidades, só `weather.*` da internet.
+- **Obs.:** os planejamentos antigos de `docs/` (TODO, PENDENCIAS, ROADMAPs)
+  **não** foram movidos ainda — têm referências em código (medido: 21 e 75
+  arquivos py/js/json) e o escopo aguarda confirmação do dono.
+
 ## [1.49.35] — `docs/COMPRAS.md` migrado para `/compras` e o arquivo foi para backup (sem bump) (2027-01-01, 152ª parte)
 
 **Origem:** ordem do dono: *"a lista compras.md, o conteudo vai para lista

@@ -3954,8 +3954,14 @@ dono. O que já existe e o que falta está em cada item.
       muda**; card do tempo de `/dashboard` e `/admin` virou link para
       `/estacao` (dados + 4 gráficos SVG + tabela recente; API
       `/api/estacao/dados` com sessão). Detalhe em
-      `docs/ESTACAO_METEOROLOGICA.md`. **Falta:** sensores ESP (hardware do
-      dono).
+      `docs/ESTACAO_METEOROLOGICA.md`. **01/01/2027 (noite, Freebuff/Buffy):**
+      planejamento de construção dos sensores em
+      `conhecimento/planos/ESTACAO_METEOROLOGICA_CONSTRUCAO.md` (mapa mental,
+      BOM conferido no Homebox, guia de montagem, pinos, fases); itens que
+      faltam na lista `/compras` categoria `estação meteorológica` (#8–#16:
+      BME280, jumpers/resistores, PETG branco, caixa IP65, fonte USB, DHT22
+      avulso opcional, anemômetro+catavento, pluviômetro, BH1750). **Falta:**
+      sensores ESP (hardware do dono).
 
 ### Medir velocidade da internet — possibilidade futura (guardado 20/12, ordem do dono)
 
