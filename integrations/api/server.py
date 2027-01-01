@@ -294,6 +294,10 @@ PAGE_PATHS = frozenset({"/", "/chat", "/dashboard", "/admin", "/admin/secao/{sec
                         # Área do ouvinte: shell de página, gate de sessão
                         # no handler (anônimo cai no /chat).
                         "/radio-pro",
+                        # Estação meteorológica (01/01/2027): card do tempo
+                        # no painel e no admin leva aqui; gate de sessão no
+                        # handler, arquivo em site_admin/.
+                        "/estacao",
                         # Curadoria do acervo em página própria (16/12):
                         # mesma régua — gate de sessão + papel admin no
                         # handler; o arquivo mora em site_admin/.
@@ -345,6 +349,9 @@ AUTH_EXEMPT_PATHS = frozenset(
      # handler (cookie od_sessao / Bearer) — o dispatch não exige header.
      "/radio-pro", "/api/radio/pro/dados", "/api/radio/pro/pedido",
      "/api/radio/pro/traducao",
+     # Estação meteorológica (01/01/2027): página e dados com gate de sessão
+     # no handler (navegador opera por cookie).
+     "/estacao", "/api/estacao/dados",
      # Curadoria do acervo em página própria (16/12): mesma régua da
      # área do ouvinte — o gate (sessão + papel admin) é do handler, no
      # dispatch não há header (a página opera por cookie).
@@ -569,6 +576,10 @@ class APIConfig:
     account_aliases: dict[str, str] = field(default_factory=dict)
     # Conta do dono: OD_API_KEY assume essa conta e ganha papel admin.
     owner_username: str = ""
+    # Banco do sistema (storage.database.Database): a página/API da estação
+    # meteorológica lê `estacao_leituras` por ele. None = cai no banco do
+    # UserStore ou responde 503 honesto.
+    database: Optional[Any] = None
 
     # Nota (SLOTS): campos novos entram aqui, como `push` (core/push.py) —
     # registro de dispositivos + envio FCM usados por /push/*.
@@ -610,6 +621,11 @@ _ROUTE_SPECS: list[tuple[str, str, str, bool]] = [
     # é a SESSÃO dentro do handler (cookie od_sessao / Bearer) — navegador
     # não manda header e a página redireciona o anônimo para o login.
     ("GET", "/radio-pro", "radio_pro_page", False),
+    # Estação meteorológica (01/01/2027): página própria com dados e
+    # gráficos; o card do tempo do painel/admin leva para cá. Gate de
+    # sessão no handler (navegador não manda header).
+    ("GET", "/estacao", "estacao_page", False),
+    ("GET", "/api/estacao/dados", "api_estacao_dados", False),
     # Curadoria do acervo em página própria (ordem do dono, 16/12): os
     # cards saíram de /radio-pro ("uma pagina separada acessível pelo
     # menu adm"). auth=False de propósito: o gate é a SESSÃO + papel
@@ -1136,6 +1152,9 @@ _FORMATO_ORION_CSS = """<style>
     min-width: 134px; background: var(--bg); border: 1px solid var(--border);
     border-radius: 12px; padding: 10px 14px;
   }
+  /* Card do tempo leva à página da estação meteorológica (01/01/2027). */
+  .od-vivo-link { text-decoration: none; color: inherit; display: block; }
+  .od-vivo-link:hover { border-color: var(--accent); }
   .od-vivo .k {
     font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted);
   }
@@ -1441,11 +1460,11 @@ _DASHBOARD_PAGE_HTML = """<!doctype html>
         <div class="v" id="odRelogio">—</div>
         <div class="k">São Paulo · GMT-3</div>
       </div>
-      <div class="od-vivo">
+      <a class="od-vivo od-vivo-link" href="/estacao" title="Estação meteorológica">
         <div class="k">Tempo</div>
         <div class="v" id="odTempo">—</div>
         <div class="k" id="odTempoDet">carregando…</div>
-      </div>
+      </a>
       <div class="od-vivo">
         <div class="k">Saúde do sistema</div>
         <div class="v" id="odSaude">—</div>
@@ -1790,11 +1809,11 @@ _ADMIN_PAGE_HTML = """<!doctype html>
         <div class="v" id="odRelogio">—</div>
         <div class="k">São Paulo · GMT-3</div>
       </div>
-      <div class="od-vivo">
+      <a class="od-vivo od-vivo-link" href="/estacao" title="Estação meteorológica">
         <div class="k">Tempo</div>
         <div class="v" id="odTempo">—</div>
         <div class="k" id="odTempoDet">carregando…</div>
-      </div>
+      </a>
       <div class="od-vivo">
         <div class="k">Saúde</div>
         <div class="v" id="odSaude">—</div>
@@ -5804,7 +5823,8 @@ $("enter").onclick = async () => {
                     || proximo === "/legado"
                     || proximo.startsWith("/legado/")
                     || proximo === "/marketplace"
-                    || proximo === "/radio-curadoria")) {
+                    || proximo === "/radio-curadoria"
+                    || proximo === "/estacao")) {
       location.replace(proximo); return;
     }
     showChat();
@@ -5876,7 +5896,8 @@ async function tryAutoLogin() {
                             || proximoBoot === "/legado"
                             || proximoBoot.startsWith("/legado/")
                             || proximoBoot === "/marketplace"
-                            || proximoBoot === "/radio-curadoria")) {
+                            || proximoBoot === "/radio-curadoria"
+                            || proximoBoot === "/estacao")) {
           location.replace(proximoBoot); return;
         }
         showChat(); return;
@@ -6987,6 +7008,65 @@ class APIHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
         self._serve_site_file("radio-pro.html")
+
+    def estacao_page(self) -> None:
+        """GET /estacao — estação meteorológica (dados + gráficos).
+
+        Ordem do dono (01/01/2027): o card do tempo do painel e do admin
+        leva para esta página. Gate de sessão aqui, no servidor — o
+        navegador opera por cookie od_sessao; sem sessão cai no login.
+        """
+        if not self._sessao_do_ouvinte():
+            self.send_response(302)
+            self.send_header("Location", "/chat?next=/estacao")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self._serve_site_file("estacao.html", DEFAULT_SITE_ADMIN_DIR)
+
+    def _db_da_estacao(self) -> Optional[Any]:
+        """Banco para ler `estacao_leituras` (config → UserStore)."""
+        db = getattr(self.api.config, "database", None)
+        if db is not None:
+            return db
+        store = getattr(self.api, "_user_store", None)
+        return getattr(store, "_db", None)
+
+    def api_estacao_dados(self) -> None:
+        """GET /api/estacao/dados — leituras da estação meteorológica.
+
+        Só com sessão (como a página). Devolve a leitura atual, a série
+        cronológica (últimas `limite`, padrão 500, máx. 5000) e o total
+        gravado no banco. Sem banco: 503 honesto, nunca lista inventada.
+        """
+        if not self._sessao_do_ouvinte():
+            self._json(401, {"ok": False, "error": "login_necessario",
+                             "entrar": "/chat?next=/estacao"})
+            return
+        db = self._db_da_estacao()
+        if db is None:
+            self._json(503, {"ok": False, "error": "banco_indisponivel"})
+            return
+        query = parse_qs(urlsplit(self.path).query)
+        try:
+            limite = int((query.get("limite") or ["500"])[0])
+        except ValueError:
+            limite = 500
+        from tools.estacao_coletar import TABELA, listar_leituras
+        try:
+            pontos = listar_leituras(db, limite=limite)
+            total = int(db.scalar(f"SELECT COUNT(*) FROM {TABELA}") or 0)
+        except Exception as exc:  # banco fora/tabela quebrada → 503
+            self._json(503, {"ok": False, "error": "banco_indisponivel",
+                             "message": str(exc)[:200]})
+            return
+        self._json(200, {
+            "ok": True,
+            "atual": pontos[-1] if pontos else None,
+            "pontos": pontos,
+            "total": total,
+            "intervalo_min": 10,
+        })
 
     def radio_curadoria_page(self) -> None:
         """GET /radio-curadoria — curadoria do acervo em página própria.

@@ -213,10 +213,19 @@ class TestTabela:
         assert linha["origem"] == "internet"
         assert linha["temperatura_c"] == 31.6
         assert linha["condicao"] == "Parcialmente nublado"
-        # hora seguinte entra como linha nova
+        # 01/01/2027: leitura IGUAL em outro horário também não vira linha
+        # (o timer roda a cada 10 min; só muda o banco quando o valor muda).
         rel3 = ec.coletar(db, cliente=cliente,
                           agora=agora.replace(hour=21))
-        assert rel3["inserida"] is True and rel3["total"] == 2
+        assert rel3["inserida"] is False
+        assert rel3["motivo"] == "sem_mudanca"
+        assert rel3["total"] == 1
+        # mudou a temperatura → grava linha nova
+        cliente_quente = _ClienteFalso([_weather(temperature=32.0)])
+        rel4 = ec.coletar(db, cliente=cliente_quente,
+                          agora=agora.replace(hour=22))
+        assert rel4["inserida"] is True and rel4["total"] == 2
+        assert rel4["motivo"] is None
 
     def test_origem_fora_do_dominio_recusada(self, db) -> None:
         ec.garantir_tabela(db)
@@ -241,6 +250,38 @@ class TestTabela:
             ec.registrar_leitura_esp(db, "esp32-01")
         with pytest.raises(ValueError, match="sensor obrigatório"):
             ec.registrar_leitura_esp(db, " ", temperatura_c=20.0)
+        # mesma leitura do sensor ESP não duplica linha nova
+        assert ec.registrar_leitura_esp(
+            db, "esp32-01", temperatura_c=24.5, umidade_pct=55.0,
+            ts="2027-01-02T12:10:00+00:00") is False
+        # mudou a umidade → grava
+        assert ec.registrar_leitura_esp(
+            db, "esp32-01", temperatura_c=24.5, umidade_pct=56.0,
+            ts="2027-01-02T12:20:00+00:00") is True
+        assert db.scalar("SELECT COUNT(*) FROM estacao_leituras") == 2
+
+    def test_leitura_mudou_compara_os_campos_medidos(self) -> None:
+        base = {"temperatura_c": 30.0, "umidade_pct": 60.0,
+                "vento_kmh": 5.0, "chuva_mm": None, "pressao_hpa": 1010.0,
+                "codigo_tempo": None, "condicao": "Nublado"}
+        assert ec.leitura_mudou(base, None) is True
+        assert ec.leitura_mudou(dict(base), dict(base)) is False
+        assert ec.leitura_mudou(dict(base, temperatura_c=30.1), base) is True
+        assert ec.leitura_mudou(dict(base, condicao="Chuva"), base) is True
+        assert ec.leitura_mudou(dict(base, chuva_mm=1.0), base) is True
+
+    def test_listar_leituras_ordem_cronologica_e_limite(self, db) -> None:
+        ec.registrar_leitura_esp(db, "esp32-01", temperatura_c=20.0,
+                                 ts="2027-01-02T12:00:00+00:00")
+        ec.registrar_leitura_esp(db, "esp32-01", temperatura_c=21.0,
+                                 ts="2027-01-02T12:10:00+00:00")
+        ec.registrar_leitura_esp(db, "esp32-01", temperatura_c=22.0,
+                                 ts="2027-01-02T12:20:00+00:00")
+        todas = ec.listar_leituras(db)
+        assert [r["temperatura_c"] for r in todas] == [20.0, 21.0, 22.0]
+        assert todas[0]["ts"] == "2027-01-02T12:00:00+00:00"
+        ultimas = ec.listar_leituras(db, limite=2)
+        assert [r["temperatura_c"] for r in ultimas] == [21.0, 22.0]
 
 
 # ---------------------------------------------------------------------------
@@ -291,11 +332,11 @@ class TestSystemd:
             if not l.lstrip().startswith("#")
         ]
 
-    def test_timer_horario_sem_requires_e_com_wantedby(self) -> None:
+    def test_timer_10min_sem_requires_e_com_wantedby(self) -> None:
         linhas = self._ler("od-estacao-coletar.timer")
         assert "Unit=od-estacao-coletar.service" in linhas
         assert "OnBootSec=5min" in linhas
-        assert "OnUnitActiveSec=1h" in linhas
+        assert "OnUnitActiveSec=10min" in linhas
         assert "WantedBy=timers.target" in linhas
         assert not any(l.startswith("Requires=") for l in linhas)
 

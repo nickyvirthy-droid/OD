@@ -85,6 +85,19 @@ COLUNAS = (
     "vento_kmh", "chuva_mm", "pressao_hpa", "codigo_tempo", "condicao",
     "fonte",
 )
+#: Campos que definem uma MUDANÇA (ordem do dono, 01/01/2027: "só grava se
+#: for diferente"). Se a leitura nova tem os mesmos valores da última do
+#: sensor, não entra linha nova no banco.
+CAMPOS_MEDIDOS = (
+    "temperatura_c", "umidade_pct", "vento_kmh", "chuva_mm",
+    "pressao_hpa", "codigo_tempo", "condicao",
+)
+#: Colunas devolvidas para a página/API da estação.
+COLUNAS_API = (
+    "ts", "sensor", "origem", "temperatura_c", "umidade_pct",
+    "vento_kmh", "chuva_mm", "pressao_hpa", "codigo_tempo", "condicao",
+    "fonte",
+)
 
 #: Condição do HA (`weather.*` state) → texto curto em pt-BR (mesmo mapa do
 #: card do tempo em integrations/api/server.py).
@@ -320,6 +333,38 @@ def inserir_leitura(db: Any, leitura: dict[str, Any]) -> bool:
     return db.execute(sql, tuple(leitura.get(c) for c in COLUNAS)) > 0
 
 
+def ultima_leitura(db: Any, sensor: str) -> Optional[dict[str, Any]]:
+    """Última leitura gravada do sensor (ou None se ainda não há linha)."""
+    garantir_tabela(db)
+    rows = db.query(
+        f"SELECT {', '.join(COLUNAS_API)} FROM {TABELA} "
+        "WHERE sensor = ? ORDER BY ts DESC, id DESC LIMIT 1",
+        (str(sensor),),
+    )
+    return rows[0] if rows else None
+
+
+def leitura_mudou(
+    nova: dict[str, Any], anterior: Optional[dict[str, Any]]
+) -> bool:
+    """True se a leitura nova difere da última gravada (ou se não há última)."""
+    if anterior is None:
+        return True
+    for campo in CAMPOS_MEDIDOS:
+        v_novo = nova.get(campo)
+        v_antigo = anterior.get(campo)
+        if v_novo is None and v_antigo is None:
+            continue
+        if v_novo is None or v_antigo is None:
+            return True
+        if isinstance(v_novo, (int, float)) and isinstance(v_antigo, (int, float)):
+            if abs(float(v_novo) - float(v_antigo)) > 1e-6:
+                return True
+        elif str(v_novo) != str(v_antigo):
+            return True
+    return False
+
+
 def registrar_leitura_esp(
     db: Any,
     sensor: str,
@@ -357,6 +402,8 @@ def registrar_leitura_esp(
         "condicao": None,
         "fonte": None,
     }
+    if not leitura_mudou(leitura, ultima_leitura(db, nome)):
+        return False
     return inserir_leitura(db, leitura)
 
 
@@ -367,18 +414,57 @@ def coletar(
     entidade: str = ENTIDADE_PADRAO,
     agora: Optional[datetime] = None,
 ) -> dict[str, Any]:
-    """Garante a tabela, lê o weather.* do HA e grava a leitura."""
+    """Garante a tabela, lê o weather.* do HA e grava SÓ se mudou."""
     garantir_tabela(db)
     leitura = buscar_ha(cliente=cliente, entidade=entidade, agora=agora)
-    inserida = inserir_leitura(db, leitura)
+    anterior = ultima_leitura(db, leitura["sensor"])
+    if not leitura_mudou(leitura, anterior):
+        inserida = False
+        motivo = "sem_mudanca"
+    else:
+        inserida = inserir_leitura(db, leitura)
+        motivo = None if inserida else "duplicada"
     total = int(db.scalar(f"SELECT COUNT(*) FROM {TABELA}") or 0)
     return {
         "ok": True,
         "quando": leitura["ts"],
         "leitura": leitura,
         "inserida": inserida,
+        "motivo": motivo,
         "total": total,
     }
+
+
+def _serializar_leitura(linha: dict[str, Any]) -> dict[str, Any]:
+    """Datas do Postgres → ISO (o front/JSON trabalha com texto)."""
+    saida = dict(linha)
+    for campo in ("ts", "criado_em"):
+        valor = saida.get(campo)
+        if hasattr(valor, "isoformat"):
+            saida[campo] = valor.isoformat()
+    return saida
+
+
+def listar_leituras(
+    db: Any, *, limite: int = 500, sensor: Optional[str] = None
+) -> list[dict[str, Any]]:
+    """Leituras gravadas em ordem cronológica (para a página/API)."""
+    garantir_tabela(db)
+    limite = max(1, min(int(limite), 5000))
+    if sensor:
+        sql = (
+            f"SELECT {', '.join(COLUNAS_API)} FROM {TABELA} "
+            "WHERE sensor = ? ORDER BY ts DESC, id DESC LIMIT ?"
+        )
+        params: tuple[Any, ...] = (str(sensor), limite)
+    else:
+        sql = (
+            f"SELECT {', '.join(COLUNAS_API)} FROM {TABELA} "
+            "ORDER BY ts DESC, id DESC LIMIT ?"
+        )
+        params = (limite,)
+    rows = db.query(sql, params) or []
+    return [_serializar_leitura(r) for r in reversed(rows)]
 
 
 def resolver_dsn() -> str:
@@ -409,7 +495,12 @@ def abrir_db(db_path: str = "") -> Database:
 
 def _imprimir_humano(rel: dict[str, Any]) -> None:
     leitura = rel["leitura"]
-    estado = "gravada" if rel["inserida"] else "já existia (mesmo sensor e hora)"
+    if rel["inserida"]:
+        estado = "gravada"
+    elif rel.get("motivo") == "sem_mudanca":
+        estado = "sem mudança (igual à última leitura)"
+    else:
+        estado = "já existia (mesmo sensor e hora)"
     partes = [f"Estacao ({leitura['sensor']}) {leitura['ts']}:"]
     if leitura.get("temperatura_c") is not None:
         partes.append(f"{leitura['temperatura_c']} °C")

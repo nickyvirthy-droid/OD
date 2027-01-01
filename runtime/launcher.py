@@ -1167,6 +1167,9 @@ def build_api_server(
             # Marketplace (02/12): mesmo caso do task_queue — serviço sem
             # repasse = 503 permanente nas rotas /admin/marketplace/*.
             marketplace=marketplace,
+            # Estação meteorológica (01/01/2027): banco do sistema para a
+            # página/API ler `estacao_leituras`.
+            database=database,
         ),
         vector=vector,  # Parte B: /memory/{uid}/search com store real
     )

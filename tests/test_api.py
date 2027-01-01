@@ -169,8 +169,9 @@ class TestAPIRoutes:
         30/11) + religação das ferramentas Nômade (/api/nomad/estado e
         /api/nomad/religar, 30/11) + curadoria do acervo em página
         própria (/radio-curadoria, 16/12)."""
-        # 31/12: 171 = 170 + GET /api/mapa/estilo (mapa nativo do app, item 7).
-        assert len(ROUTES) == 171
+        # 01/01/2027: 173 = 171 + GET /estacao e GET /api/estacao/dados
+        # (página da estação meteorológica + dados/gráficos).
+        assert len(ROUTES) == 173
         by = {(r.method, r.path): r for r in ROUTES}
         expected = {
             ("GET", "/"), ("GET", "/health"), ("GET", "/profiles"),
@@ -191,6 +192,9 @@ class TestAPIRoutes:
             ("GET", "/api/mapa/estilo"),
             # Área do ouvinte logado (04/11): gate de sessão no handler.
             ("GET", "/radio-pro"),
+            # Estação meteorológica (01/01/2027): página e dados com gate
+            # de sessão no handler (card do tempo leva pra cá).
+            ("GET", "/estacao"), ("GET", "/api/estacao/dados"),
             # Curadoria em página própria (16/12, ordem do dono): gate de
             # sessão + papel admin no handler, arquivo em site_admin/.
             ("GET", "/radio-curadoria"),
@@ -488,6 +492,9 @@ class TestAPIRoutes:
             ("GET", "/api/mapa/estilo"),
             # Área do ouvinte logado (04/11): gate de sessão no handler.
             ("GET", "/radio-pro"),
+            # Estação meteorológica (01/01/2027): página e dados com gate
+            # de sessão no handler (navegador opera por cookie).
+            ("GET", "/estacao"), ("GET", "/api/estacao/dados"),
             # Curadoria em página própria (16/12): mesmo portão.
             ("GET", "/radio-curadoria"),
             # Cantores indesejados (31/12/2026, 135ª): a página
@@ -4177,6 +4184,92 @@ class TestPaginasInternasDoDono:
         srv = serve(None, config=cfg)
         status, _, _ = _request(srv.bound_port, "GET", "/admin/google/auth")
         assert status == 200
+
+
+class TestEstacaoMeteorologicaAPI:
+    """Estação meteorológica (01/01/2027): card do tempo → /estacao.
+
+    O card do tempo nos dois heróis (/dashboard e /admin) vira link para a
+    página própria, que mostra os dados e gráficos de `estacao_leituras`.
+    Página e API são gated por sessão (anônimo → login / 401).
+    """
+
+    def _servidor(self, serve, tmp_path: Path):
+        from integrations.api.auth import UserStore
+        from tools import estacao_coletar as ec
+
+        db = Database(tmp_path / "estacao-api.db")
+        store = UserStore(db)
+        store.register("dono", "dono@example.com", "senha-dono-123")
+        ec.registrar_leitura_esp(
+            db, "esp32-01", temperatura_c=24.5, umidade_pct=55.0,
+            ts="2027-01-02T12:00:00+00:00")
+        ec.registrar_leitura_esp(
+            db, "esp32-01", temperatura_c=25.0, umidade_pct=55.0,
+            ts="2027-01-02T12:10:00+00:00")
+        cfg = APIConfig(
+            port=0, rate_limit_max=0, user_store=store,
+            owner_username="dono", database=db,
+        )
+        srv = serve(None, config=cfg)
+        _s, body, _h = _request(
+            srv.bound_port, "POST", "/auth/login",
+            body={"username": "dono", "password": "senha-dono-123"},
+        )
+        assert _s == 200, body
+        token = _json_response((_s, body, _h))["token"]
+        return srv, token
+
+    def test_card_do_tempo_e_link_para_estacao(self, serve, tmp_path) -> None:
+        srv, _ = self._servidor(serve, tmp_path)
+        for rota in ("/dashboard", "/admin"):
+            status, body, _h = _request(srv.bound_port, "GET", rota)
+            html = body.decode("utf-8", "replace")
+            assert status == 200
+            assert 'class="od-vivo od-vivo-link" href="/estacao"' in html, rota
+            assert (html.index('href="/estacao"')
+                    < html.index('id="odTempo"')
+                    < html.index('id="odSaude"')), rota
+
+    def test_pagina_e_api_exigem_sessao_e_mostram_dados(
+            self, serve, tmp_path, monkeypatch) -> None:
+        import urllib.error
+        import urllib.request
+
+        class _SemRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                return None
+
+        srv, token = self._servidor(serve, tmp_path)
+        port = srv.bound_port
+        # anônimo: API 401; página 302 para o login com ?next=/estacao
+        st, body, _h = _request(port, "GET", "/api/estacao/dados")
+        assert st == 401 and _json_response((st, body, _h))["error"] == "login_necessario"
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{port}/estacao", method="GET")
+        try:
+            with urllib.request.build_opener(_SemRedirect).open(req, timeout=10):
+                assert False, "deveria redirecionar"
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 302
+            assert exc.headers.get("Location") == "/chat?next=/estacao"
+        # com sessão: página com gráficos e API com as leituras
+        st, body, _h = _request(
+            port, "GET", "/estacao",
+            headers={"Authorization": "Bearer " + token})
+        html = body.decode("utf-8", "replace")
+        assert st == 200
+        for marca in ("grafTemp", "grafUmidade", "grafPressao", "grafVento",
+                      "/api/estacao/dados", "/site/admin.js"):
+            assert marca in html, marca
+        st, body, _h = _request(
+            port, "GET", "/api/estacao/dados",
+            headers={"Authorization": "Bearer " + token})
+        data = _json_response((st, body, _h))
+        assert st == 200 and data["ok"] is True
+        assert data["total"] == 2
+        assert data["atual"]["temperatura_c"] == 25.0
+        assert [p["temperatura_c"] for p in data["pontos"]] == [24.5, 25.0]
 
 
 # ===========================================================================

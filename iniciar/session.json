@@ -1,4 +1,13 @@
 {
+  "estacao_pagina_dedupe_2027_01_01": {
+    "updated_at": "2027-01-01T18h58-03:00",
+    "autor": "Freebuff (Buffy)",
+    "pedido": "Dono: 'tanto no painel quanto no admin tem um card de tempo. use ele para direcionar a uma página que mostra os dados e gráficos da estaçao meteorologica. registre apenas mudanças no banco, diminua o tempo de coleta para 10 minutos, mas só grava se for diferente'.",
+    "feito": "Card do tempo dos dois heróis (/dashboard e /admin) virou link <a class=\"od-vivo od-vivo-link\" href=\"/estacao\">. Página nova site_admin/estacao.html (gate de sessão; anônimo 302 /chat?next=/estacao): cards da leitura atual, 4 gráficos SVG sem lib externa (temperatura, umidade, pressão, vento), tabela das últimas 30 leituras, refresh 60 s, menu do painel via site/admin.js. API GET /api/estacao/dados?limite=2000 (sessão; 401 sem login) lê estacao_leituras via listar_leituras(); APIConfig.database repassado no launcher (fallback _db do UserStore); rotas em PAGE_PATHS/AUTH_EXEMPT_PATHS. Coletor: ultima_leitura/leitura_mudou/listar_leituras; coletar() e registrar_leitura_esp() não gravam quando a leitura é igual à última (inserida false, motivo sem_mudanca). Timer od-estacao-coletar.timer OnUnitActiveSec 1h -> 10min, copiado p/ ~/.config/systemd/user, daemon-reload + restart (enabled/active). Login do /chat ganhou ?next=/estacao.",
+    "prova": "test_estacao_meteorologica.py = 24 passed; test_api.py -k 'EstacaoMeteorologicaAPI or mirror_legacy or card_tempo' = 4 passed; node --check JS da página OK; gate completo = 6707 passed / 17 skipped / 0 failed (282 s). Ao vivo Postgres: coleta manual gravou linha 3 (31.4 °C / 71 % / 9.0 km/h / 1012.3 hPa), execução seguinte devolveu inserida:false motivo:sem_mudanca (total 3), unit systemd também registrou sem_mudanca no journal; timer NEXT 18:59:13 -03 (10 min). Restart od-core (regra 7.3): PID 3466365 -> 3819903, NRestarts=0, active, journal 0 erros, /health 200, /estacao anônimo 302 /chat?next=/estacao, /api/estacao/dados anônimo 401, card href=/estacao presente em /dashboard e /admin.",
+    "arquivos": "integrations/api/server.py, runtime/launcher.py, tools/estacao_coletar.py, site_admin/estacao.html (novo), systemd/od-estacao-coletar.timer/.service, tests/test_estacao_meteorologica.py, tests/test_api.py, docs/ESTACAO_METEOROLOGICA.md, docs/PENDENCIAS.md, docs/ANALISE_SISTEMA_TODO.md, docs/CHANGELOG.md (150ª), iniciar/session.json, iniciar/ATRIBUICOES.md, iniciar/2027-01-01_conversa_omegadrakon.md (§9), txt.txt",
+    "proximo": "Sem bump. Falta a fase ESP (hardware do dono). Fila inalterada: n18 Kaggle -> n19 Versão 14 -> n21 Velocidade -> n5 Meta (aprovação) -> n8 Jellyfin (migração); nada iniciar sem ordem do dono."
+  },
   "estacao_meteorologica_iniciada_2027_01_01": {
     "updated_at": "2027-01-01T18h20-03:00",
     "autor": "Freebuff (Buffy)",
@@ -9806,15 +9815,6 @@
   },
   "restarts_od_core": [
     {
-      "pid": 2784908,
-      "commit": "d2baf43",
-      "branch": "master",
-      "iniciado_em": "2026-12-18T15:54:47-03:00",
-      "host": "nicky-server",
-      "modo": "all",
-      "usuario": "alex"
-    },
-    {
       "pid": 3448951,
       "commit": "43abb6c",
       "branch": "master",
@@ -10071,6 +10071,15 @@
       "commit": "d5871ac",
       "branch": "master",
       "iniciado_em": "2027-01-01T13:07:07-03:00",
+      "host": "nicky-server",
+      "modo": "all",
+      "usuario": "alex"
+    },
+    {
+      "pid": 3819903,
+      "commit": "85ab914",
+      "branch": "master",
+      "iniciado_em": "2027-01-01T18:54:57-03:00",
       "host": "nicky-server",
       "modo": "all",
       "usuario": "alex"

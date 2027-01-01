@@ -61,7 +61,13 @@ Sem colunas em Fahrenheit (derivável de °C) e sem o índice térmico antigo.
    estado (`partlycloudy` → pt-BR).
 4. **Converte unidades** quando o HA usa outra: °F/K → °C, m/s/mph/nós →
    km/h, Pa/inHg/psi/mmHg → hPa.
-5. Grava uma linha em `estacao_leituras` com `origem='internet'`.
+5. **Só grava quando muda:** compara a leitura nova com a última do mesmo
+   sensor (`ultima_leitura` + `leitura_mudou` em `tools/estacao_coletar.py`).
+   Temperatura, umidade, vento, chuva, pressão, código e condição iguais →
+   **não grava linha nova** (`inserida: false`, `motivo: "sem_mudanca"`).
+   Vale também para `registrar_leitura_esp` (ordem do dono, 01/01/2027:
+   *"registre apenas mudanças no banco ... mas só grava se for diferente"*).
+6. Grava uma linha em `estacao_leituras` com `origem='internet'`.
 
 Falha do HA ou do banco: código de saída **1** e motivo no journal — nunca
 inventa leitura.
@@ -69,9 +75,10 @@ inventa leitura.
 ## 4. Agendamento
 
 - `systemd/od-estacao-coletar.service` (oneshot, `--json`) +
-  `systemd/od-estacao-coletar.timer` (5 min após o boot e **a cada hora**,
-  sem `Requires=`).
-- Instaladas em `~/.config/systemd/user/` e ativas desde 01/01/2027.
+  `systemd/od-estacao-coletar.timer` (5 min após o boot e **a cada 10
+  minutos**, sem `Requires=` — ordem do dono, 01/01/2027).
+- Instaladas em `~/.config/systemd/user/` e ativas desde 01/01/2027;
+  alteradas para 10 min em 01/01/2027 (`daemon-reload` + `restart` do timer).
 
 ```bash
 # rodar à mão
@@ -83,6 +90,19 @@ journalctl --user -u od-estacao-coletar.service -n 20 --no-pager
 # conferir no banco
 psql "$OD_DB_URL" -c "select * from estacao_leituras order by id desc limit 5"
 ```
+
+## 4.1 Página e gráficos (`/estacao`)
+
+- O **card do tempo** dos dois heróis (`/dashboard` e `/admin`) virou link
+  para `/estacao` (`class="od-vivo od-vivo-link" href="/estacao"`).
+- A página `site_admin/estacao.html` (gate de sessão no handler — anônimo →
+  `/chat?next=/estacao`) mostra a leitura atual em cards, quatro gráficos
+  SVG sem biblioteca externa (temperatura, umidade, pressão, vento), a
+  tabela das últimas 30 leituras e atualiza a cada 60 s.
+- `GET /api/estacao/dados?limite=2000` (sessão; 401 sem login) devolve
+  `{ok, atual, pontos, total, intervalo_min}` lendo `estacao_leituras` pelo
+  banco do servidor (`APIConfig.database`, repassado pelo launcher) via
+  `listar_leituras()`.
 
 ## 5. Futuro: sensores ESP
 
@@ -110,7 +130,11 @@ Caminhos possíveis quando o dono decidir (não iniciados sem ordem):
   `UNIQUE (sensor, ts)`, `CHECK` e índice conferidos com `psql`.
 - Primeira coleta ao vivo pelo HA: **31.6 °C, 69 % UR, vento 9.0 km/h,
   1012.5 hPa, Parcialmente nublado** (`weather.forecast_casa`).
-- Timer `od-estacao-coletar.timer` **enabled/active**; serviço rodou pelo
-  systemd e gravou a 2ª linha.
-- **Falta:** sensores ESP (depende do dono/hardware) e, se ele quiser, um
-  card/página lendo `estacao_leituras`.
+- **Dedupe por mudança ativo** (provado ao vivo: 2ª coleta igual devolveu
+  `inserida: false`, `motivo: "sem_mudanca"`, sem linha nova; nova leitura
+  31.4 °C / 71 % entrou como linha 3).
+- Timer `od-estacao-coletar.timer` **enabled/active**, agora de **10 em 10
+  minutos** (`NEXT` conferido).
+- Página `/estacao` + API `/api/estacao/dados` entregues (card do tempo do
+  painel e do admin leva para lá).
+- **Falta:** sensores ESP (depende do dono/hardware).

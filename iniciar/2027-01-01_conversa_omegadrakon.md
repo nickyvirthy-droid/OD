@@ -361,3 +361,58 @@ em `/config`: HACS/`custom_components`/configuração).
 
 **Falta:** fase ESP (sensores do dono) e, se ele quiser, card/página lendo
 `estacao_leituras`.
+
+## §9 — Card do tempo → /estacao, gráficos da estação, coleta 10 min só gravando mudanças (Freebuff/Buffy, 18h58)
+
+**Pedido:** dono: *"tanto no painel quanto no admin tem um card de tempo. use
+ele para direcionar a uma página que mostra os dados e gráficos da estaçao
+meteorologica. registre apenas mudanças no banco, diminua o tempo de coleta
+para 10 minutos, mas só grava se for diferente"*.
+
+**Feito:**
+- **Card do tempo vira link:** nos dois heróis (`/dashboard` e `/admin`) o
+  bloco `.od-vivo` do Tempo é `<a class="od-vivo od-vivo-link"
+  href="/estacao">`; CSS `.od-vivo-link` no formato Órion injetado; o login
+  do `/chat` aceita `?next=/estacao` e devolve para a página.
+- **Página `site_admin/estacao.html` (nova):** gate de sessão no handler
+  (anônimo → 302 `/chat?next=/estacao`); cards da leitura atual
+  (temperatura, umidade, vento, pressão, chuva, condição), **4 gráficos SVG
+  sem biblioteca externa** (temperatura, umidade, pressão, vento), tabela
+  das últimas 30 leituras, atualização a cada 60 s, menu do painel via
+  `/site/admin.js`.
+- **API `GET /api/estacao/dados?limite=2000`** (sessão; 401 sem login):
+  `{ok, atual, pontos, total, intervalo_min}` lendo `estacao_leituras` por
+  `listar_leituras()`; banco repassado em `APIConfig.database` pelo launcher
+  (fallback `_db` do `UserStore`); sem banco → 503. Rotas em
+  `PAGE_PATHS`/`AUTH_EXEMPT_PATHS`.
+- **Dedupe por mudança:** `tools/estacao_coletar.py` ganhou
+  `ultima_leitura()`, `leitura_mudou()` (temperatura, umidade, vento, chuva,
+  pressão, código, condição) e `listar_leituras()`; `coletar()` e
+  `registrar_leitura_esp()` não gravam quando a leitura é igual à última do
+  sensor (`inserida: false`, `motivo: "sem_mudanca"`).
+- **Timer:** `od-estacao-coletar.timer` de `OnUnitActiveSec=1h` para
+  **`10min`**, copiado para `~/.config/systemd/user/`, `daemon-reload` +
+  `restart`; `enabled/active`.
+- **Docs:** `docs/ESTACAO_METEOROLOGICA.md` (§3/§4/§4.1/§6),
+  `docs/PENDENCIAS.md` nº 20, `docs/ANALISE_SISTEMA_TODO.md` §9,
+  `docs/CHANGELOG.md` 150ª parte (sem bump).
+
+**Provas:**
+- `pytest tests/test_estacao_meteorologica.py` = **24 passed** (dedupe por
+  mudança, ESP não duplica, `listar_leituras` ordem/limite, timer 10 min).
+- `tests/test_api.py -k "EstacaoMeteorologicaAPI or mirror_legacy or
+  card_tempo"` = **4 passed** (card com `href="/estacao"` nos 2 heróis;
+  página e API gated; 2 leituras lidas do SQLite).
+- `node --check` do JS da página = OK; **gate completo** `pytest -q` =
+  **6707 passed / 17 skipped / 0 failed (282 s)**.
+- **Ao vivo no Postgres:** coleta manual gravou a 3ª linha (31.4 °C / 71 % /
+  9.0 km/h / 1012.3 hPa / Parcialmente nublado); a execução seguinte devolveu
+  `inserida: false, motivo: "sem_mudanca"` (total 3); o próprio unit rodou e
+  também registrou `sem_mudanca` no journal. Timer `NEXT` = 18:59:13 -03
+  (10 min), `enabled/active`.
+- **Restart do od-core (regra 7.3):** PID 3466365 → 3819903, `NRestarts=0`,
+  `active`, journal **0 erros**, `/health` 200, `/estacao` anônimo 302
+  `/chat?next=/estacao`, `/api/estacao/dados` anônimo 401, card
+  `href="/estacao"` presente em `/dashboard` e `/admin`.
+
+**Falta:** fase ESP (hardware do dono). Sem bump.

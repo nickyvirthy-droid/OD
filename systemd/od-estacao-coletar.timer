@@ -1,13 +1,13 @@
 [Unit]
-Description=Timer da estacao meteorologica (coleta o clima a cada hora)
+Description=Timer da estacao meteorologica (coleta o clima a cada 10 minutos)
 # Sem Requires=: ao ativar o timer o systemd dispararia o servico NA HORA do
 # boot (mesmo defeito do od-suplentes corrigido em 04/12). O run do boot vem
 # do OnBootSec.
 
 [Timer]
-# 5 min após o boot e a cada hora.
+# 5 min após o boot e a cada 10 minutos (ordem do dono, 01/01/2027).
 OnBootSec=5min
-OnUnitActiveSec=1h
+OnUnitActiveSec=10min
 AccuracySec=1min
 Unit=od-estacao-coletar.service
 

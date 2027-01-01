@@ -1,5 +1,5 @@
 [Unit]
-Description=Omega Drakon - Estacao meteorologica: le o clima do Home Assistant e grava no Postgres
+Description=Omega Drakon - Estacao meteorologica: le o clima do Home Assistant e grava no Postgres so quando muda
 Documentation=https://github.com/OmegaDrakon
 
 [Service]

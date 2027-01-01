@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estação Meteorológica — Omega Drakon</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/site/favicon.png">
+<link rel="stylesheet" href="/site/od.css">
+<style>
+  .est-topo { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .est-topo h2 { margin: 0; }
+  .est-topo .est-nota { color: var(--muted); font-size: .8rem; }
+  .est-cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px; margin: 14px 0 18px;
+  }
+  .est-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .est-card .k {
+    font-size: .65rem; text-transform: uppercase; letter-spacing: .12em;
+    color: var(--muted);
+  }
+  .est-card .v {
+    font-size: 1.5rem; font-weight: 700; margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .est-card .d { font-size: .72rem; color: var(--texto-dim); margin-top: 2px; }
+  .est-graficos {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 14px; margin-bottom: 18px;
+  }
+  .est-graf {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .est-graf h3 {
+    font-size: .78rem; text-transform: uppercase; letter-spacing: .1em;
+    color: var(--muted); margin: 0 0 8px;
+  }
+  .est-graf svg { width: 100%; height: auto; display: block; }
+  .est-graf .linha { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  .est-graf .area { opacity: .12; }
+  .est-graf .grade { stroke: var(--border); stroke-width: 1; }
+  .est-graf .eixo { fill: var(--muted); font-size: 10px; }
+  .est-graf .ponto { stroke: var(--bg2); stroke-width: 1.5; }
+  .est-temp .linha, .est-temp .ponto { stroke: var(--laranja); }
+  .est-temp .area { fill: var(--laranja); }
+  .est-umi .linha, .est-umi .ponto { stroke: var(--ciano); }
+  .est-umi .area { fill: var(--ciano); }
+  .est-pressao .linha, .est-pressao .ponto { stroke: var(--roxo); }
+  .est-pressao .area { fill: var(--roxo); }
+  .est-vento .linha, .est-vento .ponto { stroke: var(--verde); }
+  .est-vento .area { fill: var(--verde); }
+  .est-vazio { color: var(--muted); font-size: .82rem; padding: 18px 0; }
+  .est-tabela-wrap { overflow-x: auto; }
+  .est-tabela { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .est-tabela th, .est-tabela td {
+    text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .est-tabela th {
+    color: var(--muted); font-weight: 600; font-size: .68rem;
+    text-transform: uppercase; letter-spacing: .06em;
+  }
+  .est-tabela td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .est-msg { color: var(--muted); font-size: .8rem; }
+  .est-msg.err { color: var(--erro); }
+  .est-secao { margin-top: 18px; }
+  .est-condicao { font-size: 1.05rem; }
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="/site"><img src="/site/simbolo_minimo.png" alt="OD"> OMEGA DRAKON</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <span class="badge"><b id="odSiteVer">…</b> &nbsp;·&nbsp; <span class="od-site-on"><span class="od-site-ponto"></span>Estação meteorológica</span></span>
+    <h1>Estação Meteorológica</h1>
+    <div class="tagline">Dados e gráficos da estação da casa — coleta a cada 10 minutos, gravando só quando a leitura muda</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="est-topo">
+      <h2>Leitura atual</h2>
+      <span class="est-nota" id="estAtualizado">Carregando…</span>
+      <button class="btn-ghost" id="estAtualizar" type="button">↻ Atualizar</button>
+    </div>
+    <div class="est-cards" id="estCards">
+      <div class="est-card"><div class="k">Temperatura</div><div class="v" id="estTemp">—</div><div class="d" id="estTempDet">—</div></div>
+      <div class="est-card"><div class="k">Umidade</div><div class="v" id="estUmidade">—</div><div class="d" id="estUmidadeDet">—</div></div>
+      <div class="est-card"><div class="k">Vento</div><div class="v" id="estVento">—</div><div class="d" id="estVentoDet">—</div></div>
+      <div class="est-card"><div class="k">Pressão</div><div class="v" id="estPressao">—</div><div class="d" id="estPressaoDet">—</div></div>
+      <div class="est-card"><div class="k">Chuva</div><div class="v" id="estChuva">—</div><div class="d">mm (sensores ESP no futuro)</div></div>
+      <div class="est-card"><div class="k">Condição</div><div class="v est-condicao" id="estCondicao">—</div><div class="d" id="estFonte">—</div></div>
+    </div>
+    <div class="est-msg" id="estMsg"></div>
+  </section>
+
+  <section class="est-secao">
+    <div class="est-topo">
+      <h2>Gráficos</h2>
+      <span class="est-nota" id="estPeriodo">—</span>
+    </div>
+    <div class="est-graficos">
+      <div class="est-graf est-temp"><h3>Temperatura (°C)</h3><div id="grafTemp"></div></div>
+      <div class="est-graf est-umi"><h3>Umidade relativa (%)</h3><div id="grafUmidade"></div></div>
+      <div class="est-graf est-pressao"><h3>Pressão (hPa)</h3><div id="grafPressao"></div></div>
+      <div class="est-graf est-vento"><h3>Vento (km/h)</h3><div id="grafVento"></div></div>
+    </div>
+  </section>
+
+  <section class="est-secao">
+    <div class="est-topo">
+      <h2>Leituras recentes</h2>
+      <span class="est-nota" id="estTotal">—</span>
+    </div>
+    <div class="card est-tabela-wrap">
+      <table class="est-tabela">
+        <thead>
+          <tr>
+            <th>Quando</th><th>Sensor</th><th>Origem</th>
+            <th class="num">Temp (°C)</th><th class="num">Umidade (%)</th>
+            <th class="num">Vento (km/h)</th><th class="num">Pressão (hPa)</th>
+            <th class="num">Chuva (mm)</th><th>Condição</th>
+          </tr>
+        </thead>
+        <tbody id="estCorpo"><tr><td colspan="9" class="est-msg">Carregando…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script src="/site/admin.js"></script>
+<script>
+(function () {
+  function $(id) { return document.getElementById(id); }
+  function num(v, casas) {
+    if (v == null || v === "") return "—";
+    var n = Number(v);
+    if (!isFinite(n)) return "—";
+    return n.toLocaleString("pt-BR", {
+      minimumFractionDigits: casas == null ? 1 : casas,
+      maximumFractionDigits: casas == null ? 1 : casas
+    });
+  }
+  function dataHora(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return "—";
+    return d.toLocaleDateString("pt-BR") + " " +
+      d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;",
+               '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function grafico(id, campo, unidade, casas) {
+    var box = $(id);
+    var pts = ((estado.pontos) || []).filter(function (p) {
+      return p[campo] != null && isFinite(Number(p[campo]));
+    });
+    if (!pts.length) {
+      box.innerHTML = '<div class="est-vazio">Sem dados ainda.</div>';
+      return;
+    }
+    var W = 640, H = 220;
+    var P = { l: 48, r: 14, t: 12, b: 28 };
+    var vals = pts.map(function (p) { return Number(p[campo]); });
+    var min = Math.min.apply(null, vals);
+    var max = Math.max.apply(null, vals);
+    if (min === max) { min -= 1; max += 1; }
+    var folga = (max - min) * 0.08;
+    min -= folga; max += folga;
+    var largura = W - P.l - P.r, altura = H - P.t - P.b;
+    function x(i) {
+      return P.l + (pts.length === 1 ? largura / 2 : i * largura / (pts.length - 1));
+    }
+    function y(v) { return P.t + (1 - (v - min) / (max - min)) * altura; }
+
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' +
+      esc(campo) + '">';
+    // linhas de grade + rótulos do eixo Y
+    for (var g = 0; g <= 3; g++) {
+      var vy = min + (max - min) * (g / 3);
+      var py = y(vy);
+      s += '<line class="grade" x1="' + P.l + '" y1="' + py + '" x2="' +
+        (W - P.r) + '" y2="' + py + '"></line>';
+      s += '<text class="eixo" x="' + (P.l - 6) + '" y="' + (py + 3) +
+        '" text-anchor="end">' + esc(num(vy, casas)) + '</text>';
+    }
+    // área + linha
+    var coords = pts.map(function (p, i) {
+      return x(i).toFixed(1) + "," + y(Number(p[campo])).toFixed(1);
+    });
+    var base = y(min).toFixed(1);
+    s += '<polygon class="area" points="' + P.l + "," + base + ' ' +
+      coords.join(" ") + ' ' + x(pts.length - 1).toFixed(1) + "," + base + '"></polygon>';
+    s += '<polyline class="linha" points="' + coords.join(" ") + '"></polyline>';
+    // pontos (só quando poucos, para não poluir)
+    if (pts.length <= 80) {
+      pts.forEach(function (p, i) {
+        s += '<circle class="ponto" cx="' + x(i).toFixed(1) + '" cy="' +
+          y(Number(p[campo])).toFixed(1) + '" r="2.4"></circle>';
+      });
+    }
+    // rótulos do eixo X (início, meio, fim)
+    var marcas = [0, Math.floor((pts.length - 1) / 2), pts.length - 1];
+    var vistos = {};
+    marcas.forEach(function (i) {
+      if (vistos[i]) return;
+      vistos[i] = true;
+      var anc = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
+      var px = i === 0 ? P.l : (i === pts.length - 1 ? W - P.r : x(i));
+      s += '<text class="eixo" x="' + px + '" y="' + (H - 8) + '" text-anchor="' +
+        anc + '">' + esc(dataHora(pts[i].ts)) + '</text>';
+    });
+    s += '</svg>';
+    box.innerHTML = s;
+  }
+
+  var atualizadoEm = null;
+  var estado = { pontos: [], total: 0 };
+
+  function mostrarErro(msg) {
+    var el = $("estMsg");
+    el.className = "est-msg err";
+    el.textContent = msg;
+  }
+
+  function pintarAtual(atual) {
+    if (!atual) {
+      $("estAtualizado").textContent = "Sem leituras gravadas ainda";
+      return;
+    }
+    $("estAtualizado").textContent = "Última leitura: " + dataHora(atual.ts);
+    $("estTemp").textContent = num(atual.temperatura_c, 1) + "°C";
+    $("estTempDet").textContent = atual.condicao || "—";
+    $("estUmidade").textContent = num(atual.umidade_pct, 0) + "%";
+    $("estUmidadeDet").textContent = "umidade relativa";
+    $("estVento").textContent = num(atual.vento_kmh, 1) + " km/h";
+    $("estVentoDet").textContent = "vento";
+    $("estPressao").textContent = num(atual.pressao_hpa, 1) + " hPa";
+    $("estPressaoDet").textContent = "pressão";
+    $("estChuva").textContent = num(atual.chuva_mm, 1) + " mm";
+    $("estCondicao").textContent = atual.condicao || "—";
+    $("estFonte").textContent = (atual.fonte || "—") + " · " + (atual.sensor || "—");
+    $("estPeriodo").textContent = estado.pontos.length
+      ? dataHora(estado.pontos[0].ts) + " → " +
+        dataHora(estado.pontos[estado.pontos.length - 1].ts)
+      : "—";
+    $("estTotal").textContent = estado.total + " leitura(s) gravada(s)";
+  }
+
+  function pintarTabela(pontos) {
+    var corpo = $("estCorpo");
+    var ultimos = pontos.slice(-30).reverse();
+    if (!ultimos.length) {
+      corpo.innerHTML = '<tr><td colspan="9" class="est-msg">Sem leituras ainda.</td></tr>';
+      return;
+    }
+    corpo.innerHTML = ultimos.map(function (p) {
+      return "<tr>" +
+        "<td>" + esc(dataHora(p.ts)) + "</td>" +
+        "<td>" + esc(p.sensor || "—") + "</td>" +
+        "<td>" + esc(p.origem || "—") + "</td>" +
+        '<td class="num">' + esc(num(p.temperatura_c, 1)) + "</td>" +
+        '<td class="num">' + esc(num(p.umidade_pct, 0)) + "</td>" +
+        '<td class="num">' + esc(num(p.vento_kmh, 1)) + "</td>" +
+        '<td class="num">' + esc(num(p.pressao_hpa, 1)) + "</td>" +
+        '<td class="num">' + esc(num(p.chuva_mm, 1)) + "</td>" +
+        "<td>" + esc(p.condicao || "—") + "</td>" +
+        "</tr>";
+    }).join("");
+  }
+
+  function carregar() {
+    return fetch("/api/estacao/dados?limite=2000", {
+      credentials: "same-origin",
+      headers: { "Accept": "application/json" }
+    }).then(function (r) {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.ok) throw new Error((d && d.error) || "falha ao ler os dados");
+      estado.pontos = d.pontos || [];
+      estado.total = d.total || 0;
+      var msg = $("estMsg");
+      msg.textContent = "";
+      msg.className = "est-msg";
+      pintarAtual(d.atual);
+      pintarTabela(estado.pontos);
+      grafico("grafTemp", "temperatura_c", "°C", 1);
+      grafico("grafUmidade", "umidade_pct", "%", 0);
+      grafico("grafPressao", "pressao_hpa", "hPa", 1);
+      grafico("grafVento", "vento_kmh", "km/h", 1);
+      atualizadoEm = new Date();
+    }).catch(function (e) {
+      mostrarErro("Não foi possível carregar os dados da estação: " + e.message);
+      if (!$("estAtualizado").textContent || $("estAtualizado").textContent === "Carregando…") {
+        $("estAtualizado").textContent = "Falha ao carregar";
+      }
+    });
+  }
+
+  $("estAtualizar").addEventListener("click", carregar);
+  carregar();
+  setInterval(carregar, 60000);
+})();
+</script>
+</body>
+</html>

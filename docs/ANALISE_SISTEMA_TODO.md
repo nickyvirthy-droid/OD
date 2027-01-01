@@ -3949,9 +3949,13 @@ dono. O que já existe e o que falta está em cada item.
       chuva_mm, pressao_hpa, codigo_tempo, condicao, fonte, criado_em;
       UNIQUE (sensor, ts) + índice em ts); coleta horária em
       `tools/estacao_coletar.py` + `od-estacao-coletar.timer`; porta de
-      entrada ESP pronta (`registrar_leitura_esp`, origem='esp'). Detalhe em
+      entrada ESP pronta (`registrar_leitura_esp`, origem='esp'). **01/01/2027
+      (mesmo dia):** coleta passou a **10 min** e grava **só quando a leitura
+      muda**; card do tempo de `/dashboard` e `/admin` virou link para
+      `/estacao` (dados + 4 gráficos SVG + tabela recente; API
+      `/api/estacao/dados` com sessão). Detalhe em
       `docs/ESTACAO_METEOROLOGICA.md`. **Falta:** sensores ESP (hardware do
-      dono) e, se ele quiser, card/página lendo a tabela.
+      dono).
 
 ### Medir velocidade da internet — possibilidade futura (guardado 20/12, ordem do dono)
 
