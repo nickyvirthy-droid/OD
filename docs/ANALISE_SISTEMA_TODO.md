@@ -2665,6 +2665,9 @@ da Meta. **Infra externa:** OTel Collector/Grafana e alertas; connection pools
       tipo/ficha com modelo e série); (2) atualizar a linha em
       `/compras` com data/modelo/valor (⚪); (3) nada de pré-cadastrar
       peça que ainda não existe (inventário = só o que o dono tem).
+      **01/01/2027:** o plano da Fase Nicky agora está consolidado em
+      `conhecimento/planos/ENERGIA_OFFGRID_SERVIDOR.md` (planejamento mora
+      em `conhecimento/planos/`, regra 34).
 - [x] **Compras de `analise/` catalogadas no Homebox** — **FEITO 04/12**
       (autor: Freebuff/Buffy; pedido: *"leia tudo que esta para analise...
       guarde essas informações no homebox"*). Análise medida: **230 arquivos /

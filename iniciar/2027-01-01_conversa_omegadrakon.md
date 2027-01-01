@@ -521,3 +521,34 @@ itens** (o que o dono tem). Não havia lista de produtos editável.
   ROADMAPs...) — referências em código medidas (21 e 75 arquivos py/js/json);
   aguarda confirmação do dono para migrar tudo com atualização de referências.
 - **Sem bump; sem restart (dado + docs).**
+
+## §13 — Definição de `planos` e consolidação do plano do sistema offgrid de energia (Freebuff/Buffy, 23h55)
+
+- **Pedido do dono:** *"planos é onde discutimos um projeto e decidimos se
+  será feito ou não. é uma conversa paralela fora do desenvolvimento de OD
+  que vai auxiliá-lo no futuro. Não sei se já esta pelo sistema de
+  documentação mas o outro planejamento é um sistema offgrid de energia para
+  o servidor, por isso voce viu a bateria e cabos e outras peças"*.
+- **Verificado:** o plano do sistema offgrid (**Fase Nicky**) **não tinha
+  documento** — vivia em 3 lugares: fichas do Homebox (notas com as regras de
+  ouro), itens 4–7 da lista `/compras` (categoria `energia`) e o histórico
+  (TODO §Inventário / nº 3 fechado em 24/12).
+- **Feito:** criado `conhecimento/planos/ENERGIA_OFFGRID_SERVIDOR.md` com o
+  que o dono já tem (bateria LiFePO4 Felicity FLA12100, controlador PWM
+  30 A 12/24 V, nobreak Intelbras Attiv 1500 VA, servidor + roteador + AP no
+  nobreak), o que falta (`/compras` ids 4–7: cabos 16 mm/fusível/terminais,
+  inversor 12 V→127 V 600 W, painel solar 100 W DIY, materiais da casa 24 V;
+  datas planejadas em 21/11 — confirmar), as regras de ouro das notas
+  (bateria nunca em série; PWM em LiFePO4 14,4/13,6/11,2 V; bateria primeiro
+  e painel depois; inversor direto na bateria), mapa mental (árvore +
+  Mermaid), fluxo de energia, fases, riscos e decisões pendentes.
+- **`conhecimento/planos/README.md`:** registra a definição do dono (planos é
+  onde se discute o projeto e se decide se será feito — conversa paralela ao
+  desenvolvimento do OD) e lista os dois planos.
+- **`iniciar/RULES.md` regra 34:** incorporada a definição do dono.
+- **`docs/ANALISE_SISTEMA_TODO.md`:** item do Inventário aponta para o plano
+  consolidado.
+- **Registros:** `docs/CHANGELOG.md` (154ª parte, sem bump),
+  `iniciar/session.json` (`energia_offgrid_plano_2027_01_01`),
+  `iniciar/ATRIBUICOES.md`, `txt.txt`, Telegram. Sem bump; sem restart (só
+  docs). Nada comprado; Homebox intocado.

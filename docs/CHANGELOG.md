@@ -6,6 +6,38 @@
 > **Regra:** a versão mais recente fica no topo.
 > **Assinatura:** `OD // CORE`
 
+## [1.49.35] — Plano do sistema offgrid de energia (Fase Nicky) consolidado em `conhecimento/planos/` + definição de planos (sem bump) (2027-01-01, 154ª parte)
+
+**Origem:** dono: *"planos é onde discutimos um projeto e decidimos se será
+feito ou não. é uma conversa paralela fora do desenvolvimento de OD que vai
+auxiliá-lo no futuro. Não sei se já esta pelo sistema de documentação mas o
+outro planejamento é um sistema offgrid de energia para o servidor, por isso
+voce viu a bateria e cabos e outras peças"*. Autor **Freebuff (Buffy)**.
+**Sem bump** (docs).
+
+- **Verificado:** o planejamento do sistema offgrid (Fase Nicky) **não tinha
+  documento** — vivia espalhado em três lugares: fichas do Homebox (com as
+  regras de ouro nas notas), itens 4–7 da lista `/compras` (categoria
+  `energia`) e o histórico (TODO §Inventário / nº 3 fechado em 24/12).
+- **`conhecimento/planos/ENERGIA_OFFGRID_SERVIDOR.md` (novo):** consolidado
+  com o que existe medido — o que o dono já tem (bateria LiFePO4 Felicity
+  FLA12100, controlador PWM 30 A, nobreak Intelbras Attiv 1500 VA, servidor
+  + roteador + AP no nobreak), o que falta (`/compras` ids 4–7: cabos 16 mm/
+  fusível/terminais, inversor 12 V→127 V 600 W, painel solar 100 W DIY,
+  materiais da casa 24 V; datas de 21/11 a confirmar), regras de ouro
+  (bateria nunca em série; PWM em LiFePO4 14,4/13,6/11,2 V; bateria primeiro
+  e painel depois; inversor direto na bateria), mapa mental (árvore +
+  Mermaid), fluxo de energia, fases, riscos, decisões pendentes e fontes.
+- **`conhecimento/planos/README.md`:** registra a definição do dono (*planos
+  é onde se discute o projeto e se decide se será feito — conversa paralela
+  ao desenvolvimento do OD*) e lista os dois planos (estação meteorológica e
+  energia offgrid).
+- **`iniciar/RULES.md` regra 34:** incorporada a definição (planos é conversa
+  paralela ao desenvolvimento; não é fila de código).
+- **`docs/ANALISE_SISTEMA_TODO.md`:** item do Inventário aponta para o plano
+  consolidado.
+- **Sem bump; sem restart (só docs).**
+
 ## [1.49.35] — Planejamento de construção da estação meteorológica em `conhecimento/planos/` + faltas na lista (sem bump) (2027-01-01, 153ª parte)
 
 **Origem:** dono: *"verifique o que é necessário para criar os medidores da

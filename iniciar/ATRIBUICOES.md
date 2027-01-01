@@ -8,6 +8,26 @@
 > registrada como desconhecida.
 
 ---
+## 01/01/2027 (23h55) — Plano do sistema offgrid de energia (Fase Nicky) consolidado em `conhecimento/planos/`
+
+- **Autor:** Freebuff (Buffy). **Pedido do dono:** *"planos é onde discutimos
+  um projeto e decidimos se será feito ou não. é uma conversa paralela fora
+  do desenvolvimento de OD que vai auxiliá-lo no futuro. Não sei se já esta
+  pelo sistema de documentação mas o outro planejamento é um sistema offgrid
+  de energia para o servidor, por isso voce viu a bateria e cabos e outras
+  peças"*.
+- **Criados:** `conhecimento/planos/ENERGIA_OFFGRID_SERVIDOR.md` (plano
+  consolidado do sistema offgrid de energia para o servidor / Fase Nicky).
+- **Modificados:** `conhecimento/planos/README.md` (definição de planos do
+  dono + lista dos dois planos), `iniciar/RULES.md` (regra 34),
+  `docs/ANALISE_SISTEMA_TODO.md` (ponteiro para o plano), `docs/CHANGELOG.md`
+  (154ª), `iniciar/session.json`, `iniciar/2027-01-01_conversa_omegadrakon.md`
+  (§13), `txt.txt`.
+- **Medido:** o plano offgrid não tinha documento; estava só nas fichas do
+  Homebox (bateria Felicity FLA12100, PWM 30 A, nobreak Attiv), nos itens 4–7
+  do `/compras` e no TODO §Inventário. Nada novo comprado; Homebox intocado.
+- **Estado:** concluído; sem bump; sem restart (só docs).
+
 ## 01/01/2027 (23h40) — Planejamento de construção da estação meteorológica + faltas na lista
 
 - **Autor:** Freebuff (Buffy). **Ordem do dono:** *"verifique o que é
